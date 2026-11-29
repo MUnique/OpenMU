@@ -471,12 +471,6 @@
   <data name="EarthShakeSkillPlugIn_Description" xml:space="preserve">
     <value>Verarbeitet die Fähigkeit Earth Shake des Dunklen Pferdes. Stößt die Ziele vom Angreifer weg.</value>
   </data>
-  <data name="FireScreamSkillPlugIn_Name" xml:space="preserve">
-    <value>Fähigkeit Fire Scream</value>
-  </data>
-  <data name="FireScreamSkillPlugIn_Description" xml:space="preserve">
-    <value>Verarbeitet die Fähigkeit Fire Scream der Klasse Dunkler Lord. Mit einer gewissen Chance verursacht sie zusätzlichen Schaden (Explosion) an allen Zielen in einem Radius um das Ziel selbst.</value>
-  </data>
   <data name="ForceSkillAction_Name" xml:space="preserve">
     <value>Fähigkeit Force</value>
   </data>

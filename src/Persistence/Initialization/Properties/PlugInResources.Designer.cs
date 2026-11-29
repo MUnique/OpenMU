@@ -2122,6 +2122,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This update moves Fire Scream's explosion and Dark Side's targets and hits from the server code into the skill data, and removes the configuration of the Fire Scream plug-in which did it before.
+        /// </summary>
+        public static string SkillBehaviourAsDataUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("SkillBehaviourAsDataUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Skill behaviour as data.
+        /// </summary>
+        public static string SkillBehaviourAsDataUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("SkillBehaviourAsDataUpdatePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Fix Fire Scream requirements.
         /// </summary>
         public static string FixFireScreamRequirementsUpdatePlugIn_Name {

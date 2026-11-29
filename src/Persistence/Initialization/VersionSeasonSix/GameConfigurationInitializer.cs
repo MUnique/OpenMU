@@ -78,6 +78,7 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
         new BoxOfLuck(this.Context, this.GameConfiguration).Initialize();
         new GensRewardItems(this.Context, this.GameConfiguration).Initialize();
         new GoblinBoxItems(this.Context, this.GameConfiguration).Initialize();
+        SkillBehaviours.Apply(this.Context, this.GameConfiguration);
         this.CreateJewelMixes();
         new NpcInitialization(this.Context, this.GameConfiguration).Initialize();
         new InvasionMobsInitialization(this.Context, this.GameConfiguration).Initialize();

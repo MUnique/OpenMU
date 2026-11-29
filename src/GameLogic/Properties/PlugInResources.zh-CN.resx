@@ -415,12 +415,6 @@
   <data name="EarthShakeSkillPlugIn_Description" xml:space="preserve">
     <value>处理黑王马的地裂技能，将目标击退。</value>
   </data>
-  <data name="FireScreamSkillPlugIn_Name" xml:space="preserve">
-    <value>火舞旋风技能</value>
-  </data>
-  <data name="FireScreamSkillPlugIn_Description" xml:space="preserve">
-    <value>处理圣导师的火舞旋风技能，有概率对目标周围一定范围内的目标造成额外爆炸伤害。</value>
-  </data>
   <data name="ForceSkillAction_Name" xml:space="preserve">
     <value>冲击技能</value>
   </data>
