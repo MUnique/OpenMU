@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.Web.Shared.Services;
 
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Reflection;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
@@ -380,7 +381,10 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
         try
         {
             var preview = await this._operations.SetActiveAsync(item.TypeId, value, false, null, default).ConfigureAwait(false);
-            if (!await this._modalService.ShowQuestionAsync(Resources.Change, preview["change"]!.ToJsonString()).ConfigureAwait(false))
+            var plugInName = string.IsNullOrWhiteSpace(item.PlugInName) ? item.TypeName ?? item.TypeId.ToString() : item.PlugInName;
+            var title = value ? Resources.ActivatePlugInTitle : Resources.DeactivatePlugInTitle;
+            var question = string.Format(CultureInfo.CurrentCulture, value ? Resources.ActivatePlugInQuestion : Resources.DeactivatePlugInQuestion, plugInName);
+            if (!await this._modalService.ShowQuestionAsync(title, question).ConfigureAwait(false))
             {
                 return;
             }
