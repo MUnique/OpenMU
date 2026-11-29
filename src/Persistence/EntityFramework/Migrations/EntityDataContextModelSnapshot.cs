@@ -232,6 +232,18 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("EffectRange")
                         .HasColumnType("integer");
 
+                    b.Property<double>("ExplosionChance")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("ExplosionDamageShare")
+                        .HasColumnType("double precision");
+
+                    b.Property<TimeSpan>("ExplosionDelay")
+                        .HasColumnType("interval");
+
+                    b.Property<short>("ExplosionRadius")
+                        .HasColumnType("smallint");
+
                     b.Property<float>("FrustumDistance")
                         .HasColumnType("real");
 
@@ -248,6 +260,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("MaximumNumberOfHitsPerTarget")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaximumNumberOfTargets")
                         .HasColumnType("integer");
 
                     b.Property<int>("MinimumNumberOfHitsPerAttack")

@@ -3780,4 +3780,19 @@
   <data name="LordsMixLimitPeriod_SiegeCycle_Caption" xml:space="preserve">
     <value>Belagerungszyklus</value>
   </data>
+  <data name="AreaSkillSettings_ExplosionChance_Caption" xml:space="preserve">
+    <value>Explosionschance</value>
+  </data>
+  <data name="AreaSkillSettings_ExplosionDamageShare_Caption" xml:space="preserve">
+    <value>Explosionsschadensanteil</value>
+  </data>
+  <data name="AreaSkillSettings_ExplosionRadius_Caption" xml:space="preserve">
+    <value>Explosionsradius</value>
+  </data>
+  <data name="AreaSkillSettings_ExplosionDelay_Caption" xml:space="preserve">
+    <value>Explosionsverzögerung</value>
+  </data>
+  <data name="AreaSkillSettings_MaximumNumberOfTargets_Caption" xml:space="preserve">
+    <value>Maximale Anzahl an Zielen</value>
+  </data>
 </root>

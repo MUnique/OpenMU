@@ -317,6 +317,11 @@ internal sealed class BasicModelConverter
         target.HitChancePerDistanceMultiplier = source.HitChancePerDistanceMultiplier;
         target.ProjectileCount = source.ProjectileCount;
         target.EffectRange = source.EffectRange;
+        target.ExplosionChance = source.ExplosionChance;
+        target.ExplosionDamageShare = source.ExplosionDamageShare;
+        target.ExplosionRadius = source.ExplosionRadius;
+        target.ExplosionDelay = source.ExplosionDelay;
+        target.MaximumNumberOfTargets = source.MaximumNumberOfTargets;
         return target;
     }
 

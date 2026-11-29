@@ -6619,4 +6619,19 @@
   <data name="LordsMixLimitPeriod_SiegeCycle_Caption" xml:space="preserve">
     <value>攻城周期</value>
   </data>
+  <data name="AreaSkillSettings_ExplosionChance_Caption" xml:space="preserve">
+    <value>爆炸几率</value>
+  </data>
+  <data name="AreaSkillSettings_ExplosionDamageShare_Caption" xml:space="preserve">
+    <value>爆炸伤害比例</value>
+  </data>
+  <data name="AreaSkillSettings_ExplosionRadius_Caption" xml:space="preserve">
+    <value>爆炸半径</value>
+  </data>
+  <data name="AreaSkillSettings_ExplosionDelay_Caption" xml:space="preserve">
+    <value>爆炸延迟</value>
+  </data>
+  <data name="AreaSkillSettings_MaximumNumberOfTargets_Caption" xml:space="preserve">
+    <value>最大目标数</value>
+  </data>
 </root>

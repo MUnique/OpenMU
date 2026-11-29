@@ -85,7 +85,7 @@ internal sealed partial class GameConfigurationLoader
         "select \"Id\", \"AttributeRewardId\", \"ItemRewardId\", \"QuestDefinitionId\", \"RewardType\", \"SkillRewardId\", \"Value\" from config.\"QuestReward\"",
         "select \"Id\", \"CustomConfiguration\", \"CustomPlugInSource\", \"ExternalAssemblyName\", \"GameConfigurationId\", \"IsActive\", \"TypeId\" from config.\"PlugInConfiguration\"",
         "select \"Id\", \"AreaSkillSettingsId\", \"AttackDamage\", \"DamageType\", \"ElementalModifierTargetId\", \"GameConfigurationId\", \"ImplicitTargetRange\", \"MagicEffectDefId\", \"MasterDefinitionId\", \"MovesTarget\", \"MovesToTarget\", \"Name\", \"Number\", \"NumberOfHitsPerAttack\", \"Range\", \"SkillType\", \"SkipElementalModifier\", \"Target\", \"TargetRestriction\" from config.\"Skill\"",
-        "select \"Id\", \"DelayBetweenHits\", \"DelayPerOneDistance\", \"EffectRange\", \"FrustumDistance\", \"FrustumEndWidth\", \"FrustumStartWidth\", \"HitChancePerDistanceMultiplier\", \"MaximumNumberOfHitsPerAttack\", \"MaximumNumberOfHitsPerTarget\", \"MinimumNumberOfHitsPerAttack\", \"MinimumNumberOfHitsPerTarget\", \"ProjectileCount\", \"TargetAreaDiameter\", \"UseDeferredHits\", \"UseFrustumFilter\", \"UseTargetAreaFilter\" from config.\"AreaSkillSettings\"",
+        "select \"Id\", \"DelayBetweenHits\", \"DelayPerOneDistance\", \"EffectRange\", \"ExplosionChance\", \"ExplosionDamageShare\", \"ExplosionDelay\", \"ExplosionRadius\", \"FrustumDistance\", \"FrustumEndWidth\", \"FrustumStartWidth\", \"HitChancePerDistanceMultiplier\", \"MaximumNumberOfHitsPerAttack\", \"MaximumNumberOfHitsPerTarget\", \"MaximumNumberOfTargets\", \"MinimumNumberOfHitsPerAttack\", \"MinimumNumberOfHitsPerTarget\", \"ProjectileCount\", \"TargetAreaDiameter\", \"UseDeferredHits\", \"UseFrustumFilter\", \"UseTargetAreaFilter\" from config.\"AreaSkillSettings\"",
         "select \"Id\", \"Aggregation\", \"DisplayValueFormula\", \"ExtendsDuration\", \"MaximumLevel\", \"MinimumLevel\", \"Rank\", \"ReplacedSkillId\", \"RootId\", \"TargetAttributeId\", \"ValueFormula\" from config.\"MasterSkillDefinition\"",
         "select \"Id\", \"Costs\", \"GameConfigurationId\", \"GateId\", \"Index\", \"IsWarpable\", \"LevelRequirement\", \"Name\" from config.\"WarpInfo\"",
         "select \"Id\", \"Description\", \"GameConfigurationId\", \"Name\" from config.\"WeightedValueTable\"",
@@ -1692,19 +1692,24 @@ internal sealed partial class GameConfigurationLoader
             entity.DelayBetweenHits = reader.GetFieldValue<global::System.TimeSpan>(1);
             entity.DelayPerOneDistance = reader.GetFieldValue<global::System.TimeSpan>(2);
             entity.EffectRange = reader.GetInt32(3);
-            entity.FrustumDistance = reader.GetFloat(4);
-            entity.FrustumEndWidth = reader.GetFloat(5);
-            entity.FrustumStartWidth = reader.GetFloat(6);
-            entity.HitChancePerDistanceMultiplier = reader.GetFloat(7);
-            entity.MaximumNumberOfHitsPerAttack = reader.GetInt32(8);
-            entity.MaximumNumberOfHitsPerTarget = reader.GetInt32(9);
-            entity.MinimumNumberOfHitsPerAttack = reader.GetInt32(10);
-            entity.MinimumNumberOfHitsPerTarget = reader.GetInt32(11);
-            entity.ProjectileCount = reader.GetInt32(12);
-            entity.TargetAreaDiameter = reader.GetFloat(13);
-            entity.UseDeferredHits = reader.GetBoolean(14);
-            entity.UseFrustumFilter = reader.GetBoolean(15);
-            entity.UseTargetAreaFilter = reader.GetBoolean(16);
+            entity.ExplosionChance = reader.GetDouble(4);
+            entity.ExplosionDamageShare = reader.GetDouble(5);
+            entity.ExplosionDelay = reader.GetFieldValue<global::System.TimeSpan>(6);
+            entity.ExplosionRadius = reader.GetInt16(7);
+            entity.FrustumDistance = reader.GetFloat(8);
+            entity.FrustumEndWidth = reader.GetFloat(9);
+            entity.FrustumStartWidth = reader.GetFloat(10);
+            entity.HitChancePerDistanceMultiplier = reader.GetFloat(11);
+            entity.MaximumNumberOfHitsPerAttack = reader.GetInt32(12);
+            entity.MaximumNumberOfHitsPerTarget = reader.GetInt32(13);
+            entity.MaximumNumberOfTargets = reader.GetInt32(14);
+            entity.MinimumNumberOfHitsPerAttack = reader.GetInt32(15);
+            entity.MinimumNumberOfHitsPerTarget = reader.GetInt32(16);
+            entity.ProjectileCount = reader.GetInt32(17);
+            entity.TargetAreaDiameter = reader.GetFloat(18);
+            entity.UseDeferredHits = reader.GetBoolean(19);
+            entity.UseFrustumFilter = reader.GetBoolean(20);
+            entity.UseTargetAreaFilter = reader.GetBoolean(21);
             this._AreaSkillSettings[entity.Id] = entity;
             this._AreaSkillSettingsRows.Add(entity);
         }
