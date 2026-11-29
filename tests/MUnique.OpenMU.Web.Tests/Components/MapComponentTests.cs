@@ -70,11 +70,11 @@ public class MapComponentTests
 
         // The component starts the creation after its first render, which may complete after Render returned.
         Assert.That(await Task.WhenAny(creationStarted.Task, Task.Delay(Timeout)).ConfigureAwait(false), Is.SameAs(creationStarted.Task));
-        factory.Verify(f => f.CreateMapAsync(It.IsAny<IObservableGameServer>(), It.IsAny<Guid>()), Times.Once);
 
         await this._context.DisposeComponentsAsync().ConfigureAwait(false);
         creation.SetResult(controller.Object);
 
         Assert.That(await Task.WhenAny(controllerDisposed.Task, Task.Delay(Timeout)).ConfigureAwait(false), Is.SameAs(controllerDisposed.Task));
+        factory.Verify(f => f.CreateMapAsync(It.IsAny<IObservableGameServer>(), It.IsAny<Guid>()), Times.Once);
     }
 }
