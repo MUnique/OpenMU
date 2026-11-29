@@ -214,7 +214,8 @@ internal class SkillBehaviourGoldenTest
     private static IEnumerable<string> Grouped(IReadOnlyList<string> lines)
     {
         var parsed = lines.Select(l => (Delta: l[..5], Method: l[6..l.IndexOf('(')], Args: l[(l.IndexOf('(') + 1)..^1])).ToList();
-        for (var i = 0; i < parsed.Count;)
+        var i = 0;
+        while (i < parsed.Count)
         {
             var end = i + 1;
             while (end < parsed.Count && parsed[end].Delta == "+   0" && parsed[end].Method == parsed[i].Method)
@@ -286,7 +287,7 @@ internal class SkillBehaviourGoldenTest
             }
         }
 
-        public void Name(object o, string name) => this._names[o] = name;
+        public void Name(object o, string label) => this._names[o] = label;
 
         public void Start() => this._stopwatch.Start();
 
@@ -299,7 +300,7 @@ internal class SkillBehaviourGoldenTest
             }
 
             var line = $"{method}({string.Join(", ", (args ?? []).Select(this.Format))})";
-            if (line.Contains("Bleed") || line.Contains("Poison"))
+            if (line.Contains("Bleed", StringComparison.Ordinal) || line.Contains("Poison", StringComparison.Ordinal))
             {
                 return;
             }

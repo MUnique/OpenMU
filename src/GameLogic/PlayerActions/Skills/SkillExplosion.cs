@@ -36,10 +36,11 @@ internal static class SkillExplosion
 
         var damage = (uint)(hit.TotalDamage * settings.ExplosionDamageShare);
         var radius = settings.ExplosionRadius;
-        var targets = damage < 1 ? [] : target.CurrentMap?
+        var inRange = target.CurrentMap?
             .GetAttackablesInRange(target.Position, radius)
             .Where(a => a.GetDistanceTo(target) <= radius)
             .Where(a => IsExplosionTarget(attacker, a)) ?? [];
+        var targets = damage < 1 ? [] : inRange;
         if (settings.ExplosionDelay > TimeSpan.Zero)
         {
             if (!targets.Any())

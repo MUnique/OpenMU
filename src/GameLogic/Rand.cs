@@ -16,7 +16,19 @@ public static class Rand
 
     private static readonly System.Threading.AsyncLocal<Random?> SeededInstance = new();
 
-    private static Random RandomInstance => SeededInstance.Value ?? (_randomInstance ??= new Random());
+    private static Random RandomInstance
+    {
+        get
+        {
+            if (SeededInstance.Value is { } seeded)
+            {
+                return seeded;
+            }
+
+            _randomInstance ??= new Random();
+            return _randomInstance;
+        }
+    }
 
     /// <summary>
     /// Makes the current async flow, and the tasks it starts from now on, draw from one random generator with the given seed,
