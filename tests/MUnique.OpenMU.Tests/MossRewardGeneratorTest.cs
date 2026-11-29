@@ -360,7 +360,7 @@ public class MossRewardGeneratorTest
     public void EntriesWithoutWeightAreSkipped()
     {
         var configuration = CreateConfiguration(CreateDefinition(1), CreateDefinition(2));
-        var group = CreateGroup(CreateReward(1, weight: 0), CreateReward(2, weight: 1));
+        var group = CreateGroup(CreateReward(1, weight: 0), CreateReward(2));
 
         var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).Generate(configuration, group, ZeroProfile);
 

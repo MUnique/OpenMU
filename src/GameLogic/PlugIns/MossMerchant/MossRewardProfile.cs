@@ -23,7 +23,7 @@ public sealed class MossRewardProfile
     /// <summary>
     /// The default value of <see cref="MinimumLevel"/>.
     /// </summary>
-    public static readonly byte DefaultMinimumLevel = 0;
+    public static readonly byte DefaultMinimumLevel;
 
     /// <summary>
     /// The default value of <see cref="MaximumLevel"/>.

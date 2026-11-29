@@ -28,25 +28,23 @@ public sealed class MossRewardGenerator(IRandomizer randomizer)
     /// <returns>The generated item, or <c>null</c> if no reward could be resolved.</returns>
     public Item? Generate(GameConfiguration configuration, MossRewardGroup group, MossRewardProfile defaults)
     {
-        return this.Generate(configuration, group, defaults, out _);
+        return this.GenerateReward(configuration, group, defaults)?.Item;
     }
 
     /// <summary>
-    /// Generates a reward of the specified group.
+    /// Generates a reward of the specified group and returns it together with the selected reward entry.
     /// </summary>
     /// <param name="configuration">The game configuration which contains the item definitions.</param>
     /// <param name="group">The reward group.</param>
     /// <param name="defaults">The default values of the rewards.</param>
-    /// <param name="selectedReward">The selected reward entry; <c>null</c> if nothing could be generated.</param>
-    /// <returns>The generated item, or <c>null</c> if no reward could be resolved.</returns>
-    public Item? Generate(GameConfiguration configuration, MossRewardGroup group, MossRewardProfile defaults, out MossRewardItem? selectedReward)
+    /// <returns>The generated item and its selected reward entry, or <c>null</c> if no reward could be resolved.</returns>
+    public (Item Item, MossRewardItem SelectedReward)? GenerateReward(GameConfiguration configuration, MossRewardGroup group, MossRewardProfile defaults)
     {
         var candidates = group.Rewards
             .Select(reward => (Reward: reward, Profile: reward.Resolve(defaults), Definition: FindDefinition(configuration, reward)))
             .Where(candidate => candidate.Profile.Weight > 0 && candidate.Definition is not null)
             .ToList();
 
-        selectedReward = null;
         if (candidates.Count == 0)
         {
             return null;
@@ -58,7 +56,6 @@ public sealed class MossRewardGenerator(IRandomizer randomizer)
             return null;
         }
 
-        selectedReward = selected.Reward;
         var item = new TemporaryItem
         {
             Definition = definition,
@@ -66,7 +63,7 @@ public sealed class MossRewardGenerator(IRandomizer randomizer)
         };
 
         this._enhancer.Enhance(item, selected.Profile);
-        return item;
+        return (item, selected.Reward);
     }
 
     private static ItemDefinition? FindDefinition(GameConfiguration configuration, MossRewardItem reward)
