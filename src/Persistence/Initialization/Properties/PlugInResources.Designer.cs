@@ -2999,5 +2999,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized AddTalismanOfMobilityUpdatePlugIn_Name text.</summary>
         public static string AddTalismanOfMobilityUpdatePlugIn_Name => ResourceManager.GetString("AddTalismanOfMobilityUpdatePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized AddMossMerchantUpdatePlugIn_Description text.</summary>
+        public static string AddMossMerchantUpdatePlugIn_Description => ResourceManager.GetString("AddMossMerchantUpdatePlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized AddMossMerchantUpdatePlugIn_Name text.</summary>
+        public static string AddMossMerchantUpdatePlugIn_Name => ResourceManager.GetString("AddMossMerchantUpdatePlugIn_Name", resourceCulture)!;
     }
 }

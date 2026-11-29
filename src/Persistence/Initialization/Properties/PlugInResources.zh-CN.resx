@@ -565,4 +565,6 @@
   <data name="DevilSquareRewardTiersUpdatePlugIn_Description" xml:space="preserve">
     <value>按档次配置恶魔广场的奖励，使每位排名玩家都能获得奖励，而不仅是第 1 到 4 名：六名及以下玩家按名次，更多玩家按名次百分比。第 1 到 4 名的奖励数量保留为第 1 到 4 档的数量。</value>
   </data>
+  <data name="AddMossMerchantUpdatePlugIn_Name" xml:space="preserve"><value>添加赌徒苔藓</value></data>
+  <data name="AddMossMerchantUpdatePlugIn_Description" xml:space="preserve"><value>添加赌徒苔藓（492）的商店物品、商店和苔藓窗口，让苔藓商人插件负责其刷新，并修正稀有奖励物品的过时名称。已自定义的商店、窗口、刷新触发方式和名称将被保留。</value></data>
 </root>

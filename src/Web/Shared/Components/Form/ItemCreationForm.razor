@@ -4,6 +4,7 @@
 
 @using MUnique.OpenMU.Persistence
 @using MUnique.OpenMU.DataModel.Entities
+@using MUnique.OpenMU.GameLogic.PlugIns.MossMerchant
 @using MUnique.OpenMU.Web.Shared.Components.ItemEdit
 
 @if (this.Item is Item item)
@@ -34,6 +35,11 @@ else
         <CascadingValue Value="@this.PersistenceContext">
             <DataAnnotationsValidator/>
             <CreationAutoFields/>
+            @if (this.Item is MossMerchantConfiguration mossConfiguration)
+            {
+                <MossMerchantRewardsSection Configuration="@mossConfiguration" />
+            }
+
             <ValidationSummary/>
         </CascadingValue>
         <div class="form-actions">

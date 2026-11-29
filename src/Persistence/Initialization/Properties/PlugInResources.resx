@@ -530,4 +530,6 @@
   <data name="DevilSquareRewardTiersUpdatePlugIn_Description" xml:space="preserve">
     <value>Configures the Devil Square rewards by tiers, so that every ranked player gets a reward instead of only the ranks 1 to 4: up to six players by rank, with more players by rank percentage. The amounts of the ranks 1 to 4 are kept as the amounts of the tiers 1 to 4.</value>
   </data>
+  <data name="AddMossMerchantUpdatePlugIn_Name" xml:space="preserve"><value>Add Moss the Gambler</value></data>
+  <data name="AddMossMerchantUpdatePlugIn_Description" xml:space="preserve"><value>Adds the shop items, the store and the moss window of Moss the Gambler (492), lets the Moss Merchant plug-in spawn him and corrects the obsolete names of the rare reward items. Customized stores, windows, spawn triggers and names are kept.</value></data>
 </root>

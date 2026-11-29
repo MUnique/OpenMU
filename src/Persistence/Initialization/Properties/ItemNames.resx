@@ -196,7 +196,7 @@
     <value>Absolute Scepter</value>
   </data>
   <data name="StrykerScepter" xml:space="preserve">
-    <value>Stryker Scepter</value>
+    <value>Striker Scepter</value>
   </data>
   <data name="LightSpear" xml:space="preserve">
     <value>Light Spear</value>
@@ -232,7 +232,7 @@
     <value>Dragon Spear</value>
   </data>
   <data name="Beuroba" xml:space="preserve">
-    <value>Beuroba</value>
+    <value>Brova</value>
   </data>
   <data name="ShortBow" xml:space="preserve">
     <value>Short Bow</value>
@@ -307,7 +307,7 @@
     <value>Stinger Bow</value>
   </data>
   <data name="AirLynBow" xml:space="preserve">
-    <value>Air Lyn Bow</value>
+    <value>Aileen Bow</value>
   </data>
   <data name="SkullStaff" xml:space="preserve">
     <value>Skull Staff</value>
@@ -2375,5 +2375,20 @@
   </data>
   <data name="WornHorseshoe" xml:space="preserve">
     <value>Worn Horseshoe</value>
+  </data>
+  <data name="MossSwordMaceSpear" xml:space="preserve">
+    <value>Sword/Mace/Spear</value>
+  </data>
+  <data name="MossStaff" xml:space="preserve">
+    <value>Staff</value>
+  </data>
+  <data name="MossBowCrossbow" xml:space="preserve">
+    <value>Bow/Crossbow</value>
+  </data>
+  <data name="MossScepter" xml:space="preserve">
+    <value>Scepter</value>
+  </data>
+  <data name="MossStick" xml:space="preserve">
+    <value>Stick</value>
   </data>
 </root>

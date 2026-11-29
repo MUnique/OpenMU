@@ -303,11 +303,11 @@ public static class IntroducedGameVersions
         (2, 14, 14, GameVersion.Season1), // Soleil Scepter
         (2, 15, 15, GameVersion.Season2), // Shining Scepter
         (2, 16, 17, GameVersion.Season4Episode1), // Frost Mace - Absolute Scepter
-        (2, 18, 18, GameVersion.Season4Episode2), // Stryker Scepter
+        (2, 18, 18, GameVersion.Season4Episode2), // Striker Scepter
         (3, 0, 7, GameVersion.Version075), // Light Spear - Berdysh
         (3, 8, 9, GameVersion.Version045), // Great Scythe - Bill of Balrog
         (3, 10, 10, GameVersion.Version096y), // Dragon Spear
-        (3, 11, 11, GameVersion.Season4Episode2), // Beuroba
+        (3, 11, 11, GameVersion.Season4Episode2), // Brova
         (4, 0, 0, GameVersion.Version034), // Short Bow
         (4, 1, 1, GameVersion.Version075), // Bow
         (4, 2, 4, GameVersion.Version034), // Elven Bow - Tiger Bow
@@ -324,7 +324,7 @@ public static class IntroducedGameVersions
         (4, 21, 21, GameVersion.Season1), // Sylph Wind Bow
         (4, 22, 22, GameVersion.Season2), // Albatross Bow
         (4, 23, 23, GameVersion.Season4Episode1), // Stinger Bow
-        (4, 24, 24, GameVersion.Season4Episode2), // Air Lyn Bow
+        (4, 24, 24, GameVersion.Season4Episode2), // Aileen Bow
         (5, 0, 4, GameVersion.Version075), // Skull Staff - Gorgon Staff
         (5, 5, 5, GameVersion.Version045), // Legendary Staff
         (5, 6, 6, GameVersion.Version064), // Staff of Resurrection
@@ -477,6 +477,7 @@ public static class IntroducedGameVersions
         (13, 49, 53, GameVersion.Season2), // Old Scroll - Feather of Condor
         (13, 64, 65, GameVersion.Season5Episode2), // Demon - Spirit of Guardian
         (13, 68, 68, GameVersion.Season4Episode1), // Snowman Transformation Ring
+        (13, 71, 75, GameVersion.Season4Episode2), // Moss Merchant shop categories: Sword/Mace/Spear - Stick
         (13, 125, 125, GameVersion.Season5Episode1), // Doppelganger Free Ticket
         (14, 0, 6, GameVersion.Version075), // Apple - Large Mana Potion
         (14, 7, 7, GameVersion.Version100s), // Potion of Bless,Potion of Soul

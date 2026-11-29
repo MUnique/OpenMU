@@ -2292,4 +2292,19 @@
   <data name="WornHorseshoe" xml:space="preserve">
     <value>Abgenutztes Hufeisen</value>
   </data>
+  <data name="MossSwordMaceSpear" xml:space="preserve">
+    <value>Schwert/Streitkolben/Speer</value>
+  </data>
+  <data name="MossStaff" xml:space="preserve">
+    <value>Stab</value>
+  </data>
+  <data name="MossBowCrossbow" xml:space="preserve">
+    <value>Bogen/Armbrust</value>
+  </data>
+  <data name="MossScepter" xml:space="preserve">
+    <value>Zepter</value>
+  </data>
+  <data name="MossStick" xml:space="preserve">
+    <value>Zauberstab</value>
+  </data>
 </root>
