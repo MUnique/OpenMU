@@ -51,8 +51,10 @@ public class SkillBehaviourAsDataUpdatePlugIn : UpdatePlugInBase
     /// <inheritdoc />
     protected override async ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
     {
-        SkillBehaviours.Apply(context, gameConfiguration);
-        foreach (var configuration in gameConfiguration.PlugInConfigurations.Where(c => c.TypeId == FireScreamPlugIn).ToList())
+        // Without a configuration, the plug-in was active, like every registered plug-in.
+        var fireScreamPlugIns = gameConfiguration.PlugInConfigurations.Where(c => c.TypeId == FireScreamPlugIn).ToList();
+        SkillBehaviours.Apply(context, gameConfiguration, fireScreamPlugIns.All(c => c.IsActive));
+        foreach (var configuration in fireScreamPlugIns)
         {
             gameConfiguration.PlugInConfigurations.Remove(configuration);
             await context.DeleteAsync(configuration).ConfigureAwait(false);
