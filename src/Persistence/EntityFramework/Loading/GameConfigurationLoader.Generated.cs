@@ -84,9 +84,11 @@ internal sealed partial class GameConfigurationLoader
         "select \"Id\", \"MinimumNumber\", \"MonsterId\", \"QuestDefinitionId\" from config.\"QuestMonsterKillRequirement\"",
         "select \"Id\", \"AttributeRewardId\", \"ItemRewardId\", \"QuestDefinitionId\", \"RewardType\", \"SkillRewardId\", \"Value\" from config.\"QuestReward\"",
         "select \"Id\", \"CustomConfiguration\", \"CustomPlugInSource\", \"ExternalAssemblyName\", \"GameConfigurationId\", \"IsActive\", \"TypeId\" from config.\"PlugInConfiguration\"",
-        "select \"Id\", \"AreaSkillSettingsId\", \"AttackDamage\", \"DamageType\", \"ElementalModifierTargetId\", \"GameConfigurationId\", \"ImplicitTargetRange\", \"MagicEffectDefId\", \"MasterDefinitionId\", \"MovesTarget\", \"MovesToTarget\", \"Name\", \"Number\", \"NumberOfHitsPerAttack\", \"Range\", \"SkillType\", \"SkipElementalModifier\", \"Target\", \"TargetRestriction\" from config.\"Skill\"",
-        "select \"Id\", \"DelayBetweenHits\", \"DelayPerOneDistance\", \"EffectRange\", \"ExplosionChance\", \"ExplosionDamageShare\", \"ExplosionDelay\", \"ExplosionRadius\", \"FrustumDistance\", \"FrustumEndWidth\", \"FrustumStartWidth\", \"HitChancePerDistanceMultiplier\", \"MaximumNumberOfHitsPerAttack\", \"MaximumNumberOfHitsPerTarget\", \"MaximumNumberOfTargets\", \"MinimumNumberOfHitsPerAttack\", \"MinimumNumberOfHitsPerTarget\", \"ProjectileCount\", \"TargetAreaDiameter\", \"UseDeferredHits\", \"UseFrustumFilter\", \"UseTargetAreaFilter\" from config.\"AreaSkillSettings\"",
+        "select \"Id\", \"AreaSkillSettingsId\", \"AttackDamage\", \"DamageType\", \"ElementalModifierTargetId\", \"ExplosionSettingsId\", \"GameConfigurationId\", \"ImplicitTargetRange\", \"MagicEffectDefId\", \"MasterDefinitionId\", \"MovesTarget\", \"MovesToTarget\", \"Name\", \"Number\", \"NumberOfHitsPerAttack\", \"RageSettingsId\", \"Range\", \"SkillType\", \"SkipElementalModifier\", \"Target\", \"TargetRestriction\" from config.\"Skill\"",
+        "select \"Id\", \"DelayBetweenHits\", \"DelayPerOneDistance\", \"EffectRange\", \"FrustumDistance\", \"FrustumEndWidth\", \"FrustumStartWidth\", \"HitChancePerDistanceMultiplier\", \"MaximumNumberOfHitsPerAttack\", \"MaximumNumberOfHitsPerTarget\", \"MinimumNumberOfHitsPerAttack\", \"MinimumNumberOfHitsPerTarget\", \"ProjectileCount\", \"TargetAreaDiameter\", \"UseDeferredHits\", \"UseFrustumFilter\", \"UseTargetAreaFilter\" from config.\"AreaSkillSettings\"",
+        "select \"Id\", \"Chance\", \"DamageShare\", \"Delay\", \"Radius\" from config.\"SkillExplosionSettings\"",
         "select \"Id\", \"Aggregation\", \"DisplayValueFormula\", \"ExtendsDuration\", \"MaximumLevel\", \"MinimumLevel\", \"Rank\", \"ReplacedSkillId\", \"RootId\", \"TargetAttributeId\", \"ValueFormula\" from config.\"MasterSkillDefinition\"",
+        "select \"Id\", \"DelayBetweenHits\", \"MaximumNumberOfTargets\", \"NumberOfHitsPerTarget\" from config.\"RageSkillSettings\"",
         "select \"Id\", \"Costs\", \"GameConfigurationId\", \"GateId\", \"Index\", \"IsWarpable\", \"LevelRequirement\", \"Name\" from config.\"WarpInfo\"",
         "select \"Id\", \"Description\", \"GameConfigurationId\", \"Name\" from config.\"WeightedValueTable\"",
         "select \"Id\", \"Value\", \"Weight\", \"WeightedValueTableId\" from config.\"WeightedValue\"",
@@ -247,11 +249,15 @@ internal sealed partial class GameConfigurationLoader
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.PlugInConfiguration> _PlugInConfiguration = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.PlugInConfiguration Entity, global::System.Guid? Key0)> _PlugInConfigurationRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.Skill> _Skill = new();
-    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.Skill Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2, global::System.Guid? Key3, global::System.Guid? Key4)> _SkillRows = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.Skill Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2, global::System.Guid? Key3, global::System.Guid? Key4, global::System.Guid? Key5, global::System.Guid? Key6)> _SkillRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.AreaSkillSettings> _AreaSkillSettings = new();
     private readonly global::System.Collections.Generic.List<global::MUnique.OpenMU.Persistence.EntityFramework.Model.AreaSkillSettings> _AreaSkillSettingsRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings> _SkillExplosionSettings = new();
+    private readonly global::System.Collections.Generic.List<global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings> _SkillExplosionSettingsRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinition> _MasterSkillDefinition = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinition Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _MasterSkillDefinitionRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings> _RageSkillSettings = new();
+    private readonly global::System.Collections.Generic.List<global::MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings> _RageSkillSettingsRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.WarpInfo> _WarpInfo = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.WarpInfo Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _WarpInfoRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable> _WeightedValueTable = new();
@@ -348,22 +354,24 @@ internal sealed partial class GameConfigurationLoader
             case 70: await this.ReadPlugInConfigurationAsync(reader, cancellationToken).ConfigureAwait(false); break;
             case 71: await this.ReadSkillAsync(reader, cancellationToken).ConfigureAwait(false); break;
             case 72: await this.ReadAreaSkillSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 73: await this.ReadMasterSkillDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 74: await this.ReadWarpInfoAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 75: await this.ReadWeightedValueTableAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 76: await this.ReadWeightedValueAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 77: await ReadJoinAsync(reader, this._DropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 78: await ReadJoinAsync(reader, this._ItemDefinitionItemOptionDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 79: await ReadJoinAsync(reader, this._ItemDefinitionItemSetGroupRows, cancellationToken).ConfigureAwait(false); break;
-            case 80: await ReadJoinAsync(reader, this._ItemDefinitionCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
-            case 81: await ReadJoinAsync(reader, this._ItemDropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 82: await ReadJoinAsync(reader, this._GameMapDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
-            case 83: await ReadJoinAsync(reader, this._MonsterDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
-            case 84: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 85: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemOptionTypeRows, cancellationToken).ConfigureAwait(false); break;
-            case 86: await ReadJoinAsync(reader, this._ItemItemOfItemSetRows, cancellationToken).ConfigureAwait(false); break;
-            case 87: await ReadJoinAsync(reader, this._SkillCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
-            case 88: await ReadJoinAsync(reader, this._MasterSkillDefinitionSkillRows, cancellationToken).ConfigureAwait(false); break;
+            case 73: await this.ReadSkillExplosionSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 74: await this.ReadMasterSkillDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 75: await this.ReadRageSkillSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 76: await this.ReadWarpInfoAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 77: await this.ReadWeightedValueTableAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 78: await this.ReadWeightedValueAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 79: await ReadJoinAsync(reader, this._DropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 80: await ReadJoinAsync(reader, this._ItemDefinitionItemOptionDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 81: await ReadJoinAsync(reader, this._ItemDefinitionItemSetGroupRows, cancellationToken).ConfigureAwait(false); break;
+            case 82: await ReadJoinAsync(reader, this._ItemDefinitionCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
+            case 83: await ReadJoinAsync(reader, this._ItemDropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 84: await ReadJoinAsync(reader, this._GameMapDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
+            case 85: await ReadJoinAsync(reader, this._MonsterDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
+            case 86: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 87: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemOptionTypeRows, cancellationToken).ConfigureAwait(false); break;
+            case 88: await ReadJoinAsync(reader, this._ItemItemOfItemSetRows, cancellationToken).ConfigureAwait(false); break;
+            case 89: await ReadJoinAsync(reader, this._SkillCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
+            case 90: await ReadJoinAsync(reader, this._MasterSkillDefinitionSkillRows, cancellationToken).ConfigureAwait(false); break;
             default: throw new global::System.ArgumentOutOfRangeException(nameof(statementIndex));
         }
     }
@@ -1665,21 +1673,23 @@ internal sealed partial class GameConfigurationLoader
             entity.AttackDamage = reader.GetInt32(2);
             entity.DamageType = (global::MUnique.OpenMU.DataModel.Configuration.DamageType)reader.GetInt32(3);
             if (!reader.IsDBNull(4)) { entity.ElementalModifierTargetId = reader.GetGuid(4); }
-            entity.ImplicitTargetRange = reader.GetInt16(6);
-            if (!reader.IsDBNull(7)) { entity.MagicEffectDefId = reader.GetGuid(7); }
-            if (!reader.IsDBNull(8)) { entity.MasterDefinitionId = reader.GetGuid(8); }
-            entity.MovesTarget = reader.GetBoolean(9);
-            entity.MovesToTarget = reader.GetBoolean(10);
-            entity.Name = reader.IsDBNull(11) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(11));
-            entity.Number = reader.GetInt16(12);
-            entity.NumberOfHitsPerAttack = reader.GetInt16(13);
-            entity.Range = reader.GetInt16(14);
-            entity.SkillType = (global::MUnique.OpenMU.DataModel.Configuration.SkillType)reader.GetInt32(15);
-            entity.SkipElementalModifier = reader.GetBoolean(16);
-            entity.Target = (global::MUnique.OpenMU.DataModel.Configuration.SkillTarget)reader.GetInt32(17);
-            entity.TargetRestriction = (global::MUnique.OpenMU.DataModel.Configuration.SkillTargetRestriction)reader.GetInt32(18);
+            if (!reader.IsDBNull(5)) { entity.ExplosionSettingsId = reader.GetGuid(5); }
+            entity.ImplicitTargetRange = reader.GetInt16(7);
+            if (!reader.IsDBNull(8)) { entity.MagicEffectDefId = reader.GetGuid(8); }
+            if (!reader.IsDBNull(9)) { entity.MasterDefinitionId = reader.GetGuid(9); }
+            entity.MovesTarget = reader.GetBoolean(10);
+            entity.MovesToTarget = reader.GetBoolean(11);
+            entity.Name = reader.IsDBNull(12) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(12));
+            entity.Number = reader.GetInt16(13);
+            entity.NumberOfHitsPerAttack = reader.GetInt16(14);
+            if (!reader.IsDBNull(15)) { entity.RageSettingsId = reader.GetGuid(15); }
+            entity.Range = reader.GetInt16(16);
+            entity.SkillType = (global::MUnique.OpenMU.DataModel.Configuration.SkillType)reader.GetInt32(17);
+            entity.SkipElementalModifier = reader.GetBoolean(18);
+            entity.Target = (global::MUnique.OpenMU.DataModel.Configuration.SkillTarget)reader.GetInt32(19);
+            entity.TargetRestriction = (global::MUnique.OpenMU.DataModel.Configuration.SkillTargetRestriction)reader.GetInt32(20);
             this._Skill[entity.Id] = entity;
-            this._SkillRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(7) ? null : reader.GetGuid(7), reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(5) ? null : reader.GetGuid(5)));
+            this._SkillRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(5) ? null : reader.GetGuid(5), reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(9) ? null : reader.GetGuid(9), reader.IsDBNull(15) ? null : reader.GetGuid(15), reader.IsDBNull(6) ? null : reader.GetGuid(6)));
         }
     }
 
@@ -1692,26 +1702,36 @@ internal sealed partial class GameConfigurationLoader
             entity.DelayBetweenHits = reader.GetFieldValue<global::System.TimeSpan>(1);
             entity.DelayPerOneDistance = reader.GetFieldValue<global::System.TimeSpan>(2);
             entity.EffectRange = reader.GetInt32(3);
-            entity.ExplosionChance = reader.GetDouble(4);
-            entity.ExplosionDamageShare = reader.GetDouble(5);
-            entity.ExplosionDelay = reader.GetFieldValue<global::System.TimeSpan>(6);
-            entity.ExplosionRadius = reader.GetInt16(7);
-            entity.FrustumDistance = reader.GetFloat(8);
-            entity.FrustumEndWidth = reader.GetFloat(9);
-            entity.FrustumStartWidth = reader.GetFloat(10);
-            entity.HitChancePerDistanceMultiplier = reader.GetFloat(11);
-            entity.MaximumNumberOfHitsPerAttack = reader.GetInt32(12);
-            entity.MaximumNumberOfHitsPerTarget = reader.GetInt32(13);
-            entity.MaximumNumberOfTargets = reader.GetInt32(14);
-            entity.MinimumNumberOfHitsPerAttack = reader.GetInt32(15);
-            entity.MinimumNumberOfHitsPerTarget = reader.GetInt32(16);
-            entity.ProjectileCount = reader.GetInt32(17);
-            entity.TargetAreaDiameter = reader.GetFloat(18);
-            entity.UseDeferredHits = reader.GetBoolean(19);
-            entity.UseFrustumFilter = reader.GetBoolean(20);
-            entity.UseTargetAreaFilter = reader.GetBoolean(21);
+            entity.FrustumDistance = reader.GetFloat(4);
+            entity.FrustumEndWidth = reader.GetFloat(5);
+            entity.FrustumStartWidth = reader.GetFloat(6);
+            entity.HitChancePerDistanceMultiplier = reader.GetFloat(7);
+            entity.MaximumNumberOfHitsPerAttack = reader.GetInt32(8);
+            entity.MaximumNumberOfHitsPerTarget = reader.GetInt32(9);
+            entity.MinimumNumberOfHitsPerAttack = reader.GetInt32(10);
+            entity.MinimumNumberOfHitsPerTarget = reader.GetInt32(11);
+            entity.ProjectileCount = reader.GetInt32(12);
+            entity.TargetAreaDiameter = reader.GetFloat(13);
+            entity.UseDeferredHits = reader.GetBoolean(14);
+            entity.UseFrustumFilter = reader.GetBoolean(15);
+            entity.UseTargetAreaFilter = reader.GetBoolean(16);
             this._AreaSkillSettings[entity.Id] = entity;
             this._AreaSkillSettingsRows.Add(entity);
+        }
+    }
+
+    private async global::System.Threading.Tasks.ValueTask ReadSkillExplosionSettingsAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings();
+            entity.Id = reader.GetGuid(0);
+            entity.Chance = reader.GetDouble(1);
+            entity.DamageShare = reader.GetDouble(2);
+            entity.Delay = reader.GetFieldValue<global::System.TimeSpan>(3);
+            entity.Radius = reader.GetInt16(4);
+            this._SkillExplosionSettings[entity.Id] = entity;
+            this._SkillExplosionSettingsRows.Add(entity);
         }
     }
 
@@ -1733,6 +1753,20 @@ internal sealed partial class GameConfigurationLoader
             entity.ValueFormula = reader.GetString(10);
             this._MasterSkillDefinition[entity.Id] = entity;
             this._MasterSkillDefinitionRows.Add((entity, reader.IsDBNull(7) ? null : reader.GetGuid(7), reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(9) ? null : reader.GetGuid(9)));
+        }
+    }
+
+    private async global::System.Threading.Tasks.ValueTask ReadRageSkillSettingsAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings();
+            entity.Id = reader.GetGuid(0);
+            entity.DelayBetweenHits = reader.GetFieldValue<global::System.TimeSpan>(1);
+            entity.MaximumNumberOfTargets = reader.GetInt32(2);
+            entity.NumberOfHitsPerTarget = reader.GetInt32(3);
+            this._RageSkillSettings[entity.Id] = entity;
+            this._RageSkillSettingsRows.Add(entity);
         }
     }
 
@@ -2559,7 +2593,15 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._SkillRows)
         {
-            if (row.Key2 is { } id)
+            if (row.Key2 is { } id && this._SkillExplosionSettings.TryGetValue(id, out var target))
+            {
+                row.Entity.RawExplosionSettings = target;
+            }
+        }
+
+        foreach (var row in this._SkillRows)
+        {
+            if (row.Key3 is { } id)
             {
                 row.Entity.RawMagicEffectDef = this.GetMagicEffectDefinition(id);
             }
@@ -2591,9 +2633,17 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._SkillRows)
         {
-            if (row.Key3 is { } id && this._MasterSkillDefinition.TryGetValue(id, out var target))
+            if (row.Key4 is { } id && this._MasterSkillDefinition.TryGetValue(id, out var target))
             {
                 row.Entity.RawMasterDefinition = target;
+            }
+        }
+
+        foreach (var row in this._SkillRows)
+        {
+            if (row.Key5 is { } id && this._RageSkillSettings.TryGetValue(id, out var target))
+            {
+                row.Entity.RawRageSettings = target;
             }
         }
 
@@ -3595,7 +3645,7 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._SkillRows)
         {
-            if (row.Key4 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
+            if (row.Key6 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
             {
                 var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.Skill>)parent.RawSkills;
                 var item = row.Entity;
@@ -4694,6 +4744,18 @@ internal sealed partial class GameConfigurationLoader
         return entity;
     }
 
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings GetSkillExplosionSettings(global::System.Guid id)
+    {
+        if (!this._SkillExplosionSettings.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings { Id = id };
+            this._SkillExplosionSettings.Add(id, entity);
+        }
+
+        return entity;
+    }
+
     private global::MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinition GetMasterSkillDefinition(global::System.Guid id)
     {
         if (!this._MasterSkillDefinition.TryGetValue(id, out var entity))
@@ -4701,6 +4763,18 @@ internal sealed partial class GameConfigurationLoader
             // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
             entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinition { Id = id };
             this._MasterSkillDefinition.Add(id, entity);
+        }
+
+        return entity;
+    }
+
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings GetRageSkillSettings(global::System.Guid id)
+    {
+        if (!this._RageSkillSettings.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings { Id = id };
+            this._RageSkillSettings.Add(id, entity);
         }
 
         return entity;

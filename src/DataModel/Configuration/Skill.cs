@@ -311,6 +311,18 @@ public partial class Skill
     public virtual AreaSkillSettings? AreaSkillSettings { get; set; }
 
     /// <summary>
+    /// Gets or sets the settings of the explosion around a hit target.
+    /// </summary>
+    [MemberOfAggregate]
+    public virtual SkillExplosionSettings? ExplosionSettings { get; set; }
+
+    /// <summary>
+    /// Gets or sets the settings of a rage attack.
+    /// </summary>
+    [MemberOfAggregate]
+    public virtual RageSkillSettings? RageSettings { get; set; }
+
+    /// <summary>
     /// Gets or sets the number of hits per attack.
     /// </summary>
     public short NumberOfHitsPerAttack { get; set; }

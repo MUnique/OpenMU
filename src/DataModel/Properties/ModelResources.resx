@@ -6748,19 +6748,43 @@
   <data name="LordsMixLimitPeriod_SiegeCycle_Caption" xml:space="preserve">
     <value>Siege Cycle</value>
   </data>
-  <data name="AreaSkillSettings_ExplosionChance_Caption" xml:space="preserve">
-    <value>Explosion chance</value>
+  <data name="SkillExplosionSettings_TypeCaption" xml:space="preserve">
+    <value>Skill Explosion Settings</value>
   </data>
-  <data name="AreaSkillSettings_ExplosionDamageShare_Caption" xml:space="preserve">
-    <value>Explosion damage share</value>
+  <data name="SkillExplosionSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>Skill Explosion Settings</value>
   </data>
-  <data name="AreaSkillSettings_ExplosionRadius_Caption" xml:space="preserve">
-    <value>Explosion radius</value>
+  <data name="SkillExplosionSettings_Chance_Caption" xml:space="preserve">
+    <value>Chance</value>
   </data>
-  <data name="AreaSkillSettings_ExplosionDelay_Caption" xml:space="preserve">
-    <value>Explosion delay</value>
+  <data name="SkillExplosionSettings_DamageShare_Caption" xml:space="preserve">
+    <value>Damage share</value>
   </data>
-  <data name="AreaSkillSettings_MaximumNumberOfTargets_Caption" xml:space="preserve">
+  <data name="SkillExplosionSettings_Radius_Caption" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="SkillExplosionSettings_Delay_Caption" xml:space="preserve">
+    <value>Delay</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaption" xml:space="preserve">
+    <value>Rage Skill Settings</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>Rage Skill Settings</value>
+  </data>
+  <data name="RageSkillSettings_MaximumNumberOfTargets_Caption" xml:space="preserve">
     <value>Maximum number of targets</value>
+  </data>
+  <data name="RageSkillSettings_NumberOfHitsPerTarget_Caption" xml:space="preserve">
+    <value>Number of hits per target</value>
+  </data>
+  <data name="RageSkillSettings_DelayBetweenHits_Caption" xml:space="preserve">
+    <value>Delay between hits</value>
+  </data>
+  <data name="Skill_ExplosionSettings_Caption" xml:space="preserve">
+    <value>Explosion Settings</value>
+  </data>
+  <data name="Skill_RageSettings_Caption" xml:space="preserve">
+    <value>Rage Settings</value>
   </data>
 </root>

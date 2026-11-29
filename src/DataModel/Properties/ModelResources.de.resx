@@ -3780,19 +3780,43 @@
   <data name="LordsMixLimitPeriod_SiegeCycle_Caption" xml:space="preserve">
     <value>Belagerungszyklus</value>
   </data>
-  <data name="AreaSkillSettings_ExplosionChance_Caption" xml:space="preserve">
-    <value>Explosionschance</value>
+  <data name="SkillExplosionSettings_TypeCaption" xml:space="preserve">
+    <value>Skill-Explosionseinstellungen</value>
   </data>
-  <data name="AreaSkillSettings_ExplosionDamageShare_Caption" xml:space="preserve">
-    <value>Explosionsschadensanteil</value>
+  <data name="SkillExplosionSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>Skill-Explosionseinstellungen</value>
   </data>
-  <data name="AreaSkillSettings_ExplosionRadius_Caption" xml:space="preserve">
-    <value>Explosionsradius</value>
+  <data name="SkillExplosionSettings_Chance_Caption" xml:space="preserve">
+    <value>Chance</value>
   </data>
-  <data name="AreaSkillSettings_ExplosionDelay_Caption" xml:space="preserve">
-    <value>Explosionsverzögerung</value>
+  <data name="SkillExplosionSettings_DamageShare_Caption" xml:space="preserve">
+    <value>Schadensanteil</value>
   </data>
-  <data name="AreaSkillSettings_MaximumNumberOfTargets_Caption" xml:space="preserve">
+  <data name="SkillExplosionSettings_Radius_Caption" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="SkillExplosionSettings_Delay_Caption" xml:space="preserve">
+    <value>Verzögerung</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaption" xml:space="preserve">
+    <value>Rage-Skill-Einstellungen</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>Rage-Skill-Einstellungen</value>
+  </data>
+  <data name="RageSkillSettings_MaximumNumberOfTargets_Caption" xml:space="preserve">
     <value>Maximale Anzahl an Zielen</value>
+  </data>
+  <data name="RageSkillSettings_NumberOfHitsPerTarget_Caption" xml:space="preserve">
+    <value>Treffer pro Ziel</value>
+  </data>
+  <data name="RageSkillSettings_DelayBetweenHits_Caption" xml:space="preserve">
+    <value>Verzögerung zwischen Treffern</value>
+  </data>
+  <data name="Skill_ExplosionSettings_Caption" xml:space="preserve">
+    <value>Explosionseinstellungen</value>
+  </data>
+  <data name="Skill_RageSettings_Caption" xml:space="preserve">
+    <value>Rage-Einstellungen</value>
   </data>
 </root>

@@ -96,7 +96,7 @@ public class RageSkillAttackAction
             explicitTarget,
             searchCenter,
             map.GetAttackablesInRange(searchCenter, usedSkill.Range).Where(t => t.IsActive()),
-            GetSettings(usedSkill)?.MaximumNumberOfTargets ?? DefaultMaximumTargets);
+            usedSkill.OwnOrBase(s => s.RageSettings)?.MaximumNumberOfTargets ?? DefaultMaximumTargets);
 
         await player.InvokeViewPlugInAsync<IShowRageAttackRangePlugIn>(p => p.ShowRageAttackRangeAsync(skillId, targets)).ConfigureAwait(false);
 
@@ -128,18 +128,12 @@ public class RageSkillAttackAction
         _ = this.RunAttacksAsync(player, skill, targets, isCombo);
     }
 
-    /// <summary>
-    /// Gets the settings of the skill's rage attack (its own or its base skill's), or <c>null</c> if neither has any:
-    /// then the attack keeps OpenMU's rage defaults.
-    /// </summary>
-    private static AreaSkillSettings? GetSettings(Skill skill) => skill.OwnOrBase(s => s.AreaSkillSettings is { MaximumNumberOfTargets: > 0 } a ? a : null);
-
     private async ValueTask RunAttacksAsync(Player player, SkillEntry skill, List<IAttackable> targets, bool isCombo)
     {
         try
         {
-            var settings = GetSettings(skill.Skill!);
-            var hits = Math.Max(1, settings?.MaximumNumberOfHitsPerTarget ?? DefaultHitsPerTarget);
+            var settings = skill.Skill!.OwnOrBase(s => s.RageSettings);
+            var hits = Math.Max(1, settings?.NumberOfHitsPerTarget ?? DefaultHitsPerTarget);
             var delay = settings?.DelayBetweenHits ?? DefaultDelayBetweenHits;
             for (int i = 0; i < hits; i++)
             {

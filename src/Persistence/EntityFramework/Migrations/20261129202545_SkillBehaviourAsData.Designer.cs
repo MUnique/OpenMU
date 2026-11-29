@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 {
     [DbContext(typeof(MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext))]
-    [Migration("20261129164803_SkillBehaviourAsData")]
+    [Migration("20261129202545_SkillBehaviourAsData")]
     partial class SkillBehaviourAsData
     {
         /// <inheritdoc />
@@ -235,18 +235,6 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("EffectRange")
                         .HasColumnType("integer");
 
-                    b.Property<double>("ExplosionChance")
-                        .HasColumnType("double precision");
-
-                    b.Property<double>("ExplosionDamageShare")
-                        .HasColumnType("double precision");
-
-                    b.Property<TimeSpan>("ExplosionDelay")
-                        .HasColumnType("interval");
-
-                    b.Property<short>("ExplosionRadius")
-                        .HasColumnType("smallint");
-
                     b.Property<float>("FrustumDistance")
                         .HasColumnType("real");
 
@@ -263,9 +251,6 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("MaximumNumberOfHitsPerTarget")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("MaximumNumberOfTargets")
                         .HasColumnType("integer");
 
                     b.Property<int>("MinimumNumberOfHitsPerAttack")
@@ -4374,6 +4359,26 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.ToTable("QuestReward", "config");
                 });
 
+            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<TimeSpan>("DelayBetweenHits")
+                        .HasColumnType("interval");
+
+                    b.Property<int>("MaximumNumberOfTargets")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("NumberOfHitsPerTarget")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RageSkillSettings", "config");
+                });
+
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.Rectangle", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4484,6 +4489,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<Guid?>("ElementalModifierTargetId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ExplosionSettingsId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("GameConfigurationId")
                         .HasColumnType("uuid");
 
@@ -4512,6 +4520,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<short>("NumberOfHitsPerAttack")
                         .HasColumnType("smallint");
 
+                    b.Property<Guid?>("RageSettingsId")
+                        .HasColumnType("uuid");
+
                     b.Property<short>("Range")
                         .HasColumnType("smallint");
 
@@ -4534,11 +4545,17 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.HasIndex("ElementalModifierTargetId");
 
+                    b.HasIndex("ExplosionSettingsId")
+                        .IsUnique();
+
                     b.HasIndex("GameConfigurationId");
 
                     b.HasIndex("MagicEffectDefId");
 
                     b.HasIndex("MasterDefinitionId")
+                        .IsUnique();
+
+                    b.HasIndex("RageSettingsId")
                         .IsUnique();
 
                     b.ToTable("Skill", "config");
@@ -4626,6 +4643,29 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.HasIndex("SkillId");
 
                     b.ToTable("SkillEntry", "data");
+                });
+
+            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<double>("Chance")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("DamageShare")
+                        .HasColumnType("double precision");
+
+                    b.Property<TimeSpan>("Delay")
+                        .HasColumnType("interval");
+
+                    b.Property<short>("Radius")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SkillExplosionSettings", "config");
                 });
 
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.StatAttribute", b =>
@@ -6675,6 +6715,11 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .WithMany()
                         .HasForeignKey("ElementalModifierTargetId");
 
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings", "RawExplosionSettings")
+                        .WithOne()
+                        .HasForeignKey("MUnique.OpenMU.Persistence.EntityFramework.Model.Skill", "ExplosionSettingsId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.GameConfiguration", null)
                         .WithMany("RawSkills")
                         .HasForeignKey("GameConfigurationId")
@@ -6689,13 +6734,22 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasForeignKey("MUnique.OpenMU.Persistence.EntityFramework.Model.Skill", "MasterDefinitionId")
                         .OnDelete(DeleteBehavior.Cascade);
 
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings", "RawRageSettings")
+                        .WithOne()
+                        .HasForeignKey("MUnique.OpenMU.Persistence.EntityFramework.Model.Skill", "RageSettingsId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.Navigation("RawAreaSkillSettings");
 
                     b.Navigation("RawElementalModifierTarget");
 
+                    b.Navigation("RawExplosionSettings");
+
                     b.Navigation("RawMagicEffectDef");
 
                     b.Navigation("RawMasterDefinition");
+
+                    b.Navigation("RawRageSettings");
                 });
 
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.SkillCharacterClass", b =>

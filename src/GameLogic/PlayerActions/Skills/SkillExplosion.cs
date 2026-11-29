@@ -10,7 +10,7 @@ using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.Pathfinding;
 
 /// <summary>
-/// The explosion around a hit target, as the <see cref="AreaSkillSettings"/> of the skill (or its base skill) define it.
+/// The explosion around a hit target, as the <see cref="SkillExplosionSettings"/> of the skill (or the nearest skill it replaces) define it.
 /// </summary>
 internal static class SkillExplosion
 {
@@ -23,25 +23,25 @@ internal static class SkillExplosion
     /// <param name="hitInfo">The hit, if it got through.</param>
     public static async ValueTask ApplyAsync(IAttacker attacker, IAttackable target, SkillEntry skillEntry, HitInfo? hitInfo)
     {
-        var settings = skillEntry.Skill?.OwnOrBase(s => s.AreaSkillSettings is { ExplosionChance: > 0 } a ? a : null);
-        if (settings is null || hitInfo is not { } hit)
+        var settings = skillEntry.Skill?.OwnOrBase(s => s.ExplosionSettings);
+        if (settings is not { Chance: > 0 } || hitInfo is not { } hit)
         {
             return;
         }
 
-        if (settings.ExplosionChance < 1 && !Rand.NextRandomBool(settings.ExplosionChance))
+        if (settings.Chance < 1 && !Rand.NextRandomBool(settings.Chance))
         {
             return;
         }
 
-        var damage = (uint)(hit.TotalDamage * settings.ExplosionDamageShare);
-        var radius = settings.ExplosionRadius;
+        var damage = (uint)(hit.TotalDamage * settings.DamageShare);
+        var radius = settings.Radius;
         var inRange = target.CurrentMap?
             .GetAttackablesInRange(target.Position, radius)
             .Where(a => a.GetDistanceTo(target) <= radius)
             .Where(a => IsExplosionTarget(attacker, a)) ?? [];
         var targets = damage < 1 ? [] : inRange;
-        if (settings.ExplosionDelay > TimeSpan.Zero)
+        if (settings.Delay > TimeSpan.Zero)
         {
             if (!targets.Any())
             {
@@ -49,7 +49,7 @@ internal static class SkillExplosion
             }
 
             // The targets are searched again after the delay.
-            await Task.Delay(settings.ExplosionDelay).ConfigureAwait(false);
+            await Task.Delay(settings.Delay).ConfigureAwait(false);
         }
 
         foreach (var explosionTarget in targets)

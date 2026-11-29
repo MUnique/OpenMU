@@ -8,54 +8,38 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence.Initialization.Skills;
 
 /// <summary>
-/// Sets the explosions and target limits of the skills which used to have them in code.
-/// Setting them again is harmless; a skill which doesn't exist is skipped.
+/// Adds the explosion and rage settings of the skills which used to have them in code.
+/// A skill which already has such settings keeps them; a skill which doesn't exist is skipped.
 /// </summary>
 internal static class SkillBehaviours
 {
     /// <summary>
-    /// Sets Fire Scream's explosion and Dark Side's targets and hits.
+    /// Adds Fire Scream's explosion and Dark Side's rage settings.
     /// </summary>
     /// <param name="context">The context.</param>
     /// <param name="gameConfiguration">The game configuration.</param>
-    public static void Apply(IContext context, GameConfiguration gameConfiguration)
+    /// <param name="fireScreamExplodes">If set to <c>false</c>, Fire Scream's explosion is added switched off.</param>
+    public static void Apply(IContext context, GameConfiguration gameConfiguration, bool fireScreamExplodes = true)
     {
         // Fire Scream: 30 % of the hits explode with a tenth of the dealt damage on everything within 2 of the target, 100 ms later.
-        if (Settings(context, gameConfiguration, (short)SkillNumber.FireScream) is { } fireScream)
+        if (gameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.FireScream) is { ExplosionSettings: null } fireScream)
         {
-            fireScream.ExplosionChance = 0.3;
-            fireScream.ExplosionDamageShare = 0.1;
-            fireScream.ExplosionRadius = 2;
-            fireScream.ExplosionDelay = TimeSpan.FromMilliseconds(100);
+            var explosion = context.CreateNew<SkillExplosionSettings>();
+            explosion.Chance = fireScreamExplodes ? 0.3 : 0;
+            explosion.DamageShare = 0.1;
+            explosion.Radius = 2;
+            explosion.Delay = TimeSpan.FromMilliseconds(100);
+            fireScream.ExplosionSettings = explosion;
         }
 
         // Dark Side: the explicit target and the nearest monsters, five at most, each hit twice, 200 ms apart.
-        if (Settings(context, gameConfiguration, (short)SkillNumber.DarkSide) is { } darkSide)
+        if (gameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.DarkSide) is { RageSettings: null } darkSide)
         {
-            darkSide.MaximumNumberOfTargets = 5;
-            darkSide.MinimumNumberOfHitsPerTarget = 2;
-            darkSide.MaximumNumberOfHitsPerTarget = 2;
-            darkSide.DelayBetweenHits = TimeSpan.FromMilliseconds(200);
+            var rage = context.CreateNew<RageSkillSettings>();
+            rage.MaximumNumberOfTargets = 5;
+            rage.NumberOfHitsPerTarget = 2;
+            rage.DelayBetweenHits = TimeSpan.FromMilliseconds(200);
+            darkSide.RageSettings = rage;
         }
-    }
-
-    private static AreaSkillSettings? Settings(IContext context, GameConfiguration gameConfiguration, short number)
-    {
-        if (gameConfiguration.Skills.FirstOrDefault(s => s.Number == number) is not { } skill)
-        {
-            return null;
-        }
-
-        if (skill.AreaSkillSettings is null)
-        {
-            // Plain settings, which change nothing else.
-            skill.AreaSkillSettings = context.CreateNew<AreaSkillSettings>();
-            skill.AreaSkillSettings.MinimumNumberOfHitsPerTarget = 1;
-            skill.AreaSkillSettings.MaximumNumberOfHitsPerTarget = 1;
-            skill.AreaSkillSettings.HitChancePerDistanceMultiplier = 1.0f;
-            skill.AreaSkillSettings.ProjectileCount = 1;
-        }
-
-        return skill.AreaSkillSettings;
     }
 }

@@ -181,6 +181,42 @@ public partial class Skill : MUnique.OpenMU.DataModel.Configuration.Skill, IIden
         set => base.AreaSkillSettings = value;
     }
 
+    /// <summary>
+    /// Gets the raw object of <see cref="ExplosionSettings" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("explosionSettings")]
+    public SkillExplosionSettings RawExplosionSettings
+    {
+        get => base.ExplosionSettings as SkillExplosionSettings;
+        set => base.ExplosionSettings = value;
+    }
+
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override MUnique.OpenMU.DataModel.Configuration.SkillExplosionSettings ExplosionSettings
+    {
+        get => base.ExplosionSettings;
+        set => base.ExplosionSettings = value;
+    }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="RageSettings" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("rageSettings")]
+    public RageSkillSettings RawRageSettings
+    {
+        get => base.RageSettings as RageSkillSettings;
+        set => base.RageSettings = value;
+    }
+
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override MUnique.OpenMU.DataModel.Configuration.RageSkillSettings RageSettings
+    {
+        get => base.RageSettings;
+        set => base.RageSettings = value;
+    }
+
     /// <inheritdoc />
     public override MUnique.OpenMU.DataModel.Configuration.Skill Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration gameConfiguration)
     {

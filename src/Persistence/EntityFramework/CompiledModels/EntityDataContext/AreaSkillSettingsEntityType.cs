@@ -21,7 +21,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 "MUnique.OpenMU.Persistence.EntityFramework.Model.AreaSkillSettings",
                 typeof(MUnique.OpenMU.Persistence.EntityFramework.Model.AreaSkillSettings),
                 baseEntityType,
-                propertyCount: 22,
+                propertyCount: 17,
                 keyCount: 1);
 
             var id = runtimeEntityType.AddProperty(
@@ -58,38 +58,6 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetField("<EffectRange>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 sentinel: 0);
             effectRange.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
-
-            var explosionChance = runtimeEntityType.AddProperty(
-                "ExplosionChance",
-                typeof(double),
-                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetProperty("ExplosionChance", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetField("<ExplosionChance>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                sentinel: 0.0);
-            explosionChance.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
-
-            var explosionDamageShare = runtimeEntityType.AddProperty(
-                "ExplosionDamageShare",
-                typeof(double),
-                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetProperty("ExplosionDamageShare", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetField("<ExplosionDamageShare>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                sentinel: 0.0);
-            explosionDamageShare.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
-
-            var explosionDelay = runtimeEntityType.AddProperty(
-                "ExplosionDelay",
-                typeof(TimeSpan),
-                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetProperty("ExplosionDelay", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetField("<ExplosionDelay>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                sentinel: new TimeSpan(0, 0, 0, 0, 0));
-            explosionDelay.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
-
-            var explosionRadius = runtimeEntityType.AddProperty(
-                "ExplosionRadius",
-                typeof(short),
-                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetProperty("ExplosionRadius", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetField("<ExplosionRadius>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                sentinel: (short)0);
-            explosionRadius.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
             var frustumDistance = runtimeEntityType.AddProperty(
                 "FrustumDistance",
@@ -138,14 +106,6 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetField("<MaximumNumberOfHitsPerTarget>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 sentinel: 0);
             maximumNumberOfHitsPerTarget.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
-
-            var maximumNumberOfTargets = runtimeEntityType.AddProperty(
-                "MaximumNumberOfTargets",
-                typeof(int),
-                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetProperty("MaximumNumberOfTargets", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings).GetField("<MaximumNumberOfTargets>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                sentinel: 0);
-            maximumNumberOfTargets.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
             var minimumNumberOfHitsPerAttack = runtimeEntityType.AddProperty(
                 "MinimumNumberOfHitsPerAttack",

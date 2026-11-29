@@ -12,7 +12,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
     public partial class EntityDataContextModel
     {
         private EntityDataContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("3cbb8f62-52d2-4ebc-b469-c0d618a76835"), entityTypeCount: 133)
+            : base(skipDetectChanges: false, modelId: new Guid("08639329-a81e-46d1-9999-eec2191d5640"), entityTypeCount: 135)
         {
         }
 
@@ -137,6 +137,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             var questMonsterKillRequirement = QuestMonsterKillRequirementEntityType.Create(this);
             var questMonsterKillRequirementState = QuestMonsterKillRequirementStateEntityType.Create(this);
             var questReward = QuestRewardEntityType.Create(this);
+            var rageSkillSettings = RageSkillSettingsEntityType.Create(this);
             var rectangle = RectangleEntityType.Create(this);
             var simpleCraftingSettings = SimpleCraftingSettingsEntityType.Create(this);
             var skill = SkillEntityType.Create(this);
@@ -144,6 +145,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             var skillComboDefinition = SkillComboDefinitionEntityType.Create(this);
             var skillComboStep = SkillComboStepEntityType.Create(this);
             var skillEntry = SkillEntryEntityType.Create(this);
+            var skillExplosionSettings = SkillExplosionSettingsEntityType.Create(this);
             var statAttribute = StatAttributeEntityType.Create(this);
             var statAttributeDefinition = StatAttributeDefinitionEntityType.Create(this);
             var systemConfiguration = SystemConfigurationEntityType.Create(this);
@@ -398,9 +400,11 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             SimpleCraftingSettingsEntityType.CreateForeignKey2(simpleCraftingSettings, weightedValueTable);
             SkillEntityType.CreateForeignKey1(skill, areaSkillSettings);
             SkillEntityType.CreateForeignKey2(skill, attributeDefinition);
-            SkillEntityType.CreateForeignKey3(skill, gameConfiguration);
-            SkillEntityType.CreateForeignKey4(skill, magicEffectDefinition);
-            SkillEntityType.CreateForeignKey5(skill, masterSkillDefinition);
+            SkillEntityType.CreateForeignKey3(skill, skillExplosionSettings);
+            SkillEntityType.CreateForeignKey4(skill, gameConfiguration);
+            SkillEntityType.CreateForeignKey5(skill, magicEffectDefinition);
+            SkillEntityType.CreateForeignKey6(skill, masterSkillDefinition);
+            SkillEntityType.CreateForeignKey7(skill, rageSkillSettings);
             SkillCharacterClassEntityType.CreateForeignKey1(skillCharacterClass, characterClass);
             SkillCharacterClassEntityType.CreateForeignKey2(skillCharacterClass, skill);
             SkillComboStepEntityType.CreateForeignKey1(skillComboStep, skillComboDefinition);
@@ -538,6 +542,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             QuestMonsterKillRequirementEntityType.CreateAnnotations(questMonsterKillRequirement);
             QuestMonsterKillRequirementStateEntityType.CreateAnnotations(questMonsterKillRequirementState);
             QuestRewardEntityType.CreateAnnotations(questReward);
+            RageSkillSettingsEntityType.CreateAnnotations(rageSkillSettings);
             RectangleEntityType.CreateAnnotations(rectangle);
             SimpleCraftingSettingsEntityType.CreateAnnotations(simpleCraftingSettings);
             SkillEntityType.CreateAnnotations(skill);
@@ -545,6 +550,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             SkillComboDefinitionEntityType.CreateAnnotations(skillComboDefinition);
             SkillComboStepEntityType.CreateAnnotations(skillComboStep);
             SkillEntryEntityType.CreateAnnotations(skillEntry);
+            SkillExplosionSettingsEntityType.CreateAnnotations(skillExplosionSettings);
             StatAttributeEntityType.CreateAnnotations(statAttribute);
             StatAttributeDefinitionEntityType.CreateAnnotations(statAttributeDefinition);
             SystemConfigurationEntityType.CreateAnnotations(systemConfiguration);

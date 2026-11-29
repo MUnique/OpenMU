@@ -98,31 +98,6 @@ public partial class AreaSkillSettings
     /// </summary>
     public int EffectRange { get; set; }
 
-    /// <summary>
-    /// Gets or sets the chance that a hit target explodes and damages the attackables around it. 0 means no explosion.
-    /// </summary>
-    public double ExplosionChance { get; set; }
-
-    /// <summary>
-    /// Gets or sets the share of the hit's total damage which the explosion deals to each attackable around the target.
-    /// </summary>
-    public double ExplosionDamageShare { get; set; }
-
-    /// <summary>
-    /// Gets or sets the radius of the explosion around the hit target.
-    /// </summary>
-    public short ExplosionRadius { get; set; }
-
-    /// <summary>
-    /// Gets or sets the time between the hit and the explosion's damage.
-    /// </summary>
-    public TimeSpan ExplosionDelay { get; set; }
-
-    /// <summary>
-    /// Gets or sets the maximum number of targets of one rage attack, like the one of Dark Side. 0 means no limit.
-    /// </summary>
-    public int MaximumNumberOfTargets { get; set; }
-
     /// <inheritdoc />
     public override string ToString()
     {
