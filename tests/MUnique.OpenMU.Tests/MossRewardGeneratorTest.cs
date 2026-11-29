@@ -406,12 +406,12 @@ public class MossRewardGeneratorTest
     {
         var reward = new MossRewardItem { Weight = 3, MaximumLevel = 8, ExcellentChancePercentage = 0 };
 
-        Assert.That(reward.GetOverrideCount(), Is.EqualTo(3));
+        Assert.That(reward.OverrideCount, Is.EqualTo(3));
 
         reward.ClearOverrides();
 
-        Assert.That(reward.GetOverrideCount(), Is.Zero);
-        Assert.That(new MossRewardItem().GetOverrideCount(), Is.Zero);
+        Assert.That(reward.OverrideCount, Is.Zero);
+        Assert.That(new MossRewardItem().OverrideCount, Is.Zero);
     }
 
     /// <summary>
@@ -480,7 +480,7 @@ public class MossRewardGeneratorTest
             Assert.That(normal.ExcellentChancePercentage, Is.EqualTo(0), $"{rare}");
 
             var commonRewards = group.Rewards.Where(reward => !reward.Announce && !Equals(new ItemIdentifier(reward.ItemNumber, reward.ItemGroup), rare));
-            Assert.That(commonRewards, Has.All.Matches<MossRewardItem>(reward => reward.GetOverrideCount() == 0));
+            Assert.That(commonRewards, Has.All.Matches<MossRewardItem>(reward => reward.OverrideCount == 0));
         }
     }
 

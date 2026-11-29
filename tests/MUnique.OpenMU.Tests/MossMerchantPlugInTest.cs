@@ -318,7 +318,7 @@ public class MossMerchantPlugInTest
         Assert.That(copy.Price, Is.EqualTo(123));
         Assert.That(copy.Defaults.SkillChancePercentage, Is.EqualTo(77));
         Assert.That(copy.RewardGroups.Select(group => group.Rewards.Count), Is.EqualTo(configuration.RewardGroups.Select(group => group.Rewards.Count)));
-        Assert.That(copy.RewardGroups.SelectMany(group => group.Rewards).Sum(reward => reward.GetOverrideCount()), Is.EqualTo(configuration.RewardGroups.SelectMany(group => group.Rewards).Sum(reward => reward.GetOverrideCount())));
+        Assert.That(copy.RewardGroups.SelectMany(group => group.Rewards).Sum(reward => reward.OverrideCount), Is.EqualTo(configuration.RewardGroups.SelectMany(group => group.Rewards).Sum(reward => reward.OverrideCount)));
         Assert.That(copy.Timetable, Is.EqualTo(configuration.Timetable));
     }
 

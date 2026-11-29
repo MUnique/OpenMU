@@ -71,7 +71,7 @@ public class MossMerchantPlugIn : PeriodicTaskBasePlugIn<MossMerchantConfigurati
             return;
         }
 
-        var configuration = this.Configuration ?? (this._defaultConfiguration ??= (MossMerchantConfiguration)this.CreateDefaultConfig());
+        var configuration = this.Configuration ?? this.GetDefaultConfiguration();
         var rewardGroup = configuration.RewardGroups.FirstOrDefault(group => group.MossItemGroup == shopItem.Group && group.MossItemNumber == shopItem.Number);
         if (rewardGroup is null)
         {
@@ -213,6 +213,15 @@ public class MossMerchantPlugIn : PeriodicTaskBasePlugIn<MossMerchantConfigurati
     private static LocalizedString GetMessage(LocalizedString configured, LocalizedString defaultMessage)
     {
         return string.IsNullOrEmpty(configured.ValueInNeutralLanguage) ? defaultMessage : configured;
+    }
+
+    /// <summary>
+    /// Gets the default configuration, created only once.
+    /// </summary>
+    /// <returns>The default configuration.</returns>
+    private MossMerchantConfiguration GetDefaultConfiguration()
+    {
+        return this._defaultConfiguration ??= (MossMerchantConfiguration)this.CreateDefaultConfig();
     }
 
     private async ValueTask SpawnMerchantAsync(MossMerchantState state, MonsterDefinition definition, MonsterSpawnArea spawnArea, int spawnIndex, ILogger logger)

@@ -223,7 +223,7 @@ public partial class MossRewardGroupTable : InputBase<IList<MossRewardGroup>>
         /// <summary>
         /// Gets the number of overrides, including the weight.
         /// </summary>
-        public int OverrideCount => this.Model.GetOverrideCount();
+        public int OverrideCount => this.Model.OverrideCount;
 
         /// <summary>
         /// Gets or sets the item which can be won.

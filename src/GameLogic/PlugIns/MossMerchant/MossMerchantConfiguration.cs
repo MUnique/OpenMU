@@ -18,12 +18,12 @@ public class MossMerchantConfiguration : PeriodicTaskConfiguration
     /// The default price of one gamble. The client shows the price from its own item data, so its
     /// <c>buyPrice</c> has to match.
     /// </summary>
-    public const long DefaultPrice = 1_000_000;
+    public static readonly long DefaultPrice = 1_000_000;
 
     /// <summary>
     /// The monster number of the moss merchant NPC.
     /// </summary>
-    public const short DefaultMerchantNumber = 492;
+    public static readonly short DefaultMerchantNumber = 492;
 
     /// <summary>
     /// The default time which the merchant stays.

@@ -109,6 +109,30 @@ public sealed class MossRewardItem
     public byte? MaximumExcellentOptions { get; set; }
 
     /// <summary>
+    /// Gets the number of values which replace the default values.
+    /// </summary>
+    public int OverrideCount
+    {
+        get
+        {
+            return new object?[]
+            {
+                this.Weight,
+                this.MinimumLevel,
+                this.MaximumLevel,
+                this.SkillChancePercentage,
+                this.LuckChancePercentage,
+                this.AdditionalOptionChancePercentage,
+                this.MinimumAdditionalOptionLevel,
+                this.MaximumAdditionalOptionLevel,
+                this.ExcellentChancePercentage,
+                this.MinimumExcellentOptions,
+                this.MaximumExcellentOptions,
+            }.Count(value => value is not null);
+        }
+    }
+
+    /// <summary>
     /// Resolves this reward against the <paramref name="defaults"/>.
     /// </summary>
     /// <param name="defaults">The default values.</param>
@@ -129,28 +153,6 @@ public sealed class MossRewardItem
             MinimumExcellentOptions = this.MinimumExcellentOptions ?? defaults.MinimumExcellentOptions,
             MaximumExcellentOptions = this.MaximumExcellentOptions ?? defaults.MaximumExcellentOptions,
         };
-    }
-
-    /// <summary>
-    /// Counts the values which replace the default values.
-    /// </summary>
-    /// <returns>The number of overridden values.</returns>
-    public int GetOverrideCount()
-    {
-        return new object?[]
-        {
-            this.Weight,
-            this.MinimumLevel,
-            this.MaximumLevel,
-            this.SkillChancePercentage,
-            this.LuckChancePercentage,
-            this.AdditionalOptionChancePercentage,
-            this.MinimumAdditionalOptionLevel,
-            this.MaximumAdditionalOptionLevel,
-            this.ExcellentChancePercentage,
-            this.MinimumExcellentOptions,
-            this.MaximumExcellentOptions,
-        }.Count(value => value is not null);
     }
 
     /// <summary>
