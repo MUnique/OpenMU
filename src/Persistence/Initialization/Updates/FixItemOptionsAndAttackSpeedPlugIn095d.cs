@@ -32,8 +32,10 @@ public class FixItemOptionsAndAttackSpeedPlugIn095D : FixItemOptionsAndAttackSpe
         if (installedVersion is null)
         {
             await this.ApplyAsync(context, gameConfiguration).ConfigureAwait(false);
+            return;
         }
-        else if (installedVersion < this.Version)
+
+        if (installedVersion < this.Version)
         {
             this.RepairExcellentWizardryDamageOptions(gameConfiguration);
         }

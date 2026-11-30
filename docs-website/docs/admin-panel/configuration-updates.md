@@ -52,10 +52,13 @@ the admin panel keeps running, so you can apply the update here. Then use
 
 ## Excellent wizardry damage repair
 
-Version 2 of the item options and attack speed update repairs the excellent wizardry damage option.
+Version 2 repairs the excellent wizardry damage option.
+It is part of the item options and attack speed update.
 This applies to 0.95d and Season 6 configurations.
-Version 1 could make that option increase physical damage instead of wizardry damage.
-The repair changes the affected damage target without reapplying the earlier attack-speed and item changes.
+Version 1 could make this option increase physical damage.
+The correct target is wizardry damage.
+The repair changes only the affected damage target.
+The earlier attack-speed and item changes are not reapplied.
 Fresh databases already contain the correct option.
 
 ## At startup
