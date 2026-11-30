@@ -37,6 +37,12 @@ public partial class SkillExplosionSettings
     /// </summary>
     public TimeSpan Delay { get; set; }
 
+    /// <summary>
+    /// Gets or sets the skill which the attacker shows on each target of the explosion, e.g. Explosion (79) for Fire Scream.
+    /// Without it, the explosion's damage comes without an animation.
+    /// </summary>
+    public virtual Skill? Skill { get; set; }
+
     /// <inheritdoc />
     public override string ToString()
     {

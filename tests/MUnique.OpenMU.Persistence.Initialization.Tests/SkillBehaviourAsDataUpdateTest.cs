@@ -34,7 +34,7 @@ internal class SkillBehaviourAsDataUpdateTest
         var (context, gameConfiguration) = await CreateAsync().ConfigureAwait(false);
         using var _ = context;
         var expected = Describe(gameConfiguration);
-        Assert.That(expected, Does.Contain("78: 0.3 0.1 2 00:00:00.1000000 | ")
+        Assert.That(expected, Does.Contain("78: 0.3 0.1 2 00:00:00.1000000 79 | ")
             .And.Contain("| 5 2 00:00:00.2000000"));
 
         // As before the update: neither skill has the settings.
@@ -54,7 +54,7 @@ internal class SkillBehaviourAsDataUpdateTest
 
         await new SkillBehaviourAsDataUpdatePlugIn().ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
 
-        Assert.That(Describe(gameConfiguration), Is.EqualTo(expected.Replace("78: 0.3 ", $"78: {expectedChance} ")));
+        Assert.That(Describe(gameConfiguration), Is.EqualTo(expected.Replace("78: 0.3 ", $"78: {expectedChance} ", StringComparison.Ordinal)));
         Assert.That(gameConfiguration.PlugInConfigurations.Any(c => c.TypeId == OldPlugIn), Is.False);
     }
 
@@ -88,6 +88,6 @@ internal class SkillBehaviourAsDataUpdateTest
     private static string Describe(GameConfiguration gameConfiguration) => string.Join(
         "\n",
         gameConfiguration.Skills.Where(s => Skills.Contains(s.Number)).OrderBy(s => s.Number).Select(s =>
-            $"{s.Number}: {s.ExplosionSettings?.Chance} {s.ExplosionSettings?.DamageShare} {s.ExplosionSettings?.Radius} {s.ExplosionSettings?.Delay} |"
+            $"{s.Number}: {s.ExplosionSettings?.Chance} {s.ExplosionSettings?.DamageShare} {s.ExplosionSettings?.Radius} {s.ExplosionSettings?.Delay} {s.ExplosionSettings?.Skill?.Number} |"
             + $" {s.RageSettings?.MaximumNumberOfTargets} {s.RageSettings?.NumberOfHitsPerTarget} {s.RageSettings?.DelayBetweenHits}"));
 }

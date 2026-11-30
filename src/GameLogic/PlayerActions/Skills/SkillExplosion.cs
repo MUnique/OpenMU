@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.Skills;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.NPC;
+using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Pathfinding;
 
 /// <summary>
@@ -56,6 +57,11 @@ internal static class SkillExplosion
         {
             if (explosionTarget.IsActive())
             {
+                if (settings.Skill is { } explosionSkill && attacker is IObservable observable)
+                {
+                    await observable.ForEachWorldObserverAsync<IShowSkillAnimationPlugIn>(p => p.ShowSkillAnimationAsync(attacker, explosionTarget, explosionSkill, true), true).ConfigureAwait(false);
+                }
+
                 await explosionTarget.ApplyDamageAsync(attacker, damage).ConfigureAwait(false);
             }
         }

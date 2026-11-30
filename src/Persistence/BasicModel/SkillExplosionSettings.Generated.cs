@@ -25,6 +25,24 @@ public partial class SkillExplosionSettings : MUnique.OpenMU.DataModel.Configura
     /// </summary>
     public Guid Id { get; set; }
     
+    /// <summary>
+    /// Gets the raw object of <see cref="Skill" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("skill")]
+    public Skill RawSkill
+    {
+        get => base.Skill as Skill;
+        set => base.Skill = value;
+    }
+
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override MUnique.OpenMU.DataModel.Configuration.Skill Skill
+    {
+        get => base.Skill;
+        set => base.Skill = value;
+    }
+
     /// <inheritdoc />
     public override MUnique.OpenMU.DataModel.Configuration.SkillExplosionSettings Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration gameConfiguration)
     {

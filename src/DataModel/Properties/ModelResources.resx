@@ -6766,6 +6766,9 @@
   <data name="SkillExplosionSettings_Delay_Caption" xml:space="preserve">
     <value>Delay</value>
   </data>
+  <data name="SkillExplosionSettings_Skill_Caption" xml:space="preserve">
+    <value>Skill</value>
+  </data>
   <data name="RageSkillSettings_TypeCaption" xml:space="preserve">
     <value>Rage Skill Settings</value>
   </data>

@@ -21,7 +21,7 @@ internal static class SkillBehaviours
     /// <param name="fireScreamExplodes">If set to <c>false</c>, Fire Scream's explosion is added switched off.</param>
     public static void Apply(IContext context, GameConfiguration gameConfiguration, bool fireScreamExplodes = true)
     {
-        // Fire Scream: 30 % of the hits explode with a tenth of the dealt damage on everything within 2 of the target, 100 ms later.
+        // Fire Scream: 30 % of the hits explode with a tenth of the dealt damage on everything within 2 of the target, 100 ms later, shown as the Explosion skill (79).
         if (gameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.FireScream) is { ExplosionSettings: null } fireScream)
         {
             var explosion = context.CreateNew<SkillExplosionSettings>();
@@ -29,6 +29,7 @@ internal static class SkillBehaviours
             explosion.DamageShare = 0.1;
             explosion.Radius = 2;
             explosion.Delay = TimeSpan.FromMilliseconds(100);
+            explosion.Skill = gameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.Explosion79);
             fireScream.ExplosionSettings = explosion;
         }
 

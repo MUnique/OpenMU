@@ -3798,6 +3798,9 @@
   <data name="SkillExplosionSettings_Delay_Caption" xml:space="preserve">
     <value>Verzögerung</value>
   </data>
+  <data name="SkillExplosionSettings_Skill_Caption" xml:space="preserve">
+    <value>Fähigkeit</value>
+  </data>
   <data name="RageSkillSettings_TypeCaption" xml:space="preserve">
     <value>Rage-Skill-Einstellungen</value>
   </data>

@@ -6637,6 +6637,9 @@
   <data name="SkillExplosionSettings_Delay_Caption" xml:space="preserve">
     <value>延迟</value>
   </data>
+  <data name="SkillExplosionSettings_Skill_Caption" xml:space="preserve">
+    <value>技能</value>
+  </data>
   <data name="RageSkillSettings_TypeCaption" xml:space="preserve">
     <value>狂暴技能设置</value>
   </data>

@@ -12,7 +12,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
     public partial class EntityDataContextModel
     {
         private EntityDataContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("08639329-a81e-46d1-9999-eec2191d5640"), entityTypeCount: 135)
+            : base(skipDetectChanges: false, modelId: new Guid("743ac5b2-6da1-424e-94fa-324cc93e7ef6"), entityTypeCount: 135)
         {
         }
 
@@ -411,6 +411,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             SkillComboStepEntityType.CreateForeignKey2(skillComboStep, skill);
             SkillEntryEntityType.CreateForeignKey1(skillEntry, character);
             SkillEntryEntityType.CreateForeignKey2(skillEntry, skill);
+            SkillExplosionSettingsEntityType.CreateForeignKey1(skillExplosionSettings, skill);
             StatAttributeEntityType.CreateForeignKey1(statAttribute, account);
             StatAttributeEntityType.CreateForeignKey2(statAttribute, character);
             StatAttributeEntityType.CreateForeignKey3(statAttribute, attributeDefinition);

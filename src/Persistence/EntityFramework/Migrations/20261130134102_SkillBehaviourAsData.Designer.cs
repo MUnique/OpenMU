@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 {
     [DbContext(typeof(MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext))]
-    [Migration("20261129202545_SkillBehaviourAsData")]
+    [Migration("20261130134102_SkillBehaviourAsData")]
     partial class SkillBehaviourAsData
     {
         /// <inheritdoc />
@@ -4663,7 +4663,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<short>("Radius")
                         .HasColumnType("smallint");
 
+                    b.Property<Guid?>("SkillId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("SkillId");
 
                     b.ToTable("SkillExplosionSettings", "config");
                 });
@@ -6792,6 +6797,15 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasForeignKey("CharacterId")
                         .OnDelete(DeleteBehavior.Cascade);
 
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.Skill", "RawSkill")
+                        .WithMany()
+                        .HasForeignKey("SkillId");
+
+                    b.Navigation("RawSkill");
+                });
+
+            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings", b =>
+                {
                     b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.Skill", "RawSkill")
                         .WithMany()
                         .HasForeignKey("SkillId");

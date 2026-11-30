@@ -86,7 +86,7 @@ internal sealed partial class GameConfigurationLoader
         "select \"Id\", \"CustomConfiguration\", \"CustomPlugInSource\", \"ExternalAssemblyName\", \"GameConfigurationId\", \"IsActive\", \"TypeId\" from config.\"PlugInConfiguration\"",
         "select \"Id\", \"AreaSkillSettingsId\", \"AttackDamage\", \"DamageType\", \"ElementalModifierTargetId\", \"ExplosionSettingsId\", \"GameConfigurationId\", \"ImplicitTargetRange\", \"MagicEffectDefId\", \"MasterDefinitionId\", \"MovesTarget\", \"MovesToTarget\", \"Name\", \"Number\", \"NumberOfHitsPerAttack\", \"RageSettingsId\", \"Range\", \"SkillType\", \"SkipElementalModifier\", \"Target\", \"TargetRestriction\" from config.\"Skill\"",
         "select \"Id\", \"DelayBetweenHits\", \"DelayPerOneDistance\", \"EffectRange\", \"FrustumDistance\", \"FrustumEndWidth\", \"FrustumStartWidth\", \"HitChancePerDistanceMultiplier\", \"MaximumNumberOfHitsPerAttack\", \"MaximumNumberOfHitsPerTarget\", \"MinimumNumberOfHitsPerAttack\", \"MinimumNumberOfHitsPerTarget\", \"ProjectileCount\", \"TargetAreaDiameter\", \"UseDeferredHits\", \"UseFrustumFilter\", \"UseTargetAreaFilter\" from config.\"AreaSkillSettings\"",
-        "select \"Id\", \"Chance\", \"DamageShare\", \"Delay\", \"Radius\" from config.\"SkillExplosionSettings\"",
+        "select \"Id\", \"Chance\", \"DamageShare\", \"Delay\", \"Radius\", \"SkillId\" from config.\"SkillExplosionSettings\"",
         "select \"Id\", \"Aggregation\", \"DisplayValueFormula\", \"ExtendsDuration\", \"MaximumLevel\", \"MinimumLevel\", \"Rank\", \"ReplacedSkillId\", \"RootId\", \"TargetAttributeId\", \"ValueFormula\" from config.\"MasterSkillDefinition\"",
         "select \"Id\", \"DelayBetweenHits\", \"MaximumNumberOfTargets\", \"NumberOfHitsPerTarget\" from config.\"RageSkillSettings\"",
         "select \"Id\", \"Costs\", \"GameConfigurationId\", \"GateId\", \"Index\", \"IsWarpable\", \"LevelRequirement\", \"Name\" from config.\"WarpInfo\"",
@@ -253,7 +253,7 @@ internal sealed partial class GameConfigurationLoader
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.AreaSkillSettings> _AreaSkillSettings = new();
     private readonly global::System.Collections.Generic.List<global::MUnique.OpenMU.Persistence.EntityFramework.Model.AreaSkillSettings> _AreaSkillSettingsRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings> _SkillExplosionSettings = new();
-    private readonly global::System.Collections.Generic.List<global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings> _SkillExplosionSettingsRows = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings Entity, global::System.Guid? Key0)> _SkillExplosionSettingsRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinition> _MasterSkillDefinition = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinition Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _MasterSkillDefinitionRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings> _RageSkillSettings = new();
@@ -1730,8 +1730,9 @@ internal sealed partial class GameConfigurationLoader
             entity.DamageShare = reader.GetDouble(2);
             entity.Delay = reader.GetFieldValue<global::System.TimeSpan>(3);
             entity.Radius = reader.GetInt16(4);
+            if (!reader.IsDBNull(5)) { entity.SkillId = reader.GetGuid(5); }
             this._SkillExplosionSettings[entity.Id] = entity;
-            this._SkillExplosionSettingsRows.Add(entity);
+            this._SkillExplosionSettingsRows.Add((entity, reader.IsDBNull(5) ? null : reader.GetGuid(5)));
         }
     }
 
@@ -2588,6 +2589,14 @@ internal sealed partial class GameConfigurationLoader
             if (row.Key1 is { } id)
             {
                 row.Entity.RawElementalModifierTarget = this.GetAttributeDefinition(id);
+            }
+        }
+
+        foreach (var row in this._SkillExplosionSettingsRows)
+        {
+            if (row.Key0 is { } id)
+            {
+                row.Entity.RawSkill = this.GetSkill(id);
             }
         }
 

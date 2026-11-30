@@ -3313,6 +3313,7 @@ internal sealed class BasicModelConverter
         target.DamageShare = source.DamageShare;
         target.Radius = source.Radius;
         target.Delay = source.Delay;
+        target.Skill = (MUnique.OpenMU.DataModel.Configuration.Skill)this.ConvertObject(source.Skill)!;
         return target;
     }
 

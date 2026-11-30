@@ -46,6 +46,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                 columns: table => new
                 {
                     Id = table.Column<Guid>(type: "uuid", nullable: false),
+                    SkillId = table.Column<Guid>(type: "uuid", nullable: true),
                     Chance = table.Column<double>(type: "double precision", nullable: false),
                     DamageShare = table.Column<double>(type: "double precision", nullable: false),
                     Radius = table.Column<short>(type: "smallint", nullable: false),
@@ -54,6 +55,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_SkillExplosionSettings", x => x.Id);
+                    table.ForeignKey(
+                        name: "FK_SkillExplosionSettings_Skill_SkillId",
+                        column: x => x.SkillId,
+                        principalSchema: "config",
+                        principalTable: "Skill",
+                        principalColumn: "Id");
                 });
 
             migrationBuilder.CreateIndex(
@@ -69,6 +76,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                 table: "Skill",
                 column: "RageSettingsId",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_SkillExplosionSettings_SkillId",
+                schema: "config",
+                table: "SkillExplosionSettings",
+                column: "SkillId");
 
             migrationBuilder.AddForeignKey(
                 name: "FK_Skill_RageSkillSettings_RageSettingsId",

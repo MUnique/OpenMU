@@ -153,6 +153,7 @@ duel or a guild war.
 | Damage share | Share of the hit's total damage which each attackable around the target gets, e.g. 0.1 for a tenth. |
 | Radius | Radius around the hit target, in tiles. |
 | Delay | Time between the hit and the explosion's damage. |
+| Skill | Skill which the attacker shows on each exploded target, so clients play its animation. Fire Scream: *Explosion* (79). Empty: damage only. |
 
 Fire Scream's explosion used to be the *Fire Scream* plugin. The plugin is gone;
 the configuration update *Skill behaviour as data* moved its effect into these

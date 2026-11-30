@@ -28,6 +28,32 @@ internal partial class SkillExplosionSettings : MUnique.OpenMU.DataModel.Configu
     /// </summary>
     public Guid Id { get; set; }
     
+    /// <summary>
+    /// Gets or sets the identifier of <see cref="Skill"/>.
+    /// </summary>
+    public Guid? SkillId { get; set; }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="Skill" />.
+    /// </summary>
+    [ForeignKey(nameof(SkillId))]
+    public Skill RawSkill
+    {
+        get => base.Skill as Skill;
+        set => base.Skill = value;
+    }
+
+    /// <inheritdoc/>
+    [NotMapped]
+    public override MUnique.OpenMU.DataModel.Configuration.Skill Skill
+    {
+        get => base.Skill;set
+        {
+            base.Skill = value;
+            this.SkillId = this.RawSkill?.Id;
+        }
+    }
+
     /// <inheritdoc />
     public override MUnique.OpenMU.DataModel.Configuration.SkillExplosionSettings Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration gameConfiguration)
     {
