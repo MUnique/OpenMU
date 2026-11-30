@@ -4,6 +4,9 @@
 
 namespace MUnique.OpenMU.GameLogic.PlugIns.MossMerchant;
 
+using System.ComponentModel;
+using System.Text.Json.Serialization;
+
 /// <summary>
 /// One possible outcome of a gamble: an item and the values which differ from the
 /// <see cref="MossMerchantConfiguration.Defaults"/>.
@@ -111,26 +114,20 @@ public sealed class MossRewardItem
     /// <summary>
     /// Gets the number of values which replace the default values.
     /// </summary>
-    public int OverrideCount
-    {
-        get
-        {
-            return new object?[]
-            {
-                this.Weight,
-                this.MinimumLevel,
-                this.MaximumLevel,
-                this.SkillChancePercentage,
-                this.LuckChancePercentage,
-                this.AdditionalOptionChancePercentage,
-                this.MinimumAdditionalOptionLevel,
-                this.MaximumAdditionalOptionLevel,
-                this.ExcellentChancePercentage,
-                this.MinimumExcellentOptions,
-                this.MaximumExcellentOptions,
-            }.Count(value => value is not null);
-        }
-    }
+    [JsonIgnore]
+    [Browsable(false)]
+    public int OverrideCount =>
+        (this.Weight.HasValue ? 1 : 0)
+        + (this.MinimumLevel.HasValue ? 1 : 0)
+        + (this.MaximumLevel.HasValue ? 1 : 0)
+        + (this.SkillChancePercentage.HasValue ? 1 : 0)
+        + (this.LuckChancePercentage.HasValue ? 1 : 0)
+        + (this.AdditionalOptionChancePercentage.HasValue ? 1 : 0)
+        + (this.MinimumAdditionalOptionLevel.HasValue ? 1 : 0)
+        + (this.MaximumAdditionalOptionLevel.HasValue ? 1 : 0)
+        + (this.ExcellentChancePercentage.HasValue ? 1 : 0)
+        + (this.MinimumExcellentOptions.HasValue ? 1 : 0)
+        + (this.MaximumExcellentOptions.HasValue ? 1 : 0);
 
     /// <summary>
     /// Resolves this reward against the <paramref name="defaults"/>.

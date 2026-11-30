@@ -18,12 +18,12 @@ public class MossMerchantConfiguration : PeriodicTaskConfiguration
     /// The default price of one gamble. The client shows the price from its own item data, so its
     /// <c>buyPrice</c> has to match.
     /// </summary>
-    public static readonly long DefaultPrice = 1_000_000;
+    public const long DefaultPrice = 1_000_000;
 
     /// <summary>
     /// The monster number of the moss merchant NPC.
     /// </summary>
-    public static readonly short DefaultMerchantNumber = 492;
+    public const short DefaultMerchantNumber = 492;
 
     /// <summary>
     /// The default time which the merchant stays.
@@ -34,6 +34,8 @@ public class MossMerchantConfiguration : PeriodicTaskConfiguration
     /// The default times at which the merchant appears.
     /// </summary>
     public static readonly IReadOnlyList<TimeOnly> DefaultTimetable = [new(2, 0), new(8, 0), new(14, 0), new(20, 0)];
+
+    private IList<MossRewardGroup>? _rewardGroups;
 
     /// <summary>
     /// Gets the default message which is shown when the merchant appears, also if none is configured.
@@ -73,33 +75,23 @@ public class MossMerchantConfiguration : PeriodicTaskConfiguration
     /// Gets or sets the reward groups, one for each item of the moss shop.
     /// </summary>
     [Browsable(false)]
-    public IList<MossRewardGroup> RewardGroups { get; set; } = MossRewardDefaults.CreateRewardGroups();
+    public IList<MossRewardGroup> RewardGroups
+    {
+        get => this._rewardGroups ??= MossRewardDefaults.CreateRewardGroups();
+        set => this._rewardGroups = value;
+    }
 
     /// <summary>
-    /// Gets the end of the appearance which is active at the specified time.
+    /// Creates a new configuration populated with the default reward groups.
     /// </summary>
-    /// <param name="utcNow">The current time, in UTC.</param>
-    /// <param name="serverTimeZone">The time zone in which the times of the timetable are defined.</param>
-    /// <returns>The end of the appearance, in UTC; or <see langword="null"/> if he doesn't appear at this time.</returns>
-    public DateTime? GetActiveWindowEndUtc(DateTime utcNow, TimeZoneInfo serverTimeZone)
+    /// <returns>The default configuration.</returns>
+    public static MossMerchantConfiguration CreateWithDefaults() => new()
     {
-        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utcNow, serverTimeZone));
-        DateTime? latestEnd = null;
-
-        // Yesterday as well, because an appearance can last over midnight.
-        foreach (var date in new[] { today.AddDays(-1), today })
-        {
-            foreach (var time in this.Timetable)
-            {
-                var startUtc = TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(time, DateTimeKind.Unspecified), serverTimeZone);
-                var endUtc = startUtc.Add(this.TaskDuration);
-                if (startUtc <= utcNow && utcNow < endUtc && (latestEnd is null || endUtc > latestEnd))
-                {
-                    latestEnd = endUtc;
-                }
-            }
-        }
-
-        return latestEnd;
-    }
+        PreStartMessageDelay = TimeSpan.Zero,
+        TaskDuration = DefaultDuration,
+        StartMessage = DefaultStartMessage,
+        EndMessage = DefaultEndMessage,
+        Timetable = DefaultTimetable.ToList(),
+        RewardGroups = MossRewardDefaults.CreateRewardGroups(),
+    };
 }

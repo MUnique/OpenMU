@@ -20,18 +20,6 @@ public sealed class MossRewardGenerator(IRandomizer randomizer)
     private readonly MossRewardEnhancer _enhancer = new(randomizer);
 
     /// <summary>
-    /// Generates a reward of the specified group.
-    /// </summary>
-    /// <param name="configuration">The game configuration which contains the item definitions.</param>
-    /// <param name="group">The reward group.</param>
-    /// <param name="defaults">The default values of the rewards.</param>
-    /// <returns>The generated item, or <c>null</c> if no reward could be resolved.</returns>
-    public Item? Generate(GameConfiguration configuration, MossRewardGroup group, MossRewardProfile defaults)
-    {
-        return this.GenerateReward(configuration, group, defaults)?.Item;
-    }
-
-    /// <summary>
     /// Generates a reward of the specified group and returns it together with the selected reward entry.
     /// </summary>
     /// <param name="configuration">The game configuration which contains the item definitions.</param>
@@ -40,35 +28,50 @@ public sealed class MossRewardGenerator(IRandomizer randomizer)
     /// <returns>The generated item and its selected reward entry, or <c>null</c> if no reward could be resolved.</returns>
     public (Item Item, MossRewardItem SelectedReward)? GenerateReward(GameConfiguration configuration, MossRewardGroup group, MossRewardProfile defaults)
     {
-        var candidates = group.Rewards
-            .Select(reward => (Reward: reward, Profile: reward.Resolve(defaults), Definition: FindDefinition(configuration, reward)))
-            .Where(candidate => candidate.Profile.Weight > 0 && candidate.Definition is not null)
-            .ToList();
+        var activeItems = BuildActiveRewardItemLookup(configuration);
+        var candidates = new List<(MossRewardItem Reward, int Weight, ItemDefinition Definition)>();
+        foreach (var reward in group.Rewards)
+        {
+            var weight = reward.Weight ?? defaults.Weight;
+            if (weight > 0 && activeItems.TryGetValue((reward.ItemGroup, reward.ItemNumber), out var definition))
+            {
+                candidates.Add((reward, weight, definition));
+            }
+        }
 
         if (candidates.Count == 0)
         {
             return null;
         }
 
-        var selected = candidates.SelectWeightedRandom(candidates.Select(candidate => candidate.Profile.Weight), randomizer);
-        if (selected.Definition is not { } definition)
+        var selected = candidates.SelectWeightedRandom(candidates.Select(candidate => candidate.Weight), randomizer);
+        if (selected.Definition is not { } selectedDefinition)
         {
             return null;
         }
 
         var item = new TemporaryItem
         {
-            Definition = definition,
-            Durability = definition.Durability,
+            Definition = selectedDefinition,
+            Durability = selectedDefinition.Durability,
         };
 
-        this._enhancer.Enhance(item, selected.Profile);
+        this._enhancer.Enhance(item, selected.Reward.Resolve(defaults));
         return (item, selected.Reward);
     }
 
-    private static ItemDefinition? FindDefinition(GameConfiguration configuration, MossRewardItem reward)
+    private static Dictionary<(byte Group, short Number), ItemDefinition> BuildActiveRewardItemLookup(GameConfiguration configuration)
     {
-        // Items which need sockets are no valid rewards, because sockets are never generated.
-        return configuration.Items.FirstOrDefault(item => item.IsActive && item.MaximumSockets == 0 && item.Group == reward.ItemGroup && item.Number == reward.ItemNumber);
+        var result = new Dictionary<(byte Group, short Number), ItemDefinition>();
+        foreach (var item in configuration.Items)
+        {
+            // Items which need sockets are no valid rewards, because sockets are never generated.
+            if (item.IsActive && item.MaximumSockets == 0)
+            {
+                result.TryAdd((item.Group, item.Number), item);
+            }
+        }
+
+        return result;
     }
 }

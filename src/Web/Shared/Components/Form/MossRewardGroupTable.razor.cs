@@ -5,7 +5,6 @@
 namespace MUnique.OpenMU.Web.Shared.Components.Form;
 
 using System.Diagnostics.CodeAnalysis;
-using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using MUnique.OpenMU.DataModel.Configuration;
@@ -19,11 +18,10 @@ using PlugInResources = MUnique.OpenMU.GameLogic.Properties.PlugInResources;
 /// </summary>
 public partial class MossRewardGroupTable : InputBase<IList<MossRewardGroup>>
 {
-    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
+    private static readonly MossRewardProfile FallbackDefaults = new();
 
     private List<GroupViewModel> _groups = new();
-    private IEnumerable<ItemDefinition>? _allItems;
-    private bool _parsing;
+    private Dictionary<(byte Group, short Number), ItemDefinition> _itemsByKey = new();
 
     /// <summary>
     /// Gets or sets the label.
@@ -43,7 +41,7 @@ public partial class MossRewardGroupTable : InputBase<IList<MossRewardGroup>>
     /// <summary>
     /// Gets the default values, shown as placeholders of the overridden ones.
     /// </summary>
-    private MossRewardProfile DefaultProfile => (this.EditContext?.Model as MossMerchantConfiguration)?.Defaults ?? new MossRewardProfile();
+    private MossRewardProfile DefaultProfile => (this.EditContext?.Model as MossMerchantConfiguration)?.Defaults ?? FallbackDefaults;
 
     /// <inheritdoc />
     protected override async Task OnInitializedAsync()
@@ -52,43 +50,19 @@ public partial class MossRewardGroupTable : InputBase<IList<MossRewardGroup>>
         this.Value ??= new List<MossRewardGroup>();
 
         await this.GameConfigurationSource.GetOwnerAsync().ConfigureAwait(false);
-        this._allItems = this.GameConfigurationSource.GetAll<ItemDefinition>();
+        this._itemsByKey = new Dictionary<(byte Group, short Number), ItemDefinition>();
+        foreach (var item in this.GameConfigurationSource.GetAll<ItemDefinition>())
+        {
+            this._itemsByKey.TryAdd((item.Group, item.Number), item);
+        }
+
         this._groups = this.Value.Select(group => new GroupViewModel(group, this)).ToList();
     }
 
     /// <inheritdoc />
     protected override bool TryParseValueFromString(string? value, [MaybeNullWhen(false)] out IList<MossRewardGroup> result, [NotNullWhen(false)] out string? validationErrorMessage)
     {
-        if (this._parsing)
-        {
-            result = this.Value ?? new List<MossRewardGroup>();
-            validationErrorMessage = null;
-            return true;
-        }
-
-        this._parsing = true;
-        try
-        {
-            result = JsonSerializer.Deserialize<IList<MossRewardGroup>>(value ?? "[]", JsonOptions) ?? new List<MossRewardGroup>();
-            validationErrorMessage = null;
-            return true;
-        }
-        catch (Exception ex)
-        {
-            result = this.Value ?? new List<MossRewardGroup>();
-            validationErrorMessage = ex.Message;
-            return true;
-        }
-        finally
-        {
-            this._parsing = false;
-        }
-    }
-
-    /// <inheritdoc />
-    protected override string FormatValueAsString(IList<MossRewardGroup>? value)
-    {
-        return JsonSerializer.Serialize(value ?? new List<MossRewardGroup>(), JsonOptions);
+        throw new NotSupportedException();
     }
 
     private void OnAddGroupClick()
@@ -119,7 +93,7 @@ public partial class MossRewardGroupTable : InputBase<IList<MossRewardGroup>>
 
     private ItemDefinition? GetItem(byte group, short number)
     {
-        return this._allItems?.FirstOrDefault(item => item.Group == group && item.Number == number);
+        return this._itemsByKey.GetValueOrDefault((group, number));
     }
 
     /// <summary>

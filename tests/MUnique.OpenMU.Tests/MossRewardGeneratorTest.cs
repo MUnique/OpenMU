@@ -86,7 +86,7 @@ public class MossRewardGeneratorTest
         var configuration = CreateConfiguration(CreateDefinition(1), CreateDefinition(2));
         var group = CreateGroup(CreateReward(1, weight: 10), CreateReward(2, weight: 30));
 
-        var item = new MossRewardGenerator(CreateRandomizer(roll)).Generate(configuration, group, ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(roll)).GenerateReward(configuration, group, ZeroProfile)?.Item;
 
         Assert.That(item?.Definition?.Number, Is.EqualTo((short)expectedNumber));
     }
@@ -106,7 +106,7 @@ public class MossRewardGeneratorTest
         reward.MinimumLevel = 3;
         reward.MaximumLevel = 7;
 
-        var item = new MossRewardGenerator(CreateRandomizer(roll)).Generate(configuration, CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(roll)).GenerateReward(configuration, CreateGroup(reward), ZeroProfile)?.Item;
 
         Assert.That(item?.Level, Is.EqualTo((byte)expectedLevel));
     }
@@ -122,7 +122,7 @@ public class MossRewardGeneratorTest
         var reward = CreateReward(1);
         reward.MaximumLevel = 9;
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).Generate(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).GenerateReward(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile)?.Item;
 
         Assert.That(item?.Level, Is.EqualTo((byte)5));
     }
@@ -138,7 +138,7 @@ public class MossRewardGeneratorTest
         reward.MaximumAdditionalOptionLevel = 3;
         reward.MaximumExcellentOptions = 2;
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).Generate(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).GenerateReward(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile)?.Item;
 
         Assert.That(item, Is.Not.Null);
         Assert.That(item!.ItemOptions, Is.Empty);
@@ -163,7 +163,7 @@ public class MossRewardGeneratorTest
         reward.MinimumExcellentOptions = 1;
         reward.MaximumExcellentOptions = 1;
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).Generate(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).GenerateReward(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile)?.Item;
 
         Assert.That(item, Is.Not.Null);
         Assert.That(item!.ItemOptions.Count(link => Equals(link.ItemOption?.OptionType, ItemOptionTypes.Excellent)), Is.EqualTo(1));
@@ -184,7 +184,7 @@ public class MossRewardGeneratorTest
         reward.AdditionalOptionChancePercentage = 100;
         reward.MaximumAdditionalOptionLevel = 4;
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).Generate(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).GenerateReward(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile)?.Item;
 
         Assert.That(item!.ItemOptions.Single().Level, Is.EqualTo(3));
     }
@@ -204,7 +204,7 @@ public class MossRewardGeneratorTest
         reward.MinimumExcellentOptions = 1;
         reward.MaximumExcellentOptions = 2;
 
-        var item = new MossRewardGenerator(CreateRandomizer(roll)).Generate(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(roll)).GenerateReward(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile)?.Item;
 
         Assert.That(item!.ItemOptions, Has.Count.EqualTo(expectedCount));
         Assert.That(item.ItemOptions.Select(link => link.ItemOption!.OptionType), Has.All.EqualTo(ItemOptionTypes.Excellent));
@@ -229,7 +229,7 @@ public class MossRewardGeneratorTest
         reward.MinimumExcellentOptions = 1;
         reward.MaximumExcellentOptions = 1;
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).Generate(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).GenerateReward(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile)?.Item;
 
         Assert.That(item!.Level, Is.EqualTo((byte)expectedLevel));
     }
@@ -246,7 +246,7 @@ public class MossRewardGeneratorTest
         reward.ExcellentChancePercentage = 100;
         reward.MinimumExcellentOptions = 1;
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).Generate(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).GenerateReward(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile)?.Item;
 
         Assert.That(item!.HasSkill, Is.True);
     }
@@ -264,7 +264,7 @@ public class MossRewardGeneratorTest
         var reward = CreateReward(1);
         reward.SkillChancePercentage = 100;
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).Generate(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).GenerateReward(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile)?.Item;
 
         Assert.That(item!.HasSkill, Is.EqualTo(hasSkill));
     }
@@ -286,7 +286,7 @@ public class MossRewardGeneratorTest
         reward.MinimumExcellentOptions = 2;
         reward.MaximumExcellentOptions = 3;
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).Generate(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).GenerateReward(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile)?.Item;
 
         Assert.That(item!.ItemOptions, Has.Count.EqualTo(expectedCount));
     }
@@ -306,7 +306,7 @@ public class MossRewardGeneratorTest
         reward.ExcellentChancePercentage = 100;
         reward.MaximumExcellentOptions = 6;
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).Generate(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).GenerateReward(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile)?.Item;
 
         var types = item!.ItemOptions.Select(link => link.ItemOption!.OptionType).ToList();
         Assert.That(types, Has.None.EqualTo(ItemOptionTypes.AncientOption));
@@ -330,7 +330,7 @@ public class MossRewardGeneratorTest
         reward.MinimumLevel = 9;
         reward.MaximumLevel = 9;
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).Generate(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).GenerateReward(CreateConfiguration(definition), CreateGroup(reward), ZeroProfile)?.Item;
 
         Assert.That(item!.Durability, Is.EqualTo((byte)34));
     }
@@ -348,7 +348,7 @@ public class MossRewardGeneratorTest
 
         for (var roll = 0; roll < 3; roll++)
         {
-            var item = new MossRewardGenerator(CreateRandomizer(roll)).Generate(configuration, group, ZeroProfile);
+            var item = new MossRewardGenerator(CreateRandomizer(roll)).GenerateReward(configuration, group, ZeroProfile)?.Item;
             Assert.That(item?.Definition?.Number, Is.EqualTo((short)1));
         }
     }
@@ -362,7 +362,7 @@ public class MossRewardGeneratorTest
         var configuration = CreateConfiguration(CreateDefinition(1), CreateDefinition(2));
         var group = CreateGroup(CreateReward(1, weight: 0), CreateReward(2));
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).Generate(configuration, group, ZeroProfile);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MinValue)).GenerateReward(configuration, group, ZeroProfile)?.Item;
 
         Assert.That(item?.Definition?.Number, Is.EqualTo((short)2));
     }
@@ -376,8 +376,8 @@ public class MossRewardGeneratorTest
         var generator = new MossRewardGenerator(CreateRandomizer(0));
         var configuration = CreateConfiguration(CreateDefinition(1));
 
-        Assert.That(generator.Generate(configuration, CreateGroup(), ZeroProfile), Is.Null, "empty group");
-        Assert.That(generator.Generate(configuration, CreateGroup(CreateReward(99)), ZeroProfile), Is.Null, "missing definition");
+        Assert.That(generator.GenerateReward(configuration, CreateGroup(), ZeroProfile)?.Item, Is.Null, "empty group");
+        Assert.That(generator.GenerateReward(configuration, CreateGroup(CreateReward(99)), ZeroProfile)?.Item, Is.Null, "missing definition");
     }
 
     /// <summary>
@@ -412,6 +412,9 @@ public class MossRewardGeneratorTest
 
         Assert.That(reward.OverrideCount, Is.Zero);
         Assert.That(new MossRewardItem().OverrideCount, Is.Zero);
+
+        var json = System.Text.Json.JsonSerializer.Serialize(new MossRewardItem { Weight = 5 });
+        Assert.That(json, Does.Not.Contain(nameof(MossRewardItem.OverrideCount)));
     }
 
     /// <summary>
@@ -435,7 +438,7 @@ public class MossRewardGeneratorTest
         };
         var reward = new MossRewardItem { ItemGroup = WeaponGroup, ItemNumber = 1, MaximumLevel = (byte?)overriddenMaximumLevel };
 
-        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).Generate(CreateConfiguration(CreateDefinition(1)), CreateGroup(reward), defaults);
+        var item = new MossRewardGenerator(CreateRandomizer(int.MaxValue)).GenerateReward(CreateConfiguration(CreateDefinition(1)), CreateGroup(reward), defaults)?.Item;
 
         Assert.That(item?.Level, Is.EqualTo((byte)expectedLevel));
     }
@@ -453,11 +456,11 @@ public class MossRewardGeneratorTest
 
         for (var roll = 0; roll < 2; roll++)
         {
-            var item = new MossRewardGenerator(CreateRandomizer(roll)).Generate(CreateConfiguration(socketItem, normalItem), group, ZeroProfile);
+            var item = new MossRewardGenerator(CreateRandomizer(roll)).GenerateReward(CreateConfiguration(socketItem, normalItem), group, ZeroProfile)?.Item;
             Assert.That(item?.Definition?.Number, Is.EqualTo((short)2));
         }
 
-        Assert.That(new MossRewardGenerator(CreateRandomizer(0)).Generate(CreateConfiguration(socketItem), CreateGroup(CreateReward(1)), ZeroProfile), Is.Null);
+        Assert.That(new MossRewardGenerator(CreateRandomizer(0)).GenerateReward(CreateConfiguration(socketItem), CreateGroup(CreateReward(1)), ZeroProfile)?.Item, Is.Null);
     }
 
     /// <summary>
@@ -525,7 +528,7 @@ public class MossRewardGeneratorTest
 
             for (var i = 0; i < 200; i++)
             {
-                var item = generator.Generate(configuration, group, new MossRewardProfile());
+                var item = generator.GenerateReward(configuration, group, new MossRewardProfile())?.Item;
                 Assert.That(item, Is.Not.Null, $"moss item {group.MossItemNumber}");
                 Assert.That(item!.ItemOptions.Select(link => link.ItemOption!.OptionType), Has.None.EqualTo(ItemOptionTypes.AncientOption));
             }

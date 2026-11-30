@@ -52,14 +52,7 @@ public class MossMerchantPlugIn : PeriodicTaskBasePlugIn<MossMerchantConfigurati
     /// <inheritdoc />
     public object CreateDefaultConfig()
     {
-        return new MossMerchantConfiguration
-        {
-            PreStartMessageDelay = TimeSpan.Zero,
-            TaskDuration = MossMerchantConfiguration.DefaultDuration,
-            StartMessage = MossMerchantConfiguration.DefaultStartMessage,
-            EndMessage = MossMerchantConfiguration.DefaultEndMessage,
-            Timetable = MossMerchantConfiguration.DefaultTimetable.ToList(),
-        };
+        return MossMerchantConfiguration.CreateWithDefaults();
     }
 
     /// <inheritdoc />
@@ -71,17 +64,20 @@ public class MossMerchantPlugIn : PeriodicTaskBasePlugIn<MossMerchantConfigurati
             return;
         }
 
-        var configuration = this.Configuration ?? this.GetDefaultConfiguration();
-        var rewardGroup = configuration.RewardGroups.FirstOrDefault(group => group.MossItemGroup == shopItem.Group && group.MossItemNumber == shopItem.Number);
-        if (rewardGroup is null)
-        {
-            return;
-        }
-
         if (merchant.IsDisposed || merchant.IsDisposing)
         {
             // The merchant went away while the player had its window open.
             eventArgs.Cancel = true;
+            return;
+        }
+
+        var configuration = this.Configuration ?? this.GetDefaultConfiguration();
+        var rewardGroup = configuration.RewardGroups.FirstOrDefault(group => group.MossItemGroup == shopItem.Group && group.MossItemNumber == shopItem.Number);
+        if (rewardGroup is null)
+        {
+            player.Logger.LogWarning("The moss merchant has no reward group for the shop item {shopItem}; check the plug-in configuration.", shopItem);
+            eventArgs.Cancel = true;
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.MossMerchantHasNoReward)).ConfigureAwait(false);
             return;
         }
 
@@ -193,12 +189,13 @@ public class MossMerchantPlugIn : PeriodicTaskBasePlugIn<MossMerchantConfigurati
         var hadMerchants = state.Merchants.Count > 0;
         foreach (var merchant in state.Merchants.ToList())
         {
-            await merchant.CurrentMap.RemoveAsync(merchant).ConfigureAwait(false);
+            var map = merchant.CurrentMap;
+            await map.RemoveAsync(merchant).ConfigureAwait(false);
             await merchant.DisposeAsync().ConfigureAwait(false);
-            logger.LogDebug("The moss merchant {merchant} has been removed from {map}.", merchant, merchant.CurrentMap.Definition);
+            logger.LogDebug("The moss merchant {merchant} has been removed from {map}.", merchant, map.Definition);
         }
 
-        state.Merchants.Clear();
+        state.ClearMerchants();
 
         if (hadMerchants)
         {
@@ -239,7 +236,7 @@ public class MossMerchantPlugIn : PeriodicTaskBasePlugIn<MossMerchantConfigurati
         merchant.Initialize();
         await map.AddAsync(merchant).ConfigureAwait(false);
         merchant.OnSpawn();
-        state.Merchants.Add(merchant);
+        state.AddMerchant(merchant);
         logger.LogDebug("The moss merchant {merchant} has been created on {map}.", merchant, map.Definition);
     }
 }

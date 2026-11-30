@@ -108,6 +108,23 @@ public class MossMerchantScheduleTest
     }
 
     /// <summary>
+    /// Tests that a timetable entry which falls into a spring-forward DST gap does not throw
+    /// and shifts forward by the length of the gap.
+    /// </summary>
+    [Test]
+    public void DstSpringForwardGapDoesNotThrow()
+    {
+        var eastern = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
+        var configuration = (MossMerchantConfiguration)new MossMerchantPlugIn().CreateDefaultConfig();
+
+        // 2026-03-08 02:00 EST does not exist in America/New_York (clocks jump 02:00 -> 03:00 EDT, i.e., 07:00 UTC).
+        var utcDuringShiftedWindow = new DateTime(2026, 3, 8, 7, 10, 0, DateTimeKind.Utc);
+        var end = configuration.GetActiveWindowEndUtc(utcDuringShiftedWindow, eastern);
+
+        Assert.That(end, Is.EqualTo(new DateTime(2026, 3, 8, 7, 30, 0, DateTimeKind.Utc)));
+    }
+
+    /// <summary>
     /// Tests that a game server which starts in the middle of an appearance spawns the merchant
     /// and lets it stay until the end of that appearance.
     /// </summary>

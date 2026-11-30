@@ -18,57 +18,57 @@ public sealed class MossRewardProfile
     /// <summary>
     /// The default value of <see cref="Weight"/>.
     /// </summary>
-    public static readonly int DefaultWeight = 100;
+    public const int DefaultWeight = 100;
 
     /// <summary>
     /// The default value of <see cref="MinimumLevel"/>.
     /// </summary>
-    public static readonly byte DefaultMinimumLevel;
+    public const byte DefaultMinimumLevel = 0;
 
     /// <summary>
     /// The default value of <see cref="MaximumLevel"/>.
     /// </summary>
-    public static readonly byte DefaultMaximumLevel = 9;
+    public const byte DefaultMaximumLevel = 9;
 
     /// <summary>
     /// The default value of <see cref="SkillChancePercentage"/>.
     /// </summary>
-    public static readonly int DefaultSkillChancePercentage = 50;
+    public const int DefaultSkillChancePercentage = 50;
 
     /// <summary>
     /// The default value of <see cref="LuckChancePercentage"/>.
     /// </summary>
-    public static readonly int DefaultLuckChancePercentage = 25;
+    public const int DefaultLuckChancePercentage = 25;
 
     /// <summary>
     /// The default value of <see cref="AdditionalOptionChancePercentage"/>.
     /// </summary>
-    public static readonly int DefaultAdditionalOptionChancePercentage = 25;
+    public const int DefaultAdditionalOptionChancePercentage = 25;
 
     /// <summary>
     /// The default value of <see cref="MinimumAdditionalOptionLevel"/>.
     /// </summary>
-    public static readonly byte DefaultMinimumAdditionalOptionLevel = 1;
+    public const byte DefaultMinimumAdditionalOptionLevel = 1;
 
     /// <summary>
     /// The default value of <see cref="MaximumAdditionalOptionLevel"/>.
     /// </summary>
-    public static readonly byte DefaultMaximumAdditionalOptionLevel = 3;
+    public const byte DefaultMaximumAdditionalOptionLevel = 3;
 
     /// <summary>
     /// The default value of <see cref="ExcellentChancePercentage"/>.
     /// </summary>
-    public static readonly int DefaultExcellentChancePercentage = 5;
+    public const int DefaultExcellentChancePercentage = 5;
 
     /// <summary>
     /// The default value of <see cref="MinimumExcellentOptions"/>.
     /// </summary>
-    public static readonly byte DefaultMinimumExcellentOptions = 1;
+    public const byte DefaultMinimumExcellentOptions = 1;
 
     /// <summary>
     /// The default value of <see cref="MaximumExcellentOptions"/>.
     /// </summary>
-    public static readonly byte DefaultMaximumExcellentOptions = 1;
+    public const byte DefaultMaximumExcellentOptions = 1;
 
     /// <summary>
     /// Gets or sets the weight of the outcome, relative to the other outcomes of the group.

@@ -12,6 +12,8 @@ using MUnique.OpenMU.GameLogic.PlugIns.PeriodicTasks;
 /// </summary>
 public class MossMerchantState : PeriodicTaskGameServerState
 {
+    private readonly List<NonPlayerCharacter> _merchants = new();
+
     /// <summary>
     /// Initializes a new instance of the <see cref="MossMerchantState"/> class.
     /// </summary>
@@ -24,5 +26,16 @@ public class MossMerchantState : PeriodicTaskGameServerState
     /// <summary>
     /// Gets the merchants which are currently spawned by the schedule.
     /// </summary>
-    public IList<NonPlayerCharacter> Merchants { get; } = new List<NonPlayerCharacter>();
+    public IReadOnlyList<NonPlayerCharacter> Merchants => this._merchants;
+
+    /// <summary>
+    /// Adds a spawned merchant to the state.
+    /// </summary>
+    /// <param name="merchant">The merchant.</param>
+    internal void AddMerchant(NonPlayerCharacter merchant) => this._merchants.Add(merchant);
+
+    /// <summary>
+    /// Clears all spawned merchants from the state.
+    /// </summary>
+    internal void ClearMerchants() => this._merchants.Clear();
 }

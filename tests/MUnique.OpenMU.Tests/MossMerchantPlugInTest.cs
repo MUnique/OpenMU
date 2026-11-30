@@ -73,30 +73,42 @@ public class MossMerchantPlugInTest
     }
 
     /// <summary>
-    /// Tests that a moss item of a merchant with another window, or one which is not configured, is purchased normally.
+    /// Tests that a moss item of a merchant with another window is purchased normally.
     /// </summary>
-    /// <param name="window">The window of the merchant.</param>
-    /// <param name="hasRewardGroups">If set to <c>true</c>, the moss item is configured.</param>
     /// <returns>The task.</returns>
-    [TestCase(NpcWindow.Merchant, true)]
-    [TestCase(NpcWindow.MossMerchant, false)]
-    public async ValueTask NotMossPurchaseIsBoughtNormallyAsync(NpcWindow window, bool hasRewardGroups)
+    [Test]
+    public async ValueTask NotMossPurchaseIsBoughtNormallyAsync()
     {
         var player = await CreatePlayerWithRewardDefinitionAsync().ConfigureAwait(false);
         var configuration = CreateConfiguration(MossMerchantConfiguration.DefaultPrice);
-        if (!hasRewardGroups)
-        {
-            configuration.RewardGroups.Clear();
-        }
-
         RegisterPlugIn(player, configuration);
         var mossDefinition = CreateMossDefinition();
-        player.OpenedNpc = CreateMerchant(window, CreateStoreItem(mossDefinition));
+        player.OpenedNpc = CreateMerchant(NpcWindow.Merchant, CreateStoreItem(mossDefinition));
 
         await new BuyNpcItemAction().BuyItemAsync(player, StoreSlot).ConfigureAwait(false);
 
         Assert.That(player.Money, Is.EqualTo(PlayerMoney - NormalStorePrice));
         Assert.That(player.Inventory!.Items.Single().Definition, Is.SameAs(mossDefinition));
+    }
+
+    /// <summary>
+    /// Tests that an unconfigured shop item on the moss merchant cancels the purchase without spending money.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Test]
+    public async ValueTask UnconfiguredMossItemCancelsWithoutSpendingMoneyAsync()
+    {
+        var player = await CreatePlayerWithRewardDefinitionAsync().ConfigureAwait(false);
+        var configuration = CreateConfiguration(MossMerchantConfiguration.DefaultPrice);
+        configuration.RewardGroups.Clear();
+        RegisterPlugIn(player, configuration);
+        player.OpenedNpc = CreateMerchant(NpcWindow.MossMerchant, CreateStoreItem(CreateMossDefinition()));
+
+        await new BuyNpcItemAction().BuyItemAsync(player, StoreSlot).ConfigureAwait(false);
+
+        Assert.That(player.Money, Is.EqualTo(PlayerMoney));
+        Assert.That(player.Inventory!.Items, Is.Empty);
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IBuyNpcItemFailedPlugIn>()!).Verify(p => p.BuyNpcItemFailedAsync(), Times.Once);
     }
 
     /// <summary>
