@@ -30,14 +30,14 @@ public class MossMerchantScheduleTest
     private static readonly TimeSpan WindowTolerance = TimeSpan.FromSeconds(2);
 
     /// <summary>
-    /// Tests that the default configuration contains the times 02:00, 08:00, 14:00 and 20:00.
+    /// Tests that the default configuration contains the times 02:15, 08:15, 14:15 and 20:15.
     /// </summary>
     [Test]
-    public void DefaultTimetableIsEveryEightHoursStartingAtTwo()
+    public void DefaultTimetableIsEveryEightHoursStartingAtTwoFifteen()
     {
         var configuration = (MossMerchantConfiguration)new MossMerchantPlugIn().CreateDefaultConfig();
 
-        Assert.That(configuration.Timetable, Is.EqualTo(new[] { new TimeOnly(2, 0), new TimeOnly(8, 0), new TimeOnly(14, 0), new TimeOnly(20, 0) }));
+        Assert.That(configuration.Timetable, Is.EqualTo(new[] { new TimeOnly(2, 15), new TimeOnly(8, 15), new TimeOnly(14, 15), new TimeOnly(20, 15) }));
         Assert.That(configuration.TaskDuration, Is.EqualTo(MossMerchantConfiguration.DefaultDuration));
         Assert.That(configuration.MerchantNumber, Is.EqualTo(MossMerchantConfiguration.DefaultMerchantNumber));
     }
@@ -244,8 +244,7 @@ public class MossMerchantScheduleTest
         plugIn.GetState(gameContext).NextRunUtc = DateTime.UtcNow.AddSeconds(-1);
         await plugIn.ExecuteTaskAsync(gameContext).ConfigureAwait(false);
 
-        Mock.Get(player.ViewPlugIns.GetPlugIn<IShowMessagePlugIn>()!)
-            .Verify(p => p.ShowMessageAsync(It.IsAny<string>(), MessageType.GoldenCenter), Times.Never);
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IShowMessagePlugIn>()!).Verify(p => p.ShowMessageAsync(It.IsAny<string>(), MessageType.GoldenCenter), Times.Never);
     }
 
     /// <summary>
@@ -282,8 +281,7 @@ public class MossMerchantScheduleTest
 
     private static void VerifyAnnouncement(Player player, string message, Times times)
     {
-        Mock.Get(player.ViewPlugIns.GetPlugIn<IShowMessagePlugIn>()!)
-            .Verify(p => p.ShowMessageAsync(message, MessageType.GoldenCenter), times);
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IShowMessagePlugIn>()!).Verify(p => p.ShowMessageAsync(message, MessageType.GoldenCenter), times);
     }
 
     /// <summary>

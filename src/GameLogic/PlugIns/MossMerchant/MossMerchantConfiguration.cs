@@ -33,7 +33,7 @@ public class MossMerchantConfiguration : PeriodicTaskConfiguration
     /// <summary>
     /// The default times at which the merchant appears.
     /// </summary>
-    public static readonly IReadOnlyList<TimeOnly> DefaultTimetable = [new(2, 0), new(8, 0), new(14, 0), new(20, 0)];
+    public static readonly IReadOnlyList<TimeOnly> DefaultTimetable = [new(2, 15), new(8, 15), new(14, 15), new(20, 15)];
 
     private IList<MossRewardGroup>? _rewardGroups;
 
