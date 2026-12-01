@@ -757,4 +757,16 @@ Level: {2} - {3}</value>
   <data name="AllMaps" xml:space="preserve">
     <value>All maps</value>
   </data>
+  <data name="ActivatePlugInTitle" xml:space="preserve">
+    <value>Activate plugin</value>
+  </data>
+  <data name="DeactivatePlugInTitle" xml:space="preserve">
+    <value>Deactivate plugin</value>
+  </data>
+  <data name="ActivatePlugInQuestion" xml:space="preserve">
+    <value>Do you want to activate the plugin "{0}"?</value>
+  </data>
+  <data name="DeactivatePlugInQuestion" xml:space="preserve">
+    <value>Do you want to deactivate the plugin "{0}"?</value>
+  </data>
 </root>

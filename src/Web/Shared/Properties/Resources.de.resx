@@ -625,4 +625,16 @@ Stufe: {2} - {3}</value>
   <data name="ItemEdit_CannotBeTimeLimited" xml:space="preserve">
     <value>Dieser Gegenstand kann nicht zeitlich begrenzt sein: nur ein Gegenstand, der angelegt und nicht verbraucht wird und nach Ablauf fallen gelassen oder an einen NPC verkauft werden kann.</value>
   </data>
+  <data name="ActivatePlugInTitle" xml:space="preserve">
+    <value>Plugin aktivieren</value>
+  </data>
+  <data name="DeactivatePlugInTitle" xml:space="preserve">
+    <value>Plugin deaktivieren</value>
+  </data>
+  <data name="ActivatePlugInQuestion" xml:space="preserve">
+    <value>Möchtest du das Plugin "{0}" aktivieren?</value>
+  </data>
+  <data name="DeactivatePlugInQuestion" xml:space="preserve">
+    <value>Möchtest du das Plugin "{0}" deaktivieren?</value>
+  </data>
 </root>

@@ -197,6 +197,42 @@ namespace MUnique.OpenMU.Web.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Activate plugin.
+        /// </summary>
+        public static string ActivatePlugInTitle {
+            get {
+                return ResourceManager.GetString("ActivatePlugInTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deactivate plugin.
+        /// </summary>
+        public static string DeactivatePlugInTitle {
+            get {
+                return ResourceManager.GetString("DeactivatePlugInTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Do you want to activate the plugin "{0}"?.
+        /// </summary>
+        public static string ActivatePlugInQuestion {
+            get {
+                return ResourceManager.GetString("ActivatePlugInQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Do you want to deactivate the plugin "{0}"?.
+        /// </summary>
+        public static string DeactivatePlugInQuestion {
+            get {
+                return ResourceManager.GetString("DeactivatePlugInQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Change.
         /// </summary>
         public static string Change {

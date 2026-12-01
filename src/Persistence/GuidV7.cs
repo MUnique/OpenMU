@@ -4,12 +4,11 @@
 
 namespace MUnique.OpenMU.Persistence;
 
-using System.Security.Cryptography;
-
 /// <summary>
-/// A generator for version 7 GUIDs. Layout:
-/// The first 6 bytes is a unix timestamp in milliseconds.
+/// A generator for version 7 GUIDs, as defined in RFC 9562 section 5.7. Layout:
+/// The first 6 bytes are the unix timestamp in milliseconds, in big-endian order.
 /// The 7th byte contains the version number (7) in the upper 4 bits.
+/// The 9th byte contains the RFC 9562 variant (binary 10) in the upper 2 bits.
 /// The rest is random.
 /// </summary>
 public static class GuidV7
@@ -25,24 +24,5 @@ public static class GuidV7
     /// </summary>
     /// <param name="dateTimeOffset">The date time offset which is the prefix of the id.</param>
     /// <returns>The new guid.</returns>
-    public static Guid NewGuid(DateTimeOffset dateTimeOffset)
-    {
-        // We create a buffer which is two bytes bigger than the Guid,
-        // because we don't need the first two bytes of the timestamp.
-        Span<byte> buffer = stackalloc byte[18];
-        var uuidAsBytes = buffer[2..];
-        var currentTimestamp = dateTimeOffset.ToUnixTimeMilliseconds();
-
-        if (!BitConverter.TryWriteBytes(buffer, currentTimestamp))
-        {
-            throw new InvalidOperationException("Could not convert the timestamp to bytes.");
-        }
-
-        RandomNumberGenerator.Fill(uuidAsBytes[6..]);
-
-        uuidAsBytes[6] &= 0x0F;
-        uuidAsBytes[6] |= 0x70;
-
-        return new Guid(uuidAsBytes, true);
-    }
+    public static Guid NewGuid(DateTimeOffset dateTimeOffset) => Guid.CreateVersion7(dateTimeOffset);
 }
