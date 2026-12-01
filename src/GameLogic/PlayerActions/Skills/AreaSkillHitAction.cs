@@ -22,8 +22,7 @@ public class AreaSkillHitAction
             || usedSkill.SkillType != SkillType.AreaSkillExplicitHits
             || player.IsAtSafezone()
             || !target.IsAlive
-            || target.IsAtSafezone()
-            || (target is Player && !player.GameContext.Configuration.AreaSkillHitsPlayer))
+            || target.IsAtSafezone())
         {
             return;
         }
