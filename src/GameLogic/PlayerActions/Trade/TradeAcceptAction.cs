@@ -19,6 +19,14 @@ public class TradeAcceptAction : BaseTradeAction
     public async ValueTask HandleTradeAcceptAsync(ITrader tradeAccepter, bool accept)
     {
         var tradePartner = tradeAccepter.TradingPartner;
+        if (accept && (HasOpenStore(tradeAccepter) || (tradePartner is not null && HasOpenStore(tradePartner))))
+        {
+            // The store may have been opened after the trade was requested.
+            // See PlayerState.AllowsPersonalStoreTransactions why a store and a trade exclude each other.
+            tradeAccepter.Logger.LogWarning("{0} or the trade partner {1} has an open store, cannot trade.", tradeAccepter.Name, tradePartner?.Name);
+            accept = false;
+        }
+
         if (accept && tradePartner != null)
         {
             try

@@ -39,6 +39,11 @@ public class BuyRequestAction
             return;
         }
 
+        if (!await this.CheckPlayerStatesAsync(player, requestedPlayer).ConfigureAwait(false))
+        {
+            return;
+        }
+
         if (slot < InventoryConstants.FirstStoreItemSlotIndex)
         {
             player.Logger.LogWarning("Store Slot too low: {0}, possible hacker", slot);
@@ -111,6 +116,12 @@ public class BuyRequestAction
                 return;
             }
 
+            // Checked again, because the states may have changed while waiting for the lock.
+            if (!await this.CheckPlayerStatesAsync(player, requestedPlayer).ConfigureAwait(false))
+            {
+                return;
+            }
+
             item = requestedPlayer.ShopStorage.GetItem(slot);
             if (item is null)
             {
@@ -176,6 +187,35 @@ public class BuyRequestAction
                 await this._closeStoreAction.CloseStoreAsync(requestedPlayer).ConfigureAwait(false);
             }
         }
+    }
+
+    /// <summary>
+    /// Checks if the states of the buyer and the seller allow the purchase.
+    /// </summary>
+    /// <param name="player">The buyer.</param>
+    /// <param name="requestedPlayer">The seller.</param>
+    /// <returns><c>true</c>, if the purchase is allowed; otherwise, <c>false</c>.</returns>
+    /// <remarks>
+    /// See <see cref="PlayerState.AllowsPersonalStoreTransactions"/> why a trade or an NPC dialog
+    /// rules out a purchase. The client doesn't allow it either, so only a modified client gets here.
+    /// </remarks>
+    private async ValueTask<bool> CheckPlayerStatesAsync(Player player, Player requestedPlayer)
+    {
+        if (!player.PlayerState.CurrentState.AllowsPersonalStoreTransactions())
+        {
+            player.Logger.LogWarning("Player {0} tried to buy from the store of {1} in state {2}, possible hacker.", player, requestedPlayer, player.PlayerState.CurrentState);
+            await player.InvokeViewPlugInAsync<IPlayerShopBuyRequestResultPlugIn>(p => p.ShowResultAsync(requestedPlayer, ItemBuyResult.ItemBlock, null)).ConfigureAwait(false);
+            return false;
+        }
+
+        if (!requestedPlayer.PlayerState.CurrentState.AllowsPersonalStoreTransactions())
+        {
+            player.Logger.LogWarning("Player {0} tried to buy from the store of {1}, which is in state {2}.", player, requestedPlayer, requestedPlayer.PlayerState.CurrentState);
+            await player.InvokeViewPlugInAsync<IPlayerShopBuyRequestResultPlugIn>(p => p.ShowResultAsync(requestedPlayer, ItemBuyResult.InTransaction, null)).ConfigureAwait(false);
+            return false;
+        }
+
+        return true;
     }
 
     private async ValueTask ShowPaymentFailedAsync(Player player, Player seller, ShopPrice price, ShopPaymentResult paymentResult)
