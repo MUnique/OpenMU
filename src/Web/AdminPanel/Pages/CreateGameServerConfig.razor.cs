@@ -122,7 +122,7 @@ public partial class CreateGameServerConfig : ComponentBase, IAsyncDisposable
         if (existingServerDefinitions.Count > 0)
         {
             nextServerId = existingServerDefinitions.Max(s => s.ServerID) + 1;
-            networkPort = existingServerDefinitions.Max(s => s.Endpoints.FirstOrDefault()?.NetworkPort ?? 45900) + 1;
+            networkPort = existingServerDefinitions.SelectMany(s => s.Endpoints).Select(e => e.NetworkPort).DefaultIfEmpty(45900).Max() + 1;
         }
 
         this._viewModel = new GameServerViewModel
