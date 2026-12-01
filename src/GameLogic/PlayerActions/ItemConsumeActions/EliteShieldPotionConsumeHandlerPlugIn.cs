@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.Views.Character;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
@@ -28,4 +29,18 @@ public class EliteShieldPotionConsumeHandlerPlugIn : ElitePotionConsumeHandlerPl
 
     /// <inheritdoc />
     protected override double RecoverPercentage => 65;
+
+    /// <inheritdoc />
+    public override async ValueTask<bool> ConsumeItemAsync(Player player, Item item, Item? targetItem, FruitUsage fruitUsage)
+    {
+        if (!await base.ConsumeItemAsync(player, item, targetItem, fruitUsage).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        await player.ForEachWorldObserverAsync<IShowEffectPlugIn>(
+            observer => observer.ShowEffectAsync(player, IShowEffectPlugIn.EffectType.ShieldPotion),
+            true).ConfigureAwait(false);
+        return true;
+    }
 }

@@ -552,6 +552,37 @@ public class ItemConsumptionTest
     }
 
     /// <summary>
+    /// Tests that recovery steps stop when a potion fills the attribute to its maximum.
+    /// </summary>
+    [Test]
+    public async ValueTask RecoveryStepsStopAtMaximumAsync()
+    {
+        var player = await this.GetPlayerAsync().ConfigureAwait(false);
+        var maximumHealth = player.Attributes![Stats.MaximumHealth];
+        player.Attributes[Stats.CurrentHealth] = maximumHealth - 10;
+        var item = this.GetItem();
+        await player.Inventory!.AddItemAsync(ItemSlot, item).ConfigureAwait(false);
+        var handler = new LargeHealthPotionConsumeHandlerPlugIn();
+        var configuration = (RecoverConsumeHandlerConfiguration)handler.CreateDefaultConfig();
+        configuration.TotalRecoverPercentage = 100;
+        configuration.RecoverSteps.Clear();
+        configuration.RecoverStepsForItemLevelOne.Clear();
+        configuration.RecoverSteps.Add(new RecoverStep { Delay = TimeSpan.FromMilliseconds(100), RecoverPercentage = 50 });
+        configuration.RecoverSteps.Add(new RecoverStep { Delay = TimeSpan.FromMilliseconds(500), RecoverPercentage = 50 });
+        handler.Configuration = configuration;
+
+        var consumed = await handler.ConsumeItemAsync(player, item, null, FruitUsage.Undefined).ConfigureAwait(false);
+        await Task.Delay(TimeSpan.FromMilliseconds(250)).ConfigureAwait(false);
+        Assert.That(consumed, Is.True);
+        Assert.That(player.Attributes[Stats.CurrentHealth], Is.EqualTo(maximumHealth));
+
+        player.Attributes[Stats.CurrentHealth] = maximumHealth / 2;
+        await Task.Delay(TimeSpan.FromMilliseconds(500)).ConfigureAwait(false);
+
+        Assert.That(player.Attributes[Stats.CurrentHealth], Is.EqualTo(maximumHealth / 2));
+    }
+
+    /// <summary>
     /// Tests the mana recover by drinking a mana potion.
     /// </summary>
     [Test]

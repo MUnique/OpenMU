@@ -133,7 +133,9 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
         var nextStepAt = startedAt;
         foreach (var step in recoverSteps)
         {
-            if (!player.IsAlive || player.Attributes is not { } playerAttributes)
+            if (!player.IsAlive
+                || player.Attributes is not { } playerAttributes
+                || playerAttributes[this.CurrentAttribute] >= playerAttributes[this.MaximumAttribute])
             {
                 break;
             }
@@ -163,7 +165,9 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
                 pendingRecoveries.Unregister(this.CurrentAttribute, advanceSignal);
             }
 
-            if (!player.IsAlive || player.Attributes is not { } attributes)
+            if (!player.IsAlive
+                || player.Attributes is not { } attributes
+                || attributes[this.CurrentAttribute] >= attributes[this.MaximumAttribute])
             {
                 break;
             }
