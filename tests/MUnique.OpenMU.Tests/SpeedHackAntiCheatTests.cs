@@ -741,12 +741,8 @@ public class SpeedHackAntiCheatTests
             }
             else if (i == 3)
             {
-                // The connection stalls, then all following walk steps are executed at once.
+                // After the stall, all seven queued packets arrive at the same timestamp.
                 timeProvider.Advance(stepDelay * 7);
-            }
-            else
-            {
-                timeProvider.Advance(stepDelay);
             }
 
             plugin.ResetAlertDebounce(player);
