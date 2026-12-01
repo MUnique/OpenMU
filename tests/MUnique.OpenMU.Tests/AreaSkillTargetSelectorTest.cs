@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Tests;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.PlayerActions.Skills;
 using MUnique.OpenMU.Pathfinding;
 using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
@@ -142,5 +143,35 @@ internal class AreaSkillTargetSelectorTest
             skill).ToList();
 
         Assert.That(targets, Is.EquivalentTo(new[] { opponent }));
+    }
+
+    /// <summary>
+    /// Tests that when <see cref="GameConfiguration.AreaSkillHitsPlayer"/> is <c>false</c>,
+    /// area skills can hit the active guild-war opponent, but not bystanders.
+    /// </summary>
+    [Test]
+    public async Task WhereAttackableByDefault_AreaSkillHitsPlayerFalse_AllowsGuildWarOpponentOnlyAsync()
+    {
+        var attacker = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var gameContext = attacker.GameContext;
+        var guildWarOpponent = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var bystander = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+
+        gameContext.Configuration.AreaSkillHitsPlayer = false;
+
+        var guildWarContext = new GuildWarContext(GuildWarType.Normal, new GuildWarScore(), GuildWarTeam.First, attacker)
+        {
+            State = GuildWarState.Started,
+        };
+        attacker.GuildWarContext = guildWarContext;
+        guildWarOpponent.GuildWarContext = guildWarContext;
+
+        var skill = new Skill { SkillType = SkillType.AreaSkillAutomaticHits };
+        var targets = AreaSkillTargetSelector.WhereAttackableByDefault(
+            [attacker, guildWarOpponent, bystander],
+            attacker,
+            skill).ToList();
+
+        Assert.That(targets, Is.EquivalentTo(new[] { guildWarOpponent }));
     }
 }
