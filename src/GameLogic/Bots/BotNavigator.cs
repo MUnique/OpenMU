@@ -2710,6 +2710,10 @@ internal sealed class BotNavigator : AsyncDisposable
     private async ValueTask<bool> TravelTowardAsync(GameMap map, Point destination, CancellationToken cancellationToken)
     {
         var position = this._player.Position;
+        if (position == destination)
+        {
+            return true;
+        }
 
         // Follow the cached route as long as it still leads to (roughly) the same destination and the
         // bot is still on it. Re-planning a whole-map A* every tick just to consume three steps wasted

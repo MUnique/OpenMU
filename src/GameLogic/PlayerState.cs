@@ -272,6 +272,41 @@ public static class PlayerState
     }
 
     /// <summary>
+    /// Determines whether a player in this state has an opened trade.
+    /// </summary>
+    /// <param name="state">The state.</param>
+    /// <returns>
+    ///   <c>true</c> if a player in this state has an opened trade; otherwise, <c>false</c>.
+    /// </returns>
+    /// <remarks>
+    /// The inventory of a trader is restored from a backup when the trade is cancelled, so it must
+    /// not change by other means during the trade, e.g. by dropping or picking up items.
+    /// </remarks>
+    public static bool IsTradeOpened(this State state)
+    {
+        return state == TradeOpened || state == TradeButtonPressed;
+    }
+
+    /// <summary>
+    /// Determines whether a player in this state can open a personal store, or buy or sell items through one.
+    /// </summary>
+    /// <param name="state">The state.</param>
+    /// <returns>
+    ///   <c>true</c> if a player in this state can take part in a personal store transaction; otherwise, <c>false</c>.
+    /// </returns>
+    /// <remarks>
+    /// A trade or a crafting dialog keeps a backup of the inventory, which is restored when the trade is
+    /// cancelled or the player disconnects. Items and zen which changed hands through a personal store in
+    /// the meantime would be restored, too, and would be duplicated or lost.
+    /// Pending party and guild requests are allowed, because they don't touch the inventory, and a player
+    /// with an open store could otherwise be kept from selling by an unanswered request.
+    /// </remarks>
+    public static bool AllowsPersonalStoreTransactions(this State state)
+    {
+        return state == EnteredWorld || state == PartyRequest || state == GuildRequest;
+    }
+
+    /// <summary>
     /// Determines whether a player in this state waits for its login: it's connected, but didn't log in yet.
     /// </summary>
     /// <param name="state">The state.</param>
