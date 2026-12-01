@@ -655,4 +655,16 @@
   <data name="ItemEdit_CannotBeTimeLimited" xml:space="preserve">
     <value>此物品不能限时：只有可装备、不会被消耗、且过期后可丢弃或出售给 NPC 的物品才能限时。</value>
   </data>
+  <data name="ActivatePlugInTitle" xml:space="preserve">
+    <value>启用插件</value>
+  </data>
+  <data name="DeactivatePlugInTitle" xml:space="preserve">
+    <value>停用插件</value>
+  </data>
+  <data name="ActivatePlugInQuestion" xml:space="preserve">
+    <value>是否启用插件“{0}”？</value>
+  </data>
+  <data name="DeactivatePlugInQuestion" xml:space="preserve">
+    <value>是否停用插件“{0}”？</value>
+  </data>
 </root>
