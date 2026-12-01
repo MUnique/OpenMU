@@ -81,7 +81,9 @@ public sealed class DuelRoom : AsyncDisposable
         this.CreatedAt = DateTime.UtcNow;
 
         this._maximumScore = requester.GameContext.Configuration.DuelConfiguration?.MaximumScore ?? 10;
-        this._maximumSpectators = requester.GameContext.Configuration.DuelConfiguration?.MaximumSpectatorsPerDuelRoom ?? 10;
+
+        var configuredMaximumSpectators = requester.GameContext.Configuration.DuelConfiguration?.MaximumSpectatorsPerDuelRoom;
+        this._maximumSpectators = configuredMaximumSpectators > 0 ? configuredMaximumSpectators.Value : 10;
     }
 
     /// <summary>
@@ -205,22 +207,28 @@ public sealed class DuelRoom : AsyncDisposable
     /// <param name="spectator">The spectator which should be removed.</param>
     public async ValueTask RemoveSpectatorAsync(Player spectator)
     {
+        Player[] remainingSpectators;
         using (await this._spectatorLock.LockAsync().ConfigureAwait(false))
         {
             if (!this.Spectators.Remove(spectator))
             {
                 return;
             }
+
+            spectator.DuelRoom = null;
+            remainingSpectators = this.Spectators.ToArray();
         }
 
-        for (int j = this.Spectators.Count; j >= 0; --j)
+        for (var j = remainingSpectators.Length - 1; j >= 0; --j)
         {
-            var player = this.Spectators[j];
+            var player = remainingSpectators[j];
             await player.InvokeViewPlugInAsync<IDuelSpectatorRemovedPlugIn>(p => p.SpectatorRemovedAsync(spectator)).ConfigureAwait(false);
         }
 
         await spectator.InvokeViewPlugInAsync<IDuelEndedPlugIn>(p => p.DuelEndedAsync()).ConfigureAwait(false);
-        await spectator.RemoveInvisibleEffectAsync().ConfigureAwait(false);
+
+        // Spectator is leaving the duel map, so don't respawn it back into its buckets.
+        await spectator.RemoveInvisibleEffectWithoutRespawnAsync().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -347,6 +355,7 @@ public sealed class DuelRoom : AsyncDisposable
 
             spectators = this.Spectators.ToArray();
             this.Spectators.Add(player);
+            player.DuelRoom = this;
         }
 
         await player.AddInvisibleEffectAsync().ConfigureAwait(false);
@@ -433,8 +442,10 @@ public sealed class DuelRoom : AsyncDisposable
         var exitGate = duelConfig?.Exit;
         var duelArenaMapNumber = this.Area.FirstPlayerGate?.Map?.Number;
 
+        // Materialized, because warping the spectators removes them from the room's spectator list.
         var players = this.AllPlayers
-            .Where(p => p.CurrentMap?.MapId == duelArenaMapNumber);
+            .Where(p => p.CurrentMap?.MapId == duelArenaMapNumber)
+            .ToList();
 
         foreach (var player in players)
         {

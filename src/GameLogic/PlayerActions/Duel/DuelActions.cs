@@ -139,6 +139,12 @@ public class DuelActions
             return;
         }
 
+        if (!duelRoom.IsDuelist(player))
+        {
+            player.Logger.LogWarning($"Player {player.Name} sent request to stop the duel, but it is only a spectator of it.");
+            return;
+        }
+
         if (duelRoom.State is DuelState.DuelFinished)
         {
             player.Logger.LogWarning($"Player {player.Name} sent request to stop the duel, but it is already finished.");
@@ -170,7 +176,7 @@ public class DuelActions
             return;
         }
 
-        if (duelRoom.Spectators.Count >= config.MaximumSpectatorsPerDuelRoom)
+        if (!duelRoom.IsOpen)
         {
             player.Logger.LogWarning($"Player {player.Name} tried to join duel channel with index {requestedDuelIndex}, but it is full.");
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.DuelChannelIsFull)).ConfigureAwait(false);
