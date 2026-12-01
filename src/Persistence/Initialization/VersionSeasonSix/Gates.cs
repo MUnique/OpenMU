@@ -474,6 +474,7 @@ public class Gates : InitializerBase
     {
         var duelConfig = this.Context.CreateNew<DuelConfiguration>();
         duelConfig.MaximumScore = 10;
+        duelConfig.MaximumSpectatorsPerDuelRoom = 10;
         duelConfig.MinimumCharacterLevel = 30;
         duelConfig.EntranceFee = 30000;
         duelConfig.Exit = targetGates[294]; // Vulcanus, see above
