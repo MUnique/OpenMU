@@ -12,14 +12,13 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.PlayerActions.Messenger;
 using MUnique.OpenMU.Interfaces;
-using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.Json;
 using MUnique.OpenMU.PlugIns;
-using AppearanceDataEntity = MUnique.OpenMU.Persistence.EntityFramework.Model.AppearanceData;
-using CharacterEntity = MUnique.OpenMU.Persistence.EntityFramework.Model.Character;
-using LetterBodyEntity = MUnique.OpenMU.Persistence.EntityFramework.Model.LetterBody;
-using LetterHeaderEntity = MUnique.OpenMU.Persistence.EntityFramework.Model.LetterHeader;
+using AppearanceDataEntity = EntityFramework.Model.AppearanceData;
+using CharacterEntity = EntityFramework.Model.Character;
+using LetterBodyEntity = EntityFramework.Model.LetterBody;
+using LetterHeaderEntity = EntityFramework.Model.LetterHeader;
 
 /// <summary>
 /// Tests the deletion of letters with a PostgreSQL database: the body of the letter references its header,
