@@ -600,6 +600,22 @@ public class ItemConsumptionTest
     }
 
     /// <summary>
+    /// Tests that a recovery potion without an item definition isn't consumed.
+    /// </summary>
+    [Test]
+    public async ValueTask PotionWithoutDefinitionIsNotConsumedAsync()
+    {
+        var player = await this.GetPlayerAsync().ConfigureAwait(false);
+        var item = new Item { Durability = 1 };
+        var consumeHandler = new LargeHealthPotionConsumeHandlerPlugIn();
+
+        var success = await consumeHandler.ConsumeItemAsync(player, item, null, FruitUsage.Undefined).ConfigureAwait(false);
+
+        Assert.That(success, Is.False);
+        Assert.That(item.Durability, Is.EqualTo(1));
+    }
+
+    /// <summary>
     /// Tests that health recovery includes item value, character level, and potion level.
     /// </summary>
     [Test]

@@ -50,6 +50,7 @@ public abstract class ComplexPotionConsumeHandlerPlugIn : BaseConsumeHandlerPlug
     protected override bool CheckPreconditions(Player player, Item item)
     {
         return base.CheckPreconditions(player, item)
+               && item.Definition is not null
                && player.PotionCooldownUntil <= DateTime.UtcNow;
     }
 

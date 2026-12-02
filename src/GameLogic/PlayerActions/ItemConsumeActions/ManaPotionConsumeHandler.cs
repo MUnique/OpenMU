@@ -33,7 +33,7 @@ public abstract class ManaPotionConsumeHandler : RecoverConsumeHandlerPlugIn.Man
     /// <inheritdoc />
     protected override double CalculateTotalRecoverAmount(Player player, Item item, RecoverConsumeHandlerConfiguration configuration)
     {
-        var itemValue = item.Definition?.Value ?? throw new InvalidOperationException("The consumed potion must have an item definition.");
+        var itemValue = item.Definition!.Value;
         var baseRecoverAmount = Math.Max(0, (itemValue * 10) - player.Attributes![Stats.Level]);
         var recoverPercentage = configuration.TotalRecoverPercentage + (item.Level * configuration.RecoverPercentageIncreaseByPotionLevel);
         var maximumMana = player.Attributes![Stats.MaximumMana];

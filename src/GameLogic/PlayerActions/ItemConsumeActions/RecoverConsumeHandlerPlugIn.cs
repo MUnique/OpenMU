@@ -63,6 +63,8 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
 
         var totalRecoverAmount = this.CalculateTotalRecoverAmount(player, item, configuration);
         var recoverSteps = this.GetRecoverSteps(item, configuration);
+
+        // As in the original, using another potion advances the pending recovery of the same attribute.
         AdvancePendingRecoveries(player, this.CurrentAttribute);
         if (recoverSteps.Count == 0)
         {
@@ -81,6 +83,7 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
     protected override bool CheckPreconditions(Player player, Item item)
     {
         return base.CheckPreconditions(player, item)
+               && item.Definition is not null
                && player.PotionCooldownUntil <= DateTime.UtcNow;
     }
 
@@ -213,20 +216,12 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
         /// <inheritdoc />
         protected override double CalculateTotalRecoverAmount(Player player, Item item, RecoverConsumeHandlerConfiguration configuration)
         {
-            var itemValue = item.Definition?.Value ?? throw new InvalidOperationException("The consumed potion must have an item definition.");
+            var itemValue = item.Definition!.Value;
             var level = player.Attributes![Stats.Level];
             var baseRecoverAmount = Math.Max(0, (itemValue * 10) - (level * 2));
             var recoverPercentage = configuration.TotalRecoverPercentage + (item.Level * configuration.RecoverPercentageIncreaseByPotionLevel);
             var maximumAttribute = player.Attributes![this.MaximumAttribute];
             return baseRecoverAmount + (maximumAttribute * recoverPercentage / 100.0);
-        }
-
-        /// <inheritdoc />
-        protected override ICollection<RecoverStep> GetRecoverSteps(Item item, RecoverConsumeHandlerConfiguration configuration)
-        {
-            return item.Definition is { Group: 14, Number: 0 }
-                ? Array.Empty<RecoverStep>()
-                : base.GetRecoverSteps(item, configuration);
         }
     }
 
