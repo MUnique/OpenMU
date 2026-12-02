@@ -306,7 +306,8 @@ export class World extends THREE.Object3D {
 
     /**
      * Sets the object filter: while its text isn't empty, only the monsters and players whose name contains it
-     * are visible. The other NPCs (merchants, guards, gates and the like) stay visible. The comparison ignores the case.
+     * are visible. The other NPCs (merchants, guards, gates and the like) stay visible. The comparison ignores
+     * the case.
      * @param text - The text; an empty one shows all monsters and players again.
      */
     public setObjectFilter(text: string): void {
@@ -334,10 +335,10 @@ export class World extends THREE.Object3D {
                 if (this.isFilterable(obj) && obj.visible) {
                     matches.push({
                         id: obj.data.id,
+                        isPlayer: obj instanceof Player,
                         name: getDisplayName(obj.data),
                         x: obj.data.x,
                         y: obj.data.y,
-                        isPlayer: obj instanceof Player,
                     });
                 }
             }
@@ -511,7 +512,9 @@ export class World extends THREE.Object3D {
             return;
         }
 
-        obj.visible = this.objectFilterText === "" || getDisplayName(obj.data).toLowerCase().includes(this.objectFilterText);
+        obj.visible =
+            this.objectFilterText === "" ||
+            getDisplayName(obj.data).toLowerCase().includes(this.objectFilterText);
         if (!obj.visible && this.lastLabelObjectId === obj.data.id) {
             this.hideLastLabel();
         }

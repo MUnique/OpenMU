@@ -79,7 +79,8 @@ the player list. It's the same kind of search field as on the other pages of the
 admin panel:
 
 1. Type a part of the name. The comparison ignores the case.
-2. The map immediately shows only the monsters and players whose name contains the text.
+2. The map immediately shows only the monsters and players whose name contains
+   the text.
 
 Merchants, guards and the other NPCs are always shown. Monsters which spawn
 later, and players who enter the map later, are filtered as well.

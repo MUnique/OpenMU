@@ -1228,10 +1228,10 @@ System.register("World", ["three", "Attack", "DamageNumbers", "TerrainShader", "
                             if (this.isFilterable(obj) && obj.visible) {
                                 matches.push({
                                     id: obj.data.id,
+                                    isPlayer: obj instanceof Player_1.Player,
                                     name: Attackable_3.getDisplayName(obj.data),
                                     x: obj.data.x,
                                     y: obj.data.y,
-                                    isPlayer: obj instanceof Player_1.Player,
                                 });
                             }
                         }
@@ -1335,7 +1335,9 @@ System.register("World", ["three", "Attack", "DamageNumbers", "TerrainShader", "
                     if (!this.isFilterable(obj)) {
                         return;
                     }
-                    obj.visible = this.objectFilterText === "" || Attackable_3.getDisplayName(obj.data).toLowerCase().includes(this.objectFilterText);
+                    obj.visible =
+                        this.objectFilterText === "" ||
+                            Attackable_3.getDisplayName(obj.data).toLowerCase().includes(this.objectFilterText);
                     if (!obj.visible && this.lastLabelObjectId === obj.data.id) {
                         this.hideLastLabel();
                     }
