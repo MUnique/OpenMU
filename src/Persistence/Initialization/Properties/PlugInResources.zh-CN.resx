@@ -570,5 +570,10 @@
   </data>
   <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
     <value>此更新将火舞旋风的爆炸以及暗黑之侧的目标与命中从服务器代码移入技能数据，并删除此前负责此功能的火舞旋风插件配置。</value>
+  <data name="UpdatePotionConsumeHandlerConfigurationsPlugIn_Name" xml:space="preserve">
+    <value>更新药水恢复配置</value>
+  </data>
+  <data name="UpdatePotionConsumeHandlerConfigurationsPlugIn_Description" xml:space="preserve">
+    <value>更新仍与旧默认值一致的药水恢复配置，并保留已自定义的配置。</value>
   </data>
 </root>

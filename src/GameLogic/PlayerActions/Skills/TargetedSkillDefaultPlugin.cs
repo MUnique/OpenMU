@@ -188,7 +188,7 @@ public class TargetedSkillDefaultPlugin : TargetedSkillPluginBase
                     player.CurrentMap?
                         .GetAttackablesInRange(player.Position, skill.Range)
                         .Where(a => a != player)
-                        .Where(a => player.GameContext.Configuration.AreaSkillHitsPlayer || a is NonPlayerCharacter)
+                        .Where(a => a.CanBeHitByAreaSkill(player))
                         .Where(a => !a.IsAtSafezone())
                         .Where(a => filterPlugin.IsTargetWithinBounds(player, a, player.Position, rotationToTarget))
                         .ToList();
@@ -205,12 +205,10 @@ public class TargetedSkillDefaultPlugin : TargetedSkillPluginBase
             else if (skill.ImplicitTargetRange > 0)
             {
                 var targetsOfTarget = targetedTarget.CurrentMap?.GetAttackablesInRange(targetedTarget.Position, skill.ImplicitTargetRange) ?? Enumerable.Empty<IAttackable>();
-                if (!player.GameContext.Configuration.AreaSkillHitsPlayer && targetedTarget is Monster)
-                {
-                    return targetsOfTarget.OfType<Monster>();
-                }
 
-                return targetsOfTarget;
+                // Bystanders are filtered by the same gate as other area skills,
+                // but the explicitly targeted object is always included.
+                return targetsOfTarget.Where(a => a == targetedTarget || a.CanBeHitByAreaSkill(player));
             }
             else
             {

@@ -186,7 +186,7 @@ public static class AreaSkillTargetSelector
             .Where(a => a.IsActive())
             .Where(a => a is not Monster { SummonedBy: not null })
             .Where(a => a.CheckSkillTargetRestrictions(player, skill))
-            .Where(a => player.GameContext.Configuration.AreaSkillHitsPlayer || a is not Player);
+            .Where(a => a.CanBeHitByAreaSkill(player));
     }
 
     private static IEnumerable<IAttackable> GetTargetsInRange(Player player, Point targetAreaCenter, Skill skill, byte rotation)

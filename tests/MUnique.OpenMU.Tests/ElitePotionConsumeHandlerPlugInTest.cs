@@ -4,12 +4,14 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using Moq;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
+using MUnique.OpenMU.GameLogic.Views.Character;
 
 /// <summary>
 /// Tests the <see cref="ElitePotionConsumeHandlerPlugIn"/>s.
@@ -82,6 +84,23 @@ public class ElitePotionConsumeHandlerPlugInTest
         Assert.That(first, Is.True);
         Assert.That(second, Is.False);
         Assert.That(potion.Durability, Is.EqualTo(1));
+    }
+
+    /// <summary>
+    /// Tests that the elite shield potion shows the shield potion effect.
+    /// </summary>
+    [Test]
+    public async Task EliteShieldPotionShowsEffectAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var potion = await AddPotionAsync(player, 2).ConfigureAwait(false);
+        var handler = new EliteShieldPotionConsumeHandlerPlugIn();
+
+        var consumed = await handler.ConsumeItemAsync(player, potion, null, FruitUsage.Undefined).ConfigureAwait(false);
+
+        Assert.That(consumed, Is.True);
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IShowEffectPlugIn>()!)
+            .Verify(view => view!.ShowEffectAsync(player, IShowEffectPlugIn.EffectType.ShieldPotion), Times.Once);
     }
 
     private static AttributeDefinition GetAttribute(string name)

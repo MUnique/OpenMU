@@ -10,6 +10,7 @@ using MUnique.OpenMU.DataModel.Attributes;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Pet;
 using MUnique.OpenMU.GameLogic.Views.World;
@@ -592,6 +593,58 @@ public static class AttackableExtensions
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Determines whether the target can be hit by an area skill cast by <paramref name="attacker"/>.
+    /// </summary>
+    /// <param name="target">The target.</param>
+    /// <param name="attacker">The attacking player.</param>
+    /// <returns><c>true</c>, if the target can be hit by an area skill; otherwise, <c>false</c>.</returns>
+    public static bool CanBeHitByAreaSkill(this IAttackable target, Player attacker)
+    {
+        if (target is not Player targetPlayer)
+        {
+            return true;
+        }
+
+        // Configuration switch: area skills may hit any player.
+        if (attacker.GameContext.Configuration.AreaSkillHitsPlayer)
+        {
+            return true;
+        }
+
+        // Duel opponents can always be hit (existing behavior).
+        if (attacker.IsDuelOpponent(targetPlayer))
+        {
+            return true;
+        }
+
+        // Guild-war opponents can be hit, mirroring the handling of skills
+        // like Fire Scream / Chain Lightning / Dragon Roar.
+        if (targetPlayer.GuildWarContext is { State: GuildWarState.Started } targetGuildWarContext
+            && attacker.GuildWarContext is { State: GuildWarState.Started } attackerGuildWarContext
+            && targetGuildWarContext == attackerGuildWarContext)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Determines whether <paramref name="other"/> is the active duel opponent of <paramref name="player"/>.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="other">The other player.</param>
+    /// <returns><c>true</c>, if both players are duelists in the same started duel; otherwise, <c>false</c>.</returns>
+    public static bool IsDuelOpponent(this Player player, Player other)
+    {
+        return player != other
+               && player.DuelRoom is { State: DuelState.DuelStarted } duelRoom
+               && other.DuelRoom == duelRoom
+               && duelRoom.IsDuelist(player)
+               && duelRoom.IsDuelist(other);
     }
 
     /// <summary>Moves the target randomly.</summary>

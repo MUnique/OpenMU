@@ -7,8 +7,6 @@ namespace MUnique.OpenMU.Tests;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Microsoft.EntityFrameworkCore.ValueGeneration;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.Json;
 
@@ -128,18 +126,8 @@ public class CompiledModelTests
     /// </remarks>
     private static Type? GetValueGeneratorType(IProperty property)
     {
-        if (property.GetValueGeneratorFactory() is { } factory)
-        {
-            return factory(property, property.DeclaringType).GetType();
-        }
-
-        if (property.FindAnnotation(CoreAnnotationNames.ValueGeneratorFactoryType)?.Value is Type factoryType
-            && Activator.CreateInstance(factoryType) is ValueGeneratorFactory typeBasedFactory)
-        {
-            return typeBasedFactory.Create(property, property.DeclaringType).GetType();
-        }
-
-        return null;
+        var factory = property.GetValueGeneratorFactory();
+        return factory?.Invoke(property, property.DeclaringType).GetType();
     }
 
     private static IEnumerable<TestCaseData> Contexts()
