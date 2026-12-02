@@ -65,7 +65,6 @@ public abstract class UpdatePotionConsumeHandlerConfigurationsPlugInBase : Updat
             }
         }
 
-
         return ValueTask.CompletedTask;
     }
 
