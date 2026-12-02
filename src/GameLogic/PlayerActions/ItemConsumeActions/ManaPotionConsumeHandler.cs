@@ -8,7 +8,6 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
 
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
-using MUnique.OpenMU.GameLogic.Views.Character;
 
 /// <summary>
 /// Consume handler for potions which refills the players attribute <see cref="Stats.CurrentMana"/>.
@@ -20,4 +19,24 @@ public abstract class ManaPotionConsumeHandler : RecoverConsumeHandlerPlugIn.Man
 
     /// <inheritdoc/>
     protected override AttributeDefinition CurrentAttribute => Stats.CurrentMana;
+
+    /// <inheritdoc />
+    public override object CreateDefaultConfig()
+    {
+        return new RecoverConsumeHandlerConfiguration
+        {
+            TotalRecoverPercentage = (this.Multiplier + 1) * 10,
+            CooldownTime = TimeSpan.FromSeconds(0.5),
+        };
+    }
+
+    /// <inheritdoc />
+    protected override double CalculateTotalRecoverAmount(Player player, Item item, RecoverConsumeHandlerConfiguration configuration)
+    {
+        var itemValue = item.Definition!.Value;
+        var baseRecoverAmount = Math.Max(0, (itemValue * 10) - player.Attributes![Stats.Level]);
+        var recoverPercentage = configuration.TotalRecoverPercentage + (item.Level * configuration.RecoverPercentageIncreaseByPotionLevel);
+        var maximumMana = player.Attributes![Stats.MaximumMana];
+        return baseRecoverAmount + (maximumMana * recoverPercentage / 100.0);
+    }
 }
