@@ -1,25 +1,18 @@
 ﻿@using Microsoft.Extensions.Logging
 @using MUnique.OpenMU.Web.Map.Properties
+@using MUnique.OpenMU.Web.Shared.Components
 
 @implements IAsyncDisposable
 
 <div class="mt-2">
-    <label class="form-label mb-1" for="monster-filter-text">@(Resources.FilterMonsters)</label>
-    <div class="input-group input-group-sm">
-        <select class="form-select monster-filter-mode" @onchange="this.OnModeChangedAsync">
-            <option value="@((int)MonsterFilterMode.Contains)" selected="@(this._mode == MonsterFilterMode.Contains)">@(Resources.FilterContains)</option>
-            <option value="@((int)MonsterFilterMode.StartsWith)" selected="@(this._mode == MonsterFilterMode.StartsWith)">@(Resources.FilterStartsWith)</option>
-            <option value="@((int)MonsterFilterMode.EndsWith)" selected="@(this._mode == MonsterFilterMode.EndsWith)">@(Resources.FilterEndsWith)</option>
-        </select>
-        <input id="monster-filter-text" type="text" class="form-control monster-filter-text" placeholder="@(Resources.FilterMonstersPlaceholder)"
-               value="@this._text" @oninput="this.OnTextChangedAsync"/>
-        <button type="button" class="btn btn-outline-secondary monster-filter-clear" title="@(Resources.ClearFilter)"
-                disabled="@(!this.IsFilterSet)" @onclick="this.ClearAsync"><i class="oi oi-x"></i></button>
-    </div>
+    <SearchInput Small="true"
+                 Placeholder="@(Resources.SearchObjectsPlaceholder)"
+                 Value="@this._text"
+                 ValueChanged="this.OnTextChangedAsync" />
     @if (this.IsFilterSet)
     {
-        <small class="text-muted monster-filter-count">
-            @(this._matches.Count == 0 ? Resources.NoMatchingMonsters : string.Format(Resources.MatchingMonsters, this._matches.Count))
+        <small class="text-muted object-filter-count">
+            @(this._matches.Count == 0 ? Resources.NoMatchingObjects : string.Format(Resources.MatchingObjects, this._matches.Count))
         </small>
         @if (this._matches.Count > 0)
         {
@@ -33,8 +26,8 @@
                 <tbody>
                 @foreach (var match in this._matches)
                 {
-                    <tr class="monster-filter-match" @onclick="() => this.OnSelectObject.InvokeAsync(match.Id)">
-                        <td>@match.Name</td>
+                    <tr class="object-filter-match" @onclick="() => this.OnSelectObject.InvokeAsync(match.Id)">
+                        <td><i class="oi @(match.IsPlayer ? "oi-person" : "oi-bug") me-1" aria-hidden="true"></i>@match.Name</td>
                         <td>(@match.X, @match.Y)</td>
                     </tr>
                 }
@@ -47,16 +40,14 @@
 @code {
 
     /// <summary>
-    /// The interval in which the list of matching monsters is refreshed while a filter is set,
-    /// because the monsters move, die and respawn.
+    /// The interval in which the list of matching monsters and players is refreshed while a filter is set,
+    /// because they move, die, respawn, log in and out.
     /// </summary>
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(1);
 
-    private MonsterFilterMode _mode = MonsterFilterMode.Contains;
-
     private string _text = string.Empty;
 
-    private IReadOnlyList<MonsterFilterMatch> _matches = Array.Empty<MonsterFilterMatch>();
+    private IReadOnlyList<ObjectFilterMatch> _matches = Array.Empty<ObjectFilterMatch>();
 
     private CancellationTokenSource? _refreshCts;
 
@@ -73,7 +64,7 @@
     public Guid MapId { get; set; }
 
     /// <summary>
-    /// Gets or sets the callback invoked when a matching monster is clicked to select it on the map.
+    /// Gets or sets the callback invoked when a matching monster or player is clicked to select it on the map.
     /// </summary>
     [Parameter]
     public EventCallback<int> OnSelectObject { get; set; }
@@ -88,7 +79,7 @@
     /// Gets or sets the logger.
     /// </summary>
     [Inject]
-    private ILogger<MapMonsterFilter> Logger { get; set; } = null!;
+    private ILogger<MapObjectFilter> Logger { get; set; } = null!;
 
     private bool IsFilterSet => !string.IsNullOrWhiteSpace(this._text);
 
@@ -99,32 +90,15 @@
         return ValueTask.CompletedTask;
     }
 
-    private async Task OnModeChangedAsync(ChangeEventArgs args)
+    private async Task OnTextChangedAsync(string text)
     {
-        if (!int.TryParse(args.Value?.ToString(), out var value) || !Enum.IsDefined(typeof(MonsterFilterMode), value))
-        {
-            return;
-        }
-
-        this._mode = (MonsterFilterMode)value;
-        await this.ApplyFilterAsync();
-    }
-
-    private async Task OnTextChangedAsync(ChangeEventArgs args)
-    {
-        this._text = args.Value?.ToString() ?? string.Empty;
-        await this.ApplyFilterAsync();
-    }
-
-    private async Task ClearAsync()
-    {
-        this._text = string.Empty;
+        this._text = text;
         await this.ApplyFilterAsync();
     }
 
     private async Task ApplyFilterAsync()
     {
-        await this.InvokeJsAsync(() => this.JsRuntime.InvokeVoidAsync("SetMapMonsterFilter", this.ServerId, this.MapId, (int)this._mode, this._text));
+        await this.InvokeJsAsync(() => this.JsRuntime.InvokeVoidAsync("SetMapObjectFilter", this.ServerId, this.MapId, this._text));
         await this.RefreshMatchesAsync();
         if (this.IsFilterSet)
         {
@@ -140,13 +114,13 @@
     {
         if (!this.IsFilterSet)
         {
-            this._matches = Array.Empty<MonsterFilterMatch>();
+            this._matches = Array.Empty<ObjectFilterMatch>();
             return;
         }
 
         await this.InvokeJsAsync(async () =>
         {
-            this._matches = await this.JsRuntime.InvokeAsync<MonsterFilterMatch[]>("GetMapMonsterFilterMatches", this.ServerId, this.MapId);
+            this._matches = await this.JsRuntime.InvokeAsync<ObjectFilterMatch[]>("GetMapObjectFilterMatches", this.ServerId, this.MapId);
         });
     }
 
@@ -200,7 +174,7 @@
         }
         catch (JSException ex)
         {
-            this.Logger.LogDebug(ex, "Unexpected JS interop error of the monster filter.");
+            this.Logger.LogDebug(ex, "Unexpected JS interop error of the object filter.");
         }
     }
 }

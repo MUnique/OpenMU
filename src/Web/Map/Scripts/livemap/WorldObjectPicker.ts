@@ -81,7 +81,7 @@ export class WorldObjectPicker {
         this.mouse.y = -(offsetY / this.worldCanvas.clientHeight) * 2 + 1;
         this.raycaster.setFromCamera(this.mouse, this.camera);
 
-        // The raycaster also hits hidden objects, e.g. the monsters which the monster filter hides.
+        // The raycaster also hits hidden objects, e.g. the monsters and players which the object filter hides.
         const intersects = this.raycaster.intersectObjects(this.worldMesh.children, true);
         const visibleIntersection = intersects.find((intersection) => this.isVisible(intersection.object));
         return visibleIntersection ? this.extractObjectData(visibleIntersection) : null;

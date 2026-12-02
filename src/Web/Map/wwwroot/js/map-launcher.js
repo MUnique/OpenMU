@@ -111,22 +111,22 @@ function SelectMapObject(serverId, mapId, objectId) {
     return false;
 }
 
-// Shows only the monsters whose name matches the text (mode: 0 = contains, 1 = starts with,
-// 2 = ends with); an empty text shows all monsters again.
-function SetMapMonsterFilter(serverId, mapId, mode, text) {
+// Shows only the monsters and players whose name contains the text (ignoring the case);
+// an empty text shows all of them again.
+function SetMapObjectFilter(serverId, mapId, text) {
     var app = window.mapApps && window.mapApps[serverId] && window.mapApps[serverId][mapId];
-    if (app && app.setMonsterFilter) {
-        app.setMonsterFilter(mode, text);
+    if (app && app.setObjectFilter) {
+        app.setObjectFilter(text);
         return true;
     }
     return false;
 }
 
-// Gets the monsters which match the monster filter, with their name and position.
-function GetMapMonsterFilterMatches(serverId, mapId) {
+// Gets the monsters and players which match the object filter, with their name and position.
+function GetMapObjectFilterMatches(serverId, mapId) {
     var app = window.mapApps && window.mapApps[serverId] && window.mapApps[serverId][mapId];
-    if (app && app.getMonsterFilterMatches) {
-        return app.getMonsterFilterMatches();
+    if (app && app.getObjectFilterMatches) {
+        return app.getObjectFilterMatches();
     }
     return [];
 }
