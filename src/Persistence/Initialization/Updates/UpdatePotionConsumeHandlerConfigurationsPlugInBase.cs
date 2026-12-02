@@ -1,15 +1,13 @@
-// <copyright file="UpdatePotionConsumeHandlerConfigurationsPlugIn.cs" company="MUnique">
+// <copyright file="UpdatePotionConsumeHandlerConfigurationsPlugInBase.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
 namespace MUnique.OpenMU.Persistence.Initialization.Updates;
 
-using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
-using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
@@ -21,14 +19,8 @@ using MUnique.OpenMU.PlugIns;
 /// Complex potion handlers don't persist a configuration; their internal health and shield handlers are
 /// configured directly when the complex handler is created.
 /// </remarks>
-[PlugIn]
-[Display(Name = nameof(PlugInResources.UpdatePotionConsumeHandlerConfigurationsPlugIn_Name), Description = nameof(PlugInResources.UpdatePotionConsumeHandlerConfigurationsPlugIn_Description), ResourceType = typeof(PlugInResources))]
-[Guid("CC358C98-7026-44AA-B6A8-4E036FCA8BD4")]
-public class UpdatePotionConsumeHandlerConfigurationsPlugIn : UpdatePlugInBase
+public abstract class UpdatePotionConsumeHandlerConfigurationsPlugInBase : UpdatePlugInBase
 {
-    /// <inheritdoc />
-    public override string DataInitializationKey => DataInitialization.Id;
-
     /// <inheritdoc />
     public override string Name => PlugInResources.UpdatePotionConsumeHandlerConfigurationsPlugIn_Name;
 
@@ -72,6 +64,7 @@ public class UpdatePotionConsumeHandlerConfigurationsPlugIn : UpdatePlugInBase
                 stored.SetConfiguration(handler.CreateDefaultConfig(), null);
             }
         }
+
 
         return ValueTask.CompletedTask;
     }

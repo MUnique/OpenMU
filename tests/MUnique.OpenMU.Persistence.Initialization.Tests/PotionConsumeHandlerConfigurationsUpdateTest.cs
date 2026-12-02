@@ -18,6 +18,20 @@ using MUnique.OpenMU.PlugIns;
 internal class PotionConsumeHandlerConfigurationsUpdateTest
 {
     /// <summary>
+    /// Tests that the update plugins target each supported database version.
+    /// </summary>
+    [Test]
+    public void UpdatesTargetAllSupportedDatabaseVersions()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(new UpdatePotionConsumeHandlerConfigurationsPlugIn075().DataInitializationKey, Is.EqualTo(Version075.DataInitialization.Id));
+            Assert.That(new UpdatePotionConsumeHandlerConfigurationsPlugIn095d().DataInitializationKey, Is.EqualTo(Version095d.DataInitialization.Id));
+            Assert.That(new UpdatePotionConsumeHandlerConfigurationsPlugIn().DataInitializationKey, Is.EqualTo(VersionSeasonSix.DataInitialization.Id));
+        });
+    }
+
+    /// <summary>
     /// Tests that fresh databases contain the new potion recovery defaults.
     /// </summary>
     [Test]
