@@ -404,9 +404,33 @@ internal sealed class BotGenerator
             return resetPoints + currentCyclePoints;
         }
 
-        var firstCyclePoints = Math.Max(0, resetConfiguration.RequiredLevel - 1) * pointsPerLevel;
-        var laterCyclesPoints = (seededResets - 1) * Math.Max(0, resetConfiguration.RequiredLevel - resetConfiguration.LevelAfterReset) * pointsPerLevel;
-        return resetPoints + firstCyclePoints + laterCyclesPoints + currentCyclePoints;
+        var finishedCyclesPoints = Math.Max(0, ResetProgressionCalculator.GetRequiredLevel(resetConfiguration, 1) - 1) * pointsPerLevel;
+        for (var reset = 2; reset <= seededResets; reset++)
+        {
+            finishedCyclesPoints += Math.Max(0, ResetProgressionCalculator.GetRequiredLevel(resetConfiguration, reset) - resetConfiguration.LevelAfterReset) * pointsPerLevel;
+        }
+
+        return resetPoints + finishedCyclesPoints + currentCyclePoints;
+    }
+
+    /// <summary>
+    /// Gets the highest level a character with the given reset history had to reach for one of its resets,
+    /// or 0 without resets.
+    /// </summary>
+    private static int GetHighestRequiredResetLevel(ResetConfiguration? resetConfiguration, int seededResets)
+    {
+        if (resetConfiguration is null)
+        {
+            return 0;
+        }
+
+        var highest = 0;
+        for (var reset = 1; reset <= seededResets; reset++)
+        {
+            highest = Math.Max(highest, ResetProgressionCalculator.GetRequiredLevel(resetConfiguration, reset));
+        }
+
+        return highest;
     }
 
     /// <summary>
@@ -537,10 +561,11 @@ internal sealed class BotGenerator
         // A character generated beyond the class evolution level was created as its second-generation
         // class right away - like a player who completed the class quest long ago. Everything downstream
         // (stat weights, skills, gear) keys off the evolved class. A character with a seeded reset
-        // history evolved in its first cycle at the latest - provided the reset's required level lies
+        // history evolved in an earlier cycle - provided the required level of one of its resets lies
         // beyond the evolution level (the check below), which makes it pass the evolution on the way
-        // to its first reset regardless of its current in-cycle level.
-        var passedEvolutionInEarlierCycle = seededResets > 0 && resetConfiguration?.RequiredLevel >= BotProgression.ClassEvolutionLevel;
+        // to that reset regardless of its current in-cycle level.
+        var highestResetLevel = GetHighestRequiredResetLevel(resetConfiguration, seededResets);
+        var passedEvolutionInEarlierCycle = highestResetLevel >= BotProgression.ClassEvolutionLevel;
         if ((level >= BotProgression.ClassEvolutionLevel || passedEvolutionInEarlierCycle)
             && BotProgression.GetEvolutionTarget(characterClass) is { } evolvedClass)
         {
@@ -581,9 +606,7 @@ internal sealed class BotGenerator
 
         // Skills survive resets, so a seeded veteran knows everything the highest level of its past
         // cycles unlocked; level-gated skills are checked against that level, not the current one.
-        var highestLevelReached = seededResets > 0 && resetConfiguration is not null
-            ? Math.Max(level, resetConfiguration.RequiredLevel)
-            : level;
+        var highestLevelReached = Math.Max(level, highestResetLevel);
         this.LearnClassSkills(context, character, characterClass, highestLevelReached);
 
         character.Inventory!.Money = StartMoney;

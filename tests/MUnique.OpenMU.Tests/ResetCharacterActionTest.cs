@@ -170,6 +170,41 @@ public class ResetCharacterActionTest
         Assert.That(player.SelectedCharacter.Experience, Is.LessThan(player.GameContext.ExperienceTable[levelAfterReset + 1]));
     }
 
+    /// <summary>
+    /// Verifies that the required level of the level tiers applies per reset: the first reset is possible
+    /// at the lower tier level, the second one not before the higher level.
+    /// </summary>
+    [Test]
+    public async Task RequiredLevelTiersApplyPerResetAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.Level] = 220;
+        player.Money = 2_000;
+
+        var requiredItem = new ItemDefinition { Name = "Jewel of Creation", Group = 14, Number = 22, Width = 1, Height = 1 };
+        var configuration = this.CreateConfiguration(requiredItem);
+        configuration.RequiredLevelTiers =
+        [
+            new() { MinimumResetCount = 1, RequiredLevel = 220 },
+            new() { MinimumResetCount = 2, RequiredLevel = 400 },
+        ];
+        player.GameContext.FeaturePlugIns.AddPlugIn(new ResetFeaturePlugIn { Configuration = configuration }, true);
+
+        await AddRequiredItemsAsync(player, requiredItem, 4).ConfigureAwait(false);
+        var action = new ResetCharacterAction(player, await CreateResetNpcAsync(player).ConfigureAwait(false));
+
+        await action.ResetCharacterAsync().ConfigureAwait(false);
+        Assert.That((int)player.Attributes[Stats.Resets], Is.EqualTo(1));
+
+        player.Attributes[Stats.Level] = 399;
+        await action.ResetCharacterAsync().ConfigureAwait(false);
+        Assert.That((int)player.Attributes[Stats.Resets], Is.EqualTo(1));
+
+        player.Attributes[Stats.Level] = 400;
+        await action.ResetCharacterAsync().ConfigureAwait(false);
+        Assert.That((int)player.Attributes[Stats.Resets], Is.EqualTo(2));
+    }
+
     private static async ValueTask AddRequiredItemsAsync(Player player, ItemDefinition requiredItem, int count)
     {
         for (byte i = 0; i < count; i++)

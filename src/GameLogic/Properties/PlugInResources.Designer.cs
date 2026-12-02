@@ -6973,6 +6973,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Required level tiers.
+        /// </summary>
+        public static string ResetConfiguration_RequiredLevelTiers_Name {
+            get {
+                return ResourceManager.GetString("ResetConfiguration_RequiredLevelTiers_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Required money.
         /// </summary>
         public static string ResetConfiguration_RequiredMoney_Name {
@@ -7077,6 +7086,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string ResetItemCostTier_RequiredItemAmount_Name {
             get {
                 return ResourceManager.GetString("ResetItemCostTier_RequiredItemAmount_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum reset count.
+        /// </summary>
+        public static string ResetLevelTier_MinimumResetCount_Name {
+            get {
+                return ResourceManager.GetString("ResetLevelTier_MinimumResetCount_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Required level.
+        /// </summary>
+        public static string ResetLevelTier_RequiredLevel_Name {
+            get {
+                return ResourceManager.GetString("ResetLevelTier_RequiredLevel_Name", resourceCulture);
             }
         }
         
