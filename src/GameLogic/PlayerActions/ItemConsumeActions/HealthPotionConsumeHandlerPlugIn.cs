@@ -10,7 +10,7 @@ using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
 
 /// <summary>
-/// The consume handler for a potion that recovers health.
+/// Consume handler for potions which refills the players attribute <see cref="Stats.CurrentHealth"/>.
 /// </summary>
 public abstract class HealthPotionConsumeHandlerPlugIn : RecoverConsumeHandlerPlugIn.ManaHealthConsumeHandlerPlugIn, IItemConsumeHandlerPlugIn
 {

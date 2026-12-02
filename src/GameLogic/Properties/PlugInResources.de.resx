@@ -1131,18 +1131,6 @@
   <data name="RecoverConsumeHandlerConfiguration_RecoverPercentageIncreaseByPotionLevel_Name" xml:space="preserve">
     <value>Erhöhung des Regenerationsprozentsatzes pro Tranklevel</value>
   </data>
-  <data name="RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Name" xml:space="preserve">
-    <value>Verringerung der Regenerationsverzögerung pro Tranklevel</value>
-  </data>
-  <data name="RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Description" xml:space="preserve">
-    <value>Ein Wert zwischen 0 und 1 (exklusiv). 1 würde bedeuten, dass die Regeneration ab Level 1 sofort wirkt.</value>
-  </data>
-  <data name="RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Name" xml:space="preserve">
-    <value>Zusätzliche Regeneration minus Charakterlevel</value>
-  </data>
-  <data name="RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Description" xml:space="preserve">
-    <value>Legt den Wert fest, der zusätzlich regeneriert wird. Von diesem Wert wird das Charakterlevel abgezogen.</value>
-  </data>
   <data name="RecoverConsumeHandlerConfiguration_CooldownTime_Name" xml:space="preserve">
     <value>Abklingzeit</value>
   </data>
@@ -1154,6 +1142,12 @@
   </data>
   <data name="RecoverConsumeHandlerConfiguration_RecoverSteps_Description" xml:space="preserve">
     <value>Wenn keine definiert sind, erfolgt die Regeneration sofort.</value>
+  </data>
+  <data name="RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Name" xml:space="preserve">
+    <value>Wiederherstellungsschritte für Gegenstände auf Level 1</value>
+  </data>
+  <data name="RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Description" xml:space="preserve">
+    <value>Die Wiederherstellungsschritte für Gegenstände auf Level 1.</value>
   </data>
   <data name="SelfDefensePlugInConfiguration_SelfDefenseTimeOut_Name" xml:space="preserve">
     <value>Zeitlimit der Selbstverteidigung.</value>

@@ -1078,18 +1078,6 @@
   <data name="RecoverConsumeHandlerConfiguration_RecoverPercentageIncreaseByPotionLevel_Name" xml:space="preserve">
     <value>每级药水增加的恢复比例</value>
   </data>
-  <data name="RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Name" xml:space="preserve">
-    <value>每级药水减少的恢复延迟比例</value>
-  </data>
-  <data name="RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Description" xml:space="preserve">
-    <value>取值大于 0 且小于 1。若设为 1，则药水从 1 级起便会瞬间恢复。</value>
-  </data>
-  <data name="RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Name" xml:space="preserve">
-    <value>额外恢复基数（减去角色等级）</value>
-  </data>
-  <data name="RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Description" xml:space="preserve">
-    <value>额外恢复量的基数，实际计算时减去角色等级。</value>
-  </data>
   <data name="RecoverConsumeHandlerConfiguration_CooldownTime_Name" xml:space="preserve">
     <value>使用冷却时间</value>
   </data>
@@ -1101,6 +1089,12 @@
   </data>
   <data name="RecoverConsumeHandlerConfiguration_RecoverSteps_Description" xml:space="preserve">
     <value>未配置恢复步骤时立即完成恢复。</value>
+  </data>
+  <data name="RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Name" xml:space="preserve">
+    <value>1级物品的恢复步骤</value>
+  </data>
+  <data name="RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Description" xml:space="preserve">
+    <value>适用于1级物品的恢复步骤。</value>
   </data>
   <data name="SelfDefensePlugInConfiguration_SelfDefenseTimeOut_Name" xml:space="preserve">
     <value>正当防卫持续时间</value>

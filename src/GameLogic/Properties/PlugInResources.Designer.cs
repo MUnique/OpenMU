@@ -6739,25 +6739,6 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Defines the value which is additionally recovered. From this value, the character level is subtracted..
-        /// </summary>
-        public static string RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Description {
-            get {
-                return ResourceManager.GetString(("RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Descripti" +
-                        "on"), resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Additional recover minus character level.
-        /// </summary>
-        public static string RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Name {
-            get {
-                return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The cooldown time for the next consumption..
         /// </summary>
         public static string RecoverConsumeHandlerConfiguration_CooldownTime_Description {
@@ -6772,24 +6753,6 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string RecoverConsumeHandlerConfiguration_CooldownTime_Name {
             get {
                 return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_CooldownTime_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to A value between 0 and 1 (exclusive). 1 would mean that the recover works instantly since level 1..
-        /// </summary>
-        public static string RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Description {
-            get {
-                return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Recover delay reduction by potion level.
-        /// </summary>
-        public static string RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Name {
-            get {
-                return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Name", resourceCulture);
             }
         }
         
@@ -6817,6 +6780,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string RecoverConsumeHandlerConfiguration_RecoverSteps_Name {
             get {
                 return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_RecoverSteps_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Recover steps for item level 1.
+        /// </summary>
+        public static string RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Name {
+            get {
+                return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The recovery steps used for items at level 1..
+        /// </summary>
+        public static string RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Description {
+            get {
+                return ResourceManager.GetString("RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Description", resourceCulture);
             }
         }
         

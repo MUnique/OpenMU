@@ -14,6 +14,10 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 /// A <see cref="IIncrementalGenerator"/> which creates resource strings for all classes and properties of
 /// the data model.
 /// </summary>
+/// <remarks>
+/// This generator is not registered for automatic discovery.
+/// Running it overwrites ModelResources.resx.
+/// </remarks>
 // [Generator]
 public class ResourceGenerator : IIncrementalGenerator
 {

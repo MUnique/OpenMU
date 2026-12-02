@@ -2995,6 +2995,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Updates potion recovery configurations which still match their previous defaults. Customized configurations are preserved..
+        /// </summary>
+        public static string UpdatePotionConsumeHandlerConfigurationsPlugIn_Description {
+            get {
+                return ResourceManager.GetString("UpdatePotionConsumeHandlerConfigurationsPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Update potion recovery configurations.
+        /// </summary>
+        public static string UpdatePotionConsumeHandlerConfigurationsPlugIn_Name {
+            get {
+                return ResourceManager.GetString("UpdatePotionConsumeHandlerConfigurationsPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to This update adds the following skills: Wizardry Enhance, Increase Health, Increase Block, Ignore Defense..
         /// </summary>
         public static string WizEnhanceAndRagefighterSkillsUpdatePlugIn_Description {
