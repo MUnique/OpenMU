@@ -21,7 +21,7 @@ internal class ShowRageAttackRangePlugInTest
     [Test]
     public async Task MoreThanFiveTargetsAreCutToFiveAsync()
     {
-        var (player, output) = CastleSiegeRemoteViewTestHelper.CreatePlayer();
+        var (player, output) = PlayerTestHelper.CreateRemotePlayer();
         var targets = Enumerable.Range(1, 6).Select(id => Mock.Of<IIdentifiable>(t => t.Id == (ushort)(100 + id))).ToList();
 
         await new ShowRageAttackRangePlugIn(player).ShowRageAttackRangeAsync(263, targets).ConfigureAwait(false);
