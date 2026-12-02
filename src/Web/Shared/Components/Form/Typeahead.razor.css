@@ -20,6 +20,21 @@
     transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
 }
 
+/* Matches the metrics of Bootstrap's form-control-sm, so the control keeps the height of the small inputs next to it. */
+.typeahead-sm .typeahead-controls {
+    padding: 0.25rem 2rem;
+    min-height: calc(1.5em + 0.5rem + 2px);
+    font-size: 0.875rem;
+}
+
+.typeahead-sm .typeahead-icon-left {
+    left: 0.5rem;
+}
+
+.typeahead-sm .typeahead-spinner {
+    right: 0.5rem;
+}
+
 .typeahead-controls:focus-within {
     color: var(--omu-text);
     background-color: var(--omu-surface-2);

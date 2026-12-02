@@ -181,6 +181,7 @@ else
                                        @bind-Value="product.ItemDefinition"
                                        SearchMethod="@((text, _) => this.LookupController.GetSuggestionsAsync<ItemDefinition>(text, this._persistenceContext))"
                                        EnableDropDown="true"
+                                       Small="true"
                                        MaximumSuggestions="20"
                                        Placeholder="@Resources.Search">
                                 <SelectedTemplate Context="item">@GetItemCaption(item)</SelectedTemplate>
