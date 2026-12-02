@@ -31,6 +31,14 @@ public class DropItemAction
             return;
         }
 
+        if (player.PlayerState.CurrentState.IsTradeOpened())
+        {
+            // See PlayerState.IsTradeOpened why the inventory can't change during a trade.
+            player.Logger.LogWarning("Player {0} tried to drop {1} during a trade, possible hacker.", player, item);
+            await player.InvokeViewPlugInAsync<IItemDropResultPlugIn>(p => p.ItemDropResultAsync(slot, false)).ConfigureAwait(false);
+            return;
+        }
+
         if (player.IsTemplatePlayer)
         {
             player.Logger.LogWarning("Can't drop items of a template account.");

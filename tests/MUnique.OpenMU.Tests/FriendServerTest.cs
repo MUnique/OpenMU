@@ -185,6 +185,68 @@ public sealed class FriendServerTest
     }
 
     /// <summary>
+    /// Tests that deleting the friendship which the other player deleted already is a no-op:
+    /// the second request doesn't fail and leaves no entry behind.
+    /// </summary>
+    [Test]
+    public async ValueTask FriendDeleteRepeatedAsync()
+    {
+        await this.PlayerEnteredGameAsync(this._player1.Id, this._player1.Name, this._gameServer1.Object.Id).ConfigureAwait(false);
+        await this.PlayerEnteredGameAsync(this._player2.Id, this._player2.Name, this._gameServer2.Object.Id).ConfigureAwait(false);
+        await this._friendServer.FriendRequestAsync(this._player1.Name, this._player2.Name).ConfigureAwait(false);
+        await this._friendServer.FriendResponseAsync(this._player2.Name, this._player1.Name, true).ConfigureAwait(false);
+
+        await this._friendServer.DeleteFriendAsync(this._player1.Name, this._player2.Name).ConfigureAwait(false);
+        Assert.DoesNotThrowAsync(async () => await this._friendServer.DeleteFriendAsync(this._player2.Name, this._player1.Name).ConfigureAwait(false));
+
+        var context = this._persistenceContextProvider.CreateNewFriendServerContext();
+        Assert.That(await context.GetFriendsAsync(this._player1.Id).ConfigureAwait(false), Is.Empty);
+        Assert.That(await context.GetFriendsAsync(this._player2.Id).ConfigureAwait(false), Is.Empty);
+    }
+
+    /// <summary>
+    /// Tests that two players removing each other at the same time don't delete the same friendship in
+    /// parallel: without serialization both requests save the same deletions, and the second one fails
+    /// because the rows are gone already.
+    /// </summary>
+    [Test]
+    public async ValueTask FriendDeleteConcurrentIsSerializedAsync()
+    {
+        var concurrentSaves = 0;
+        var maxConcurrentSaves = 0;
+        var persistenceContextProvider = new Mock<MUnique.OpenMU.Persistence.IPersistenceContextProvider>();
+        persistenceContextProvider
+            .Setup(p => p.CreateNewFriendServerContext())
+            .Returns(() =>
+            {
+                var context = new Mock<MUnique.OpenMU.Persistence.IFriendServerContext>();
+                context
+                    .Setup(c => c.SaveChangesAsync(It.IsAny<System.Threading.CancellationToken>()))
+                    .Returns(async () =>
+                    {
+                        var current = System.Threading.Interlocked.Increment(ref concurrentSaves);
+                        maxConcurrentSaves = Math.Max(maxConcurrentSaves, current);
+                        await Task.Delay(100).ConfigureAwait(false);
+                        System.Threading.Interlocked.Decrement(ref concurrentSaves);
+                        return true;
+                    });
+                return context.Object;
+            });
+
+        var friendServer = new FriendServer.FriendServer(
+            new Mock<IFriendNotifier>().Object,
+            new Mock<IChatServer>().Object,
+            persistenceContextProvider.Object,
+            NullLogger<FriendServer.FriendServer>.Instance);
+
+        var deleteFromPlayer1 = friendServer.DeleteFriendAsync(this._player1.Name, this._player2.Name).AsTask();
+        var deleteFromPlayer2 = friendServer.DeleteFriendAsync(this._player2.Name, this._player1.Name).AsTask();
+        await Task.WhenAll(deleteFromPlayer1, deleteFromPlayer2).ConfigureAwait(false);
+
+        Assert.That(maxConcurrentSaves, Is.EqualTo(1));
+    }
+
+    /// <summary>
     /// Here is tested if the notifications between players in the friend list are working properly.
     /// Is is tested with 2 players in 2 different gameservers.
     /// player1 on gameServer1

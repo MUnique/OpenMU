@@ -750,7 +750,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
             this.ReleaseSkillList();
 
-            if (this.DuelRoom is { State: DuelState.DuelStarted } duelRoom)
+            // A spectator leaving the world must not cancel the duel it was watching.
+            if (this.DuelRoom is { State: DuelState.DuelStarted } duelRoom && duelRoom.IsDuelist(this))
             {
                 await duelRoom.CancelDuelAsync().ConfigureAwait(false);
                 if (this.GameContext.Configuration.DuelConfiguration?.Exit is { } exit)

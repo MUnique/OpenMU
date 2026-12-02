@@ -50,6 +50,17 @@ the admin panel keeps running, so you can apply the update here. Then use
 **Reload configuration and restart all game servers** on the
 [Servers page](servers.md), or restart the server process.
 
+## Excellent wizardry damage repair
+
+Version 2 repairs the excellent wizardry damage option.
+It is part of the item options and attack speed update.
+This applies to 0.95d and Season 6 configurations.
+Version 1 could make this option increase physical damage.
+The correct target is wizardry damage.
+The repair changes only the affected damage target.
+The earlier attack-speed and item changes are not reapplied.
+Fresh databases already contain the correct option.
+
 ## At startup
 
 The all-in-one server applies the pending mandatory updates itself when it

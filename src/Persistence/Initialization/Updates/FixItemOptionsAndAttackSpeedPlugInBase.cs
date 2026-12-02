@@ -234,6 +234,28 @@ public abstract class FixItemOptionsAndAttackSpeedPlugInBase : UpdatePlugInBase
     }
 
     /// <summary>
+    /// Repairs version-one damage targets without replaying unrelated item and attack-speed changes.
+    /// </summary>
+    /// <param name="gameConfiguration">The game configuration.</param>
+    protected void RepairExcellentWizardryDamageOptions(GameConfiguration gameConfiguration)
+    {
+        var affectedOptions = gameConfiguration.ItemOptions
+            .Where(option => option.GetId() == new Guid("00000083-0014-0000-0000-000000000000")
+                || option.GetId() == new Guid("00000083-0015-0000-0000-000000000000"))
+            .SelectMany(option => option.PossibleOptions);
+
+        foreach (var option in affectedOptions)
+        {
+            if (option.Number == 5
+                && option.PowerUpDefinition is { } powerUp
+                && powerUp.TargetAttribute == Stats.PhysicalBaseDmg)
+            {
+                powerUp.TargetAttribute = Stats.WizardryBaseDmg.GetPersistent(gameConfiguration);
+            }
+        }
+    }
+
+    /// <summary>
     /// Updates the excellent attack options of physical, wizardry and curse damage, so that they target the attribute which is applying to any attack speed and the base damage attributes.
     /// </summary>
     /// <param name="gameConfiguration">The game configuration.</param>
@@ -244,7 +266,7 @@ public abstract class FixItemOptionsAndAttackSpeedPlugInBase : UpdatePlugInBase
         var excCurseAttackOpts = gameConfiguration.ItemOptions.FirstOrDefault(io => io.GetId() == new Guid("00000083-0015-0000-0000-000000000000"));
         var attackSpeedAny = Stats.AttackSpeedAny.GetPersistent(gameConfiguration);
         var physicalBaseDmg = Stats.PhysicalBaseDmg.GetPersistent(gameConfiguration);
-        var wizardryBaseDmg = Stats.PhysicalBaseDmg.GetPersistent(gameConfiguration);
+        var wizardryBaseDmg = Stats.WizardryBaseDmg.GetPersistent(gameConfiguration);
 
         if (excPhysAttackOpts?.PossibleOptions.FirstOrDefault(opt => opt.PowerUpDefinition?.TargetAttribute == Stats.AttackSpeed) is { } physOptAttackSpeed)
         {
