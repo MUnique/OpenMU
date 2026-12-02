@@ -28,20 +28,6 @@ using static ItemSerializerHelper;
 [MinimumClient(106, 3, ClientLanguage.Invariant)]
 public class ItemSerializerExtended : IItemSerializer
 {
-    [Flags]
-    private enum OptionFlags : byte
-    {
-        None = 0x00,
-        HasOption = 0x01,
-        HasLuck = 0x02,
-        HasSkill = 0x04,
-        HasExcellent = 0x08,
-        HasAncient = 0x10,
-        HasHarmony = 0x20,
-        HasGuardian = 0x40,
-        HasSockets = 0x80,
-    }
-
     private readonly RemotePlayer? _player;
 
     /// <summary>
@@ -59,6 +45,20 @@ public class ItemSerializerExtended : IItemSerializer
     public ItemSerializerExtended(RemotePlayer player)
     {
         this._player = player;
+    }
+
+    [Flags]
+    private enum OptionFlags : byte
+    {
+        None = 0x00,
+        HasOption = 0x01,
+        HasLuck = 0x02,
+        HasSkill = 0x04,
+        HasExcellent = 0x08,
+        HasAncient = 0x10,
+        HasHarmony = 0x20,
+        HasGuardian = 0x40,
+        HasSockets = 0x80,
     }
 
     /// <inheritdoc/>

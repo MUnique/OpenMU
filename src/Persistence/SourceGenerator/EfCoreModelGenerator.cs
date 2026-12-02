@@ -14,7 +14,6 @@ using MUnique.OpenMU.DataModel.Composition;
 /// <summary>
 /// Source Generator which creates classes of the our entities specifically for the entity framework core.
 /// </summary>
-[Generator]
 public class EfCoreModelGenerator : IIncrementalGenerator, IUnboundSourceGenerator
 {
     /// <summary>

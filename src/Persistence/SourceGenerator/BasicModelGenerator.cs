@@ -13,7 +13,6 @@ using MUnique.OpenMU.Annotations;
 /// <summary>
 /// A generator for the plain and simple objects for the persistence project.
 /// </summary>
-[Generator]
 public class BasicModelGenerator : IIncrementalGenerator, IUnboundSourceGenerator
 {
     /// <summary>
