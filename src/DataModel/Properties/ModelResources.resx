@@ -6772,4 +6772,46 @@
   <data name="QuestDefinition_IntroducedIn_Description" xml:space="preserve">
     <value>The version of the original game which introduced this quest. It is informational and allows to activate or deactivate the content of a game version in batches.</value>
   </data>
+  <data name="SkillExplosionSettings_TypeCaption" xml:space="preserve">
+    <value>Skill Explosion Settings</value>
+  </data>
+  <data name="SkillExplosionSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>Skill Explosion Settings</value>
+  </data>
+  <data name="SkillExplosionSettings_Chance_Caption" xml:space="preserve">
+    <value>Chance</value>
+  </data>
+  <data name="SkillExplosionSettings_DamageShare_Caption" xml:space="preserve">
+    <value>Damage share</value>
+  </data>
+  <data name="SkillExplosionSettings_Radius_Caption" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="SkillExplosionSettings_Delay_Caption" xml:space="preserve">
+    <value>Delay</value>
+  </data>
+  <data name="SkillExplosionSettings_Skill_Caption" xml:space="preserve">
+    <value>Skill</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaption" xml:space="preserve">
+    <value>Rage Skill Settings</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>Rage Skill Settings</value>
+  </data>
+  <data name="RageSkillSettings_MaximumNumberOfTargets_Caption" xml:space="preserve">
+    <value>Maximum number of targets</value>
+  </data>
+  <data name="RageSkillSettings_NumberOfHitsPerTarget_Caption" xml:space="preserve">
+    <value>Number of hits per target</value>
+  </data>
+  <data name="RageSkillSettings_DelayBetweenHits_Caption" xml:space="preserve">
+    <value>Delay between hits</value>
+  </data>
+  <data name="Skill_ExplosionSettings_Caption" xml:space="preserve">
+    <value>Explosion Settings</value>
+  </data>
+  <data name="Skill_RageSettings_Caption" xml:space="preserve">
+    <value>Rage Settings</value>
+  </data>
 </root>

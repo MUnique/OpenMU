@@ -148,12 +148,14 @@ internal sealed class BasicModelConverter
             QuestMonsterKillRequirement value => this.Convert(value),
             QuestMonsterKillRequirementState value => this.Convert(value),
             QuestReward value => this.Convert(value),
+            RageSkillSettings value => this.Convert(value),
             Rectangle value => this.Convert(value),
             SimpleCraftingSettings value => this.Convert(value),
             Skill value => this.Convert(value),
             SkillComboDefinition value => this.Convert(value),
             SkillComboStep value => this.Convert(value),
             SkillEntry value => this.Convert(value),
+            SkillExplosionSettings value => this.Convert(value),
             StatAttributeDefinition value => this.Convert(value),
             SystemConfiguration value => this.Convert(value),
             WaitingItem value => this.Convert(value),
@@ -3101,6 +3103,22 @@ internal sealed class BasicModelConverter
         return target;
     }
 
+    private BasicModel.RageSkillSettings Convert(RageSkillSettings source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.RageSkillSettings)converted;
+        }
+
+        var target = new BasicModel.RageSkillSettings();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.MaximumNumberOfTargets = source.MaximumNumberOfTargets;
+        target.NumberOfHitsPerTarget = source.NumberOfHitsPerTarget;
+        target.DelayBetweenHits = source.DelayBetweenHits;
+        return target;
+    }
+
     private BasicModel.Rectangle Convert(Rectangle source)
     {
         if (this._converted.TryGetValue(source, out var converted))
@@ -3223,6 +3241,8 @@ internal sealed class BasicModelConverter
 
         target.MasterDefinition = (MUnique.OpenMU.DataModel.Configuration.MasterSkillDefinition)this.ConvertObject(source.MasterDefinition)!;
         target.AreaSkillSettings = (MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings)this.ConvertObject(source.AreaSkillSettings)!;
+        target.ExplosionSettings = (MUnique.OpenMU.DataModel.Configuration.SkillExplosionSettings)this.ConvertObject(source.ExplosionSettings)!;
+        target.RageSettings = (MUnique.OpenMU.DataModel.Configuration.RageSkillSettings)this.ConvertObject(source.RageSettings)!;
         target.NumberOfHitsPerAttack = source.NumberOfHitsPerAttack;
         target.IsActive = source.IsActive;
         target.IntroducedIn = source.IntroducedIn;
@@ -3280,6 +3300,24 @@ internal sealed class BasicModelConverter
         target.Id = source.Id;
         target.Skill = (MUnique.OpenMU.DataModel.Configuration.Skill)this.ConvertObject(source.Skill)!;
         target.Level = source.Level;
+        return target;
+    }
+
+    private BasicModel.SkillExplosionSettings Convert(SkillExplosionSettings source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.SkillExplosionSettings)converted;
+        }
+
+        var target = new BasicModel.SkillExplosionSettings();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Chance = source.Chance;
+        target.DamageShare = source.DamageShare;
+        target.Radius = source.Radius;
+        target.Delay = source.Delay;
+        target.Skill = (MUnique.OpenMU.DataModel.Configuration.Skill)this.ConvertObject(source.Skill)!;
         return target;
     }
 

@@ -573,4 +573,10 @@
   </data>
   <data name="AddMossMerchantUpdatePlugIn_Name" xml:space="preserve"><value>添加赌徒苔藓</value></data>
   <data name="AddMossMerchantUpdatePlugIn_Description" xml:space="preserve"><value>添加赌徒苔藓（492）的商店物品、商店和苔藓窗口，让苔藓商人插件负责其刷新，并修正稀有奖励物品的过时名称。已自定义的商店、窗口、刷新触发方式和名称将被保留。</value></data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Name" xml:space="preserve">
+    <value>技能行为数据化</value>
+  </data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新将火舞旋风的爆炸以及暗黑之侧的目标与命中从服务器代码移入技能数据，并删除此前负责此功能的火舞旋风插件配置。</value>
+  </data>
 </root>

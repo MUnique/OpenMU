@@ -6619,4 +6619,46 @@
   <data name="LordsMixLimitPeriod_SiegeCycle_Caption" xml:space="preserve">
     <value>攻城周期</value>
   </data>
+  <data name="SkillExplosionSettings_TypeCaption" xml:space="preserve">
+    <value>技能爆炸设置</value>
+  </data>
+  <data name="SkillExplosionSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>技能爆炸设置</value>
+  </data>
+  <data name="SkillExplosionSettings_Chance_Caption" xml:space="preserve">
+    <value>几率</value>
+  </data>
+  <data name="SkillExplosionSettings_DamageShare_Caption" xml:space="preserve">
+    <value>伤害比例</value>
+  </data>
+  <data name="SkillExplosionSettings_Radius_Caption" xml:space="preserve">
+    <value>半径</value>
+  </data>
+  <data name="SkillExplosionSettings_Delay_Caption" xml:space="preserve">
+    <value>延迟</value>
+  </data>
+  <data name="SkillExplosionSettings_Skill_Caption" xml:space="preserve">
+    <value>技能</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaption" xml:space="preserve">
+    <value>狂暴技能设置</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>狂暴技能设置</value>
+  </data>
+  <data name="RageSkillSettings_MaximumNumberOfTargets_Caption" xml:space="preserve">
+    <value>最大目标数</value>
+  </data>
+  <data name="RageSkillSettings_NumberOfHitsPerTarget_Caption" xml:space="preserve">
+    <value>每个目标的命中次数</value>
+  </data>
+  <data name="RageSkillSettings_DelayBetweenHits_Caption" xml:space="preserve">
+    <value>命中间隔</value>
+  </data>
+  <data name="Skill_ExplosionSettings_Caption" xml:space="preserve">
+    <value>爆炸设置</value>
+  </data>
+  <data name="Skill_RageSettings_Caption" xml:space="preserve">
+    <value>狂暴设置</value>
+  </data>
 </root>

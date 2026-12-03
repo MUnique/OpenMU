@@ -1,4 +1,4 @@
-// <copyright file="RageSkillAttackTargetTest.cs" company="MUnique">
+﻿// <copyright file="RageSkillAttackTargetTest.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -37,7 +37,8 @@ internal class RageSkillAttackTargetTest
             player,
             explicitTarget,
             explicitTarget.Position,
-            new[] { farFromTarget, player, explicitTarget, nearTarget });
+            new[] { farFromTarget, player, explicitTarget, nearTarget },
+            5);
 
         Assert.That(targets, Is.EqualTo(new[] { explicitTarget, nearTarget, farFromTarget }));
     }
@@ -51,9 +52,9 @@ internal class RageSkillAttackTargetTest
         var player = CreateAttackable(10, 10);
         var candidates = Enumerable.Range(0, 8).Select(i => CreateAttackable((byte)(11 + i), 10)).ToList();
 
-        var targets = RageSkillAttackAction.SelectTargets(player, null, player.Position, candidates);
+        var targets = RageSkillAttackAction.SelectTargets(player, null, player.Position, candidates, 5);
 
-        Assert.That(targets, Is.EqualTo(candidates.Take(RageSkillAttackAction.MaximumTargetsPerAttack)));
+        Assert.That(targets, Is.EqualTo(candidates.Take(5)));
     }
 
     /// <summary>
@@ -99,6 +100,58 @@ internal class RageSkillAttackTargetTest
             .Verify(v => v.ObjectMovedAsync(It.IsAny<ILocateable>(), It.IsAny<MoveType>()), Times.Never);
         Mock.Get(player.ViewPlugIns.GetPlugIn<IShowRageAttackRangePlugIn>()!)
             .Verify(v => v.ShowRageAttackRangeAsync(263, It.Is<IEnumerable<IAttackable>>(t => t.Contains(monster))), Times.Once);
+    }
+
+    /// <summary>
+    /// Tests that a rage attack with a skill without rage settings keeps OpenMU's defaults: five targets at most.
+    /// </summary>
+    [Test]
+    public async ValueTask SkillWithoutSettingsHitsFiveTargetsAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Position = new Point(10, 10);
+        await player.SkillList!.AddLearnedSkillAsync(new Skill { Number = 263, Range = 5 }).ConfigureAwait(false);
+        var monsters = new List<Monster>();
+        for (byte i = 0; i < 8; i++)
+        {
+            var monster = CreateMonster(player, new Point((byte)(11 + (i % 4)), (byte)(10 + (i / 4))));
+            await player.CurrentMap!.AddAsync(monster).ConfigureAwait(false);
+            monsters.Add(monster);
+        }
+
+        await new RageSkillAttackAction().AttackAsync(player, monsters[0].Id, 263).ConfigureAwait(false);
+
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IShowRageAttackRangePlugIn>()!)
+            .Verify(v => v.ShowRageAttackRangeAsync(263, It.Is<IEnumerable<IAttackable>>(t => t.Count() == 5 && t.First() == monsters[0])), Times.Once);
+    }
+
+    /// <summary>
+    /// Tests that rage settings with a target limit of 0 hit every target in range, instead of falling back to the defaults.
+    /// </summary>
+    [Test]
+    public async ValueTask ZeroTargetLimitHitsEveryTargetAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Position = new Point(10, 10);
+        var skill = new Skill
+        {
+            Number = 263,
+            Range = 5,
+            RageSettings = new RageSkillSettings { MaximumNumberOfTargets = 0, NumberOfHitsPerTarget = 3 },
+        };
+        await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
+        var monsters = new List<Monster>();
+        for (byte i = 0; i < 8; i++)
+        {
+            var monster = CreateMonster(player, new Point((byte)(11 + (i % 4)), (byte)(10 + (i / 4))));
+            await player.CurrentMap!.AddAsync(monster).ConfigureAwait(false);
+            monsters.Add(monster);
+        }
+
+        await new RageSkillAttackAction().AttackAsync(player, monsters[0].Id, 263).ConfigureAwait(false);
+
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IShowRageAttackRangePlugIn>()!)
+            .Verify(v => v.ShowRageAttackRangeAsync(263, It.Is<IEnumerable<IAttackable>>(t => t.Count() == 8 && t.First() == monsters[0])), Times.Once);
     }
 
     private static Monster CreateMonster(Player player, Point position)
