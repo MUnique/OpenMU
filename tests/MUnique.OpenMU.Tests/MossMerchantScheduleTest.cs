@@ -48,13 +48,14 @@ public class MossMerchantScheduleTest
     /// <param name="now">The current time of the day.</param>
     /// <param name="expectedEnd">The expected end of the appearance, or <c>null</c> if the merchant is not there.</param>
     [TestCase("07:59:59", null)]
-    [TestCase("08:00:00", "08:30:00")]
-    [TestCase("08:10:00", "08:30:00")]
-    [TestCase("08:29:59", "08:30:00")]
-    [TestCase("08:30:00", null)]
-    [TestCase("03:00:00", null)]
-    [TestCase("20:15:00", "20:30:00")]
+    [TestCase("08:14:59", null)]
+    [TestCase("08:15:00", "08:45:00")]
+    [TestCase("08:29:59", "08:45:00")]
+    [TestCase("08:30:00", "08:45:00")]
+    [TestCase("08:45:00", null)]
+    [TestCase("20:15:00", "20:45:00")]
     [TestCase("23:59:59", null)]
+    [TestCase("03:00:00", null)]
     public void ActiveWindowFollowsTimetable(string now, string? expectedEnd)
     {
         var configuration = (MossMerchantConfiguration)new MossMerchantPlugIn().CreateDefaultConfig();
@@ -89,10 +90,13 @@ public class MossMerchantScheduleTest
         var serverTimeZone = TimeZoneInfo.CreateCustomTimeZone("test", TimeSpan.FromHours(2), "test", "test");
         var configuration = (MossMerchantConfiguration)new MossMerchantPlugIn().CreateDefaultConfig();
 
-        var atLocalStart = configuration.GetActiveWindowEndUtc(new DateTime(2026, 1, 15, 6, 10, 0, DateTimeKind.Utc), serverTimeZone);
+        // 08:15 server local time is 06:15 UTC; the appearance lasts until 06:45 UTC.
+        var beforeStart = configuration.GetActiveWindowEndUtc(new DateTime(2026, 1, 15, 6, 10, 0, DateTimeKind.Utc), serverTimeZone);
+        var atLocalStart = configuration.GetActiveWindowEndUtc(new DateTime(2026, 1, 15, 6, 15, 0, DateTimeKind.Utc), serverTimeZone);
         var atUtcStart = configuration.GetActiveWindowEndUtc(new DateTime(2026, 1, 15, 8, 10, 0, DateTimeKind.Utc), serverTimeZone);
 
-        Assert.That(atLocalStart, Is.EqualTo(new DateTime(2026, 1, 15, 6, 30, 0, DateTimeKind.Utc)));
+        Assert.That(beforeStart, Is.Null);
+        Assert.That(atLocalStart, Is.EqualTo(new DateTime(2026, 1, 15, 6, 45, 0, DateTimeKind.Utc)));
         Assert.That(atUtcStart, Is.Null);
     }
 
@@ -116,6 +120,7 @@ public class MossMerchantScheduleTest
     {
         var eastern = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
         var configuration = (MossMerchantConfiguration)new MossMerchantPlugIn().CreateDefaultConfig();
+        configuration.Timetable = new List<TimeOnly> { new TimeOnly(2, 0) };
 
         // 2026-03-08 02:00 EST does not exist in America/New_York (clocks jump 02:00 -> 03:00 EDT, i.e., 07:00 UTC).
         var utcDuringShiftedWindow = new DateTime(2026, 3, 8, 7, 10, 0, DateTimeKind.Utc);

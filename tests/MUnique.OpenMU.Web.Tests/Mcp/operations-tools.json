@@ -967,7 +967,9 @@
             "CharacterClasses",
             "Monsters",
             "Items",
-            "MiniGames"
+            "MiniGames",
+            "Skills",
+            "Quests"
           ]
         },
         "isActive": {
