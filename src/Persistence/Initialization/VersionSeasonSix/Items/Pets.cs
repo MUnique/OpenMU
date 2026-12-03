@@ -134,11 +134,15 @@ public class Pets : InitializerBase
             LocalizedString.FromResource(() => ItemNames.HornOfFenrir),
             300,
             false,
-            true,
+            false,
             (Stats.CanFly, 1.0f, AggregateType.AddRaw),
             (Stats.MovementSpeed, MovementSpeedConstants.HorseOrFenrirMovementSpeed, AggregateType.Maximum),
             (Stats.MovementSpeedUnderwater, MovementSpeedConstants.HorseOrFenrirMovementSpeed, AggregateType.Maximum));
         this.AddFenrirOptions(fenrir);
+
+        // The Dark Wizard, Dark Knight, Fairy Elf and Summoner can only ride it from their second class on.
+        this.GameConfiguration.DetermineCharacterClasses(CharacterClasses.All & ~CharacterClasses.DarkWizard & ~CharacterClasses.DarkKnight & ~CharacterClasses.FairyElf & ~CharacterClasses.Summoner)
+            .ForEach(fenrir.QualifiedCharacters.Add);
 
         this.CreatePet(
             64,
