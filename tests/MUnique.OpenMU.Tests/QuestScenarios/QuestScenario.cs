@@ -30,7 +30,7 @@ using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 /// Plays a quest like a player of the season 6 client does: on a game server with the complete season 6 configuration,
 /// in memory. The player talks to the quest NPC, kills monsters and picks up their drops by the packets of the client,
 /// which the packet handlers of the server process. The packets which the server sends back can be read with
-/// <see cref="GetSentPackets()"/>.
+/// <see cref="GetSentPackets"/>.
 /// </summary>
 /// <remarks>
 /// Deterministic by design: the drops come from a <see cref="DefaultDropGenerator"/> with a <see cref="SeededRandomizer"/>
@@ -44,11 +44,6 @@ using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 /// </remarks>
 public sealed class QuestScenario : IAsyncDisposable
 {
-    /// <summary>
-    /// The default seed of the drops.
-    /// </summary>
-    public const int DefaultSeed = 1;
-
     private const int MaximumHitsPerKill = 1000;
 
     private const int NpcTalkDistance = 3;
@@ -61,7 +56,7 @@ public sealed class QuestScenario : IAsyncDisposable
     private readonly MemoryStream _output;
     private readonly int _seed;
 
-    private QuestScenario(GameServerContext gameContext, IDropGenerator dropGenerator, RemotePlayer player, MemoryStream output, int seed)
+    internal QuestScenario(GameServerContext gameContext, IDropGenerator dropGenerator, RemotePlayer player, MemoryStream output, int seed)
     {
         this.GameContext = gameContext;
         this._dropGenerator = dropGenerator;
@@ -96,9 +91,9 @@ public sealed class QuestScenario : IAsyncDisposable
     /// <param name="characterClassNumber">The number of the character class.</param>
     /// <param name="level">The level of the character.</param>
     /// <param name="prepareCharacter">Prepares the character before it enters the world, e.g. its stats or money.</param>
-    /// <param name="seed">The seed of the drops.</param>
+    /// <param name="seed">The seed of the drops. The same seed gives the same drops.</param>
     /// <returns>The scenario.</returns>
-    public static async ValueTask<QuestScenario> CreateAsync(byte characterClassNumber, short level, Action<Character>? prepareCharacter = null, int seed = DefaultSeed)
+    public static async ValueTask<QuestScenario> CreateAsync(byte characterClassNumber, short level, Action<Character>? prepareCharacter = null, int seed = 1)
     {
         var (contextProvider, configuration) = await Season6Data.Task.ConfigureAwait(false);
         var dropGenerator = new DefaultDropGenerator(configuration, new SeededRandomizer(seed));
@@ -289,31 +284,7 @@ public sealed class QuestScenario : IAsyncDisposable
     public IReadOnlyList<byte[]> GetSentPackets(byte headerType, byte code)
     {
         var codeIndex = headerType is 0xC1 or 0xC3 ? 2 : 3;
-        return this.GetSentPackets().Where(p => p[0] == headerType && p[codeIndex] == code).ToList();
-    }
-
-    /// <summary>
-    /// Gets the packets which the server sent to the client since the start or the last <see cref="ClearSentPackets"/>.
-    /// </summary>
-    /// <returns>The packets.</returns>
-    public IReadOnlyList<byte[]> GetSentPackets()
-    {
-        var data = this._output.ToArray();
-        var packets = new List<byte[]>();
-        var offset = 0;
-        while (offset < data.Length)
-        {
-            var length = data.AsSpan(offset).GetPacketSize();
-            if (length <= 0)
-            {
-                Assert.Fail($"No packet header at offset {offset}.");
-            }
-
-            packets.Add(data[offset..(offset + length)]);
-            offset += length;
-        }
-
-        return packets;
+        return this.ReadSentPackets().Where(p => p[0] == headerType && p[codeIndex] == code).ToList();
     }
 
     /// <summary>
@@ -379,6 +350,29 @@ public sealed class QuestScenario : IAsyncDisposable
                 yield return new Point((byte)x, (byte)y);
             }
         }
+    }
+
+    /// <summary>
+    /// Reads the packets which the server sent to the client since the start or the last <see cref="ClearSentPackets"/>.
+    /// </summary>
+    private List<byte[]> ReadSentPackets()
+    {
+        var data = this._output.ToArray();
+        var packets = new List<byte[]>();
+        var offset = 0;
+        while (offset < data.Length)
+        {
+            var length = data.AsSpan(offset).GetPacketSize();
+            if (length <= 0)
+            {
+                Assert.Fail($"No packet header at offset {offset}.");
+            }
+
+            packets.Add(data[offset..(offset + length)]);
+            offset += length;
+        }
+
+        return packets;
     }
 
     /// <summary>

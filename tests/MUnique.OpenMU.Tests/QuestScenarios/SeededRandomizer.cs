@@ -38,7 +38,7 @@ public sealed class SeededRandomizer : IRandomizer
     public bool NextRandomBool(int chance, int basis) => this._random.Next(0, basis) <= chance;
 
     /// <inheritdoc />
-    public bool NextRandomBool(double chance) => chance != 0.0 && this._random.NextDouble() <= chance;
+    public bool NextRandomBool(double chance) => chance > 0.0 && this._random.NextDouble() <= chance;
 
     /// <inheritdoc />
     public int NextInt(int min, int max) => this._random.Next(min, max);
