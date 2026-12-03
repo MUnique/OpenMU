@@ -13,7 +13,7 @@ using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
 using LegacyQuestState = MUnique.OpenMU.Network.Packets.LegacyQuestState;
 
 /// <summary>
-/// Plays the class quests of season 6 at Sebina the Priestess and Priest Devin, from the start of a quest to its rewards.
+/// Plays the class quests of season 6 at Sebina the Priestess, Marlon and Priest Devin, from the start of a quest to its rewards.
 /// </summary>
 [TestFixture]
 public class Season6ClassQuestScenarioTests
@@ -30,6 +30,10 @@ public class Season6ClassQuestScenarioTests
     private const int TreasuresOfMuPrice = 2_000_000;
     private const int InitialMoney = ScrollOfEmperorPrice + TreasuresOfMuPrice;
 
+    private const short Marlon = 229;
+    private const short DeathRider = 306;
+    private const byte SecretOfTheDarkStone = 3;
+    private const int SecretOfTheDarkStonePrice = 2_000_000;
     private const short PriestDevin = 406;
     private const short DeathBeamKnight = 63;
     private const short HellMaine = 309;
@@ -106,6 +110,28 @@ public class Season6ClassQuestScenarioTests
         var rewards = GetQuestRewards(scenario).Select(p => p.Reward).ToList();
         Assert.That(rewards, Does.Contain(LegacyQuestReward.QuestRewardType.LevelUpPoints));
         Assert.That(rewards, Does.Contain(LegacyQuestReward.QuestRewardType.CharacterEvolutionFirstToSecond));
+    }
+
+    /// <summary>
+    /// A blade knight of level 220 finds the broken sword +1 for Marlon, and can use combo skills. The sword drops from a death
+    /// rider, whose level 78 is the lowest one of the drop. The dark knight gains experience from the kills.
+    /// </summary>
+    [Test]
+    public async ValueTask BladeKnightLearnsTheComboAsync()
+    {
+        await using var scenario = await QuestScenario.CreateAsync((byte)CharacterClassNumber.BladeKnight, 220, PrepareDarkStoneHunter).ConfigureAwait(false);
+        var experience = scenario.Character.Experience;
+
+        await StartAtNpcAsync(scenario, Marlon, SecretOfTheDarkStone).ConfigureAwait(false);
+        var brokenSword = await scenario.KillUntilItemDropsAsync(DeathRider, QuestItemGroup, BrokenSword, MaximumKills).ConfigureAwait(false);
+        Assert.That(brokenSword.Item.Level, Is.EqualTo(1));
+        Assert.That(scenario.Character.Experience, Is.GreaterThan(experience));
+        await scenario.PickUpAsync(brokenSword).ConfigureAwait(false);
+
+        await CompleteAtNpcAsync(scenario, Marlon, SecretOfTheDarkStone, 0).ConfigureAwait(false);
+        Assert.That(scenario.HasItem(QuestItemGroup, BrokenSword), Is.False);
+        Assert.That(scenario.Player.Attributes![Stats.IsSkillComboAvailable], Is.EqualTo(1));
+        Assert.That(scenario.Player.Money, Is.Zero);
     }
 
     /// <summary>
@@ -211,6 +237,15 @@ public class Season6ClassQuestScenarioTests
     {
         character.Inventory!.Money = InitialMoney;
         character.Attributes.First(a => a.Definition == Stats.BaseStrength).Value = 2000;
+    }
+
+    /// <summary>
+    /// Gives the character the money for the quest of Marlon and the strength to kill the monsters with a few hits.
+    /// </summary>
+    private static void PrepareDarkStoneHunter(Character character)
+    {
+        PrepareHunter(character);
+        character.Inventory!.Money = SecretOfTheDarkStonePrice;
     }
 
     /// <summary>
