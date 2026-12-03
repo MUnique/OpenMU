@@ -4193,6 +4193,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<short>("Group")
                         .HasColumnType("smallint");
 
+                    b.Property<int>("IntroducedIn")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("MaximumCharacterLevel")
                         .HasColumnType("integer");
 
@@ -4471,6 +4477,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<short>("ImplicitTargetRange")
                         .HasColumnType("smallint");
+
+                    b.Property<int>("IntroducedIn")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<Guid?>("MagicEffectDefId")
                         .HasColumnType("uuid");

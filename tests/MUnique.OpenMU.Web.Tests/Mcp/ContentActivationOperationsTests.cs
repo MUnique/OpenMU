@@ -85,6 +85,41 @@ public sealed class ContentActivationOperationsTests
     }
 
     /// <summary>
+    /// Restricting to a version includes the skills and the quests, which are listed with their keys.
+    /// </summary>
+    [Test]
+    public async Task RestrictToGameVersionIncludesSkillsAndQuestsAsync()
+    {
+        using (var context = this._persistence.CreateNewContext())
+        {
+            var skill = context.CreateNew<Skill>();
+            skill.Number = 260;
+            skill.Name = "Killing Blow";
+            skill.IntroducedIn = GameVersion.Season6Episode1;
+            this._config.Skills.Add(skill);
+            var quest = context.CreateNew<DataModel.Configuration.Quests.QuestDefinition>();
+            quest.Group = 1;
+            quest.Number = 3;
+            quest.Name = "Secret of the Dark Stone";
+            quest.IntroducedIn = GameVersion.Season2;
+            quest.IsActive = false;
+            this._monster.Quests.Add(quest);
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var operations = this.CreateOperations();
+
+        var preview = await operations.RestrictToGameVersionAsync(GameVersion.Season2, false, null, default).ConfigureAwait(false);
+        await operations.RestrictToGameVersionAsync(GameVersion.Season2, true, preview["confirmationToken"]!.GetValue<string>(), default).ConfigureAwait(false);
+
+        var types = preview["change"]!["types"]!;
+        Assert.That(types["Skills"]!["deactivate"]!.AsArray().Select(k => k!.GetValue<string>()), Is.EquivalentTo(new[] { "260" }));
+        Assert.That(types["Quests"]!["activate"]!.AsArray().Select(k => k!.GetValue<string>()), Is.EquivalentTo(new[] { "1/3" }));
+        Assert.That(this._config.Skills.Single().IsActive, Is.False);
+        Assert.That(this._monster.Quests.Single().IsActive, Is.True);
+    }
+
+    /// <summary>
     /// Explicit entries can be activated and deactivated, including content of an unknown version.
     /// </summary>
     [Test]

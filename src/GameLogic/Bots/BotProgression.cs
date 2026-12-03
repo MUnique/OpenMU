@@ -405,7 +405,8 @@ internal static class BotProgression
     /// <param name="skill">The skill to check.</param>
     public static bool MayBotOwnSkill(Skill skill)
     {
-        if (skill.MasterDefinition is not null
+        if (!skill.IsAvailable()
+            || skill.MasterDefinition is not null
             || CastleSiegeOnlySkillNumbers.Contains(skill.Number)
             || ItemOrWeaponBoundSkillNumbers.Contains(skill.Number)
             || MountRequiredSkillNumbers.Contains(skill.Number))
