@@ -218,7 +218,9 @@ internal abstract class SkillsInitializerBase : InitializerBase
                 break;
             case ElementalType.Lightning:
                 skill.ElementalModifierTarget = Stats.LightningResistance.GetPersistent(this.GameConfiguration);
-                if ((SkillNumber)skill.Number is SkillNumber.LightningShock || (SkillNumber)skill.Number is SkillNumber.Earthshake)
+                if ((SkillNumber)skill.Number is SkillNumber.LightningShock
+                    || (SkillNumber)skill.Number is SkillNumber.Earthshake
+                    || (SkillNumber)skill.Number is SkillNumber.Cometfall)
                 {
                     skill.SkipElementalModifier = true;
                 }

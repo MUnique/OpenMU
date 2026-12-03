@@ -1090,4 +1090,10 @@
   <data name="DevilSquareRewardTiersUpdatePlugIn_Description" xml:space="preserve">
     <value>Konfiguriert die Belohnungen des Devil Square in Stufen, sodass jeder platzierte Spieler eine Belohnung erhält statt nur die Ränge 1 bis 4: bis zu sechs Spieler nach Rang, bei mehr Spielern nach Rang-Prozentsatz. Die Beträge der Ränge 1 bis 4 bleiben als Beträge der Stufen 1 bis 4 erhalten.</value>
   </data>
+  <data name="FixSkillBehaviorUpdatePlugInBase_Name" xml:space="preserve">
+    <value>Verhalten von Rage-Fighter-Fähigkeiten korrigieren</value>
+  </data>
+  <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
+    <value>Aktualisiert Elementarmodifikatoren und Bewegungsoptionen für Rage-Fighter-Fähigkeiten und ihre Meisterfähigkeiten.</value>
+  </data>
 </root>

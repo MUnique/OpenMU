@@ -571,4 +571,10 @@
   <data name="UpdatePotionConsumeHandlerConfigurationsPlugIn_Description" xml:space="preserve">
     <value>更新仍与旧默认值一致的药水恢复配置，并保留已自定义的配置。</value>
   </data>
+  <data name="FixSkillBehaviorUpdatePlugInBase_Name" xml:space="preserve">
+    <value>修正狂战士技能行为</value>
+  </data>
+  <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
+    <value>更新狂战士技能及其大师技能的元素修正和移动设置。</value>
+  </data>
 </root>
