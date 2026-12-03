@@ -166,6 +166,9 @@ public class QuestCompletionAction
                 {
                     attribute = player.PersistenceContext.CreateNew<StatAttribute>(reward.AttributeReward, 0);
                     player.SelectedCharacter.Attributes.Add(attribute);
+
+                    // The attribute system of the player read the stats of the character when it entered the game.
+                    player.Attributes?.TryAddStatAttribute(attribute);
                 }
 
                 attribute.Value += reward.Value;
