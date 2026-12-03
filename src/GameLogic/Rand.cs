@@ -14,7 +14,29 @@ public static class Rand
     [ThreadStatic]
     private static Random? _randomInstance;
 
-    private static Random RandomInstance => _randomInstance ??= new Random();
+    private static readonly System.Threading.AsyncLocal<Random?> SeededInstance = new();
+
+    private static Random RandomInstance
+    {
+        get
+        {
+            if (SeededInstance.Value is { } seeded)
+            {
+                return seeded;
+            }
+
+            _randomInstance ??= new Random();
+            return _randomInstance;
+        }
+    }
+
+    /// <summary>
+    /// Makes the current async flow, and the tasks it starts from now on, draw from one random generator with the given seed,
+    /// or goes back to the per-thread generators.
+    /// </summary>
+    /// <remarks>For tests which need repeatable results; the generator isn't thread safe.</remarks>
+    /// <param name="seed">The seed, or <c>null</c> for the per-thread generators.</param>
+    internal static void UseSeed(int? seed) => SeededInstance.Value = seed is { } value ? new Random(value) : null;
 
     /// <summary>
     /// Gets the default Randomizer which is implementing the interface <see cref="IRandomizer"/>.

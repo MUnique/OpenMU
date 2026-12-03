@@ -2852,4 +2852,7 @@
   <data name="Configure" xml:space="preserve">
     <value>配置</value>
   </data>
+  <data name="Quests" xml:space="preserve">
+    <value>任务</value>
+  </data>
 </root>

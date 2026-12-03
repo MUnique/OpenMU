@@ -183,29 +183,14 @@
   <data name="AnalyzeTraffic" xml:space="preserve">
     <value>Analise o tráfego de rede</value>
   </data>
-  <data name="ClearFilter" xml:space="preserve">
-    <value>Limpar filtro</value>
+  <data name="SearchObjectsPlaceholder" xml:space="preserve">
+    <value>Buscar monstros e jogadores...</value>
   </data>
-  <data name="FilterContains" xml:space="preserve">
-    <value>contém</value>
+  <data name="MatchingObjects" xml:space="preserve">
+    <value>{0} monstros e jogadores correspondentes</value>
   </data>
-  <data name="FilterEndsWith" xml:space="preserve">
-    <value>termina com</value>
-  </data>
-  <data name="FilterMonsters" xml:space="preserve">
-    <value>Filtrar monstros</value>
-  </data>
-  <data name="FilterMonstersPlaceholder" xml:space="preserve">
-    <value>Nome ou parte dele</value>
-  </data>
-  <data name="FilterStartsWith" xml:space="preserve">
-    <value>começa com</value>
-  </data>
-  <data name="MatchingMonsters" xml:space="preserve">
-    <value>{0} monstros correspondentes</value>
-  </data>
-  <data name="NoMatchingMonsters" xml:space="preserve">
-    <value>Nenhum monstro correspondente neste mapa</value>
+  <data name="NoMatchingObjects" xml:space="preserve">
+    <value>Nenhum monstro ou jogador correspondente neste mapa</value>
   </data>
   <data name="ResetView" xml:space="preserve">
     <value>Redefinir visualização</value>

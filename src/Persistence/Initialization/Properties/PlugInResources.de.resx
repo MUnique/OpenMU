@@ -950,6 +950,12 @@
   <data name="UpdateWingAndPetHitTollsPlugIn_Description" xml:space="preserve">
     <value>Aktualisiert Flugattribute für Flügel, Trefferabzüge für Begleiter und fertigkeitsabhängige Trefferabzüge für Season Six.</value>
   </data>
+  <data name="UpdatePotionConsumeHandlerConfigurationsPlugIn_Name" xml:space="preserve">
+    <value>Trank-Wiederherstellungskonfigurationen aktualisieren</value>
+  </data>
+  <data name="UpdatePotionConsumeHandlerConfigurationsPlugIn_Description" xml:space="preserve">
+    <value>Aktualisiert Trank-Wiederherstellungskonfigurationen, die noch den vorherigen Standardwerten entsprechen. Angepasste Konfigurationen bleiben erhalten.</value>
+  </data>
   <data name="AddSealItemDropRateUpdatePlugIn_Name" xml:space="preserve">
     <value>Item-Droprate der Siegel hinzufügen</value>
   </data>
@@ -1086,4 +1092,10 @@
   </data>
   <data name="AddMossMerchantUpdatePlugIn_Name" xml:space="preserve"><value>Moss den Glücksspieler hinzufügen</value></data>
   <data name="AddMossMerchantUpdatePlugIn_Description" xml:space="preserve"><value>Fügt die Shop-Gegenstände, den Shop und das Moos-Fenster von Moss dem Glücksspieler (492) hinzu, lässt ihn vom Moos-Händler-Plugin spawnen und korrigiert die veralteten Namen der seltenen Belohnungsgegenstände. Angepasste Shops, Fenster, Spawn-Auslöser und Namen bleiben erhalten.</value></data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Name" xml:space="preserve">
+    <value>Fertigkeitsverhalten als Daten</value>
+  </data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
+    <value>Dieses Update verschiebt die Explosion von Fire Scream sowie die Ziele und Treffer von Dark Side aus dem Servercode in die Fertigkeitsdaten und entfernt die Konfiguration des Fire-Scream-Plug-ins, das dies bisher erledigt hat.</value>
+  </data>
 </root>

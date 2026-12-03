@@ -65,21 +65,12 @@ export const enum DamageAttributes {
 }
 
 /*
- * How the monster filter of the live map compares a name with its text
- * (matching the C# enum MonsterFilterMode).
+ * A monster or player which matches the object filter, as it's listed next to the map.
  */
-export const enum MonsterFilterMode {
-    Contains = 0,
-    StartsWith = 1,
-    EndsWith = 2,
-}
-
-/*
- * A monster which matches the monster filter, as it's listed next to the map.
- */
-export interface MonsterFilterMatch {
+export interface ObjectFilterMatch {
     readonly id: number;
     readonly name: string;
     readonly x: number;
     readonly y: number;
+    readonly isPlayer: boolean;
 }

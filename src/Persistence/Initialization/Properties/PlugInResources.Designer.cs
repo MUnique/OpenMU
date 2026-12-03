@@ -2122,6 +2122,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This update moves Fire Scream's explosion and Dark Side's targets and hits from the server code into the skill data, and removes the configuration of the Fire Scream plug-in which did it before.
+        /// </summary>
+        public static string SkillBehaviourAsDataUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("SkillBehaviourAsDataUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Skill behaviour as data.
+        /// </summary>
+        public static string SkillBehaviourAsDataUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("SkillBehaviourAsDataUpdatePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Fix Fire Scream requirements.
         /// </summary>
         public static string FixFireScreamRequirementsUpdatePlugIn_Name {
@@ -2905,6 +2923,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This update removes the first classes of the Dark Wizard, Dark Knight, Fairy Elf and Summoner from the items which require their second class, like the Wings of Dragon..
+        /// </summary>
+        public static string SecondClassItemRequirementUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("SecondClassItemRequirementUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Require the second class for second class items.
+        /// </summary>
+        public static string SecondClassItemRequirementUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("SecondClassItemRequirementUpdatePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This update sets in which version of the original game the maps, character classes, monsters, items and mini games were introduced. It allows to activate or deactivate the content of certain game versions in batches. Versions which were already set are kept..
         /// </summary>
         public static string SetIntroducedGameVersionsPlugInBase_Description {
@@ -2991,6 +3027,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         public static string UpdateWingAndPetHitTollsPlugIn_Name {
             get {
                 return ResourceManager.GetString("UpdateWingAndPetHitTollsPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Updates potion recovery configurations which still match their previous defaults. Customized configurations are preserved..
+        /// </summary>
+        public static string UpdatePotionConsumeHandlerConfigurationsPlugIn_Description {
+            get {
+                return ResourceManager.GetString("UpdatePotionConsumeHandlerConfigurationsPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Update potion recovery configurations.
+        /// </summary>
+        public static string UpdatePotionConsumeHandlerConfigurationsPlugIn_Name {
+            get {
+                return ResourceManager.GetString("UpdatePotionConsumeHandlerConfigurationsPlugIn_Name", resourceCulture);
             }
         }
 

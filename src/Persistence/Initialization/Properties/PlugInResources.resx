@@ -452,6 +452,8 @@
   <data name="AddHitShockSettingsPlugIn_Description" xml:space="preserve"><value>Adds the global hit-shock chance and damage threshold settings, and the Uniria marker so Uniria-equipped players are excluded from hit shock.</value></data>
   <data name="UpdateWingAndPetHitTollsPlugIn_Name" xml:space="preserve"><value>Update wing and pet hit tolls</value></data>
   <data name="UpdateWingAndPetHitTollsPlugIn_Description" xml:space="preserve"><value>Updates wing flight attributes, pet hit tolls, and skill-specific hit tolls for Season Six.</value></data>
+  <data name="UpdatePotionConsumeHandlerConfigurationsPlugIn_Name" xml:space="preserve"><value>Update potion recovery configurations</value></data>
+  <data name="UpdatePotionConsumeHandlerConfigurationsPlugIn_Description" xml:space="preserve"><value>Updates potion recovery configurations which still match their previous defaults. Customized configurations are preserved.</value></data>
   <data name="FixKanturuRuins3LandingUpdatePlugIn_Name" xml:space="preserve"><value>Fix Kanturu Ruins 3 landing area</value></data>
   <data name="FixKanturuRuins3LandingUpdatePlugIn_Description" xml:space="preserve"><value>Narrows the original Kanturu Ruins 3 warp landing area to walkable terrain. Customized destinations and unrelated settings are kept.</value></data>
   <data name="AddSealItemDropRateUpdatePlugIn_Name" xml:space="preserve"><value>Add the item drop rate of seals</value></data>
@@ -534,4 +536,12 @@
   </data>
   <data name="AddMossMerchantUpdatePlugIn_Name" xml:space="preserve"><value>Add Moss the Gambler</value></data>
   <data name="AddMossMerchantUpdatePlugIn_Description" xml:space="preserve"><value>Adds the shop items, the store and the moss window of Moss the Gambler (492), lets the Moss Merchant plug-in spawn him and corrects the obsolete names of the rare reward items. Customized stores, windows, spawn triggers and names are kept.</value></data>
+  <data name="SecondClassItemRequirementUpdatePlugIn_Name" xml:space="preserve"><value>Require the second class for second class items</value></data>
+  <data name="SecondClassItemRequirementUpdatePlugIn_Description" xml:space="preserve"><value>This update removes the first classes of the Dark Wizard, Dark Knight, Fairy Elf and Summoner from the items which require their second class, like the Wings of Dragon.</value></data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Name" xml:space="preserve">
+    <value>Skill behaviour as data</value>
+  </data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
+    <value>This update moves Fire Scream's explosion and Dark Side's targets and hits from the server code into the skill data, and removes the configuration of the Fire Scream plug-in which did it before.</value>
+  </data>
 </root>

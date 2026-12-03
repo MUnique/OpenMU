@@ -19,7 +19,7 @@ public class MediumComplexPotionConsumeHandlerPlugIn : ComplexPotionConsumeHandl
     /// Initializes a new instance of the <see cref="MediumComplexPotionConsumeHandlerPlugIn"/> class.
     /// </summary>
     public MediumComplexPotionConsumeHandlerPlugIn()
-        : base(new MediumHealthPotionConsumeHandlerPlugIn(), new MediumShieldPotionConsumeHandlerPlugIn())
+        : base(new MediumHealthPotionConsumeHandlerPlugIn(), new MediumShieldPotionConsumeHandlerPlugIn(), 25, 10)
     {
     }
 

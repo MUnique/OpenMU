@@ -67,6 +67,32 @@ public static class MasterSkillExtensions
     }
 
     /// <summary>
+    /// Gets the skill's own data of a kind, or else the one of the nearest skill it replaces which has it:
+    /// a master skill behaves like the skill it replaces until it has data of that kind itself.
+    /// Explosions and rage attacks follow this rule.
+    /// </summary>
+    /// <typeparam name="T">The type of the data.</typeparam>
+    /// <param name="skill">The skill.</param>
+    /// <param name="select">Selects the data of a skill, or <c>null</c> if it has none.</param>
+    /// <returns>The data, or <c>null</c> if no skill of the chain has it.</returns>
+    public static T? OwnOrBase<T>(this Skill skill, Func<Skill, T?> select)
+        where T : class
+    {
+        return select(skill) ?? skill.GetBaseSkills().Select(select).FirstOrDefault(data => data is not null);
+    }
+
+    /// <summary>
+    /// Determines whether the skill is available in the game: it's active (<see cref="Skill.IsActive"/>),
+    /// and so are the skills which it replaces.
+    /// </summary>
+    /// <param name="skill">The <see cref="Skill"/>.</param>
+    /// <returns><c>true</c>, if the skill is available; Otherwise, <c>false</c>.</returns>
+    public static bool IsAvailable(this Skill skill)
+    {
+        return skill.IsActive && skill.GetBaseSkills().All(baseSkill => baseSkill.IsActive);
+    }
+
+    /// <summary>
     /// Gets the base <see cref="Skill"/>s of a <see cref="Skill"/>.
     /// </summary>
     /// <param name="skill">The <see cref="Skill"/>.</param>

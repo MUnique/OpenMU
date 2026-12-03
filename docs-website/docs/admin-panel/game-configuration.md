@@ -141,6 +141,47 @@ Route `edit-config-grid/…Skill/`
 Damage, mana and ability cost, range, target restrictions, the classes which can
 learn a skill, the master skill definitions and their dependencies.
 
+### Explosion settings
+
+An area skill with *Explosion Settings* lets a hit target explode and damage the
+attackables around it, like Fire Scream does. Players are only hit by it in a
+duel or a guild war.
+
+| Field | Meaning |
+|---|---|
+| Chance | Chance that a hit explodes, between 0 (never) and 1 (always). Fire Scream: 0.3. |
+| Damage share | Share of the hit's total damage which each attackable around the target gets, e.g. 0.1 for a tenth. |
+| Radius | Radius around the hit target, in tiles. |
+| Delay | Time between the hit and the explosion's damage. |
+| Skill | Skill which the attacker shows on each exploded target, so clients play its animation. Fire Scream: *Explosion* (79). Empty: damage only. |
+
+Fire Scream's explosion used to be the *Fire Scream* plugin. The plugin is gone;
+the configuration update *Skill behaviour as data* moved its effect into these
+settings and keeps a deactivated plugin switched off, with a chance of 0.
+
+### Rage settings
+
+A rage attack like Dark Side hits the explicit target and the nearest monsters
+around it. *Rage Settings* define it:
+
+| Field | Meaning |
+|---|---|
+| Maximum number of targets | 0 means no limit. |
+| Number of hits per target | How often each target gets hit. |
+| Delay between hits | Time before each hit. |
+
+A skill without rage settings hits up to five targets twice, 200 ms apart. The
+season 6 client shows at most five targets of a rage attack: with a higher or no
+limit, the further targets get hit, but the client doesn't show them as targets.
+
+### Master skills
+
+A master skill without its own explosion or rage settings uses the ones of the
+nearest skill it replaces which has them. For example, Rageful Blow Mastery
+uses the settings of Rageful Blow Strengthener, if that has some, else the ones
+of Rageful Blow. To switch an inherited explosion off, give the master skill
+its own explosion settings with a chance of 0.
+
 ## Items
 
 Route `edit-config-grid/…ItemDefinition/`
@@ -348,10 +389,16 @@ The jewel stacking (mix/unmix) definitions.
 
 Route `content-activation`
 
-Maps, character classes, monsters, items and mini games can be deactivated
-without deleting them from the configuration. This is how a server can be
-restricted to the content of a certain season: deactivate everything which was
-introduced later, and activate it again when you want to offer it.
+Maps, character classes, monsters, items, mini games, skills and quests can be
+deactivated without deleting them from the configuration. This is how a server
+can be restricted to the content of a certain season: deactivate everything
+which was introduced later, and activate it again when you want to offer it.
+Characters keep the inactive skills they learned, but can't use them or the
+master skills which build on them; master points spent on them stay there.
+A quest which was started before it was deactivated can still be
+completed, unless it rewards a skill which is inactive. The versions of the
+skills and quests are *Unknown* for now, so set them on their edit pages or
+change them with the list.
 
 Each entry knows in which version of the original game it was introduced, from
 the early version numbers before Season 1 (like 0.34, 0.95k or 0.99G+, as listed

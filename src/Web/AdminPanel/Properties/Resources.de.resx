@@ -1699,7 +1699,7 @@
     <value>Inhaltsaktivierung</value>
   </data>
   <data name="ContentActivationDescription" xml:space="preserve">
-    <value>Aktivieren oder deaktivieren Sie Karten, Charakterklassen, Monster, Gegenstände und Minispiele, z. B. um das Spiel auf die Inhalte einer bestimmten Season zu beschränken. Inaktive Einträge bleiben in der Konfiguration erhalten, sind im Spiel aber nicht verfügbar. Bereits gespawnte Monster bleiben bestehen, bis der Spielserver neu gestartet wird.</value>
+    <value>Aktivieren oder deaktivieren Sie Karten, Charakterklassen, Monster, Gegenstände, Minispiele, Fähigkeiten und Quests, z. B. um das Spiel auf die Inhalte einer bestimmten Season zu beschränken. Inaktive Einträge bleiben in der Konfiguration erhalten, sind im Spiel aber nicht verfügbar. Bereits gespawnte Monster bleiben bestehen, bis der Spielserver neu gestartet wird.</value>
   </data>
   <data name="ContentType" xml:space="preserve">
     <value>Inhalt</value>
@@ -2715,5 +2715,8 @@
   </data>
   <data name="Configure" xml:space="preserve">
     <value>Konfigurieren</value>
+  </data>
+  <data name="Quests" xml:space="preserve">
+    <value>Quests</value>
   </data>
 </root>

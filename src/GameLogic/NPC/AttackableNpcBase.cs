@@ -63,6 +63,14 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     public bool IsAlive { get; private set; }
 
     /// <summary>
+    /// Gets the time between the death and the drop of the items and money.
+    /// </summary>
+    /// <remarks>
+    /// With a delay of zero, the drop is part of the death, so the drops lie on the map when the killing hit returned.
+    /// </remarks>
+    public TimeSpan DropDelay { get; init; } = TimeSpan.FromSeconds(1);
+
+    /// <summary>
     /// Gets a value indicating whether this <see cref="IAttackable" /> is currently teleporting and can't be directly targeted.
     /// It can still receive damage, if the teleport target coordinates are within an target skill area for area attacks.
     /// </summary>
@@ -366,7 +374,14 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
                     selectedCharacter.StateRemainingSeconds -= (int)this.Attributes[Stats.Level];
                 }
 
-                _ = this.DropItemDelayedAsync(player, experienceShares); // don't wait for completion.
+                if (this.DropDelay > TimeSpan.Zero)
+                {
+                    _ = this.DropItemDelayedAsync(player, experienceShares); // don't wait for completion.
+                }
+                else
+                {
+                    await this.DropItemDelayedAsync(player, experienceShares).ConfigureAwait(false);
+                }
             }
         }
     }
@@ -513,7 +528,11 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     {
         try
         {
-            await Task.Delay(1000).ConfigureAwait(false);
+            if (this.DropDelay > TimeSpan.Zero)
+            {
+                await Task.Delay(this.DropDelay).ConfigureAwait(false);
+            }
+
             await this.DropItemAsync(experienceShares, player).ConfigureAwait(false);
         }
         catch (Exception ex)

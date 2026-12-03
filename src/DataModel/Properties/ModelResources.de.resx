@@ -3780,4 +3780,70 @@
   <data name="LordsMixLimitPeriod_SiegeCycle_Caption" xml:space="preserve">
     <value>Belagerungszyklus</value>
   </data>
+  <data name="Skill_IsActive_Caption" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="Skill_IsActive_Description" xml:space="preserve">
+    <value>Ob diese Fähigkeit im Spiel verfügbar ist. Inaktive Fähigkeiten können nicht erlernt oder benutzt werden, Charaktere behalten sie aber, z. B. um das Spiel auf die Inhalte einer bestimmten Spielversion zu beschränken.</value>
+  </data>
+  <data name="Skill_IntroducedIn_Caption" xml:space="preserve">
+    <value>Eingeführt in</value>
+  </data>
+  <data name="Skill_IntroducedIn_Description" xml:space="preserve">
+    <value>Die Version des Originalspiels, in der diese Fähigkeit eingeführt wurde. Sie dient der Information und ermöglicht es, die Inhalte einer Spielversion gesammelt zu aktivieren oder zu deaktivieren.</value>
+  </data>
+  <data name="QuestDefinition_IsActive_Caption" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="QuestDefinition_IsActive_Description" xml:space="preserve">
+    <value>Ob diese Quest im Spiel verfügbar ist. Inaktive Quests werden nicht angeboten und können nicht begonnen werden, begonnene Quests laufen weiter, z. B. um das Spiel auf die Inhalte einer bestimmten Spielversion zu beschränken.</value>
+  </data>
+  <data name="QuestDefinition_IntroducedIn_Caption" xml:space="preserve">
+    <value>Eingeführt in</value>
+  </data>
+  <data name="QuestDefinition_IntroducedIn_Description" xml:space="preserve">
+    <value>Die Version des Originalspiels, in der diese Quest eingeführt wurde. Sie dient der Information und ermöglicht es, die Inhalte einer Spielversion gesammelt zu aktivieren oder zu deaktivieren.</value>
+  </data>
+  <data name="SkillExplosionSettings_TypeCaption" xml:space="preserve">
+    <value>Skill-Explosionseinstellungen</value>
+  </data>
+  <data name="SkillExplosionSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>Skill-Explosionseinstellungen</value>
+  </data>
+  <data name="SkillExplosionSettings_Chance_Caption" xml:space="preserve">
+    <value>Chance</value>
+  </data>
+  <data name="SkillExplosionSettings_DamageShare_Caption" xml:space="preserve">
+    <value>Schadensanteil</value>
+  </data>
+  <data name="SkillExplosionSettings_Radius_Caption" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="SkillExplosionSettings_Delay_Caption" xml:space="preserve">
+    <value>Verzögerung</value>
+  </data>
+  <data name="SkillExplosionSettings_Skill_Caption" xml:space="preserve">
+    <value>Fähigkeit</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaption" xml:space="preserve">
+    <value>Rage-Skill-Einstellungen</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>Rage-Skill-Einstellungen</value>
+  </data>
+  <data name="RageSkillSettings_MaximumNumberOfTargets_Caption" xml:space="preserve">
+    <value>Maximale Anzahl an Zielen</value>
+  </data>
+  <data name="RageSkillSettings_NumberOfHitsPerTarget_Caption" xml:space="preserve">
+    <value>Treffer pro Ziel</value>
+  </data>
+  <data name="RageSkillSettings_DelayBetweenHits_Caption" xml:space="preserve">
+    <value>Verzögerung zwischen Treffern</value>
+  </data>
+  <data name="Skill_ExplosionSettings_Caption" xml:space="preserve">
+    <value>Explosionseinstellungen</value>
+  </data>
+  <data name="Skill_RageSettings_Caption" xml:space="preserve">
+    <value>Rage-Einstellungen</value>
+  </data>
 </root>

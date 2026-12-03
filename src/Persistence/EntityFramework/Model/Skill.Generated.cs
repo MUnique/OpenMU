@@ -164,6 +164,58 @@ internal partial class Skill : MUnique.OpenMU.DataModel.Configuration.Skill, IId
         }
     }
 
+    /// <summary>
+    /// Gets or sets the identifier of <see cref="ExplosionSettings"/>.
+    /// </summary>
+    public Guid? ExplosionSettingsId { get; set; }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="ExplosionSettings" />.
+    /// </summary>
+    [ForeignKey(nameof(ExplosionSettingsId))]
+    public SkillExplosionSettings RawExplosionSettings
+    {
+        get => base.ExplosionSettings as SkillExplosionSettings;
+        set => base.ExplosionSettings = value;
+    }
+
+    /// <inheritdoc/>
+    [NotMapped]
+    public override MUnique.OpenMU.DataModel.Configuration.SkillExplosionSettings ExplosionSettings
+    {
+        get => base.ExplosionSettings;set
+        {
+            base.ExplosionSettings = value;
+            this.ExplosionSettingsId = this.RawExplosionSettings?.Id;
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the identifier of <see cref="RageSettings"/>.
+    /// </summary>
+    public Guid? RageSettingsId { get; set; }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="RageSettings" />.
+    /// </summary>
+    [ForeignKey(nameof(RageSettingsId))]
+    public RageSkillSettings RawRageSettings
+    {
+        get => base.RageSettings as RageSkillSettings;
+        set => base.RageSettings = value;
+    }
+
+    /// <inheritdoc/>
+    [NotMapped]
+    public override MUnique.OpenMU.DataModel.Configuration.RageSkillSettings RageSettings
+    {
+        get => base.RageSettings;set
+        {
+            base.RageSettings = value;
+            this.RageSettingsId = this.RawRageSettings?.Id;
+        }
+    }
+
     /// <inheritdoc />
     public override MUnique.OpenMU.DataModel.Configuration.Skill Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration gameConfiguration)
     {
