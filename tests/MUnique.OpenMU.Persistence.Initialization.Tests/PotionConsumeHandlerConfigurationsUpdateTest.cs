@@ -26,8 +26,8 @@ internal class PotionConsumeHandlerConfigurationsUpdateTest
         Assert.Multiple(() =>
         {
             Assert.That(new UpdatePotionConsumeHandlerConfigurationsPlugIn075().DataInitializationKey, Is.EqualTo(Version075.DataInitialization.Id));
-            Assert.That(new UpdatePotionConsumeHandlerConfigurationsPlugIn095d().DataInitializationKey, Is.EqualTo(Version095d.DataInitialization.Id));
-            Assert.That(new UpdatePotionConsumeHandlerConfigurationsPlugIn().DataInitializationKey, Is.EqualTo(VersionSeasonSix.DataInitialization.Id));
+            Assert.That(new UpdatePotionConsumeHandlerConfigurationsPlugIn095D().DataInitializationKey, Is.EqualTo(Version095d.DataInitialization.Id));
+            Assert.That(new UpdatePotionConsumeHandlerConfigurationsPlugInSeason6().DataInitializationKey, Is.EqualTo(VersionSeasonSix.DataInitialization.Id));
         });
     }
 
@@ -78,7 +78,7 @@ internal class PotionConsumeHandlerConfigurationsUpdateTest
         customizedConfiguration.SetConfiguration(customLegacyDefault, ReferenceHandler.Preserve);
         var customizedJson = customizedConfiguration.CustomConfiguration;
 
-        var update = new UpdatePotionConsumeHandlerConfigurationsPlugIn();
+        var update = new UpdatePotionConsumeHandlerConfigurationsPlugInSeason6();
         await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
         var afterFirstUpdate = entries
             .Select(entry => (entry.Handler.GetType().GUID, GetConfiguration(gameConfiguration, entry.Handler).CustomConfiguration))

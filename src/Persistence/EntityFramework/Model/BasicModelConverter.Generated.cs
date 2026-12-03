@@ -3032,6 +3032,8 @@ internal sealed class BasicModelConverter
             }
         }
 
+        target.IsActive = source.IsActive;
+        target.IntroducedIn = source.IntroducedIn;
         return target;
     }
 
@@ -3222,6 +3224,8 @@ internal sealed class BasicModelConverter
         target.MasterDefinition = (MUnique.OpenMU.DataModel.Configuration.MasterSkillDefinition)this.ConvertObject(source.MasterDefinition)!;
         target.AreaSkillSettings = (MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings)this.ConvertObject(source.AreaSkillSettings)!;
         target.NumberOfHitsPerAttack = source.NumberOfHitsPerAttack;
+        target.IsActive = source.IsActive;
+        target.IntroducedIn = source.IntroducedIn;
         return target;
     }
 

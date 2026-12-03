@@ -71,26 +71,27 @@ A temporary ban set from the live map changes the state of the account. Review
 and lift it on the [Accounts page](accounts.md).
 :::
 
-## Filtering the monsters
+## Searching monsters and players
 
 A busy map shows hundreds of monsters. To find some of them — for example the
-golden monsters of an invasion — use **Filter monsters** above the player list:
+golden monsters of an invasion — or a specific player, use the search field above
+the player list. It's the same kind of search field as on the other pages of the
+admin panel:
 
-1. Choose how the name is compared: **contains**, **starts with** or
-   **ends with**.
-2. Type the text. The comparison ignores the case.
+1. Type a part of the name. The comparison ignores the case.
+2. The map immediately shows only the monsters and players whose name contains
+   the text.
 
-While a text is set, only the monsters whose name matches stay on the map.
-Players and the other NPCs, like merchants and guards, are always shown.
-Monsters which spawn later are filtered as well.
+Merchants, guards and the other NPCs are always shown. Monsters which spawn
+later, and players who enter the map later, are filtered as well.
 
-Below the filter is the list of the matching monsters with their position. It is
-refreshed every second. Clicking a row selects the monster, like a click on the
-map. Clear the text, or click the button next to it, to show all monsters again.
+Below the search field is the list of the matching monsters and players with
+their position, which is refreshed every second. Players are marked with a person
+icon. Clicking a row selects the object, like a click on the map. Clear the text
+to show everything again.
 
-For example, *contains* `dragon` finds Budge Dragon, Red Dragon and
-Golden Dragon, and *starts with* `golden` finds the monsters of a Golden
-Invasion.
+For example, `dragon` finds Budge Dragon, Red Dragon and Golden Dragon, and
+`golden` finds the monsters of a Golden Invasion.
 
 ## Slow or lost connections
 

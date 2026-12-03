@@ -10,11 +10,10 @@ import { NonPlayerCharacter as NPC } from "./NonPlayerCharacter";
 import { logDebug } from "./Debug";
 
 import {
-    MonsterFilterMatch,
-    MonsterFilterMode,
     NpcData,
     PlayerData,
     ObjectData,
+    ObjectFilterMatch,
     Step,
     DamageAttributes,
 } from "./Types";
@@ -40,10 +39,9 @@ export class World extends THREE.Object3D {
     private zoom: number = 1;
     private renderSize: number = 0;
     private isDisposed: boolean = false;
-    private monsterFilterMode: MonsterFilterMode = MonsterFilterMode.Contains;
 
-    /* The lower-cased text of the monster filter; empty when no filter is set. */
-    private monsterFilterText: string = "";
+    /* The lower-cased text of the object filter; empty when no filter is set. */
+    private objectFilterText: string = "";
 
     /**
      * Constructs a new World object. Automatically initializes and updates
@@ -117,7 +115,7 @@ export class World extends THREE.Object3D {
         } else {
             logDebug("Updating npc", npcData);
             obj.respawn(npcData);
-            this.applyMonsterFilter(obj);
+            this.applyObjectFilter(obj);
         }
     }
 
@@ -138,6 +136,7 @@ export class World extends THREE.Object3D {
         } else {
             logDebug("Updating player", playerData, obj.data);
             obj.respawn(playerData);
+            this.applyObjectFilter(obj);
         }
     }
 
@@ -306,36 +305,41 @@ export class World extends THREE.Object3D {
     }
 
     /**
-     * Sets the monster filter: while its text isn't empty, only the monsters whose name matches it
-     * are visible. Players and the other NPCs stay visible. The comparison ignores the case.
-     * @param mode - How the name is compared with the text.
-     * @param text - The text; an empty one shows all monsters again.
+     * Sets the object filter: while its text isn't empty, only the monsters and players whose name contains it
+     * are visible. The other NPCs (merchants, guards, gates and the like) stay visible. The comparison ignores
+     * the case.
+     * @param text - The text; an empty one shows all monsters and players again.
      */
-    public setMonsterFilter(mode: MonsterFilterMode, text: string): void {
-        this.monsterFilterMode = mode;
-        this.monsterFilterText = (text ?? "").trim().toLowerCase();
+    public setObjectFilter(text: string): void {
+        this.objectFilterText = (text ?? "").trim().toLowerCase();
         for (const id in this.objects) {
             if (this.objects.hasOwnProperty(id)) {
-                this.applyMonsterFilter(this.objects[id]);
+                this.applyObjectFilter(this.objects[id]);
             }
         }
     }
 
     /**
-     * Gets the monsters which match the monster filter, sorted by name.
-     * @returns The matching monsters; empty when no filter is set.
+     * Gets the monsters and players which match the object filter, sorted by name.
+     * @returns The matching monsters and players; empty when no filter is set.
      */
-    public getMonsterFilterMatches(): MonsterFilterMatch[] {
-        const matches: MonsterFilterMatch[] = [];
-        if (this.monsterFilterText === "") {
+    public getObjectFilterMatches(): ObjectFilterMatch[] {
+        const matches: ObjectFilterMatch[] = [];
+        if (this.objectFilterText === "") {
             return matches;
         }
 
         for (const id in this.objects) {
             if (this.objects.hasOwnProperty(id)) {
                 const obj = this.objects[id];
-                if (obj instanceof NPC && obj.isMonster() && obj.visible) {
-                    matches.push({ id: obj.data.id, name: getDisplayName(obj.data), x: obj.data.x, y: obj.data.y });
+                if (this.isFilterable(obj) && obj.visible) {
+                    matches.push({
+                        id: obj.data.id,
+                        isPlayer: obj instanceof Player,
+                        name: getDisplayName(obj.data),
+                        x: obj.data.x,
+                        y: obj.data.y,
+                    });
                 }
             }
         }
@@ -436,7 +440,7 @@ export class World extends THREE.Object3D {
         this.addObjectMesh(npc);
         npc.respawn(data);
         npc.setZoom(this.zoom);
-        this.applyMonsterFilter(npc);
+        this.applyObjectFilter(npc);
     }
 
     /**
@@ -452,6 +456,7 @@ export class World extends THREE.Object3D {
         this.addObjectMesh(player);
         player.respawn(data);
         player.setZoom(this.zoom);
+        this.applyObjectFilter(player);
     }
 
     /**
@@ -499,30 +504,29 @@ export class World extends THREE.Object3D {
     }
 
     /**
-     * Shows or hides a monster according to the monster filter. Other objects are left alone.
+     * Shows or hides a monster or player according to the object filter. Other objects are left alone.
      * @param obj - The object.
      */
-    private applyMonsterFilter(obj: GameObject): void {
-        if (!(obj instanceof NPC) || !obj.isMonster()) {
+    private applyObjectFilter(obj: GameObject): void {
+        if (!this.isFilterable(obj)) {
             return;
         }
 
-        obj.visible = this.monsterFilterText === "" || this.matchesMonsterFilter(getDisplayName(obj.data));
+        obj.visible =
+            this.objectFilterText === "" ||
+            getDisplayName(obj.data).toLowerCase().includes(this.objectFilterText);
         if (!obj.visible && this.lastLabelObjectId === obj.data.id) {
             this.hideLastLabel();
         }
     }
 
-    private matchesMonsterFilter(name: string): boolean {
-        const lowerName = name.toLowerCase();
-        switch (this.monsterFilterMode) {
-            case MonsterFilterMode.StartsWith:
-                return lowerName.startsWith(this.monsterFilterText);
-            case MonsterFilterMode.EndsWith:
-                return lowerName.endsWith(this.monsterFilterText);
-            default:
-                return lowerName.includes(this.monsterFilterText);
-        }
+    /**
+     * Determines if the object is affected by the object filter, which are monsters and players.
+     * @param obj - The object.
+     * @returns True for monsters and players; false for merchants, guards, gates and the like.
+     */
+    private isFilterable(obj: GameObject): obj is Player | NPC {
+        return obj instanceof Player || (obj instanceof NPC && obj.isMonster());
     }
 
     /**

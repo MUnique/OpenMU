@@ -192,7 +192,8 @@ internal static class BotMasterHandler
         }
 
         if (player.GameContext.Configuration.Skills
-                .Where(s => s.MasterDefinition?.Root is not null
+                .Where(s => s.IsAvailable()
+                            && s.MasterDefinition?.Root is not null
                             && s.QualifiedCharacters.Contains(characterClass)
                             && character.LearnedSkills.All(l => l.Skill != s)
                             && CanLearn(player, s, character.MasterLevelUpPoints))
@@ -228,6 +229,7 @@ internal static class BotMasterHandler
         if (definition.Rank > 1
             && !player.SelectedCharacter!.LearnedSkills.Any(l =>
                 l.Skill?.MasterDefinition?.Root is { } root
+                && l.Skill.IsAvailable()
                 && root.Equals(definition.Root)
                 && l.Skill.MasterDefinition.Rank == definition.Rank - 1
                 && l.Level >= RankUnlockLevel))
@@ -237,7 +239,7 @@ internal static class BotMasterHandler
 
         if (definition.RequiredMasterSkills?.Any() == true
             && !definition.RequiredMasterSkills.All(s =>
-                player.SelectedCharacter!.LearnedSkills.Any(l => l.Skill == s && l.Level >= RankUnlockLevel)
+                player.SelectedCharacter!.LearnedSkills.Any(l => l.Skill == s && s.IsAvailable() && l.Level >= RankUnlockLevel)
                 || (s.MasterDefinition is null && player.SkillList?.ContainsSkill((ushort)s.Number) == true)))
         {
             return false;

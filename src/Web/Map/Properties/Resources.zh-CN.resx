@@ -1,13 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <root>
-  <data name="ClearFilter" xml:space="preserve"><value>清除筛选</value></data>
-  <data name="FilterContains" xml:space="preserve"><value>包含</value></data>
-  <data name="FilterEndsWith" xml:space="preserve"><value>结尾是</value></data>
-  <data name="FilterMonsters" xml:space="preserve"><value>筛选怪物</value></data>
-  <data name="FilterMonstersPlaceholder" xml:space="preserve"><value>名称或名称的一部分</value></data>
-  <data name="FilterStartsWith" xml:space="preserve"><value>开头是</value></data>
-  <data name="MatchingMonsters" xml:space="preserve"><value>找到 {0} 只符合条件的怪物</value></data>
-  <data name="NoMatchingMonsters" xml:space="preserve"><value>此地图上没有符合条件的怪物</value></data>
+  <data name="SearchObjectsPlaceholder" xml:space="preserve"><value>搜索怪物和玩家...</value></data>
+  <data name="MatchingObjects" xml:space="preserve"><value>找到 {0} 个符合条件的怪物和玩家</value></data>
+  <data name="NoMatchingObjects" xml:space="preserve"><value>此地图上没有符合条件的怪物或玩家</value></data>
   <data name="ResetView" xml:space="preserve"><value>重置视图</value></data>
   <data name="ZoomHint" xml:space="preserve"><value>使用鼠标滚轮缩放，按住中键拖动平移</value></data>
 </root>

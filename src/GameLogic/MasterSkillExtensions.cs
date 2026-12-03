@@ -67,6 +67,17 @@ public static class MasterSkillExtensions
     }
 
     /// <summary>
+    /// Determines whether the skill is available in the game: it's active (<see cref="Skill.IsActive"/>),
+    /// and so are the skills which it replaces.
+    /// </summary>
+    /// <param name="skill">The <see cref="Skill"/>.</param>
+    /// <returns><c>true</c>, if the skill is available; Otherwise, <c>false</c>.</returns>
+    public static bool IsAvailable(this Skill skill)
+    {
+        return skill.IsActive && skill.GetBaseSkills().All(baseSkill => baseSkill.IsActive);
+    }
+
+    /// <summary>
     /// Gets the base <see cref="Skill"/>s of a <see cref="Skill"/>.
     /// </summary>
     /// <param name="skill">The <see cref="Skill"/>.</param>

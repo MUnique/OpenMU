@@ -44,7 +44,7 @@ public static class PlayerQuestExtensions
     public static QuestDefinition? GetQuest(this Player player, short group, short number)
     {
         var possibleQuestsOfGroup = player.OpenedNpc?.Definition.Quests
-                .Where(q => q.Group == group)
+                .Where(q => q.Group == group && q.IsOfferedTo(player))
                 .Where(q => q.QualifiedCharacter is null || Equals(q.QualifiedCharacter, player.SelectedCharacter?.CharacterClass))
                 .Where(q => !q.EvolvesIntoInactiveClass(player))
                 .Where(q => !q.IsOfAnEvolutionAlreadyHad(player))
@@ -61,6 +61,7 @@ public static class PlayerQuestExtensions
     public static IEnumerable<QuestDefinition> GetAvailableQuestsOfOpenedNpc(this Player player)
     {
         return player.OpenedNpc?.Definition.Quests
+                   .Where(q => q.IsOfferedTo(player))
                    .Where(q => q.QualifiedCharacter is null
                                || Equals(q.QualifiedCharacter, player.SelectedCharacter?.CharacterClass))
                    .Where(q => q.MinimumCharacterLevel <= player.Level
@@ -68,6 +69,29 @@ public static class PlayerQuestExtensions
                    .Where(q => !q.EvolvesIntoInactiveClass(player))
                    .Where(q => !q.IsOfAnEvolutionAlreadyHad(player))
                ?? Enumerable.Empty<QuestDefinition>();
+    }
+
+    /// <summary>
+    /// Determines whether the quest is offered to the player: it's active and its rewards are available,
+    /// or the player is doing it already. A quest which was deactivated after it was started can still be completed.
+    /// </summary>
+    /// <param name="quest">The quest.</param>
+    /// <param name="player">The player.</param>
+    /// <returns><c>true</c>, if the quest is offered to the player; Otherwise, <c>false</c>.</returns>
+    public static bool IsOfferedTo(this QuestDefinition quest, Player player)
+    {
+        return (quest.IsActive && quest.HasAvailableRewards())
+               || Equals(player.GetQuestState(quest.Group)?.ActiveQuest, quest);
+    }
+
+    /// <summary>
+    /// Determines whether the skills which the quest rewards are available (see <see cref="MasterSkillExtensions.IsAvailable"/>).
+    /// </summary>
+    /// <param name="quest">The quest.</param>
+    /// <returns><c>true</c>, if the rewarded skills are available; Otherwise, <c>false</c>.</returns>
+    public static bool HasAvailableRewards(this QuestDefinition quest)
+    {
+        return quest.Rewards.All(reward => reward.RewardType != QuestRewardType.Skill || reward.SkillReward?.IsAvailable() is not false);
     }
 
     /// <summary>

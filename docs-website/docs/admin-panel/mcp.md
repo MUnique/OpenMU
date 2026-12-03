@@ -356,7 +356,7 @@ it does not restart servers automatically.
 | `config_create`, `config_delete` | Create or delete a leaf aggregate child |
 | `plugins_set_active` | Enable or disable an installed plugin |
 | `plugins_update_configuration` | Patch non-secret scalar plugin settings |
-| `content_list`, `content_restrict_to_version`, `content_set_active` | Inspect/activate/deactivate maps, classes, monsters, items and mini games |
+| `content_list`, `content_restrict_to_version`, `content_set_active` | Inspect/activate/deactivate maps, classes, monsters, items, mini games, skills and quests |
 | `effect_times_list`, `effect_times_set` | Inspect/switch which magic effects send their remaining time to the client |
 | `rates_get`, `rates_set` | Inspect/set experience and money rates |
 | `drops_explain`, `drops_update` | Inspect groups/change chances or add items |
