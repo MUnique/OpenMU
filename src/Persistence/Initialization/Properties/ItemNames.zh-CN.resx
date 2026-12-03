@@ -2376,4 +2376,19 @@
   <data name="WornHorseshoe" xml:space="preserve">
     <value>破旧的马蹄铁</value>
   </data>
+  <data name="MossSwordMaceSpear" xml:space="preserve">
+    <value>剑/锤/矛</value>
+  </data>
+  <data name="MossStaff" xml:space="preserve">
+    <value>法杖</value>
+  </data>
+  <data name="MossBowCrossbow" xml:space="preserve">
+    <value>弓/弩</value>
+  </data>
+  <data name="MossScepter" xml:space="preserve">
+    <value>权杖</value>
+  </data>
+  <data name="MossStick" xml:space="preserve">
+    <value>短杖</value>
+  </data>
 </root>

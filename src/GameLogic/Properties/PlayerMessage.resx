@@ -1249,4 +1249,10 @@ Inventory Extensions: {18}</value>
   <data name="TradeZenLimitReachedByPartner" xml:space="preserve">
     <value>Trade cancelled: {0} can't receive that much Zen, it would exceed the Zen limit.</value>
   </data>
+  <data name="MossMerchantHasNoReward" xml:space="preserve">
+    <value>The merchant has no reward for you right now.</value>
+  </data>
+  <data name="MossMerchantRareReward" xml:space="preserve">
+    <value>{0} won a rare item from Moss the Gambler!</value>
+  </data>
 </root>

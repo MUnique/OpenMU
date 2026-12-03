@@ -54,4 +54,10 @@
   <data name="LordsMixLimitReached" xml:space="preserve">
     <value>领主合成的次数已达上限，下一个周期可再次使用。</value>
   </data>
+  <data name="MossMerchantHasNoReward" xml:space="preserve">
+    <value>商人现在没有适合你的奖励。</value>
+  </data>
+  <data name="MossMerchantRareReward" xml:space="preserve">
+    <value>{0} 在赌徒莫斯处赢得了稀有物品！</value>
+  </data>
 </root>

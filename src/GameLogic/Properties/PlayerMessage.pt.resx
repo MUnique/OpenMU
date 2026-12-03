@@ -1249,4 +1249,10 @@ Extensões de inventário: {18}</value>
   <data name="TradeZenLimitReachedByPartner" xml:space="preserve">
     <value>Troca cancelada: {0} não pode receber tanto Zen, passaria do limite de Zen.</value>
   </data>
+  <data name="MossMerchantHasNoReward" xml:space="preserve">
+    <value>O mercador não tem nenhuma recompensa para você agora.</value>
+  </data>
+  <data name="MossMerchantRareReward" xml:space="preserve">
+    <value>{0} ganhou um item raro de Moss, o Apostador!</value>
+  </data>
 </root>
