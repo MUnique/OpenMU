@@ -3780,4 +3780,28 @@
   <data name="LordsMixLimitPeriod_SiegeCycle_Caption" xml:space="preserve">
     <value>Belagerungszyklus</value>
   </data>
+  <data name="Skill_IsActive_Caption" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="Skill_IsActive_Description" xml:space="preserve">
+    <value>Ob diese Fähigkeit im Spiel verfügbar ist. Inaktive Fähigkeiten können nicht erlernt oder benutzt werden, Charaktere behalten sie aber, z. B. um das Spiel auf die Inhalte einer bestimmten Spielversion zu beschränken.</value>
+  </data>
+  <data name="Skill_IntroducedIn_Caption" xml:space="preserve">
+    <value>Eingeführt in</value>
+  </data>
+  <data name="Skill_IntroducedIn_Description" xml:space="preserve">
+    <value>Die Version des Originalspiels, in der diese Fähigkeit eingeführt wurde. Sie dient der Information und ermöglicht es, die Inhalte einer Spielversion gesammelt zu aktivieren oder zu deaktivieren.</value>
+  </data>
+  <data name="QuestDefinition_IsActive_Caption" xml:space="preserve">
+    <value>Aktiv</value>
+  </data>
+  <data name="QuestDefinition_IsActive_Description" xml:space="preserve">
+    <value>Ob diese Quest im Spiel verfügbar ist. Inaktive Quests werden nicht angeboten und können nicht begonnen werden, begonnene Quests laufen weiter, z. B. um das Spiel auf die Inhalte einer bestimmten Spielversion zu beschränken.</value>
+  </data>
+  <data name="QuestDefinition_IntroducedIn_Caption" xml:space="preserve">
+    <value>Eingeführt in</value>
+  </data>
+  <data name="QuestDefinition_IntroducedIn_Description" xml:space="preserve">
+    <value>Die Version des Originalspiels, in der diese Quest eingeführt wurde. Sie dient der Information und ermöglicht es, die Inhalte einer Spielversion gesammelt zu aktivieren oder zu deaktivieren.</value>
+  </data>
 </root>
