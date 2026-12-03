@@ -37,7 +37,8 @@ using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 /// and without <see cref="AttackableNpcBase.DropDelay"/>, so the same seed drops the same items at the same kills. That's why
 /// the maps have no monsters of their own: they would attack the player and use up random values of the drop generator.
 /// The monsters are spawned by <see cref="KillUntilItemDropsAsync"/> instead, one at a time and without an intelligence.
-/// The periodic tasks of the game are stopped, because they run by time.
+/// The periodic tasks of the game are stopped, because they run by time. That's why a wandering NPC, which the wandering
+/// merchants move between their spawns by time, stands on each of its spawns.
 /// Travelling is done by warps to the destination, and attacks don't go through the packet handler, which
 /// would refuse the hits of a test because of their speed. The kill itself is the one of a server.
 /// </remarks>
@@ -107,6 +108,7 @@ public sealed class QuestScenario : IAsyncDisposable
             {
                 GameConfiguration = configuration,
                 ServerConfiguration = new BasicModel.GameServerConfiguration(),
+                ExperienceRate = 1,
             },
             new Mock<IGuildServer>().Object,
             new Mock<IEventPublisher>().Object,
@@ -171,7 +173,7 @@ public sealed class QuestScenario : IAsyncDisposable
     {
         var spawn = this.Configuration.Maps
             .SelectMany(map => map.MonsterSpawns)
-            .FirstOrDefault(spawn => spawn.MonsterDefinition?.Number == npcNumber && spawn.SpawnTrigger == SpawnTrigger.Automatic)
+            .FirstOrDefault(spawn => spawn.MonsterDefinition?.Number == npcNumber && spawn.SpawnTrigger is SpawnTrigger.Automatic or SpawnTrigger.Wandering)
             ?? throw new AssertionException($"The NPC {npcNumber} isn't spawned on any map.");
         var npcPosition = new Point(spawn.X1, spawn.Y1);
         var standingPoint = await this.FindStandingPointAsync(spawn.GameMap!, GetPointsAround(npcPosition, NpcTalkDistance), outsideSafezone: false).ConfigureAwait(false)
@@ -456,7 +458,7 @@ public sealed class QuestScenario : IAsyncDisposable
         public async ValueTask InitializeStateAsync(GameMap createdMap)
         {
             var npcSpawns = createdMap.Definition.MonsterSpawns
-                .Where(spawn => spawn.SpawnTrigger == SpawnTrigger.Automatic)
+                .Where(spawn => spawn.SpawnTrigger is SpawnTrigger.Automatic or SpawnTrigger.Wandering)
                 .Where(spawn => spawn.MonsterDefinition is { IsActive: true, ObjectKind: NpcObjectKind.PassiveNpc });
             foreach (var spawn in npcSpawns)
             {
