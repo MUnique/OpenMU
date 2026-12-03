@@ -291,6 +291,57 @@ public class IllusionTempleContextTest
     }
 
     /// <summary>
+    /// A successful skill is shown on the client of every player in the temple, not only on the caster's, and each
+    /// one gets the ids as he knows them: the caster by the constant player id, the others by the caster's map id.
+    /// </summary>
+    [Test]
+    public async ValueTask SuccessfulSkillResultGoesToEveryPlayerAsync()
+    {
+        const ushort orderOfProtection = 210;
+        var gameContext = CreateGameContext();
+        gameContext.Configuration.MagicEffects.Add(new MUnique.OpenMU.Persistence.BasicModel.MagicEffectDefinition { Number = (short)orderOfProtection });
+        var definition = CreateDefinition(gameContext, minimumPlayerCount: 2);
+        await using var illusionTemple = await CreateContextAsync(gameContext, definition).ConfigureAwait(false);
+        var players = await EnterPlayersAsync(illusionTemple, gameContext, 2).ConfigureAwait(false);
+        await StartGameAsync(illusionTemple, players).ConfigureAwait(false);
+        await SetPlayingStateAsync(illusionTemple).ConfigureAwait(false);
+        var caster = players[0];
+        var onlooker = players[1];
+
+        await illusionTemple.UseSkillAsync(caster, orderOfProtection, ViewExtensions.ConstantPlayerId).ConfigureAwait(false);
+
+        var casterView = Mock.Get(caster.ViewPlugIns.GetPlugIn<IIllusionTempleSkillUsageResultViewPlugin>()!);
+        casterView.Verify(v => v.ShowSkillUsageResultAsync(true, orderOfProtection, ViewExtensions.ConstantPlayerId, ViewExtensions.ConstantPlayerId), Times.Once);
+        var onlookerView = Mock.Get(onlooker.ViewPlugIns.GetPlugIn<IIllusionTempleSkillUsageResultViewPlugin>()!);
+        onlookerView.Verify(v => v.ShowSkillUsageResultAsync(true, orderOfProtection, caster.Id, caster.Id), Times.Once);
+    }
+
+    /// <summary>
+    /// A failed skill is only answered to the caster; the other players' clients have nothing to show.
+    /// </summary>
+    [Test]
+    public async ValueTask FailedSkillResultGoesOnlyToTheCasterAsync()
+    {
+        const ushort restraint = 211;
+        var gameContext = CreateGameContext();
+        var definition = CreateDefinition(gameContext, minimumPlayerCount: 2);
+        await using var illusionTemple = await CreateContextAsync(gameContext, definition).ConfigureAwait(false);
+        var players = await EnterPlayersAsync(illusionTemple, gameContext, 2).ConfigureAwait(false);
+        await StartGameAsync(illusionTemple, players).ConfigureAwait(false);
+        await SetPlayingStateAsync(illusionTemple).ConfigureAwait(false);
+        var caster = players[0];
+        var onlooker = players[1];
+
+        // Restraint without a target fails.
+        await illusionTemple.UseSkillAsync(caster, restraint, 0).ConfigureAwait(false);
+
+        var casterView = Mock.Get(caster.ViewPlugIns.GetPlugIn<IIllusionTempleSkillUsageResultViewPlugin>()!);
+        casterView.Verify(v => v.ShowSkillUsageResultAsync(false, restraint, ViewExtensions.ConstantPlayerId, It.IsAny<ushort>()), Times.Once);
+        var onlookerView = Mock.Get(onlooker.ViewPlugIns.GetPlugIn<IIllusionTempleSkillUsageResultViewPlugin>()!);
+        onlookerView.Verify(v => v.ShowSkillUsageResultAsync(It.IsAny<bool>(), It.IsAny<ushort>(), It.IsAny<ushort>(), It.IsAny<ushort>()), Times.Never);
+    }
+
+    /// <summary>
     /// The cyclic state names the receiving player by the constant player id when he carries the relic, and his team
     /// mates by their ids on the map, which is how his client knows them.
     /// </summary>
