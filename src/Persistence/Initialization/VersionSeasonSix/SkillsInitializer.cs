@@ -171,7 +171,7 @@ internal class SkillsInitializer : SkillsInitializerBase
         this.CreateSkill(SkillNumber.IceArrow, LocalizedString.FromResource(() => SkillNames.IceArrow), CharacterClasses.MuseElfAndHighElf, DamageType.Physical, 105, 8, 12, 10, elementalModifier: ElementalType.Ice);
         this.CreateSkill(SkillNumber.Penetration, LocalizedString.FromResource(() => SkillNames.Penetration), CharacterClasses.AllElfs, DamageType.Physical, 70, 6, 9, 7, 130, elementalModifier: ElementalType.Wind, skillType: SkillType.AreaSkillAutomaticHits);
         this.AddAreaSkillSettings(SkillNumber.Penetration, true, 1.1f, 1.2f, 8f, useDeferredHits: true, delayPerOneDistance: TimeSpan.FromMilliseconds(50));
-        this.CreateSkill(SkillNumber.FireSlash, LocalizedString.FromResource(() => SkillNames.FireSlash), CharacterClasses.AllMGs, DamageType.Physical, 80, 2, 20, 15, elementalModifier: ElementalType.Fire, skillType: SkillType.AreaSkillAutomaticHits);
+        this.CreateSkill(SkillNumber.FireSlash, LocalizedString.FromResource(() => SkillNames.FireSlash), CharacterClasses.AllMGs, DamageType.Physical, 80, 2, 20, 15, elementalModifier: ElementalType.Poison, skillType: SkillType.AreaSkillAutomaticHits);
         this.AddAreaSkillSettings(SkillNumber.FireSlash, true, 1.5f, 2, 2);
         this.CreateSkill(SkillNumber.PowerSlash, LocalizedString.FromResource(() => SkillNames.PowerSlash), CharacterClasses.AllMGs, DamageType.Physical, distance: 5, manaConsumption: 15, skillType: SkillType.AreaSkillAutomaticHits);
         this.AddAreaSkillSettings(SkillNumber.PowerSlash, true, 1.0f, 6.0f, 6.0f);
@@ -247,7 +247,7 @@ internal class SkillsInitializer : SkillsInitializerBase
         this.CreateSkill(SkillNumber.IncreaseHealth, LocalizedString.FromResource(() => SkillNames.IncreaseHealth), CharacterClasses.AllFighters, DamageType.Physical, distance: 7, abilityConsumption: 10, manaConsumption: 50, levelRequirement: 80, energyRequirement: 132, skillType: SkillType.Buff, skillTarget: SkillTarget.ImplicitParty);
         this.CreateSkill(SkillNumber.IncreaseBlock, LocalizedString.FromResource(() => SkillNames.IncreaseBlock), CharacterClasses.AllFighters, DamageType.Physical, distance: 7, abilityConsumption: 10, manaConsumption: 50, levelRequirement: 50, energyRequirement: 80, skillType: SkillType.Buff, skillTarget: SkillTarget.ImplicitParty);
         this.CreateSkill(SkillNumber.Charge, LocalizedString.FromResource(() => SkillNames.Charge), CharacterClasses.AllFighters, DamageType.Physical, 90, 4, 15, 20);
-        this.CreateSkill(SkillNumber.PhoenixShot, LocalizedString.FromResource(() => SkillNames.PhoenixShot), CharacterClasses.AllFighters, DamageType.Physical, distance: 4, manaConsumption: 30, elementalModifier: ElementalType.Earth, skillType: SkillType.AreaSkillExplicitTarget, movesToTarget: true, movesTarget: true, hitsPerAttack: 4); // 1 packet => 1*4 hits
+        this.CreateSkill(SkillNumber.PhoenixShot, LocalizedString.FromResource(() => SkillNames.PhoenixShot), CharacterClasses.AllFighters, DamageType.Physical, distance: 4, manaConsumption: 30, elementalModifier: ElementalType.Earth, skillType: SkillType.AreaSkillExplicitTarget, movesTarget: true, hitsPerAttack: 4); // 1 packet => 1*4 hits
 
         // Generic monster skills:
         this.CreateSkill(SkillNumber.MonsterSkill, LocalizedString.FromResource(() => SkillNames.GenericMonsterSkill), distance: 5, skillType: SkillType.Other);

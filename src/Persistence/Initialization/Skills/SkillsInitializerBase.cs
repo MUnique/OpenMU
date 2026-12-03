@@ -210,6 +210,11 @@ internal abstract class SkillsInitializerBase : InitializerBase
                 break;
             case ElementalType.Poison:
                 skill.ElementalModifierTarget = Stats.PoisonResistance.GetPersistent(this.GameConfiguration);
+                if ((SkillNumber)skill.Number is SkillNumber.FireSlash)
+                {
+                    skill.SkipElementalModifier = true;
+                    break;
+                }
 
                 // Poison Skill applies damage 6 times, while decay three times. We assume that we apply each damage
                 // every 3 seconds. We leave one or two extra seconds, so that the damage is applied for sure.

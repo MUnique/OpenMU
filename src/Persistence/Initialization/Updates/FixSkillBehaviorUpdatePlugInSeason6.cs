@@ -27,7 +27,7 @@ public class FixSkillBehaviorUpdatePlugInSeason6 : FixSkillBehaviorUpdatePlugInB
         this.UpdateSkill(gameConfiguration, SkillNumber.KillingBlow);
         this.UpdateSkill(gameConfiguration, SkillNumber.BeastUppercut);
         this.UpdateSkill(gameConfiguration, SkillNumber.ChainDrive);
-        this.UpdateSkill(gameConfiguration, SkillNumber.PhoenixShot);
+        this.UpdateSkill(gameConfiguration, SkillNumber.PhoenixShot, false);
         this.UpdateSkill(gameConfiguration, SkillNumber.KillingBlowStrengthener);
         this.UpdateSkill(gameConfiguration, SkillNumber.KillingBlowMastery);
         this.UpdateSkill(gameConfiguration, SkillNumber.BeastUppercutStrengthener);
@@ -35,13 +35,15 @@ public class FixSkillBehaviorUpdatePlugInSeason6 : FixSkillBehaviorUpdatePlugInB
         this.UpdateSkill(gameConfiguration, SkillNumber.ChainDriveStrengthener);
         this.UpdateBlastSkill(gameConfiguration, SkillNumber.BlastStrengthener);
         this.UpdateBlastSkill(gameConfiguration, SkillNumber.BlastStrengthenerDuelMaster);
+        this.UpdateFireSlashSkill(gameConfiguration, SkillNumber.FireSlash);
+        this.UpdateFireSlashSkill(gameConfiguration, SkillNumber.BloodAttackStrengthen);
     }
 
-    private void UpdateSkill(GameConfiguration gameConfiguration, SkillNumber skillNumber)
+    private void UpdateSkill(GameConfiguration gameConfiguration, SkillNumber skillNumber, bool movesToTarget = true)
     {
         if (gameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)skillNumber) is { } skill)
         {
-            skill.MovesToTarget = true;
+            skill.MovesToTarget = movesToTarget;
             skill.MovesTarget = true;
         }
     }
@@ -51,6 +53,15 @@ public class FixSkillBehaviorUpdatePlugInSeason6 : FixSkillBehaviorUpdatePlugInB
         if (gameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)skillNumber) is { } masterSkill)
         {
             masterSkill.ElementalModifierTarget = Stats.LightningResistance.GetPersistent(gameConfiguration);
+            masterSkill.SkipElementalModifier = true;
+        }
+    }
+
+    private void UpdateFireSlashSkill(GameConfiguration gameConfiguration, SkillNumber skillNumber)
+    {
+        if (gameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)skillNumber) is { } masterSkill)
+        {
+            masterSkill.ElementalModifierTarget = Stats.PoisonResistance.GetPersistent(gameConfiguration);
             masterSkill.SkipElementalModifier = true;
         }
     }
