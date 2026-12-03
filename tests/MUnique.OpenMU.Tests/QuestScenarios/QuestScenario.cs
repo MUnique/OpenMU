@@ -227,12 +227,7 @@ public sealed class QuestScenario : IAsyncDisposable
             await this.SpawnAndKillAsync(monsterDefinition).ConfigureAwait(false);
             var drops = this.Player.CurrentMap!.GetDropsInRange(this.Player.Position, PickupItemAction.MaximumPickupDistance);
             var wantedDrop = drops.OfType<DroppedItem>().FirstOrDefault(d => d.Item.Definition?.Group == itemGroup && d.Item.Definition.Number == itemNumber);
-
-            // On a server, the drops vanish after a while. Thousands of kills in a moment would use up the drop ids of the map.
-            foreach (var otherDrop in drops.Where(d => d != wantedDrop).OfType<IAsyncDisposable>())
-            {
-                await otherDrop.DisposeAsync().ConfigureAwait(false);
-            }
+            await RemoveDropsAsync(drops.Where(d => d != wantedDrop)).ConfigureAwait(false);
 
             if (wantedDrop is not null)
             {
@@ -242,6 +237,23 @@ public sealed class QuestScenario : IAsyncDisposable
 
         var itemName = this.Configuration.Items.FirstOrDefault(i => i.Group == itemGroup && i.Number == itemNumber)?.GetNameForLevel(0) ?? $"{itemGroup}/{itemNumber}";
         throw new AssertionException($"{itemName} didn't drop in {maximumKills} kills of {monsterDefinition.Designation} (level {monsterDefinition[Stats.Level]}) with the seed {this._seed}.");
+    }
+
+    /// <summary>
+    /// Goes to a spawn point of the monster and kills it the specified number of times. One monster is spawned at a time, at the
+    /// position of the player; its drops are removed.
+    /// </summary>
+    /// <param name="monsterNumber">The number of the monster.</param>
+    /// <param name="kills">The number of kills.</param>
+    public async ValueTask KillAsync(short monsterNumber, int kills)
+    {
+        var monsterDefinition = this.Configuration.Monsters.Single(m => m.Number == monsterNumber);
+        await this.GoToHuntingSpotAsync(monsterDefinition).ConfigureAwait(false);
+        for (var kill = 0; kill < kills; kill++)
+        {
+            await this.SpawnAndKillAsync(monsterDefinition).ConfigureAwait(false);
+            await RemoveDropsAsync(this.Player.CurrentMap!.GetDropsInRange(this.Player.Position, PickupItemAction.MaximumPickupDistance)).ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -326,6 +338,17 @@ public sealed class QuestScenario : IAsyncDisposable
         using var context = contextProvider.CreateNewConfigurationContext();
         var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).First();
         return (contextProvider, configuration);
+    }
+
+    /// <summary>
+    /// Removes the drops. On a server, the drops vanish after a while; thousands of kills in a moment would use up the drop ids of the map.
+    /// </summary>
+    private static async ValueTask RemoveDropsAsync(IEnumerable<ILocateable> drops)
+    {
+        foreach (var drop in drops.OfType<IAsyncDisposable>().ToList())
+        {
+            await drop.DisposeAsync().ConfigureAwait(false);
+        }
     }
 
     private static IEnumerable<Point> GetPointsAround(Point center, int maximumDistance)
