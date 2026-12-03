@@ -27,6 +27,7 @@ public class EventTimetableTests
             Assert.That(BloodCastleStartConfiguration.Default.Timetable, Is.EqualTo(TimesAt(1, 5, 9, 13, 17, 21)));
             Assert.That(ChaosCastleStartConfiguration.Default.Timetable, Is.EqualTo(TimesAt(2, 6, 10, 14, 18, 22)));
             Assert.That(KanturuStartConfiguration.Default.Timetable, Is.EqualTo(TimesAt(3, 11, 19)));
+            Assert.That(IllusionTempleStartConfiguration.Default.Timetable, Is.EqualTo(TimesAtHalfPast(3, 7, 11, 15, 19, 23)));
         });
     }
 
@@ -101,6 +102,7 @@ public class EventTimetableTests
         yield return (nameof(BloodCastleStartConfiguration), BloodCastleStartConfiguration.Default);
         yield return (nameof(ChaosCastleStartConfiguration), ChaosCastleStartConfiguration.Default);
         yield return (nameof(KanturuStartConfiguration), KanturuStartConfiguration.Default);
+        yield return (nameof(IllusionTempleStartConfiguration), IllusionTempleStartConfiguration.Default);
     }
 
     private static IEnumerable<(string Name, PeriodicTaskConfiguration Configuration)> InvasionDefaults()

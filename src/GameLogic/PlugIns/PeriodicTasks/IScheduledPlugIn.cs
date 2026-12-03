@@ -18,6 +18,14 @@ public interface IScheduledPlugIn
     DateTime? GetNextStartUtc(DateTime utcNow, TimeZoneInfo serverTimeZone);
 
     /// <summary>
+    /// Gets the end of the appearance which is active at the specified time.
+    /// </summary>
+    /// <param name="utcNow">The current time, in UTC.</param>
+    /// <param name="serverTimeZone">The time zone of the server, in which the schedule is defined.</param>
+    /// <returns>The end of the appearance, in UTC; or <see langword="null"/>, if no appearance is active at this time.</returns>
+    DateTime? GetActiveWindowEndUtc(DateTime utcNow, TimeZoneInfo serverTimeZone);
+
+    /// <summary>
     /// Determines whether the schedule applies to the game server which owns the specified context.
     /// </summary>
     /// <param name="gameContext">The game context.</param>

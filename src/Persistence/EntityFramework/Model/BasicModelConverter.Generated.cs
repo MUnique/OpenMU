@@ -3034,6 +3034,8 @@ internal sealed class BasicModelConverter
             }
         }
 
+        target.IsActive = source.IsActive;
+        target.IntroducedIn = source.IntroducedIn;
         return target;
     }
 
@@ -3242,6 +3244,8 @@ internal sealed class BasicModelConverter
         target.ExplosionSettings = (MUnique.OpenMU.DataModel.Configuration.SkillExplosionSettings)this.ConvertObject(source.ExplosionSettings)!;
         target.RageSettings = (MUnique.OpenMU.DataModel.Configuration.RageSkillSettings)this.ConvertObject(source.RageSettings)!;
         target.NumberOfHitsPerAttack = source.NumberOfHitsPerAttack;
+        target.IsActive = source.IsActive;
+        target.IntroducedIn = source.IntroducedIn;
         return target;
     }
 

@@ -35,6 +35,12 @@ public abstract class PeriodicTaskBasePlugIn<TConfiguration, TState> : IPeriodic
     }
 
     /// <inheritdoc />
+    public DateTime? GetActiveWindowEndUtc(DateTime utcNow, TimeZoneInfo serverTimeZone)
+    {
+        return this.Configuration?.GetActiveWindowEndUtc(utcNow, serverTimeZone);
+    }
+
+    /// <inheritdoc />
     public bool IsScheduledOn(IGameContext gameContext) => this.IsEnabledOnContext(gameContext);
 
     /// <summary>

@@ -2797,4 +2797,7 @@
   <data name="Configure" xml:space="preserve">
     <value>Configurar</value>
   </data>
+  <data name="Quests" xml:space="preserve">
+    <value>Missões</value>
+  </data>
 </root>

@@ -2923,6 +2923,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This update removes the first classes of the Dark Wizard, Dark Knight, Fairy Elf and Summoner from the items which require their second class, like the Wings of Dragon..
+        /// </summary>
+        public static string SecondClassItemRequirementUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("SecondClassItemRequirementUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Require the second class for second class items.
+        /// </summary>
+        public static string SecondClassItemRequirementUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("SecondClassItemRequirementUpdatePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This update sets in which version of the original game the maps, character classes, monsters, items and mini games were introduced. It allows to activate or deactivate the content of certain game versions in batches. Versions which were already set are kept..
         /// </summary>
         public static string SetIntroducedGameVersionsPlugInBase_Description {
@@ -3053,5 +3071,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized AddTalismanOfMobilityUpdatePlugIn_Name text.</summary>
         public static string AddTalismanOfMobilityUpdatePlugIn_Name => ResourceManager.GetString("AddTalismanOfMobilityUpdatePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized AddMossMerchantUpdatePlugIn_Description text.</summary>
+        public static string AddMossMerchantUpdatePlugIn_Description => ResourceManager.GetString("AddMossMerchantUpdatePlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized AddMossMerchantUpdatePlugIn_Name text.</summary>
+        public static string AddMossMerchantUpdatePlugIn_Name => ResourceManager.GetString("AddMossMerchantUpdatePlugIn_Name", resourceCulture)!;
     }
 }

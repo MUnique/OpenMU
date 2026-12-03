@@ -11,6 +11,7 @@ using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.MiniGames;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.Initialization.Skills;
+using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Items;
 
 /// <summary>
 /// The initialization of all NPCs, which are no monsters.
@@ -738,8 +739,9 @@ internal partial class NpcInitialization : Version095d.NpcInitialization
             var def = this.Context.CreateNew<MonsterDefinition>();
             def.Number = 492;
             def.Designation = LocalizedString.FromResource(() => MonsterNames.MossTheMerchant);
-            def.NpcWindow = NpcWindow.Merchant;
+            def.NpcWindow = NpcWindow.MossMerchant;
             def.ObjectKind = NpcObjectKind.PassiveNpc;
+            def.MerchantStore = new MossMerchantItems(this.Context, this.GameConfiguration).CreateStore(def.Number);
             this.GameConfiguration.Monsters.Add(def);
             def.SetGuid(def.Number);
         }

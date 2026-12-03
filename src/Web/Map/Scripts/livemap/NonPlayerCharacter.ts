@@ -56,7 +56,7 @@ export class NonPlayerCharacter extends Attackable<NpcData> {
     }
 
     /**
-     * Gets whether this NPC is a monster, the only kind the monster filter applies to.
+     * Gets whether this NPC is a monster, the only kind of NPC the object filter applies to.
      * @returns True if it's a monster; false for merchants, guards, gates and the like.
      */
     public isMonster(): boolean {

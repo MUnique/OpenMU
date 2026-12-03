@@ -9,6 +9,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
+using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Pathfinding;
 using MonsterAttribute = MUnique.OpenMU.Persistence.BasicModel.MonsterAttribute;
 using MonsterDefinition = MUnique.OpenMU.Persistence.BasicModel.MonsterDefinition;
@@ -31,16 +32,19 @@ public class MonsterRespawnTest
     {
         var gameContext = GameContextTestHelper.CreateGameContext();
         var killer = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        await killer.MoveAsync(SpawnPoint).ConfigureAwait(false);
         var monster = await CreateMonsterAsync(gameContext).ConfigureAwait(false);
+
+        var respawned = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Mock.Get(killer.ViewPlugIns.GetPlugIn<INewNpcsInScopePlugIn>()!)
+            .Setup(p => p.NewNpcsInScopeAsync(It.Is<IEnumerable<NonPlayerCharacter>>(npcs => npcs.Contains(monster)), It.IsAny<bool>()))
+            .Callback(() => respawned.TrySetResult())
+            .Returns(ValueTask.CompletedTask);
 
         await monster.ApplyDamageAsync(killer, 1_000_000).ConfigureAwait(false);
         Assert.That(monster.IsAlive, Is.False);
 
-        var deadline = DateTime.UtcNow.AddSeconds(10);
-        while (!monster.IsAlive && DateTime.UtcNow < deadline)
-        {
-            await Task.Delay(50).ConfigureAwait(false);
-        }
+        await respawned.Task.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
 
         Assert.That(monster.IsAlive, Is.True);
         Assert.That(monster.CurrentMap.GetNpcsInRange(SpawnPoint, 1), Does.Contain(monster));

@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 {
     [DbContext(typeof(MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext))]
-    [Migration("20261130134102_SkillBehaviourAsData")]
+    [Migration("20261203185342_SkillBehaviourAsData")]
     partial class SkillBehaviourAsData
     {
         /// <inheritdoc />
@@ -4196,6 +4196,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<short>("Group")
                         .HasColumnType("smallint");
 
+                    b.Property<int>("IntroducedIn")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("MaximumCharacterLevel")
                         .HasColumnType("integer");
 
@@ -4497,6 +4503,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<short>("ImplicitTargetRange")
                         .HasColumnType("smallint");
+
+                    b.Property<int>("IntroducedIn")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<Guid?>("MagicEffectDefId")
                         .HasColumnType("uuid");

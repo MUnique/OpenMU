@@ -3387,5 +3387,11 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized MobilityTalismanReturnPending text.</summary>
         public static string MobilityTalismanReturnPending => ResourceManager.GetString("MobilityTalismanReturnPending", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantHasNoReward text.</summary>
+        public static string MossMerchantHasNoReward => ResourceManager.GetString("MossMerchantHasNoReward", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantRareReward text.</summary>
+        public static string MossMerchantRareReward => ResourceManager.GetString("MossMerchantRareReward", resourceCulture)!;
     }
 }

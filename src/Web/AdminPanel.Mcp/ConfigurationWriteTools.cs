@@ -268,7 +268,7 @@ public sealed class ConfigurationWriteTools
         [Description("Single-use token from the preview; expires after five minutes.")] string? confirmationToken = null)
         => AdminToolExecution.ExecuteAsync(() => operations.AddItemAsync(characterName, itemId, level, vault, apply, confirmationToken, cancellationToken));
 
-    /// <summary>Restrict the game to the content of a version of the original game after preview: maps, character classes, monsters, items and mini games introduced up to it are activated, later ones deactivated. Entries of an unknown version stay unchanged.</summary>
+    /// <summary>Restrict the game to the content of a version of the original game after preview: maps, character classes, monsters, items, mini games, skills and quests introduced up to it are activated, later ones deactivated. Entries of an unknown version stay unchanged.</summary>
     /// <param name="operations">The shared operations.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <param name="target">Target version of the original game.</param>
@@ -276,7 +276,7 @@ public sealed class ConfigurationWriteTools
     /// <param name="confirmationToken">Single-use token from the preview; expires after five minutes.</param>
     /// <returns>The safe operation result.</returns>
     [McpServerTool(Name = "content_restrict_to_version", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Restrict the game to the content of a version of the original game after preview: maps, character classes, monsters, items and mini games introduced up to it are activated, later ones deactivated. Entries of an unknown version stay unchanged.")]
+    [Description("Restrict the game to the content of a version of the original game after preview: maps, character classes, monsters, items, mini games, skills and quests introduced up to it are activated, later ones deactivated. Entries of an unknown version stay unchanged.")]
     [Authorize(Roles = "Administrator")]
     [ExposesOperation(typeof(ContentActivationOperations), nameof(ContentActivationOperations.RestrictToGameVersionAsync))]
     public static ValueTask<JsonObject> ContentRestrictToVersionAsync(
@@ -287,7 +287,7 @@ public sealed class ConfigurationWriteTools
         [Description("Single-use token from the preview; expires after five minutes.")] string? confirmationToken = null)
         => AdminToolExecution.ExecuteAsync(() => operations.RestrictToGameVersionAsync(target, apply, confirmationToken, cancellationToken));
 
-    /// <summary>Activate and deactivate maps, character classes, monsters, items or mini games after preview.</summary>
+    /// <summary>Activate and deactivate maps, character classes, monsters, items, mini games, skills or quests after preview.</summary>
     /// <param name="operations">The shared operations.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <param name="activateIds">Identifiers from content_list to activate.</param>
@@ -296,7 +296,7 @@ public sealed class ConfigurationWriteTools
     /// <param name="confirmationToken">Single-use token from the preview; expires after five minutes.</param>
     /// <returns>The safe operation result.</returns>
     [McpServerTool(Name = "content_set_active", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Activate and deactivate maps, character classes, monsters, items or mini games after preview.")]
+    [Description("Activate and deactivate maps, character classes, monsters, items, mini games, skills or quests after preview.")]
     [Authorize(Roles = "Administrator")]
     [ExposesOperation(typeof(ContentActivationOperations), nameof(ContentActivationOperations.SetActiveAsync))]
     public static ValueTask<JsonObject> ContentSetActiveAsync(

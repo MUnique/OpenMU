@@ -186,6 +186,8 @@ public partial class ContentActivation : ComponentBase, IAsyncDisposable
             ContentActivationType.Monsters => Resources.Monsters,
             ContentActivationType.Items => Resources.Items,
             ContentActivationType.MiniGames => Resources.MiniGames,
+            ContentActivationType.Skills => Resources.Skills,
+            ContentActivationType.Quests => Resources.Quests,
             _ => contentType.ToString(),
         };
     }

@@ -39,6 +39,63 @@ public class SkillListTest
     }
 
     /// <summary>
+    /// Tests that a learned skill which is inactive stays learned, but isn't available.
+    /// </summary>
+    [Test]
+    public async ValueTask InactiveLearnedSkillIsKeptButNotAvailableAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var skillEntry = this.CreateSkillEntry(LearnedSkillId);
+        skillEntry.Skill!.IsActive = false;
+        player.SelectedCharacter!.LearnedSkills.Add(skillEntry);
+
+        var skillList = new SkillList(player);
+
+        Assert.That(skillList.ContainsSkill(LearnedSkillId), Is.False);
+        Assert.That(player.SelectedCharacter.LearnedSkills, Does.Contain(skillEntry));
+    }
+
+    /// <summary>
+    /// Tests that a master skill isn't available when a skill which it replaces is inactive,
+    /// so that the skills which build on an inactive skill can't be used either.
+    /// </summary>
+    [Test]
+    public async ValueTask MasterSkillOnInactiveSkillIsNotAvailableAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var baseSkill = this.CreateSkillEntry(1);
+        var strengthener = this.CreateSkillEntry(2);
+        strengthener.Skill!.MasterDefinition = new MasterSkillDefinition { ReplacedSkill = baseSkill.Skill };
+        strengthener.Skill.IsActive = false;
+        var mastery = this.CreateSkillEntry(3);
+        mastery.Skill!.MasterDefinition = new MasterSkillDefinition { ReplacedSkill = strengthener.Skill };
+        player.SelectedCharacter!.LearnedSkills.Add(baseSkill);
+        player.SelectedCharacter.LearnedSkills.Add(strengthener);
+        player.SelectedCharacter.LearnedSkills.Add(mastery);
+
+        var skillList = new SkillList(player);
+
+        Assert.That(skillList.ContainsSkill(1), Is.True);
+        Assert.That(skillList.ContainsSkill(2), Is.False);
+        Assert.That(skillList.ContainsSkill(3), Is.False);
+    }
+
+    /// <summary>
+    /// Tests that the inactive skill of an equipped item isn't added to the skill list.
+    /// </summary>
+    [Test]
+    public async ValueTask InactiveItemSkillIsNotAddedAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var item = this.CreateItemWithSkill(player, QualifiedItemSkillId, player.SelectedCharacter!.CharacterClass);
+        item.Definition!.Skill!.IsActive = false;
+
+        await player.Inventory!.AddItemAsync(0, item).ConfigureAwait(false);
+
+        Assert.That(player.SkillList!.ContainsSkill(QualifiedItemSkillId), Is.False);
+    }
+
+    /// <summary>
     /// Tests if the skill of an item is or isn't getting added to the skill list, depending if it's suitable to the character's class.
     /// </summary>
     [Test]

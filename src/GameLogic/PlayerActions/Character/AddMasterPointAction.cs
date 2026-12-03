@@ -46,6 +46,12 @@ public class AddMasterPointAction
             return;
         }
 
+        if (!skill.IsAvailable())
+        {
+            player.Logger.LogWarning("Skill not available, skillId: {0}, player {1}", skill.Number, player);
+            return;
+        }
+
         var learnedSkill = player.SelectedCharacter.LearnedSkills.FirstOrDefault(ls => ls.Skill?.Number == skillId);
         if (learnedSkill is null)
         {
@@ -138,6 +144,7 @@ public class AddMasterPointAction
 
         var learnedRequiredSkills = character.LearnedSkills
             .Where(l => l.Skill?.MasterDefinition?.Root != null
+                && l.Skill.IsAvailable()
                 && l.Skill.MasterDefinition.Root.Equals(definition.Root)
                 && l.Skill.MasterDefinition.Rank == definition.Rank - 1);
         return learnedRequiredSkills?.Any(lrs => lrs.Level >= MinimumSkillLevelOfRequiredSkill) ?? false;
@@ -149,7 +156,7 @@ public class AddMasterPointAction
         if (definition.RequiredMasterSkills is not null && definition.RequiredMasterSkills.Any())
         {
             result = definition.RequiredMasterSkills.All(s =>
-                player.SelectedCharacter!.LearnedSkills.Any(learned => learned.Skill == s && learned.Level >= MinimumSkillLevelOfRequiredSkill)
+                player.SelectedCharacter!.LearnedSkills.Any(learned => learned.Skill == s && s.IsAvailable() && learned.Level >= MinimumSkillLevelOfRequiredSkill)
                 || (s.MasterDefinition is null && player.SkillList!.ContainsSkill((ushort)s.Number)));
         }
 

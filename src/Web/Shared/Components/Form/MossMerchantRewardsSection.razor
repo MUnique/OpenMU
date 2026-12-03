@@ -1,0 +1,38 @@
+@using Microsoft.AspNetCore.Components.Forms
+@using MUnique.OpenMU.GameLogic.PlugIns.MossMerchant
+@using MUnique.OpenMU.Persistence
+@using MUnique.OpenMU.Web.Shared.Properties
+@using PlugInResources = MUnique.OpenMU.GameLogic.Properties.PlugInResources
+
+<details class="card mb-3">
+    <summary class="card-header" style="cursor: pointer">
+        @PlugInResources.MossMerchantConfiguration_Editor_Caption
+    </summary>
+    <div class="card-body">
+        <p class="form-text">@PlugInResources.MossMerchantConfiguration_Editor_Description</p>
+
+        <div class="mb-3">
+            <label class="form-label" for="moss-merchant-price">@PlugInResources.MossMerchantConfiguration_Price_Caption</label>
+            <InputNumber id="moss-merchant-price" class="form-control" style="max-width: 240px;"
+                         @bind-Value="this.Configuration.Price" min="0" max="@int.MaxValue" />
+        </div>
+
+        <div class="card mb-3" @key="this._resetCount">
+            <h5 class="card-header">@PlugInResources.MossMerchantConfiguration_Defaults_Caption</h5>
+            <div class="card-body">
+                <div class="form-text mb-2">@PlugInResources.MossMerchantConfiguration_Defaults_Description</div>
+                <CascadingValue TValue="EditContext" Value="this._defaultsContext">
+                    <DataAnnotationsValidator />
+                    <AutoFields />
+                </CascadingValue>
+            </div>
+        </div>
+
+        <MossRewardGroupTable @key="this._resetCount" @bind-Value="this.Configuration.RewardGroups"
+                              Label="@PlugInResources.MossMerchantConfiguration_RewardGroups_Caption" />
+
+        <button type="button" class="btn btn-outline-danger" @onclick="this.OnResetToDefaultsAsync">
+            @PlugInResources.MossMerchantConfiguration_ResetToDefaults
+        </button>
+    </div>
+</details>

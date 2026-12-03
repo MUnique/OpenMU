@@ -19,6 +19,6 @@ public class IllusionTempleStartConfiguration : MiniGameStartConfiguration
             EntranceOpenedMessage = "Illusion Temple entrance is open and closes in {0} minute(s).",
             EntranceClosedMessage = "Illusion Temple entrance closed.",
             TaskDuration = TimeSpan.FromMinutes(15),
-            Timetable = PeriodicTaskConfiguration.GenerateTimeSequence(TimeSpan.FromMinutes(120)).ToList(),
+            Timetable = GenerateTimeSequence(TimeSpan.FromHours(4), startLimit: new TimeOnly(3, 30)).ToList(),
         };
 }

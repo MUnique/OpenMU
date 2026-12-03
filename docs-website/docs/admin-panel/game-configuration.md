@@ -389,10 +389,16 @@ The jewel stacking (mix/unmix) definitions.
 
 Route `content-activation`
 
-Maps, character classes, monsters, items and mini games can be deactivated
-without deleting them from the configuration. This is how a server can be
-restricted to the content of a certain season: deactivate everything which was
-introduced later, and activate it again when you want to offer it.
+Maps, character classes, monsters, items, mini games, skills and quests can be
+deactivated without deleting them from the configuration. This is how a server
+can be restricted to the content of a certain season: deactivate everything
+which was introduced later, and activate it again when you want to offer it.
+Characters keep the inactive skills they learned, but can't use them or the
+master skills which build on them; master points spent on them stay there.
+A quest which was started before it was deactivated can still be
+completed, unless it rewards a skill which is inactive. The versions of the
+skills and quests are *Unknown* for now, so set them on their edit pages or
+change them with the list.
 
 Each entry knows in which version of the original game it was introduced, from
 the early version numbers before Season 1 (like 0.34, 0.95k or 0.99G+, as listed

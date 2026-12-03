@@ -79,12 +79,12 @@ internal sealed partial class GameConfigurationLoader
         "select \"Id\", \"Money\" from data.\"ItemStorage\" where (\"Id\" in (select \"MerchantStoreId\" from config.\"MonsterDefinition\"))",
         "select \"Id\", \"DefinitionId\", \"Durability\", \"ExpiresAt\", \"HasSkill\", \"ItemSlot\", \"ItemStorageId\", \"Level\", \"PetExperience\", \"SocketCount\", \"StorePrice\", \"StorePriceCoinType\", \"StorePriceItemDefinitionId\" from data.\"Item\" where (\"ItemStorageId\" in (select \"Id\" from (select * from data.\"ItemStorage\" where (\"Id\" in (select \"MerchantStoreId\" from config.\"MonsterDefinition\"))) \"ItemStorage\") or \"Id\" in (select \"ItemRewardId\" from config.\"QuestReward\"))",
         "select \"Id\", \"Index\", \"ItemId\", \"ItemOptionId\", \"Level\" from data.\"ItemOptionLink\" where (\"ItemId\" in (select \"Id\" from (select * from data.\"Item\" where (\"ItemStorageId\" in (select \"Id\" from (select * from data.\"ItemStorage\" where (\"Id\" in (select \"MerchantStoreId\" from config.\"MonsterDefinition\"))) \"ItemStorage\") or \"Id\" in (select \"ItemRewardId\" from config.\"QuestReward\"))) \"Item\"))",
-        "select \"Id\", \"Group\", \"MaximumCharacterLevel\", \"MinimumCharacterLevel\", \"MonsterDefinitionId\", \"Name\", \"Number\", \"QualifiedCharacterId\", \"QuestGiverId\", \"RefuseNumber\", \"Repeatable\", \"RequiredStartMoney\", \"RequiresClientAction\", \"StartingNumber\" from config.\"QuestDefinition\"",
+        "select \"Id\", \"Group\", \"IntroducedIn\", \"IsActive\", \"MaximumCharacterLevel\", \"MinimumCharacterLevel\", \"MonsterDefinitionId\", \"Name\", \"Number\", \"QualifiedCharacterId\", \"QuestGiverId\", \"RefuseNumber\", \"Repeatable\", \"RequiredStartMoney\", \"RequiresClientAction\", \"StartingNumber\" from config.\"QuestDefinition\"",
         "select \"Id\", \"DropItemGroupId\", \"ItemId\", \"MinimumNumber\", \"QuestDefinitionId\" from config.\"QuestItemRequirement\"",
         "select \"Id\", \"MinimumNumber\", \"MonsterId\", \"QuestDefinitionId\" from config.\"QuestMonsterKillRequirement\"",
         "select \"Id\", \"AttributeRewardId\", \"ItemRewardId\", \"QuestDefinitionId\", \"RewardType\", \"SkillRewardId\", \"Value\" from config.\"QuestReward\"",
         "select \"Id\", \"CustomConfiguration\", \"CustomPlugInSource\", \"ExternalAssemblyName\", \"GameConfigurationId\", \"IsActive\", \"TypeId\" from config.\"PlugInConfiguration\"",
-        "select \"Id\", \"AreaSkillSettingsId\", \"AttackDamage\", \"DamageType\", \"ElementalModifierTargetId\", \"ExplosionSettingsId\", \"GameConfigurationId\", \"ImplicitTargetRange\", \"MagicEffectDefId\", \"MasterDefinitionId\", \"MovesTarget\", \"MovesToTarget\", \"Name\", \"Number\", \"NumberOfHitsPerAttack\", \"RageSettingsId\", \"Range\", \"SkillType\", \"SkipElementalModifier\", \"Target\", \"TargetRestriction\" from config.\"Skill\"",
+        "select \"Id\", \"AreaSkillSettingsId\", \"AttackDamage\", \"DamageType\", \"ElementalModifierTargetId\", \"ExplosionSettingsId\", \"GameConfigurationId\", \"ImplicitTargetRange\", \"IntroducedIn\", \"IsActive\", \"MagicEffectDefId\", \"MasterDefinitionId\", \"MovesTarget\", \"MovesToTarget\", \"Name\", \"Number\", \"NumberOfHitsPerAttack\", \"RageSettingsId\", \"Range\", \"SkillType\", \"SkipElementalModifier\", \"Target\", \"TargetRestriction\" from config.\"Skill\"",
         "select \"Id\", \"DelayBetweenHits\", \"DelayPerOneDistance\", \"EffectRange\", \"FrustumDistance\", \"FrustumEndWidth\", \"FrustumStartWidth\", \"HitChancePerDistanceMultiplier\", \"MaximumNumberOfHitsPerAttack\", \"MaximumNumberOfHitsPerTarget\", \"MinimumNumberOfHitsPerAttack\", \"MinimumNumberOfHitsPerTarget\", \"ProjectileCount\", \"TargetAreaDiameter\", \"UseDeferredHits\", \"UseFrustumFilter\", \"UseTargetAreaFilter\" from config.\"AreaSkillSettings\"",
         "select \"Id\", \"Chance\", \"DamageShare\", \"Delay\", \"Radius\", \"SkillId\" from config.\"SkillExplosionSettings\"",
         "select \"Id\", \"Aggregation\", \"DisplayValueFormula\", \"ExtendsDuration\", \"MaximumLevel\", \"MinimumLevel\", \"Rank\", \"ReplacedSkillId\", \"RootId\", \"TargetAttributeId\", \"ValueFormula\" from config.\"MasterSkillDefinition\"",
@@ -1588,19 +1588,21 @@ internal sealed partial class GameConfigurationLoader
             var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.QuestDefinition();
             entity.Id = reader.GetGuid(0);
             entity.Group = reader.GetInt16(1);
-            entity.MaximumCharacterLevel = reader.GetInt32(2);
-            entity.MinimumCharacterLevel = reader.GetInt32(3);
-            entity.Name = reader.IsDBNull(5) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(5));
-            entity.Number = reader.GetInt16(6);
-            if (!reader.IsDBNull(7)) { entity.QualifiedCharacterId = reader.GetGuid(7); }
-            if (!reader.IsDBNull(8)) { entity.QuestGiverId = reader.GetGuid(8); }
-            entity.RefuseNumber = reader.GetInt16(9);
-            entity.Repeatable = reader.GetBoolean(10);
-            entity.RequiredStartMoney = reader.GetInt32(11);
-            entity.RequiresClientAction = reader.GetBoolean(12);
-            entity.StartingNumber = reader.GetInt16(13);
+            entity.IntroducedIn = (global::MUnique.OpenMU.DataModel.Configuration.GameVersion)reader.GetInt32(2);
+            entity.IsActive = reader.GetBoolean(3);
+            entity.MaximumCharacterLevel = reader.GetInt32(4);
+            entity.MinimumCharacterLevel = reader.GetInt32(5);
+            entity.Name = reader.IsDBNull(7) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(7));
+            entity.Number = reader.GetInt16(8);
+            if (!reader.IsDBNull(9)) { entity.QualifiedCharacterId = reader.GetGuid(9); }
+            if (!reader.IsDBNull(10)) { entity.QuestGiverId = reader.GetGuid(10); }
+            entity.RefuseNumber = reader.GetInt16(11);
+            entity.Repeatable = reader.GetBoolean(12);
+            entity.RequiredStartMoney = reader.GetInt32(13);
+            entity.RequiresClientAction = reader.GetBoolean(14);
+            entity.StartingNumber = reader.GetInt16(15);
             this._QuestDefinition[entity.Id] = entity;
-            this._QuestDefinitionRows.Add((entity, reader.IsDBNull(7) ? null : reader.GetGuid(7), reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(4) ? null : reader.GetGuid(4)));
+            this._QuestDefinitionRows.Add((entity, reader.IsDBNull(9) ? null : reader.GetGuid(9), reader.IsDBNull(10) ? null : reader.GetGuid(10), reader.IsDBNull(6) ? null : reader.GetGuid(6)));
         }
     }
 
@@ -1675,21 +1677,23 @@ internal sealed partial class GameConfigurationLoader
             if (!reader.IsDBNull(4)) { entity.ElementalModifierTargetId = reader.GetGuid(4); }
             if (!reader.IsDBNull(5)) { entity.ExplosionSettingsId = reader.GetGuid(5); }
             entity.ImplicitTargetRange = reader.GetInt16(7);
-            if (!reader.IsDBNull(8)) { entity.MagicEffectDefId = reader.GetGuid(8); }
-            if (!reader.IsDBNull(9)) { entity.MasterDefinitionId = reader.GetGuid(9); }
-            entity.MovesTarget = reader.GetBoolean(10);
-            entity.MovesToTarget = reader.GetBoolean(11);
-            entity.Name = reader.IsDBNull(12) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(12));
-            entity.Number = reader.GetInt16(13);
-            entity.NumberOfHitsPerAttack = reader.GetInt16(14);
-            if (!reader.IsDBNull(15)) { entity.RageSettingsId = reader.GetGuid(15); }
-            entity.Range = reader.GetInt16(16);
-            entity.SkillType = (global::MUnique.OpenMU.DataModel.Configuration.SkillType)reader.GetInt32(17);
-            entity.SkipElementalModifier = reader.GetBoolean(18);
-            entity.Target = (global::MUnique.OpenMU.DataModel.Configuration.SkillTarget)reader.GetInt32(19);
-            entity.TargetRestriction = (global::MUnique.OpenMU.DataModel.Configuration.SkillTargetRestriction)reader.GetInt32(20);
+            entity.IntroducedIn = (global::MUnique.OpenMU.DataModel.Configuration.GameVersion)reader.GetInt32(8);
+            entity.IsActive = reader.GetBoolean(9);
+            if (!reader.IsDBNull(10)) { entity.MagicEffectDefId = reader.GetGuid(10); }
+            if (!reader.IsDBNull(11)) { entity.MasterDefinitionId = reader.GetGuid(11); }
+            entity.MovesTarget = reader.GetBoolean(12);
+            entity.MovesToTarget = reader.GetBoolean(13);
+            entity.Name = reader.IsDBNull(14) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(14));
+            entity.Number = reader.GetInt16(15);
+            entity.NumberOfHitsPerAttack = reader.GetInt16(16);
+            if (!reader.IsDBNull(17)) { entity.RageSettingsId = reader.GetGuid(17); }
+            entity.Range = reader.GetInt16(18);
+            entity.SkillType = (global::MUnique.OpenMU.DataModel.Configuration.SkillType)reader.GetInt32(19);
+            entity.SkipElementalModifier = reader.GetBoolean(20);
+            entity.Target = (global::MUnique.OpenMU.DataModel.Configuration.SkillTarget)reader.GetInt32(21);
+            entity.TargetRestriction = (global::MUnique.OpenMU.DataModel.Configuration.SkillTargetRestriction)reader.GetInt32(22);
             this._Skill[entity.Id] = entity;
-            this._SkillRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(5) ? null : reader.GetGuid(5), reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(9) ? null : reader.GetGuid(9), reader.IsDBNull(15) ? null : reader.GetGuid(15), reader.IsDBNull(6) ? null : reader.GetGuid(6)));
+            this._SkillRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(5) ? null : reader.GetGuid(5), reader.IsDBNull(10) ? null : reader.GetGuid(10), reader.IsDBNull(11) ? null : reader.GetGuid(11), reader.IsDBNull(17) ? null : reader.GetGuid(17), reader.IsDBNull(6) ? null : reader.GetGuid(6)));
         }
     }
 

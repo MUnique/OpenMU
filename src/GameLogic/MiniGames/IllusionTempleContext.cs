@@ -11,6 +11,7 @@ using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
+using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Pathfinding;
 
 /// <summary>
@@ -473,13 +474,19 @@ public sealed class IllusionTempleContext : MiniGameContext
             _ => false,
         };
 
-        if (success)
+        if (!success)
         {
-            await this.AwardSkillPointsAsync(player, -SkillCost(skillNumber)).ConfigureAwait(false);
+            await player.InvokeViewPlugInAsync<IIllusionTempleSkillUsageResultViewPlugin>(
+                p => p.ShowSkillUsageResultAsync(false, skillNumber, player.GetId(player), target?.GetId(player) ?? 0)).ConfigureAwait(false);
+            return;
         }
 
-        await player.InvokeViewPlugInAsync<IIllusionTempleSkillUsageResultViewPlugin>(
-            p => p.ShowSkillUsageResultAsync(success, skillNumber, player.GetId(player), target?.GetId(player) ?? 0)).ConfigureAwait(false);
+        await this.AwardSkillPointsAsync(player, -SkillCost(skillNumber)).ConfigureAwait(false);
+
+        // The client of every player in the temple shows a successful skill: the caster turns towards the target,
+        // and the target of Restraint stops walking. So the result goes to everyone, with the ids as each one knows them.
+        await this.ForEachPlayerAsync(p => p.InvokeViewPlugInAsync<IIllusionTempleSkillUsageResultViewPlugin>(
+            vp => vp.ShowSkillUsageResultAsync(true, skillNumber, player.GetId(p), target?.GetId(p) ?? 0)).AsTask()).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -944,6 +951,16 @@ public sealed class IllusionTempleContext : MiniGameContext
         var magicEffect = new MagicEffect(TimeSpan.FromSeconds(duration), effectDefinition, elements);
         await target.MagicEffectList.AddEffectAsync(magicEffect).ConfigureAwait(false);
         this.NotifyWhenSkillEffectEnds(magicEffect, RestraintSkillNumber, target);
+        if (target is ISupportWalk { IsWalking: true } walkSupporter)
+        {
+            // The server stops the steps which are still queued, so the clients get the position where the target stays.
+            await walkSupporter.StopWalkingAsync().ConfigureAwait(false);
+            if (walkSupporter is IObservable observable)
+            {
+                await observable.ForEachWorldObserverAsync<IObjectMovedPlugIn>(p => p.ObjectMovedAsync(walkSupporter, MoveType.Instant), true).ConfigureAwait(false);
+            }
+        }
+
         return true;
     }
 

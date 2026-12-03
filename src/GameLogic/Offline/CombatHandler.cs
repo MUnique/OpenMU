@@ -500,6 +500,13 @@ public sealed class CombatHandler
 
     private void RefreshTarget()
     {
+        // A bot picking a target in a safezone only wastes ticks and animates a no-op attack.
+        if (this.IsBot && this._player.IsAtSafezone())
+        {
+            this._currentTarget = null;
+            return;
+        }
+
         // The best-skill choice is cached for the duration of one tick (it is needed for both the range
         // check and the actual attack); a new tick starts with a fresh choice.
         this._tickBestSkill = null;
