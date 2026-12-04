@@ -186,9 +186,11 @@ public partial class SkillListField : InputBase<ICollection<SkillEntry>>
         }
 
         // Required skills which are no master skills may also be provided by equipped items,
-        // so we can only check the master skills here.
+        // so we can only check the master skills here. Like on the game server, required skills which the class can't learn are ignored.
+        var characterClass = this._character?.CharacterClass;
         return definition.RequiredMasterSkills
             .Where(required => required.MasterDefinition is not null)
+            .Where(required => characterClass is null || required.QualifiedCharacters.Contains(characterClass))
             .All(required => this.GetLevel(required) >= MinimumLevelOfRequiredSkill);
     }
 

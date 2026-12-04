@@ -155,7 +155,9 @@ public class AddMasterPointAction
         var result = true;
         if (definition.RequiredMasterSkills is not null && definition.RequiredMasterSkills.Any())
         {
-            result = definition.RequiredMasterSkills.All(s =>
+            // A required skill which the character class can't learn would block the skill forever.
+            var characterClass = player.SelectedCharacter!.CharacterClass!;
+            result = definition.RequiredMasterSkills.Where(s => s.QualifiedCharacters.Contains(characterClass)).All(s =>
                 player.SelectedCharacter!.LearnedSkills.Any(learned => learned.Skill == s && s.IsAvailable() && learned.Level >= MinimumSkillLevelOfRequiredSkill)
                 || (s.MasterDefinition is null && player.SkillList!.ContainsSkill((ushort)s.Number)));
         }

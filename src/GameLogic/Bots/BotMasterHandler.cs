@@ -238,7 +238,7 @@ internal static class BotMasterHandler
         }
 
         if (definition.RequiredMasterSkills?.Any() == true
-            && !definition.RequiredMasterSkills.All(s =>
+            && !definition.RequiredMasterSkills.Where(s => s.QualifiedCharacters.Contains(player.SelectedCharacter!.CharacterClass!)).All(s =>
                 player.SelectedCharacter!.LearnedSkills.Any(l => l.Skill == s && s.IsAvailable() && l.Level >= RankUnlockLevel)
                 || (s.MasterDefinition is null && player.SkillList?.ContainsSkill((ushort)s.Number) == true)))
         {

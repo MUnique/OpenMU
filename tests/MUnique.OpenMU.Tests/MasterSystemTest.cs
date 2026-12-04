@@ -177,7 +177,8 @@ public class MasterSystemTest
         await this._addAction.AddMasterPointAsync(this._player, (ushort)this._skillIdRank1).ConfigureAwait(false);
         this._player.SelectedCharacter.LearnedSkills.First().Level = 10;
 
-        this._skillRank2.MasterDefinition!.RequiredMasterSkills.Add(new Skill());
+        var requiredSkill = this.CreateSkill(4, 1, 2, null, this._player.SelectedCharacter.CharacterClass!);
+        this._skillRank2.MasterDefinition!.RequiredMasterSkills.Add(requiredSkill);
         await this._addAction.AddMasterPointAsync(this._player, (ushort)this._skillIdRank2).ConfigureAwait(false);
         Assert.That(this._player.SelectedCharacter.LearnedSkills, Has.Count.EqualTo(1));
         Assert.That(this._player.SelectedCharacter.LearnedSkills.Any(l => l.Skill == this._skillRank2), Is.False);
@@ -195,6 +196,21 @@ public class MasterSystemTest
         this._skillRank2.MasterDefinition!.RequiredMasterSkills.Add(this._skillRank1);
         await this._addAction.AddMasterPointAsync(this._player, (ushort)this._skillIdRank2).ConfigureAwait(false);
         Assert.That(this._player.SelectedCharacter.LearnedSkills, Has.Count.EqualTo(2));
+        Assert.That(this._player.SelectedCharacter.LearnedSkills.Any(l => l.Skill == this._skillRank2), Is.True);
+    }
+
+    /// <summary>
+    /// Tests if a required skill which the character class can't learn doesn't block learning.
+    /// </summary>
+    [Test]
+    public async Task RequiredSkillOfOtherClassIgnoredAsync()
+    {
+        this._player.SelectedCharacter!.MasterLevelUpPoints = 2;
+        await this._addAction.AddMasterPointAsync(this._player, (ushort)this._skillIdRank1).ConfigureAwait(false);
+        this._player.SelectedCharacter.LearnedSkills.First().Level = 10;
+        var requiredSkillOfOtherClass = this.CreateSkill(4, 1, 2, null, new CharacterClass());
+        this._skillRank2.MasterDefinition!.RequiredMasterSkills.Add(requiredSkillOfOtherClass);
+        await this._addAction.AddMasterPointAsync(this._player, (ushort)this._skillIdRank2).ConfigureAwait(false);
         Assert.That(this._player.SelectedCharacter.LearnedSkills.Any(l => l.Skill == this._skillRank2), Is.True);
     }
 
