@@ -5155,6 +5155,33 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Opens a gate to the next level of Kalima for the killer and his party, when an Illusion of Kundun is killed on Kalima 1 to 5..
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugIn_Description {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kalima gate after the Illusion of Kundun.
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugIn_Name {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Monster numbers of the Illusions of Kundun.
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Minimum levels of the Kalima levels.
         /// </summary>
         public static string KalimaTicketConsumeHandlerConfiguration_MinimumLevels_Name {

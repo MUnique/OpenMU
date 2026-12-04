@@ -36,6 +36,13 @@ internal static class KalimaGate
     public static bool IsKalimaMap(int mapNumber) => KalimaMapNumbers.Contains(mapNumber);
 
     /// <summary>
+    /// Gets the level of Kalima of the specified map.
+    /// </summary>
+    /// <param name="mapNumber">The map number.</param>
+    /// <returns>The level of Kalima, from 1 to <see cref="MaximumLevel"/>, or 0 if the map is no Kalima map.</returns>
+    public static int GetLevel(int mapNumber) => Array.IndexOf(KalimaMapNumbers, mapNumber) + 1;
+
+    /// <summary>
     /// Opens a gate to the specified level of Kalima at the target coordinates, which the player and its party can pass.
     /// The player gets a message, when it's not possible.
     /// </summary>
