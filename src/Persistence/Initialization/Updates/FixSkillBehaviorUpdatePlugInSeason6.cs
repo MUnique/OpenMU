@@ -27,7 +27,8 @@ public class FixSkillBehaviorUpdatePlugInSeason6 : FixSkillBehaviorUpdatePlugInB
         this.UpdateSkill(gameConfiguration, SkillNumber.KillingBlow);
         this.UpdateSkill(gameConfiguration, SkillNumber.BeastUppercut);
         this.UpdateSkill(gameConfiguration, SkillNumber.ChainDrive);
-        this.UpdateSkill(gameConfiguration, SkillNumber.PhoenixShot, false);
+        this.UpdateSkill(gameConfiguration, SkillNumber.PhoenixShot, movesToTarget: false);
+        this.UpdateSkill(gameConfiguration, SkillNumber.DragonSlasher, movesTarget: false);
         this.UpdateSkill(gameConfiguration, SkillNumber.KillingBlowStrengthener);
         this.UpdateSkill(gameConfiguration, SkillNumber.KillingBlowMastery);
         this.UpdateSkill(gameConfiguration, SkillNumber.BeastUppercutStrengthener);
@@ -39,12 +40,12 @@ public class FixSkillBehaviorUpdatePlugInSeason6 : FixSkillBehaviorUpdatePlugInB
         this.UpdateFireSlashSkill(gameConfiguration, SkillNumber.BloodAttackStrengthen);
     }
 
-    private void UpdateSkill(GameConfiguration gameConfiguration, SkillNumber skillNumber, bool movesToTarget = true)
+    private void UpdateSkill(GameConfiguration gameConfiguration, SkillNumber skillNumber, bool movesToTarget = true, bool movesTarget = true)
     {
         if (gameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)skillNumber) is { } skill)
         {
             skill.MovesToTarget = movesToTarget;
-            skill.MovesTarget = true;
+            skill.MovesTarget = movesTarget;
         }
     }
 
