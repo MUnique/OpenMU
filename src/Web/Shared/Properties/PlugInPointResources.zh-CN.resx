@@ -120,6 +120,12 @@
   <data name="Plugins which will be executed when an attackable object got hit by an attacker." xml:space="preserve">
     <value>可攻击对象受到攻击时执行。</value>
   </data>
+  <data name="Attackable got hit with skill" xml:space="preserve">
+    <value>可攻击对象被技能击中</value>
+  </data>
+  <data name="Plugins which will be executed when an attackable object got hit by an attacker, with the used skill (null for a basic attack)." xml:space="preserve">
+    <value>可攻击对象受到攻击时执行，并提供所用技能（普通攻击为 null）。</value>
+  </data>
   <data name="Player gained master level" xml:space="preserve">
     <value>玩家大师等级提升</value>
   </data>
@@ -263,5 +269,11 @@
   </data>
   <data name="This is a custom plugin point which collects all view plugins which are suitable for a specific game client version." xml:space="preserve">
     <value>收集适用于特定客户端版本的所有显示插件。</value>
+  </data>
+  <data name="Skill animation counter strategies" xml:space="preserve">
+    <value>技能动画计数策略</value>
+  </data>
+  <data name="Plugins which describe how the game client counts the animations of specific skills." xml:space="preserve">
+    <value>用于定义游戏客户端如何计算特定技能动画次数的插件。</value>
   </data>
 </root>

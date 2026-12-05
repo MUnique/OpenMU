@@ -29,6 +29,15 @@ internal partial class WarpInfo : MUnique.OpenMU.DataModel.Configuration.WarpInf
     public Guid Id { get; set; }
     
     /// <summary>
+    /// Gets the raw collection of <see cref="Requirements" />.
+    /// </summary>
+    public ICollection<AttributeRequirement> RawRequirements { get; } = new EntityFramework.List<AttributeRequirement>();
+    
+    /// <inheritdoc/>
+    [NotMapped]
+    public override ICollection<MUnique.OpenMU.DataModel.Configuration.Items.AttributeRequirement> Requirements => base.Requirements ??= new CollectionAdapter<MUnique.OpenMU.DataModel.Configuration.Items.AttributeRequirement, AttributeRequirement>(this.RawRequirements);
+
+    /// <summary>
     /// Gets or sets the identifier of <see cref="Gate"/>.
     /// </summary>
     public Guid? GateId { get; set; }
@@ -75,6 +84,12 @@ internal partial class WarpInfo : MUnique.OpenMU.DataModel.Configuration.WarpInf
         var baseObject = obj as IIdentifiable;
         if (baseObject != null)
         {
+            if (baseObject.Id == Guid.Empty && this.Id == Guid.Empty)
+            {
+                // Objects without an id yet (e.g. new ones which are not saved) are only equal to themselves.
+                return ReferenceEquals(this, baseObject);
+            }
+
             return baseObject.Id == this.Id;
         }
 

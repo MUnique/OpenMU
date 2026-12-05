@@ -39,6 +39,7 @@ public class BackupService : IBackupService
         ("GensMember_", typeof(BasicModel.GensMember)),
         ("GensAbuse_", typeof(BasicModel.GensAbuse)),
         ("CastleSiegeData_", typeof(BasicModel.CastleSiegeData)),
+        ("CrywolfData_", typeof(BasicModel.CrywolfData)),
     ];
 
     private readonly IPersistenceContextProvider _contextProvider;
@@ -94,6 +95,7 @@ public class BackupService : IBackupService
         }
 
         await ExportAsync<CastleSiegeData, BasicModel.CastleSiegeData>(archive, "CastleSiegeData_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
+        await ExportAsync<CrywolfData, BasicModel.CrywolfData>(archive, "CrywolfData_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -268,6 +270,11 @@ public class BackupService : IBackupService
             return deserializer.Deserialize<BasicModel.CastleSiegeData>(ms, referenceHandler);
         }
 
+        if (basicModelType == typeof(BasicModel.CrywolfData))
+        {
+            return deserializer.Deserialize<BasicModel.CrywolfData>(ms, referenceHandler);
+        }
+
         if (basicModelType == typeof(BasicModel.GensMember))
         {
             return deserializer.Deserialize<BasicModel.GensMember>(ms, referenceHandler);
@@ -379,12 +386,15 @@ public class BackupService : IBackupService
             propertyName,
             BindingFlags.Public | BindingFlags.Instance | BindingFlags.FlattenHierarchy);
 
-        return property is not null
-               && property.CanRead
-               && property.GetIndexParameters().Length == 0
-               && IsCollectionType(property.PropertyType)
-            ? property
-            : null;
+        if (property is not null
+            && property.CanRead
+            && property.GetIndexParameters().Length == 0
+            && IsCollectionType(property.PropertyType))
+        {
+            return property;
+        }
+
+        return null;
     }
 
     private static PropertyInfo? FindWritableProperty(Type type, string propertyName)

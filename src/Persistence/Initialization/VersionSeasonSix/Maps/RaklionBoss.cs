@@ -8,7 +8,6 @@ using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Interfaces;
-using MUnique.OpenMU.Persistence.Initialization.Properties;
 
 /// <summary>
 /// Map initialization for the raklion boss map.
@@ -125,10 +124,10 @@ internal class RaklionBoss : BaseMapInitializer
                 { Stats.DefenseBase, 1250 },
                 { Stats.AttackRatePvm, 2200 },
                 { Stats.DefenseRatePvm, 1800 },
-                { Stats.PoisonResistance, 254f / 255 },
-                { Stats.IceResistance, 254f / 255 },
-                { Stats.WaterResistance, 150f / 255 },
-                { Stats.FireResistance, 150f / 255 },
+                { Stats.IceResistance, 254 },
+                { Stats.PoisonResistance, 254 },
+                { Stats.LightningResistance, 150 },
+                { Stats.FireResistance, 150 },
                 { Stats.SkillMultiplier, 2 },
             };
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -142,7 +141,7 @@ internal class RaklionBoss : BaseMapInitializer
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 460;
-            monster.Designation = "Spider Eggs 1";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.SpiderEggs1);
             monster.MoveRange = 3;
             monster.AttackRange = 2;
             monster.ViewRange = 7;
@@ -160,10 +159,10 @@ internal class RaklionBoss : BaseMapInitializer
                 { Stats.DefenseBase, 410 },
                 { Stats.AttackRatePvm, 750 },
                 { Stats.DefenseRatePvm, 280 },
-                { Stats.PoisonResistance, 50f / 255 },
-                { Stats.IceResistance, 50f / 255 },
-                { Stats.WaterResistance, 50f / 255 },
-                { Stats.FireResistance, 50f / 255 },
+                { Stats.IceResistance, 50 },
+                { Stats.PoisonResistance, 50 },
+                { Stats.LightningResistance, 50 },
+                { Stats.FireResistance, 50 },
             };
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
             monster.SetGuid(monster.Number);
@@ -173,7 +172,7 @@ internal class RaklionBoss : BaseMapInitializer
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 461;
-            monster.Designation = "Spider Eggs 2";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.SpiderEggs2);
             monster.MoveRange = 3;
             monster.AttackRange = 2;
             monster.ViewRange = 7;
@@ -191,10 +190,10 @@ internal class RaklionBoss : BaseMapInitializer
                 { Stats.DefenseBase, 410 },
                 { Stats.AttackRatePvm, 750 },
                 { Stats.DefenseRatePvm, 280 },
-                { Stats.PoisonResistance, 50f / 255 },
-                { Stats.IceResistance, 50f / 255 },
-                { Stats.WaterResistance, 50f / 255 },
-                { Stats.FireResistance, 50f / 255 },
+                { Stats.IceResistance, 50 },
+                { Stats.PoisonResistance, 50 },
+                { Stats.LightningResistance, 50 },
+                { Stats.FireResistance, 50 },
             };
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
             monster.SetGuid(monster.Number);
@@ -204,7 +203,7 @@ internal class RaklionBoss : BaseMapInitializer
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 462;
-            monster.Designation = "Spider Eggs 3";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.SpiderEggs3);
             monster.MoveRange = 3;
             monster.AttackRange = 2;
             monster.ViewRange = 7;
@@ -222,10 +221,10 @@ internal class RaklionBoss : BaseMapInitializer
                 { Stats.DefenseBase, 410 },
                 { Stats.AttackRatePvm, 750 },
                 { Stats.DefenseRatePvm, 280 },
-                { Stats.PoisonResistance, 50f / 255 },
-                { Stats.IceResistance, 50f / 255 },
-                { Stats.WaterResistance, 50f / 255 },
-                { Stats.FireResistance, 50f / 255 },
+                { Stats.IceResistance, 50 },
+                { Stats.PoisonResistance, 50 },
+                { Stats.LightningResistance, 50 },
+                { Stats.FireResistance, 50 },
             };
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
             monster.SetGuid(monster.Number);

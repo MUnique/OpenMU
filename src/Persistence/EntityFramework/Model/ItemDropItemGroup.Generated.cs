@@ -59,6 +59,32 @@ internal partial class ItemDropItemGroup : MUnique.OpenMU.DataModel.Configuratio
         }
     }
 
+    /// <summary>
+    /// Gets or sets the identifier of <see cref="SocketCountTable"/>.
+    /// </summary>
+    public Guid? SocketCountTableId { get; set; }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="SocketCountTable" />.
+    /// </summary>
+    [ForeignKey(nameof(SocketCountTableId))]
+    public WeightedValueTable RawSocketCountTable
+    {
+        get => base.SocketCountTable as WeightedValueTable;
+        set => base.SocketCountTable = value;
+    }
+
+    /// <inheritdoc/>
+    [NotMapped]
+    public override MUnique.OpenMU.DataModel.Configuration.WeightedValueTable SocketCountTable
+    {
+        get => base.SocketCountTable;set
+        {
+            base.SocketCountTable = value;
+            this.SocketCountTableId = this.RawSocketCountTable?.Id;
+        }
+    }
+
     /// <inheritdoc />
     public override MUnique.OpenMU.DataModel.Configuration.ItemDropItemGroup Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration gameConfiguration)
     {
@@ -80,6 +106,12 @@ internal partial class ItemDropItemGroup : MUnique.OpenMU.DataModel.Configuratio
         var baseObject = obj as IIdentifiable;
         if (baseObject != null)
         {
+            if (baseObject.Id == Guid.Empty && this.Id == Guid.Empty)
+            {
+                // Objects without an id yet (e.g. new ones which are not saved) are only equal to themselves.
+                return ReferenceEquals(this, baseObject);
+            }
+
             return baseObject.Id == this.Id;
         }
 

@@ -65,6 +65,31 @@ public class TradeButtonAction : BaseTradeAction
         return true;
     }
 
+    private static bool ExceedsMoneyLimit(ITrader receiver, int receivedMoney)
+    {
+        // Calculated as long, because the sum may not fit into an int, and would wrap to a negative value.
+        var maximum = receiver.GameContext?.Configuration?.MaximumInventoryMoney ?? int.MaxValue;
+        return receivedMoney > 0 && (long)receiver.Money + receivedMoney > maximum;
+    }
+
+    private static async ValueTask SendMoneyLimitMessagesAsync(ITrader receiver, ITrader giver)
+    {
+        if (!ExceedsMoneyLimit(receiver, giver.TradingMoney))
+        {
+            return;
+        }
+
+        if (receiver is Player receivingPlayer)
+        {
+            await receivingPlayer.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.TradeZenLimitReached)).ConfigureAwait(false);
+        }
+
+        if (giver is Player givingPlayer)
+        {
+            await givingPlayer.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.TradeZenLimitReachedByPartner), receiver.Name).ConfigureAwait(false);
+        }
+    }
+
     private async ValueTask<TradeResult> InternalFinishTradeAsync(ITrader trader, ITrader tradingPartner)
     {
         await using var context = await trader.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
@@ -74,6 +99,15 @@ public class TradeButtonAction : BaseTradeAction
             context.Allowed = false;
             partnerContext.Allowed = false;
             (trader as Player)?.Logger.LogDebug($"Unexpected player states. {trader.Name}:{trader.PlayerState}, {tradingPartner.Name}:{tradingPartner.PlayerState}");
+            return TradeResult.Cancelled;
+        }
+
+        // Checked before anything is moved, so that the cancellation gives everything back. It's checked here,
+        // and not only when the money is put into the trade, because the receiver may gain money in between.
+        if (ExceedsMoneyLimit(trader, tradingPartner.TradingMoney) || ExceedsMoneyLimit(tradingPartner, trader.TradingMoney))
+        {
+            await SendMoneyLimitMessagesAsync(trader, tradingPartner).ConfigureAwait(false);
+            await SendMoneyLimitMessagesAsync(tradingPartner, trader).ConfigureAwait(false);
             return TradeResult.Cancelled;
         }
 
@@ -102,15 +136,27 @@ public class TradeButtonAction : BaseTradeAction
             return TradeResult.FailedByFullInventory;
         }
 
+        var itemsCommitted = false;
         try
         {
             this.DetachItemsFromPersistenceContext(traderItems, trader.PersistenceContext);
             this.DetachItemsFromPersistenceContext(tradePartnerItems, trader.TradingPartner!.PersistenceContext);
-            await itemContext.SaveChangesAsync().ConfigureAwait(false);
-            this.AttachItemsToPersistenceContext(traderItems, trader.TradingPartner.PersistenceContext);
-            this.AttachItemsToPersistenceContext(tradePartnerItems, trader.PersistenceContext);
+            if (!await itemContext.SaveChangesAsync().ConfigureAwait(false))
+            {
+                throw new InvalidOperationException("Trade item changes were not saved.");
+            }
+
+            itemsCommitted = true;
+
+            // Item ownership is now committed. Move the escrowed money before any
+            // post-commit attachment or client notification can fail.
             trader.Money += trader.TradingPartner.TradingMoney;
             trader.TradingPartner.Money += trader.TradingMoney;
+
+            // Attaching a transferred item's entire graph would walk the receiving
+            // inventory and can collide with items that context already tracks.
+            this.AttachTransferredItemsToPersistenceContext(traderItems, trader.TradingPartner.PersistenceContext);
+            this.AttachTransferredItemsToPersistenceContext(tradePartnerItems, trader.PersistenceContext);
             await trader.TradingPartner.InvokeViewPlugInAsync<IChangeTradeButtonStatePlugIn>(p => p.ChangeTradeButtonStateAsync(TradeButtonState.Checked)).ConfigureAwait(false);
             this.ResetTradeState(trader.TradingPartner);
             this.ResetTradeState(trader);
@@ -121,6 +167,23 @@ public class TradeButtonAction : BaseTradeAction
         }
         catch (Exception exception)
         {
+            if (itemsCommitted)
+            {
+                // SaveChanges already committed item ownership. Cancelling the trade
+                // here would replay both inventory backups over the committed state.
+                // A remaining attachment failure needs operator investigation, but it
+                // must never turn a persisted trade into a reported cancellation.
+                (trader as Player)?.Logger.LogCritical(
+                    exception,
+                    "Trade was committed but post-commit completion failed. trader: {Trader}, partner: {Partner}.",
+                    trader.Name,
+                    tradingPartner.Name);
+                this.ResetTradeState(tradingPartner);
+                this.ResetTradeState(trader);
+                FinishedTrades.Add(1);
+                return TradeResult.Success;
+            }
+
             await this.SendMessageAsync(trader, nameof(PlayerMessage.UnexpectedErrorDuringClosingTrade)).ConfigureAwait(false);
             await this.SendMessageAsync(tradingPartner, nameof(PlayerMessage.UnexpectedErrorDuringClosingTrade)).ConfigureAwait(false);
             context.Allowed = false;
@@ -132,7 +195,7 @@ public class TradeButtonAction : BaseTradeAction
 
     private async ValueTask<bool> CheckItemsAreTradableAsync(ITrader trader, IEnumerable<Item> items)
     {
-        var notTradable = items.FirstOrDefault(item => item.Definition is { IsTradable: false });
+        var notTradable = items.FirstOrDefault(item => item.Definition is { IsTradable: false } || item.IsTimeLimited());
         if (notTradable is null)
         {
             return true;
@@ -165,6 +228,14 @@ public class TradeButtonAction : BaseTradeAction
         foreach (var item in items)
         {
             itemContext.Attach(item);
+        }
+    }
+
+    private void AttachTransferredItemsToPersistenceContext(IEnumerable<Item> items, IContext itemContext)
+    {
+        foreach (var item in items)
+        {
+            itemContext.AttachWithoutParent(item);
         }
     }
 

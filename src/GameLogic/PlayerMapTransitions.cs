@@ -1,4 +1,4 @@
-// <copyright file="PlayerMapTransitions.cs" company="MUnique">
+﻿// <copyright file="PlayerMapTransitions.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -63,9 +63,6 @@ internal sealed class PlayerMapTransitions
             await this._movement.StopWalkingAsync().ConfigureAwait(false);
             await this._movement.ResetMovementStateAsync().ConfigureAwait(false);
 
-            var previous = player.Position;
-            player.Position = target;
-
             await player.ForEachWorldObserverAsync<IShowSkillAnimationPlugIn>(p => p.ShowSkillAnimationAsync(player, player, teleportSkill, true), true).ConfigureAwait(false);
 
             await Task.Delay(300).ConfigureAwait(false);
@@ -76,10 +73,7 @@ internal sealed class PlayerMapTransitions
 
             if (player.IsAlive)
             {
-                await player.InvokeViewPlugInAsync<ITeleportPlugIn>(p => p.ShowTeleportedAsync()).ConfigureAwait(false);
-
-                // We need to restore the previous position to make the Moving on the map data structure work correctly.
-                player.Position = previous;
+                await player.InvokeViewPlugInAsync<ITeleportPlugIn>(p => p.ShowTeleportedAsync(target)).ConfigureAwait(false);
                 if (player.CurrentMap is { } map)
                 {
                     await this._movement.MoveOnMapAsync(map, target, MoveType.Teleport).ConfigureAwait(false);
@@ -145,7 +139,21 @@ internal sealed class PlayerMapTransitions
     public async ValueTask WarpToAsync(ExitGate gate)
     {
         var player = this._player;
+        if (player.PlayerState.CurrentState.IsDisconnectedOrFinished() || player.SelectedCharacter is null)
+        {
+            return;
+        }
+
         var isRespawnOnSameMap = object.Equals(player.CurrentMap?.Definition, gate.Map);
+
+        // A common guard for all warps, because an instance of the map may still exist after the map got deactivated.
+        if (!isRespawnOnSameMap && gate.Map is { IsActive: false } inactiveMap)
+        {
+            player.Logger.LogWarning("Player {player} can't be warped to the inactive map {map}.", player, inactiveMap);
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.MapIsNotActive)).ConfigureAwait(false);
+            return;
+        }
+
         if (!await this.TryRemoveFromCurrentMapAsync(isRespawnOnSameMap).ConfigureAwait(false))
         {
             return;
@@ -315,7 +323,12 @@ internal sealed class PlayerMapTransitions
             }
         }
 
-        var spawnTargetMapDefinition = currentMapDefinition.SafezoneMap ?? currentMapDefinition;
+        // Usually the safezone map or the current map, but never an inactive map, as long as there is an active one.
+        var spawnTargetMapDefinition = player.GameContext.Configuration.GetActiveSpawnMap(
+                                           currentMapDefinition.SafezoneMap,
+                                           currentMapDefinition,
+                                           player.SelectedCharacter?.CharacterClass?.HomeMap)
+                                       ?? currentMapDefinition;
         var targetMap = await player.GameContext.GetMapAsync((ushort)spawnTargetMapDefinition.Number, false).ConfigureAwait(false);
         return targetMap?.SafeZoneSpawnGate
                ?? spawnTargetMapDefinition.GetSafezoneGate()
@@ -329,10 +342,15 @@ internal sealed class PlayerMapTransitions
     internal async ValueTask PlaceAtGateAsync(ExitGate gate)
     {
         var player = this._player;
+        if (player.SelectedCharacter is not { } character)
+        {
+            return;
+        }
+
         var landingPoint = gate.GetRandomPoint();
-        player.SelectedCharacter!.PositionX = landingPoint.X;
-        player.SelectedCharacter.PositionY = landingPoint.Y;
-        player.SelectedCharacter.CurrentMap = gate.Map;
+        character.PositionX = landingPoint.X;
+        character.PositionY = landingPoint.Y;
+        character.CurrentMap = gate.Map;
         player.Rotation = gate.Direction;
 
         await this._movement.ResetMovementStateAsync().ConfigureAwait(false);
@@ -351,6 +369,15 @@ internal sealed class PlayerMapTransitions
     {
         var player = this._player;
         var mapNumber = mapDefinition.Number.ToUnsigned();
+
+        // A mini game runs on its own instance of the map, which can't be resolved by the map number -
+        // that one always returns the regular instance. Without this, a player who respawns during a
+        // mini game lands on an empty copy of the map, invisible to the other participants.
+        if (player.CurrentMiniGame?.Map is { } miniGameMap && miniGameMap.Definition.Number == mapDefinition.Number)
+        {
+            return miniGameMap;
+        }
+
         if (await player.GameContext.GetMapAsync(mapNumber).ConfigureAwait(false) is { } hostedMap)
         {
             return hostedMap;
@@ -379,7 +406,7 @@ internal sealed class PlayerMapTransitions
     {
         var player = this._player;
         var unavailableMap = player.SelectedCharacter!.CurrentMap!;
-        if (player.SelectedCharacter.CharacterClass?.HomeMap is not { } homeMap
+        if (player.SelectedCharacter.CharacterClass?.HomeMap is not { IsActive: true } homeMap
             || homeMap == unavailableMap
             || homeMap.GetSafezoneGate() is not { } homeGate)
         {

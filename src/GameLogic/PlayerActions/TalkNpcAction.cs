@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.PlayerActions;
 
+using MUnique.OpenMU.GameLogic.Crywolf;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.PlayerActions.Quests;
 using MUnique.OpenMU.GameLogic.PlugIns;
@@ -12,6 +13,7 @@ using MUnique.OpenMU.GameLogic.Views.Guild;
 using MUnique.OpenMU.GameLogic.Views.NPC;
 using MUnique.OpenMU.GameLogic.Views.Quest;
 using MUnique.OpenMU.GameLogic.Views.Vault;
+using MUnique.OpenMU.GameLogic.WaitingItems;
 using MUnique.OpenMU.Interfaces;
 
 /// <summary>
@@ -27,6 +29,11 @@ public class TalkNpcAction
     public async ValueTask TalkToNpcAsync(Player player, NonPlayerCharacter npc)
     {
         var npcStats = npc.Definition;
+        if (CrywolfPlugIn.GetContext(player.GameContext) is { } crywolf && crywolf.IsNpcHidden(npc))
+        {
+            // The NPCs of the crywolf fortress are hidden while it isn't in peace, so they can't be used.
+            return;
+        }
 
         if (this.AdvancePlayerState(npc))
         {
@@ -48,7 +55,7 @@ public class TalkNpcAction
         {
             await Task.Delay(500).ConfigureAwait(false);
             await player.InvokeViewPlugInAsync<IOpenNpcWindowPlugIn>(p => p.OpenNpcWindowAsync(npcStats.NpcWindow != NpcWindow.Undefined ? npcStats.NpcWindow : NpcWindow.Merchant)).ConfigureAwait(false);
-            await player.InvokeViewPlugInAsync<IShowMerchantStoreItemListPlugIn>(p => p.ShowMerchantStoreItemListAsync(npcStats.MerchantStore.Items, StoreKind.Normal)).ConfigureAwait(false);
+            await player.InvokeViewPlugInAsync<IShowMerchantStoreItemListPlugIn>(p => p.ShowMerchantStoreItemListAsync(npcStats.MerchantStore.GetOfferedItems(), StoreKind.Normal)).ConfigureAwait(false);
         }
         else
         {
@@ -61,11 +68,21 @@ public class TalkNpcAction
     /// </summary>
     /// <param name="npc">The NPC whose dialog is about to be opened.</param>
     /// <returns>A value indicating whether this action advances the player state to <see cref="PlayerState.NpcDialogOpened" />.</returns>
-    protected virtual bool AdvancePlayerState(NonPlayerCharacter npc) => true;
+    /// <remarks>
+    /// Not for the illusion temple entrance: its window is closed by the client without a close request (the original
+    /// client did the same), so the player would stay in the dialog state and couldn't talk to any other npc.
+    /// </remarks>
+    protected virtual bool AdvancePlayerState(NonPlayerCharacter npc) => npc.Definition.NpcWindow != NpcWindow.IllusionTemple;
 
     private async ValueTask ShowDialogOfOpenedNpcAsync(Player player)
     {
         var npcStats = player.OpenedNpc!.Definition;
+        if (npcStats.ItemCraftings.Any())
+        {
+            // Leftovers of a crafting dialog which was left without closing it properly.
+            await player.ReturnTemporaryStorageItemsAsync().ConfigureAwait(false);
+        }
+
         switch (npcStats.NpcWindow)
         {
             case NpcWindow.Undefined:
@@ -95,8 +112,16 @@ public class TalkNpcAction
             case NpcWindow.VaultStorage:
                 player.Account!.Vault ??= player.PersistenceContext.CreateNew<ItemStorage>();
                 var warehouseSize = player.Account.IsVaultExtended ? InventoryConstants.WarehouseSize * 2 : InventoryConstants.WarehouseSize;
-                player.Vault = new Storage(warehouseSize, player.Account.Vault);
+                var character = player.SelectedCharacter!;
+                var waitingItemCount = character.WaitingItems?.Count ?? 0;
+                player.Vault = new Storage(warehouseSize, 0, 0, player.Account.Vault, player.PutAsideWhenLoaded(character));
                 await player.InvokeViewPlugInAsync<IShowVaultPlugIn>(p => p.ShowVaultAsync()).ConfigureAwait(false);
+                if ((character.WaitingItems?.Count ?? 0) > waitingItemCount
+                    && WaitingItemsDeliveryPlugIn.GetActive(player.GameContext) is { } delivery)
+                {
+                    await delivery.DeliverAndShowAsync(player).ConfigureAwait(false);
+                }
+
                 break;
             case NpcWindow.GuildMaster:
                 if (await this.IsPlayedAllowedToCreateGuildAsync(player).ConfigureAwait(false))
@@ -143,7 +168,9 @@ public class TalkNpcAction
     private async ValueTask ShowLegacyQuestDialogAsync(Player player)
     {
         var quests = player.OpenedNpc!.Definition.Quests
-            .Where(q => q.QualifiedCharacter is null || Equals(q.QualifiedCharacter, player.SelectedCharacter!.CharacterClass));
+            .Where(q => q.IsOfferedTo(player))
+            .Where(q => q.QualifiedCharacter is null || Equals(q.QualifiedCharacter, player.SelectedCharacter!.CharacterClass))
+            .Where(q => !q.IsOfAnEvolutionAlreadyHad(player));
 
         if (!quests.Any())
         {

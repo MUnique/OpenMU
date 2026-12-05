@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.PlayerActions.Trade;
 
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Trade;
 
 /// <summary>
@@ -23,6 +24,19 @@ public class TradeRequestAction
         {
             player.Logger.LogWarning("This or the requested player is template player, cannot trade.");
             return false;
+        }
+
+        if (BaseTradeAction.HasOpenStore(player) || BaseTradeAction.HasOpenStore(partner))
+        {
+            // See PlayerState.AllowsPersonalStoreTransactions why a store and a trade exclude each other.
+            player.Logger.LogWarning("{0} or the requested player {1} has an open store, cannot trade.", player.Name, partner.Name);
+            return false;
+        }
+
+        if (player is Player requester && partner is Player requested
+            && requester.GameContext.PlugInManager.GetPlugInPoint<ITradeRequestedPlugIn>() is { } plugInPoint)
+        {
+            await plugInPoint.TradeRequestedAsync(requester, requested).ConfigureAwait(false);
         }
 
         if (player.ViewPlugIns.GetPlugIn<IShowTradeRequestPlugIn>() is null || partner.ViewPlugIns.GetPlugIn<IShowTradeRequestAnswerPlugIn>() is null)

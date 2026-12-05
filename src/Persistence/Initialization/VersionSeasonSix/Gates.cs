@@ -5,12 +5,18 @@
 namespace MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix;
 
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.Interfaces;
 
 /// <summary>
 /// Gates initialization.
 /// </summary>
 public class Gates : InitializerBase
 {
+    /// <summary>
+    /// The area of the spawn gate of the santa village, where the invitation to the santa village warps the player to.
+    /// </summary>
+    internal static readonly (byte X1, byte Y1, byte X2, byte Y2) SantaVillageSpawnGate = (221, 23, 225, 27);
+
     /// <summary>
     /// Initializes a new instance of the <see cref="Gates" /> class.
     /// </summary>
@@ -44,48 +50,62 @@ public class Gates : InitializerBase
     /// </remarks>
     private void CreateWarpEntries(IDictionary<short, ExitGate> gates)
     {
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(1, "Arena", 2000, 50, gates[50]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(2, "Lorencia", 2000, 10, gates[17]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(3, "Noria", 2000, 10, gates[27]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(4, "Devias", 2000, 20, gates[22]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(5, "Devias2", 2500, 20, gates[72]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(6, "Devias3", 3000, 20, gates[73]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(7, "Devias4", 3500, 20, gates[74]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(8, "Dungeon", 3000, 30, gates[2]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(9, "Dungeon2", 3500, 40, gates[6]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(10, "Dungeon3", 4000, 50, gates[10]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(11, "Atlans", 4000, 70, gates[49]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(12, "Atlans2", 4500, 80, gates[75]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(13, "Atlans3", 5000, 90, gates[76]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(14, "LostTower", 5000, 50, gates[42]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(15, "LostTower2", 5500, 50, gates[31]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(16, "LostTower3", 6000, 50, gates[33]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(17, "LostTower4", 6500, 60, gates[35]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(18, "LostTower5", 7000, 60, gates[37]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(19, "LostTower6", 7500, 70, gates[39]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(20, "LostTower7", 8000, 70, gates[41]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(21, "Tarkan", 8000, 140, gates[57]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(22, "Tarkan2", 8500, 140, gates[77]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(23, "Icarus", 10000, 170, gates[63]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(25, "Aida1", 8500, 150, gates[119]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(27, "Aida2", 8500, 150, gates[140]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(28, "KanturuRuins1", 9000, 160, gates[138]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(29, "KanturuRuins2", 9000, 160, gates[141]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(30, "KanturuRelics", 12000, 230, gates[139]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(31, "Elveland", 2000, 10, gates[267]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(32, "Elveland2", 2500, 10, gates[268]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(33, "PeaceSwamp", 15000, 400, gates[273]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(34, "Raklion", 15000, 280, gates[287]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(42, "Vulcanus", 15000, 30, gates[294]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(44, "LorenMarket", 18000, 200, gates[333]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(43, "Elveland3", 3000, 10, gates[269]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(45, "KanturuRuins3", 15000, 160, gates[334]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(46, "Karutan1", 13000, 170, gates[335]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(47, "Karutan2", 14000, 170, gates[344]));
-        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(48, "LaCleon", 15000, 280, gates[287]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(1, LocalizedString.FromResource(() => WarpNames.Arena), 2000, 50, gates[50]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(2, LocalizedString.FromResource(() => WarpNames.Lorencia), 2000, 10, gates[17]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(3, LocalizedString.FromResource(() => WarpNames.Noria), 2000, 10, gates[27]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(4, LocalizedString.FromResource(() => WarpNames.Devias), 2000, 20, gates[22]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(5, LocalizedString.FromResource(() => WarpNames.Devias2), 2500, 20, gates[72]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(6, LocalizedString.FromResource(() => WarpNames.Devias3), 3000, 20, gates[73]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(7, LocalizedString.FromResource(() => WarpNames.Devias4), 3500, 20, gates[74]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(8, LocalizedString.FromResource(() => WarpNames.Dungeon), 3000, 30, gates[2]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(9, LocalizedString.FromResource(() => WarpNames.Dungeon2), 3500, 40, gates[6]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(10, LocalizedString.FromResource(() => WarpNames.Dungeon3), 4000, 50, gates[10]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(11, LocalizedString.FromResource(() => WarpNames.Atlans), 4000, 70, gates[49]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(12, LocalizedString.FromResource(() => WarpNames.Atlans2), 4500, 80, gates[75]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(13, LocalizedString.FromResource(() => WarpNames.Atlans3), 5000, 90, gates[76]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(14, LocalizedString.FromResource(() => WarpNames.LostTower), 5000, 50, gates[42]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(15, LocalizedString.FromResource(() => WarpNames.LostTower2), 5500, 50, gates[31]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(16, LocalizedString.FromResource(() => WarpNames.LostTower3), 6000, 50, gates[33]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(17, LocalizedString.FromResource(() => WarpNames.LostTower4), 6500, 60, gates[35]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(18, LocalizedString.FromResource(() => WarpNames.LostTower5), 7000, 60, gates[37]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(19, LocalizedString.FromResource(() => WarpNames.LostTower6), 7500, 70, gates[39]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(20, LocalizedString.FromResource(() => WarpNames.LostTower7), 8000, 70, gates[41]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(21, LocalizedString.FromResource(() => WarpNames.Tarkan), 8000, 140, gates[57]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(22, LocalizedString.FromResource(() => WarpNames.Tarkan2), 8500, 140, gates[77]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(23, LocalizedString.FromResource(() => WarpNames.Icarus), 10000, 170, gates[63]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(25, LocalizedString.FromResource(() => WarpNames.Aida1), 8500, 150, gates[119]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(26, LocalizedString.FromResource(() => WarpNames.Crywolf), 10000, 190, gates[118], isWarpable: false));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(27, LocalizedString.FromResource(() => WarpNames.Aida2), 8500, 150, gates[140]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(28, LocalizedString.FromResource(() => WarpNames.KanturuRuins1), 9000, 160, gates[138]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(29, LocalizedString.FromResource(() => WarpNames.KanturuRuins2), 9000, 160, gates[141]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(30, LocalizedString.FromResource(() => WarpNames.KanturuRelics), 12000, 230, gates[139]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(31, LocalizedString.FromResource(() => WarpNames.Elveland), 2000, 10, gates[267]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(32, LocalizedString.FromResource(() => WarpNames.Elveland2), 2500, 10, gates[268]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(33, LocalizedString.FromResource(() => WarpNames.PeaceSwamp), 15000, 400, gates[273]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(34, LocalizedString.FromResource(() => WarpNames.Raklion), 15000, 280, gates[287]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(42, LocalizedString.FromResource(() => WarpNames.Vulcanus), 15000, 30, gates[294]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(44, LocalizedString.FromResource(() => WarpNames.LorenMarket), 18000, 200, gates[333], isWarpable: false));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(43, LocalizedString.FromResource(() => WarpNames.Elveland3), 3000, 10, gates[269]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(45, LocalizedString.FromResource(() => WarpNames.KanturuRuins3), 15000, 160, gates[334]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(46, LocalizedString.FromResource(() => WarpNames.Karutan1), 13000, 170, gates[335]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(47, LocalizedString.FromResource(() => WarpNames.Karutan2), 14000, 170, gates[344]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(48, LocalizedString.FromResource(() => WarpNames.LaCleon), 15000, 280, gates[287], isWarpable: false));
     }
 
-    private WarpInfo CreateWarpInfo(ushort index, string name, int costs, int levelRequirement, ExitGate gate)
+    /// <summary>
+    /// Creates a warp list entry.
+    /// </summary>
+    /// <param name="index">The index which the client sends in the warp request.</param>
+    /// <param name="name">The name.</param>
+    /// <param name="costs">The costs in zen.</param>
+    /// <param name="levelRequirement">The level requirement.</param>
+    /// <param name="gate">The target gate.</param>
+    /// <param name="isWarpable">
+    /// <c>false</c> for the warps which the original client doesn't offer in its warp window, e.g. because the map
+    /// is reached by walking (Crywolf) or through an NPC (Loren Market), see <see cref="WarpInfo.IsWarpable"/>.
+    /// </param>
+    /// <returns>The created warp list entry.</returns>
+    private WarpInfo CreateWarpInfo(ushort index, LocalizedString name, int costs, int levelRequirement, ExitGate gate, bool isWarpable = true)
     {
         var warpInfo = this.Context.CreateNew<WarpInfo>();
         warpInfo.Index = index;
@@ -93,6 +113,7 @@ public class Gates : InitializerBase
         warpInfo.Costs = costs;
         warpInfo.LevelRequirement = levelRequirement;
         warpInfo.Gate = gate;
+        warpInfo.IsWarpable = isWarpable;
         return warpInfo;
     }
 
@@ -275,7 +296,7 @@ public class Gates : InitializerBase
         // Kanturu
         targetGates.Add(138, this.CreateExitGate(maps[37], 19, 217, 21, 219, 0, true));
         targetGates.Add(141, this.CreateExitGate(maps[37], 205, 36, 208, 41, 0));
-        targetGates.Add(334, this.CreateExitGate(maps[37], 66, 183, 74, 191, 0));
+        targetGates.Add(334, this.CreateExitGate(maps[37], 67, 183, 74, 189, 0));
         targetGates.Add(126, this.CreateExitGate(maps[37], 17, 219, 21, 220, 0));
         targetGates.Add(132, this.CreateExitGate(maps[37], 85, 89, 86, 92, 0));
 
@@ -429,6 +450,11 @@ public class Gates : InitializerBase
         targetGates.Add(331, this.CreateExitGate(maps[67], 106, 60, 111, 62, 0, true));
         targetGates.Add(332, this.CreateExitGate(maps[68], 92, 13, 97, 17, 0, true));
 
+        // Santa Village
+        // The original gate list contains no gate for it, because the invitation to the santa village warps the player there directly.
+        // So, this gate doesn't get a number. Its area consists of walkable coordinates of the safezone.
+        this.CreateExitGate(maps[62], SantaVillageSpawnGate.X1, SantaVillageSpawnGate.Y1, SantaVillageSpawnGate.X2, SantaVillageSpawnGate.Y2, 0, true);
+
         // Loren Market
         targetGates.Add(333, this.CreateExitGate(maps[79], 126, 142, 129, 148, 0, true));
 
@@ -448,6 +474,7 @@ public class Gates : InitializerBase
     {
         var duelConfig = this.Context.CreateNew<DuelConfiguration>();
         duelConfig.MaximumScore = 10;
+        duelConfig.MaximumSpectatorsPerDuelRoom = 10;
         duelConfig.MinimumCharacterLevel = 30;
         duelConfig.EntranceFee = 30000;
         duelConfig.Exit = targetGates[294]; // Vulcanus, see above

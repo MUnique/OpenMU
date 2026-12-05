@@ -72,11 +72,31 @@ public static class AuthEndpoints
                 AdminAuthenticationDefaults.ReverseProxyAuthenticationEndpointPath,
                 async (HttpContext httpContext, ReverseProxyAuthenticationService authenticationService) =>
                 {
-                    var result = await authenticationService.AuthenticateAsync(httpContext.User, httpContext.RequestAborted).ConfigureAwait(false);
+                    // The proxy can require a minimum role for a location, e.g. "?role=Operator".
+                    var requiredRole = httpContext.Request.Query["role"].FirstOrDefault();
+                    var result = await authenticationService.AuthenticateAsync(httpContext.User, requiredRole, httpContext.RequestAborted).ConfigureAwait(false);
                     if (result is { UserName: { } userName, Role: { } role })
                     {
                         httpContext.Response.Headers[ReverseProxyAuthenticationService.UserHeaderName] = userName;
                         httpContext.Response.Headers[ReverseProxyAuthenticationService.RoleHeaderName] = role;
+                        httpContext.Response.Headers[ReverseProxyAuthenticationService.GrafanaRoleHeaderName] = ReverseProxyAuthenticationService.GetGrafanaRole(role);
+                    }
+
+                    // A proxy which passes the answer to the browser, e.g. Traefik, can ask for a redirect to the login page.
+                    if (result.StatusCode == StatusCodes.Status401Unauthorized
+                        && httpContext.Request.Query.ContainsKey("loginRedirect"))
+                    {
+                        var headers = httpContext.Request.Headers;
+                        var loginUrl = ReverseProxyAuthenticationService.GetLoginUrl(httpContext.Request.PathBase, headers["X-Forwarded-Uri"].FirstOrDefault());
+
+                        // The proxy would resolve a relative url against its address of the admin panel, which isn't reachable for the browser.
+                        if (headers["X-Forwarded-Proto"].FirstOrDefault() is { Length: > 0 } scheme
+                            && headers["X-Forwarded-Host"].FirstOrDefault() is { Length: > 0 } host)
+                        {
+                            loginUrl = $"{scheme}://{host}{loginUrl}";
+                        }
+
+                        return Results.Redirect(loginUrl);
                     }
 
                     return Results.StatusCode(result.StatusCode);

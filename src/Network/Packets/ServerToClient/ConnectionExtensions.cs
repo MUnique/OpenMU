@@ -1046,7 +1046,7 @@ public static class ConnectionExtensions
     /// </summary>
     /// <param name="connection">The connection.</param>
     /// <param name="headerCode">The header code.</param>
-    /// <param name="objectId">The object id.</param>
+    /// <param name="objectId">The object ID; its most significant bit indicates whether the target receives a hit shock.</param>
     /// <param name="healthDamage">The health damage.</param>
     /// <param name="kind">The kind.</param>
     /// <param name="isRageFighterStreakHit">The is rage fighter streak hit.</param>
@@ -1094,9 +1094,9 @@ public static class ConnectionExtensions
     /// <param name="isRageFighterStreakFinalHit">The is rage fighter streak final hit.</param>
     /// <param name="isDoubleDamage">The is double damage.</param>
     /// <param name="isTripleDamage">The is triple damage.</param>
-    /// <param name="objectId">The object id.</param>
-    /// <param name="healthStatus">Gets or sets the status of the remaining health in fractions of 1/250.</param>
-    /// <param name="shieldStatus">Gets or sets the status of the remaining shield in fractions of 1/250.</param>
+    /// <param name="objectId">The object ID; its most significant bit indicates whether the target receives a hit shock.</param>
+    /// <param name="healthStatus">The status of the remaining health in fractions of 1/250.</param>
+    /// <param name="shieldStatus">The status of the remaining shield in fractions of 1/250.</param>
     /// <param name="healthDamage">The health damage.</param>
     /// <param name="shieldDamage">The shield damage.</param>
     /// <remarks>
@@ -1380,6 +1380,44 @@ public static class ConnectionExtensions
             packet.PositionX = @positionX;
             packet.PositionY = @positionY;
             packet.Rotation = @rotation;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="MapChangedExtended" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="mapNumber">The map number.</param>
+    /// <param name="positionX">The position x.</param>
+    /// <param name="positionY">The position y.</param>
+    /// <param name="rotation">The rotation.</param>
+    /// <param name="mapDiscriminator">The discriminator of the map, which tells maps with the same number apart, e.g. the stage of Devil Square (1 to 7). It's appended after the 15 bytes of MapChanged, so a client can tell by the packet length whether it was sent.</param>
+    /// <param name="isMapChange">If false, it shows the teleport animation (white bubbles), and the client doesn't remove all of the objects in its scope.</param>
+    /// <remarks>
+    /// Is sent by the server when: The map was changed on the server side.
+    /// Causes reaction on client side: The game client changes to the specified map and coordinates, and to the variant of the map with the specified discriminator.
+    /// </remarks>
+    public static async ValueTask SendMapChangedExtendedAsync(this IConnection? connection, ushort @mapNumber, byte @positionX, byte @positionY, byte @rotation, byte @mapDiscriminator, bool @isMapChange = true)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = MapChangedExtendedRef.Length;
+            var packet = new MapChangedExtendedRef(connection.Output.GetSpan(length)[..length]);
+            packet.IsMapChange = @isMapChange;
+            packet.MapNumber = @mapNumber;
+            packet.PositionX = @positionX;
+            packet.PositionY = @positionY;
+            packet.Rotation = @rotation;
+            packet.MapDiscriminator = @mapDiscriminator;
 
             return packet.Header.Length;
         }
@@ -2910,12 +2948,13 @@ public static class ConnectionExtensions
     /// <param name="skillIndex">The skill index.</param>
     /// <param name="skillNumber">The skill number.</param>
     /// <param name="skillLevel">The skill level.</param>
+    /// <param name="listType">0 = the client clears the skill list before adding the skills; 2 = the skills are removed; otherwise the skills are added.</param>
     /// <param name="flag">The flag.</param>
     /// <remarks>
     /// Is sent by the server when: After a skill got added to the skill list, e.g. by equipping an item or learning a skill.
     /// Causes reaction on client side: The skill is added to the skill list on client side.
     /// </remarks>
-    public static async ValueTask SendSkillAddedAsync(this IConnection? connection, byte @skillIndex, ushort @skillNumber, byte @skillLevel, byte @flag = 0xFE)
+    public static async ValueTask SendSkillAddedAsync(this IConnection? connection, byte @skillIndex, ushort @skillNumber, byte @skillLevel, byte @listType = 0, byte @flag = 0xFE)
     {
         if (connection is null)
         {
@@ -2927,6 +2966,7 @@ public static class ConnectionExtensions
             var length = SkillAddedRef.Length;
             var packet = new SkillAddedRef(connection.Output.GetSpan(length)[..length]);
             packet.Flag = @flag;
+            packet.ListType = @listType;
             packet.SkillIndex = @skillIndex;
             packet.SkillNumber = @skillNumber;
             packet.SkillLevel = @skillLevel;
@@ -2943,12 +2983,13 @@ public static class ConnectionExtensions
     /// <param name="connection">The connection.</param>
     /// <param name="skillIndex">The skill index.</param>
     /// <param name="skillNumber">The skill number.</param>
+    /// <param name="listType">0 = the client clears the skill list before adding the skills; 2 = the skills are removed; otherwise the skills are added.</param>
     /// <param name="flag">The flag.</param>
     /// <remarks>
     /// Is sent by the server when: After a skill got removed from the skill list, e.g. by removing an equipped item.
     /// Causes reaction on client side: The skill is added to the skill list on client side.
     /// </remarks>
-    public static async ValueTask SendSkillRemovedAsync(this IConnection? connection, byte @skillIndex, ushort @skillNumber, byte @flag = 0xFF)
+    public static async ValueTask SendSkillRemovedAsync(this IConnection? connection, byte @skillIndex, ushort @skillNumber, byte @listType = 0, byte @flag = 0xFF)
     {
         if (connection is null)
         {
@@ -2960,6 +3001,7 @@ public static class ConnectionExtensions
             var length = SkillRemovedRef.Length;
             var packet = new SkillRemovedRef(connection.Output.GetSpan(length)[..length]);
             packet.Flag = @flag;
+            packet.ListType = @listType;
             packet.SkillIndex = @skillIndex;
             packet.SkillNumber = @skillNumber;
 
@@ -3304,11 +3346,12 @@ public static class ConnectionExtensions
     /// <param name="usedNegativeFruitPoints">The used negative fruit points.</param>
     /// <param name="maxNegativeFruitPoints">The max negative fruit points.</param>
     /// <param name="inventoryExtensions">The inventory extensions.</param>
+    /// <param name="direction">The direction the character faces (the client rotates by (Direction - 1) * 45 degrees).</param>
     /// <remarks>
     /// Is sent by the server when: After the character was selected by the player and entered the game.
     /// Causes reaction on client side: The characters enters the game world.
     /// </remarks>
-    public static async ValueTask SendCharacterInformationAsync(this IConnection? connection, byte @x, byte @y, ushort @mapId, ulong @currentExperience, ulong @experienceForNextLevel, ushort @levelUpPoints, ushort @strength, ushort @agility, ushort @vitality, ushort @energy, ushort @currentHealth, ushort @maximumHealth, ushort @currentMana, ushort @maximumMana, ushort @currentShield, ushort @maximumShield, ushort @currentAbility, ushort @maximumAbility, uint @money, CharacterHeroState @heroState, CharacterStatus @status, ushort @usedFruitPoints, ushort @maxFruitPoints, ushort @leadership, ushort @usedNegativeFruitPoints, ushort @maxNegativeFruitPoints, byte @inventoryExtensions)
+    public static async ValueTask SendCharacterInformationAsync(this IConnection? connection, byte @x, byte @y, byte @mapId, ulong @currentExperience, ulong @experienceForNextLevel, ushort @levelUpPoints, ushort @strength, ushort @agility, ushort @vitality, ushort @energy, ushort @currentHealth, ushort @maximumHealth, ushort @currentMana, ushort @maximumMana, ushort @currentShield, ushort @maximumShield, ushort @currentAbility, ushort @maximumAbility, uint @money, CharacterHeroState @heroState, CharacterStatus @status, ushort @usedFruitPoints, ushort @maxFruitPoints, ushort @leadership, ushort @usedNegativeFruitPoints, ushort @maxNegativeFruitPoints, byte @inventoryExtensions, byte @direction = 0)
     {
         if (connection is null)
         {
@@ -3322,6 +3365,7 @@ public static class ConnectionExtensions
             packet.X = @x;
             packet.Y = @y;
             packet.MapId = @mapId;
+            packet.Direction = @direction;
             packet.CurrentExperience = @currentExperience;
             packet.ExperienceForNextLevel = @experienceForNextLevel;
             packet.LevelUpPoints = @levelUpPoints;
@@ -3434,11 +3478,12 @@ public static class ConnectionExtensions
     /// <param name="maximumAttackSpeed">The maximum attack speed.</param>
     /// <param name="inventoryExtensions">The inventory extensions.</param>
     /// <param name="resets">The resets.</param>
+    /// <param name="mapDiscriminator">The discriminator of the map, which tells maps with the same number apart, e.g. the stage of Devil Square (1 to 7), which a character enters again after losing its connection. It's appended after the 92 bytes the packet had before, so a client can tell by the packet length whether it was sent.</param>
     /// <remarks>
     /// Is sent by the server when: After the character was selected by the player and entered the game.
     /// Causes reaction on client side: The characters enters the game world.
     /// </remarks>
-    public static async ValueTask SendCharacterInformationExtendedAsync(this IConnection? connection, byte @x, byte @y, ushort @mapId, ulong @currentExperience, ulong @experienceForNextLevel, ushort @levelUpPoints, ushort @strength, ushort @agility, ushort @vitality, ushort @energy, ushort @leadership, uint @currentHealth, uint @maximumHealth, uint @currentMana, uint @maximumMana, uint @currentShield, uint @maximumShield, uint @currentAbility, uint @maximumAbility, uint @money, CharacterHeroState @heroState, CharacterStatus @status, ushort @usedFruitPoints, ushort @maxFruitPoints, ushort @usedNegativeFruitPoints, ushort @maxNegativeFruitPoints, ushort @attackSpeed, ushort @magicSpeed, ushort @maximumAttackSpeed, byte @inventoryExtensions, ushort @resets)
+    public static async ValueTask SendCharacterInformationExtendedAsync(this IConnection? connection, byte @x, byte @y, ushort @mapId, ulong @currentExperience, ulong @experienceForNextLevel, ushort @levelUpPoints, ushort @strength, ushort @agility, ushort @vitality, ushort @energy, ushort @leadership, uint @currentHealth, uint @maximumHealth, uint @currentMana, uint @maximumMana, uint @currentShield, uint @maximumShield, uint @currentAbility, uint @maximumAbility, uint @money, CharacterHeroState @heroState, CharacterStatus @status, ushort @usedFruitPoints, ushort @maxFruitPoints, ushort @usedNegativeFruitPoints, ushort @maxNegativeFruitPoints, ushort @attackSpeed, ushort @magicSpeed, ushort @maximumAttackSpeed, byte @inventoryExtensions, ushort @resets, byte @mapDiscriminator)
     {
         if (connection is null)
         {
@@ -3480,6 +3525,7 @@ public static class ConnectionExtensions
             packet.MaximumAttackSpeed = @maximumAttackSpeed;
             packet.InventoryExtensions = @inventoryExtensions;
             packet.Resets = @resets;
+            packet.MapDiscriminator = @mapDiscriminator;
 
             return packet.Header.Length;
         }
@@ -4127,6 +4173,44 @@ public static class ConnectionExtensions
             var length = ServerMessageRef.GetRequiredSize(message);
             var packet = new ServerMessageRef(connection.Output.GetSpan(length)[..length]);
             packet.Type = @type;
+            packet.Message = @message;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="SlideNotice" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="loopDelay">The delay between the loops, in seconds.</param>
+    /// <param name="color">The color of the text, as 0xAABBGGRR.</param>
+    /// <param name="speed">The scroll speed, multiplied by 10. 0 means the default speed.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="loopCount">How often the message is shown. The client ignores messages with more than 30 loops.</param>
+    /// <param name="type">The band and queueing of the message. 10 to 12 use the help band, 13 to 15 the notice band. Within a band, the first value drops the message when it could not be shown within a minute, the second one queues it, and the third one puts it in front of the queue, ignoring the loop delay.</param>
+    /// <remarks>
+    /// Is sent by the server when: A game master or the server sends a notice which should scroll across the top of the screen.
+    /// Causes reaction on client side: The client scrolls the message through the band at the top of the screen, as often as the loop count says.
+    /// </remarks>
+    public static async ValueTask SendSlideNoticeAsync(this IConnection? connection, ushort @loopDelay, uint @color, byte @speed, string @message, byte @loopCount = 1, byte @type = 14)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = SlideNoticeRef.GetRequiredSize(message);
+            var packet = new SlideNoticeRef(connection.Output.GetSpan(length)[..length]);
+            packet.Type = @type;
+            packet.LoopCount = @loopCount;
+            packet.LoopDelay = @loopDelay;
+            packet.Color = @color;
+            packet.Speed = @speed;
             packet.Message = @message;
 
             return packet.Header.Length;
@@ -4788,6 +4872,38 @@ public static class ConnectionExtensions
     }
 
     /// <summary>
+    /// Sends a <see cref="ItemCraftingPreviewExtended" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="mixType">The number of the crafting which matches the items, which is also sent by the client to execute it. 0, if the items don't match any crafting.</param>
+    /// <param name="successRate">The success rate in percent, including the crafting bonus of the character.</param>
+    /// <param name="price">The price in zen, without the tax of the chaos machine.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the items of the crafting dialog changed, e.g. at the chaos machine.
+    /// Causes reaction on client side: The game client shows the success rate and the price of the crafting which matches the items, as they are calculated by the server, instead of calculating them by itself.
+    /// </remarks>
+    public static async ValueTask SendItemCraftingPreviewExtendedAsync(this IConnection? connection, byte @mixType, byte @successRate, uint @price)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ItemCraftingPreviewExtendedRef.Length;
+            var packet = new ItemCraftingPreviewExtendedRef(connection.Output.GetSpan(length)[..length]);
+            packet.MixType = @mixType;
+            packet.SuccessRate = @successRate;
+            packet.Price = @price;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Sends a <see cref="LegacyQuestStateDialog" /> to this connection.
     /// </summary>
     /// <param name="connection">The connection.</param>
@@ -5193,11 +5309,12 @@ public static class ConnectionExtensions
     /// Sends a <see cref="DuelHealthBarInit" /> to this connection.
     /// </summary>
     /// <param name="connection">The connection.</param>
+    /// <param name="flag">The client resets the health and shield bars only if this is 0.</param>
     /// <remarks>
     /// Is sent by the server when: When the duel starts, after the DuelInit message.
     /// Causes reaction on client side: The client updates the displayed health and shield bars.
     /// </remarks>
-    public static async ValueTask SendDuelHealthBarInitAsync(this IConnection? connection)
+    public static async ValueTask SendDuelHealthBarInitAsync(this IConnection? connection, byte @flag = 0)
     {
         if (connection is null)
         {
@@ -5208,6 +5325,8 @@ public static class ConnectionExtensions
         {
             var length = DuelHealthBarInitRef.Length;
             var packet = new DuelHealthBarInitRef(connection.Output.GetSpan(length)[..length]);
+            packet.Flag = @flag;
+
             return packet.Header.Length;
         }
 
@@ -5325,6 +5444,260 @@ public static class ConnectionExtensions
             packet.ObjectId = @objectId;
             packet.SkillNumber = @skillNumber;
             packet.Stage = @stage;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CrywolfInfo" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="occupation">The occupation state. It must be Peace or Occupied in the state End, otherwise the client shows no result.</param>
+    /// <param name="state">The state of the event.</param>
+    /// <remarks>
+    /// Is sent by the server when: The state of the crywolf event changed, or the player entered the crywolf map. It should only be sent to players on the crywolf map, because the client loads the terrain of the occupation state for its current map.
+    /// Causes reaction on client side: The client shows the event window in the states Ready, Start and End, plays the intro in the state Notify2, shows the result in the state End, and loads the terrain and light of the occupation state.
+    /// </remarks>
+    public static async ValueTask SendCrywolfInfoAsync(this IConnection? connection, CrywolfInfo.OccupationState @occupation, CrywolfInfo.CrywolfState @state)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CrywolfInfoRef.Length;
+            var packet = new CrywolfInfoRef(connection.Output.GetSpan(length)[..length]);
+            packet.Occupation = @occupation;
+            packet.State = @state;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CrywolfStatueAndAltarInfo" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="statueHealthPercent">The shield of the statue in percent, from 0 to 100.</param>
+    /// <param name="altar1State">The state of the first altar (205). The high nibble is the altar state (1 = contracted), the low nibble the number of remaining contracts.</param>
+    /// <param name="altar2State">The state of the second altar (206), like Altar1State.</param>
+    /// <param name="altar3State">The state of the third altar (207), like Altar1State.</param>
+    /// <param name="altar4State">The state of the fourth altar (208), like Altar1State.</param>
+    /// <param name="altar5State">The state of the fifth altar (209), like Altar1State.</param>
+    /// <remarks>
+    /// Is sent by the server when: Every two seconds while the altars can be contracted and during the battle.
+    /// Causes reaction on client side: The client shows the shield of the statue and the states of the altars.
+    /// </remarks>
+    public static async ValueTask SendCrywolfStatueAndAltarInfoAsync(this IConnection? connection, uint @statueHealthPercent, byte @altar1State, byte @altar2State, byte @altar3State, byte @altar4State, byte @altar5State)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CrywolfStatueAndAltarInfoRef.Length;
+            var packet = new CrywolfStatueAndAltarInfoRef(connection.Output.GetSpan(length)[..length]);
+            packet.StatueHealthPercent = @statueHealthPercent;
+            packet.Altar1State = @altar1State;
+            packet.Altar2State = @altar2State;
+            packet.Altar3State = @altar3State;
+            packet.Altar4State = @altar4State;
+            packet.Altar5State = @altar5State;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CrywolfContractResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result of the contract: 1 when it was accepted, 0 otherwise. The client compares the whole byte, so it's no boolean field.</param>
+    /// <param name="altarState">The new state of the altar, like in the CrywolfStatueAndAltarInfo.</param>
+    /// <param name="altarKey">The key of the altar. The client uses the key minus 317 as index into its five altar states without checking the range, so it must be 317 plus the index of the altar (0 to 4).</param>
+    /// <remarks>
+    /// Is sent by the server when: The player requested to contract an altar.
+    /// Causes reaction on client side: On success, the client shows that the player is a guardian of the altar, and lets the character pray. Otherwise, it shows why the contract failed.
+    /// </remarks>
+    public static async ValueTask SendCrywolfContractResultAsync(this IConnection? connection, byte @result, byte @altarState, ushort @altarKey)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CrywolfContractResultRef.Length;
+            var packet = new CrywolfContractResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+            packet.AltarState = @altarState;
+            packet.AltarKey = @altarKey;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CrywolfLeftTime" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="hours">The remaining hours. The client doesn't show them.</param>
+    /// <param name="minutes">The remaining minutes.</param>
+    /// <remarks>
+    /// Is sent by the server when: Every 20 seconds during the battle.
+    /// Causes reaction on client side: The client shows the remaining minutes and counts down the seconds by itself. It expects this packet every 20 seconds: when the minute is the same as before, it assumes that 40 or 20 seconds of the minute are left.
+    /// </remarks>
+    public static async ValueTask SendCrywolfLeftTimeAsync(this IConnection? connection, byte @hours, byte @minutes)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CrywolfLeftTimeRef.Length;
+            var packet = new CrywolfLeftTimeRef(connection.Output.GetSpan(length)[..length]);
+            packet.Hours = @hours;
+            packet.Minutes = @minutes;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CrywolfBossMonsterInfo" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="balgassHealthPercent">The health of Balgass in percent, or -1, when Balgass is not alive.</param>
+    /// <param name="darkElfCount">The number of alive Dark Elves. The client shows it as count of 12.</param>
+    /// <remarks>
+    /// Is sent by the server when: Every five seconds during the battle.
+    /// Causes reaction on client side: The client shows the health of Balgass and the number of Dark Elves.
+    /// </remarks>
+    public static async ValueTask SendCrywolfBossMonsterInfoAsync(this IConnection? connection, uint @balgassHealthPercent, byte @darkElfCount)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CrywolfBossMonsterInfoRef.Length;
+            var packet = new CrywolfBossMonsterInfoRef(connection.Output.GetSpan(length)[..length]);
+            packet.BalgassHealthPercent = @balgassHealthPercent;
+            packet.DarkElfCount = @darkElfCount;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CrywolfPersonalRank" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="rank">The rank of the player.</param>
+    /// <param name="experience">The rewarded experience. The field is aligned to 4 bytes, because the client structure is not packed.</param>
+    /// <remarks>
+    /// Is sent by the server when: The crywolf event ended, after the CrywolfInfo with the state End.
+    /// Causes reaction on client side: The client shows the rank and the experience of the player in the result.
+    /// </remarks>
+    public static async ValueTask SendCrywolfPersonalRankAsync(this IConnection? connection, CrywolfPersonalRank.CrywolfRank @rank, uint @experience)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CrywolfPersonalRankRef.Length;
+            var packet = new CrywolfPersonalRankRef(connection.Output.GetSpan(length)[..length]);
+            packet.Rank = @rank;
+            packet.Experience = @experience;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CrywolfBenefitPlusChaosRate" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="plusChaosRate">The additional success rate in percent.</param>
+    /// <remarks>
+    /// Is sent by the server when: The player opened a crafting dialog and requested the chaos rate benefit of the crywolf event.
+    /// Causes reaction on client side: The client shows the additional success rate of the crafting.
+    /// </remarks>
+    public static async ValueTask SendCrywolfBenefitPlusChaosRateAsync(this IConnection? connection, byte @plusChaosRate)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CrywolfBenefitPlusChaosRateRef.Length;
+            var packet = new CrywolfBenefitPlusChaosRateRef(connection.Output.GetSpan(length)[..length]);
+            packet.PlusChaosRate = @plusChaosRate;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CrywolfRegionMonsterAttack" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="monsterNumber">The number of the monster. The client ignores it.</param>
+    /// <param name="sourceX">The x coordinate of the ballista.</param>
+    /// <param name="sourceY">The y coordinate of the ballista. The client ignores it.</param>
+    /// <param name="targetX">The x coordinate of the target point.</param>
+    /// <param name="targetY">The y coordinate of the target point.</param>
+    /// <remarks>
+    /// Is sent by the server when: A ballista of the crywolf event attacks an area.
+    /// Causes reaction on client side: The client shows an arrow which hits the target point. The direction of the arrow depends on the x coordinate of the ballista.
+    /// </remarks>
+    public static async ValueTask SendCrywolfRegionMonsterAttackAsync(this IConnection? connection, ushort @monsterNumber, byte @sourceX, byte @sourceY, byte @targetX, byte @targetY)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CrywolfRegionMonsterAttackRef.Length;
+            var packet = new CrywolfRegionMonsterAttackRef(connection.Output.GetSpan(length)[..length]);
+            packet.MonsterNumber = @monsterNumber;
+            packet.SourceX = @sourceX;
+            packet.SourceY = @sourceY;
+            packet.TargetX = @targetX;
+            packet.TargetY = @targetY;
 
             return packet.Header.Length;
         }
@@ -5521,6 +5894,36 @@ public static class ConnectionExtensions
     }
 
     /// <summary>
+    /// Sends a <see cref="IllusionTempleEventState" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="templeNumber">The temple number.</param>
+    /// <param name="state">The state.</param>
+    /// <remarks>
+    /// Is sent by the server when: The state of an illusion temple event changed, e.g. when the battle starts.
+    /// Causes reaction on client side: The client shows or hides the user interface of the event - the score board, the timer and the mini map - and applies the barriers of the arena, which are hardcoded at client side.
+    /// </remarks>
+    public static async ValueTask SendIllusionTempleEventStateAsync(this IConnection? connection, byte @templeNumber, IllusionTempleEventState.EventState @state)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = IllusionTempleEventStateRef.Length;
+            var packet = new IllusionTempleEventStateRef(connection.Output.GetSpan(length)[..length]);
+            packet.TempleNumber = @templeNumber;
+            packet.State = @state;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Sends a <see cref="IllusionTempleSkillEnd" /> to this connection.
     /// </summary>
     /// <param name="connection">The connection.</param>
@@ -5543,6 +5946,92 @@ public static class ConnectionExtensions
             var packet = new IllusionTempleSkillEndRef(connection.Output.GetSpan(length)[..length]);
             packet.TempleNumber = @templeNumber;
             packet.State = @state;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="LuckyCoinCountResponse" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="count">The count.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player opened the lucky coin registration dialog of the NPC Delgado, which requests the count of the registered coins.
+    /// Causes reaction on client side: The client shows the count of the registered lucky coins in the dialog.
+    /// </remarks>
+    public static async ValueTask SendLuckyCoinCountResponseAsync(this IConnection? connection, uint @count)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = LuckyCoinCountResponseRef.Length;
+            var packet = new LuckyCoinCountResponseRef(connection.Output.GetSpan(length)[..length]);
+            packet.Count = @count;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="LuckyCoinRegistrationResponse" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <param name="count">The count.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested to register a lucky coin at the NPC Delgado.
+    /// Causes reaction on client side: The client unlocks the register button. When the coin was registered, it shows the new count of the registered coins; otherwise, it shows a message.
+    /// </remarks>
+    public static async ValueTask SendLuckyCoinRegistrationResponseAsync(this IConnection? connection, LuckyCoinRegistrationResponse.LuckyCoinRegistrationResult @result, uint @count)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = LuckyCoinRegistrationResponseRef.Length;
+            var packet = new LuckyCoinRegistrationResponseRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+            packet.Count = @count;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="LuckyCoinExchangeResponse" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested to exchange lucky coins for an item at the NPC Delgado.
+    /// Causes reaction on client side: The client unlocks the exchange buttons and shows a message about the result.
+    /// </remarks>
+    public static async ValueTask SendLuckyCoinExchangeResponseAsync(this IConnection? connection, LuckyCoinExchangeResponse.LuckyCoinExchangeResult @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = LuckyCoinExchangeResponseRef.Length;
+            var packet = new LuckyCoinExchangeResponseRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
 
             return packet.Header.Length;
         }
@@ -6174,12 +6663,12 @@ public static class ConnectionExtensions
     /// <param name="connection">The connection.</param>
     /// <param name="questNumber">The quest number.</param>
     /// <param name="questGroup">The quest group.</param>
-    /// <param name="isQuestCompleted">The is quest completed.</param>
+    /// <param name="result">The result.</param>
     /// <remarks>
-    /// Is sent by the server when: The server acknowledges the completion of a quest.
-    /// Causes reaction on client side: The client shows the success and possibly requests for the next available quests.
+    /// Is sent by the server when: The server acknowledges the completion of a quest, or refuses it because the rewards don't fit.
+    /// Causes reaction on client side: When the quest was completed, the client shows the success and possibly requests for the next available quests. When it was refused, the client shows a message and disables the button to complete the quest.
     /// </remarks>
-    public static async ValueTask SendQuestCompletionResponseAsync(this IConnection? connection, ushort @questNumber, ushort @questGroup, bool @isQuestCompleted)
+    public static async ValueTask SendQuestCompletionResponseAsync(this IConnection? connection, ushort @questNumber, ushort @questGroup, QuestCompletionResponse.QuestCompletionResult @result)
     {
         if (connection is null)
         {
@@ -6192,7 +6681,7 @@ public static class ConnectionExtensions
             var packet = new QuestCompletionResponseRef(connection.Output.GetSpan(length)[..length]);
             packet.QuestNumber = @questNumber;
             packet.QuestGroup = @questGroup;
-            packet.IsQuestCompleted = @isQuestCompleted;
+            packet.Result = @result;
 
             return packet.Header.Length;
         }
@@ -6481,7 +6970,7 @@ public static class ConnectionExtensions
     /// <param name="totalScore">The total score.</param>
     /// <param name="bonusExperience">The bonus experience.</param>
     /// <param name="bonusMoney">The bonus money.</param>
-    /// <param name="type">The type.</param>
+    /// <param name="type">Identifies the blood castle result. The client shares the code 0x93 with the MiniGameScoreTable and the ChaosCastleScore and distinguishes them by this byte.</param>
     /// <remarks>
     /// Is sent by the server when: The blood castle mini game ended and the score of the player is sent to the player.
     /// Causes reaction on client side: The score is shown at the client.
@@ -6503,6 +6992,44 @@ public static class ConnectionExtensions
             packet.TotalScore = @totalScore;
             packet.BonusExperience = @bonusExperience;
             packet.BonusMoney = @bonusMoney;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="ChaosCastleScore" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="success">If the player won the chaos castle.</param>
+    /// <param name="playerName">The player name.</param>
+    /// <param name="monsterKillCount">The monster kill count.</param>
+    /// <param name="bonusExperience">The bonus experience.</param>
+    /// <param name="playerKillCount">The player kill count.</param>
+    /// <param name="type">Identifies the chaos castle result. The client shares the code 0x93 with the MiniGameScoreTable and the BloodCastleScore and distinguishes them by this byte.</param>
+    /// <remarks>
+    /// Is sent by the server when: The chaos castle mini game ended and the score of the player is sent to the player.
+    /// Causes reaction on client side: The client shows the experience and the killed monsters and players.
+    /// </remarks>
+    public static async ValueTask SendChaosCastleScoreAsync(this IConnection? connection, bool @success, string @playerName, uint @monsterKillCount, uint @bonusExperience, uint @playerKillCount, byte @type = 0xFE)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ChaosCastleScoreRef.Length;
+            var packet = new ChaosCastleScoreRef(connection.Output.GetSpan(length)[..length]);
+            packet.Success = @success;
+            packet.Type = @type;
+            packet.PlayerName = @playerName;
+            packet.MonsterKillCount = @monsterKillCount;
+            packet.BonusExperience = @bonusExperience;
+            packet.PlayerKillCount = @playerKillCount;
 
             return packet.Header.Length;
         }
@@ -6635,17 +7162,157 @@ public static class ConnectionExtensions
     }
 
     /// <summary>
+    /// Sends a <see cref="DiscordIntegrationInfo" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="isAccountLinked">Defines if the account is linked to a Discord user.</param>
+    /// <param name="isGuildChatBridged">Defines if the chat of the guild of the character is mirrored to a Discord channel.</param>
+    /// <param name="isAllianceChatBridged">Defines if the chat of the alliance of the character is mirrored to a Discord channel.</param>
+    /// <param name="isWorldChatBridged">Defines if the world chat leaves the game for Discord: the server publishes it, so a Discord bot with a world chat channel mirrors it. The server can't tell whether the bot has such a channel.</param>
+    /// <param name="richPresenceApplicationId">The id of the Discord application which the client uses for the Rich Presence. Empty, if the server has none.</param>
+    /// <param name="richPresenceLargeImageKey">The key of the large image of the Rich Presence, as uploaded to the Discord application. Empty for no image.</param>
+    /// <param name="richPresenceSmallImageKey">The key of the small image of the Rich Presence, as uploaded to the Discord application. Empty for no image.</param>
+    /// <param name="inviteUrl">The invite link to the Discord server of the game server, e.g. 'https://discord.gg/abc123'. Empty, if the server has none.</param>
+    /// <param name="linkedUserName">The name of the Discord user which the account is linked to. Empty, if the account isn't linked.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the client requested the Discord integration info, and after the player unlinked the account.
+    /// Causes reaction on client side: The client configures its Discord features with it: the Rich Presence, a button which opens the invite, the account link dialog and the notice that the chat is mirrored.
+    /// </remarks>
+    public static async ValueTask SendDiscordIntegrationInfoAsync(this IConnection? connection, bool @isAccountLinked, bool @isGuildChatBridged, bool @isAllianceChatBridged, bool @isWorldChatBridged, string @richPresenceApplicationId, string @richPresenceLargeImageKey, string @richPresenceSmallImageKey, string @inviteUrl, string @linkedUserName)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = DiscordIntegrationInfoRef.Length;
+            var packet = new DiscordIntegrationInfoRef(connection.Output.GetSpan(length)[..length]);
+            packet.IsAccountLinked = @isAccountLinked;
+            packet.IsGuildChatBridged = @isGuildChatBridged;
+            packet.IsAllianceChatBridged = @isAllianceChatBridged;
+            packet.IsWorldChatBridged = @isWorldChatBridged;
+            packet.RichPresenceApplicationId = @richPresenceApplicationId;
+            packet.RichPresenceLargeImageKey = @richPresenceLargeImageKey;
+            packet.RichPresenceSmallImageKey = @richPresenceSmallImageKey;
+            packet.InviteUrl = @inviteUrl;
+            packet.LinkedUserName = @linkedUserName;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="DiscordLinkCode" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <param name="linkCode">The one-time code, e.g. 'ABCD-EFGH'. The player enters it in Discord with '/link'.</param>
+    /// <param name="validMinutes">The number of minutes the code is valid.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the client requested a code to link the account to a Discord user.
+    /// Causes reaction on client side: The client shows the code, so that the player can enter it in Discord.
+    /// </remarks>
+    public static async ValueTask SendDiscordLinkCodeAsync(this IConnection? connection, DiscordLinkCode.DiscordLinkCodeResult @result, string @linkCode, byte @validMinutes)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = DiscordLinkCodeRef.Length;
+            var packet = new DiscordLinkCodeRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+            packet.LinkCode = @linkCode;
+            packet.ValidMinutes = @validMinutes;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="RoundTripResponse" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="token">The token of the request.</param>
+    /// <remarks>
+    /// Is sent by the server when: Right after the client sent a RoundTripRequest.
+    /// Causes reaction on client side: The client takes the time since it sent the request with this token as the round trip time, e.g. to show the player's ping.
+    /// </remarks>
+    public static async ValueTask SendRoundTripResponseAsync(this IConnection? connection, uint @token)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = RoundTripResponseRef.Length;
+            var packet = new RoundTripResponseRef(connection.Output.GetSpan(length)[..length]);
+            packet.Token = @token;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="ExternalChatMessage" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="source">The source.</param>
+    /// <param name="scope">The scope.</param>
+    /// <param name="senderName">The name of the sender, without a prefix. It's not a character name, so it can't be whispered.</param>
+    /// <param name="message">The message.</param>
+    /// <remarks>
+    /// Is sent by the server when: A message was written outside of the game, e.g. in a Discord channel which is bound to the chat of a guild, an alliance or the world chat. It's only sent to clients which requested the DiscordIntegrationInfo before; other clients get it as normal chat message, with a prefix in front of the sender.
+    /// Causes reaction on client side: The client shows the message in the chat of its scope, marked with its source, so that it can't be mistaken for a message of a character.
+    /// </remarks>
+    public static async ValueTask SendExternalChatMessageAsync(this IConnection? connection, ExternalChatMessage.ExternalChatSource @source, ExternalChatMessage.ExternalChatScope @scope, string @senderName, string @message)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ExternalChatMessageRef.GetRequiredSize(message);
+            var packet = new ExternalChatMessageRef(connection.Output.GetSpan(length)[..length]);
+            packet.Source = @source;
+            packet.Scope = @scope;
+            packet.SenderName = @senderName;
+            packet.Message = @message;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Sends a <see cref="EventChipRegistrationResult" /> to this connection.
     /// </summary>
     /// <param name="connection">The connection.</param>
     /// <param name="result">The result.</param>
     /// <param name="registeredCount">The registered count.</param>
-    /// <param name="remainingInventoryCount">The remaining inventory count.</param>
+    /// <param name="remainingInventoryCount">For the Lena event (Result = 1), the client interprets this as the first lottery (muto) number.</param>
+    /// <param name="mutoNumber2">The second lottery (muto) number for the Lena event; -1 if not available.</param>
+    /// <param name="mutoNumber3">The third lottery (muto) number for the Lena event; -1 if not available.</param>
     /// <remarks>
     /// Is sent by the server when: The player receives the result of registering Rena or Event Chips at the Golden Archer NPC.
     /// Causes reaction on client side: The client updates the Golden Archer interface with total registered count and remaining count in inventory.
     /// </remarks>
-    public static async ValueTask SendEventChipRegistrationResultAsync(this IConnection? connection, byte @result, uint @registeredCount, ushort @remainingInventoryCount)
+    public static async ValueTask SendEventChipRegistrationResultAsync(this IConnection? connection, byte @result, uint @registeredCount, ushort @remainingInventoryCount, ushort @mutoNumber2 = 0xFFFF, ushort @mutoNumber3 = 0xFFFF)
     {
         if (connection is null)
         {
@@ -6659,6 +7326,8 @@ public static class ConnectionExtensions
             packet.Result = @result;
             packet.RegisteredCount = @registeredCount;
             packet.RemainingInventoryCount = @remainingInventoryCount;
+            packet.MutoNumber2 = @mutoNumber2;
+            packet.MutoNumber3 = @mutoNumber3;
 
             return packet.Header.Length;
         }
@@ -8536,6 +9205,1384 @@ public static class ConnectionExtensions
             packet.Year = @year;
             packet.YearId = @yearId;
 
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="ChecksumRequest" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="key">The key.</param>
+    /// <remarks>
+    /// Is sent by the server when: The server requests a checksum of the client executable.
+    /// Causes reaction on client side: The client calculates the checksum for the given key and answers with a ChecksumResponse (C3 03).
+    /// </remarks>
+    public static async ValueTask SendChecksumRequestAsync(this IConnection? connection, ushort @key)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ChecksumRequestRef.Length;
+            var packet = new ChecksumRequestRef(connection.Output.GetSpan(length)[..length]);
+            packet.Key = @key;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="WhisperResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="success">The success.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a whisper message could not be delivered.
+    /// Causes reaction on client side: If Success is false, the client shows a message that the receiver is not online.
+    /// </remarks>
+    public static async ValueTask SendWhisperResultAsync(this IConnection? connection, bool @success)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = WhisperResultRef.Length;
+            var packet = new WhisperResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Success = @success;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="Notification2B" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="flag">The flag.</param>
+    /// <remarks>
+    /// Is sent by the server when: Unidentified notification; the client only evaluates one flag.
+    /// Causes reaction on client side: The client shows one of two messages, depending on the flag.
+    /// </remarks>
+    public static async ValueTask SendNotification2BAsync(this IConnection? connection, bool @flag)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = Notification2BRef.Length;
+            var packet = new Notification2BRef(connection.Output.GetSpan(length)[..length]);
+            packet.Flag = @flag;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="ItemRepairResponse" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="money">The money of the player after the repair. 0 means the repair failed.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player repaired an item.
+    /// Causes reaction on client side: If Money is not 0, the client sets the inventory money to this value and plays the repair sound.
+    /// </remarks>
+    public static async ValueTask SendItemRepairResponseAsync(this IConnection? connection, uint @money)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ItemRepairResponseRef.Length;
+            var packet = new ItemRepairResponseRef(connection.Output.GetSpan(length)[..length]);
+            packet.Money = @money;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="PlayerShopTitleChanged" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="playerId">The player id.</param>
+    /// <param name="shopTitle">The shop title.</param>
+    /// <param name="playerName">The player name.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a player changed the title of his personal store.
+    /// Causes reaction on client side: The client updates the shop title above the player.
+    /// </remarks>
+    public static async ValueTask SendPlayerShopTitleChangedAsync(this IConnection? connection, ushort @playerId, string @shopTitle, string @playerName)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = PlayerShopTitleChangedRef.Length;
+            var packet = new PlayerShopTitleChangedRef(connection.Output.GetSpan(length)[..length]);
+            packet.PlayerId = @playerId;
+            packet.ShopTitle = @shopTitle;
+            packet.PlayerName = @playerName;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="PartyRequestResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a party request could not be fulfilled or a party action finished.
+    /// Causes reaction on client side: The client shows a message depending on the result (0 to 8).
+    /// </remarks>
+    public static async ValueTask SendPartyRequestResultAsync(this IConnection? connection, byte @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = PartyRequestResultRef.Length;
+            var packet = new PartyRequestResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="PartyMemberItemPickedUp" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="playerId">The player id.</param>
+    /// <param name="itemInfo">Bits 0-12: item number (group * 512 + number); bit 13: excellent; bit 14: ancient; bit 15: 380 option; bit 16/17: further option flags evaluated by the client.</param>
+    /// <param name="itemLevel">The item level.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a party member picked up an item.
+    /// Causes reaction on client side: The client shows a message with the item name.
+    /// </remarks>
+    public static async ValueTask SendPartyMemberItemPickedUpAsync(this IConnection? connection, ushort @playerId, uint @itemInfo, byte @itemLevel)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = PartyMemberItemPickedUpRef.Length;
+            var packet = new PartyMemberItemPickedUpRef(connection.Output.GetSpan(length)[..length]);
+            packet.PlayerId = @playerId;
+            packet.ItemInfo = @itemInfo;
+            packet.ItemLevel = @itemLevel;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="ViewportPreviewObjects" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="objectCount">The object count.</param>
+    /// <param name="objects">Entries of variable size, 25 + BuffCount bytes each: Kind (1 = player, 2/3 = monster/NPC) @0, class (player) or monster number (BE, monster/NPC) @1-2, object id (BE, highest bit masked) @3-4, X @5, Y @6, appearance (17 bytes, player) @7, BuffCount @24, buff ids @25.</param>
+    /// <remarks>
+    /// Is sent by the server when: The server sends preview objects (e.g. players or monsters of an event map) to be shown.
+    /// Causes reaction on client side: The client adds the objects to the scene.
+    /// </remarks>
+    public static async ValueTask SendViewportPreviewObjectsAsync(this IConnection? connection, byte @objectCount, Memory<byte> @objects)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ViewportPreviewObjectsRef.GetRequiredSize(objects.Length);
+            var packet = new ViewportPreviewObjectsRef(connection.Output.GetSpan(length)[..length]);
+            packet.ObjectCount = @objectCount;
+            @objects.Span.CopyTo(packet.Objects);
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="PingRequest" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <remarks>
+    /// Is sent by the server when: The server checks if the client is still responsive.
+    /// Causes reaction on client side: The client answers immediately with C1 71.
+    /// </remarks>
+    public static async ValueTask SendPingRequestAsync(this IConnection? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = PingRequestRef.Length;
+            var packet = new PingRequestRef(connection.Output.GetSpan(length)[..length]);
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="GameGuardAuthRequest" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="data">The data.</param>
+    /// <remarks>
+    /// Is sent by the server when: The server sends an authentication query of the anti cheat system (nProtect GameGuard).
+    /// Causes reaction on client side: The client passes the data to GameGuard; the answer is sent as C3 73 00.
+    /// </remarks>
+    public static async ValueTask SendGameGuardAuthRequestAsync(this IConnection? connection, Memory<byte> @data)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = GameGuardAuthRequestRef.GetRequiredSize(data.Length);
+            var packet = new GameGuardAuthRequestRef(connection.Output.GetSpan(length)[..length]);
+            @data.Span.CopyTo(packet.Data);
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="MapMoveChecksumKey" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="key">The key.</param>
+    /// <remarks>
+    /// Is sent by the server when: After entering the game, the server sends the key for the map move (warp) command.
+    /// Causes reaction on client side: The client stores the key and uses it for the WarpCommandRequest.
+    /// </remarks>
+    public static async ValueTask SendMapMoveChecksumKeyAsync(this IConnection? connection, uint @key)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = MapMoveChecksumKeyRef.Length;
+            var packet = new MapMoveChecksumKeyRef(connection.Output.GetSpan(length)[..length]);
+            packet.Key = @key;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="MapMoveResponse" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a warp command request.
+    /// Causes reaction on client side: The 1.04d client does not read any payload of this packet.
+    /// </remarks>
+    public static async ValueTask SendMapMoveResponseAsync(this IConnection? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = MapMoveResponseRef.Length;
+            var packet = new MapMoveResponseRef(connection.Output.GetSpan(length)[..length]);
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="EventChipCount" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="count">-1 keeps the current value.</param>
+    /// <remarks>
+    /// Is sent by the server when: After event chips were registered.
+    /// Causes reaction on client side: The client updates the shown count of registered event chips.
+    /// </remarks>
+    public static async ValueTask SendEventChipCountAsync(this IConnection? connection, uint @count)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = EventChipCountRef.Length;
+            var packet = new EventChipCountRef(connection.Output.GetSpan(length)[..length]);
+            packet.Count = @count;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="MutoNumbers" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="number1">The number 1.</param>
+    /// <param name="number2">The number 2.</param>
+    /// <param name="number3">The number 3.</param>
+    /// <remarks>
+    /// Is sent by the server when: The server sends the lottery (muto) numbers of the Lena event.
+    /// Causes reaction on client side: The client stores the numbers if none of them is -1.
+    /// </remarks>
+    public static async ValueTask SendMutoNumbersAsync(this IConnection? connection, ushort @number1, ushort @number2, ushort @number3)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = MutoNumbersRef.Length;
+            var packet = new MutoNumbersRef(connection.Output.GetSpan(length)[..length]);
+            packet.Number1 = @number1;
+            packet.Number2 = @number2;
+            packet.Number3 = @number3;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="ServerImmigrationResponse" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a server immigration (transfer) request.
+    /// Causes reaction on client side: The client shows a message depending on the result.
+    /// </remarks>
+    public static async ValueTask SendServerImmigrationResponseAsync(this IConnection? connection, byte @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ServerImmigrationResponseRef.Length;
+            var packet = new ServerImmigrationResponseRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="ExperienceGainedLarge" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="killedObjectId">The killed object id.</param>
+    /// <param name="addedExperienceHigh">The upper 16 bits of the added experience.</param>
+    /// <param name="addedExperienceLow">The lower 16 bits of the added experience.</param>
+    /// <param name="damageOfLastHit">The damage of last hit.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a player gained experience which does not fit into 16 bits.
+    /// Causes reaction on client side: The client adds the experience and shows the damage of the last hit.
+    /// </remarks>
+    public static async ValueTask SendExperienceGainedLargeAsync(this IConnection? connection, ushort @killedObjectId, ushort @addedExperienceHigh, ushort @addedExperienceLow, ushort @damageOfLastHit)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ExperienceGainedLargeRef.Length;
+            var packet = new ExperienceGainedLargeRef(connection.Output.GetSpan(length)[..length]);
+            packet.KilledObjectId = @killedObjectId;
+            packet.AddedExperienceHigh = @addedExperienceHigh;
+            packet.AddedExperienceLow = @addedExperienceLow;
+            packet.DamageOfLastHit = @damageOfLastHit;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="PlaySoundEffect" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="effectNumber">The effect number.</param>
+    /// <remarks>
+    /// Is sent by the server when: The server wants the client to play a sound effect.
+    /// Causes reaction on client side: The client plays the sound effect.
+    /// </remarks>
+    public static async ValueTask SendPlaySoundEffectAsync(this IConnection? connection, ushort @effectNumber)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = PlaySoundEffectRef.Length;
+            var packet = new PlaySoundEffectRef(connection.Output.GetSpan(length)[..length]);
+            packet.EffectNumber = @effectNumber;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="MiniGameEventCount" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="eventType">The event type.</param>
+    /// <param name="remainingEnterCount">The remaining enter count.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested the remaining entry count of a mini game event.
+    /// Causes reaction on client side: The client shows the remaining entry count.
+    /// </remarks>
+    public static async ValueTask SendMiniGameEventCountAsync(this IConnection? connection, byte @eventType, byte @remainingEnterCount)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = MiniGameEventCountRef.Length;
+            var packet = new MiniGameEventCountRef(connection.Output.GetSpan(length)[..length]);
+            packet.EventType = @eventType;
+            packet.RemainingEnterCount = @remainingEnterCount;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="DuelChannelQuitResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested to leave a duel channel as spectator.
+    /// Causes reaction on client side: If Result is 0, the client closes the duel spectator view.
+    /// </remarks>
+    public static async ValueTask SendDuelChannelQuitResultAsync(this IConnection? connection, byte @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = DuelChannelQuitResultRef.Length;
+            var packet = new DuelChannelQuitResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="MapServerChangeInfo" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="ipAddress">The ip address.</param>
+    /// <param name="port">The port.</param>
+    /// <param name="serverGroup">The server group.</param>
+    /// <param name="authenticationCode1">The authentication code 1.</param>
+    /// <param name="authenticationCode2">The authentication code 2.</param>
+    /// <param name="authenticationCode3">The authentication code 3.</param>
+    /// <param name="authenticationCode4">The authentication code 4.</param>
+    /// <remarks>
+    /// Is sent by the server when: When the player has to change to another game server, e.g. for a map which is hosted on another server.
+    /// Causes reaction on client side: The client connects to the given server and authenticates with ServerChangeAuthentication (B1 01). Port 0 means the change failed.
+    /// </remarks>
+    public static async ValueTask SendMapServerChangeInfoAsync(this IConnection? connection, string @ipAddress, ushort @port, ushort @serverGroup, uint @authenticationCode1, uint @authenticationCode2, uint @authenticationCode3, uint @authenticationCode4)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = MapServerChangeInfoRef.Length;
+            var packet = new MapServerChangeInfoRef(connection.Output.GetSpan(length)[..length]);
+            packet.IpAddress = @ipAddress;
+            packet.Port = @port;
+            packet.ServerGroup = @serverGroup;
+            packet.AuthenticationCode1 = @authenticationCode1;
+            packet.AuthenticationCode2 = @authenticationCode2;
+            packet.AuthenticationCode3 = @authenticationCode3;
+            packet.AuthenticationCode4 = @authenticationCode4;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="MapServerChangeResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the authentication at the new game server.
+    /// Causes reaction on client side: The 1.04d client does not read any payload of this packet.
+    /// </remarks>
+    public static async ValueTask SendMapServerChangeResultAsync(this IConnection? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = MapServerChangeResultRef.Length;
+            var packet = new MapServerChangeResultRef(connection.Output.GetSpan(length)[..length]);
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="KillCountUpdate" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="killCount">The kill count.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the kill count of the character changed.
+    /// Causes reaction on client side: The client stores the kill count (0 resets it).
+    /// </remarks>
+    public static async ValueTask SendKillCountUpdateAsync(this IConnection? connection, byte @killCount)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = KillCountUpdateRef.Length;
+            var packet = new KillCountUpdateRef(connection.Output.GetSpan(length)[..length]);
+            packet.KillCount = @killCount;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="LahapJewelMixResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested to combine jewels at Lahap.
+    /// Causes reaction on client side: The client shows a message depending on the result.
+    /// </remarks>
+    public static async ValueTask SendLahapJewelMixResultAsync(this IConnection? connection, byte @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = LahapJewelMixResultRef.Length;
+            var packet = new LahapJewelMixResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="LahapJewelUnmixResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested to split a jewel bundle at Lahap.
+    /// Causes reaction on client side: The client shows a message depending on the result.
+    /// </remarks>
+    public static async ValueTask SendLahapJewelUnmixResultAsync(this IConnection? connection, byte @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = LahapJewelUnmixResultRef.Length;
+            var packet = new LahapJewelUnmixResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="LuckyCoinCount" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="count">The count.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested the count of registered lucky coins.
+    /// Causes reaction on client side: The client shows the count.
+    /// </remarks>
+    public static async ValueTask SendLuckyCoinCountAsync(this IConnection? connection, uint @count)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = LuckyCoinCountRef.Length;
+            var packet = new LuckyCoinCountRef(connection.Output.GetSpan(length)[..length]);
+            packet.Count = @count;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="LuckyCoinRegistrationResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <param name="count">The count.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player registered a lucky coin.
+    /// Causes reaction on client side: The client shows the result and the new count.
+    /// </remarks>
+    public static async ValueTask SendLuckyCoinRegistrationResultAsync(this IConnection? connection, byte @result, uint @count)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = LuckyCoinRegistrationResultRef.Length;
+            var packet = new LuckyCoinRegistrationResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+            packet.Count = @count;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="LuckyCoinExchangeResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested to exchange lucky coins.
+    /// Causes reaction on client side: The client shows a message depending on the result.
+    /// </remarks>
+    public static async ValueTask SendLuckyCoinExchangeResultAsync(this IConnection? connection, byte @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = LuckyCoinExchangeResultRef.Length;
+            var packet = new LuckyCoinExchangeResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="InventoryItemEquipResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="inventorySlot">The inventory slot.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested to (un)equip an item which is used inside the inventory (BF 20).
+    /// Causes reaction on client side: The client updates the state of the item.
+    /// </remarks>
+    public static async ValueTask SendInventoryItemEquipResultAsync(this IConnection? connection, byte @inventorySlot, byte @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = InventoryItemEquipResultRef.Length;
+            var packet = new InventoryItemEquipResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.InventorySlot = @inventorySlot;
+            packet.Result = @result;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="KanturuRefineryState" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="state">The state.</param>
+    /// <param name="detailState">The detail state.</param>
+    /// <remarks>
+    /// Is sent by the server when: During the kanturu event.
+    /// Causes reaction on client side: The client updates the state of the third kanturu stage.
+    /// </remarks>
+    public static async ValueTask SendKanturuRefineryStateAsync(this IConnection? connection, byte @state, byte @detailState)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = KanturuRefineryStateRef.Length;
+            var packet = new KanturuRefineryStateRef(connection.Output.GetSpan(length)[..length]);
+            packet.State = @state;
+            packet.DetailState = @detailState;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CashShopSendCashGiftResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a cash gift was sent.
+    /// Causes reaction on client side: The 1.04d client does not read any payload of this packet.
+    /// </remarks>
+    public static async ValueTask SendCashShopSendCashGiftResultAsync(this IConnection? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CashShopSendCashGiftResultRef.Length;
+            var packet = new CashShopSendCashGiftResultRef(connection.Output.GetSpan(length)[..length]);
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CashShopBuyPossibilityResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a cash shop buy check.
+    /// Causes reaction on client side: The 1.04d client does not read any payload of this packet.
+    /// </remarks>
+    public static async ValueTask SendCashShopBuyPossibilityResultAsync(this IConnection? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CashShopBuyPossibilityResultRef.Length;
+            var packet = new CashShopBuyPossibilityResultRef(connection.Output.GetSpan(length)[..length]);
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CashShopItemLeftCount" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a request of the remaining count of a limited item.
+    /// Causes reaction on client side: The 1.04d client does not read any payload of this packet.
+    /// </remarks>
+    public static async ValueTask SendCashShopItemLeftCountAsync(this IConnection? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CashShopItemLeftCountRef.Length;
+            var packet = new CashShopItemLeftCountRef(connection.Output.GetSpan(length)[..length]);
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="PeriodItemListCount" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <remarks>
+    /// Is sent by the server when: Before the list of period (time limited) items.
+    /// Causes reaction on client side: The 1.04d client does not read any payload of this packet.
+    /// </remarks>
+    public static async ValueTask SendPeriodItemListCountAsync(this IConnection? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = PeriodItemListCountRef.Length;
+            var packet = new PeriodItemListCountRef(connection.Output.GetSpan(length)[..length]);
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="PeriodItemInfo" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="itemSlot">The item slot.</param>
+    /// <param name="expirationDate">The expiration date.</param>
+    /// <remarks>
+    /// Is sent by the server when: For each period (time limited) item of the character.
+    /// Causes reaction on client side: The client stores the expiration date for the item at the given slot (inventory slots below 12 are equipped items).
+    /// </remarks>
+    public static async ValueTask SendPeriodItemInfoAsync(this IConnection? connection, ushort @itemSlot, uint @expirationDate)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = PeriodItemInfoRef.Length;
+            var packet = new PeriodItemInfoRef(connection.Output.GetSpan(length)[..length]);
+            packet.ItemSlot = @itemSlot;
+            packet.ExpirationDate = @expirationDate;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CashShopEventItemListCount" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="count">The count.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested the event item list.
+    /// Causes reaction on client side: The client prepares the event item list.
+    /// </remarks>
+    public static async ValueTask SendCashShopEventItemListCountAsync(this IConnection? connection, ushort @count)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CashShopEventItemListCountRef.Length;
+            var packet = new CashShopEventItemListCountRef(connection.Output.GetSpan(length)[..length]);
+            packet.Count = @count;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CashShopEventItemList" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <remarks>
+    /// Is sent by the server when: For the event item list of the cash shop.
+    /// Causes reaction on client side: The 1.04d client does not read any payload of this packet.
+    /// </remarks>
+    public static async ValueTask SendCashShopEventItemListAsync(this IConnection? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CashShopEventItemListRef.Length;
+            var packet = new CashShopEventItemListRef(connection.Output.GetSpan(length)[..length]);
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="GuildRoleAssignResponse" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="type">The type.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a guild master requested to assign a role (e.g. battle master) to a guild member.
+    /// Causes reaction on client side: The client shows a message depending on type and result.
+    /// </remarks>
+    public static async ValueTask SendGuildRoleAssignResponseAsync(this IConnection? connection, byte @type, byte @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = GuildRoleAssignResponseRef.Length;
+            var packet = new GuildRoleAssignResponseRef(connection.Output.GetSpan(length)[..length]);
+            packet.Type = @type;
+            packet.Result = @result;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="AccountPasswordQuestion" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <param name="question">The question.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested the security question of the account.
+    /// Causes reaction on client side: If Result is 1, the client shows the question.
+    /// </remarks>
+    public static async ValueTask SendAccountPasswordQuestionAsync(this IConnection? connection, byte @result, string @question)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = AccountPasswordQuestionRef.Length;
+            var packet = new AccountPasswordQuestionRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+            packet.Question = @question;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="AccountPasswordAnswerResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <param name="text">The text.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player answered the security question of the account.
+    /// Causes reaction on client side: If Result is 1, the client shows the returned text.
+    /// </remarks>
+    public static async ValueTask SendAccountPasswordAnswerResultAsync(this IConnection? connection, byte @result, string @text)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = AccountPasswordAnswerResultRef.Length;
+            var packet = new AccountPasswordAnswerResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+            packet.Text = @text;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="AccountPasswordChangeResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested to change the account password.
+    /// Causes reaction on client side: The client shows a message depending on the result (0 to 3).
+    /// </remarks>
+    public static async ValueTask SendAccountPasswordChangeResultAsync(this IConnection? connection, byte @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = AccountPasswordChangeResultRef.Length;
+            var packet = new AccountPasswordChangeResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="GameServerChannelResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <param name="value">The value.</param>
+    /// <remarks>
+    /// Is sent by the server when: Answer to the client packet C1 F1 06 which is sent from the game server channel message box. Purpose not fully identified.
+    /// Causes reaction on client side: If Result is 1, the client continues with the given value.
+    /// </remarks>
+    public static async ValueTask SendGameServerChannelResultAsync(this IConnection? connection, byte @result, byte @value)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = GameServerChannelResultRef.Length;
+            var packet = new GameServerChannelResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+            packet.Value = @value;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="PlayerEquipment" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="playerId">The player id.</param>
+    /// <param name="appearance">Same encoding as the appearance in the character list; the first (class) byte is not evaluated.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the equipment of a player in the viewport changed.
+    /// Causes reaction on client side: The client updates the appearance of the player.
+    /// </remarks>
+    public static async ValueTask SendPlayerEquipmentAsync(this IConnection? connection, ushort @playerId, Memory<byte> @appearance)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = PlayerEquipmentRef.Length;
+            var packet = new PlayerEquipmentRef(connection.Output.GetSpan(length)[..length]);
+            packet.PlayerId = @playerId;
+            @appearance.Span.CopyTo(packet.Appearance);
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="CharacterRenameResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="oldName">The old name.</param>
+    /// <param name="newName">The new name.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player requested to rename a character.
+    /// Causes reaction on client side: If Result is 0, the client renames the character to NewName; otherwise it shows an error.
+    /// </remarks>
+    public static async ValueTask SendCharacterRenameResultAsync(this IConnection? connection, string @oldName, string @newName, byte @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = CharacterRenameResultRef.Length;
+            var packet = new CharacterRenameResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.OldName = @oldName;
+            packet.NewName = @newName;
+            packet.Result = @result;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="SoccerMatchResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="type">The type.</param>
+    /// <param name="team1Name">The team 1 name.</param>
+    /// <param name="team1Score">The team 1 score.</param>
+    /// <param name="team2Name">The team 2 name.</param>
+    /// <param name="team2Score">The team 2 score.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a battle soccer match ended.
+    /// Causes reaction on client side: The client shows the result.
+    /// </remarks>
+    public static async ValueTask SendSoccerMatchResultAsync(this IConnection? connection, byte @type, string @team1Name, ushort @team1Score, string @team2Name, ushort @team2Score)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = SoccerMatchResultRef.Length;
+            var packet = new SoccerMatchResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Type = @type;
+            packet.Team1Name = @team1Name;
+            packet.Team1Score = @team1Score;
+            packet.Team2Name = @team2Name;
+            packet.Team2Score = @team2Score;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="SoccerGoal" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a goal in battle soccer.
+    /// Causes reaction on client side: The 1.04d client does not read any payload of this packet.
+    /// </remarks>
+    public static async ValueTask SendSoccerGoalAsync(this IConnection? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = SoccerGoalRef.Length;
+            var packet = new SoccerGoalRef(connection.Output.GetSpan(length)[..length]);
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="QuestEventLimitResult" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="result">The result.</param>
+    /// <remarks>
+    /// Is sent by the server when: After a quest request was limited by an event condition.
+    /// Causes reaction on client side: If Result is 1, the client shows a message.
+    /// </remarks>
+    public static async ValueTask SendQuestEventLimitResultAsync(this IConnection? connection, byte @result)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = QuestEventLimitResultRef.Length;
+            var packet = new QuestEventLimitResultRef(connection.Output.GetSpan(length)[..length]);
+            packet.Result = @result;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="QuestStartedByItem" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="questIndex">Quest number in the lower and group in the upper 16 bits.</param>
+    /// <remarks>
+    /// Is sent by the server when: After the player used an item which starts a quest.
+    /// Causes reaction on client side: The client requests the quest (QuestSelectRequest, F6 0A) with the given quest index.
+    /// </remarks>
+    public static async ValueTask SendQuestStartedByItemAsync(this IConnection? connection, uint @questIndex)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = QuestStartedByItemRef.Length;
+            var packet = new QuestStartedByItemRef(connection.Output.GetSpan(length)[..length]);
+            packet.QuestIndex = @questIndex;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="ActiveQuestListReady" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <remarks>
+    /// Is sent by the server when: Before the active quest list.
+    /// Causes reaction on client side: The 1.04d client does not read any payload of this packet.
+    /// </remarks>
+    public static async ValueTask SendActiveQuestListReadyAsync(this IConnection? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ActiveQuestListReadyRef.Length;
+            var packet = new ActiveQuestListReadyRef(connection.Output.GetSpan(length)[..length]);
             return packet.Header.Length;
         }
 

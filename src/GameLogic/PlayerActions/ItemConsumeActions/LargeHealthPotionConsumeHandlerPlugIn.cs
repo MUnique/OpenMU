@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
-/// Consume handler for big health potions.
+/// Consume handler for large health potions.
 /// </summary>
 [Guid("5035BBF5-A45D-454F-9D15-4DB6F725DCFB")]
 [PlugIn]

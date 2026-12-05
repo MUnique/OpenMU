@@ -14,6 +14,8 @@ using Microsoft.JSInterop;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Pages.MerchantShop;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
 using MUnique.OpenMU.Web.Shared.Services;
@@ -21,17 +23,24 @@ using MUnique.OpenMU.Web.Shared.Services;
 /// <summary>
 /// Razor page which shows objects of the specified type in a grid.
 /// </summary>
-public partial class Merchants : ComponentBase, IAsyncDisposable
+public partial class Merchants : ComponentBase, IDisposable
 {
     private readonly PaginationState _merchantPagination = new() { ItemsPerPage = 20 };
     private readonly PaginationState _itemPagination = new() { ItemsPerPage = 20 };
+    private readonly CancellationTokenSource _disposeCts = new();
+    private readonly MerchantShopExportImportService _shopExportImportService = new();
 
-    private Task? _loadTask;
-    private CancellationTokenSource? _disposeCts;
     private List<MerchantStorageViewModel>? _viewModels;
     private MerchantStorageViewModel? _selectedMerchant;
     private IContext? _persistenceContext;
     private IDisposable? _navigationLockDisposable;
+    private int _shopEditorRevision;
+
+    /// <summary>
+    /// Gets or sets the guard which checks the permission of the current user before saving.
+    /// </summary>
+    [Inject]
+    public AdminPolicyGuard PolicyGuard { get; set; } = null!;
 
     /// <summary>
     /// Gets or sets the data source.
@@ -78,43 +87,33 @@ public partial class Merchants : ComponentBase, IAsyncDisposable
     private IQueryable<MerchantStorageViewModel>? ViewModels => this._viewModels?.AsQueryable();
 
     /// <inheritdoc />
-    public async ValueTask DisposeAsync()
+    public void Dispose()
     {
         this._navigationLockDisposable?.Dispose();
         this._navigationLockDisposable = null;
 
-        await (this._disposeCts?.CancelAsync() ?? Task.CompletedTask).ConfigureAwait(false);
-        this._disposeCts?.Dispose();
-        this._disposeCts = null;
-
-        try
-        {
-            await (this._loadTask ?? Task.CompletedTask).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-            // we can ignore that ...
-        }
-        catch
-        {
-            // and we should not throw exceptions in the dispose method ...
-        }
+        this._disposeCts.Cancel();
+        this._disposeCts.Dispose();
     }
 
     /// <inheritdoc />
-    protected override Task OnInitializedAsync()
+    protected override async Task OnInitializedAsync()
     {
+        await base.OnInitializedAsync().ConfigureAwait(true);
         this._navigationLockDisposable = this.NavigationManager.RegisterLocationChangingHandler(this.OnBeforeInternalNavigationAsync);
-        return base.OnInitializedAsync();
+
+        // Awaited within the component lifecycle, so Blazor renders the loading state first and
+        // re-renders on completion - and ignores the completion if the component is gone by then.
+        await this.LoadDataAsync(this._disposeCts.Token).ConfigureAwait(true);
     }
 
-    /// <inheritdoc />
-    protected override async Task OnParametersSetAsync()
+    private static string FormatProblems(IReadOnlyList<string> problems)
     {
-        var cts = new CancellationTokenSource();
-        this._disposeCts = cts;
-        this._loadTask = Task.Run(() => this.LoadDataAsync(cts.Token));
-        await base.OnParametersSetAsync().ConfigureAwait(true);
+        const int maxShownProblems = 5;
+        var text = string.Join(" ", problems.Take(maxShownProblems));
+        return problems.Count > maxShownProblems
+            ? $"{text} (+{problems.Count - maxShownProblems} more)"
+            : text;
     }
 
     private async ValueTask OnBeforeInternalNavigationAsync(LocationChangingContext context)
@@ -155,12 +154,14 @@ public partial class Merchants : ComponentBase, IAsyncDisposable
                 .Select(o => new MerchantStorageViewModel(o))
                 .OrderBy(o => o.Name)
                 .ToList();
-
-            await this.InvokeAsync(this.StateHasChanged).ConfigureAwait(true);
         }
         catch (OperationCanceledException)
         {
             // Expected when navigating away - ignore
+        }
+        catch (ObjectDisposedException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The component (and its circuit) got disposed while loading - ignore
         }
         catch (Exception ex)
         {
@@ -176,6 +177,12 @@ public partial class Merchants : ComponentBase, IAsyncDisposable
 
     private async Task OnSaveButtonClickAsync()
     {
+        if (!await this.PolicyGuard.IsAuthorizedAsync(AdminPolicies.Administrator).ConfigureAwait(true))
+        {
+            this.ToastService.ShowError(Resources.ChangeNotPermitted);
+            return;
+        }
+
         try
         {
             if (this._persistenceContext is { } context)
@@ -202,7 +209,7 @@ public partial class Merchants : ComponentBase, IAsyncDisposable
         {
             var previousMerchantId = this._selectedMerchant?.Id;
             await this.DataSource.DiscardChangesAsync().ConfigureAwait(true);
-            await this.LoadDataAsync(this._disposeCts?.Token ?? default).ConfigureAwait(true);
+            await this.LoadDataAsync(this._disposeCts.Token).ConfigureAwait(true);
             if (previousMerchantId is { } id && this._viewModels is not null)
             {
                 this._selectedMerchant = this._viewModels.FirstOrDefault(vm => vm.Id == id);
@@ -228,6 +235,79 @@ public partial class Merchants : ComponentBase, IAsyncDisposable
         }
 
         this._selectedMerchant = null;
+    }
+
+    private string BuildShopExport()
+    {
+        if (this._selectedMerchant is not { } merchant)
+        {
+            throw new InvalidOperationException("No merchant is selected.");
+        }
+
+        return this._shopExportImportService.BuildExport(merchant.Merchant);
+    }
+
+    private async Task ImportShopAsync(string json)
+    {
+        if (this._selectedMerchant is not { } merchant || this._persistenceContext is not { } context)
+        {
+            return;
+        }
+
+        if (!await this.PolicyGuard.IsAuthorizedAsync(AdminPolicies.Administrator).ConfigureAwait(true))
+        {
+            this.ToastService.ShowError(Resources.ChangeNotPermitted);
+            return;
+        }
+
+        var isConfirmed = await this.JavaScript.InvokeAsync<bool>(
+                "window.confirm",
+                string.Format(Resources.ShopImportQuestion, merchant.Name))
+            .ConfigureAwait(true);
+        if (!isConfirmed)
+        {
+            return;
+        }
+
+        // The awaits above give the user the chance to select another merchant, or to discard the changes,
+        // which replaces the context and the view models. The replacement must only be applied to what was confirmed.
+        if (!ReferenceEquals(this._selectedMerchant, merchant) || !ReferenceEquals(this._persistenceContext, context))
+        {
+            this.ToastService.ShowWarning(Resources.ShopImportSelectionChanged);
+            return;
+        }
+
+        MerchantShopImportResult? result;
+        try
+        {
+            result = await this._shopExportImportService
+                .TryApplyImportAsync(merchant.Merchant, json, context, this._disposeCts.Token)
+                .ConfigureAwait(true);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            // The shop might be partially replaced, because staged deletions can't be undone.
+            this.Logger.LogError(ex, "Error importing the shop of merchant {merchant}", merchant.Name);
+            this._shopEditorRevision++;
+            this.ToastService.ShowError(Resources.ShopImportFailed);
+            return;
+        }
+
+        if (result is null)
+        {
+            this.ToastService.ShowError(Resources.ShopImportInvalidFile);
+            return;
+        }
+
+        if (result.Problems.Count > 0)
+        {
+            this.ToastService.ShowError(string.Format(Resources.ShopImportRejected, FormatProblems(result.Problems)));
+            return;
+        }
+
+        // The previous items are replaced, so the item editor must not keep a selection and edit view of them.
+        this._shopEditorRevision++;
+        this.ToastService.ShowSuccess(string.Format(Resources.ShopImported, result.ImportedItemCount));
     }
 
     /// <summary>

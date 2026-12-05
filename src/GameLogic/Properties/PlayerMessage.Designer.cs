@@ -115,6 +115,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The chat of your alliance is mirrored to Discord. Members who linked their Discord user can read and write it there..
+        /// </summary>
+        public static string AllianceChatMirrored {
+            get {
+                return ResourceManager.GetString("AllianceChatMirrored", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to You are already in a duel..
         /// </summary>
         public static string AlreadyInDuel {
@@ -178,6 +187,78 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Can&apos;t delete a character while items wait for it whose item type doesn&apos;t exist anymore. Please ask an admin..
+        /// </summary>
+        public static string CantDeleteCharacterWithUndeliverableWaitingItems {
+            get {
+                return ResourceManager.GetString("CantDeleteCharacterWithUndeliverableWaitingItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can&apos;t delete a character while items wait for space in its inventory. Enter the game with it and make room first..
+        /// </summary>
+        public static string CantDeleteCharacterWithWaitingItems {
+            get {
+                return ResourceManager.GetString("CantDeleteCharacterWithWaitingItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can&apos;t delete a guild member. Remove the character from guild first..
+        /// </summary>
+        public static string CantDeleteGuildMember {
+            get {
+                return ResourceManager.GetString("CantDeleteGuildMember", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can&apos;t enter event with equipped item &apos;{0}&apos;..
+        /// </summary>
+        public static string CantEnterEventWithItem {
+            get {
+                return ResourceManager.GetString("CantEnterEventWithItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can&apos;t equip this item during the event..
+        /// </summary>
+        public static string CantEquipItemDuringEvent {
+            get {
+                return ResourceManager.GetString("CantEquipItemDuringEvent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stat reset is only possible in a safezone..
+        /// </summary>
+        public static string CantResetStatsNotInSafezone {
+            get {
+                return ResourceManager.GetString("CantResetStatsNotInSafezone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cannot reset stats with any windows opened..
+        /// </summary>
+        public static string CantResetStatsWithOpenedWindows {
+            get {
+                return ResourceManager.GetString("CantResetStatsWithOpenedWindows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Cannot do reset with any windows opened..
+        /// </summary>
+        public static string CantResetWithOpenedWindows {
+            get {
+                return ResourceManager.GetString("CantResetWithOpenedWindows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to You can now create a character of the class {0}..
         /// </summary>
         public static string CashShopCharacterClassUnlocked {
@@ -201,6 +282,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string CashShopVaultExtended {
             get {
                 return ResourceManager.GetString("CashShopVaultExtended", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The character has no stat attribute &apos;{0}&apos;..
+        /// </summary>
+        public static string CharacterHasNoStatAttribute {
+            get {
+                return ResourceManager.GetString("CharacterHasNoStatAttribute", resourceCulture);
             }
         }
         
@@ -239,375 +329,6 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The Ice Walker appeared! Kill it within one minute, or the following monsters become stronger..
-        /// </summary>
-        public static string DoppelgangerIceWalkerAppeared {
-            get {
-                return ResourceManager.GetString("DoppelgangerIceWalkerAppeared", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The Ice Walker escaped! The following monsters are stronger..
-        /// </summary>
-        public static string DoppelgangerIceWalkerEscaped {
-            get {
-                return ResourceManager.GetString("DoppelgangerIceWalkerEscaped", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The Ice Walker has been defeated!.
-        /// </summary>
-        public static string DoppelgangerIceWalkerKilled {
-            get {
-                return ResourceManager.GetString("DoppelgangerIceWalkerKilled", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Only members of a gens can enter the battle zone..
-        /// </summary>
-        public static string GensBattleZoneMembersOnly {
-            get {
-                return ResourceManager.GetString("GensBattleZoneMembersOnly", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You gained {0} contribution points..
-        /// </summary>
-        public static string GensContributionGainedFormat {
-            get {
-                return ResourceManager.GetString("GensContributionGainedFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You lost {0} contribution points..
-        /// </summary>
-        public static string GensContributionLostFormat {
-            get {
-                return ResourceManager.GetString("GensContributionLostFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You killed {0} too often recently, so you get no contribution points for it..
-        /// </summary>
-        public static string GensKillAbuseLimitFormat {
-            get {
-                return ResourceManager.GetString("GensKillAbuseLimitFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You killed {0} {1} times recently. From {2} kills, you get no contribution points for {0} anymore..
-        /// </summary>
-        public static string GensKillAbuseWarningFormat {
-            get {
-                return ResourceManager.GetString("GensKillAbuseWarningFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You cannot form a party within a battle zone..
-        /// </summary>
-        public static string GensNoPartyInBattleZone {
-            get {
-                return ResourceManager.GetString("GensNoPartyInBattleZone", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You cannot form a party with a member of the opposing gens..
-        /// </summary>
-        public static string GensNoPartyWithOtherGens {
-            get {
-                return ResourceManager.GetString("GensNoPartyWithOtherGens", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Parties are not activated within a battle zone, so you left your party..
-        /// </summary>
-        public static string GensPartyLeftInBattleZone {
-            get {
-                return ResourceManager.GetString("GensPartyLeftInBattleZone", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You have to be a member of a gens to create a guild..
-        /// </summary>
-        public static string GensRequiredToCreateGuild {
-            get {
-                return ResourceManager.GetString("GensRequiredToCreateGuild", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You received {0} Goblin Points for your play time..
-        /// </summary>
-        public static string GoblinPointsForPlayTime {
-            get {
-                return ResourceManager.GetString("GoblinPointsForPlayTime", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You need at least level {0} to enter the Fortress of Imperial Guardian..
-        /// </summary>
-        public static string ImperialGuardianLevelTooLow {
-            get {
-                return ResourceManager.GetString("ImperialGuardianLevelTooLow", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your {0} has been destroyed! You are falling out of the Kanturu Refinery Tower..
-        /// </summary>
-        public static string KanturuRequiredItemDestroyed {
-            get {
-                return ResourceManager.GetString("KanturuRequiredItemDestroyed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The barrier opens — the tower awaits!.
-        /// </summary>
-        public static string KanturuBarrierOpening {
-            get {
-                return ResourceManager.GetString("KanturuBarrierOpening", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Both hands of Maya have appeared! Defeat them both!.
-        /// </summary>
-        public static string KanturuBothMayaHandsAppeared {
-            get {
-                return ResourceManager.GetString("KanturuBothMayaHandsAppeared", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Maya (Left Hand) has appeared! Destroy her!.
-        /// </summary>
-        public static string KanturuMayaLeftHandAppeared {
-            get {
-                return ResourceManager.GetString("KanturuMayaLeftHandAppeared", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Maya's hands have fallen! Collect your loot — the Nightmare awakens in 10 seconds....
-        /// </summary>
-        public static string KanturuMayaHandsFallen {
-            get {
-                return ResourceManager.GetString("KanturuMayaHandsFallen", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Maya rises from the depths of the Refinery Tower!.
-        /// </summary>
-        public static string KanturuMayaRises {
-            get {
-                return ResourceManager.GetString("KanturuMayaRises", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Maya (Right Hand) has appeared! Destroy her!.
-        /// </summary>
-        public static string KanturuMayaRightHandAppeared {
-            get {
-                return ResourceManager.GetString("KanturuMayaRightHandAppeared", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to NIGHTMARE has appeared! Defeat him to claim victory!.
-        /// </summary>
-        public static string KanturuNightmareAppeared {
-            get {
-                return ResourceManager.GetString("KanturuNightmareAppeared", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Nightmare's guardians have appeared! NIGHTMARE awakens in 3 seconds!.
-        /// </summary>
-        public static string KanturuNightmareGuardiansAppeared {
-            get {
-                return ResourceManager.GetString("KanturuNightmareGuardiansAppeared", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Nightmare has teleported! He recovers his full strength!.
-        /// </summary>
-        public static string KanturuNightmareTeleport2 {
-            get {
-                return ResourceManager.GetString("KanturuNightmareTeleport2", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Nightmare teleports again! He is more powerful than ever!.
-        /// </summary>
-        public static string KanturuNightmareTeleport3 {
-            get {
-                return ResourceManager.GetString("KanturuNightmareTeleport3", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Nightmare is at his last stand! Finish him!.
-        /// </summary>
-        public static string KanturuNightmareTeleport4 {
-            get {
-                return ResourceManager.GetString("KanturuNightmareTeleport4", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Phase 1 cleared! Phase 2 begins in 2 minutes....
-        /// </summary>
-        public static string KanturuPhase1Cleared {
-            get {
-                return ResourceManager.GetString("KanturuPhase1Cleared", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Phase 1: Defeat the monsters to unseal Maya's power!.
-        /// </summary>
-        public static string KanturuPhase1Start {
-            get {
-                return ResourceManager.GetString("KanturuPhase1Start", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Phase 2 cleared! Phase 3 begins in 2 minutes....
-        /// </summary>
-        public static string KanturuPhase2Cleared {
-            get {
-                return ResourceManager.GetString("KanturuPhase2Cleared", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Phase 2: More of Maya's minions have arrived!.
-        /// </summary>
-        public static string KanturuPhase2Start {
-            get {
-                return ResourceManager.GetString("KanturuPhase2Start", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Phase 3: The final wave approaches!.
-        /// </summary>
-        public static string KanturuPhase3Start {
-            get {
-                return ResourceManager.GetString("KanturuPhase3Start", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The Kanturu Tower has closed..
-        /// </summary>
-        public static string KanturuTowerClosed {
-            get {
-                return ResourceManager.GetString("KanturuTowerClosed", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The Kanturu Event has ended. Better luck next time!.
-        /// </summary>
-        public static string KanturuDefeat {
-            get {
-                return ResourceManager.GetString("KanturuDefeat", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The Kanturu Tower closes in 5 minutes!.
-        /// </summary>
-        public static string KanturuTowerClosingWarning {
-            get {
-                return ResourceManager.GetString("KanturuTowerClosingWarning", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The Kanturu Refinery Tower is conquered! The tower is now open..
-        /// </summary>
-        public static string KanturuTowerConquered {
-            get {
-                return ResourceManager.GetString("KanturuTowerConquered", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Nightmare has been defeated! The Kanturu Refinery Tower is yours!.
-        /// </summary>
-        public static string KanturuVictory {
-            get {
-                return ResourceManager.GetString("KanturuVictory", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Can&apos;t delete a guild member. Remove the character from guild first..
-        /// </summary>
-        public static string CantDeleteGuildMember {
-            get {
-                return ResourceManager.GetString("CantDeleteGuildMember", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Can&apos;t enter event with equipped item &apos;{0}&apos;..
-        /// </summary>
-        public static string CantEnterEventWithItem {
-            get {
-                return ResourceManager.GetString("CantEnterEventWithItem", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You can&apos;t equip this item during the event..
-        /// </summary>
-        public static string CantEquipItemDuringEvent {
-            get {
-                return ResourceManager.GetString("CantEquipItemDuringEvent", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Cannot do reset with any windows opened..
-        /// </summary>
-        public static string CantResetWithOpenedWindows {
-            get {
-                return ResourceManager.GetString("CantResetWithOpenedWindows", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The character has no stat attribute &apos;{0}&apos;..
-        /// </summary>
-        public static string CharacterHasNoStatAttribute {
-            get {
-                return ResourceManager.GetString("CharacterHasNoStatAttribute", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to A character with the same name already exists..
         /// </summary>
         public static string CharacterNameAlreadyExists {
@@ -640,6 +361,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string CharacterNotFound {
             get {
                 return ResourceManager.GetString("CharacterNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are not strong enough for this yet..
+        /// </summary>
+        public static string CharacterNotStrongEnoughMessage {
+            get {
+                return ResourceManager.GetString("CharacterNotStrongEnoughMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You&apos;re strong enough on your own..
+        /// </summary>
+        public static string CharacterTooStrongMessage {
+            get {
+                return ResourceManager.GetString("CharacterTooStrongMessage", resourceCulture);
             }
         }
         
@@ -734,6 +473,330 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The altar ({0}) of the holy wolf can not be contracted yet..
+        /// </summary>
+        public static string CrywolfAltarCooldown {
+            get {
+                return ResourceManager.GetString("CrywolfAltarCooldown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The altar ({0}) of the holy wolf can not be contracted now..
+        /// </summary>
+        public static string CrywolfAltarNotAvailable {
+            get {
+                return ResourceManager.GetString("CrywolfAltarNotAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The army of Balgass attacks in {0} minute(s)..
+        /// </summary>
+        public static string CrywolfAttackStartsInMinutes {
+            get {
+                return ResourceManager.GetString("CrywolfAttackStartsInMinutes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The army of Balgass attacks in {0} second(s)..
+        /// </summary>
+        public static string CrywolfAttackStartsInSeconds {
+            get {
+                return ResourceManager.GetString("CrywolfAttackStartsInSeconds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Balgass stayed alive until the end of the battle..
+        /// </summary>
+        public static string CrywolfBalgassAlive {
+            get {
+                return ResourceManager.GetString("CrywolfBalgassAlive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Balgass is coming! Protect the statue of the holy wolf!.
+        /// </summary>
+        public static string CrywolfBalgassAppeared {
+            get {
+                return ResourceManager.GetString("CrywolfBalgassAppeared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Balgass has been defeated with the help of the heroes!.
+        /// </summary>
+        public static string CrywolfBalgassDefeated {
+            get {
+                return ResourceManager.GetString("CrywolfBalgassDefeated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Balgass has been killed by {0}!.
+        /// </summary>
+        public static string CrywolfBalgassKilled {
+            get {
+                return ResourceManager.GetString("CrywolfBalgassKilled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The barrier of the statue of the holy wolf has been created..
+        /// </summary>
+        public static string CrywolfBarrierCreated {
+            get {
+                return ResourceManager.GetString("CrywolfBarrierCreated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The barrier of the statue of the holy wolf has disappeared..
+        /// </summary>
+        public static string CrywolfBarrierDisappeared {
+            get {
+                return ResourceManager.GetString("CrywolfBarrierDisappeared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Muses protecting the statue of the holy wolf: {0}, barrier: {1}%..
+        /// </summary>
+        public static string CrywolfBarrierStatus {
+            get {
+                return ResourceManager.GetString("CrywolfBarrierStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The battle of the Crywolf Fortress takes place on another server..
+        /// </summary>
+        public static string CrywolfBattleOnOtherServer {
+            get {
+                return ResourceManager.GetString("CrywolfBattleOnOtherServer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is trying to contract the altar ({1})!.
+        /// </summary>
+        public static string CrywolfContractAttempt {
+            get {
+                return ResourceManager.GetString("CrywolfContractAttempt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contract is valid in {0} seconds. Do not move until it is completed..
+        /// </summary>
+        public static string CrywolfContractAttemptInfo {
+            get {
+                return ResourceManager.GetString("CrywolfContractAttemptInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The connection to the altar ({0}) has been cancelled..
+        /// </summary>
+        public static string CrywolfContractCancelled {
+            get {
+                return ResourceManager.GetString("CrywolfContractCancelled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An altar can not be contracted on a mount..
+        /// </summary>
+        public static string CrywolfContractMounted {
+            get {
+                return ResourceManager.GetString("CrywolfContractMounted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Contracting an altar requires a Muse of level {0} or higher..
+        /// </summary>
+        public static string CrywolfContractRequirement {
+            get {
+                return ResourceManager.GetString("CrywolfContractRequirement", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contracts of the wolf altars begin in {0} minute(s)..
+        /// </summary>
+        public static string CrywolfContractsStartInMinutes {
+            get {
+                return ResourceManager.GetString("CrywolfContractsStartInMinutes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The contracts of the wolf altars begin in {0} second(s)..
+        /// </summary>
+        public static string CrywolfContractsStartInSeconds {
+            get {
+                return ResourceManager.GetString("CrywolfContractsStartInSeconds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are connected to the altar ({0}) of the holy wolf..
+        /// </summary>
+        public static string CrywolfContractValid {
+            get {
+                return ResourceManager.GetString("CrywolfContractValid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} connected the Muse to the altar ({1}) of the holy wolf..
+        /// </summary>
+        public static string CrywolfContractValidToOthers {
+            get {
+                return ResourceManager.GetString("CrywolfContractValidToOthers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have to stand on the altar ({0}) of the holy wolf to contract it..
+        /// </summary>
+        public static string CrywolfContractWrongPosition {
+            get {
+                return ResourceManager.GetString("CrywolfContractWrongPosition", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your current MvP score is {0}..
+        /// </summary>
+        public static string CrywolfCurrentScore {
+            get {
+                return ResourceManager.GetString("CrywolfCurrentScore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Dark Elf leader ({0}) of the army of Balgass has been killed by {1}!.
+        /// </summary>
+        public static string CrywolfDarkElfKilled {
+            get {
+                return ResourceManager.GetString("CrywolfDarkElfKilled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Defending has failed! The statue of the holy wolf has been taken over by Balgass..
+        /// </summary>
+        public static string CrywolfDefenseFailed {
+            get {
+                return ResourceManager.GetString("CrywolfDefenseFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Defending has been successful! The statue of the holy wolf has been protected..
+        /// </summary>
+        public static string CrywolfDefenseSucceeded {
+            get {
+                return ResourceManager.GetString("CrywolfDefenseSucceeded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Without the protection of the Muses, the statue of the holy wolf will be stolen..
+        /// </summary>
+        public static string CrywolfNoAltarContracted {
+            get {
+                return ResourceManager.GetString("CrywolfNoAltarContracted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The crywolf event is not active..
+        /// </summary>
+        public static string CrywolfNotActive {
+            get {
+                return ResourceManager.GetString("CrywolfNotActive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Balgass has joined forces with Kundun&apos;s army and is preparing to attack the Crywolf Fortress..
+        /// </summary>
+        public static string CrywolfNotify1 {
+            get {
+                return ResourceManager.GetString("CrywolfNotify1", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The army of Balgass is ready to attack the Crywolf Fortress..
+        /// </summary>
+        public static string CrywolfNotify2 {
+            get {
+                return ResourceManager.GetString("CrywolfNotify2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The crywolf event proceeds from the state {0}..
+        /// </summary>
+        public static string CrywolfProceeds {
+            get {
+                return ResourceManager.GetString("CrywolfProceeds", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your MvP rank is {0}. You received {1} experience points..
+        /// </summary>
+        public static string CrywolfRankResult {
+            get {
+                return ResourceManager.GetString("CrywolfRankResult", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The army of Balgass is marching towards the Crywolf Fortress..
+        /// </summary>
+        public static string CrywolfReady {
+            get {
+                return ResourceManager.GetString("CrywolfReady", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The crywolf event runs on the game server {0}..
+        /// </summary>
+        public static string CrywolfRunsOnOtherServer {
+            get {
+                return ResourceManager.GetString("CrywolfRunsOnOtherServer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The army of Balgass attacks the Crywolf Fortress!.
+        /// </summary>
+        public static string CrywolfStart {
+            get {
+                return ResourceManager.GetString("CrywolfStart", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The army of Balgass starts attacking the statue of the holy wolf!.
+        /// </summary>
+        public static string CrywolfStatueAttack {
+            get {
+                return ResourceManager.GetString("CrywolfStatueAttack", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to You got disconnected by an administrator..
         /// </summary>
         public static string DisconnectedByAdmin {
@@ -748,6 +811,78 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string DisconnectedByGameMaster {
             get {
                 return ResourceManager.GetString("DisconnectedByGameMaster", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your code to link Discord is {0}. In Discord, choose the command /link of the bot from the list and enter the code within {1} minutes..
+        /// </summary>
+        public static string DiscordLinkCode {
+            get {
+                return ResourceManager.GetString("DiscordLinkCode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account is linked to the Discord user {0}, who appears as {1}. Use /discord unlink to remove the link..
+        /// </summary>
+        public static string DiscordLinked {
+            get {
+                return ResourceManager.GetString("DiscordLinked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Direct messages in Discord about: {0}. Turn them on or off with /discord notify login, letter or friend..
+        /// </summary>
+        public static string DiscordNotifications {
+            get {
+                return ResourceManager.GetString("DiscordNotifications", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account isn&apos;t linked to Discord. Use /discord link to get a code for linking..
+        /// </summary>
+        public static string DiscordNotLinked {
+            get {
+                return ResourceManager.GetString("DiscordNotLinked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your account isn&apos;t linked to Discord anymore..
+        /// </summary>
+        public static string DiscordUnlinked {
+            get {
+                return ResourceManager.GetString("DiscordUnlinked", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Ice Walker appeared! Kill it within one minute, or the following monsters become stronger..
+        /// </summary>
+        public static string DoppelgangerIceWalkerAppeared {
+            get {
+                return ResourceManager.GetString("DoppelgangerIceWalkerAppeared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Ice Walker escaped! The following monsters are stronger..
+        /// </summary>
+        public static string DoppelgangerIceWalkerEscaped {
+            get {
+                return ResourceManager.GetString("DoppelgangerIceWalkerEscaped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Ice Walker has been defeated!.
+        /// </summary>
+        public static string DoppelgangerIceWalkerKilled {
+            get {
+                return ResourceManager.GetString("DoppelgangerIceWalkerKilled", resourceCulture);
             }
         }
         
@@ -788,15 +923,6 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to You&apos;re strong enough on your own..
-        /// </summary>
-        public static string CharacterTooStrongMessage {
-            get {
-                return ResourceManager.GetString("CharacterTooStrongMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to The equipment has been changed..
         /// </summary>
         public static string EquipmentHasChangedMessage {
@@ -804,7 +930,7 @@ namespace MUnique.OpenMU.GameLogic.Properties {
                 return ResourceManager.GetString("EquipmentHasChangedMessage", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Oops, some error happened during sending the Letter..
         /// </summary>
@@ -833,6 +959,105 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Only members of a gens can enter the battle zone..
+        /// </summary>
+        public static string GensBattleZoneMembersOnly {
+            get {
+                return ResourceManager.GetString("GensBattleZoneMembersOnly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You gained {0} contribution points..
+        /// </summary>
+        public static string GensContributionGainedFormat {
+            get {
+                return ResourceManager.GetString("GensContributionGainedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You lost {0} contribution points..
+        /// </summary>
+        public static string GensContributionLostFormat {
+            get {
+                return ResourceManager.GetString("GensContributionLostFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You killed {0} too often recently, so you get no contribution points for it..
+        /// </summary>
+        public static string GensKillAbuseLimitFormat {
+            get {
+                return ResourceManager.GetString("GensKillAbuseLimitFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You killed {0} {1} times recently. From {2} kills, you get no contribution points for {0} anymore..
+        /// </summary>
+        public static string GensKillAbuseWarningFormat {
+            get {
+                return ResourceManager.GetString("GensKillAbuseWarningFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You cannot form a party within a battle zone..
+        /// </summary>
+        public static string GensNoPartyInBattleZone {
+            get {
+                return ResourceManager.GetString("GensNoPartyInBattleZone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You cannot form a party with a member of the opposing gens..
+        /// </summary>
+        public static string GensNoPartyWithOtherGens {
+            get {
+                return ResourceManager.GetString("GensNoPartyWithOtherGens", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Parties are not activated within a battle zone, so you left your party..
+        /// </summary>
+        public static string GensPartyLeftInBattleZone {
+            get {
+                return ResourceManager.GetString("GensPartyLeftInBattleZone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have to be a member of a gens to create a guild..
+        /// </summary>
+        public static string GensRequiredToCreateGuild {
+            get {
+                return ResourceManager.GetString("GensRequiredToCreateGuild", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You received {0} Goblin Points for your play time..
+        /// </summary>
+        public static string GoblinPointsForPlayTime {
+            get {
+                return ResourceManager.GetString("GoblinPointsForPlayTime", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The chat of your guild is mirrored to Discord. Members who linked their Discord user can read and write it there..
+        /// </summary>
+        public static string GuildChatMirrored {
+            get {
+                return ResourceManager.GetString("GuildChatMirrored", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to [{0}] {1} has been disconnected..
         /// </summary>
         public static string GuildDisconnectResult {
@@ -856,6 +1081,60 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string HappyHourEventHasBeenStarted {
             get {
                 return ResourceManager.GetString("HappyHourEventHasBeenStarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The battle has begun!.
+        /// </summary>
+        public static string IllusionTempleBattleStartedMessage {
+            get {
+                return ResourceManager.GetString("IllusionTempleBattleStartedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} dropped the holy relic!.
+        /// </summary>
+        public static string IllusionTempleRelicDroppedFormat {
+            get {
+                return ResourceManager.GetString("IllusionTempleRelicDroppedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has taken the holy relic!.
+        /// </summary>
+        public static string IllusionTempleRelicPickedUpFormat {
+            get {
+                return ResourceManager.GetString("IllusionTempleRelicPickedUpFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Score - Allied Forces: {0} | Illusion Forces: {1}.
+        /// </summary>
+        public static string IllusionTempleScoreFormat {
+            get {
+                return ResourceManager.GetString("IllusionTempleScoreFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A new sacred relic has appeared!.
+        /// </summary>
+        public static string IllusionTempleStatueSpawnedMessage {
+            get {
+                return ResourceManager.GetString("IllusionTempleStatueSpawnedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need at least level {0} to enter the Fortress of Imperial Guardian..
+        /// </summary>
+        public static string ImperialGuardianLevelTooLow {
+            get {
+                return ResourceManager.GetString("ImperialGuardianLevelTooLow", resourceCulture);
             }
         }
         
@@ -950,6 +1229,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} has defeated the {1} {2}!.
+        /// </summary>
+        public static string InvasionMonsterDefeated {
+            get {
+                return ResourceManager.GetString("InvasionMonsterDefeated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Inventory is full.
         /// </summary>
         public static string InventoryFull {
@@ -968,11 +1256,74 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} has defeated the {1} {2}!.
+        ///   Looks up a localized string similar to You need to be level {0} to open this box..
         /// </summary>
-        public static string InvasionMonsterDefeated {
+        public static string ItemBoxRequiresLevel {
             get {
-                return ResourceManager.GetString("InvasionMonsterDefeated", resourceCulture);
+                return ResourceManager.GetString("ItemBoxRequiresLevel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This item can&apos;t be dropped..
+        /// </summary>
+        public static string ItemCannotBeDropped {
+            get {
+                return ResourceManager.GetString("ItemCannotBeDropped", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This item can&apos;t be repaired..
+        /// </summary>
+        public static string ItemCannotBeRepaired {
+            get {
+                return ResourceManager.GetString("ItemCannotBeRepaired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This item can&apos;t be sold in a personal store..
+        /// </summary>
+        public static string ItemCannotBeSoldInPersonalStore {
+            get {
+                return ResourceManager.GetString("ItemCannotBeSoldInPersonalStore", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This item can&apos;t be sold..
+        /// </summary>
+        public static string ItemCannotBeSoldToNpc {
+            get {
+                return ResourceManager.GetString("ItemCannotBeSoldToNpc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This item can&apos;t be stored in the vault..
+        /// </summary>
+        public static string ItemCannotBeStored {
+            get {
+                return ResourceManager.GetString("ItemCannotBeStored", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This item can&apos;t be traded..
+        /// </summary>
+        public static string ItemCannotBeTraded {
+            get {
+                return ResourceManager.GetString("ItemCannotBeTraded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This item can&apos;t be used on this map..
+        /// </summary>
+        public static string ItemCantBeUsedOnThisMap {
+            get {
+                return ResourceManager.GetString("ItemCantBeUsedOnThisMap", resourceCulture);
             }
         }
         
@@ -986,14 +1337,14 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This item doesn't belong to you..
+        ///   Looks up a localized string similar to This item doesn&apos;t belong to you..
         /// </summary>
         public static string ItemDoesNotBelongToYou {
             get {
                 return ResourceManager.GetString("ItemDoesNotBelongToYou", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Effect for item not found..
         /// </summary>
@@ -1013,56 +1364,11 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to This item can't be dropped..
+        ///   Looks up a localized string similar to {0} has expired..
         /// </summary>
-        public static string ItemCannotBeDropped {
+        public static string ItemHasExpired {
             get {
-                return ResourceManager.GetString("ItemCannotBeDropped", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This item can't be repaired..
-        /// </summary>
-        public static string ItemCannotBeRepaired {
-            get {
-                return ResourceManager.GetString("ItemCannotBeRepaired", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This item can't be sold in a personal store..
-        /// </summary>
-        public static string ItemCannotBeSoldInPersonalStore {
-            get {
-                return ResourceManager.GetString("ItemCannotBeSoldInPersonalStore", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This item can't be sold..
-        /// </summary>
-        public static string ItemCannotBeSoldToNpc {
-            get {
-                return ResourceManager.GetString("ItemCannotBeSoldToNpc", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This item can't be stored in the vault..
-        /// </summary>
-        public static string ItemCannotBeStored {
-            get {
-                return ResourceManager.GetString("ItemCannotBeStored", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to This item can't be traded..
-        /// </summary>
-        public static string ItemCannotBeTraded {
-            get {
-                return ResourceManager.GetString("ItemCannotBeTraded", resourceCulture);
+                return ResourceManager.GetString("ItemHasExpired", resourceCulture);
             }
         }
         
@@ -1085,6 +1391,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} item(s) wait for space in your inventory. They are put into it as soon as they fit:.
+        /// </summary>
+        public static string ItemsWaitForSpace {
+            get {
+                return ResourceManager.GetString("ItemsWaitForSpace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Item Unknown.
         /// </summary>
         public static string ItemUnknown {
@@ -1099,6 +1414,213 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string KalimaEntranceNotFound {
             get {
                 return ResourceManager.GetString("KalimaEntranceNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The barrier opens — the tower awaits!.
+        /// </summary>
+        public static string KanturuBarrierOpening {
+            get {
+                return ResourceManager.GetString("KanturuBarrierOpening", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Both hands of Maya have appeared! Defeat them both!.
+        /// </summary>
+        public static string KanturuBothMayaHandsAppeared {
+            get {
+                return ResourceManager.GetString("KanturuBothMayaHandsAppeared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Kanturu Event has ended. Better luck next time!.
+        /// </summary>
+        public static string KanturuDefeat {
+            get {
+                return ResourceManager.GetString("KanturuDefeat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maya&apos;s hands have fallen! Collect your loot — the Nightmare awakens in 10 seconds....
+        /// </summary>
+        public static string KanturuMayaHandsFallen {
+            get {
+                return ResourceManager.GetString("KanturuMayaHandsFallen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maya (Left Hand) has appeared! Destroy her!.
+        /// </summary>
+        public static string KanturuMayaLeftHandAppeared {
+            get {
+                return ResourceManager.GetString("KanturuMayaLeftHandAppeared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maya (Right Hand) has appeared! Destroy her!.
+        /// </summary>
+        public static string KanturuMayaRightHandAppeared {
+            get {
+                return ResourceManager.GetString("KanturuMayaRightHandAppeared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maya rises from the depths of the Refinery Tower!.
+        /// </summary>
+        public static string KanturuMayaRises {
+            get {
+                return ResourceManager.GetString("KanturuMayaRises", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to NIGHTMARE has appeared! Defeat him to claim victory!.
+        /// </summary>
+        public static string KanturuNightmareAppeared {
+            get {
+                return ResourceManager.GetString("KanturuNightmareAppeared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nightmare&apos;s guardians have appeared! NIGHTMARE awakens in 3 seconds!.
+        /// </summary>
+        public static string KanturuNightmareGuardiansAppeared {
+            get {
+                return ResourceManager.GetString("KanturuNightmareGuardiansAppeared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nightmare has teleported! Don&apos;t let him escape!.
+        /// </summary>
+        public static string KanturuNightmareTeleport2 {
+            get {
+                return ResourceManager.GetString("KanturuNightmareTeleport2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nightmare teleports again! Keep up the attack!.
+        /// </summary>
+        public static string KanturuNightmareTeleport3 {
+            get {
+                return ResourceManager.GetString("KanturuNightmareTeleport3", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nightmare is at his last stand! Finish him!.
+        /// </summary>
+        public static string KanturuNightmareTeleport4 {
+            get {
+                return ResourceManager.GetString("KanturuNightmareTeleport4", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phase 1 cleared! Phase 2 begins in 2 minutes....
+        /// </summary>
+        public static string KanturuPhase1Cleared {
+            get {
+                return ResourceManager.GetString("KanturuPhase1Cleared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phase 1: Defeat the monsters to unseal Maya&apos;s power!.
+        /// </summary>
+        public static string KanturuPhase1Start {
+            get {
+                return ResourceManager.GetString("KanturuPhase1Start", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phase 2 cleared! Phase 3 begins in 2 minutes....
+        /// </summary>
+        public static string KanturuPhase2Cleared {
+            get {
+                return ResourceManager.GetString("KanturuPhase2Cleared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phase 2: More of Maya&apos;s minions have arrived!.
+        /// </summary>
+        public static string KanturuPhase2Start {
+            get {
+                return ResourceManager.GetString("KanturuPhase2Start", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Phase 3: The final wave approaches!.
+        /// </summary>
+        public static string KanturuPhase3Start {
+            get {
+                return ResourceManager.GetString("KanturuPhase3Start", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your {0} has been destroyed! You are falling out of the Kanturu Refinery Tower..
+        /// </summary>
+        public static string KanturuRequiredItemDestroyed {
+            get {
+                return ResourceManager.GetString("KanturuRequiredItemDestroyed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Kanturu Tower has closed..
+        /// </summary>
+        public static string KanturuTowerClosed {
+            get {
+                return ResourceManager.GetString("KanturuTowerClosed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Kanturu Tower closes in 5 minutes!.
+        /// </summary>
+        public static string KanturuTowerClosingWarning {
+            get {
+                return ResourceManager.GetString("KanturuTowerClosingWarning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Kanturu Refinery Tower is conquered! The tower is now open..
+        /// </summary>
+        public static string KanturuTowerConquered {
+            get {
+                return ResourceManager.GetString("KanturuTowerConquered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nightmare has been defeated! The Kanturu Refinery Tower is yours!.
+        /// </summary>
+        public static string KanturuVictory {
+            get {
+                return ResourceManager.GetString("KanturuVictory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Killed {0} monster(s)..
+        /// </summary>
+        public static string KillAllMonstersFormat {
+            get {
+                return ResourceManager.GetString("KillAllMonstersFormat", resourceCulture);
             }
         }
         
@@ -1175,6 +1697,33 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The limit of the Lord&apos;s Mix is reached; it can be used again in the next period..
+        /// </summary>
+        public static string LordsMixLimitReached {
+            get {
+                return ResourceManager.GetString("LordsMixLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only the guild master of the guild which owns the castle can use the Lord&apos;s Mix..
+        /// </summary>
+        public static string LordsMixOnlyForCastleOwner {
+            get {
+                return ResourceManager.GetString("LordsMixOnlyForCastleOwner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This map is not available..
+        /// </summary>
+        public static string MapIsNotActive {
+            get {
+                return ResourceManager.GetString("MapIsNotActive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Map {0} not found..
         /// </summary>
         public static string MapNotFound {
@@ -1238,128 +1787,38 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Killed {0} monster(s)..
+        ///   Looks up a localized string similar to Your level is too high. You need to be at most level {0} to enter this event..
         /// </summary>
-        public static string KillAllMonstersFormat {
+        public static string MiniGameCharacterLevelTooHighFormat {
             get {
-                return ResourceManager.GetString("KillAllMonstersFormat", resourceCulture);
+                return ResourceManager.GetString("MiniGameCharacterLevelTooHighFormat", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The battle against Selupan has failed. The Hatchery Gates will open in {0}..
+        ///   Looks up a localized string similar to Your level is too low. You need to be at least level {0} to enter this event..
         /// </summary>
-        public static string RaklionBattleFailed {
+        public static string MiniGameCharacterLevelTooLowFormat {
             get {
-                return ResourceManager.GetString("RaklionBattleFailed", resourceCulture);
+                return ResourceManager.GetString("MiniGameCharacterLevelTooLowFormat", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} hour(s) {1} minute(s).
+        ///   Looks up a localized string similar to You can&apos;t enter this event..
         /// </summary>
-        public static string RaklionDurationHoursMinutes {
+        public static string MiniGameEnterFailed {
             get {
-                return ResourceManager.GetString("RaklionDurationHoursMinutes", resourceCulture);
+                return ResourceManager.GetString("MiniGameEnterFailed", resourceCulture);
             }
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to {0} minute(s).
+        ///   Looks up a localized string similar to You need {0} zen to enter this event..
         /// </summary>
-        public static string RaklionDurationMinutes {
+        public static string MiniGameEntranceFeeRequiredFormat {
             get {
-                return ResourceManager.GetString("RaklionDurationMinutes", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The Hatchery Gate is closed..
-        /// </summary>
-        public static string RaklionHatcheryClosed {
-            get {
-                return ResourceManager.GetString("RaklionHatcheryClosed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The Hatchery Gate is closed, you cannot enter..
-        /// </summary>
-        public static string RaklionHatcheryIsClosed {
-            get {
-                return ResourceManager.GetString("RaklionHatcheryIsClosed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The Hatchery Gate is opened..
-        /// </summary>
-        public static string RaklionHatcheryOpened {
-            get {
-                return ResourceManager.GetString("RaklionHatcheryOpened", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The Hatchery Gates will open in {0}..
-        /// </summary>
-        public static string RaklionHatcheryOpensIn {
-            get {
-                return ResourceManager.GetString("RaklionHatcheryOpensIn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Selupan has appeared. The Hatchery Gates will be closed in {0} minute(s)..
-        /// </summary>
-        public static string RaklionSelupanAppeared {
-            get {
-                return ResourceManager.GetString("RaklionSelupanAppeared", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} defeated Selupan! The Hatchery Gates will open in {1}..
-        /// </summary>
-        public static string RaklionSelupanDefeated {
-            get {
-                return ResourceManager.GetString("RaklionSelupanDefeated", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You need to be inside a mini game event to skip the waiting time..
-        /// </summary>
-        public static string SkipWaitNotInMiniGame {
-            get {
-                return ResourceManager.GetString("SkipWaitNotInMiniGame", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The current waiting time was skipped..
-        /// </summary>
-        public static string SkipWaitRequested {
-            get {
-                return ResourceManager.GetString("SkipWaitRequested", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The waiting time was skipped by {0}. The event continues!..
-        /// </summary>
-        public static string SkipWaitAnnouncedFormat {
-            get {
-                return ResourceManager.GetString("SkipWaitAnnouncedFormat", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to There is currently no waiting time to skip. The event is already running..
-        /// </summary>
-        public static string SkipWaitNothingToSkip {
-            get {
-                return ResourceManager.GetString("SkipWaitNothingToSkip", resourceCulture);
+                return ResourceManager.GetString("MiniGameEntranceFeeRequiredFormat", resourceCulture);
             }
         }
         
@@ -1382,11 +1841,65 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The {0} event is not available on this game server..
+        /// </summary>
+        public static string MiniGameForceStartUnavailableFormat {
+            get {
+                return ResourceManager.GetString("MiniGameForceStartUnavailableFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This event isn&apos;t configured on this server and can&apos;t be started..
+        /// </summary>
+        public static string MiniGameNotConfigured {
+            get {
+                return ResourceManager.GetString("MiniGameNotConfigured", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can&apos;t enter this event during a guild war..
+        /// </summary>
+        public static string MiniGameNotDuringGuildWar {
+            get {
+                return ResourceManager.GetString("MiniGameNotDuringGuildWar", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} is not open right now..
+        /// </summary>
+        public static string MiniGameNotOpenFormat {
+            get {
+                return ResourceManager.GetString("MiniGameNotOpenFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Killers can&apos;t enter!.
+        /// </summary>
+        public static string MiniGamePlayerKillersCantEnter {
+            get {
+                return ResourceManager.GetString("MiniGamePlayerKillersCantEnter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} starts in {1} minutes..
         /// </summary>
         public static string MiniGameStartsInMinutesFormat {
             get {
                 return ResourceManager.GetString("MiniGameStartsInMinutesFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need a ticket to enter this event..
+        /// </summary>
+        public static string MiniGameTicketRequired {
+            get {
+                return ResourceManager.GetString("MiniGameTicketRequired", resourceCulture);
             }
         }
         
@@ -1400,11 +1913,29 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Missing requirement for this warp: {0}.
+        /// </summary>
+        public static string MissingWarpRequirement {
+            get {
+                return ResourceManager.GetString("MissingWarpRequirement", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Money of &apos;{0}&apos;: {1}..
         /// </summary>
         public static string MoneyInfo {
             get {
                 return ResourceManager.GetString("MoneyInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can&apos;t carry more zen..
+        /// </summary>
+        public static string MoneyPickupLimitReached {
+            get {
+                return ResourceManager.GetString("MoneyPickupLimitReached", resourceCulture);
             }
         }
         
@@ -1432,6 +1963,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string MonsterNotFoundByNumber {
             get {
                 return ResourceManager.GetString("MonsterNotFoundByNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ... and {0} more. /waiting lists more of them..
+        /// </summary>
+        public static string MoreWaitingItems {
+            get {
+                return ResourceManager.GetString("MoreWaitingItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ... and {0} more..
+        /// </summary>
+        public static string MoreWaitingItemsNotNamed {
+            get {
+                return ResourceManager.GetString("MoreWaitingItemsNotNamed", resourceCulture);
             }
         }
         
@@ -1607,6 +2156,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cannot create kalima gate in Kalima..
+        /// </summary>
+        public static string NoKalimaGateInKalima {
+            get {
+                return ResourceManager.GetString("NoKalimaGateInKalima", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Cannot create kalima gate in safe zone..
         /// </summary>
         public static string NoKalimaGateInSafezone {
@@ -1625,20 +2183,29 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Not enough level up points available..
-        /// </summary>
-        public static string NotEnoughLevelUpPointsAvailable {
-            get {
-                return ResourceManager.GetString("NotEnoughLevelUpPointsAvailable", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to You don&apos;t have enough required items for reset, required {0} x {1}..
         /// </summary>
         public static string NotEnoughItemsForReset {
             get {
                 return ResourceManager.GetString("NotEnoughItemsForReset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You don&apos;t have enough required items for stat reset, required {0} x {1}..
+        /// </summary>
+        public static string NotEnoughItemsForStatReset {
+            get {
+                return ResourceManager.GetString("NotEnoughItemsForStatReset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not enough level up points available..
+        /// </summary>
+        public static string NotEnoughLevelUpPointsAvailable {
+            get {
+                return ResourceManager.GetString("NotEnoughLevelUpPointsAvailable", resourceCulture);
             }
         }
         
@@ -1657,6 +2224,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string NotEnoughMoneyForReset {
             get {
                 return ResourceManager.GetString("NotEnoughMoneyForReset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You don&apos;t have enough money for stat reset, required zen is {0}..
+        /// </summary>
+        public static string NotEnoughMoneyForStatReset {
+            get {
+                return ResourceManager.GetString("NotEnoughMoneyForStatReset", resourceCulture);
             }
         }
         
@@ -1706,6 +2282,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to No items wait for space in your inventory..
+        /// </summary>
+        public static string NoWaitingItems {
+            get {
+                return ResourceManager.GetString("NoWaitingItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No warehouse NPC found.
         /// </summary>
         public static string NoWarehouseNpcFound {
@@ -1738,6 +2323,78 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string NpcRemovedById {
             get {
                 return ResourceManager.GetString("NpcRemovedById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Offline leveling is already active for this account..
+        /// </summary>
+        public static string OfflineLevelingAlreadyActive {
+            get {
+                return ResourceManager.GetString("OfflineLevelingAlreadyActive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not start offline leveling. Try again in a safe spot..
+        /// </summary>
+        public static string OfflineLevelingFailed {
+            get {
+                return ResourceManager.GetString("OfflineLevelingFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can not start offline leveling during an event..
+        /// </summary>
+        public static string OfflineLevelingInMiniGame {
+            get {
+                return ResourceManager.GetString("OfflineLevelingInMiniGame", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MU Helper must be running to start offline leveling..
+        /// </summary>
+        public static string OfflineLevelingMuHelperNotRunning {
+            get {
+                return ResourceManager.GetString("OfflineLevelingMuHelperNotRunning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You must be alive to start offline leveling..
+        /// </summary>
+        public static string OfflineLevelingMustBeAlive {
+            get {
+                return ResourceManager.GetString("OfflineLevelingMustBeAlive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No character is selected..
+        /// </summary>
+        public static string OfflineLevelingNoCharacterSelected {
+            get {
+                return ResourceManager.GetString("OfflineLevelingNoCharacterSelected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You must be on a map to start offline leveling..
+        /// </summary>
+        public static string OfflineLevelingNotOnMap {
+            get {
+                return ResourceManager.GetString("OfflineLevelingNotOnMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Offline leveling started. You can log back in at any time to stop it..
+        /// </summary>
+        public static string OfflineLevelingStarted {
+            get {
+                return ResourceManager.GetString("OfflineLevelingStarted", resourceCulture);
             }
         }
         
@@ -1787,20 +2444,20 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to [{0}] {1} kills have been cleaned..
-        /// </summary>
-        public static string PkClearedResult {
-            get {
-                return ResourceManager.GetString("PkClearedResult", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to This command is only available to Game Masters..
         /// </summary>
         public static string PkClearCommandOnlyForGameMasters {
             get {
                 return ResourceManager.GetString("PkClearCommandOnlyForGameMasters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [{0}] {1} kills have been cleaned..
+        /// </summary>
+        public static string PkClearedResult {
+            get {
+                return ResourceManager.GetString("PkClearedResult", resourceCulture);
             }
         }
         
@@ -1895,11 +2552,236 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Close your store to change its prices..
+        /// </summary>
+        public static string PlayerShopCloseToChangePrices {
+            get {
+                return ResourceManager.GetString("PlayerShopCloseToChangePrices", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You paid {0} {1}..
+        /// </summary>
+        public static string PlayerShopCoinsPaid {
+            get {
+                return ResourceManager.GetString("PlayerShopCoinsPaid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You received {0} {1} for an item of your store..
+        /// </summary>
+        public static string PlayerShopCoinsReceived {
+            get {
+                return ResourceManager.GetString("PlayerShopCoinsReceived", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Prices in {0} are not allowed in personal stores..
+        /// </summary>
+        public static string PlayerShopCurrencyNotAllowed {
+            get {
+                return ResourceManager.GetString("PlayerShopCurrencyNotAllowed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your store is empty..
+        /// </summary>
+        public static string PlayerShopIsEmpty {
+            get {
+                return ResourceManager.GetString("PlayerShopIsEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your items can&apos;t pay exactly {0} {1}. Bundles are not split, and there is no change..
+        /// </summary>
+        public static string PlayerShopItemPriceNotPayableExactly {
+            get {
+                return ResourceManager.GetString("PlayerShopItemPriceNotPayableExactly", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need {0} {1} to buy this item..
+        /// </summary>
+        public static string PlayerShopNotEnoughCurrency {
+            get {
+                return ResourceManager.GetString("PlayerShopNotEnoughCurrency", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Usage: {0} [position 1-32] [amount] [currency]. Without arguments, the prices of your store are listed..
+        /// </summary>
+        public static string PlayerShopPriceCommandUsage {
+            get {
+                return ResourceManager.GetString("PlayerShopPriceCommandUsage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is no item at position {0} of your store..
+        /// </summary>
+        public static string PlayerShopPriceItemNotFound {
+            get {
+                return ResourceManager.GetString("PlayerShopPriceItemNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your character level is too low to sell items in a personal store..
+        /// </summary>
+        public static string PlayerShopPriceLevelTooLow {
+            get {
+                return ResourceManager.GetString("PlayerShopPriceLevelTooLow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to #{0} {1} - {2} {3}.
+        /// </summary>
+        public static string PlayerShopPriceListEntry {
+            get {
+                return ResourceManager.GetString("PlayerShopPriceListEntry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to #{0} {1} - no price.
+        /// </summary>
+        public static string PlayerShopPriceListEntryWithoutPrice {
+            get {
+                return ResourceManager.GetString("PlayerShopPriceListEntryWithoutPrice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The price of the item at position {0} has been removed..
+        /// </summary>
+        public static string PlayerShopPriceRemoved {
+            get {
+                return ResourceManager.GetString("PlayerShopPriceRemoved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The price of the item at position {0} is now {1} {2}..
+        /// </summary>
+        public static string PlayerShopPriceSet {
+            get {
+                return ResourceManager.GetString("PlayerShopPriceSet", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The price can be at most {0} {1}..
+        /// </summary>
+        public static string PlayerShopPriceTooHigh {
+            get {
+                return ResourceManager.GetString("PlayerShopPriceTooHigh", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown currency &apos;{0}&apos;. Available: {1}..
+        /// </summary>
+        public static string PlayerShopUnknownCurrency {
+            get {
+                return ResourceManager.GetString("PlayerShopUnknownCurrency", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Player&apos;s Store not open..
         /// </summary>
         public static string PlayerStoreNotOpen {
             get {
                 return ResourceManager.GetString("PlayerStoreNotOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The battle against Selupan has failed. The Hatchery Gates will open in {0}..
+        /// </summary>
+        public static string RaklionBattleFailed {
+            get {
+                return ResourceManager.GetString("RaklionBattleFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} hour(s) {1} minute(s).
+        /// </summary>
+        public static string RaklionDurationHoursMinutes {
+            get {
+                return ResourceManager.GetString("RaklionDurationHoursMinutes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} minute(s).
+        /// </summary>
+        public static string RaklionDurationMinutes {
+            get {
+                return ResourceManager.GetString("RaklionDurationMinutes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Hatchery Gate is closed..
+        /// </summary>
+        public static string RaklionHatcheryClosed {
+            get {
+                return ResourceManager.GetString("RaklionHatcheryClosed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Hatchery Gate is closed, you cannot enter..
+        /// </summary>
+        public static string RaklionHatcheryIsClosed {
+            get {
+                return ResourceManager.GetString("RaklionHatcheryIsClosed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Hatchery Gate is opened..
+        /// </summary>
+        public static string RaklionHatcheryOpened {
+            get {
+                return ResourceManager.GetString("RaklionHatcheryOpened", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The Hatchery Gates will open in {0}..
+        /// </summary>
+        public static string RaklionHatcheryOpensIn {
+            get {
+                return ResourceManager.GetString("RaklionHatcheryOpensIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Selupan has appeared. The Hatchery Gates will be closed in {0} minute(s)..
+        /// </summary>
+        public static string RaklionSelupanAppeared {
+            get {
+                return ResourceManager.GetString("RaklionSelupanAppeared", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} defeated Selupan! The Hatchery Gates will open in {1}..
+        /// </summary>
+        public static string RaklionSelupanDefeated {
+            get {
+                return ResourceManager.GetString("RaklionSelupanDefeated", resourceCulture);
             }
         }
         
@@ -1940,6 +2822,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Required level for stat reset is {0}..
+        /// </summary>
+        public static string RequiredLevelForStatReset {
+            get {
+                return ResourceManager.GetString("RequiredLevelForStatReset", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Reset is not configured..
         /// </summary>
         public static string ResetNotConfigured {
@@ -1972,6 +2863,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string ResetSystemInactive {
             get {
                 return ResourceManager.GetString("ResetSystemInactive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to An item of the same kind is already in use. Stop using it first, and then try again..
+        /// </summary>
+        public static string SameItemAlreadyInUse {
+            get {
+                return ResourceManager.GetString("SameItemAlreadyInUse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have reached your Zen limit. Can&apos;t complete the quest..
+        /// </summary>
+        public static string QuestZenLimitReached {
+            get {
+                return ResourceManager.GetString("QuestZenLimitReached", resourceCulture);
             }
         }
         
@@ -2075,6 +2984,78 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Goblin Points.
+        /// </summary>
+        public static string ShopCurrencyGoblinPoints {
+            get {
+                return ResourceManager.GetString("ShopCurrencyGoblinPoints", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to WCoin (C).
+        /// </summary>
+        public static string ShopCurrencyWCoinC {
+            get {
+                return ResourceManager.GetString("ShopCurrencyWCoinC", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to WCoin (P).
+        /// </summary>
+        public static string ShopCurrencyWCoinP {
+            get {
+                return ResourceManager.GetString("ShopCurrencyWCoinP", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zen.
+        /// </summary>
+        public static string ShopCurrencyZen {
+            get {
+                return ResourceManager.GetString("ShopCurrencyZen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The waiting time was skipped by {0}. The event continues!.
+        /// </summary>
+        public static string SkipWaitAnnouncedFormat {
+            get {
+                return ResourceManager.GetString("SkipWaitAnnouncedFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is currently no waiting time to skip. The event is already running..
+        /// </summary>
+        public static string SkipWaitNothingToSkip {
+            get {
+                return ResourceManager.GetString("SkipWaitNothingToSkip", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need to be inside a mini game event to skip the waiting time..
+        /// </summary>
+        public static string SkipWaitNotInMiniGame {
+            get {
+                return ResourceManager.GetString("SkipWaitNotInMiniGame", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The current waiting time was skipped..
+        /// </summary>
+        public static string SkipWaitRequested {
+            get {
+                return ResourceManager.GetString("SkipWaitRequested", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Warning: Unusual activity detected (speed check). Repeated violations will result in account restriction..
         /// </summary>
         public static string SpeedHackWarning {
@@ -2098,6 +3079,42 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string StatPointInfo {
             get {
                 return ResourceManager.GetString("StatPointInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The /resetstats command is disabled..
+        /// </summary>
+        public static string StatResetChatCommandDisabled {
+            get {
+                return ResourceManager.GetString("StatResetChatCommandDisabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stat reset is not configured..
+        /// </summary>
+        public static string StatResetNotConfigured {
+            get {
+                return ResourceManager.GetString("StatResetNotConfigured", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stat reset is not enabled..
+        /// </summary>
+        public static string StatResetNotEnabled {
+            get {
+                return ResourceManager.GetString("StatResetNotEnabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your stats have been reset. You have {0} level-up points available..
+        /// </summary>
+        public static string StatsResetSuccessfully {
+            get {
+                return ResourceManager.GetString("StatsResetSuccessfully", resourceCulture);
             }
         }
         
@@ -2147,11 +3164,47 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to A time-limited item can&apos;t be used here..
+        /// </summary>
+        public static string TimeLimitedItemCannotBeMixed {
+            get {
+                return ResourceManager.GetString("TimeLimitedItemCannotBeMixed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Trade partner not found..
         /// </summary>
         public static string TradePartnerNotFound {
             get {
                 return ResourceManager.GetString("TradePartnerNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can&apos;t change the Zen of the trade, the Zen in the window would exceed your Zen limit. Cancel the trade to get it back..
+        /// </summary>
+        public static string TradeZenChangeRefused {
+            get {
+                return ResourceManager.GetString("TradeZenChangeRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trade cancelled: the received Zen would exceed your Zen limit..
+        /// </summary>
+        public static string TradeZenLimitReached {
+            get {
+                return ResourceManager.GetString("TradeZenLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trade cancelled: {0} can&apos;t receive that much Zen, it would exceed the Zen limit..
+        /// </summary>
+        public static string TradeZenLimitReachedByPartner {
+            get {
+                return ResourceManager.GetString("TradeZenLimitReachedByPartner", resourceCulture);
             }
         }
         
@@ -2228,6 +3281,33 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} was put into your inventory..
+        /// </summary>
+        public static string WaitingItemDelivered {
+            get {
+                return ResourceManager.GetString("WaitingItemDelivered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This warp is only available to game masters..
+        /// </summary>
+        public static string WarpOnlyForGameMasters {
+            get {
+                return ResourceManager.GetString("WarpOnlyForGameMasters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to [World] {0}: {1}.
+        /// </summary>
+        public static string WorldChatMessage {
+            get {
+                return ResourceManager.GetString("WorldChatMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Wrong Security Code..
         /// </summary>
         public static string WrongSecurityCode {
@@ -2290,166 +3370,28 @@ namespace MUnique.OpenMU.GameLogic.Properties {
             }
         }
 
-        /// <summary>
-        ///   Looks up a localized string similar to Offline leveling started. You can log back in at any time to stop it..
-        /// </summary>
-        public static string OfflineLevelingStarted {
-            get {
-                return ResourceManager.GetString("OfflineLevelingStarted", resourceCulture);
-            }
-        }
+        /// <summary>Gets the localized CastleSiegeWarpNotPossible text.</summary>
+        public static string CastleSiegeWarpNotPossible => ResourceManager.GetString("CastleSiegeWarpNotPossible", resourceCulture)!;
 
-        /// <summary>
-        ///   Looks up a localized string similar to Could not start offline leveling. Try again in a safe spot..
-        /// </summary>
-        public static string OfflineLevelingFailed {
-            get {
-                return ResourceManager.GetString("OfflineLevelingFailed", resourceCulture);
-            }
-        }
+        /// <summary>Gets the localized LandOfTrialsClosed text.</summary>
+        public static string LandOfTrialsClosed => ResourceManager.GetString("LandOfTrialsClosed", resourceCulture)!;
 
-        /// <summary>
-        ///   Looks up a localized string similar to Offline leveling is already active for this account..
-        /// </summary>
-        public static string OfflineLevelingAlreadyActive {
-            get {
-                return ResourceManager.GetString("OfflineLevelingAlreadyActive", resourceCulture);
-            }
-        }
+        /// <summary>Gets the localized MobilityTalismanNoPlaceSaved text.</summary>
+        public static string MobilityTalismanNoPlaceSaved => ResourceManager.GetString("MobilityTalismanNoPlaceSaved", resourceCulture)!;
 
-        /// <summary>
-        ///   Looks up a localized string similar to You must be alive to start offline leveling..
-        /// </summary>
-        public static string OfflineLevelingMustBeAlive {
-            get {
-                return ResourceManager.GetString("OfflineLevelingMustBeAlive", resourceCulture);
-            }
-        }
+        /// <summary>Gets the localized MobilityTalismanPlaceSaved text.</summary>
+        public static string MobilityTalismanPlaceSaved => ResourceManager.GetString("MobilityTalismanPlaceSaved", resourceCulture)!;
 
-        /// <summary>
-        ///   Looks up a localized string similar to You can not start offline leveling during an event..
-        /// </summary>
-        public static string OfflineLevelingInMiniGame {
-            get {
-                return ResourceManager.GetString("OfflineLevelingInMiniGame", resourceCulture);
-            }
-        }
+        /// <summary>Gets the localized MobilityTalismanReturnBlocked text.</summary>
+        public static string MobilityTalismanReturnBlocked => ResourceManager.GetString("MobilityTalismanReturnBlocked", resourceCulture)!;
 
-        /// <summary>
-        ///   Looks up a localized string similar to You must be on a map to start offline leveling..
-        /// </summary>
-        public static string OfflineLevelingNotOnMap {
-            get {
-                return ResourceManager.GetString("OfflineLevelingNotOnMap", resourceCulture);
-            }
-        }
+        /// <summary>Gets the localized MobilityTalismanReturnPending text.</summary>
+        public static string MobilityTalismanReturnPending => ResourceManager.GetString("MobilityTalismanReturnPending", resourceCulture)!;
 
-        /// <summary>
-        ///   Looks up a localized string similar to No character is selected..
-        /// </summary>
-        public static string OfflineLevelingNoCharacterSelected {
-            get {
-                return ResourceManager.GetString("OfflineLevelingNoCharacterSelected", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Mu Helper is not running..
-        /// </summary>
-        public static string OfflineLevelingMuHelperNotRunning {
-            get {
-                return ResourceManager.GetString("OfflineLevelingMuHelperNotRunning", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Stat reset is not enabled..
-        /// </summary>
-        public static string StatResetNotEnabled {
-            get {
-                return ResourceManager.GetString("StatResetNotEnabled", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Stat reset is not configured..
-        /// </summary>
-        public static string StatResetNotConfigured {
-            get {
-                return ResourceManager.GetString("StatResetNotConfigured", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Required level for stat reset is {0}..
-        /// </summary>
-        public static string RequiredLevelForStatReset {
-            get {
-                return ResourceManager.GetString("RequiredLevelForStatReset", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You don&apos;t have enough money for stat reset, required zen is {0}..
-        /// </summary>
-        public static string NotEnoughMoneyForStatReset {
-            get {
-                return ResourceManager.GetString("NotEnoughMoneyForStatReset", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You don&apos;t have enough required items for stat reset, required {0} x {1}..
-        /// </summary>
-        public static string NotEnoughItemsForStatReset {
-            get {
-                return ResourceManager.GetString("NotEnoughItemsForStatReset", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Stat reset is only possible in a safezone..
-        /// </summary>
-        public static string CantResetStatsNotInSafezone {
-            get {
-                return ResourceManager.GetString("CantResetStatsNotInSafezone", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Cannot reset stats with any windows opened..
-        /// </summary>
-        public static string CantResetStatsWithOpenedWindows {
-            get {
-                return ResourceManager.GetString("CantResetStatsWithOpenedWindows", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The /resetstats command is disabled..
-        /// </summary>
-        public static string StatResetChatCommandDisabled {
-            get {
-                return ResourceManager.GetString("StatResetChatCommandDisabled", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Your stats have been reset. You have {0} level-up points available..
-        /// </summary>
-        public static string StatsResetSuccessfully {
-            get {
-                return ResourceManager.GetString("StatsResetSuccessfully", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to You are not strong enough for this buff yet..
-        /// </summary>
-        public static string CharacterNotStrongEnoughMessage {
-            get {
-                return ResourceManager.GetString("CharacterNotStrongEnoughMessage", resourceCulture);
-            }
-        }
+        /// <summary>Gets the localized MossMerchantHasNoReward text.</summary>
+        public static string MossMerchantHasNoReward => ResourceManager.GetString("MossMerchantHasNoReward", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantRareReward text.</summary>
+        public static string MossMerchantRareReward => ResourceManager.GetString("MossMerchantRareReward", resourceCulture)!;
     }
 }

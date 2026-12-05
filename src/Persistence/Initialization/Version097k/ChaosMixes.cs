@@ -8,6 +8,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.PlayerActions.Craftings;
+using MUnique.OpenMU.Interfaces;
 
 /// <summary>
 /// Initializer for chaos mixes of version 0.97k.
@@ -40,7 +41,7 @@ public class ChaosMixes : Version095d.ChaosMixes
     private ItemCrafting SecondWingsCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "2nd Level Wings";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.SecondWings);
         crafting.Number = 7;
         crafting.ItemCraftingHandlerClassName = typeof(SecondWingsCrafting).FullName!;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
@@ -108,7 +109,7 @@ public class ChaosMixes : Version095d.ChaosMixes
     private ItemCrafting BloodCastleTicketCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Blood Castle Ticket";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.BloodCastleTicket);
         crafting.Number = 8;
         crafting.ItemCraftingHandlerClassName = typeof(BloodCastleTicketCrafting).FullName!;
         return crafting;

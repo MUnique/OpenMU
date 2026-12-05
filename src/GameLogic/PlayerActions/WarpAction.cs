@@ -23,36 +23,60 @@ public class WarpAction
     /// <param name="warpInfo">The warp information.</param>
     public async ValueTask WarpToAsync(Player player, WarpInfo warpInfo)
     {
-        if (warpInfo.Gate is { } gate
-            && player.GameContext.PlugInManager.GetPlugInPoint<IWarpGateEnteringPlugIn>() is { } plugInPoint)
+        if (!warpInfo.IsWarpable && player.SelectedCharacter?.CharacterStatus != CharacterStatus.GameMaster)
         {
-            // Checked before the requirements, because the costs are paid when they're fulfilled.
-            var eventArgs = new CancelEventArgs();
-            await plugInPoint.WarpGateEnteringAsync(player, gate, eventArgs).ConfigureAwait(false);
-            if (eventArgs.Cancel)
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.WarpOnlyForGameMasters)).ConfigureAwait(false);
+            return;
+        }
+
+        if (!CheckRequirements(player, warpInfo, out var errorMessage))
+        {
+            await player.ShowBlueMessageAsync(errorMessage).ConfigureAwait(false);
+            return;
+        }
+
+        // Reserve the warp cost before entry plug-ins can charge additional fees.
+        if (!player.TryRemoveMoney(warpInfo.Costs))
+        {
+            await player.ShowBlueMessageAsync($"You need {warpInfo.Costs} in order to warp").ConfigureAwait(false);
+            return;
+        }
+
+        var admitted = false;
+        try
+        {
+            if (player.GameContext.PlugInManager.GetPlugInPoint<IWarpGateEnteringPlugIn>() is { } plugInPoint)
             {
-                return;
+                var eventArgs = new CancelEventArgs();
+                await plugInPoint.WarpGateEnteringAsync(player, warpInfo.Gate!, eventArgs).ConfigureAwait(false);
+                if (eventArgs.Cancel)
+                {
+                    return;
+                }
+            }
+
+            admitted = true;
+        }
+        finally
+        {
+            if (!admitted)
+            {
+                // Restored unconditionally, because TryAddMoney refuses it at the money limit.
+                // It never exceeds the limit, as it was part of the money before.
+                player.Money = checked(player.Money + warpInfo.Costs);
             }
         }
 
-        if (this.CheckRequirements(player, warpInfo, out var errorMessage))
-        {
-            await player.WarpToAsync(warpInfo.Gate!).ConfigureAwait(false);
-        }
-        else
-        {
-            await player.ShowBlueMessageAsync(errorMessage).ConfigureAwait(false);
-        }
+        await player.WarpToAsync(warpInfo.Gate!).ConfigureAwait(false);
     }
 
-    private bool CheckRequirements(Player player, WarpInfo warpInfo, [MaybeNullWhen(true)] out string errorMessage)
+    private static bool CheckRequirements(Player player, WarpInfo warpInfo, [MaybeNullWhen(true)] out string errorMessage)
     {
         errorMessage = null;
 
-        var requirement = player.SelectedCharacter?.GetEffectiveMoveLevelRequirement(warpInfo.LevelRequirement);
-        if (requirement > player.Attributes?[Stats.Level])
+        if (!warpInfo.IsLevelReachedBy(player))
         {
-            errorMessage = $"You need to be level {requirement} in order to warp";
+            errorMessage = $"You need to be level {warpInfo.GetLevelRequirementFor(player)} in order to warp";
             return false;
         }
 
@@ -68,23 +92,12 @@ public class WarpAction
             return false;
         }
 
-        // Money check should be last to avoid getting zen when other checks failed
-        if (!this.CheckMoneyRequirement(player, warpInfo))
+        if (warpInfo.GetMissingRequirement(player) is { } missing)
         {
-            errorMessage = $"You need {warpInfo.Costs} in order to warp";
+            errorMessage = player.GetLocalizedMessage(nameof(PlayerMessage.MissingWarpRequirement), missing.GetDisplayText(player));
             return false;
         }
 
         return true;
-    }
-
-    private bool CheckMoneyRequirement(Player player, WarpInfo warpInfo)
-    {
-        if (player.TryRemoveMoney(warpInfo.Costs))
-        {
-            return true;
-        }
-
-        return false;
     }
 }

@@ -8,7 +8,6 @@ using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Interfaces;
-using MUnique.OpenMU.Persistence.Initialization.Properties;
 using MUnique.OpenMU.Persistence.Initialization.Skills;
 
 /// <summary>
@@ -158,7 +157,7 @@ internal class ChaosCastle1 : BaseMapInitializer
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 162;
-            monster.Designation = "Chaos Castle 1";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.ChaosCastle1);
             monster.MoveRange = 50;
             monster.AttackRange = 1;
             monster.ViewRange = 7;
@@ -176,10 +175,6 @@ internal class ChaosCastle1 : BaseMapInitializer
                 { Stats.DefenseBase, 30 },
                 { Stats.AttackRatePvm, 160 },
                 { Stats.DefenseRatePvm, 20 },
-                { Stats.PoisonResistance, 1f / 255 },
-                { Stats.IceResistance, 1f / 255 },
-                { Stats.FireResistance, 1f / 255 },
-                { Stats.LightningResistance, 1f / 255 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -190,7 +185,7 @@ internal class ChaosCastle1 : BaseMapInitializer
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 163;
-            monster.Designation = "Chaos Castle 2";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.ChaosCastle2);
             monster.MoveRange = 50;
             monster.AttackRange = 6;
             monster.ViewRange = 7;
@@ -209,10 +204,6 @@ internal class ChaosCastle1 : BaseMapInitializer
                 { Stats.DefenseBase, 40 },
                 { Stats.AttackRatePvm, 180 },
                 { Stats.DefenseRatePvm, 30 },
-                { Stats.PoisonResistance, 1f / 255 },
-                { Stats.IceResistance, 1f / 255 },
-                { Stats.FireResistance, 1f / 255 },
-                { Stats.LightningResistance, 1f / 255 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);

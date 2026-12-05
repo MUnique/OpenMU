@@ -1,0 +1,180 @@
+﻿@using Microsoft.Extensions.Logging
+@using MUnique.OpenMU.Web.Map.Properties
+@using MUnique.OpenMU.Web.Shared.Components
+
+@implements IAsyncDisposable
+
+<div class="mt-2">
+    <SearchInput Small="true"
+                 Placeholder="@(Resources.SearchObjectsPlaceholder)"
+                 Value="@this._text"
+                 ValueChanged="this.OnTextChangedAsync" />
+    @if (this.IsFilterSet)
+    {
+        <small class="text-muted object-filter-count">
+            @(this._matches.Count == 0 ? Resources.NoMatchingObjects : string.Format(Resources.MatchingObjects, this._matches.Count))
+        </small>
+        @if (this._matches.Count > 0)
+        {
+            <table class="table table-sm table-striped table-hover mt-1">
+                <thead>
+                <tr>
+                    <td>@(Resources.Name)</td>
+                    <td>@(Resources.Position)</td>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var match in this._matches)
+                {
+                    <tr class="object-filter-match" @onclick="() => this.OnSelectObject.InvokeAsync(match.Id)">
+                        <td><i class="oi @(match.IsPlayer ? "oi-person" : "oi-bug") me-1" aria-hidden="true"></i>@match.Name</td>
+                        <td>(@match.X, @match.Y)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    }
+</div>
+
+@code {
+
+    /// <summary>
+    /// The interval in which the list of matching monsters and players is refreshed while a filter is set,
+    /// because they move, die, respawn, log in and out.
+    /// </summary>
+    private static readonly TimeSpan RefreshInterval = TimeSpan.FromSeconds(1);
+
+    private string _text = string.Empty;
+
+    private IReadOnlyList<ObjectFilterMatch> _matches = Array.Empty<ObjectFilterMatch>();
+
+    private CancellationTokenSource? _refreshCts;
+
+    /// <summary>
+    /// Gets or sets the identifier of the server which hosts the map.
+    /// </summary>
+    [Parameter]
+    public int ServerId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the id of the map.
+    /// </summary>
+    [Parameter]
+    public Guid MapId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the callback invoked when a matching monster or player is clicked to select it on the map.
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> OnSelectObject { get; set; }
+
+    /// <summary>
+    /// Gets or sets the JS runtime.
+    /// </summary>
+    [Inject]
+    private IJSRuntime JsRuntime { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the logger.
+    /// </summary>
+    [Inject]
+    private ILogger<MapObjectFilter> Logger { get; set; } = null!;
+
+    private bool IsFilterSet => !string.IsNullOrWhiteSpace(this._text);
+
+    /// <inheritdoc />
+    public ValueTask DisposeAsync()
+    {
+        this.StopRefresh();
+        return ValueTask.CompletedTask;
+    }
+
+    private async Task OnTextChangedAsync(string text)
+    {
+        this._text = text;
+        await this.ApplyFilterAsync();
+    }
+
+    private async Task ApplyFilterAsync()
+    {
+        await this.InvokeJsAsync(() => this.JsRuntime.InvokeVoidAsync("SetMapObjectFilter", this.ServerId, this.MapId, this._text));
+        await this.RefreshMatchesAsync();
+        if (this.IsFilterSet)
+        {
+            this.StartRefresh();
+        }
+        else
+        {
+            this.StopRefresh();
+        }
+    }
+
+    private async Task RefreshMatchesAsync()
+    {
+        if (!this.IsFilterSet)
+        {
+            this._matches = Array.Empty<ObjectFilterMatch>();
+            return;
+        }
+
+        await this.InvokeJsAsync(async () =>
+        {
+            this._matches = await this.JsRuntime.InvokeAsync<ObjectFilterMatch[]>("GetMapObjectFilterMatches", this.ServerId, this.MapId);
+        });
+    }
+
+    private void StartRefresh()
+    {
+        if (this._refreshCts is not null)
+        {
+            return;
+        }
+
+        this._refreshCts = new CancellationTokenSource();
+        _ = this.RefreshPeriodicallyAsync(this._refreshCts.Token);
+    }
+
+    private void StopRefresh()
+    {
+        this._refreshCts?.Cancel();
+        this._refreshCts?.Dispose();
+        this._refreshCts = null;
+    }
+
+    private async Task RefreshPeriodicallyAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(RefreshInterval);
+        try
+        {
+            while (await timer.WaitForNextTickAsync(cancellationToken))
+            {
+                await this.InvokeAsync(async () =>
+                {
+                    await this.RefreshMatchesAsync();
+                    this.StateHasChanged();
+                });
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The filter was cleared or the component was disposed.
+        }
+    }
+
+    private async Task InvokeJsAsync(Func<ValueTask> call)
+    {
+        try
+        {
+            await call();
+        }
+        catch (JSDisconnectedException)
+        {
+            // The circuit was torn down while the call was in flight; ignore.
+        }
+        catch (JSException ex)
+        {
+            this.Logger.LogDebug(ex, "Unexpected JS interop error of the object filter.");
+        }
+    }
+}

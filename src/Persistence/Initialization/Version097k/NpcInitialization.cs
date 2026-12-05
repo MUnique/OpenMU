@@ -36,7 +36,7 @@ internal class NpcInitialization : Version095d.NpcInitialization
         {
             var def = this.Context.CreateNew<MonsterDefinition>();
             def.Number = 131;
-            def.Designation = "Castle Gate";
+            def.Designation = LocalizedString.FromResource(() => MonsterNames.CastleGate);
             def.ObjectKind = NpcObjectKind.Destructible;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
@@ -50,7 +50,7 @@ internal class NpcInitialization : Version095d.NpcInitialization
         {
             var def = this.Context.CreateNew<MonsterDefinition>();
             def.Number = 132;
-            def.Designation = "Statue of Saint";
+            def.Designation = LocalizedString.FromResource(() => MonsterNames.StatueOfSaint);
             def.ObjectKind = NpcObjectKind.Destructible;
             def.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
@@ -63,7 +63,7 @@ internal class NpcInitialization : Version095d.NpcInitialization
             var questItemDrop = this.Context.CreateNew<DropItemGroup>();
             questItemDrop.SetGuid(132);
             questItemDrop.Chance = 1;
-            questItemDrop.Description = "Archangel Weapon (Blood Castle)";
+            questItemDrop.Description = LocalizedString.FromResource(() => DropGroupDescriptions.ArchangelWeaponBloodCastle);
             questItemDrop.Monster = def;
             questItemDrop.PossibleItems.Add(this.GameConfiguration.Items.First(item => item.IsArchangelQuestItem()));
             def.DropItemGroups.Add(questItemDrop);
@@ -73,7 +73,7 @@ internal class NpcInitialization : Version095d.NpcInitialization
         {
             var def = this.Context.CreateNew<MonsterDefinition>();
             def.Number = 133;
-            def.Designation = "Statue of Saint";
+            def.Designation = LocalizedString.FromResource(() => MonsterNames.StatueOfSaint);
             def.ObjectKind = NpcObjectKind.Destructible;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
@@ -87,7 +87,7 @@ internal class NpcInitialization : Version095d.NpcInitialization
         {
             var def = this.Context.CreateNew<MonsterDefinition>();
             def.Number = 134;
-            def.Designation = "Statue of Saint";
+            def.Designation = LocalizedString.FromResource(() => MonsterNames.StatueOfSaint);
             def.ObjectKind = NpcObjectKind.Destructible;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
@@ -101,7 +101,7 @@ internal class NpcInitialization : Version095d.NpcInitialization
         {
             var def = this.Context.CreateNew<MonsterDefinition>();
             def.Number = 232;
-            def.Designation = "Archangel";
+            def.Designation = LocalizedString.FromResource(() => MonsterNames.Archangel);
             def.ObjectKind = NpcObjectKind.PassiveNpc;
             def.SetGuid(def.Number);
             this.GameConfiguration.Monsters.Add(def);

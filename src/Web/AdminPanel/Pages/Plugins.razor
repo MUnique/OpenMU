@@ -17,9 +17,15 @@
         </TableHeader>
         <FilterHeader>
             <th><PlugInExtensionPointSelection SelectedPointId="@this.PlugInController.PointFilter" ExtensionPoints="@this.PlugInController.ExtensionPoints" OnSelectionChanged="@this.OnPlugInPointSelected" /></th>
-            <th><div class="input-group"><span class="input-group-text"><span class="oi oi-magnifying-glass" aria-hidden="true"></span></span><input type="search" class="form-control" placeholder="@Resources.Search" @bind="@this.PlugInController.NameFilter" @bind:event="oninput"/></div></th>
-            <th><div class="input-group"><span class="input-group-text"><span class="oi oi-magnifying-glass" aria-hidden="true"></span></span><input type="search" class="form-control" placeholder="@Resources.Search" @bind="@this.PlugInController.TypeFilter" @bind:event="oninput"/></div></th>
-            <th></th>
+            <th><SearchInput @bind-Value="this.PlugInController.NameFilter" Placeholder="@($"{Resources.PluginName}...")" /></th>
+            <th><SearchInput @bind-Value="this.PlugInController.TypeFilter" Placeholder="@($"{Resources.PluginType}...")" /></th>
+            <th>
+                <select class="form-select" name="activeFilter" value="@this.PlugInController.ActiveFilter" @onchange="this.OnActiveFilterChanged">
+                    <option value="@PlugInActiveFilter.All">@Resources.All</option>
+                    <option value="@PlugInActiveFilter.Active">@Resources.Active</option>
+                    <option value="@PlugInActiveFilter.Inactive">@Resources.Inactive</option>
+                </select>
+            </th>
         </FilterHeader>
         <ItemTemplate Context="item">
             <td title=@item.PlugInPointDescription>@item.PlugInPointName</td>
@@ -39,16 +45,16 @@
             <td class="text-nowrap">
                 @if (item.IsActive)
                 {
-                    <button class="btn btn-warning me-1" @onclick="async () => await this.PlugInController.DeactivateAsync(item)">@Resources.Deactivate</button>
+                    <button type="button" class="btn btn-warning me-1" @onclick="async () => await this.PlugInController.DeactivateAsync(item)">@Resources.Deactivate</button>
                 }
                 else
                 {
-                    <button class="btn btn-success me-1" @onclick="async () => await this.PlugInController.ActivateAsync(item)">@Resources.Activate</button>
+                    <button type="button" class="btn btn-success me-1" @onclick="async () => await this.PlugInController.ActivateAsync(item)">@Resources.Activate</button>
                 }
 
                 @if (item.ConfigurationType is { })
                 {
-                    <button class="btn btn-secondary" @onclick="() => this.PlugInController.ShowPlugInConfigAsync(item)"><span class="oi oi-cog" aria-hidden="true"></span></button>
+                    <button type="button" title="@Resources.Configure" class="btn btn-secondary" @onclick="() => this.PlugInController.ShowPlugInConfigAsync(item)"><span class="oi oi-cog" aria-hidden="true"></span></button>
                 }
             </td>
         </ItemTemplate>

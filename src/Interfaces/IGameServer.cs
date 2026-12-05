@@ -5,58 +5,6 @@
 namespace MUnique.OpenMU.Interfaces;
 
 /// <summary>
-/// The state of the server.
-/// </summary>
-public enum ServerState
-{
-    /// <summary>
-    /// The server has finished stopping.
-    /// </summary>
-    Stopped,
-
-    /// <summary>
-    /// The server is currently starting, but has not yet finished initialization.
-    /// </summary>
-    Starting,
-
-    /// <summary>
-    /// The server started and is available.
-    /// </summary>
-    Started,
-
-    /// <summary>
-    /// The server is not available anymore and is stopping it's services.
-    /// </summary>
-    Stopping,
-
-    /// <summary>
-    /// The server state is unknown, because of a timeout.
-    /// </summary>
-    Timeout,
-}
-
-/// <summary>
-/// Types of messages.
-/// </summary>
-public enum MessageType
-{
-    /// <summary>
-    /// The message is shown as centered golden message in the client.
-    /// </summary>
-    GoldenCenter = 0,
-
-    /// <summary>
-    /// The message is shown as blue entry.
-    /// </summary>
-    BlueNormal = 1,
-
-    /// <summary>
-    /// The message is a guild notice (green center).
-    /// </summary>
-    GuildNotice = 2,
-}
-
-/// <summary>
 /// Interface for the inter-server communication.
 /// </summary>
 public interface IGameServer : IManageableServer, IFriendSystemSubscriber
@@ -88,6 +36,13 @@ public interface IGameServer : IManageableServer, IFriendSystemSubscriber
     /// <param name="sender">The sender character name.</param>
     /// <param name="message">The message.</param>
     ValueTask AllianceChatMessageAsync(uint guildId, string sender, string message);
+
+    /// <summary>
+    /// Sends a message of the world chat to all connected players.
+    /// </summary>
+    /// <param name="sender">The sender, e.g. the character name.</param>
+    /// <param name="message">The message.</param>
+    ValueTask WorldChatMessageAsync(string sender, string message);
 
     /// <summary>
     /// Sends a global message to all connected players with the specified message type.
@@ -150,9 +105,9 @@ public interface IGameServer : IManageableServer, IFriendSystemSubscriber
     /// Notifies the game server that the hostility between two guilds (or alliances) has changed.
     /// </summary>
     /// <param name="guildIdA">The identifier of the first guild.</param>
-    /// <param name="allianceGuildIdsA">All guild IDs in the alliance of guild A (or just [guildIdA] if not in an alliance).</param>
+    /// <param name="allianceGuildIdsA">The affected guild IDs on the first side, including all alliance members for a direct hostility change.</param>
     /// <param name="guildIdB">The identifier of the second guild.</param>
-    /// <param name="allianceGuildIdsB">All guild IDs in the alliance of guild B (or just [guildIdB] if not in an alliance).</param>
+    /// <param name="allianceGuildIdsB">The affected guild IDs on the second side. Membership reconciliation may send a single changed pair.</param>
     /// <param name="created"><c>true</c> if hostility was created; <c>false</c> if it was removed.</param>
     ValueTask GuildHostilityChangedAsync(uint guildIdA, IReadOnlyList<uint> allianceGuildIdsA, uint guildIdB, IReadOnlyList<uint> allianceGuildIdsB, bool created);
 }

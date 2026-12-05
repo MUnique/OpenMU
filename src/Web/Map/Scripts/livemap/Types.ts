@@ -46,3 +46,31 @@ export interface Step {
     readonly y: number;
     readonly direction: Direction;
 }
+
+/*
+ * Flags of the damage attributes (matching the C# enum DamageAttributes).
+ */
+export const enum DamageAttributes {
+    Undefined = 0,
+    Critical = 1,
+    Excellent = 2,
+    IgnoreDefense = 4,
+    Poison = 8,
+    Double = 16,
+    Triple = 32,
+    Reflected = 64,
+    Combo = 128,
+    RageFighterStreakHit = 256,
+    RageFighterStreakFinalHit = 512,
+}
+
+/*
+ * A monster or player which matches the object filter, as it's listed next to the map.
+ */
+export interface ObjectFilterMatch {
+    readonly id: number;
+    readonly name: string;
+    readonly x: number;
+    readonly y: number;
+    readonly isPlayer: boolean;
+}

@@ -5,8 +5,10 @@
 namespace MUnique.OpenMU.Web.AdminPanel.Pages;
 
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 using MUnique.OpenMU.Web.Shared.Components.Form;
 
@@ -16,6 +18,7 @@ using MUnique.OpenMU.Web.Shared.Components.Form;
 [Route("/edit-config/{typeString}/")]
 [Route("/edit-config/{typeString}/{id:guid}")]
 [Route("/edit-config/{typeString}/{id:guid}/hide-collections")]
+[Authorize(Policy = AdminPolicies.Administrator)]
 public sealed partial class EditConfig : EditBase
 {
     private static readonly IDictionary<Type, IList<(string Caption, string Path)>> EditorPages =
@@ -49,7 +52,7 @@ public sealed partial class EditConfig : EditBase
         [nameof(AutoForm<object>.HideCollections)] = this.HideCollections,
         [nameof(AutoForm<object>.SearchTerm)] = this.SearchTerm,
         [nameof(AutoForm<object>.OnValidSubmit)] = EventCallback.Factory.Create(this, this.SaveChangesAsync),
-        [nameof(AutoForm<object>.OnRefresh)] = EventCallback.Factory.Create(this, this.RefreshAsync),
+        [nameof(AutoForm<object>.OnReload)] = EventCallback.Factory.Create(this, this.ReloadAsync),
     };
 
     /// <inheritdoc />
