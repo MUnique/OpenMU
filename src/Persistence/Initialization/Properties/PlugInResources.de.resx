@@ -1098,4 +1098,10 @@
   <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
     <value>Dieses Update verschiebt die Explosion von Fire Scream sowie die Ziele und Treffer von Dark Side aus dem Servercode in die Fertigkeitsdaten und entfernt die Konfiguration des Fire-Scream-Plug-ins, das dies bisher erledigt hat.</value>
   </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Name" xml:space="preserve">
+    <value>Tore von Tarkan und Ikarus hinzufügen</value>
+  </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
+    <value>Fügt die Tore zwischen Atlans und Tarkan sowie zwischen dem Verlorenen Turm und Ikarus hinzu, das Ankunftstor von Tarkan und die Warp-Einträge nach Devias 2 bis 4, Atlans 1 bis 3, Tarkan 1 und 2 sowie Ikarus. Ohne sie waren Tarkan und Ikarus nicht erreichbar.</value>
+  </data>
 </root>

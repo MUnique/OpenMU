@@ -579,4 +579,10 @@
   <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
     <value>此更新将火舞旋风的爆炸以及暗黑之侧的目标与命中从服务器代码移入技能数据，并删除此前负责此功能的火舞旋风插件配置。</value>
   </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Name" xml:space="preserve">
+    <value>添加死亡沙漠和天空之城的传送门</value>
+  </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
+    <value>添加亚特兰蒂斯与死亡沙漠之间、失落之塔与天空之城之间的传送门，死亡沙漠的出生点传送门，以及前往冰风谷 2 至 4、亚特兰蒂斯 1 至 3、死亡沙漠 1 和 2 以及天空之城的传送项。没有它们，就无法到达死亡沙漠和天空之城。</value>
+  </data>
 </root>

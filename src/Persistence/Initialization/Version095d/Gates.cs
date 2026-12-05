@@ -34,12 +34,34 @@ public class Gates : InitializerBase
     }
 
     /// <summary>
+    /// Adds the gates and warp entries of Tarkan, Icarus and the further warp targets in Devias and Atlans
+    /// to an existing configuration which doesn't have them yet.
+    /// </summary>
+    /// <returns><c>true</c>, if they were added; <c>false</c>, if Tarkan already had gates.</returns>
+    internal bool AddGatesOfTarkanAndIcarus()
+    {
+        var maps = this.GameConfiguration.Maps.ToDictionary(map => new MapIdentity(map.Number, map.Discriminator), map => map);
+        if (maps[Version095d.Maps.Tarkan.Number].ExitGates.Count > 0)
+        {
+            return false;
+        }
+
+        var targetGates = new Dictionary<short, ExitGate>
+        {
+            { 49, maps[Version075.Maps.Atlans.Number].ExitGates.Single(gate => gate.IsSpawnGate) },
+        };
+        this.CreateTargetGatesOfTarkanAndIcarus(maps, targetGates);
+        this.CreateEnterGatesOfTarkanAndIcarus(maps, targetGates);
+        this.CreateWarpEntriesOfTarkanAndIcarus(targetGates);
+        return true;
+    }
+
+    /// <summary>
     /// Creates the warp entries.
     /// </summary>
     /// <param name="gates">The gates.</param>
     private void CreateWarpEntries(IDictionary<short, ExitGate> gates)
     {
-        // todo: update for 0.95d
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(1, LocalizedString.FromResource(() => WarpNames.Arena), 2000, 50, gates[50]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(2, LocalizedString.FromResource(() => WarpNames.Lorencia), 2000, 10, gates[17]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(3, LocalizedString.FromResource(() => WarpNames.Noria), 2000, 10, gates[27]));
@@ -54,6 +76,8 @@ public class Gates : InitializerBase
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(12, LocalizedString.FromResource(() => WarpNames.LostTower5), 7000, 60, gates[37]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(13, LocalizedString.FromResource(() => WarpNames.LostTower6), 7500, 70, gates[39]));
         this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(14, LocalizedString.FromResource(() => WarpNames.LostTower7), 8000, 70, gates[41]));
+
+        this.CreateWarpEntriesOfTarkanAndIcarus(gates);
     }
 
     private WarpInfo CreateWarpInfo(ushort index, LocalizedString name, int costs, int levelRequirement, ExitGate gate)
@@ -163,6 +187,7 @@ public class Gates : InitializerBase
         targetGates.Add(49, this.CreateExitGate(maps[7], 15, 11, 27, 23, 0, true));
         targetGates.Add(46, this.CreateExitGate(maps[7], 14, 12, 15, 13, 3));
 
+        this.CreateTargetGatesOfTarkanAndIcarus(maps, targetGates);
         return targetGates;
     }
 
@@ -214,5 +239,68 @@ public class Gates : InitializerBase
         maps[4].EnterGates.Add(this.CreateEnterGate(43, targetGates[44], 162, 0, 166, 1, 15));
         maps[3].EnterGates.Add(this.CreateEnterGate(45, targetGates[46], 242, 240, 245, 243, 60));
         maps[7].EnterGates.Add(this.CreateEnterGate(47, targetGates[48], 9, 9, 11, 12, 60));
+
+        this.CreateEnterGatesOfTarkanAndIcarus(maps, targetGates);
+    }
+
+    /// <summary>
+    /// Creates the exit gates of Tarkan and Icarus, and the further warp targets in Devias and Atlans.
+    /// They are the same as in season 6.
+    /// </summary>
+    /// <param name="maps">The maps.</param>
+    /// <param name="targetGates">The target gates by number.</param>
+    private void CreateTargetGatesOfTarkanAndIcarus(IDictionary<MapIdentity, GameMapDefinition> maps, IDictionary<short, ExitGate> targetGates)
+    {
+        // Devias
+        targetGates.Add(72, this.CreateExitGate(maps[2], 23, 24, 27, 27, 0));
+        targetGates.Add(73, this.CreateExitGate(maps[2], 224, 227, 227, 231, 0));
+        targetGates.Add(74, this.CreateExitGate(maps[2], 69, 178, 72, 181, 0));
+
+        // Lost Tower
+        targetGates.Add(65, this.CreateExitGate(maps[4], 17, 249, 19, 249, 1));
+
+        // Atlans
+        targetGates.Add(75, this.CreateExitGate(maps[7], 225, 50, 228, 53, 0));
+        targetGates.Add(76, this.CreateExitGate(maps[7], 62, 157, 68, 163, 0));
+        targetGates.Add(56, this.CreateExitGate(maps[7], 16, 225, 17, 230, 3));
+
+        // Tarkan
+        targetGates.Add(57, this.CreateExitGate(maps[8], 187, 63, 203, 69, 0, true));
+        targetGates.Add(77, this.CreateExitGate(maps[8], 91, 160, 93, 161, 0));
+        targetGates.Add(54, this.CreateExitGate(maps[8], 248, 40, 251, 44, 7));
+
+        // Icarus
+        targetGates.Add(63, this.CreateExitGate(maps[10], 14, 13, 16, 13, 5));
+    }
+
+    /// <summary>
+    /// Creates the enter gates between Atlans and Tarkan, and between Lost Tower and Icarus. They are the same as in season 6.
+    /// </summary>
+    /// <param name="maps">The maps.</param>
+    /// <param name="targetGates">The target gates by number.</param>
+    private void CreateEnterGatesOfTarkanAndIcarus(IDictionary<MapIdentity, GameMapDefinition> maps, IDictionary<short, ExitGate> targetGates)
+    {
+        maps[7].EnterGates.Add(this.CreateEnterGate(53, targetGates[54], 14, 225, 15, 230, 130));
+        maps[8].EnterGates.Add(this.CreateEnterGate(55, targetGates[56], 246, 40, 247, 44, 130));
+        maps[4].EnterGates.Add(this.CreateEnterGate(62, targetGates[63], 17, 250, 19, 250, 160));
+        maps[10].EnterGates.Add(this.CreateEnterGate(64, targetGates[65], 14, 12, 16, 12, 50));
+    }
+
+    /// <summary>
+    /// Creates the warp entries to Devias 2 to 4, Atlans 1 to 3, Tarkan 1 and 2, and Icarus.
+    /// The costs and level requirements are the same as in season 6.
+    /// </summary>
+    /// <param name="gates">The gates by number.</param>
+    private void CreateWarpEntriesOfTarkanAndIcarus(IDictionary<short, ExitGate> gates)
+    {
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(15, LocalizedString.FromResource(() => WarpNames.Devias2), 2500, 20, gates[72]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(16, LocalizedString.FromResource(() => WarpNames.Devias3), 3000, 20, gates[73]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(17, LocalizedString.FromResource(() => WarpNames.Devias4), 3500, 20, gates[74]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(18, LocalizedString.FromResource(() => WarpNames.Atlans), 4000, 70, gates[49]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(19, LocalizedString.FromResource(() => WarpNames.Atlans2), 4500, 80, gates[75]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(20, LocalizedString.FromResource(() => WarpNames.Atlans3), 5000, 90, gates[76]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(21, LocalizedString.FromResource(() => WarpNames.Tarkan), 8000, 140, gates[57]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(22, LocalizedString.FromResource(() => WarpNames.Tarkan2), 8500, 140, gates[77]));
+        this.GameConfiguration.WarpList.Add(this.CreateWarpInfo(23, LocalizedString.FromResource(() => WarpNames.Icarus), 10000, 170, gates[63]));
     }
 }
