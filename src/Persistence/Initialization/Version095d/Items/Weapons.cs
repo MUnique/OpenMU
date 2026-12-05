@@ -168,6 +168,25 @@ internal class Weapons : InitializerBase
         this.CreateWeapon(5, 6, 0, 0, 1, 4, true, LocalizedString.FromResource(() => ItemNames.StaffOfResurrection), 70, 35, 39, 25, 70, 70, 0, 60, 10, 0, 0, CharacterClasses.DarkWizard | CharacterClasses.MagicGladiator);
         this.CreateWeapon(5, 7, 0, 0, 2, 4, false, LocalizedString.FromResource(() => ItemNames.ChaosLightningStaff), 75, 47, 48, 30, 70, 94, 0, 60, 10, 0, 0, CharacterClasses.DarkWizard | CharacterClasses.MagicGladiator);
         this.CreateWeapon(5, 8, 0, 0, 2, 4, true, LocalizedString.FromResource(() => ItemNames.StaffOfDestruction), 90, 50, 54, 30, 85, 101, 0, 60, 10, 0, 0, CharacterClasses.DarkWizard | CharacterClasses.MagicGladiator);
+
+        this.CreateSecondClassWeapons();
+    }
+
+    /// <summary>
+    /// Adds the weapons of the second character classes to an existing configuration.
+    /// </summary>
+    /// <returns>The added weapons. If one of them already exists, nothing is added.</returns>
+    internal IReadOnlyList<ItemDefinition> AddSecondClassWeapons()
+    {
+        if (this.GameConfiguration.Items.Any(item => item is { Group: 4, Number: 17 } or { Group: 5, Number: 9 }))
+        {
+            return [];
+        }
+
+        this.UseBonusTablesOfExistingWeapons();
+        var existingItems = this.GameConfiguration.Items.ToHashSet();
+        this.CreateSecondClassWeapons();
+        return this.GameConfiguration.Items.Where(item => !existingItems.Contains(item)).ToList();
     }
 
     /// <summary>
@@ -349,5 +368,26 @@ internal class Weapons : InitializerBase
         {
             item.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.IsTwoHandedWeaponEquipped, 1, AggregateType.AddRaw));
         }
+    }
+
+    /// <summary>
+    /// Creates the weapons which only the second character classes can use. The values are the same as in season 6.
+    /// </summary>
+    private void CreateSecondClassWeapons()
+    {
+        this.CreateWeapon(4, 17, 1, 24, 2, 4, true, LocalizedString.FromResource(() => ItemNames.CelestialBow), 92, 127, 155, 35, 76, 0, 0, 54, 198, 0, 0, CharacterClasses.MuseElf);
+        this.CreateWeapon(5, 9, 0, 0, 1, 4, true, LocalizedString.FromResource(() => ItemNames.DragonSoulStaff), 100, 46, 48, 30, 91, 92, 0, 52, 16, 0, 0, CharacterClasses.SoulMaster);
+    }
+
+    /// <summary>
+    /// Takes the item level bonus tables of the weapons of an existing configuration.
+    /// </summary>
+    private void UseBonusTablesOfExistingWeapons()
+    {
+        var powerUps = this.GameConfiguration.Items.Where(item => item.Group <= 5).SelectMany(item => item.BasePowerUpAttributes).ToList();
+        this._weaponDamageIncreaseTable = powerUps.FirstOrDefault(p => p.TargetAttribute == Stats.MinimumPhysBaseDmgByWeapon && p.BonusPerLevelTable is not null)?.BonusPerLevelTable;
+        var staffRisePowerUps = powerUps.Where(p => p.TargetAttribute == Stats.StaffRise && p.BonusPerLevelTable is not null).ToList();
+        this._staffRiseTableEven = staffRisePowerUps.FirstOrDefault(p => p.BaseValue % 1 == 0)?.BonusPerLevelTable;
+        this._staffRiseTableOdd = staffRisePowerUps.FirstOrDefault(p => p.BaseValue % 1 != 0)?.BonusPerLevelTable;
     }
 }

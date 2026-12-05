@@ -585,4 +585,10 @@
   <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
     <value>此更新将火舞旋风的爆炸以及暗黑之侧的目标与命中从服务器代码移入技能数据，并删除此前负责此功能的火舞旋风插件配置。</value>
   </data>
+  <data name="AddSecondClassesUpdatePlugIn095d_Name" xml:space="preserve">
+    <value>添加二转职业</value>
+  </data>
+  <data name="AddSecondClassesUpdatePlugIn095d_Description" xml:space="preserve">
+    <value>添加 0.95d 客户端已支持的内容：魔导师、骑士和圣射手，以及转职所需的圣导士塞维娜任务，亚特兰蒂斯、黑龙王、黑凤凰、火麒麟、圣灵和奔雷套装，圣灵之弓和麒麟之杖。</value>
+  </data>
 </root>

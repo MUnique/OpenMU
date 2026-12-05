@@ -1,15 +1,15 @@
-// <copyright file="Quests.cs" company="MUnique">
+﻿// <copyright file="Quests.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
-namespace MUnique.OpenMU.Persistence.Initialization.Version097k;
+namespace MUnique.OpenMU.Persistence.Initialization.Version095d;
 
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
 using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Items;
 
 /// <summary>
-/// Initialization of the quests of version 0.97k.
+/// Initialization of the quests of version 0.95d.
 /// </summary>
 /// <remarks>
 /// The quests of Sevina the Priestess for the evolution to the second character class are the only quests of this version.

@@ -6,13 +6,13 @@ namespace MUnique.OpenMU.Persistence.Initialization.Version097k;
 
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
+using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
 using MUnique.OpenMU.Persistence.Initialization.Items;
 using MUnique.OpenMU.Persistence.Initialization.Version095d.Events;
 using MUnique.OpenMU.Persistence.Initialization.Version095d.Items;
 using MUnique.OpenMU.Persistence.Initialization.Version097k.Events;
 using EventTicketItems = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.EventTicketItems;
 using Jewels = MUnique.OpenMU.Persistence.Initialization.Version097d.Items.Jewels;
-using Quest = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.Quest;
 using Wings = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.Wings;
 
 /// <summary>
@@ -47,7 +47,7 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
     {
         base.Initialize();
 
-        new CharacterClassInitialization(this.Context, this.GameConfiguration).Initialize();
+        new Version095d.CharacterClassInitialization(this.Context, this.GameConfiguration).Initialize();
 
         new Version095d.SkillsInitializer(this.Context, this.GameConfiguration).Initialize();
         new Orbs(this.Context, this.GameConfiguration).Initialize();
@@ -72,44 +72,8 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
         new Gates(this.Context, this.GameConfiguration).Initialize();
         new DevilSquareInitializer(this.Context, this.GameConfiguration).Initialize();
         new BloodCastleInitializer(this.Context, this.GameConfiguration).Initialize();
-        new Quests(this.Context, this.GameConfiguration).Initialize();
-
-        this.QualifySecondClasses();
-    }
-
-    /// <summary>
-    /// Makes every item and skill which is usable by a first character class also usable by its second class.
-    /// </summary>
-    /// <remarks>
-    /// The initializers of version 0.75 and 0.95d, which are reused here, qualify just the first classes,
-    /// because these versions don't have a second class.
-    /// </remarks>
-    private void QualifySecondClasses()
-    {
-        var evolutions = this.GameConfiguration.CharacterClasses
-            .Where(c => c.NextGenerationClass is not null)
-            .ToDictionary(c => c, c => c.NextGenerationClass!);
-
-        void AddEvolutions(ICollection<CharacterClass> qualifiedCharacters)
-        {
-            foreach (var characterClass in qualifiedCharacters.ToList())
-            {
-                if (evolutions.TryGetValue(characterClass, out var nextClass)
-                    && !qualifiedCharacters.Contains(nextClass))
-                {
-                    qualifiedCharacters.Add(nextClass);
-                }
-            }
-        }
-
-        foreach (var item in this.GameConfiguration.Items)
-        {
-            AddEvolutions(item.QualifiedCharacters);
-        }
-
-        foreach (var skill in this.GameConfiguration.Skills)
-        {
-            AddEvolutions(skill.QualifiedCharacters);
-        }
+        new Version095d.Quests(this.Context, this.GameConfiguration).Initialize();
+        new ItemPriceDefinitions(this.Context, this.GameConfiguration).Initialize();
+        SecondClassQualification.Apply(this.GameConfiguration);
     }
 }

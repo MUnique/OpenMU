@@ -1,14 +1,14 @@
-// <copyright file="Quest.cs" company="MUnique">
+﻿// <copyright file="Quest.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
-namespace MUnique.OpenMU.Persistence.Initialization.Version097k.Items;
+namespace MUnique.OpenMU.Persistence.Initialization.Version095d.Items;
 
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Interfaces;
 
 /// <summary>
-/// Initializer for the quest items of version 0.97k, which are required for the evolution to the second character class.
+/// Initializer for the quest items of version 0.95d, which are required for the evolution to the second character class.
 /// </summary>
 /// <remarks>
 /// The items have no item levels in this version, so they are just called e.g. 'Scroll of Emperor' instead of 'Ring of Honor'.
