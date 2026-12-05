@@ -129,6 +129,104 @@ internal class Version097kDataTest
         Assert.That(quests.SelectMany(q => q.RequiredItems).Select(r => r.Item), Has.All.Not.Null);
     }
 
+    /// <summary>
+    /// Tests that the items which the client of 0.97k supports in addition to 0.95d exist.
+    /// </summary>
+    /// <param name="group">The item group.</param>
+    /// <param name="number">The item number.</param>
+    [TestCase(0, 19)] // Divine Sword of Archangel
+    [TestCase(0, 20)] // Knight Blade
+    [TestCase(0, 31)] // Rune Blade
+    [TestCase(2, 7)] // Elemental Mace
+    [TestCase(2, 8)] // Mace of the King
+    [TestCase(3, 10)] // Dragon Spear
+    [TestCase(4, 18)] // Divine Crossbow of Archangel
+    [TestCase(5, 10)] // Divine Staff of Archangel
+    [TestCase(6, 15)] // Grand Soul Shield
+    [TestCase(6, 16)] // Elemental Shield
+    [TestCase(7, 21)] // Great Dragon Helm
+    [TestCase(8, 21)] // Great Dragon Armor
+    [TestCase(9, 21)] // Great Dragon Pants
+    [TestCase(10, 21)] // Great Dragon Gloves
+    [TestCase(11, 21)] // Great Dragon Boots
+    [TestCase(12, 12)] // Orb of Rageful Blow
+    [TestCase(12, 13)] // Orb of Impale
+    [TestCase(12, 14)] // Orb of Greater Fortitude
+    [TestCase(12, 16)] // Orb of Fire Slash
+    [TestCase(12, 17)] // Orb of Penetration
+    [TestCase(12, 18)] // Orb of Ice Arrow
+    [TestCase(12, 19)] // Orb of Death Stab
+    [TestCase(13, 15)] // Fruits
+    [TestCase(15, 14)] // Scroll of Teleport Ally
+    [TestCase(15, 15)] // Scroll of Soul Barrier
+    public void ItemOfTheClientExists(byte group, short number)
+    {
+        var item = this._gameConfiguration.Items.SingleOrDefault(i => i.Group == group && i.Number == number);
+        Assert.That(item, Is.Not.Null);
+        Assert.That(item!.IntroducedIn, Is.Not.EqualTo(GameVersion.Unknown));
+    }
+
+    /// <summary>
+    /// Tests that the skills which the client of 0.97k supports in addition to 0.95d exist,
+    /// and that the orbs and scrolls teach them.
+    /// </summary>
+    /// <param name="skillNumber">The skill number.</param>
+    [TestCase(15)] // Teleport Ally
+    [TestCase(16)] // Soul Barrier
+    [TestCase(36)] // Summon Soldier
+    [TestCase(42)] // Rageful Blow
+    [TestCase(43)] // Death Stab
+    [TestCase(48)] // Swell Life
+    [TestCase(51)] // Ice Arrow
+    [TestCase(52)] // Penetration
+    [TestCase(55)] // Fire Slash
+    [TestCase(56)] // Power Slash
+    public void SkillOfTheClientExists(short skillNumber)
+    {
+        var skill = this._gameConfiguration.Skills.Single(s => s.Number == skillNumber);
+        Assert.That(skill.QualifiedCharacters, Is.Not.Empty);
+        if (skillNumber != 36)
+        {
+            Assert.That(this._gameConfiguration.Items.Where(i => i.Skill == skill), Is.Not.Empty, "an item teaches or uses the skill");
+        }
+    }
+
+    /// <summary>
+    /// Tests that the buffs of the new skills have their effects.
+    /// </summary>
+    /// <param name="skillNumber">The skill number.</param>
+    [TestCase(16)] // Soul Barrier
+    [TestCase(48)] // Swell Life
+    [TestCase(55)] // Fire Slash
+    public void SkillHasEffect(short skillNumber)
+    {
+        var skill = this._gameConfiguration.Skills.Single(s => s.Number == skillNumber);
+        Assert.That(skill.MagicEffectDef, Is.Not.Null);
+    }
+
+    /// <summary>
+    /// Tests that the monsters of the golden invasion and the summoned soldier exist, but not the white wizard of later versions.
+    /// </summary>
+    [Test]
+    public void InvasionAndSummonMonstersExist()
+    {
+        var monsterNumbers = this._gameConfiguration.Monsters.Select(m => (int)m.Number).ToList();
+        Assert.That(monsterNumbers, Is.SupersetOf(new[] { 78, 79, 80, 81, 82, 83, 151 }));
+        Assert.That(monsterNumbers, Does.Not.Contain(135));
+    }
+
+    /// <summary>
+    /// Tests that the Great Dragon set has the same set bonuses as the other sets.
+    /// </summary>
+    [Test]
+    public void GreatDragonSetHasSetBonuses()
+    {
+        var bronzeArmor = this._gameConfiguration.Items.Single(i => i is { Group: 8, Number: 0 });
+        var pieces = this._gameConfiguration.Items.Where(i => i.Group is >= 7 and <= 11 && i.Number == 21).ToList();
+        Assert.That(pieces, Has.Count.EqualTo(5));
+        Assert.That(pieces.SelectMany(p => p.PossibleItemSetGroups).Distinct().Count(), Is.EqualTo(bronzeArmor.PossibleItemSetGroups.Count));
+    }
+
     private CharacterClass GetClass(CharacterClassNumber number)
     {
         return this._gameConfiguration.CharacterClasses.Single(c => c.Number == (byte)number);

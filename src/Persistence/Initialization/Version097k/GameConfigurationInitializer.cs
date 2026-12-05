@@ -11,8 +11,13 @@ using MUnique.OpenMU.Persistence.Initialization.Items;
 using MUnique.OpenMU.Persistence.Initialization.Version095d.Events;
 using MUnique.OpenMU.Persistence.Initialization.Version095d.Items;
 using MUnique.OpenMU.Persistence.Initialization.Version097k.Events;
+using Armors = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.Armors;
 using EventTicketItems = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.EventTicketItems;
+using Fruits = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.Fruits;
 using Jewels = MUnique.OpenMU.Persistence.Initialization.Version097d.Items.Jewels;
+using Orbs = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.Orbs;
+using Scrolls = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.Scrolls;
+using Weapons = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.Weapons;
 using Wings = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.Wings;
 
 /// <summary>
@@ -49,7 +54,7 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
 
         new Version095d.CharacterClassInitialization(this.Context, this.GameConfiguration).Initialize();
 
-        new Version095d.SkillsInitializer(this.Context, this.GameConfiguration).Initialize();
+        new SkillsInitializer(this.Context, this.GameConfiguration).Initialize();
         new Orbs(this.Context, this.GameConfiguration).Initialize();
         new Scrolls(this.Context, this.GameConfiguration).Initialize();
         new EventTicketItems(this.Context, this.GameConfiguration).Initialize();
@@ -61,10 +66,11 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
         new Pets(this.Context, this.GameConfiguration).Initialize();
         new Weapons(this.Context, this.GameConfiguration).Initialize();
         new Version075.Items.Potions(this.Context, this.GameConfiguration).Initialize();
+        new Fruits(this.Context, this.GameConfiguration).Initialize();
         new Jewelery(this.Context, this.GameConfiguration).Initialize();
         new BoxOfLuck(this.Context, this.GameConfiguration).Initialize();
         new NpcInitialization(this.Context, this.GameConfiguration).Initialize();
-        new Version095d.InvasionMobsInitialization(this.Context, this.GameConfiguration).Initialize();
+        new InvasionMobsInitialization(this.Context, this.GameConfiguration).Initialize();
 
         new GameMapsInitializer(this.Context, this.GameConfiguration).Initialize();
         this.AssignCharacterClassHomeMaps();

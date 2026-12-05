@@ -150,6 +150,9 @@
   <data name="BattleScepter" xml:space="preserve">
     <value>Kampfzepter</value>
   </data>
+  <data name="MaceOfTheKing" xml:space="preserve">
+    <value>Streitkolben des Königs</value>
+  </data>
   <data name="MasterScepter" xml:space="preserve">
     <value>Meisterzepter</value>
   </data>

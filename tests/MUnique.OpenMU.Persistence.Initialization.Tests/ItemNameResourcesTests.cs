@@ -106,8 +106,10 @@ internal class ItemNameResourcesTests
 
         if (version == "Season6")
         {
+            // The 0.97k client has the 'Mace of the King' at the number of the Battle Scepter, so only 0.97k uses its name.
             var keys = ItemNames.ResourceManager.GetResourceSet(CultureInfo.InvariantCulture, true, false)!
-                .Cast<DictionaryEntry>().Select(entry => $"ItemNames/{entry.Key}").ToArray();
+                .Cast<DictionaryEntry>().Select(entry => $"ItemNames/{entry.Key}")
+                .Where(key => key != $"ItemNames/{nameof(ItemNames.MaceOfTheKing)}").ToArray();
             Assert.That(referenceNames.Select(name => name.SourceKey).Distinct(), Is.EquivalentTo(keys));
         }
     }

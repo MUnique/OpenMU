@@ -14,7 +14,7 @@ using MUnique.OpenMU.Interfaces;
 /// Initializer for chaos mixes of version 0.97k.
 /// </summary>
 /// <remarks>
-/// Compared to version 0.95d, it adds the mixes for the second wings and the Blood Castle ticket.
+/// Compared to version 0.95d, it adds the mixes for the second wings, the Blood Castle ticket and the fruits.
 /// They are configured like in <see cref="VersionSeasonSix.ChaosMixes"/>, without the items of later versions.
 /// </remarks>
 public class ChaosMixes : Version095d.ChaosMixes
@@ -36,6 +36,7 @@ public class ChaosMixes : Version095d.ChaosMixes
         var chaosGoblin = this.GameConfiguration.Monsters.First(m => m.NpcWindow == NpcWindow.ChaosMachine);
         chaosGoblin.ItemCraftings.Add(this.SecondWingsCrafting());
         chaosGoblin.ItemCraftings.Add(this.BloodCastleTicketCrafting());
+        chaosGoblin.ItemCraftings.Add(this.FruitCrafting());
     }
 
     private ItemCrafting SecondWingsCrafting()
@@ -113,5 +114,40 @@ public class ChaosMixes : Version095d.ChaosMixes
         crafting.Number = 8;
         crafting.ItemCraftingHandlerClassName = typeof(BloodCastleTicketCrafting).FullName!;
         return crafting;
+    }
+
+    private ItemCrafting FruitCrafting()
+    {
+        var fruitCrafting = this.Context.CreateNew<ItemCrafting>();
+        fruitCrafting.Name = LocalizedString.FromResource(() => CraftingNames.Fruits);
+        fruitCrafting.Number = 6;
+        var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
+        fruitCrafting.SimpleCraftingSettings = craftingSettings;
+        craftingSettings.Money = 3_000_000;
+        craftingSettings.SuccessPercent = 90;
+
+        // Requirements:
+        var chaos = this.Context.CreateNew<ItemCraftingRequiredItem>();
+        chaos.MinimumAmount = 1;
+        chaos.MaximumAmount = 1;
+        chaos.SuccessResult = MixResult.Disappear;
+        chaos.FailResult = MixResult.Disappear;
+        chaos.PossibleItems.Add(this.GameConfiguration.Items.First(i => i is { Group: 12, Number: 15 }));
+        craftingSettings.RequiredItems.Add(chaos);
+
+        var creation = this.Context.CreateNew<ItemCraftingRequiredItem>();
+        creation.MinimumAmount = 1;
+        creation.MaximumAmount = 1;
+        creation.SuccessResult = MixResult.Disappear;
+        creation.FailResult = MixResult.Disappear;
+        creation.PossibleItems.Add(this.GameConfiguration.Items.First(i => i is { Group: 14, Number: 22 }));
+        craftingSettings.RequiredItems.Add(creation);
+
+        // Result:
+        var fruit = this.Context.CreateNew<ItemCraftingResultItem>();
+        fruit.ItemDefinition = this.GameConfiguration.Items.First(i => i is { Group: 13, Number: 15 });
+        craftingSettings.ResultItems.Add(fruit);
+
+        return fruitCrafting;
     }
 }

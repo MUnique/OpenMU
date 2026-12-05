@@ -168,6 +168,9 @@
   <data name="BattleScepter" xml:space="preserve">
     <value>Battle Scepter</value>
   </data>
+  <data name="MaceOfTheKing" xml:space="preserve">
+    <value>Mace of the King</value>
+  </data>
   <data name="MasterScepter" xml:space="preserve">
     <value>Master Scepter</value>
   </data>
