@@ -478,6 +478,12 @@
   <data name="LogInHandlerPlugIn_Description" xml:space="preserve">
     <value>处理登录相关数据包。</value>
   </data>
+  <data name="LoginWithTicketHandlerPlugIn_Name" xml:space="preserve">
+    <value>票据登录处理</value>
+  </data>
+  <data name="LoginWithTicketHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理使用票据代替密码登录的数据包，例如在网站登录之后。</value>
+  </data>
   <data name="LogOutHandlerPlugIn_Name" xml:space="preserve">
     <value>退出登录处理</value>
   </data>
@@ -1606,6 +1612,12 @@
   <data name="DeActivateMagicEffectPlugIn_Description" xml:space="preserve">
     <value>IActivateMagicEffectPlugIn、IDeactivateMagicEffectPlugIn 的默认实现，通过专用数据包将相关信息发送至游戏客户端。</value>
   </data>
+  <data name="DeActivateMagicEffectExtendedPlugIn_Name" xml:space="preserve">
+    <value>魔法效果启用与取消（扩展版）</value>
+  </data>
+  <data name="DeActivateMagicEffectExtendedPlugIn_Description" xml:space="preserve">
+    <value>IActivateMagicEffectPlugIn、IDeactivateMagicEffectPlugIn 和 IUpdateMagicEffectPlugIn 的扩展实现，还会将自身效果的数值发送至游戏客户端，并发送那些会发送持续时间的效果的剩余时间。</value>
+  </data>
   <data name="DeActivateMagicEffectPlugIn075_Name" xml:space="preserve">
     <value>魔法效果启用与取消（0.75）</value>
   </data>
@@ -1617,6 +1629,18 @@
   </data>
   <data name="DroppedItemsDisappearedPlugIn_Description" xml:space="preserve">
     <value>IDroppedItemsDisappearedPlugIn 的默认实现，通过专用数据包将相关信息发送至游戏客户端。</value>
+  </data>
+  <data name="MapChangeExtendedPlugIn_Name" xml:space="preserve">
+    <value>地图切换通知（扩展版）</value>
+  </data>
+  <data name="MapChangeExtendedPlugIn_Description" xml:space="preserve">
+    <value>IMapChangePlugIn 的扩展实现，同时将地图的区分值（例如恶魔广场的关卡）发送至游戏客户端。</value>
+  </data>
+  <data name="TeleportExtendedPlugIn_Name" xml:space="preserve">
+    <value>瞬移通知（扩展版）</value>
+  </data>
+  <data name="TeleportExtendedPlugIn_Description" xml:space="preserve">
+    <value>ITeleportPlugIn 的扩展实现，同时将地图的区分值（例如恶魔广场的关卡）发送至游戏客户端。</value>
   </data>
   <data name="MapChangePlugIn_Name" xml:space="preserve">
     <value>地图切换通知</value>
@@ -2429,6 +2453,138 @@
   </data>
   <data name="PingHandlerPlugIn_Description" xml:space="preserve">
     <value>处理客户端定期发送的 Ping，用于报告客户端仍在线。</value>
+  </data>
+  <data name="GuildRoleAssignHandlerPlugIn_Name" xml:space="preserve">
+    <value>战盟职位分配处理器</value>
+  </data>
+  <data name="GuildRoleAssignHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理战盟职位分配的数据包。</value>
+  </data>
+  <data name="RaklionEventViewPlugIn_Name" xml:space="preserve">
+    <value>孵化魔地活动视图</value>
+  </data>
+  <data name="RaklionEventViewPlugIn_Description" xml:space="preserve">
+    <value>向客户端发送孵化魔地活动状态和冰霜巨蛛的技能。</value>
+  </data>
+  <data name="RaklionStateInfoRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>孵化魔地状态请求处理器</value>
+  </data>
+  <data name="RaklionStateInfoRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理客户端查询孵化魔地活动状态的请求。</value>
+  </data>
+  <data name="ImperialGuardianGroupHandlerPlugIn_Name" xml:space="preserve">
+    <value>帝国军要塞数据包组处理器</value>
+  </data>
+  <data name="ImperialGuardianGroupHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理帝国军要塞活动的数据包（0xF7）。</value>
+  </data>
+  <data name="ImperialGuardianEnterRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>帝国军要塞入场请求处理器</value>
+  </data>
+  <data name="ImperialGuardianEnterRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理通过辅佐官杰林特的对话窗口发送的帝国军要塞入场请求。</value>
+  </data>
+  <data name="ImperialGuardianViewPlugIn_Name" xml:space="preserve">
+    <value>帝国军要塞活动视图</value>
+  </data>
+  <data name="ImperialGuardianViewPlugIn_Description" xml:space="preserve">
+    <value>向客户端发送帝国军要塞的入场结果、倒计时和活动结果。</value>
+  </data>
+  <data name="GensGroupHandlerPlugIn_Name" xml:space="preserve">
+    <value>家族系统数据包组处理器</value>
+  </data>
+  <data name="GensGroupHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理家族系统的数据包（0xF8）。</value>
+  </data>
+  <data name="GensJoinRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>加入家族请求处理器</value>
+  </data>
+  <data name="GensJoinRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理玩家加入家族的请求。</value>
+  </data>
+  <data name="GensLeaveRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>退出家族请求处理器</value>
+  </data>
+  <data name="GensLeaveRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理玩家退出家族的请求。</value>
+  </data>
+  <data name="GensRankingRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>家族排名请求处理器</value>
+  </data>
+  <data name="GensRankingRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理客户端打开家族信息窗口时发送的家族排名查询请求。</value>
+  </data>
+  <data name="GensViewPlugIn_Name" xml:space="preserve">
+    <value>家族系统视图</value>
+  </data>
+  <data name="GensViewPlugIn_Description" xml:space="preserve">
+    <value>显示家族相关请求的处理结果和当前玩家的家族信息。</value>
+  </data>
+  <data name="AssignPlayersToGensPlugIn_Name" xml:space="preserve">
+    <value>显示玩家家族归属</value>
+  </data>
+  <data name="AssignPlayersToGensPlugIn_Description" xml:space="preserve">
+    <value>显示视野内玩家的家族标志和阶级。</value>
+  </data>
+  <data name="GensRewardRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>家族排名奖励请求处理器</value>
+  </data>
+  <data name="GensRewardRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理玩家领取家族排名奖励的请求。</value>
+  </data>
+  <data name="ShowItemCraftingPreviewExtendedPlugIn_Name" xml:space="preserve">
+    <value>显示物品合成预览（扩展）</value>
+  </data>
+  <data name="ShowItemCraftingPreviewExtendedPlugIn_Description" xml:space="preserve">
+    <value>IShowItemCraftingPreviewPlugIn 的扩展实现，通过特定数据包将所有内容转发到游戏客户端。</value>
+  </data>
+  <data name="IllusionTempleEnterHandlerPlugIn_Name" xml:space="preserve"><value>幻影寺院入场请求处理器</value></data>
+  <data name="IllusionTempleEnterHandlerPlugIn_Description" xml:space="preserve"><value>处理幻影寺院入场请求数据包。</value></data>
+  <data name="IllusionTempleRewardRequestHandlerPlugIn_Name" xml:space="preserve"><value>幻影寺院奖励请求处理器</value></data>
+  <data name="IllusionTempleRewardRequestHandlerPlugIn_Description" xml:space="preserve"><value>处理玩家关闭活动结果窗口时发送的幻影寺院奖励请求数据包。</value></data>
+  <data name="IllusionTempleSkillRequestHandlerPlugIn_Name" xml:space="preserve"><value>幻影寺院技能请求处理器</value></data>
+  <data name="IllusionTempleSkillRequestHandlerPlugIn_Description" xml:space="preserve"><value>处理幻影寺院特殊技能请求数据包。</value></data>
+  <data name="LuckyCoinViewPlugIn_Name" xml:space="preserve">
+    <value>幸运币视图</value>
+  </data>
+  <data name="LuckyCoinViewPlugIn_Description" xml:space="preserve">
+    <value>ILuckyCoinViewPlugIn的默认实现，通过特定数据包将所有内容转发给游戏客户端。</value>
+  </data>
+  <data name="LuckyCoinCountRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>幸运币数量请求处理程序</value>
+  </data>
+  <data name="LuckyCoinCountRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理已登记幸运币数量的请求，该请求在打开NPC德尔加多的幸运币登记对话框时发送。</value>
+  </data>
+  <data name="LuckyCoinRegistrationRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>幸运币登记请求处理程序</value>
+  </data>
+  <data name="LuckyCoinRegistrationRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理在NPC德尔加多处登记幸运币的请求。</value>
+  </data>
+  <data name="LuckyCoinExchangeRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>幸运币兑换请求处理程序</value>
+  </data>
+  <data name="LuckyCoinExchangeRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理在NPC德尔加多处用幸运币兑换物品的请求。</value>
+  </data>
+  <data name="ItemExpirationViewPlugIn_Name" xml:space="preserve">
+    <value>物品过期视图</value>
+  </data>
+  <data name="ItemExpirationViewPlugIn_Description" xml:space="preserve">
+    <value>将限时物品的过期日期发送给客户端（D2 11 和 D2 12），客户端会显示剩余时间。</value>
+  </data>
+  <data name="InventoryItemEquipRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>背包物品使用请求处理程序</value>
+  </data>
+  <data name="InventoryItemEquipRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理在背包中开始或停止使用物品（如雕像或护符）的请求。</value>
+  </data>
+  <data name="InventoryItemUseChangedPlugIn_Name" xml:space="preserve">
+    <value>背包物品使用状态已更改</value>
+  </data>
+  <data name="InventoryItemUseChangedPlugIn_Description" xml:space="preserve">
+    <value>IInventoryItemUseChangedPlugIn的默认实现，通过特定数据包将所有内容转发给游戏客户端。</value>
   </data>
   <data name="UpdateLevelPlugIn097_Name" xml:space="preserve">
     <value>等级更新（0.97）</value>

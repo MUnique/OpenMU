@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.NPC;
 
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Threading;
 using MUnique.OpenMU.AttributeSystem;
@@ -20,11 +21,11 @@ using MUnique.OpenMU.PlugIns;
 public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 {
     private const byte MaximumDropDistance = 2;
+    private const short IceSkillNumber = 7;
 
     private readonly IEventStateProvider? _eventStateProvider;
     private readonly IDropGenerator _dropGenerator;
     private readonly PlugInManager _plugInManager;
-    private readonly List<IDisposable> _registrations = new();
 
     private int _health;
 
@@ -62,6 +63,14 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     public bool IsAlive { get; private set; }
 
     /// <summary>
+    /// Gets the time between the death and the drop of the items and money.
+    /// </summary>
+    /// <remarks>
+    /// With a delay of zero, the drop is part of the death, so the drops lie on the map when the killing hit returned.
+    /// </remarks>
+    public TimeSpan DropDelay { get; init; } = TimeSpan.FromSeconds(1);
+
+    /// <summary>
     /// Gets a value indicating whether this <see cref="IAttackable" /> is currently teleporting and can't be directly targeted.
     /// It can still receive damage, if the teleport target coordinates are within an target skill area for area attacks.
     /// </summary>
@@ -77,7 +86,10 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     /// <inheritdoc/>
     public override Point Position
     {
-        get => base.Position;
+        get
+        {
+            return base.Position;
+        }
         set
         {
             if (base.Position != value)
@@ -105,10 +117,18 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     public async ValueTask<HitInfo?> AttackByAsync(IAttacker attacker, SkillEntry? skill, bool isCombo, double damageFactor = 1.0, bool? isFinalStreakHit = null)
     {
         if (this.Definition.ObjectKind == NpcObjectKind.Guard
+            || !this.IsAlive
             || this.IsAttackBlockedBySafezone(attacker)
             || !this.CanBeAttackedBy(attacker))
         {
             return null;
+        }
+
+        if (attacker is Player player_
+            && Rand.NextRandomBool(attacker.Attributes[Stats.CrystalSwordIceChance])
+            && player_.GameContext.Configuration.Skills.FirstOrDefault(s => s.Number == IceSkillNumber) is { } ice)
+        {
+            skill = new SkillEntry { Skill = ice };
         }
 
         var hitInfo = await attacker.CalculateDamageAsync(this, skill, isCombo, damageFactor).ConfigureAwait(false);
@@ -122,6 +142,11 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 
         if (hitInfo.HealthDamage > 0)
         {
+            if (this.Attributes[Stats.IsFrozen] > 0)
+            {
+                await this.MagicEffectList.ShortenEffectsProducingSpecificStatAsync(Stats.IsFrozen, 1).ConfigureAwait(false);
+            }
+
             if (this.Attributes[Stats.IsAsleep] > 0)
             {
                 await this.MagicEffectList.ClearAllEffectsProducingSpecificStatAsync(Stats.IsAsleep).ConfigureAwait(false);
@@ -129,7 +154,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 
             if (attacker is Player player)
             {
-                await player.AfterHitTargetAsync(this.Attributes[Stats.DefensePvm], skill?.Skill?.DamageType).ConfigureAwait(false);
+                await player.AfterHitTargetAsync(this.Attributes[Stats.DefensePvm], skill).ConfigureAwait(false);
 
                 if (this.IsAlive && Rand.NextRandomBool(player.Attributes![Stats.MaceMasteryStunChance]))
                 {
@@ -139,7 +164,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 
             if (attacker as IPlayerSurrogate is { } playerSurrogate)
             {
-                await playerSurrogate.Owner.DecreaseRavenDurabilityAfterHitAsync(hitInfo.TotalDamage).ConfigureAwait(false);
+                await playerSurrogate.AfterHitTargetAsync(hitInfo.TotalDamage).ConfigureAwait(false);
             }
         }
 
@@ -147,13 +172,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     }
 
     /// <inheritdoc />
-    public abstract ValueTask ReflectDamageAsync(IAttacker reflector, uint damage);
-
-    /// <inheritdoc />
-    public abstract ValueTask ApplyPoisonDamageAsync(IAttacker initialAttacker, uint damage);
-
-    /// <inheritdoc />
-    public abstract ValueTask ApplyBleedingDamageAsync(IAttacker initialAttacker, uint damage);
+    public abstract ValueTask ApplyDamageAsync(IAttacker attacker, uint damage, DamageAttributes damageAttributes);
 
     /// <inheritdoc/>
     public ValueTask KillInstantlyAsync()
@@ -178,32 +197,16 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         (this.Attributes as MonsterAttributeHolder)?.ApplyChanges();
     }
 
-    /// <summary>
-    /// Registers a disposable (e.g. a configuration change registration) to be disposed
-    /// together with this instance.
-    /// </summary>
-    /// <param name="disposable">The disposable.</param>
-    public void RegisterDisposable(IDisposable disposable)
-    {
-        this._registrations.Add(disposable);
-    }
-
     /// <inheritdoc/>
-    protected override void Dispose(bool managed)
+    protected override void Dispose(bool disposing)
     {
-        if (managed)
+        if (disposing)
         {
             this.Died = null;
             this.IsAlive = false;
-            foreach (var registration in this._registrations)
-            {
-                registration.Dispose();
-            }
-
-            this._registrations.Clear();
         }
 
-        base.Dispose(managed);
+        base.Dispose(disposing);
     }
 
     /// <summary>
@@ -249,6 +252,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 
             await player.InvokeViewPlugInAsync<IShowHitPlugIn>(p => p.ShowHitAsync(this, hitInfo)).ConfigureAwait(false);
             player.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotHitPlugIn>()?.AttackableGotHit(this, attacker, hitInfo);
+            player.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotHitWithSkillPlugIn>()?.AttackableGotHit(this, attacker, hitInfo, skill);
         }
 
         if (killed)
@@ -370,7 +374,14 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
                     selectedCharacter.StateRemainingSeconds -= (int)this.Attributes[Stats.Level];
                 }
 
-                _ = this.DropItemDelayedAsync(player, experienceShares); // don't wait for completion.
+                if (this.DropDelay > TimeSpan.Zero)
+                {
+                    _ = this.DropItemDelayedAsync(player, experienceShares); // don't wait for completion.
+                }
+                else
+                {
+                    await this.DropItemDelayedAsync(player, experienceShares).ConfigureAwait(false);
+                }
             }
         }
     }
@@ -389,6 +400,12 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     {
         try
         {
+            if (this.IsDisposed || this.IsDisposing)
+            {
+                // It got disposed while waiting for the respawn, e.g. because its spawn area was removed.
+                return;
+            }
+
             if (!this.ShouldRespawn)
             {
                 await this.RemoveFromMapAndDisposeAsync().ConfigureAwait(false);
@@ -436,9 +453,9 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         // so that money follows the same distribution as the experience it is derived from.
         var shares = MoneyDistribution.CreateShares(amount, experienceShares);
 
-        // We don't drop money in Devil Square, etc.
-        var shouldDropMoney = killer.GameContext.Configuration.ShouldDropMoney && killer.CurrentMiniGame is null;
-        if (!shouldDropMoney)
+        // Mini games aren't special here: where an event gives no zen for its monsters (e.g. Devil Square),
+        // its maps or monsters have no money drop configured (see MonsterDefinition.DropsNoZen).
+        if (!killer.GameContext.Configuration.ShouldDropMoney)
         {
             if (killer.Party is { } party)
             {
@@ -454,6 +471,9 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 
         var droppedMoney = new DroppedMoney(amount, this.Position, this.CurrentMap, shares);
         await this.CurrentMap.AddAsync(droppedMoney).ConfigureAwait(false);
+        await killer.GameContext.PlugInManager.NotifyPlugInsAsync<IMonsterMoneyDroppedPlugIn>(
+            p => p.MonsterMoneyDroppedAsync(this, killer, droppedMoney),
+            killer.Logger).ConfigureAwait(false);
     }
 
     private async ValueTask DropItemAsync(IReadOnlyList<ExperienceShare> experienceShares, Player killer)
@@ -471,8 +491,19 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         }
 
         var firstItem = !droppedMoney.HasValue;
+        var plugInPoint = killer.GameContext.PlugInManager.GetPlugInPoint<IMonsterItemDropPlugIn>();
         foreach (var item in generatedItems)
         {
+            if (plugInPoint is not null)
+            {
+                var eventArgs = new CancelEventArgs();
+                plugInPoint.ItemDropping(this, killer, item, eventArgs);
+                if (eventArgs.Cancel)
+                {
+                    continue;
+                }
+            }
+
             Point dropCoordinates;
             if (firstItem)
             {
@@ -497,7 +528,11 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     {
         try
         {
-            await Task.Delay(1000).ConfigureAwait(false);
+            if (this.DropDelay > TimeSpan.Zero)
+            {
+                await Task.Delay(this.DropDelay).ConfigureAwait(false);
+            }
+
             await this.DropItemAsync(experienceShares, player).ConfigureAwait(false);
         }
         catch (Exception ex)

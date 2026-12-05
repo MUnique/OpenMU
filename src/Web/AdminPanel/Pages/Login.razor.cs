@@ -198,28 +198,12 @@ public partial class Login : IAsyncDisposable
 
         // The cookie is set now, so the circuit can switch to the authenticated state without a reload.
         this.AuthenticationStateProvider.NotifySignedIn(claims);
-        this.NavigationManager.NavigateTo(this.GetSafeReturnUrl());
-    }
 
-    /// <summary>
-    /// Gets the return url, making sure that it stays within this application.
-    /// </summary>
-    private string GetSafeReturnUrl()
-    {
-        if (string.IsNullOrWhiteSpace(this.ReturnUrl))
-        {
-            return string.Empty;
-        }
-
-        // An absolute or protocol relative url could send the user to a foreign site after login.
-        if (this.ReturnUrl.StartsWith('/')
-            || this.ReturnUrl.StartsWith('\\')
-            || this.ReturnUrl.Contains("://", StringComparison.Ordinal))
-        {
-            return string.Empty;
-        }
-
-        return this.ReturnUrl;
+        // The return url may belong to another application behind the same reverse proxy, e.g. Grafana.
+        // When the admin panel is hosted at the root path, the router would handle it as one of its own pages,
+        // so it has to be loaded from the server.
+        var returnUrl = ReturnUrlValidator.GetSafeReturnUrl(this.ReturnUrl, this.NavigationManager.BaseUri);
+        this.NavigationManager.NavigateTo(returnUrl, forceLoad: returnUrl.Length > 0);
     }
 
     private void ToggleRecoveryCode()

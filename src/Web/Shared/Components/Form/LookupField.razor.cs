@@ -20,9 +20,22 @@ public partial class LookupField<TObject>
     /// <summary>
     /// Gets or sets the label which should be displayed. If it's not explicitly provided, the component shows the
     /// Name defined in the <see cref="DisplayAttribute"/>. If there is no Name in a <see cref="DisplayAttribute"/>, it shows the property name instead.
+    /// Pass an empty string to show no label at all, e.g. when a table column header already labels the field.
     /// </summary>
     [Parameter]
     public string? Label { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether all available options should be displayed when the field receives focus.
+    /// </summary>
+    [Parameter]
+    public bool ShowAllOnFocus { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the compact size variant should be used.
+    /// </summary>
+    [Parameter]
+    public bool Small { get; set; }
 
     /// <summary>
     /// Gets or sets the persistence context.
@@ -52,7 +65,10 @@ public partial class LookupField<TObject>
     private ILookupController EffectiveLookupController => this.ExplicitLookupController ?? this.LookupController;
 
     /// <inheritdoc />
-    protected override bool TryParseValueFromString(string? value, [MaybeNullWhen(false)] out TObject result, [NotNullWhen(false)] out string? validationErrorMessage)
+    protected override bool TryParseValueFromString(
+        string? value,
+        [MaybeNullWhen(false)] out TObject result,
+        [NotNullWhen(false)] out string? validationErrorMessage)
     {
         throw new NotImplementedException();
     }

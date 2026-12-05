@@ -177,8 +177,8 @@
   <data name="RegenerationsRefactorPlugInBase_Description" xml:space="preserve"><value>修正并调整生命值、魔力值和技能值的部分恢复属性。</value></data>
   <data name="AddDuelConfigurationPlugIn_Name" xml:space="preserve"><value>添加决斗配置</value></data>
   <data name="AddDuelConfigurationPlugIn_Description" xml:space="preserve"><value>添加决斗配置数据。</value></data>
-  <data name="FixBloodCastleMonsterAttributesUpdatePlugIn_Name" xml:space="preserve"><value>修正血色城堡 7、8 层怪物属性</value></data>
-  <data name="FixBloodCastleMonsterAttributesUpdatePlugIn_Description" xml:space="preserve"><value>交换血色城堡 7 层（怪物 138–143）和 8 层（怪物 428–433）的属性，使强度按 6、7、8 层递增。</value></data>
+  <data name="FixBloodCastleMonsterAttributesUpdatePlugIn_Name" xml:space="preserve"><value>第六季血色城堡怪物属性</value></data>
+  <data name="FixBloodCastleMonsterAttributesUpdatePlugIn_Description" xml:space="preserve"><value>将血色城堡 1 至 8 层怪物的等级、生命值、伤害、防御力、攻击成功率和防御成功率、范围和延迟设为第六季的数据，使难度逐层递增。这些属性的自定义值将被覆盖。</value></data>
   <data name="AddDoppelgangerDataUpdatePlugIn_Name" xml:space="preserve"><value>添加镜像世界数据</value></data>
   <data name="AddDoppelgangerDataUpdatePlugIn_Description" xml:space="preserve"><value>添加镜像世界的副本配置。</value></data>
   <data name="FinishSummonerMasterTreePlugIn_Name" xml:space="preserve"><value>补全召唤术师大师技能树</value></data>
@@ -261,8 +261,12 @@
   <data name="AddItemDropGroupForJewelsUpdate075_Description" xml:space="preserve"><value>创建宝石专属物品掉落组，默认概率为 5%。</value></data>
   <data name="FixCharStatsForceWavePlugInBase_Name" xml:space="preserve"><value>修正魔法师防御换算系数</value></data>
   <data name="FixCharStatsForceWavePlugInBase_Description" xml:space="preserve"><value>修正魔法师敏捷转化为防御力的系数。</value></data>
+  <data name="FixOrbRequirementsPlugInBase_Name" xml:space="preserve"><value>修正技能之石需求</value></data>
+  <data name="FixOrbRequirementsPlugInBase_Description" xml:space="preserve"><value>修正用于学习技能的石头、水晶和卷轴的智力、力量和敏捷需求。例如：治疗之石、防御之石和攻击之石原本需要 100 点智力，而不是 52、72 和 92 点。</value></data>
   <data name="FinishElfMasterTreePlugIn_Name" xml:space="preserve"><value>补全弓箭手大师技能树</value></data>
   <data name="FinishElfMasterTreePlugIn_Description" xml:space="preserve"><value>补全弓箭手大师技能树并修正部分技能数值，为部分高级弓弩补充缺失的第 4 支箭。</value></data>
+  <data name="ScopeExtraProjectilesPlugIn_Name" xml:space="preserve"><value>按技能限定额外箭矢</value></data>
+  <data name="ScopeExtraProjectilesPlugIn_Description" xml:space="preserve"><value>使三连射精通的额外箭矢只对三连射技能生效，而装备特定弓弩仍会增强所有多重射击技能。</value></data>
   <data name="AddItemRegistrationAttributesUpdatePlugIn_Name" xml:space="preserve"><value>添加物品登记属性</value></data>
   <data name="AddItemRegistrationAttributesUpdatePlugIn_Description" xml:space="preserve"><value>添加物品登记功能所需的属性数据。</value></data>
   <data name="FixWingsDmgRatesUpdatePlugInBase_Name" xml:space="preserve"><value>修正翅膀伤害比例</value></data>
@@ -283,6 +287,8 @@
   <data name="SystemConfigurationAddedPlugInBase_Description" xml:space="preserve"><value>添加新的系统配置。</value></data>
   <data name="AddKanturuDataUpdatePlugIn_Name" xml:space="preserve"><value>添加坎特鲁副本数据</value></data>
   <data name="AddKanturuDataUpdatePlugIn_Description" xml:space="preserve"><value>添加坎特鲁提炼之塔副本配置。</value></data>
+  <data name="StandardizeEventEnterDurationPlugInBase_Name" xml:space="preserve"><value>统一活动入口持续时间</value></data>
+  <data name="StandardizeEventEnterDurationPlugInBase_Description" xml:space="preserve"><value>此更新将共用入口的活动（如血色城堡、恶魔广场和坎特鲁）的入口持续时间统一为所有活动入口公告的五分钟。</value></data>
   <data name="FixDrainLifeSkillUpdate_Name" xml:space="preserve"><value>修正摄魂咒</value></data>
   <data name="FixDrainLifeSkillUpdate_Description" xml:space="preserve"><value>更新召唤术师摄魂咒的属性，使其正常工作。</value></data>
   <data name="FinishRageFighterMasterTreePlugIn_Name" xml:space="preserve"><value>补全格斗家大师技能树</value></data>
@@ -323,4 +329,254 @@
   <data name="AddLorenMarketRaulJewelBundlePlugIn_Description" xml:space="preserve"><value>让罗兰市场的珠宝商拉乌尔（546）打开宝石捆绑窗口，可像拉哈普一样把宝石合成捆绑包并拆开。</value></data>
   <data name="MoveServerPortsOutOfDynamicRangePlugInBase_Name" xml:space="preserve"><value>将服务器端口移出动态端口范围</value></data>
   <data name="MoveServerPortsOutOfDynamicRangePlugInBase_Description" xml:space="preserve"><value>此更新将游戏服务器和聊天服务器的端口从 55900 – 55999 移至 45900 – 45999（例如 55901 改为 45901，55980 改为 45980），因为原端口位于操作系统的动态端口范围内，可能已被占用。请相应调整防火墙、端口转发和 docker compose 文件。</value></data>
+  <data name="AddFenrirMaterialDropGroupsUpdateSeason6_Name" xml:space="preserve">
+    <value>添加炎狼兽材料掉落组</value>
+  </data>
+  <data name="AddFenrirMaterialDropGroupsUpdateSeason6_Description" xml:space="preserve">
+    <value>为狼魂要塞的所有怪物添加破烂的铠甲片（5%）、女神的智慧（2%）和猛兽的脚甲（0.5%）掉落。已通过其他掉落组在狼魂要塞掉落的材料会被跳过。</value>
+  </data>
+  <data name="FixVulcanusWarpIndexUpdatePlugIn_Name" xml:space="preserve">
+    <value>修正囚禁之岛传送索引</value>
+  </data>
+  <data name="FixVulcanusWarpIndexUpdatePlugIn_Description" xml:space="preserve">
+    <value>将囚禁之岛传送条目的索引修正为Season 6客户端请求的42。</value>
+  </data>
+  <data name="FixFireScreamRequirementsUpdatePlugIn_Name" xml:space="preserve">
+    <value>修正火舞旋风需求</value>
+  </data>
+  <data name="FixFireScreamRequirementsUpdatePlugIn_Description" xml:space="preserve">
+    <value>将火舞旋风技能的智力和统率需求修正为150和70。此前两者被互换，导致统率低于150的圣导师可以学习该技能却无法使用。</value>
+  </data>
+  <data name="AddCrywolfEventUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加狼魂要塞活动</value>
+  </data>
+  <data name="AddCrywolfEventUpdatePlugIn_Description" xml:space="preserve">
+    <value>添加狼魂要塞活动的怪物及其刷新点，使要塞的神狼雕像和护台始终位于地图上，并添加要塞的传送条目和各占领状态的地形。</value>
+  </data>
+  <data name="AddSmallWingsUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加小翅膀和小披风</value>
+  </data>
+  <data name="AddSmallWingsUpdatePlugIn_Description" xml:space="preserve">
+    <value>补充游戏商城缺失的小王者披风、小灾难之翼、小精灵之翼、小天使之翼、小恶魔之翼和小武者披风。已有相同编号的物品保持不变。</value>
+  </data>
+  <data name="FixDinorantOptionNumbersPlugIn_Name" xml:space="preserve">
+    <value>修正彩云兽属性编号</value>
+  </data>
+  <data name="FixDinorantOptionNumbersPlugIn_Description" xml:space="preserve">
+    <value>为彩云兽的每项属性设置不同的编号，对应客户端属性字段中的各个二进制位。</value>
+  </data>
+  <data name="ConfigureNpcTalkPlugInsPlugIn_Name" xml:space="preserve">
+    <value>配置对话插件对应的NPC</value>
+  </data>
+  <data name="ConfigureNpcTalkPlugInsPlugIn_Description" xml:space="preserve">
+    <value>为处理NPC对话的插件配置对应的NPC，例如转生NPC或血色城堡大天使。</value>
+  </data>
+  <data name="FixTransformationRingRulesUpdatePlugIn_Name" xml:space="preserve">
+    <value>修正变身戒指规则</value>
+  </data>
+  <data name="FixTransformationRingRulesUpdatePlugIn_Description" xml:space="preserve">
+    <value>变身戒指等级 3 至 5 需要角色等级达到 50，并为死亡牛戒指增加 20% 最大生命值加成。</value>
+  </data>
+  <data name="AddRageFighterAncientSetsUpdatePlugIn_Name" xml:space="preserve"><value>添加格斗家古代套装</value></data>
+  <data name="AddRageFighterAncientSetsUpdatePlugIn_Description" xml:space="preserve"><value>此更新添加圣火装备的古代套装：维加和卡默。</value></data>
+  <data name="AddCashShopUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加商城</value>
+  </data>
+  <data name="AddCashShopUpdatePlugIn_Description" xml:space="preserve">
+    <value>添加商城配置，包含游戏客户端商城脚本 512.2012.084 中的商品包，以及从商城保管箱使用时生效的物品（角色卡、仓库和背包扩展道具）。</value>
+  </data>
+  <data name="ConfigureCastleSiegeGuardTalkPlugInsUpdatePlugIn_Name" xml:space="preserve"><value>配置攻城战守卫</value></data>
+  <data name="ConfigureCastleSiegeGuardTalkPlugInsUpdatePlugIn_Description" xml:space="preserve"><value>攻城战地图桥边的守卫打开报名窗口，魔炼之地入口的守卫变为被动NPC，并打开魔炼之地对话框。</value></data>
+  <data name="AddItemStatProfilesUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加物品属性配置</value>
+  </data>
+  <data name="AddItemStatProfilesUpdatePlugIn_Description" xml:space="preserve">
+    <value>添加以数据形式保存物品公式（需求如何增长、卓越和远古物品额外获得的值）的物品属性配置，并为每个物品指定其类型的配置。游戏计算的数值保持不变；已有的配置和已有配置的物品保持不变。</value>
+  </data>
+  <data name="AddCraftingBonusPercentageAttributePlugInBase_Name" xml:space="preserve"><value>添加合成成功率加成属性</value></data>
+  <data name="AddCraftingBonusPercentageAttributePlugInBase_Description" xml:space="preserve"><value>添加用于定义物品合成成功率额外增加的百分点的属性。</value></data>
+  <data name="AddPartyExperienceBonusAttributesPlugInBase_Name" xml:space="preserve"><value>添加组队经验加成属性</value></data>
+  <data name="AddPartyExperienceBonusAttributesPlugInBase_Description" xml:space="preserve"><value>添加用于定义队伍经验的属性（每增加一名队伍成员的倍率以及套装队伍加成），其默认值保持当前的队伍经验：每增加一名成员乘以1.05，套装队伍无加成。已有的值不会被更改。</value></data>
+  <data name="FixSeedSphereMaximumItemLevelUpdatePlugIn_Name" xml:space="preserve"><value>修正种子球的最大物品等级</value></data>
+  <data name="FixSeedSphereMaximumItemLevelUpdatePlugIn_Description" xml:space="preserve"><value>将种子球的最大物品等级设置为其元素的最高选项编号。种子球的物品等级决定其选项，因此此前无法创建第一个选项以外的种子球，例如通过物品聊天命令。</value></data>
+  <data name="AddCrystalSwordIceChanceUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加玄冰剑冰冻概率</value>
+  </data>
+  <data name="AddCrystalSwordIceChanceUpdatePlugIn_Description" xml:space="preserve">
+    <value>添加玄冰剑的冰冻概率，使攻击转变为冰系技能。</value>
+  </data>
+  <data name="AddResetFruitsUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加重置果实</value>
+  </data>
+  <data name="AddResetFruitsUpdatePlugIn_Description" xml:space="preserve">
+    <value>补充力量、敏捷、体力、智力和统率重置果实，可收回某项属性已分配的点数并返还为升级点数。包含这些果实的游戏商城礼包将开始出售。</value>
+  </data>
+  <data name="AddFreeTicketItemsUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加活动自由入场券</value>
+  </data>
+  <data name="AddFreeTicketItemsUpdatePlugIn_Description" xml:space="preserve">
+    <value>补充恶魔广场、血色城堡、幻影寺院和赤色要塞的自由入场券，可进入任意等级的活动。包含这些入场券的游戏商城礼包将开始出售。</value>
+  </data>
+  <data name="AddGoblinBoxesUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加金箱和银箱</value>
+  </data>
+  <data name="AddGoblinBoxesUpdatePlugIn_Description" xml:space="preserve">
+    <value>补充金钥匙和银钥匙、可在混沌哥布林处用钥匙打开的封印的金箱和封印的银箱，以及丢弃后会获得物品或金币的金箱和银箱。包含钥匙的游戏商城礼包将开始出售。</value>
+  </data>
+  <data name="AddKalimaTicketUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加卡利玛门票</value>
+  </data>
+  <data name="AddKalimaTicketUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新添加卡利玛门票，可打开通往与角色等级相符的卡利玛层级的传送门。包含它的游戏商城礼包将开始出售。</value>
+  </data>
+  <data name="AddCashShopJeweleryUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加游戏商城的指环和项链</value>
+  </data>
+  <data name="AddCashShopJeweleryUpdatePlugIn_Description" xml:space="preserve">
+    <value>补充游戏商城的巫师致命指环、蓝宝石指环、红宝石指环、黄宝石指环、紫水晶指环，以及红宝石项链、绿宝石项链和蓝宝石项链，并带有其固定加成。由于商城限时出售这些物品，而限时物品尚不受支持，其礼包仍不出售。</value>
+  </data>
+  <data name="AddLuckyItemsUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加幸运装备</value>
+  </data>
+  <data name="AddLuckyItemsUpdatePlugIn_Description" xml:space="preserve">
+    <value>添加幸运套装、幸运装备兑换券以及延长宝石和提升宝石。精灵之地的大卫可将兑换券兑换为适合角色职业的幸运装备。包含兑换券的游戏商城礼包将开始出售。</value>
+  </data>
+  <data name="AddBuffItemsUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加增益道具</value>
+  </data>
+  <data name="AddBuffItemsUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新添加游戏商城中的印章、卷轴、秘药和光环，使用后会获得限时效果。已存在的相同编号的道具保持不变。</value>
+  </data>
+  <data name="AddElitePotionsUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加精华药水</value>
+  </data>
+  <data name="AddElitePotionsUpdatePlugIn_Description" xml:space="preserve">
+    <value>补充游戏商城的精华治疗、魔力和SD药水，可立即恢复生命值、魔力值或SD值。包含这些药水的游戏商城礼包将开始出售。</value>
+  </data>
+  <data name="AddCraftingTalismansUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加合成符咒</value>
+  </data>
+  <data name="AddCraftingTalismansUpdatePlugIn_Description" xml:space="preserve">
+    <value>添加幸运符咒（按其耐久度的百分比提高合成成功率）和混沌合成符咒（+10 至 +15 物品强化失败时保留物品）。它们会被加入可使用它们的合成中，包含它们的游戏商城礼包将开始出售。</value>
+  </data>
+  <data name="FixMurenRingOfFireBonusPlugIn_Name" xml:space="preserve"><value>修正 Muren 套装火之指环的加成</value></data>
+  <data name="FixMurenRingOfFireBonusPlugIn_Description" xml:space="preserve"><value>将 Muren 古代套装中火之指环的加成由体力修正为智力。</value></data>
+  <data name="FixDestroyPhantomArmorNamesPlugIn_Name" xml:space="preserve"><value>修正 Phantom 与 Destroy 套装的英文名称</value></data>
+  <data name="FixDestroyPhantomArmorNamesPlugIn_Description" xml:space="preserve"><value>交换 47 号与 48 号铠甲套装及其套装加成的英文名称（47 为 Phantom，48 为 Destroy），并修正拼写错误“Destory”。</value></data>
+  <data name="HideSkillEffectTimesPlugIn_Name" xml:space="preserve"><value>隐藏技能效果的时间</value></data>
+  <data name="HideSkillEffectTimesPlugIn_Description" xml:space="preserve"><value>关闭发送第6季数据曾为其发送持续时间的技能效果：Infinite Arrow 以及 Fire Slash 与 Beast Uppercut 的防御降低效果。原版游戏不显示技能效果的时间。它会覆盖当前设置，包括在效果时间页面上所做的设置。</value></data>
+  <data name="AddSantaVillageInvitationUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加圣诞村邀请函</value>
+  </data>
+  <data name="AddSantaVillageInvitationUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新添加圣诞村邀请函（可将玩家传送到圣诞村），并在圣诞村添加一个出生点。</value>
+  </data>
+  <data name="AddSealItemDropRateUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加印章的物品掉落率</value>
+  </data>
+  <data name="AddSealItemDropRateUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新为财富之印、神圣之印和大师财富之印添加 150% 的物品掉落率，并添加只提高物品掉落率的第二个财富之印（13/116）。</value>
+  </data>
+  <data name="AddTalismanOfMobilityUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加机动护身符</value>
+  </data>
+  <data name="AddTalismanOfMobilityUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新添加机动护身符，可保存一个位置并将角色传送回该位置。包含它的游戏内商城礼包将开始出售。</value>
+  </data>
+  <data name="AddHitShockSettingsPlugIn_Name" xml:space="preserve"><value>添加受击硬直设置</value></data>
+  <data name="AddHitShockSettingsPlugIn_Description" xml:space="preserve"><value>添加全局受击硬直概率和伤害阈值设置，以及独角兽标记，使骑乘独角兽的玩家免受受击硬直效果。</value></data>
+  <data name="UpdatePotionConsumeHandlerConfigurationsPlugIn_Name" xml:space="preserve">
+    <value>更新药水恢复配置</value>
+  </data>
+  <data name="UpdatePotionConsumeHandlerConfigurationsPlugIn_Description" xml:space="preserve">
+    <value>更新仍与旧默认值一致的药水恢复配置，并保留已自定义的配置。</value>
+  </data>
+  <data name="FixKanturuRuins3LandingUpdatePlugIn_Name" xml:space="preserve"><value>修正坎特鲁废墟 3 的传送落点区域</value></data>
+  <data name="FixKanturuRuins3LandingUpdatePlugIn_Description" xml:space="preserve"><value>将坎特鲁废墟 3 的原始传送落点区域缩小至可行走地形。自定义目的地和无关设置保持不变。</value></data>
+  <data name="FieldMonsterSpawnsUpdatePlugInSeason6_Name" xml:space="preserve"><value>野外地图的第六季怪物刷新点</value></data>
+  <data name="FieldMonsterSpawnsUpdatePlugInSeason6_Description" xml:space="preserve"><value>将野外地图的怪物刷新点调整为第六季的数据：冰风谷、仙踪林和幻术园按地图四分之一区域分布的刷新点替换为更小的区域和单个刷新点，并在仙踪林和幻术园加入蜘蛛。补充地下城、失落之塔、天空之城、卡利玛神庙 3、6 和 7、魔炼之地、幽暗森林、狼魂要塞、坎特鲁遗址和巴卡斯兵营缺少的刷新点，并移除多余的刷新点；修正狼魂要塞、巴卡斯兵营、安宁池、囚禁之岛和卡伦特中坐标错误的刷新点。同时移除地下城（254 个）和失落之塔（2 个）中重复的怪物刷新点。冰风谷、仙踪林和幻术园野外怪物的自定义刷新点将被覆盖。</value></data>
+  <data name="FieldMonsterSpawnsUpdatePlugInBase_Name" xml:space="preserve"><value>野外地图的第六季怪物刷新点</value></data>
+  <data name="FieldMonsterSpawnsUpdatePlugInBase_Description" xml:space="preserve"><value>将野外地图的怪物刷新点调整为第六季的数据（本版本同样使用）：冰风谷和仙踪林按地图四分之一区域分布的刷新点替换为更小的区域和单个刷新点，不含第六季的蜘蛛。补充地下城、失落之塔和天空之城缺少的刷新点，并移除多余的刷新点。同时移除地下城（254 个）和失落之塔（2 个）中重复的怪物刷新点。冰风谷和仙踪林野外怪物的自定义刷新点将被覆盖。</value></data>
+  <data name="MonsterStatsUpdatePlugInBase_Name" xml:space="preserve"><value>第六季怪物属性</value></data>
+  <data name="MonsterStatsUpdatePlugInBase_Description" xml:space="preserve"><value>将怪物的等级、生命值、伤害、防御力、攻击成功率和防御成功率、范围、延迟和重生时间设为第六季的数据（本版本同样使用）。修正野外怪物、入侵怪物和守卫，以及第六季中赤色要塞 4、7 层和恶魔广场 7 层的怪物。这些属性的自定义值将被覆盖。在第六季中，将卡利玛 7 的怪物 275 由“昆顿幻影 7”更名为“昆顿”。</value></data>
+  <data name="MonsterResistancesUpdatePlugInBase_Name" xml:space="preserve"><value>怪物元素抗性</value></data>
+  <data name="MonsterResistancesUpdatePlugInBase_Description" xml:space="preserve"><value>将怪物的元素抗性转换为抗性判定所需的 0 到 255 的整数；此前怪物仅在约 1% 到 2% 的命中中抵抗冰、毒和雷电效果。修正导入怪物数据时被分配到错误元素的抗性（冰与毒互换、雷电被存为水），并设为第六季的数值。自定义的抗性会换算为新的比例，但不做其他更改。</value></data>
+  <data name="AddProtectionTalismansUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加保护护身符</value>
+  </data>
+  <data name="AddProtectionTalismansUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新添加守护护身符（防止死亡惩罚）和物品保护护身符（保持已装备物品的耐久度）。</value>
+  </data>
+  <data name="FixCrywolfGateTerrainUpdatePlugIn_Name" xml:space="preserve"><value>修正罗兰峡谷通往狼魂要塞的入口</value></data>
+  <data name="FixCrywolfGateTerrainUpdatePlugIn_Description" xml:space="preserve"><value>使罗兰峡谷中狼魂要塞传送门的南侧入口可以行走（攻城战以外的时间玩家使用该入口）。北侧入口及其他所有地块保持不变。</value></data>
+  <data name="AddTalismanOfResurrectionUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加复活护身符</value>
+  </data>
+  <data name="AddTalismanOfResurrectionUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新添加复活护身符，使死亡的玩家在死亡地点复活。包含它的游戏内商城礼包将开始出售。</value>
+  </data>
+  <data name="AddLuckyCoinUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加幸运币</value>
+  </data>
+  <data name="AddLuckyCoinUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新添加幸运币，可在德维亚斯的NPC德尔加多处登记或兑换物品，并打开他的幸运币对话框。</value>
+  </data>
+  <data name="AddGladiatorsHonorUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加角斗士的荣耀</value>
+  </data>
+  <data name="AddGladiatorsHonorUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新添加角斗士的荣耀，在 30 分钟内使囚禁之岛的经验增加 20%。</value>
+  </data>
+  <data name="NpcSpawnsUpdatePlugInSeason6_Name" xml:space="preserve"><value>第六季NPC刷新点</value></data>
+  <data name="NpcSpawnsUpdatePlugInSeason6_Description" xml:space="preserve"><value>将NPC调整为第六季的位置和朝向（勇者大陆、冰风谷、仙踪林、竞技场、亚特兰蒂斯、幻术园、幽暗森林、狼魂要塞、罗兰峡谷、卡伦特、坎特鲁和幻影寺院），补充冰风谷缺少的1名幻影导师、仙踪林缺少的2名幻影导师以及冰风谷的黄金弓箭手，并移除第六季没有的NPC：旧版本中仙踪林和失落之塔的药水少女（253）、失落之塔、竞技场和亚特兰蒂斯的安全守卫（240）、勇者大陆114/125处的守卫（247）以及勇者大陆的黄金弓箭手；冰风谷的陆迦德、弟子黛彬和弥拉邱（第六季中只在幻术园和狼魂要塞）；以及罗兰峡谷的第二个王座（216）。会覆盖这些NPC自定义的位置和朝向。</value></data>
+  <data name="IllusionTempleDataUpdatePlugIn_Name" xml:space="preserve">
+    <value>幻影寺院数据</value>
+  </data>
+  <data name="IllusionTempleDataUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新创建幻影寺院活动的配置数据，并将活动对话框分配给 NPC 弥拉邱。如果物品 13/50 和 13/51 的数据被互换（血的卷纸和幻影教药水），则恢复它们的原始数据：名称、尺寸、耐久度、等级和掉落、掉落物品组、寺院门票以及 13/51 的商店物品。如果两者都已是原始名称，但尺寸仍被互换、老板娘莉雅出售 13/51 而不是 13/50，或幻影教药水的掉落物品组包含 13/51 而不是 13/50，则设置它们的原始尺寸，将使用 13/50 的寺院门票改为 13/51，并且只将老板娘莉雅的这些商店物品和幻影教药水的这些掉落物品组从 13/51 改为 13/50。您在幻影教药水旁另外添加的血的卷纸保持不变。如果只有其中一个的名称被互换，则两者都不更改。您自己添加的对这两个物品的引用（合成、任务、物品掉落、插件设置）保持不变：请在更新后检查它们。</value>
+  </data>
+  <data name="NpcSpawnsUpdatePlugIn075_Name" xml:space="preserve"><value>0.75版NPC刷新点</value></data>
+  <data name="NpcSpawnsUpdatePlugIn075_Description" xml:space="preserve"><value>将0.75版的NPC调整为第六季数据：移除仙踪林的两名药水少女（253）、失落之塔的药水少女（253）和安全守卫（240）、竞技场和亚特兰蒂斯的安全守卫（240），以及勇者大陆114/125处的守卫（247），并将竞技场的足球和竞技场守卫调整到第六季的位置。</value></data>
+  <data name="NpcSpawnsUpdatePlugIn095d_Name" xml:space="preserve"><value>0.95d版NPC刷新点</value></data>
+  <data name="NpcSpawnsUpdatePlugIn095d_Description" xml:space="preserve"><value>将0.95d版的NPC调整为第六季数据：移除仙踪林的两名药水少女（253）、失落之塔的药水少女（253）和安全守卫（240）、竞技场和亚特兰蒂斯的安全守卫（240），以及勇者大陆114/125处的守卫（247），将竞技场的足球和竞技场守卫调整到第六季的位置，并将黄金弓箭手从勇者大陆移至冰风谷（226/66）。</value></data>
+  <data name="AddSocketCountTablesUpdatePlugIn_Name" xml:space="preserve"><value>镶嵌孔数量表</value></data>
+  <data name="AddSocketCountTablesUpdatePlugIn_Description" xml:space="preserve"><value>镶嵌物品掉落时大多只有一个孔，三个孔（双手武器为五个孔）很少见，而不是以相同几率获得最多孔数以内的任意数量。将镶嵌物品的最大孔数提高到五个，由数量表限制掉落。已有数量表的镶嵌物品保持不变。</value></data>
+  <data name="AddFigurinesAndCharmsUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加雕像和护符</value>
+  </data>
+  <data name="AddFigurinesAndCharmsUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新添加鹰雕像、山羊雕像以及（黄金）橡树和枫树护符，它们在背包中使用时提供加成。</value>
+  </data>
+  <data name="AddLordsMixUpdatePlugIn_Name" xml:space="preserve">
+    <value>领主合成</value>
+  </data>
+  <data name="AddLordsMixUpdatePlugIn_Description" xml:space="preserve">
+    <value>为城堡的长老添加领主合成：每天一次，占领城堡的战盟的盟主可将30个守护宝石、一个祝福宝石组合和一个灵魂宝石组合（各30个宝石）以及1,000,000,000金币合成为一件带有两到四个卓越属性的卓越武器或防具，或一件普通物品。如果还没有限制，则设置每天一次的限制。</value>
+  </data>
+  <data name="AddWornHorseshoeUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加破旧的马蹄铁</value>
+  </data>
+  <data name="AddWornHorseshoeUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新添加破旧的马蹄铁，在背包中使用时使物品掉落率提高 20%。</value>
+  </data>
+  <data name="FixMiniGameZenDropsUpdatePlugIn_Name" xml:space="preserve">
+    <value>修复小游戏中的金币掉落</value>
+  </data>
+  <data name="FixMiniGameZenDropsUpdatePlugIn_Description" xml:space="preserve">
+    <value>在小游戏中被击杀的怪物的金币会像其他地方一样掉落，而不是直接加入背包。此更新会移除怪物不给金币的地图（恶魔广场、幻影寺院）上的金币掉落，并标记不掉落金币的活动怪物（多普尔根格、帝国守护者、坎特鲁）。</value>
+  </data>
+  <data name="DevilSquareRewardTiersUpdatePlugIn_Name" xml:space="preserve">
+    <value>恶魔广场所有名次的奖励</value>
+  </data>
+  <data name="DevilSquareRewardTiersUpdatePlugIn_Description" xml:space="preserve">
+    <value>按档次配置恶魔广场的奖励，使每位排名玩家都能获得奖励，而不仅是第 1 到 4 名：六名及以下玩家按名次，更多玩家按名次百分比。第 1 到 4 名的奖励数量保留为第 1 到 4 档的数量。</value>
+  </data>
+  <data name="AddMossMerchantUpdatePlugIn_Name" xml:space="preserve"><value>添加赌徒苔藓</value></data>
+  <data name="AddMossMerchantUpdatePlugIn_Description" xml:space="preserve"><value>添加赌徒苔藓（492）的商店物品、商店和苔藓窗口，让苔藓商人插件负责其刷新，并修正稀有奖励物品的过时名称。已自定义的商店、窗口、刷新触发方式和名称将被保留。</value></data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Name" xml:space="preserve">
+    <value>技能行为数据化</value>
+  </data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新将火舞旋风的爆炸以及暗黑之侧的目标与命中从服务器代码移入技能数据，并删除此前负责此功能的火舞旋风插件配置。</value>
+  </data>
 </root>

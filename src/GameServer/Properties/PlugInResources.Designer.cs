@@ -781,6 +781,42 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Handles directional guild commands issued by Castle Siege alliance masters..
+        /// </summary>
+        public static string CastleSiegeCommandHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CastleSiegeCommandHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege Guild Command Handler.
+        /// </summary>
+        public static string CastleSiegeCommandHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CastleSiegeCommandHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Forwards an alliance master&apos;s directional guild command to same-side players..
+        /// </summary>
+        public static string CastleSiegeCommandPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CastleSiegeCommandPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege Guild Command View.
+        /// </summary>
+        public static string CastleSiegeCommandPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CastleSiegeCommandPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sends Castle Siege Crown capture progress to the game client..
         /// </summary>
         public static string CastleSiegeCrownAccessStatePlugIn_Description {
@@ -1069,6 +1105,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Sends Castle Siege Life Stone creation progress to the game client..
+        /// </summary>
+        public static string CastleSiegeLifeStoneStatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("CastleSiegeLifeStoneStatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege Life Stone state view.
+        /// </summary>
+        public static string CastleSiegeLifeStoneStatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("CastleSiegeLifeStoneStatePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Routes Castle Siege warfare-machine packet subcodes..
         /// </summary>
         public static string CastleSiegeMachineGroupHandlerPlugIn_Description {
@@ -1195,6 +1249,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Sends Castle Siege player and NPC mini-map positions to alliance masters..
+        /// </summary>
+        public static string CastleSiegeMiniMapPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CastleSiegeMiniMapPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege Mini-Map View.
+        /// </summary>
+        public static string CastleSiegeMiniMapPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CastleSiegeMiniMapPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Routes Castle Siege NPC-list packet subcodes..
         /// </summary>
         public static string CastleSiegeNpcGroupHandlerPlugIn_Description {
@@ -1245,6 +1317,42 @@ namespace MUnique.OpenMU.GameServer.Properties {
         public static string CastleSiegeNpcOperationResultPlugIn_Name {
             get {
                 return ResourceManager.GetString("CastleSiegeNpcOperationResultPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the request for the guild logo of the castle owner, which the client sends when it enters the Castle Siege map..
+        /// </summary>
+        public static string CastleSiegeOwnerLogoHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CastleSiegeOwnerLogoHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege owner logo request handler.
+        /// </summary>
+        public static string CastleSiegeOwnerLogoHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CastleSiegeOwnerLogoHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sends the guild logo of the castle owner to the game client..
+        /// </summary>
+        public static string CastleSiegeOwnerLogoPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CastleSiegeOwnerLogoPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege owner logo view.
+        /// </summary>
+        public static string CastleSiegeOwnerLogoPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CastleSiegeOwnerLogoPlugIn_Name", resourceCulture);
             }
         }
         
@@ -1393,6 +1501,42 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Handles the Castle Siege status request which the client sends when the guardsman window opens..
+        /// </summary>
+        public static string CastleSiegeStatusHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CastleSiegeStatusHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege status request handler.
+        /// </summary>
+        public static string CastleSiegeStatusHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CastleSiegeStatusHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sends the Castle Siege state, schedule and castle owner to the game client..
+        /// </summary>
+        public static string CastleSiegeStatusPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CastleSiegeStatusPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege status view.
+        /// </summary>
+        public static string CastleSiegeStatusPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CastleSiegeStatusPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sends Castle Siege Crown switch occupancy information to the game client..
         /// </summary>
         public static string CastleSiegeSwitchInfoPlugIn_Description {
@@ -1537,6 +1681,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Accepts the weapon explosion request of the client. The impact damage of warfare machines is applied by the server when the projectile lands, so the request has no effect..
+        /// </summary>
+        public static string CastleSiegeWeaponExplosionHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CastleSiegeWeaponExplosionHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege weapon explosion handler.
+        /// </summary>
+        public static string CastleSiegeWeaponExplosionHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CastleSiegeWeaponExplosionHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Handler for online state change packets..
         /// </summary>
         public static string ChangeOnlineStateHandlerPlugIn_Description {
@@ -1605,6 +1767,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         public static string ChaosCastleEnterHandlerPlugIn_Name {
             get {
                 return ResourceManager.GetString("ChaosCastleEnterHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The default implementation of the IChaosCastleScoreTableViewPlugin which is forwarding everything to the game client with specific data packets..
+        /// </summary>
+        public static string ChaosCastleScoreTableViewPlugin_Description {
+            get {
+                return ResourceManager.GetString("ChaosCastleScoreTableViewPlugin_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chaos Castle Score Table View.
+        /// </summary>
+        public static string ChaosCastleScoreTableViewPlugin_Name {
+            get {
+                return ResourceManager.GetString("ChaosCastleScoreTableViewPlugin_Name", resourceCulture);
             }
         }
         
@@ -2167,6 +2347,96 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Handles the request of the client for the additional success rate of the chaos machine..
+        /// </summary>
+        public static string CrywolfChaosRateBenefitRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CrywolfChaosRateBenefitRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crywolf Chaos Rate Benefit Request Handler.
+        /// </summary>
+        public static string CrywolfChaosRateBenefitRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CrywolfChaosRateBenefitRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the request of an elf to contract an altar of the crywolf event..
+        /// </summary>
+        public static string CrywolfContractRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CrywolfContractRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crywolf Contract Request Handler.
+        /// </summary>
+        public static string CrywolfContractRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CrywolfContractRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sends the state of the crywolf event, its altars and its result to the client..
+        /// </summary>
+        public static string CrywolfEventViewPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CrywolfEventViewPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crywolf Event View.
+        /// </summary>
+        public static string CrywolfEventViewPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CrywolfEventViewPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the packets of the crywolf event..
+        /// </summary>
+        public static string CrywolfGroupHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CrywolfGroupHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crywolf Group Handler.
+        /// </summary>
+        public static string CrywolfGroupHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CrywolfGroupHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the request of the client for the state of the crywolf event..
+        /// </summary>
+        public static string CrywolfInfoRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("CrywolfInfoRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crywolf Info Request Handler.
+        /// </summary>
+        public static string CrywolfInfoRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("CrywolfInfoRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The default implementation of the ICurrentlyActiveQuestsPlugIn which is forwarding everything to the game client with specific data packets..
         /// </summary>
         public static string CurrentlyActiveQuestsPlugIn_Description {
@@ -2181,6 +2451,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         public static string CurrentlyActiveQuestsPlugIn_Name {
             get {
                 return ResourceManager.GetString("CurrentlyActiveQuestsPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The extended implementation of the IActivateMagicEffectPlugIn, IDeactivateMagicEffectPlugIn and IUpdateMagicEffectPlugIn which also sends the values of the own player&apos;s effects to the game client, and the time left of the effects which send their duration..
+        /// </summary>
+        public static string DeActivateMagicEffectExtendedPlugIn_Description {
+            get {
+                return ResourceManager.GetString("DeActivateMagicEffectExtendedPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to De &amp; ActivateMagicEffectPlugIn (extended).
+        /// </summary>
+        public static string DeActivateMagicEffectExtendedPlugIn_Name {
+            get {
+                return ResourceManager.GetString("DeActivateMagicEffectExtendedPlugIn_Name", resourceCulture);
             }
         }
         
@@ -2253,6 +2541,150 @@ namespace MUnique.OpenMU.GameServer.Properties {
         public static string DevilSquareEnterHandlerPlugIn_Name {
             get {
                 return ResourceManager.GetString("DevilSquareEnterHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the request of the Discord integration info (F5 02)..
+        /// </summary>
+        public static string DiscordIntegrationInfoRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("DiscordIntegrationInfoRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discord integration info request handler.
+        /// </summary>
+        public static string DiscordIntegrationInfoRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("DiscordIntegrationInfoRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sends the Discord integration info, the link code and the messages written in Discord to the game client..
+        /// </summary>
+        public static string DiscordIntegrationViewPlugIn_Description {
+            get {
+                return ResourceManager.GetString("DiscordIntegrationViewPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discord integration view.
+        /// </summary>
+        public static string DiscordIntegrationViewPlugIn_Name {
+            get {
+                return ResourceManager.GetString("DiscordIntegrationViewPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Round trip request handler.
+        /// </summary>
+        public static string RoundTripRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("RoundTripRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Answers the round trip request with which the client measures its ping (F5 0C)..
+        /// </summary>
+        public static string RoundTripRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("RoundTripRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Round trip view.
+        /// </summary>
+        public static string RoundTripViewPlugIn_Name {
+            get {
+                return ResourceManager.GetString("RoundTripViewPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Answers the round trip requests of the game client..
+        /// </summary>
+        public static string RoundTripViewPlugIn_Description {
+            get {
+                return ResourceManager.GetString("RoundTripViewPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the request of a code to link the account to a Discord user (F5 04)..
+        /// </summary>
+        public static string DiscordLinkCodeRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("DiscordLinkCodeRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discord link code request handler.
+        /// </summary>
+        public static string DiscordLinkCodeRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("DiscordLinkCodeRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the request to remove the link of the account to a Discord user (F5 06)..
+        /// </summary>
+        public static string DiscordUnlinkRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("DiscordUnlinkRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Discord unlink request handler.
+        /// </summary>
+        public static string DiscordUnlinkRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("DiscordUnlinkRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handler for the request to enter the doppelganger event through the NPC Lugard..
+        /// </summary>
+        public static string DoppelgangerEnterRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("DoppelgangerEnterRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Doppelganger Enter Request Handler.
+        /// </summary>
+        public static string DoppelgangerEnterRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("DoppelgangerEnterRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sends the doppelganger event packets (0xBF 0x0F - 0x14) to the client..
+        /// </summary>
+        public static string DoppelgangerEventViewPlugIn_Description {
+            get {
+                return ResourceManager.GetString("DoppelgangerEventViewPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Doppelganger Event View.
+        /// </summary>
+        public static string DoppelgangerEventViewPlugIn_Name {
+            get {
+                return ResourceManager.GetString("DoppelgangerEventViewPlugIn_Name", resourceCulture);
             }
         }
         
@@ -2523,6 +2955,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         public static string DuelStopResponseHandlerPlugIn_Name {
             get {
                 return ResourceManager.GetString("DuelStopResponseHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handler which warps a player between Lorencia and the Loren Market when using the &apos;Warp&apos; button of Market Union Member Julia..
+        /// </summary>
+        public static string EnterMarketPlace_Description {
+            get {
+                return ResourceManager.GetString("EnterMarketPlace_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter Market Place Handler.
+        /// </summary>
+        public static string EnterMarketPlace_Name {
+            get {
+                return ResourceManager.GetString("EnterMarketPlace_Name", resourceCulture);
             }
         }
         
@@ -3085,6 +3535,60 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Handler for illusion temple enter request packets..
+        /// </summary>
+        public static string IllusionTempleEnterHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("IllusionTempleEnterHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IllusionTemple Enter Handler.
+        /// </summary>
+        public static string IllusionTempleEnterHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("IllusionTempleEnterHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handler for illusion temple reward request packets, sent when the player closes the result dialog..
+        /// </summary>
+        public static string IllusionTempleRewardRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("IllusionTempleRewardRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IllusionTemple Reward Request Handler.
+        /// </summary>
+        public static string IllusionTempleRewardRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("IllusionTempleRewardRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handler for illusion temple special skill request packets..
+        /// </summary>
+        public static string IllusionTempleSkillRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("IllusionTempleSkillRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to IllusionTemple Skill Request Handler.
+        /// </summary>
+        public static string IllusionTempleSkillRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("IllusionTempleSkillRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Handles the request to enter the imperial guardian event, which is sent by the window of Jerint..
         /// </summary>
         public static string ImperialGuardianEnterRequestHandlerPlugIn_Description {
@@ -3175,6 +3679,60 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Handler for the request to start or stop using an item inside the inventory, like a figurine or a charm..
+        /// </summary>
+        public static string InventoryItemEquipRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("InventoryItemEquipRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inventory item use request handler.
+        /// </summary>
+        public static string InventoryItemEquipRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("InventoryItemEquipRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The default implementation of the IInventoryItemUseChangedPlugIn which is forwarding everything to the game client with specific data packets..
+        /// </summary>
+        public static string InventoryItemUseChangedPlugIn_Description {
+            get {
+                return ResourceManager.GetString("InventoryItemUseChangedPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inventory item use changed.
+        /// </summary>
+        public static string InventoryItemUseChangedPlugIn_Name {
+            get {
+                return ResourceManager.GetString("InventoryItemUseChangedPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handles inventory refresh requests (0xF3, 0x10) by returning the current inventory, with configurable per-player throttling..
+        /// </summary>
+        public static string InventoryRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("InventoryRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inventory - Request inventory snapshot.
+        /// </summary>
+        public static string InventoryRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("InventoryRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The default implementation of the IItemAppearPlugIn which is forwarding everything to the game client with specific data packets..
         /// </summary>
         public static string ItemAppearPlugIn_Description {
@@ -3225,6 +3783,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         public static string ItemDurabilityChangedPlugIn_Name {
             get {
                 return ResourceManager.GetString("ItemDurabilityChangedPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sends the expiration dates of the time-limited items to the client (D2 11 and D2 12), which shows the time left..
+        /// </summary>
+        public static string ItemExpirationViewPlugIn_Description {
+            get {
+                return ResourceManager.GetString("ItemExpirationViewPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Item expiration view.
+        /// </summary>
+        public static string ItemExpirationViewPlugIn_Name {
+            get {
+                return ResourceManager.GetString("ItemExpirationViewPlugIn_Name", resourceCulture);
             }
         }
         
@@ -3535,42 +4111,6 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Handler for the request to enter the doppelganger event through the NPC Lugard..
-        /// </summary>
-        public static string DoppelgangerEnterRequestHandlerPlugIn_Description {
-            get {
-                return ResourceManager.GetString("DoppelgangerEnterRequestHandlerPlugIn_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Doppelganger Enter Request Handler.
-        /// </summary>
-        public static string DoppelgangerEnterRequestHandlerPlugIn_Name {
-            get {
-                return ResourceManager.GetString("DoppelgangerEnterRequestHandlerPlugIn_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Sends the doppelganger event packets (0xBF 0x0F - 0x14) to the client..
-        /// </summary>
-        public static string DoppelgangerEventViewPlugIn_Description {
-            get {
-                return ResourceManager.GetString("DoppelgangerEventViewPlugIn_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Doppelganger Event View.
-        /// </summary>
-        public static string DoppelgangerEventViewPlugIn_Name {
-            get {
-                return ResourceManager.GetString("DoppelgangerEventViewPlugIn_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Sends Kanturu event state/result/HUD packets (0xD1 group) to the client..
         /// </summary>
         public static string KanturuEventViewPlugIn_Description {
@@ -3787,6 +4327,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Packet handler for the login with a ticket instead of a password, e.g. after signing in on a website..
+        /// </summary>
+        public static string LoginWithTicketHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("LoginWithTicketHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Login with ticket.
+        /// </summary>
+        public static string LoginWithTicketHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("LoginWithTicketHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Handler for logout (by cheat) packets..
         /// </summary>
         public static string LogOutByCheatDetectionHandlerPlugIn_Description {
@@ -3841,6 +4399,78 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Handler for the request of the count of the registered lucky coins, sent when the lucky coin registration dialog of the NPC Delgado opens..
+        /// </summary>
+        public static string LuckyCoinCountRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("LuckyCoinCountRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lucky coin count request handler.
+        /// </summary>
+        public static string LuckyCoinCountRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("LuckyCoinCountRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handler for the request to exchange lucky coins for an item at the NPC Delgado..
+        /// </summary>
+        public static string LuckyCoinExchangeRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("LuckyCoinExchangeRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lucky coin exchange request handler.
+        /// </summary>
+        public static string LuckyCoinExchangeRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("LuckyCoinExchangeRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handler for the request to register a lucky coin at the NPC Delgado..
+        /// </summary>
+        public static string LuckyCoinRegistrationRequestHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("LuckyCoinRegistrationRequestHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lucky coin registration request handler.
+        /// </summary>
+        public static string LuckyCoinRegistrationRequestHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("LuckyCoinRegistrationRequestHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The default implementation of the ILuckyCoinViewPlugIn which is forwarding everything to the game client with specific data packets..
+        /// </summary>
+        public static string LuckyCoinViewPlugIn_Description {
+            get {
+                return ResourceManager.GetString("LuckyCoinViewPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Lucky coin view.
+        /// </summary>
+        public static string LuckyCoinViewPlugIn_Name {
+            get {
+                return ResourceManager.GetString("LuckyCoinViewPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Handler for magic effect cancel packets..
         /// </summary>
         public static string MagicEffectCancelHandlerPlugIn_Description {
@@ -3855,6 +4485,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         public static string MagicEffectCancelHandlerPlugIn_Name {
             get {
                 return ResourceManager.GetString("MagicEffectCancelHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The extended implementation of the IMapChangePlugIn which also sends the discriminator of the map (e.g. the stage of Devil Square) to the game client..
+        /// </summary>
+        public static string MapChangeExtendedPlugIn_Description {
+            get {
+                return ResourceManager.GetString("MapChangeExtendedPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Map Change Extended.
+        /// </summary>
+        public static string MapChangeExtendedPlugIn_Name {
+            get {
+                return ResourceManager.GetString("MapChangeExtendedPlugIn_Name", resourceCulture);
             }
         }
         
@@ -4597,6 +5245,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Handles the ping which the client sends periodically, which reports that it&apos;s alive..
+        /// </summary>
+        public static string PingHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("PingHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ping Handler.
+        /// </summary>
+        public static string PingHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("PingHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The default implementation of the IPlayerLeftGuildPlugIn which is forwarding everything to the game client with specific data packets..
         /// </summary>
         public static string PlayerLeftGuildPlugIn_Description {
@@ -4755,6 +5421,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         public static string PlayerShopRequestItemListPacketHandlerPlugIn_Name {
             get {
                 return ResourceManager.GetString("PlayerShopRequestItemListPacketHandlerPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Packet handler which sets prices in a currency for an item in the player shop (3F 09)..
+        /// </summary>
+        public static string PlayerShopSetItemPriceExtendedPacketHandlerPlugIn_Description {
+            get {
+                return ResourceManager.GetString("PlayerShopSetItemPriceExtendedPacketHandlerPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Player Shop - Set Price (with currency).
+        /// </summary>
+        public static string PlayerShopSetItemPriceExtendedPacketHandlerPlugIn_Name {
+            get {
+                return ResourceManager.GetString("PlayerShopSetItemPriceExtendedPacketHandlerPlugIn_Name", resourceCulture);
             }
         }
         
@@ -6055,6 +6739,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The extended implementation of the IShowItemCraftingPreviewPlugIn which is forwarding everything to the game client with specific data packets..
+        /// </summary>
+        public static string ShowItemCraftingPreviewExtendedPlugIn_Description {
+            get {
+                return ResourceManager.GetString("ShowItemCraftingPreviewExtendedPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Item Crafting Preview Extended.
+        /// </summary>
+        public static string ShowItemCraftingPreviewExtendedPlugIn_Name {
+            get {
+                return ResourceManager.GetString("ShowItemCraftingPreviewExtendedPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The default implementation of the IShowItemCraftingResultPlugIn which is forwarding everything to the game client with specific data packets..
         /// </summary>
         public static string ShowItemCraftingResultPlugIn_Description {
@@ -6361,6 +7063,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The extended implementation of the IShowShopCurrenciesPlugIn which is forwarding everything to the game client with specific data packets..
+        /// </summary>
+        public static string ShowShopCurrenciesExtendedPlugIn_Description {
+            get {
+                return ResourceManager.GetString("ShowShopCurrenciesExtendedPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show Shop Currencies Extended.
+        /// </summary>
+        public static string ShowShopCurrenciesExtendedPlugIn_Name {
+            get {
+                return ResourceManager.GetString("ShowShopCurrenciesExtendedPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The extended implementation of the IShowShopItemListPlugIn which is forwarding everything to the game client with specific data packets..
         /// </summary>
         public static string ShowShopItemListExtendedPlugIn_Description {
@@ -6555,6 +7275,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         public static string ShowVaultPlugIn_Name {
             get {
                 return ResourceManager.GetString("ShowVaultPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Sends the warp list of the server to the open source client, which shows it in its warp window instead of the warp list of its data files, followed by the minimum master level and resets of the warps which require them..
+        /// </summary>
+        public static string ShowWarpListExtendedPlugIn_Description {
+            get {
+                return ResourceManager.GetString("ShowWarpListExtendedPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show warp list (extended).
+        /// </summary>
+        public static string ShowWarpListExtendedPlugIn_Name {
+            get {
+                return ResourceManager.GetString("ShowWarpListExtendedPlugIn_Name", resourceCulture);
             }
         }
         
@@ -6771,6 +7509,24 @@ namespace MUnique.OpenMU.GameServer.Properties {
         public static string TargetedSkillHandlerPlugIn095_Name {
             get {
                 return ResourceManager.GetString("TargetedSkillHandlerPlugIn095_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The extended implementation of the ITeleportPlugIn which also sends the discriminator of the map (e.g. the stage of Devil Square) to the game client..
+        /// </summary>
+        public static string TeleportExtendedPlugIn_Description {
+            get {
+                return ResourceManager.GetString("TeleportExtendedPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Teleport Extended.
+        /// </summary>
+        public static string TeleportExtendedPlugIn_Name {
+            get {
+                return ResourceManager.GetString("TeleportExtendedPlugIn_Name", resourceCulture);
             }
         }
         
@@ -7511,35 +8267,6 @@ namespace MUnique.OpenMU.GameServer.Properties {
                 return ResourceManager.GetString("WhisperedChatMessageHandlerPlugIn_Name", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Sends Castle Siege Life Stone creation progress to the game client.
-        /// </summary>
-        public static string CastleSiegeLifeStoneStatePlugIn_Description {
-            get {
-                return ResourceManager.GetString("CastleSiegeLifeStoneStatePlugIn_Description", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Castle Siege Life Stone state view.
-        /// </summary>
-        public static string CastleSiegeLifeStoneStatePlugIn_Name {
-            get {
-                return ResourceManager.GetString("CastleSiegeLifeStoneStatePlugIn_Name", resourceCulture);
-            }
-        }
-        /// <summary>Gets the localized EnterMarketPlace_Name text.</summary>
-        public static string EnterMarketPlace_Name => ResourceManager.GetString("EnterMarketPlace_Name", resourceCulture)!;
-
-        /// <summary>Gets the localized EnterMarketPlace_Description text.</summary>
-        public static string EnterMarketPlace_Description => ResourceManager.GetString("EnterMarketPlace_Description", resourceCulture)!;
-
-        /// <summary>Gets the localized PingHandlerPlugIn_Name text.</summary>
-        public static string PingHandlerPlugIn_Name => ResourceManager.GetString("PingHandlerPlugIn_Name", resourceCulture)!;
-
-        /// <summary>Gets the localized PingHandlerPlugIn_Description text.</summary>
-        public static string PingHandlerPlugIn_Description => ResourceManager.GetString("PingHandlerPlugIn_Description", resourceCulture)!;
 
         /// <summary>Gets the localized UpdateLevelPlugIn097_Name text.</summary>
         public static string UpdateLevelPlugIn097_Name => ResourceManager.GetString("UpdateLevelPlugIn097_Name", resourceCulture)!;

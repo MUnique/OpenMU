@@ -85,6 +85,24 @@ public partial class Item : MUnique.OpenMU.DataModel.Entities.Item, IIdentifiabl
         set => base.Definition = value;
     }
 
+    /// <summary>
+    /// Gets the raw object of <see cref="StorePriceItemDefinition" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("storePriceItemDefinition")]
+    public ItemDefinition RawStorePriceItemDefinition
+    {
+        get => base.StorePriceItemDefinition as ItemDefinition;
+        set => base.StorePriceItemDefinition = value;
+    }
+
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override MUnique.OpenMU.DataModel.Configuration.Items.ItemDefinition StorePriceItemDefinition
+    {
+        get => base.StorePriceItemDefinition;
+        set => base.StorePriceItemDefinition = value;
+    }
+
     /// <inheritdoc />
     public override MUnique.OpenMU.DataModel.Entities.Item Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration gameConfiguration)
     {
@@ -106,6 +124,12 @@ public partial class Item : MUnique.OpenMU.DataModel.Entities.Item, IIdentifiabl
         var baseObject = obj as IIdentifiable;
         if (baseObject != null)
         {
+            if (baseObject.Id == Guid.Empty && this.Id == Guid.Empty)
+            {
+                // Objects without an id yet (e.g. new ones which are not saved) are only equal to themselves.
+                return ReferenceEquals(this, baseObject);
+            }
+
             return baseObject.Id == this.Id;
         }
 

@@ -11,7 +11,6 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
-using MUnique.OpenMU.Persistence.Initialization.Properties;
 using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Items;
 
 /// <summary>
@@ -44,10 +43,37 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <inheritdoc />
     public override void Initialize()
     {
-        this._defenseIncreaseTable = this.CreateItemBonusTable(DefenseIncreaseByLevel, "Defense Increase (Armors)", "Defines the defense increase per item level for armors. It's 3 per item level until level 9, then it's always 1 more for each level.");
-        this._shieldDefenseIncreaseTable = this.CreateItemBonusTable(ShieldDefenseIncreaseByLevel, "Defense Increase (Shields)", "Defines the defense increase per item level for shields. It's always 1 per item level.");
-        this._shieldDefenseRateIncreaseTable = this.CreateItemBonusTable(DefenseIncreaseByLevel, "Defense Rate Increase (Shields)", "Defines the defense rate increase per item level for shields. It's 3 per item level until level 9, then it's always 1 more for each level.");
+        this._defenseIncreaseTable = this.CreateItemBonusTable(DefenseIncreaseByLevel, LocalizedString.FromResource(() => LevelBonusNames.DefenseIncreaseArmors), LocalizedString.FromResource(() => LevelBonusDescriptions.ArmorDefenseIncrease));
+        this._shieldDefenseIncreaseTable = this.CreateItemBonusTable(ShieldDefenseIncreaseByLevel, LocalizedString.FromResource(() => LevelBonusNames.DefenseIncreaseShields), LocalizedString.FromResource(() => LevelBonusDescriptions.ShieldDefenseIncrease));
+        this._shieldDefenseRateIncreaseTable = this.CreateItemBonusTable(DefenseIncreaseByLevel, LocalizedString.FromResource(() => LevelBonusNames.DefenseRateIncreaseShields), LocalizedString.FromResource(() => LevelBonusDescriptions.ShieldDefenseRateIncrease));
         this._runningMovementSpeedTable = this.CreateRunningMovementSpeedTable();
+    }
+
+    /// <summary>
+    /// Gets the name of the set bonus of a whole set, taken from the name of its first piece.
+    /// </summary>
+    /// <param name="items">The pieces of the set.</param>
+    /// <param name="level">The item level of the defense bonus, or <c>null</c> for the defense rate bonus.</param>
+    /// <returns>The name of the set bonus.</returns>
+    internal static LocalizedString GetSetName(IEnumerable<ItemDefinition> items, byte? level)
+    {
+        var group = items.ToList();
+        var prefix = group[0].Name.ValueInNeutralLanguage.Split(' ')[0];
+        var neutral = level is { } setLevel
+            ? $"{prefix} Defense Bonus (Level {setLevel})"
+            : prefix + " Defense Rate Bonus";
+        var armorSource = group.FirstOrDefault(item => item.Group == 8)?.Name.SourceKey;
+        if (armorSource is not null && armorSource.StartsWith("ItemNames/", StringComparison.Ordinal))
+        {
+            var suffix = level is { } optionLevel ? $"DefenseBonusLevel{optionLevel}" : "DefenseRateBonus";
+            var key = armorSource["ItemNames/".Length..] + suffix;
+            if (ArmorSetNames.ResourceManager.GetString(key, System.Globalization.CultureInfo.InvariantCulture) == neutral)
+            {
+                return ArmorSetNames.ResourceManager.GetLocalizedString(key);
+            }
+        }
+
+        return neutral;
     }
 
     /// <summary>
@@ -132,12 +158,10 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="durability">The item durability.</param>
     /// <param name="strengthRequirement">The required strength attribute.</param>
     /// <param name="agilityRequirement">The required agility attribute.</param>
-    /// <param name="darkWizardClassLevel">The dark wizard class level.</param>
-    /// <param name="darkKnightClassLevel">The dark knight class level.</param>
-    /// <param name="elfClassLevel">The elf class level.</param>
-    protected void CreateShield(byte number, byte slot, byte skill, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int defenseRate, byte durability, int strengthRequirement, int agilityRequirement, int darkWizardClassLevel, int darkKnightClassLevel, int elfClassLevel)
+    /// <param name="qualifiedClasses">The qualified character classes.</param>
+    protected void CreateShield(byte number, byte slot, byte skill, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int defenseRate, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
     {
-        this.CreateShield(number, slot, skill, width, height, name, dropLevel, defense, defenseRate, durability, 0, strengthRequirement, agilityRequirement, 0, 0, 0, darkWizardClassLevel, darkKnightClassLevel, elfClassLevel, 0, 0, 0, 0);
+        this.CreateShield(number, slot, skill, width, height, name, dropLevel, defense, defenseRate, durability, 0, strengthRequirement, agilityRequirement, 0, 0, 0, qualifiedClasses);
     }
 
     /// <summary>
@@ -159,16 +183,10 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="energyRequirement">The required energy attribute.</param>
     /// <param name="vitalityRequirement">The required vitality attribute.</param>
     /// <param name="leadershipRequirement">The required leadership attribute.</param>
-    /// <param name="darkWizardClassLevel">The dark wizard class level.</param>
-    /// <param name="darkKnightClassLevel">The dark knight class level.</param>
-    /// <param name="elfClassLevel">The elf class level.</param>
-    /// <param name="magicGladiatorClassLevel">The magic gladiator class level.</param>
-    /// <param name="darkLordClassLevel">The dark lord class level.</param>
-    /// <param name="summonerClassLevel">The summoner class level.</param>
-    /// <param name="ragefighterClassLevel">The rage fighter class level.</param>
-    protected void CreateShield(byte number, byte slot, byte skill, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int defenseRate, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, int darkWizardClassLevel, int darkKnightClassLevel, int elfClassLevel, int magicGladiatorClassLevel, int darkLordClassLevel, int summonerClassLevel, int ragefighterClassLevel)
+    /// <param name="qualifiedClasses">The qualified character classes.</param>
+    protected void CreateShield(byte number, byte slot, byte skill, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int defenseRate, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, CharacterClasses qualifiedClasses)
     {
-        var shield = this.CreateArmor(number, slot, width, height, name, dropLevel, 0, durability, levelRequirement, strengthRequirement, agilityRequirement, energyRequirement, vitalityRequirement, leadershipRequirement, darkWizardClassLevel, darkKnightClassLevel, elfClassLevel, magicGladiatorClassLevel, darkLordClassLevel, summonerClassLevel, ragefighterClassLevel, true);
+        var shield = this.CreateArmor(number, slot, width, height, name, dropLevel, 0, durability, levelRequirement, strengthRequirement, agilityRequirement, energyRequirement, vitalityRequirement, leadershipRequirement, qualifiedClasses, true);
         if (skill != 0)
         {
             shield.Skill = this.GameConfiguration.Skills.First(s => s.Number == skill);
@@ -207,13 +225,11 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="durability">The item durability.</param>
     /// <param name="strengthRequirement">The required strength attribute.</param>
     /// <param name="agilityRequirement">The required agility attribute.</param>
-    /// <param name="darkWizardClassLevel">The dark wizard class level.</param>
-    /// <param name="darkKnightClassLevel">The dark knight class level.</param>
-    /// <param name="elfClassLevel">The elf class level.</param>
+    /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateGloves(byte number, LocalizedString name, byte dropLevel, int defense, int attackSpeed, byte durability, int strengthRequirement, int agilityRequirement, int darkWizardClassLevel, int darkKnightClassLevel, int elfClassLevel)
+    protected ItemDefinition CreateGloves(byte number, LocalizedString name, byte dropLevel, int defense, int attackSpeed, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
     {
-        var gloves = this.CreateArmor(number, 5, 2, 2, name, dropLevel, defense, durability, strengthRequirement, agilityRequirement, darkWizardClassLevel, darkKnightClassLevel, elfClassLevel);
+        var gloves = this.CreateArmor(number, 5, 2, 2, name, dropLevel, defense, durability, strengthRequirement, agilityRequirement, qualifiedClasses);
         if (attackSpeed > 0)
         {
             gloves.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.AttackSpeedAny, attackSpeed, AggregateType.AddRaw));
@@ -235,16 +251,11 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="levelRequirement">The required character level.</param>
     /// <param name="strengthRequirement">The required strength attribute.</param>
     /// <param name="agilityRequirement">The required agility attribute.</param>
-    /// <param name="darkWizardClassLevel">The dark wizard class level.</param>
-    /// <param name="darkKnightClassLevel">The dark knight class level.</param>
-    /// <param name="elfClassLevel">The elf class level.</param>
-    /// <param name="magicGladiatorClassLevel">The magic gladiator class level.</param>
-    /// <param name="darkLordClassLevel">The dark lord class level.</param>
-    /// <param name="summonerClassLevel">The summoner class level.</param>
+    /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateGloves(byte number, LocalizedString name, byte dropLevel, int defense, int attackSpeed, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int darkWizardClassLevel, int darkKnightClassLevel, int elfClassLevel, int magicGladiatorClassLevel, int darkLordClassLevel, int summonerClassLevel)
+    protected ItemDefinition CreateGloves(byte number, LocalizedString name, byte dropLevel, int defense, int attackSpeed, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
     {
-        var gloves = this.CreateArmor(number, 5, 2, 2, name, dropLevel, defense, durability, levelRequirement, strengthRequirement, agilityRequirement, 0, 0, 0, darkWizardClassLevel, darkKnightClassLevel, elfClassLevel, magicGladiatorClassLevel, darkLordClassLevel, summonerClassLevel, 0);
+        var gloves = this.CreateArmor(number, 5, 2, 2, name, dropLevel, defense, durability, levelRequirement, strengthRequirement, agilityRequirement, 0, 0, 0, qualifiedClasses);
         if (attackSpeed > 0)
         {
             gloves.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.AttackSpeedAny, attackSpeed, AggregateType.AddRaw));
@@ -268,13 +279,11 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="durability">The item durability.</param>
     /// <param name="strengthRequirement">The required strength attribute.</param>
     /// <param name="agilityRequirement">The required agility attribute.</param>
-    /// <param name="darkWizardClassLevel">The dark wizard class level.</param>
-    /// <param name="darkKnightClassLevel">The dark knight class level.</param>
-    /// <param name="elfClassLevel">The elf class level.</param>
+    /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateBoots(byte number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int walkSpeed, byte durability, int strengthRequirement, int agilityRequirement, int darkWizardClassLevel, int darkKnightClassLevel, int elfClassLevel)
+    protected ItemDefinition CreateBoots(byte number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, int walkSpeed, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
     {
-        var boots = this.CreateArmor(number, 6, 2, 2, name, dropLevel, defense, durability, strengthRequirement, agilityRequirement, darkWizardClassLevel, darkKnightClassLevel, elfClassLevel);
+        var boots = this.CreateArmor(number, 6, 2, 2, name, dropLevel, defense, durability, strengthRequirement, agilityRequirement, qualifiedClasses);
         if (walkSpeed > 0)
         {
             boots.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.WalkSpeed, walkSpeed, AggregateType.AddRaw));
@@ -299,17 +308,11 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="energyRequirement">The required energy attribute.</param>
     /// <param name="vitalityRequirement">The required vitality attribute.</param>
     /// <param name="leadershipRequirement">The required leadership attribute.</param>
-    /// <param name="darkWizardClassLevel">The dark wizard class level.</param>
-    /// <param name="darkKnightClassLevel">The dark knight class level.</param>
-    /// <param name="elfClassLevel">The elf class level.</param>
-    /// <param name="magicGladiatorClassLevel">The magic gladiator class level.</param>
-    /// <param name="darkLordClassLevel">The dark lord class level.</param>
-    /// <param name="summonerClassLevel">The summoner class level.</param>
-    /// <param name="ragefighterClassLevel">The rage fighter class level.</param>
+    /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateBoots(byte number, LocalizedString name, byte dropLevel, int defense, int walkSpeed, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, int darkWizardClassLevel, int darkKnightClassLevel, int elfClassLevel, int magicGladiatorClassLevel, int darkLordClassLevel, int summonerClassLevel, int ragefighterClassLevel)
+    protected ItemDefinition CreateBoots(byte number, LocalizedString name, byte dropLevel, int defense, int walkSpeed, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, CharacterClasses qualifiedClasses)
     {
-        var boots = this.CreateArmor(number, 6, 2, 2, name, dropLevel, defense, durability, levelRequirement, strengthRequirement, agilityRequirement, energyRequirement, vitalityRequirement, leadershipRequirement, darkWizardClassLevel, darkKnightClassLevel, elfClassLevel, magicGladiatorClassLevel, darkLordClassLevel, summonerClassLevel, ragefighterClassLevel);
+        var boots = this.CreateArmor(number, 6, 2, 2, name, dropLevel, defense, durability, levelRequirement, strengthRequirement, agilityRequirement, energyRequirement, vitalityRequirement, leadershipRequirement, qualifiedClasses);
         if (walkSpeed > 0)
         {
             boots.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.WalkSpeed, walkSpeed, AggregateType.AddRaw));
@@ -332,21 +335,19 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="durability">The item durability.</param>
     /// <param name="strengthRequirement">The required strength attribute.</param>
     /// <param name="agilityRequirement">The required agility attribute.</param>
-    /// <param name="darkWizardClassLevel">The dark wizard class level.</param>
-    /// <param name="darkKnightClassLevel">The dark knight class level.</param>
-    /// <param name="elfClassLevel">The elf class level.</param>
+    /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateArmor(byte number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, byte durability, int strengthRequirement, int agilityRequirement, int darkWizardClassLevel, int darkKnightClassLevel, int elfClassLevel)
+    protected ItemDefinition CreateArmor(byte number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, byte durability, int strengthRequirement, int agilityRequirement, CharacterClasses qualifiedClasses)
     {
-        var magicGladiatorClassLevel = 0;
+        // Magic gladiators wear everything but helms of dark wizards / dark knights.
+        var classes = qualifiedClasses;
         if ((slot + 5) != (int)ItemGroups.Helm
-            && (darkKnightClassLevel == 1 || darkWizardClassLevel == 1)
-            && this.GameConfiguration.CharacterClasses.Any(c => c.Number == (byte)CharacterClassNumber.MagicGladiator))
+            && (classes & (CharacterClasses.DarkKnight | CharacterClasses.DarkWizard)) != 0)
         {
-            magicGladiatorClassLevel = 1;
+            classes |= CharacterClasses.AllMGs;
         }
 
-        return this.CreateArmor(number, slot, width, height, name, dropLevel, defense, durability, 0, strengthRequirement, agilityRequirement, 0, 0, 0, darkWizardClassLevel, darkKnightClassLevel, elfClassLevel, magicGladiatorClassLevel, 0, 0, 0);
+        return this.CreateArmor(number, slot, width, height, name, dropLevel, defense, durability, 0, strengthRequirement, agilityRequirement, 0, 0, 0, classes);
     }
 
     /// <summary>
@@ -366,16 +367,10 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <param name="energyRequirement">The required energy attribute.</param>
     /// <param name="vitalityRequirement">The required vitality attribute.</param>
     /// <param name="leadershipRequirement">The required leadership attribute.</param>
-    /// <param name="darkWizardClassLevel">The dark wizard class level.</param>
-    /// <param name="darkKnightClassLevel">The dark knight class level.</param>
-    /// <param name="elfClassLevel">The elf class level.</param>
-    /// <param name="magicGladiatorClassLevel">The magic gladiator class level.</param>
-    /// <param name="darkLordClassLevel">The dark lord class level.</param>
-    /// <param name="summonerClassLevel">The summoner class level.</param>
-    /// <param name="ragefighterClassLevel">The rage fighter class level.</param>
+    /// <param name="qualifiedClasses">The qualified character classes.</param>
     /// <param name="isShield">If set to <c>true</c> the armor is considered a shield.</param>
     /// <returns>The created item definition.</returns>
-    protected ItemDefinition CreateArmor(byte number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, int darkWizardClassLevel, int darkKnightClassLevel, int elfClassLevel, int magicGladiatorClassLevel, int darkLordClassLevel, int summonerClassLevel, int ragefighterClassLevel, bool isShield = false)
+    protected ItemDefinition CreateArmor(byte number, byte slot, byte width, byte height, LocalizedString name, byte dropLevel, int defense, byte durability, int levelRequirement, int strengthRequirement, int agilityRequirement, int energyRequirement, int vitalityRequirement, int leadershipRequirement, CharacterClasses qualifiedClasses, bool isShield = false)
     {
         var armor = this.Context.CreateNew<ItemDefinition>();
         this.GameConfiguration.Items.Add(armor);
@@ -403,7 +398,7 @@ public abstract class ArmorInitializerBase : InitializerBase
             armor.BasePowerUpAttributes.Add(powerUp);
         }
 
-        var classes = this.GameConfiguration.DetermineCharacterClasses(darkWizardClassLevel, darkKnightClassLevel, elfClassLevel, magicGladiatorClassLevel, darkLordClassLevel, summonerClassLevel, ragefighterClassLevel);
+        var classes = this.GameConfiguration.DetermineCharacterClasses(qualifiedClasses, ignoreMissing: true);
         foreach (var characterClass in classes)
         {
             armor.QualifiedCharacters.Add(characterClass);
@@ -430,27 +425,6 @@ public abstract class ArmorInitializerBase : InitializerBase
         return armor;
     }
 
-    private static LocalizedString GetSetName(IEnumerable<ItemDefinition> items, byte? level)
-    {
-        var group = items.ToList();
-        var prefix = group[0].Name.ValueInNeutralLanguage.Split(' ')[0];
-        var neutral = level is { } setLevel
-            ? $"{prefix} Defense Bonus (Level {setLevel})"
-            : prefix + " Defense Rate Bonus";
-        var armorSource = group.FirstOrDefault(item => item.Group == 8)?.Name.SourceKey;
-        if (armorSource is not null && armorSource.StartsWith("ItemNames/", StringComparison.Ordinal))
-        {
-            var suffix = level is { } optionLevel ? $"DefenseBonusLevel{optionLevel}" : "DefenseRateBonus";
-            var key = armorSource["ItemNames/".Length..] + suffix;
-            if (ArmorSetNames.ResourceManager.GetString(key, System.Globalization.CultureInfo.InvariantCulture) == neutral)
-            {
-                return ArmorSetNames.ResourceManager.GetLocalizedString(key);
-            }
-        }
-
-        return neutral;
-    }
-
     private void AddRunningMovementSpeed(ItemDefinition item, AttributeDefinition targetAttribute)
     {
         var powerUp = this.CreateItemBasePowerUpDefinition(targetAttribute, 0, AggregateType.Maximum);
@@ -462,8 +436,8 @@ public abstract class ArmorInitializerBase : InitializerBase
     {
         var table = this.Context.CreateNew<ItemLevelBonusTable>();
         this.GameConfiguration.ItemLevelBonusTables.Add(table);
-        table.Name = "Running Movement Speed";
-        table.Description = "Defines the running movement speed for boots and underwater gloves from item level 5.";
+        table.Name = LocalizedString.FromResource(() => LevelBonusNames.RunningMovementSpeed);
+        table.Description = LocalizedString.FromResource(() => LevelBonusDescriptions.RunningMovementSpeed);
 
         for (int level = MovementSpeedConstants.RunningGearMinimumLevel; level <= this.MaximumArmorLevel; level++)
         {

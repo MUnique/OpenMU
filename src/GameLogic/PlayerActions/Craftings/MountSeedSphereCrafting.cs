@@ -34,9 +34,9 @@ public class MountSeedSphereCrafting : SimpleItemCraftingHandler
     public static byte SocketItemReference { get; } = 0x88;
 
     /// <inheritdoc />
-    public override CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRate)
+    public override CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
     {
-        var result = base.TryGetRequiredItems(player, out items, out successRate);
+        var result = base.TryGetRequiredItems(player, out items, out successRateByItems);
         if (result != default)
         {
             return result;
@@ -57,6 +57,21 @@ public class MountSeedSphereCrafting : SimpleItemCraftingHandler
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Gets the level of the socket option for the specified seed sphere definition.
+    /// </summary>
+    /// <remarks>
+    /// The item level of a seed sphere defines the kind of option (see <see cref="SeedSphereCrafting"/>),
+    /// while the level of the option is defined by the sphere which was used to create the seed sphere.
+    /// The seed spheres are ordered by their sphere level, with one seed sphere per seed type.
+    /// </remarks>
+    /// <param name="seedSphereDefinition">The seed sphere definition.</param>
+    /// <returns>The level of the socket option, starting at 1.</returns>
+    internal static int GetSphereLevel(ItemDefinition seedSphereDefinition)
+    {
+        return ((seedSphereDefinition.Number - SeedSphereCrafting.SeedSphereNumberStart) / SeedSphereCrafting.SeedTypes) + 1;
     }
 
     /// <inheritdoc />
@@ -82,7 +97,7 @@ public class MountSeedSphereCrafting : SimpleItemCraftingHandler
             .SelectMany(o => o.PossibleOptions)
             .Single(o => o.OptionType == ItemOptionTypes.SocketOption
                          && o.Number == seedSphere.Level);
-        sphereOption.Level = seedSphere.Level;
+        sphereOption.Level = GetSphereLevel(seedSphere.Definition);
         sphereOption.Index = socketSlot;
         socketItem.ItemOptions.Add(sphereOption);
 

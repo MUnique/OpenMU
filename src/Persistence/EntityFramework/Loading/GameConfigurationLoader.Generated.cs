@@ -13,23 +13,23 @@ internal sealed partial class GameConfigurationLoader
 {
     private static readonly string[] Statements =
     [
-        "select \"Id\", \"AreaSkillHitsPlayer\", \"CashShopConfigurationId\", \"CastleSiegeConfigurationId\", \"CharacterNameRegex\", \"ClampMoneyOnPickup\", \"DamagePerOneItemDurability\", \"DamagePerOnePetDurability\", \"DuelConfigurationId\", \"ExcellentItemDropLevelDelta\", \"ExperienceFormula\", \"ExperienceRate\", \"HitsPerOneItemDurability\", \"InfoRange\", \"ItemDropDuration\", \"LetterSendPrice\", \"MasterExperienceFormula\", \"MasterExperienceRate\", \"MaximumCharactersPerAccount\", \"MaximumInventoryMoney\", \"MaximumItemOptionLevelDrop\", \"MaximumLetters\", \"MaximumLevel\", \"MaximumMasterLevel\", \"MaximumPartySize\", \"MaximumPasswordLength\", \"MaximumVaultMoney\", \"MinimumMonsterLevelForMasterExperience\", \"PreventExperienceOverflow\", \"RecoveryInterval\", \"ShouldDropMoney\" from config.\"GameConfiguration\"",
+        "select \"Id\", \"AncientDropLevelBonus\", \"AreaSkillHitsPlayer\", \"CashShopConfigurationId\", \"CastleSiegeConfigurationId\", \"CharacterNameRegex\", \"ClampMoneyOnPickup\", \"DamagePerOneItemDurability\", \"DamagePerOnePetDurability\", \"DuelConfigurationId\", \"ExcellentDropLevelBonus\", \"ExcellentItemDropLevelDelta\", \"ExperienceFormula\", \"ExperienceRate\", \"HitsPerOneItemDurability\", \"InfoRange\", \"ItemDropDuration\", \"LetterSendPrice\", \"MasterExperienceFormula\", \"MasterExperienceRate\", \"MaximumCharactersPerAccount\", \"MaximumInventoryMoney\", \"MaximumItemOptionLevelDrop\", \"MaximumLetters\", \"MaximumLevel\", \"MaximumMasterLevel\", \"MaximumPartySize\", \"MaximumPasswordLength\", \"MaximumVaultMoney\", \"MinimumMonsterLevelForMasterExperience\", \"PreventExperienceOverflow\", \"RecoveryInterval\", \"ShouldDropMoney\" from config.\"GameConfiguration\"",
         "select \"Id\", \"Description\", \"Designation\", \"GameConfigurationId\", \"MaximumValue\" from config.\"AttributeDefinition\"",
         "select \"Id\", \"BannerSaleZone\", \"BannerYear\", \"BannerYearId\", \"ScriptSaleZone\", \"ScriptYear\", \"ScriptYearId\" from config.\"CashShopConfiguration\"",
         "select \"Id\", \"CashShopConfigurationId\", \"CoinType\", \"IsBundle\", \"IsForSale\", \"IsGiftable\", \"Name\", \"PackageSequence\", \"Price\" from config.\"CashShopPackage\"",
         "select \"Id\", \"CashShopPackageId\", \"Duration\", \"ItemDefinitionId\", \"ItemLevel\", \"Price\", \"PriceSequence\", \"ProductSequence\", \"Quantity\" from config.\"CashShopProduct\"",
-        "select \"Id\", \"AttackRespawnAreaId\", \"CastleSiegeMapDefinitionId\", \"CrownHoldTimeSeconds\", \"DefenseRespawnAreaId\", \"Enabled\", \"GateBuyPrice\", \"GateRepairCostPerHealthPoint\", \"GuildScoreCastleSiege\", \"GuildScoreCastleSiegeMembers\", \"LandOfTrialsMapDefinitionId\", \"MaxAttackingGuilds\", \"ParticipantRewardMinSeconds\", \"RegisterMinLevel\", \"RegisterMinMembers\", \"RepairCostPerUpgradeLevel\", \"RewardItemDefinitionId\", \"SignOfLordItemDefinitionId\", \"SignOfLordItemLevel\", \"StatueBuyPrice\", \"StatueRepairCostPerHealthPoint\" from config.\"CastleSiegeConfiguration\"",
+        "select \"Id\", \"AttackRespawnAreaId\", \"CastleSiegeMapDefinitionId\", \"CrownHoldTimeSeconds\", \"DefenseRespawnAreaId\", \"Enabled\", \"GateBuyPrice\", \"GateRepairCostPerHealthPoint\", \"GuildScoreCastleSiege\", \"GuildScoreCastleSiegeMembers\", \"LandOfTrialsMapDefinitionId\", \"LordsMixLimit\", \"LordsMixLimitPeriod\", \"MaxAttackingGuilds\", \"ParticipantRewardMinSeconds\", \"RegisterMinLevel\", \"RegisterMinMembers\", \"RepairCostPerUpgradeLevel\", \"RewardItemDefinitionId\", \"SignOfLordItemDefinitionId\", \"SignOfLordItemLevel\", \"StatueBuyPrice\", \"StatueRepairCostPerHealthPoint\" from config.\"CastleSiegeConfiguration\"",
         "select \"Id\", \"CastleSiegeConfigurationId\", \"CastleSiegeConfigurationId1\", \"X1\", \"X2\", \"Y1\", \"Y2\" from config.\"CastleSiegeZoneDefinition\"",
         "select \"Id\", \"CastleSiegeConfigurationId\", \"CastleSiegeConfigurationId1\", \"CastleSiegeConfigurationId2\", \"CastleSiegeConfigurationId3\", \"CastleSiegeConfigurationId4\", \"Level\", \"RequiredJewelOfGuardianCount\", \"RequiredZen\", \"Value\" from config.\"CastleSiegeUpgradeDefinition\"",
         "select \"Id\", \"CastleSiegeConfigurationId\", \"DefaultSide\", \"Direction\", \"InstanceId\", \"IsPersistedToDatabase\", \"MonsterDefinitionId\", \"SpawnX\", \"SpawnY\" from config.\"CastleSiegeNpcDefinition\"",
         "select \"Id\", \"CastleSiegeConfigurationId\", \"DayOfWeek\", \"Hour\", \"Minute\", \"State\" from config.\"CastleSiegeStateScheduleEntry\"",
-        "select \"Id\", \"CanGetCreated\", \"ComboDefinitionId\", \"CreationAllowedFlag\", \"FruitCalculation\", \"GameConfigurationId\", \"HomeMapId\", \"IsMasterClass\", \"LevelRequirementByCreation\", \"LevelWarpRequirementReductionPercent\", \"Name\", \"NextGenerationClassId\", \"Number\" from config.\"CharacterClass\"",
+        "select \"Id\", \"CanGetCreated\", \"ComboDefinitionId\", \"CreationAllowedFlag\", \"FruitCalculation\", \"GameConfigurationId\", \"HomeMapId\", \"IntroducedIn\", \"IsActive\", \"IsMasterClass\", \"LevelRequirementByCreation\", \"LevelWarpRequirementReductionPercent\", \"Name\", \"NextGenerationClassId\", \"Number\" from config.\"CharacterClass\"",
         "select \"Id\", \"AggregateType\", \"CharacterClassId\", \"GameConfigurationId\", \"InputAttributeId\", \"InputOperand\", \"InputOperator\", \"OperandAttributeId\", \"PowerUpDefinitionValueId\", \"SkillId\", \"TargetAttributeId\" from config.\"AttributeRelationship\"",
         "select \"Id\", \"AggregateType\", \"CharacterClassId\", \"DefinitionId\", \"GameConfigurationId\", \"Value\" from config.\"ConstValueAttribute\"",
         "select \"Id\", \"MaximumCompletionTime\", \"Name\" from config.\"SkillComboDefinition\"",
         "select \"Id\", \"IsFinalStep\", \"Order\", \"SkillComboDefinitionId\", \"SkillId\" from config.\"SkillComboStep\"",
         "select \"Id\", \"AttributeId\", \"BaseValue\", \"CharacterClassId\", \"IncreasableByPlayer\" from config.\"StatAttributeDefinition\"",
-        "select \"Id\", \"Chance\", \"Description\", \"GameConfigurationId\", \"ItemLevel\", \"ItemType\", \"MaximumMonsterLevel\", \"MinimumMonsterLevel\", \"MonsterId\" from config.\"DropItemGroup\"",
+        "select \"Id\", \"Chance\", \"Description\", \"ExcellentOptionsAddChance\", \"ExcellentOptionsMaximumOptionsPerItem\", \"GameConfigurationId\", \"ItemLevel\", \"ItemType\", \"MaximumMonsterLevel\", \"MinimumMonsterLevel\", \"MonsterId\", \"SocketCountTableId\" from config.\"DropItemGroup\"",
         "select \"Id\", \"EntranceFee\", \"ExitId\", \"MaximumScore\", \"MaximumSpectatorsPerDuelRoom\", \"MinimumCharacterLevel\" from config.\"DuelConfiguration\"",
         "select \"Id\", \"DuelConfigurationId\", \"FirstPlayerGateId\", \"Index\", \"SecondPlayerGateId\", \"SpectatorsGateId\" from config.\"DuelArea\"",
         "select \"Id\", \"Description\", \"GameConfigurationId\", \"Name\" from config.\"ItemLevelBonusTable\"",
@@ -42,46 +42,56 @@ internal sealed partial class GameConfigurationLoader
         "select \"Id\", \"ItemOptionDefinitionId\", \"LevelType\", \"Number\", \"OptionTypeId\", \"PowerUpDefinitionId\", \"SubOptionType\", \"Weight\" from config.\"IncreasableItemOption\"",
         "select \"Id\", \"IncreasableItemOptionId\", \"Level\", \"PowerUpDefinitionId\", \"RequiredItemLevel\" from config.\"ItemOptionOfLevel\"",
         "select \"Id\", \"Description\", \"GameConfigurationId\", \"IsVisible\", \"Name\" from config.\"ItemOptionType\"",
-        "select \"Id\", \"ConsumeEffectId\", \"DropLevel\", \"DropsFromMonsters\", \"Durability\", \"GameConfigurationId\", \"Group\", \"Height\", \"IsAmmunition\", \"IsBoundToCharacter\", \"IsDroppable\", \"IsPersonalStoreSellable\", \"IsQuestItem\", \"IsRepairable\", \"IsSellableToNpc\", \"IsStorable\", \"IsTradable\", \"ItemSlotId\", \"MaximumDropLevel\", \"MaximumItemLevel\", \"MaximumSockets\", \"Name\", \"Number\", \"PetExperienceFormula\", \"SkillId\", \"StorageLimitPerCharacter\", \"Value\", \"Width\" from config.\"ItemDefinition\"",
+        "select \"Id\", \"BasePriceFormula\", \"CraftingReferencePrice\", \"GameConfigurationId\", \"Modifiers\", \"Name\", \"QuantityScaling\", \"SellingPriceRounding\" from config.\"ItemPriceDefinition\"",
+        "select \"Id\", \"ItemPriceDefinitionId\", \"Level\", \"Price\" from config.\"ItemLevelPrice\"",
+        "select \"Id\", \"ConsumeEffectId\", \"DropLevel\", \"DropsFromMonsters\", \"Durability\", \"ExcellentBonus\", \"ExcellentRaisesLevel\", \"GameConfigurationId\", \"Group\", \"Height\", \"IntroducedIn\", \"IsActive\", \"IsAmmunition\", \"IsBoundToCharacter\", \"IsDroppable\", \"IsPersonalStoreSellable\", \"IsQuestItem\", \"IsRepairable\", \"IsSellableToNpc\", \"IsSellableWhenExpired\", \"IsStorable\", \"IsTradable\", \"ItemSlotId\", \"MaximumDropLevel\", \"MaximumItemLevel\", \"MaximumSockets\", \"Name\", \"Number\", \"PetExperienceFormula\", \"PriceDefinitionId\", \"SkillId\", \"SocketCountTableId\", \"StatProfileId\", \"StorageLimitPerCharacter\", \"Value\", \"Width\" from config.\"ItemDefinition\"",
         "select \"Id\", \"AggregateType\", \"BaseValue\", \"BonusPerLevelTableId\", \"ItemDefinitionId\", \"TargetAttributeId\" from config.\"ItemBasePowerUpDefinition\"",
-        "select \"Id\", \"Chance\", \"Description\", \"DropEffect\", \"ItemDefinitionId\", \"ItemLevel\", \"ItemType\", \"MaximumLevel\", \"MaximumMonsterLevel\", \"MinimumLevel\", \"MinimumMonsterLevel\", \"MoneyAmount\", \"MonsterId\", \"RequiredCharacterLevel\", \"SourceItemLevel\" from config.\"ItemDropItemGroup\"",
-        "select \"Id\", \"AttributeId\", \"GameMapDefinitionId\", \"ItemDefinitionId\", \"MinimumValue\", \"SkillId\", \"SkillId1\" from config.\"AttributeRequirement\"",
+        "select \"Id\", \"Chance\", \"Description\", \"DropEffect\", \"ExcellentOptionsAddChance\", \"ExcellentOptionsMaximumOptionsPerItem\", \"ItemDefinitionId\", \"ItemLevel\", \"ItemType\", \"MaximumLevel\", \"MaximumMonsterLevel\", \"MinimumLevel\", \"MinimumMonsterLevel\", \"MoneyAmount\", \"MonsterId\", \"RequiredCharacterLevel\", \"SocketCountTableId\", \"SourceItemLevel\" from config.\"ItemDropItemGroup\"",
+        "select \"Id\", \"AttributeId\", \"GameMapDefinitionId\", \"GameServerDefinitionId\", \"ItemDefinitionId\", \"MinimumItemLevel\", \"MinimumValue\", \"SkillId\", \"SkillId1\", \"WarpInfoId\" from config.\"AttributeRequirement\"",
         "select \"Id\", \"AlwaysApplies\", \"CountDistinct\", \"GameConfigurationId\", \"MinimumItemCount\", \"Name\", \"OptionsId\", \"SetLevel\" from config.\"ItemSetGroup\"",
         "select \"Id\", \"AncientSetDiscriminator\", \"BonusOptionId\", \"ItemDefinitionId\", \"ItemSetGroupId\" from config.\"ItemOfItemSet\"",
         "select \"Id\", \"Description\", \"GameConfigurationId\", \"ItemSlots\" from config.\"ItemSlotType\"",
+        "select \"Id\", \"ExcellentLevelAdd\", \"GameConfigurationId\", \"LevelPerItemLevel\", \"Name\", \"StrengthPerOptionLevel\" from config.\"ItemStatProfile\"",
+        "select \"Id\", \"Add\", \"AttributeId\", \"ItemStatProfileId\", \"KeepBase\", \"LevelRequirementBasis\", \"LevelWeight\", \"Percent\" from config.\"ItemRequirementFormula\"",
+        "select \"Id\", \"AncientAdd\", \"AncientAfterLevelBonus\", \"AncientDropLevelDivisor\", \"AncientState\", \"AncientTimes\", \"AttributeId\", \"ExcellentAdd\", \"ExcellentDropLevelDivisor\", \"ExcellentState\", \"ExcellentTimes\", \"ItemStatProfileId\", \"PerLevelAfterHalving\", \"TableId\", \"TableState\" from config.\"ItemStatTerms\"",
         "select \"Id\", \"GameConfigurationId\", \"MixedJewelId\", \"Number\", \"SingleJewelId\" from config.\"JewelMix\"",
         "select \"Id\", \"ChanceId\", \"ChancePvpId\", \"DurationDependsOnTargetLevel\", \"DurationId\", \"DurationPvpId\", \"GameConfigurationId\", \"InformObservers\", \"MonsterTargetLevelDivisor\", \"Name\", \"Number\", \"PlayerTargetLevelDivisor\", \"SendDuration\", \"StopByDeath\", \"SubType\" from config.\"MagicEffectDefinition\"",
-        "select \"Id\", \"BattleZoneId\", \"Discriminator\", \"ExpMultiplier\", \"GameConfigurationId\", \"Name\", \"Number\", \"SafezoneMapId\", \"TerrainData\" from config.\"GameMapDefinition\"",
+        "select \"Id\", \"BattleZoneId\", \"Discriminator\", \"ExpMultiplier\", \"GameConfigurationId\", \"IntroducedIn\", \"IsActive\", \"Name\", \"Number\", \"SafezoneMapId\", \"TerrainData\" from config.\"GameMapDefinition\"",
         "select \"Id\", \"GroundId\", \"LeftGoalId\", \"LeftTeamSpawnPointX\", \"LeftTeamSpawnPointY\", \"RightGoalId\", \"RightTeamSpawnPointX\", \"RightTeamSpawnPointY\", \"Type\" from config.\"BattleZoneDefinition\"",
         "select \"Id\", \"X1\", \"X2\", \"Y1\", \"Y2\" from config.\"Rectangle\"",
         "select \"Id\", \"GameMapDefinitionId\", \"LevelRequirement\", \"Number\", \"TargetGateId\", \"X1\", \"X2\", \"Y1\", \"Y2\" from config.\"EnterGate\"",
         "select \"Id\", \"Direction\", \"IsSpawnGate\", \"MapId\", \"X1\", \"X2\", \"Y1\", \"Y2\" from config.\"ExitGate\"",
         "select \"Id\", \"Direction\", \"GameMapId\", \"MaximumHealthOverride\", \"MonsterDefinitionId\", \"Quantity\", \"SpawnTrigger\", \"WaveNumber\", \"X1\", \"X2\", \"Y1\", \"Y2\" from config.\"MonsterSpawnArea\"",
+        "select \"Id\", \"Description\", \"GameMapDefinitionId\", \"Number\", \"TerrainData\" from config.\"GameMapTerrainVariant\"",
         "select \"Id\", \"GameConfigurationId\", \"Name\" from config.\"MasterSkillRoot\"",
-        "select \"Id\", \"AllowParty\", \"ArePlayerKillersAllowedToEnter\", \"Description\", \"EnterDuration\", \"EntranceFee\", \"EntranceId\", \"ExitDuration\", \"GameConfigurationId\", \"GameDuration\", \"GameLevel\", \"MapCreationPolicy\", \"MaximumCharacterLevel\", \"MaximumPlayerCount\", \"MaximumSpecialCharacterLevel\", \"MinimumCharacterLevel\", \"MinimumSpecialCharacterLevel\", \"Name\", \"RequiresMasterClass\", \"SaveRankingStatistics\", \"TicketItemId\", \"TicketItemLevel\", \"Type\" from config.\"MiniGameDefinition\"",
+        "select \"Id\", \"AllowParty\", \"ArePlayerKillersAllowedToEnter\", \"Description\", \"EnterDuration\", \"EntranceFee\", \"EntranceId\", \"ExitDuration\", \"FreeTicketItemId\", \"GameConfigurationId\", \"GameDuration\", \"GameLevel\", \"IntroducedIn\", \"IsActive\", \"MapCreationPolicy\", \"MaximumCharacterLevel\", \"MaximumPlayerCount\", \"MaximumSpecialCharacterLevel\", \"MinimumCharacterLevel\", \"MinimumPlayerCount\", \"MinimumSpecialCharacterLevel\", \"Name\", \"RequiresMasterClass\", \"SaveRankingStatistics\", \"TicketItemId\", \"TicketItemLevel\", \"Type\" from config.\"MiniGameDefinition\"",
         "select \"Id\", \"Description\", \"Index\", \"Message\", \"MiniGameDefinitionId\", \"MinimumTargetLevel\", \"MultiplyKillsByPlayers\", \"NumberOfKills\", \"SpawnAreaId\", \"Target\", \"TargetDefinitionId\" from config.\"MiniGameChangeEvent\"",
         "select \"Id\", \"EndX\", \"EndY\", \"IsClientUpdateRequired\", \"MiniGameChangeEventId\", \"SetTerrainAttribute\", \"StartX\", \"StartY\", \"TerrainAttribute\" from config.\"MiniGameTerrainChange\"",
-        "select \"Id\", \"ItemRewardId\", \"MiniGameDefinitionId\", \"Rank\", \"RequiredKillId\", \"RequiredSuccess\", \"RewardAmount\", \"RewardType\" from config.\"MiniGameReward\"",
+        "select \"Id\", \"ItemRewardId\", \"MaximumRank\", \"MaximumRankPercentage\", \"MaximumRankedPlayers\", \"MiniGameDefinitionId\", \"MinimumRankPercentage\", \"MinimumRankedPlayers\", \"Rank\", \"RequiredKillId\", \"RequiredSuccess\", \"RewardAmount\", \"RewardType\" from config.\"MiniGameReward\"",
         "select \"Id\", \"Description\", \"EndTime\", \"Message\", \"MiniGameDefinitionId\", \"StartTime\", \"WaveNumber\" from config.\"MiniGameSpawnWave\"",
-        "select \"Id\", \"AttackDelay\", \"AttackRange\", \"AttackSkillId\", \"Attribute\", \"Designation\", \"GameConfigurationId\", \"IntelligenceTypeName\", \"MerchantStoreId\", \"MoveDelay\", \"MoveRange\", \"NpcWindow\", \"Number\", \"NumberOfMaximumItemDrops\", \"ObjectKind\", \"RespawnDelay\", \"ViewRange\" from config.\"MonsterDefinition\"",
+        "select \"Id\", \"AttackDelay\", \"AttackRange\", \"AttackSkillId\", \"Attribute\", \"Designation\", \"DropsNoZen\", \"GameConfigurationId\", \"IntelligenceTypeName\", \"IntroducedIn\", \"IsActive\", \"MerchantStoreId\", \"MoveDelay\", \"MoveRange\", \"NpcWindow\", \"Number\", \"NumberOfMaximumItemDrops\", \"ObjectKind\", \"RespawnDelay\", \"ViewRange\" from config.\"MonsterDefinition\"",
         "select \"Id\", \"AttributeDefinitionId\", \"MonsterDefinitionId\", \"Value\" from config.\"MonsterAttribute\"",
         "select \"Id\", \"MagicEffectDefinitionId\", \"MaximumLevel\", \"MinimumLevel\", \"MonsterDefinitionId\" from config.\"Buff\"",
         "select \"Id\", \"ItemCraftingHandlerClassName\", \"MonsterDefinitionId\", \"Name\", \"Number\", \"SimpleCraftingSettingsId\" from config.\"ItemCrafting\"",
-        "select \"Id\", \"MaximumSuccessPercent\", \"Money\", \"MoneyPerFinalSuccessPercentage\", \"MultipleAllowed\", \"NpcPriceDivisor\", \"ResultItemExcellentOptionChance\", \"ResultItemLuckOptionChance\", \"ResultItemMaxExcOptionCount\", \"ResultItemSelect\", \"ResultItemSkillChance\", \"SuccessPercent\", \"SuccessPercentageAdditionForAncientItem\", \"SuccessPercentageAdditionForExcellentItem\", \"SuccessPercentageAdditionForGuardianItem\", \"SuccessPercentageAdditionForLuck\", \"SuccessPercentageAdditionForSocketItem\" from config.\"SimpleCraftingSettings\"",
+        "select \"Id\", \"MaximumSuccessPercent\", \"Money\", \"MoneyPerFinalSuccessPercentage\", \"MultipleAllowed\", \"NpcPriceDivisor\", \"ResultItemExcellentOptionChance\", \"ResultItemExcellentOptionCountTableId\", \"ResultItemLuckOptionChance\", \"ResultItemMaxExcOptionCount\", \"ResultItemSelect\", \"ResultItemSkillChance\", \"ResultItemSocketCountTableId\", \"SuccessPercent\", \"SuccessPercentageAdditionForAncientItem\", \"SuccessPercentageAdditionForExcellentItem\", \"SuccessPercentageAdditionForGuardianItem\", \"SuccessPercentageAdditionForLuck\", \"SuccessPercentageAdditionForSocketItem\" from config.\"SimpleCraftingSettings\"",
         "select \"Id\", \"AddPercentage\", \"FailResult\", \"MaximumAmount\", \"MaximumItemLevel\", \"MinimumAmount\", \"MinimumItemLevel\", \"NpcPriceDivisor\", \"Reference\", \"SimpleCraftingSettingsId\", \"SuccessResult\" from config.\"ItemCraftingRequiredItem\"",
-        "select \"Id\", \"AddLevel\", \"Durability\", \"ItemDefinitionId\", \"RandomMaximumLevel\", \"RandomMinimumLevel\", \"Reference\", \"SimpleCraftingSettingsId\" from config.\"ItemCraftingResultItem\"",
+        "select \"Id\", \"AddLevel\", \"Durability\", \"ExcellentOptionChance\", \"ItemDefinitionId\", \"RandomMaximumLevel\", \"RandomMinimumLevel\", \"Reference\", \"SimpleCraftingSettingsId\" from config.\"ItemCraftingResultItem\"",
         "select \"Id\", \"Money\" from data.\"ItemStorage\" where (\"Id\" in (select \"MerchantStoreId\" from config.\"MonsterDefinition\"))",
-        "select \"Id\", \"DefinitionId\", \"Durability\", \"HasSkill\", \"ItemSlot\", \"ItemStorageId\", \"Level\", \"PetExperience\", \"SocketCount\", \"StorePrice\" from data.\"Item\" where (\"ItemStorageId\" in (select \"Id\" from (select * from data.\"ItemStorage\" where (\"Id\" in (select \"MerchantStoreId\" from config.\"MonsterDefinition\"))) \"ItemStorage\") or \"Id\" in (select \"ItemRewardId\" from config.\"QuestReward\"))",
+        "select \"Id\", \"DefinitionId\", \"Durability\", \"ExpiresAt\", \"HasSkill\", \"ItemSlot\", \"ItemStorageId\", \"Level\", \"PetExperience\", \"SocketCount\", \"StorePrice\", \"StorePriceCoinType\", \"StorePriceItemDefinitionId\" from data.\"Item\" where (\"ItemStorageId\" in (select \"Id\" from (select * from data.\"ItemStorage\" where (\"Id\" in (select \"MerchantStoreId\" from config.\"MonsterDefinition\"))) \"ItemStorage\") or \"Id\" in (select \"ItemRewardId\" from config.\"QuestReward\"))",
         "select \"Id\", \"Index\", \"ItemId\", \"ItemOptionId\", \"Level\" from data.\"ItemOptionLink\" where (\"ItemId\" in (select \"Id\" from (select * from data.\"Item\" where (\"ItemStorageId\" in (select \"Id\" from (select * from data.\"ItemStorage\" where (\"Id\" in (select \"MerchantStoreId\" from config.\"MonsterDefinition\"))) \"ItemStorage\") or \"Id\" in (select \"ItemRewardId\" from config.\"QuestReward\"))) \"Item\"))",
-        "select \"Id\", \"Group\", \"MaximumCharacterLevel\", \"MinimumCharacterLevel\", \"MonsterDefinitionId\", \"Name\", \"Number\", \"QualifiedCharacterId\", \"QuestGiverId\", \"RefuseNumber\", \"Repeatable\", \"RequiredStartMoney\", \"RequiresClientAction\", \"StartingNumber\" from config.\"QuestDefinition\"",
+        "select \"Id\", \"Group\", \"IntroducedIn\", \"IsActive\", \"MaximumCharacterLevel\", \"MinimumCharacterLevel\", \"MonsterDefinitionId\", \"Name\", \"Number\", \"QualifiedCharacterId\", \"QuestGiverId\", \"RefuseNumber\", \"Repeatable\", \"RequiredStartMoney\", \"RequiresClientAction\", \"StartingNumber\" from config.\"QuestDefinition\"",
         "select \"Id\", \"DropItemGroupId\", \"ItemId\", \"MinimumNumber\", \"QuestDefinitionId\" from config.\"QuestItemRequirement\"",
         "select \"Id\", \"MinimumNumber\", \"MonsterId\", \"QuestDefinitionId\" from config.\"QuestMonsterKillRequirement\"",
         "select \"Id\", \"AttributeRewardId\", \"ItemRewardId\", \"QuestDefinitionId\", \"RewardType\", \"SkillRewardId\", \"Value\" from config.\"QuestReward\"",
         "select \"Id\", \"CustomConfiguration\", \"CustomPlugInSource\", \"ExternalAssemblyName\", \"GameConfigurationId\", \"IsActive\", \"TypeId\" from config.\"PlugInConfiguration\"",
-        "select \"Id\", \"AreaSkillSettingsId\", \"AttackDamage\", \"DamageType\", \"ElementalModifierTargetId\", \"GameConfigurationId\", \"ImplicitTargetRange\", \"MagicEffectDefId\", \"MasterDefinitionId\", \"MovesTarget\", \"MovesToTarget\", \"Name\", \"Number\", \"NumberOfHitsPerAttack\", \"Range\", \"SkillType\", \"SkipElementalModifier\", \"Target\", \"TargetRestriction\" from config.\"Skill\"",
+        "select \"Id\", \"AreaSkillSettingsId\", \"AttackDamage\", \"DamageType\", \"ElementalModifierTargetId\", \"ExplosionSettingsId\", \"GameConfigurationId\", \"ImplicitTargetRange\", \"IntroducedIn\", \"IsActive\", \"MagicEffectDefId\", \"MasterDefinitionId\", \"MovesTarget\", \"MovesToTarget\", \"Name\", \"Number\", \"NumberOfHitsPerAttack\", \"RageSettingsId\", \"Range\", \"SkillType\", \"SkipElementalModifier\", \"Target\", \"TargetRestriction\" from config.\"Skill\"",
         "select \"Id\", \"DelayBetweenHits\", \"DelayPerOneDistance\", \"EffectRange\", \"FrustumDistance\", \"FrustumEndWidth\", \"FrustumStartWidth\", \"HitChancePerDistanceMultiplier\", \"MaximumNumberOfHitsPerAttack\", \"MaximumNumberOfHitsPerTarget\", \"MinimumNumberOfHitsPerAttack\", \"MinimumNumberOfHitsPerTarget\", \"ProjectileCount\", \"TargetAreaDiameter\", \"UseDeferredHits\", \"UseFrustumFilter\", \"UseTargetAreaFilter\" from config.\"AreaSkillSettings\"",
+        "select \"Id\", \"Chance\", \"DamageShare\", \"Delay\", \"Radius\", \"SkillId\" from config.\"SkillExplosionSettings\"",
         "select \"Id\", \"Aggregation\", \"DisplayValueFormula\", \"ExtendsDuration\", \"MaximumLevel\", \"MinimumLevel\", \"Rank\", \"ReplacedSkillId\", \"RootId\", \"TargetAttributeId\", \"ValueFormula\" from config.\"MasterSkillDefinition\"",
-        "select \"Id\", \"Costs\", \"GameConfigurationId\", \"GateId\", \"Index\", \"LevelRequirement\", \"Name\" from config.\"WarpInfo\"",
+        "select \"Id\", \"DelayBetweenHits\", \"MaximumNumberOfTargets\", \"NumberOfHitsPerTarget\" from config.\"RageSkillSettings\"",
+        "select \"Id\", \"Costs\", \"GameConfigurationId\", \"GateId\", \"Index\", \"IsWarpable\", \"LevelRequirement\", \"Name\" from config.\"WarpInfo\"",
+        "select \"Id\", \"Description\", \"GameConfigurationId\", \"Name\" from config.\"WeightedValueTable\"",
+        "select \"Id\", \"Value\", \"Weight\", \"WeightedValueTableId\" from config.\"WeightedValue\"",
         "select \"DropItemGroupId\", \"ItemDefinitionId\" from config.\"DropItemGroupItemDefinition\"",
         "select \"ItemDefinitionId\", \"ItemOptionDefinitionId\" from config.\"ItemDefinitionItemOptionDefinition\"",
         "select \"ItemDefinitionId\", \"ItemSetGroupId\" from config.\"ItemDefinitionItemSetGroup\"",
@@ -129,7 +139,7 @@ internal sealed partial class GameConfigurationLoader
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.StatAttributeDefinition> _StatAttributeDefinition = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.StatAttributeDefinition Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _StatAttributeDefinitionRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.DropItemGroup> _DropItemGroup = new();
-    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.DropItemGroup Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _DropItemGroupRows = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.DropItemGroup Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _DropItemGroupRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.DuelConfiguration> _DuelConfiguration = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.DuelConfiguration Entity, global::System.Guid? Key0)> _DuelConfigurationRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.DuelArea> _DuelArea = new();
@@ -154,20 +164,30 @@ internal sealed partial class GameConfigurationLoader
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemOptionOfLevel Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _ItemOptionOfLevelRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemOptionType> _ItemOptionType = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemOptionType Entity, global::System.Guid? Key0)> _ItemOptionTypeRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemPriceDefinition> _ItemPriceDefinition = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemPriceDefinition Entity, global::System.Guid? Key0)> _ItemPriceDefinitionRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemLevelPrice> _ItemLevelPrice = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemLevelPrice Entity, global::System.Guid? Key0)> _ItemLevelPriceRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemDefinition> _ItemDefinition = new();
-    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemDefinition Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2, global::System.Guid? Key3)> _ItemDefinitionRows = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemDefinition Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2, global::System.Guid? Key3, global::System.Guid? Key4, global::System.Guid? Key5, global::System.Guid? Key6)> _ItemDefinitionRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemBasePowerUpDefinition> _ItemBasePowerUpDefinition = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemBasePowerUpDefinition Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _ItemBasePowerUpDefinitionRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemDropItemGroup> _ItemDropItemGroup = new();
-    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemDropItemGroup Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _ItemDropItemGroupRows = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemDropItemGroup Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _ItemDropItemGroupRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.AttributeRequirement> _AttributeRequirement = new();
-    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.AttributeRequirement Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2, global::System.Guid? Key3, global::System.Guid? Key4)> _AttributeRequirementRows = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.AttributeRequirement Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2, global::System.Guid? Key3, global::System.Guid? Key4, global::System.Guid? Key5)> _AttributeRequirementRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemSetGroup> _ItemSetGroup = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemSetGroup Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _ItemSetGroupRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemOfItemSet> _ItemOfItemSet = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemOfItemSet Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _ItemOfItemSetRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemSlotType> _ItemSlotType = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemSlotType Entity, global::System.Guid? Key0)> _ItemSlotTypeRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatProfile> _ItemStatProfile = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatProfile Entity, global::System.Guid? Key0)> _ItemStatProfileRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemRequirementFormula> _ItemRequirementFormula = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemRequirementFormula Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _ItemRequirementFormulaRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatTerms> _ItemStatTerms = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatTerms Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _ItemStatTermsRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.JewelMix> _JewelMix = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.JewelMix Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _JewelMixRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.MagicEffectDefinition> _MagicEffectDefinition = new();
@@ -184,10 +204,12 @@ internal sealed partial class GameConfigurationLoader
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ExitGate Entity, global::System.Guid? Key0)> _ExitGateRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSpawnArea> _MonsterSpawnArea = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSpawnArea Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _MonsterSpawnAreaRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant> _GameMapTerrainVariant = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant Entity, global::System.Guid? Key0)> _GameMapTerrainVariantRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillRoot> _MasterSkillRoot = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillRoot Entity, global::System.Guid? Key0)> _MasterSkillRootRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.MiniGameDefinition> _MiniGameDefinition = new();
-    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.MiniGameDefinition Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _MiniGameDefinitionRows = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.MiniGameDefinition Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2, global::System.Guid? Key3)> _MiniGameDefinitionRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.MiniGameChangeEvent> _MiniGameChangeEvent = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.MiniGameChangeEvent Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _MiniGameChangeEventRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.MiniGameTerrainChange> _MiniGameTerrainChange = new();
@@ -205,7 +227,7 @@ internal sealed partial class GameConfigurationLoader
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemCrafting> _ItemCrafting = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemCrafting Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _ItemCraftingRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.SimpleCraftingSettings> _SimpleCraftingSettings = new();
-    private readonly global::System.Collections.Generic.List<global::MUnique.OpenMU.Persistence.EntityFramework.Model.SimpleCraftingSettings> _SimpleCraftingSettingsRows = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.SimpleCraftingSettings Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _SimpleCraftingSettingsRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemCraftingRequiredItem> _ItemCraftingRequiredItem = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemCraftingRequiredItem Entity, global::System.Guid? Key0)> _ItemCraftingRequiredItemRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemCraftingResultItem> _ItemCraftingResultItem = new();
@@ -213,7 +235,7 @@ internal sealed partial class GameConfigurationLoader
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStorage> _ItemStorage = new();
     private readonly global::System.Collections.Generic.List<global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStorage> _ItemStorageRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.Item> _Item = new();
-    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.Item Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _ItemRows = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.Item Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _ItemRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemOptionLink> _ItemOptionLink = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemOptionLink Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _ItemOptionLinkRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.QuestDefinition> _QuestDefinition = new();
@@ -227,13 +249,21 @@ internal sealed partial class GameConfigurationLoader
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.PlugInConfiguration> _PlugInConfiguration = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.PlugInConfiguration Entity, global::System.Guid? Key0)> _PlugInConfigurationRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.Skill> _Skill = new();
-    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.Skill Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2, global::System.Guid? Key3, global::System.Guid? Key4)> _SkillRows = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.Skill Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2, global::System.Guid? Key3, global::System.Guid? Key4, global::System.Guid? Key5, global::System.Guid? Key6)> _SkillRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.AreaSkillSettings> _AreaSkillSettings = new();
     private readonly global::System.Collections.Generic.List<global::MUnique.OpenMU.Persistence.EntityFramework.Model.AreaSkillSettings> _AreaSkillSettingsRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings> _SkillExplosionSettings = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings Entity, global::System.Guid? Key0)> _SkillExplosionSettingsRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinition> _MasterSkillDefinition = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinition Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _MasterSkillDefinitionRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings> _RageSkillSettings = new();
+    private readonly global::System.Collections.Generic.List<global::MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings> _RageSkillSettingsRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.WarpInfo> _WarpInfo = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.WarpInfo Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _WarpInfoRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable> _WeightedValueTable = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable Entity, global::System.Guid? Key0)> _WeightedValueTableRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValue> _WeightedValue = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValue Entity, global::System.Guid? Key0)> _WeightedValueRows = new();
     private readonly global::System.Collections.Generic.List<(global::System.Guid Key, global::System.Guid Other)> _DropItemGroupItemDefinitionRows = new();
     private readonly global::System.Collections.Generic.List<(global::System.Guid Key, global::System.Guid Other)> _ItemDefinitionItemOptionDefinitionRows = new();
     private readonly global::System.Collections.Generic.List<(global::System.Guid Key, global::System.Guid Other)> _ItemDefinitionItemSetGroupRows = new();
@@ -280,58 +310,68 @@ internal sealed partial class GameConfigurationLoader
             case 26: await this.ReadIncreasableItemOptionAsync(reader, cancellationToken).ConfigureAwait(false); break;
             case 27: await this.ReadItemOptionOfLevelAsync(reader, cancellationToken).ConfigureAwait(false); break;
             case 28: await this.ReadItemOptionTypeAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 29: await this.ReadItemDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 30: await this.ReadItemBasePowerUpDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 31: await this.ReadItemDropItemGroupAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 32: await this.ReadAttributeRequirementAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 33: await this.ReadItemSetGroupAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 34: await this.ReadItemOfItemSetAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 35: await this.ReadItemSlotTypeAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 36: await this.ReadJewelMixAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 37: await this.ReadMagicEffectDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 38: await this.ReadGameMapDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 39: await this.ReadBattleZoneDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 40: await this.ReadRectangleAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 41: await this.ReadEnterGateAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 42: await this.ReadExitGateAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 43: await this.ReadMonsterSpawnAreaAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 44: await this.ReadMasterSkillRootAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 45: await this.ReadMiniGameDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 46: await this.ReadMiniGameChangeEventAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 47: await this.ReadMiniGameTerrainChangeAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 48: await this.ReadMiniGameRewardAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 49: await this.ReadMiniGameSpawnWaveAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 50: await this.ReadMonsterDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 51: await this.ReadMonsterAttributeAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 52: await this.ReadBuffAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 53: await this.ReadItemCraftingAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 54: await this.ReadSimpleCraftingSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 55: await this.ReadItemCraftingRequiredItemAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 56: await this.ReadItemCraftingResultItemAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 57: await this.ReadItemStorageAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 58: await this.ReadItemAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 59: await this.ReadItemOptionLinkAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 60: await this.ReadQuestDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 61: await this.ReadQuestItemRequirementAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 62: await this.ReadQuestMonsterKillRequirementAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 63: await this.ReadQuestRewardAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 64: await this.ReadPlugInConfigurationAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 65: await this.ReadSkillAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 66: await this.ReadAreaSkillSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 67: await this.ReadMasterSkillDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 68: await this.ReadWarpInfoAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 69: await ReadJoinAsync(reader, this._DropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 70: await ReadJoinAsync(reader, this._ItemDefinitionItemOptionDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 71: await ReadJoinAsync(reader, this._ItemDefinitionItemSetGroupRows, cancellationToken).ConfigureAwait(false); break;
-            case 72: await ReadJoinAsync(reader, this._ItemDefinitionCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
-            case 73: await ReadJoinAsync(reader, this._ItemDropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 74: await ReadJoinAsync(reader, this._GameMapDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
-            case 75: await ReadJoinAsync(reader, this._MonsterDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
-            case 76: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 77: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemOptionTypeRows, cancellationToken).ConfigureAwait(false); break;
-            case 78: await ReadJoinAsync(reader, this._ItemItemOfItemSetRows, cancellationToken).ConfigureAwait(false); break;
-            case 79: await ReadJoinAsync(reader, this._SkillCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
-            case 80: await ReadJoinAsync(reader, this._MasterSkillDefinitionSkillRows, cancellationToken).ConfigureAwait(false); break;
+            case 29: await this.ReadItemPriceDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 30: await this.ReadItemLevelPriceAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 31: await this.ReadItemDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 32: await this.ReadItemBasePowerUpDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 33: await this.ReadItemDropItemGroupAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 34: await this.ReadAttributeRequirementAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 35: await this.ReadItemSetGroupAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 36: await this.ReadItemOfItemSetAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 37: await this.ReadItemSlotTypeAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 38: await this.ReadItemStatProfileAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 39: await this.ReadItemRequirementFormulaAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 40: await this.ReadItemStatTermsAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 41: await this.ReadJewelMixAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 42: await this.ReadMagicEffectDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 43: await this.ReadGameMapDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 44: await this.ReadBattleZoneDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 45: await this.ReadRectangleAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 46: await this.ReadEnterGateAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 47: await this.ReadExitGateAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 48: await this.ReadMonsterSpawnAreaAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 49: await this.ReadGameMapTerrainVariantAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 50: await this.ReadMasterSkillRootAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 51: await this.ReadMiniGameDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 52: await this.ReadMiniGameChangeEventAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 53: await this.ReadMiniGameTerrainChangeAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 54: await this.ReadMiniGameRewardAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 55: await this.ReadMiniGameSpawnWaveAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 56: await this.ReadMonsterDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 57: await this.ReadMonsterAttributeAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 58: await this.ReadBuffAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 59: await this.ReadItemCraftingAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 60: await this.ReadSimpleCraftingSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 61: await this.ReadItemCraftingRequiredItemAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 62: await this.ReadItemCraftingResultItemAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 63: await this.ReadItemStorageAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 64: await this.ReadItemAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 65: await this.ReadItemOptionLinkAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 66: await this.ReadQuestDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 67: await this.ReadQuestItemRequirementAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 68: await this.ReadQuestMonsterKillRequirementAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 69: await this.ReadQuestRewardAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 70: await this.ReadPlugInConfigurationAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 71: await this.ReadSkillAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 72: await this.ReadAreaSkillSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 73: await this.ReadSkillExplosionSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 74: await this.ReadMasterSkillDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 75: await this.ReadRageSkillSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 76: await this.ReadWarpInfoAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 77: await this.ReadWeightedValueTableAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 78: await this.ReadWeightedValueAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 79: await ReadJoinAsync(reader, this._DropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 80: await ReadJoinAsync(reader, this._ItemDefinitionItemOptionDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 81: await ReadJoinAsync(reader, this._ItemDefinitionItemSetGroupRows, cancellationToken).ConfigureAwait(false); break;
+            case 82: await ReadJoinAsync(reader, this._ItemDefinitionCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
+            case 83: await ReadJoinAsync(reader, this._ItemDropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 84: await ReadJoinAsync(reader, this._GameMapDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
+            case 85: await ReadJoinAsync(reader, this._MonsterDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
+            case 86: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 87: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemOptionTypeRows, cancellationToken).ConfigureAwait(false); break;
+            case 88: await ReadJoinAsync(reader, this._ItemItemOfItemSetRows, cancellationToken).ConfigureAwait(false); break;
+            case 89: await ReadJoinAsync(reader, this._SkillCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
+            case 90: await ReadJoinAsync(reader, this._MasterSkillDefinitionSkillRows, cancellationToken).ConfigureAwait(false); break;
             default: throw new global::System.ArgumentOutOfRangeException(nameof(statementIndex));
         }
     }
@@ -342,38 +382,40 @@ internal sealed partial class GameConfigurationLoader
         {
             var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.GameConfiguration();
             entity.Id = reader.GetGuid(0);
-            entity.AreaSkillHitsPlayer = reader.GetBoolean(1);
-            if (!reader.IsDBNull(2)) { entity.CashShopConfigurationId = reader.GetGuid(2); }
-            if (!reader.IsDBNull(3)) { entity.CastleSiegeConfigurationId = reader.GetGuid(3); }
-            if (!reader.IsDBNull(4)) { entity.CharacterNameRegex = reader.GetString(4); }
-            entity.ClampMoneyOnPickup = reader.GetBoolean(5);
-            entity.DamagePerOneItemDurability = reader.GetDouble(6);
-            entity.DamagePerOnePetDurability = reader.GetDouble(7);
-            if (!reader.IsDBNull(8)) { entity.DuelConfigurationId = reader.GetGuid(8); }
-            entity.ExcellentItemDropLevelDelta = (global::System.Byte)reader.GetInt16(9);
-            if (!reader.IsDBNull(10)) { entity.ExperienceFormula = reader.GetString(10); }
-            entity.ExperienceRate = reader.GetFloat(11);
-            entity.HitsPerOneItemDurability = reader.GetDouble(12);
-            entity.InfoRange = (global::System.Byte)reader.GetInt16(13);
-            entity.ItemDropDuration = reader.GetFieldValue<global::System.TimeSpan>(14);
-            entity.LetterSendPrice = reader.GetInt32(15);
-            if (!reader.IsDBNull(16)) { entity.MasterExperienceFormula = reader.GetString(16); }
-            entity.MasterExperienceRate = reader.GetFloat(17);
-            entity.MaximumCharactersPerAccount = (global::System.Byte)reader.GetInt16(18);
-            entity.MaximumInventoryMoney = reader.GetInt32(19);
-            entity.MaximumItemOptionLevelDrop = (global::System.Byte)reader.GetInt16(20);
-            entity.MaximumLetters = reader.GetInt32(21);
-            entity.MaximumLevel = reader.GetInt16(22);
-            entity.MaximumMasterLevel = reader.GetInt16(23);
-            entity.MaximumPartySize = (global::System.Byte)reader.GetInt16(24);
-            entity.MaximumPasswordLength = reader.GetInt32(25);
-            entity.MaximumVaultMoney = reader.GetInt32(26);
-            entity.MinimumMonsterLevelForMasterExperience = (global::System.Byte)reader.GetInt16(27);
-            entity.PreventExperienceOverflow = reader.GetBoolean(28);
-            entity.RecoveryInterval = reader.GetInt32(29);
-            entity.ShouldDropMoney = reader.GetBoolean(30);
+            entity.AncientDropLevelBonus = (global::System.Byte)reader.GetInt16(1);
+            entity.AreaSkillHitsPlayer = reader.GetBoolean(2);
+            if (!reader.IsDBNull(3)) { entity.CashShopConfigurationId = reader.GetGuid(3); }
+            if (!reader.IsDBNull(4)) { entity.CastleSiegeConfigurationId = reader.GetGuid(4); }
+            if (!reader.IsDBNull(5)) { entity.CharacterNameRegex = reader.GetString(5); }
+            entity.ClampMoneyOnPickup = reader.GetBoolean(6);
+            entity.DamagePerOneItemDurability = reader.GetDouble(7);
+            entity.DamagePerOnePetDurability = reader.GetDouble(8);
+            if (!reader.IsDBNull(9)) { entity.DuelConfigurationId = reader.GetGuid(9); }
+            entity.ExcellentDropLevelBonus = (global::System.Byte)reader.GetInt16(10);
+            entity.ExcellentItemDropLevelDelta = (global::System.Byte)reader.GetInt16(11);
+            if (!reader.IsDBNull(12)) { entity.ExperienceFormula = reader.GetString(12); }
+            entity.ExperienceRate = reader.GetFloat(13);
+            entity.HitsPerOneItemDurability = reader.GetDouble(14);
+            entity.InfoRange = (global::System.Byte)reader.GetInt16(15);
+            entity.ItemDropDuration = reader.GetFieldValue<global::System.TimeSpan>(16);
+            entity.LetterSendPrice = reader.GetInt32(17);
+            if (!reader.IsDBNull(18)) { entity.MasterExperienceFormula = reader.GetString(18); }
+            entity.MasterExperienceRate = reader.GetFloat(19);
+            entity.MaximumCharactersPerAccount = (global::System.Byte)reader.GetInt16(20);
+            entity.MaximumInventoryMoney = reader.GetInt32(21);
+            entity.MaximumItemOptionLevelDrop = (global::System.Byte)reader.GetInt16(22);
+            entity.MaximumLetters = reader.GetInt32(23);
+            entity.MaximumLevel = reader.GetInt16(24);
+            entity.MaximumMasterLevel = reader.GetInt16(25);
+            entity.MaximumPartySize = (global::System.Byte)reader.GetInt16(26);
+            entity.MaximumPasswordLength = reader.GetInt32(27);
+            entity.MaximumVaultMoney = reader.GetInt32(28);
+            entity.MinimumMonsterLevelForMasterExperience = (global::System.Byte)reader.GetInt16(29);
+            entity.PreventExperienceOverflow = reader.GetBoolean(30);
+            entity.RecoveryInterval = reader.GetInt32(31);
+            entity.ShouldDropMoney = reader.GetBoolean(32);
             this._GameConfiguration[entity.Id] = entity;
-            this._GameConfigurationRows.Add((entity, reader.IsDBNull(2) ? null : reader.GetGuid(2), reader.IsDBNull(3) ? null : reader.GetGuid(3), reader.IsDBNull(8) ? null : reader.GetGuid(8)));
+            this._GameConfigurationRows.Add((entity, reader.IsDBNull(3) ? null : reader.GetGuid(3), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(9) ? null : reader.GetGuid(9)));
         }
     }
 
@@ -418,7 +460,7 @@ internal sealed partial class GameConfigurationLoader
             entity.IsBundle = reader.GetBoolean(3);
             entity.IsForSale = reader.GetBoolean(4);
             entity.IsGiftable = reader.GetBoolean(5);
-            entity.Name = reader.GetString(6);
+            entity.Name = reader.IsDBNull(6) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(6));
             entity.PackageSequence = reader.GetInt32(7);
             entity.Price = reader.GetInt32(8);
             this._CashShopPackage[entity.Id] = entity;
@@ -460,18 +502,20 @@ internal sealed partial class GameConfigurationLoader
             entity.GuildScoreCastleSiege = reader.GetInt32(8);
             entity.GuildScoreCastleSiegeMembers = reader.GetInt32(9);
             if (!reader.IsDBNull(10)) { entity.LandOfTrialsMapDefinitionId = reader.GetGuid(10); }
-            entity.MaxAttackingGuilds = reader.GetInt32(11);
-            entity.ParticipantRewardMinSeconds = reader.GetInt32(12);
-            entity.RegisterMinLevel = reader.GetInt32(13);
-            entity.RegisterMinMembers = reader.GetInt32(14);
-            entity.RepairCostPerUpgradeLevel = reader.GetInt32(15);
-            if (!reader.IsDBNull(16)) { entity.RewardItemDefinitionId = reader.GetGuid(16); }
-            if (!reader.IsDBNull(17)) { entity.SignOfLordItemDefinitionId = reader.GetGuid(17); }
-            entity.SignOfLordItemLevel = (global::System.Byte)reader.GetInt16(18);
-            entity.StatueBuyPrice = reader.GetInt32(19);
-            entity.StatueRepairCostPerHealthPoint = reader.GetInt32(20);
+            entity.LordsMixLimit = reader.GetInt32(11);
+            entity.LordsMixLimitPeriod = (global::MUnique.OpenMU.DataModel.Configuration.LordsMixLimitPeriod)reader.GetInt32(12);
+            entity.MaxAttackingGuilds = reader.GetInt32(13);
+            entity.ParticipantRewardMinSeconds = reader.GetInt32(14);
+            entity.RegisterMinLevel = reader.GetInt32(15);
+            entity.RegisterMinMembers = reader.GetInt32(16);
+            entity.RepairCostPerUpgradeLevel = reader.GetInt32(17);
+            if (!reader.IsDBNull(18)) { entity.RewardItemDefinitionId = reader.GetGuid(18); }
+            if (!reader.IsDBNull(19)) { entity.SignOfLordItemDefinitionId = reader.GetGuid(19); }
+            entity.SignOfLordItemLevel = (global::System.Byte)reader.GetInt16(20);
+            entity.StatueBuyPrice = reader.GetInt32(21);
+            entity.StatueRepairCostPerHealthPoint = reader.GetInt32(22);
             this._CastleSiegeConfiguration[entity.Id] = entity;
-            this._CastleSiegeConfigurationRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(2) ? null : reader.GetGuid(2), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(10) ? null : reader.GetGuid(10), reader.IsDBNull(16) ? null : reader.GetGuid(16), reader.IsDBNull(17) ? null : reader.GetGuid(17)));
+            this._CastleSiegeConfigurationRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(2) ? null : reader.GetGuid(2), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(10) ? null : reader.GetGuid(10), reader.IsDBNull(18) ? null : reader.GetGuid(18), reader.IsDBNull(19) ? null : reader.GetGuid(19)));
         }
     }
 
@@ -549,14 +593,16 @@ internal sealed partial class GameConfigurationLoader
             entity.CreationAllowedFlag = (global::System.Byte)reader.GetInt16(3);
             entity.FruitCalculation = (global::MUnique.OpenMU.DataModel.Configuration.FruitCalculationStrategy)reader.GetInt32(4);
             if (!reader.IsDBNull(6)) { entity.HomeMapId = reader.GetGuid(6); }
-            entity.IsMasterClass = reader.GetBoolean(7);
-            entity.LevelRequirementByCreation = reader.GetInt16(8);
-            entity.LevelWarpRequirementReductionPercent = reader.GetInt32(9);
-            entity.Name = reader.IsDBNull(10) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(10));
-            if (!reader.IsDBNull(11)) { entity.NextGenerationClassId = reader.GetGuid(11); }
-            entity.Number = (global::System.Byte)reader.GetInt16(12);
+            entity.IntroducedIn = (global::MUnique.OpenMU.DataModel.Configuration.GameVersion)reader.GetInt32(7);
+            entity.IsActive = reader.GetBoolean(8);
+            entity.IsMasterClass = reader.GetBoolean(9);
+            entity.LevelRequirementByCreation = reader.GetInt16(10);
+            entity.LevelWarpRequirementReductionPercent = reader.GetInt32(11);
+            entity.Name = reader.IsDBNull(12) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(12));
+            if (!reader.IsDBNull(13)) { entity.NextGenerationClassId = reader.GetGuid(13); }
+            entity.Number = (global::System.Byte)reader.GetInt16(14);
             this._CharacterClass[entity.Id] = entity;
-            this._CharacterClassRows.Add((entity, reader.IsDBNull(2) ? null : reader.GetGuid(2), reader.IsDBNull(6) ? null : reader.GetGuid(6), reader.IsDBNull(11) ? null : reader.GetGuid(11), reader.IsDBNull(5) ? null : reader.GetGuid(5)));
+            this._CharacterClassRows.Add((entity, reader.IsDBNull(2) ? null : reader.GetGuid(2), reader.IsDBNull(6) ? null : reader.GetGuid(6), reader.IsDBNull(13) ? null : reader.GetGuid(13), reader.IsDBNull(5) ? null : reader.GetGuid(5)));
         }
     }
 
@@ -642,13 +688,16 @@ internal sealed partial class GameConfigurationLoader
             entity.Id = reader.GetGuid(0);
             entity.Chance = reader.GetDouble(1);
             entity.Description = reader.IsDBNull(2) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(2));
-            if (!reader.IsDBNull(4)) { entity.ItemLevel = (global::System.Byte)reader.GetInt16(4); }
-            entity.ItemType = (global::MUnique.OpenMU.DataModel.Configuration.SpecialItemType)reader.GetInt32(5);
-            if (!reader.IsDBNull(6)) { entity.MaximumMonsterLevel = (global::System.Byte)reader.GetInt16(6); }
-            if (!reader.IsDBNull(7)) { entity.MinimumMonsterLevel = (global::System.Byte)reader.GetInt16(7); }
-            if (!reader.IsDBNull(8)) { entity.MonsterId = reader.GetGuid(8); }
+            if (!reader.IsDBNull(3)) { entity.ExcellentOptionsAddChance = reader.GetFloat(3); }
+            if (!reader.IsDBNull(4)) { entity.ExcellentOptionsMaximumOptionsPerItem = reader.GetInt32(4); }
+            if (!reader.IsDBNull(6)) { entity.ItemLevel = (global::System.Byte)reader.GetInt16(6); }
+            entity.ItemType = (global::MUnique.OpenMU.DataModel.Configuration.SpecialItemType)reader.GetInt32(7);
+            if (!reader.IsDBNull(8)) { entity.MaximumMonsterLevel = (global::System.Byte)reader.GetInt16(8); }
+            if (!reader.IsDBNull(9)) { entity.MinimumMonsterLevel = (global::System.Byte)reader.GetInt16(9); }
+            if (!reader.IsDBNull(10)) { entity.MonsterId = reader.GetGuid(10); }
+            if (!reader.IsDBNull(11)) { entity.SocketCountTableId = reader.GetGuid(11); }
             this._DropItemGroup[entity.Id] = entity;
-            this._DropItemGroupRows.Add((entity, reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(3) ? null : reader.GetGuid(3)));
+            this._DropItemGroupRows.Add((entity, reader.IsDBNull(10) ? null : reader.GetGuid(10), reader.IsDBNull(11) ? null : reader.GetGuid(11), reader.IsDBNull(5) ? null : reader.GetGuid(5)));
         }
     }
 
@@ -825,6 +874,36 @@ internal sealed partial class GameConfigurationLoader
         }
     }
 
+    private async global::System.Threading.Tasks.ValueTask ReadItemPriceDefinitionAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemPriceDefinition();
+            entity.Id = reader.GetGuid(0);
+            if (!reader.IsDBNull(1)) { entity.BasePriceFormula = reader.GetString(1); }
+            if (!reader.IsDBNull(2)) { entity.CraftingReferencePrice = reader.GetInt64(2); }
+            entity.Modifiers = (global::MUnique.OpenMU.DataModel.Configuration.Items.ItemPriceModifiers)reader.GetInt32(4);
+            entity.Name = reader.IsDBNull(5) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(5));
+            entity.QuantityScaling = (global::MUnique.OpenMU.DataModel.Configuration.Items.ItemPriceQuantityScaling)reader.GetInt32(6);
+            entity.SellingPriceRounding = (global::MUnique.OpenMU.DataModel.Configuration.Items.ItemPriceRounding)reader.GetInt32(7);
+            this._ItemPriceDefinition[entity.Id] = entity;
+            this._ItemPriceDefinitionRows.Add((entity, reader.IsDBNull(3) ? null : reader.GetGuid(3)));
+        }
+    }
+
+    private async global::System.Threading.Tasks.ValueTask ReadItemLevelPriceAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemLevelPrice();
+            entity.Id = reader.GetGuid(0);
+            entity.Level = reader.GetInt32(2);
+            entity.Price = reader.GetInt64(3);
+            this._ItemLevelPrice[entity.Id] = entity;
+            this._ItemLevelPriceRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1)));
+        }
+    }
+
     private async global::System.Threading.Tasks.ValueTask ReadItemDefinitionAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
     {
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -835,30 +914,38 @@ internal sealed partial class GameConfigurationLoader
             entity.DropLevel = (global::System.Byte)reader.GetInt16(2);
             entity.DropsFromMonsters = reader.GetBoolean(3);
             entity.Durability = (global::System.Byte)reader.GetInt16(4);
-            entity.Group = (global::System.Byte)reader.GetInt16(6);
-            entity.Height = (global::System.Byte)reader.GetInt16(7);
-            entity.IsAmmunition = reader.GetBoolean(8);
-            entity.IsBoundToCharacter = reader.GetBoolean(9);
-            entity.IsDroppable = reader.GetBoolean(10);
-            entity.IsPersonalStoreSellable = reader.GetBoolean(11);
-            entity.IsQuestItem = reader.GetBoolean(12);
-            entity.IsRepairable = reader.GetBoolean(13);
-            entity.IsSellableToNpc = reader.GetBoolean(14);
-            entity.IsStorable = reader.GetBoolean(15);
-            entity.IsTradable = reader.GetBoolean(16);
-            if (!reader.IsDBNull(17)) { entity.ItemSlotId = reader.GetGuid(17); }
-            if (!reader.IsDBNull(18)) { entity.MaximumDropLevel = (global::System.Byte)reader.GetInt16(18); }
-            entity.MaximumItemLevel = (global::System.Byte)reader.GetInt16(19);
-            entity.MaximumSockets = reader.GetInt32(20);
-            entity.Name = reader.IsDBNull(21) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(21));
-            entity.Number = reader.GetInt16(22);
-            if (!reader.IsDBNull(23)) { entity.PetExperienceFormula = reader.GetString(23); }
-            if (!reader.IsDBNull(24)) { entity.SkillId = reader.GetGuid(24); }
-            entity.StorageLimitPerCharacter = reader.GetInt32(25);
-            entity.Value = reader.GetInt32(26);
-            entity.Width = (global::System.Byte)reader.GetInt16(27);
+            entity.ExcellentBonus = (global::System.Byte)reader.GetInt16(5);
+            entity.ExcellentRaisesLevel = reader.GetBoolean(6);
+            entity.Group = (global::System.Byte)reader.GetInt16(8);
+            entity.Height = (global::System.Byte)reader.GetInt16(9);
+            entity.IntroducedIn = (global::MUnique.OpenMU.DataModel.Configuration.GameVersion)reader.GetInt32(10);
+            entity.IsActive = reader.GetBoolean(11);
+            entity.IsAmmunition = reader.GetBoolean(12);
+            entity.IsBoundToCharacter = reader.GetBoolean(13);
+            entity.IsDroppable = reader.GetBoolean(14);
+            entity.IsPersonalStoreSellable = reader.GetBoolean(15);
+            entity.IsQuestItem = reader.GetBoolean(16);
+            entity.IsRepairable = reader.GetBoolean(17);
+            entity.IsSellableToNpc = reader.GetBoolean(18);
+            entity.IsSellableWhenExpired = reader.GetBoolean(19);
+            entity.IsStorable = reader.GetBoolean(20);
+            entity.IsTradable = reader.GetBoolean(21);
+            if (!reader.IsDBNull(22)) { entity.ItemSlotId = reader.GetGuid(22); }
+            if (!reader.IsDBNull(23)) { entity.MaximumDropLevel = (global::System.Byte)reader.GetInt16(23); }
+            entity.MaximumItemLevel = (global::System.Byte)reader.GetInt16(24);
+            entity.MaximumSockets = reader.GetInt32(25);
+            entity.Name = reader.IsDBNull(26) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(26));
+            entity.Number = reader.GetInt16(27);
+            if (!reader.IsDBNull(28)) { entity.PetExperienceFormula = reader.GetString(28); }
+            if (!reader.IsDBNull(29)) { entity.PriceDefinitionId = reader.GetGuid(29); }
+            if (!reader.IsDBNull(30)) { entity.SkillId = reader.GetGuid(30); }
+            if (!reader.IsDBNull(31)) { entity.SocketCountTableId = reader.GetGuid(31); }
+            if (!reader.IsDBNull(32)) { entity.StatProfileId = reader.GetGuid(32); }
+            entity.StorageLimitPerCharacter = reader.GetInt32(33);
+            entity.Value = reader.GetInt32(34);
+            entity.Width = (global::System.Byte)reader.GetInt16(35);
             this._ItemDefinition[entity.Id] = entity;
-            this._ItemDefinitionRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(17) ? null : reader.GetGuid(17), reader.IsDBNull(24) ? null : reader.GetGuid(24), reader.IsDBNull(5) ? null : reader.GetGuid(5)));
+            this._ItemDefinitionRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(22) ? null : reader.GetGuid(22), reader.IsDBNull(29) ? null : reader.GetGuid(29), reader.IsDBNull(30) ? null : reader.GetGuid(30), reader.IsDBNull(31) ? null : reader.GetGuid(31), reader.IsDBNull(32) ? null : reader.GetGuid(32), reader.IsDBNull(7) ? null : reader.GetGuid(7)));
         }
     }
 
@@ -886,18 +973,21 @@ internal sealed partial class GameConfigurationLoader
             entity.Chance = reader.GetDouble(1);
             entity.Description = reader.IsDBNull(2) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(2));
             entity.DropEffect = (global::MUnique.OpenMU.DataModel.Configuration.ItemDropEffect)reader.GetInt32(3);
-            if (!reader.IsDBNull(5)) { entity.ItemLevel = (global::System.Byte)reader.GetInt16(5); }
-            entity.ItemType = (global::MUnique.OpenMU.DataModel.Configuration.SpecialItemType)reader.GetInt32(6);
-            entity.MaximumLevel = (global::System.Byte)reader.GetInt16(7);
-            if (!reader.IsDBNull(8)) { entity.MaximumMonsterLevel = (global::System.Byte)reader.GetInt16(8); }
-            entity.MinimumLevel = (global::System.Byte)reader.GetInt16(9);
-            if (!reader.IsDBNull(10)) { entity.MinimumMonsterLevel = (global::System.Byte)reader.GetInt16(10); }
-            entity.MoneyAmount = reader.GetInt32(11);
-            if (!reader.IsDBNull(12)) { entity.MonsterId = reader.GetGuid(12); }
-            entity.RequiredCharacterLevel = reader.GetInt16(13);
-            entity.SourceItemLevel = (global::System.Byte)reader.GetInt16(14);
+            if (!reader.IsDBNull(4)) { entity.ExcellentOptionsAddChance = reader.GetFloat(4); }
+            if (!reader.IsDBNull(5)) { entity.ExcellentOptionsMaximumOptionsPerItem = reader.GetInt32(5); }
+            if (!reader.IsDBNull(7)) { entity.ItemLevel = (global::System.Byte)reader.GetInt16(7); }
+            entity.ItemType = (global::MUnique.OpenMU.DataModel.Configuration.SpecialItemType)reader.GetInt32(8);
+            entity.MaximumLevel = (global::System.Byte)reader.GetInt16(9);
+            if (!reader.IsDBNull(10)) { entity.MaximumMonsterLevel = (global::System.Byte)reader.GetInt16(10); }
+            entity.MinimumLevel = (global::System.Byte)reader.GetInt16(11);
+            if (!reader.IsDBNull(12)) { entity.MinimumMonsterLevel = (global::System.Byte)reader.GetInt16(12); }
+            entity.MoneyAmount = reader.GetInt32(13);
+            if (!reader.IsDBNull(14)) { entity.MonsterId = reader.GetGuid(14); }
+            entity.RequiredCharacterLevel = reader.GetInt16(15);
+            if (!reader.IsDBNull(16)) { entity.SocketCountTableId = reader.GetGuid(16); }
+            entity.SourceItemLevel = (global::System.Byte)reader.GetInt16(17);
             this._ItemDropItemGroup[entity.Id] = entity;
-            this._ItemDropItemGroupRows.Add((entity, reader.IsDBNull(12) ? null : reader.GetGuid(12), reader.IsDBNull(4) ? null : reader.GetGuid(4)));
+            this._ItemDropItemGroupRows.Add((entity, reader.IsDBNull(14) ? null : reader.GetGuid(14), reader.IsDBNull(16) ? null : reader.GetGuid(16), reader.IsDBNull(6) ? null : reader.GetGuid(6)));
         }
     }
 
@@ -908,9 +998,10 @@ internal sealed partial class GameConfigurationLoader
             var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.AttributeRequirement();
             entity.Id = reader.GetGuid(0);
             if (!reader.IsDBNull(1)) { entity.AttributeId = reader.GetGuid(1); }
-            entity.MinimumValue = reader.GetInt32(4);
+            if (!reader.IsDBNull(5)) { entity.MinimumItemLevel = (global::System.Byte)reader.GetInt16(5); }
+            entity.MinimumValue = reader.GetInt32(6);
             this._AttributeRequirement[entity.Id] = entity;
-            this._AttributeRequirementRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(3) ? null : reader.GetGuid(3), reader.IsDBNull(2) ? null : reader.GetGuid(2), reader.IsDBNull(5) ? null : reader.GetGuid(5), reader.IsDBNull(6) ? null : reader.GetGuid(6)));
+            this._AttributeRequirementRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(2) ? null : reader.GetGuid(2), reader.IsDBNull(7) ? null : reader.GetGuid(7), reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(9) ? null : reader.GetGuid(9)));
         }
     }
 
@@ -956,6 +1047,62 @@ internal sealed partial class GameConfigurationLoader
             if (!reader.IsDBNull(3)) { entity.RawItemSlots = reader.GetString(3); }
             this._ItemSlotType[entity.Id] = entity;
             this._ItemSlotTypeRows.Add((entity, reader.IsDBNull(2) ? null : reader.GetGuid(2)));
+        }
+    }
+
+    private async global::System.Threading.Tasks.ValueTask ReadItemStatProfileAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatProfile();
+            entity.Id = reader.GetGuid(0);
+            if (!reader.IsDBNull(1)) { entity.ExcellentLevelAdd = reader.GetInt32(1); }
+            if (!reader.IsDBNull(3)) { entity.LevelPerItemLevel = reader.GetInt32(3); }
+            entity.Name = reader.GetString(4);
+            if (!reader.IsDBNull(5)) { entity.StrengthPerOptionLevel = reader.GetInt32(5); }
+            this._ItemStatProfile[entity.Id] = entity;
+            this._ItemStatProfileRows.Add((entity, reader.IsDBNull(2) ? null : reader.GetGuid(2)));
+        }
+    }
+
+    private async global::System.Threading.Tasks.ValueTask ReadItemRequirementFormulaAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemRequirementFormula();
+            entity.Id = reader.GetGuid(0);
+            entity.Add = reader.GetInt32(1);
+            if (!reader.IsDBNull(2)) { entity.AttributeId = reader.GetGuid(2); }
+            entity.KeepBase = reader.GetBoolean(4);
+            entity.LevelRequirementBasis = reader.GetBoolean(5);
+            entity.LevelWeight = reader.GetInt32(6);
+            entity.Percent = reader.GetInt32(7);
+            this._ItemRequirementFormula[entity.Id] = entity;
+            this._ItemRequirementFormulaRows.Add((entity, reader.IsDBNull(2) ? null : reader.GetGuid(2), reader.IsDBNull(3) ? null : reader.GetGuid(3)));
+        }
+    }
+
+    private async global::System.Threading.Tasks.ValueTask ReadItemStatTermsAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatTerms();
+            entity.Id = reader.GetGuid(0);
+            entity.AncientAdd = reader.GetInt32(1);
+            entity.AncientAfterLevelBonus = reader.GetBoolean(2);
+            entity.AncientDropLevelDivisor = reader.GetInt32(3);
+            entity.AncientState = (global::MUnique.OpenMU.DataModel.Configuration.Items.ItemStatTermState)reader.GetInt32(4);
+            entity.AncientTimes = reader.GetInt32(5);
+            if (!reader.IsDBNull(6)) { entity.AttributeId = reader.GetGuid(6); }
+            entity.ExcellentAdd = reader.GetInt32(7);
+            entity.ExcellentDropLevelDivisor = reader.GetInt32(8);
+            entity.ExcellentState = (global::MUnique.OpenMU.DataModel.Configuration.Items.ItemStatTermState)reader.GetInt32(9);
+            entity.ExcellentTimes = reader.GetInt32(10);
+            if (!reader.IsDBNull(12)) { entity.PerLevelAfterHalving = reader.GetInt32(12); }
+            if (!reader.IsDBNull(13)) { entity.TableId = reader.GetGuid(13); }
+            entity.TableState = (global::MUnique.OpenMU.DataModel.Configuration.Items.ItemStatTermState)reader.GetInt32(14);
+            this._ItemStatTerms[entity.Id] = entity;
+            this._ItemStatTermsRows.Add((entity, reader.IsDBNull(6) ? null : reader.GetGuid(6), reader.IsDBNull(13) ? null : reader.GetGuid(13), reader.IsDBNull(11) ? null : reader.GetGuid(11)));
         }
     }
 
@@ -1006,12 +1153,14 @@ internal sealed partial class GameConfigurationLoader
             if (!reader.IsDBNull(1)) { entity.BattleZoneId = reader.GetGuid(1); }
             entity.Discriminator = reader.GetInt32(2);
             entity.ExpMultiplier = reader.GetDouble(3);
-            entity.Name = reader.IsDBNull(5) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(5));
-            entity.Number = reader.GetInt16(6);
-            if (!reader.IsDBNull(7)) { entity.SafezoneMapId = reader.GetGuid(7); }
-            if (!reader.IsDBNull(8)) { entity.TerrainData = reader.GetFieldValue<byte[]>(8); }
+            entity.IntroducedIn = (global::MUnique.OpenMU.DataModel.Configuration.GameVersion)reader.GetInt32(5);
+            entity.IsActive = reader.GetBoolean(6);
+            entity.Name = reader.IsDBNull(7) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(7));
+            entity.Number = reader.GetInt16(8);
+            if (!reader.IsDBNull(9)) { entity.SafezoneMapId = reader.GetGuid(9); }
+            if (!reader.IsDBNull(10)) { entity.TerrainData = reader.GetFieldValue<byte[]>(10); }
             this._GameMapDefinition[entity.Id] = entity;
-            this._GameMapDefinitionRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(7) ? null : reader.GetGuid(7), reader.IsDBNull(4) ? null : reader.GetGuid(4)));
+            this._GameMapDefinitionRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(9) ? null : reader.GetGuid(9), reader.IsDBNull(4) ? null : reader.GetGuid(4)));
         }
     }
 
@@ -1107,6 +1256,20 @@ internal sealed partial class GameConfigurationLoader
         }
     }
 
+    private async global::System.Threading.Tasks.ValueTask ReadGameMapTerrainVariantAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant();
+            entity.Id = reader.GetGuid(0);
+            entity.Description = reader.GetString(1);
+            entity.Number = reader.GetInt16(3);
+            if (!reader.IsDBNull(4)) { entity.TerrainData = reader.GetFieldValue<byte[]>(4); }
+            this._GameMapTerrainVariant[entity.Id] = entity;
+            this._GameMapTerrainVariantRows.Add((entity, reader.IsDBNull(2) ? null : reader.GetGuid(2)));
+        }
+    }
+
     private async global::System.Threading.Tasks.ValueTask ReadMasterSkillRootAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
     {
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -1132,22 +1295,26 @@ internal sealed partial class GameConfigurationLoader
             entity.EntranceFee = reader.GetInt32(5);
             if (!reader.IsDBNull(6)) { entity.EntranceId = reader.GetGuid(6); }
             entity.ExitDuration = reader.GetFieldValue<global::System.TimeSpan>(7);
-            entity.GameDuration = reader.GetFieldValue<global::System.TimeSpan>(9);
-            entity.GameLevel = (global::System.Byte)reader.GetInt16(10);
-            entity.MapCreationPolicy = (global::MUnique.OpenMU.DataModel.Configuration.MiniGameMapCreationPolicy)reader.GetInt32(11);
-            entity.MaximumCharacterLevel = reader.GetInt32(12);
-            entity.MaximumPlayerCount = reader.GetInt32(13);
-            entity.MaximumSpecialCharacterLevel = reader.GetInt32(14);
-            entity.MinimumCharacterLevel = reader.GetInt32(15);
-            entity.MinimumSpecialCharacterLevel = reader.GetInt32(16);
-            entity.Name = reader.IsDBNull(17) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(17));
-            entity.RequiresMasterClass = reader.GetBoolean(18);
-            entity.SaveRankingStatistics = reader.GetBoolean(19);
-            if (!reader.IsDBNull(20)) { entity.TicketItemId = reader.GetGuid(20); }
-            entity.TicketItemLevel = reader.GetInt32(21);
-            entity.Type = (global::MUnique.OpenMU.DataModel.Configuration.MiniGameType)reader.GetInt32(22);
+            if (!reader.IsDBNull(8)) { entity.FreeTicketItemId = reader.GetGuid(8); }
+            entity.GameDuration = reader.GetFieldValue<global::System.TimeSpan>(10);
+            entity.GameLevel = (global::System.Byte)reader.GetInt16(11);
+            entity.IntroducedIn = (global::MUnique.OpenMU.DataModel.Configuration.GameVersion)reader.GetInt32(12);
+            entity.IsActive = reader.GetBoolean(13);
+            entity.MapCreationPolicy = (global::MUnique.OpenMU.DataModel.Configuration.MiniGameMapCreationPolicy)reader.GetInt32(14);
+            entity.MaximumCharacterLevel = reader.GetInt32(15);
+            entity.MaximumPlayerCount = reader.GetInt32(16);
+            entity.MaximumSpecialCharacterLevel = reader.GetInt32(17);
+            entity.MinimumCharacterLevel = reader.GetInt32(18);
+            entity.MinimumPlayerCount = reader.GetInt32(19);
+            entity.MinimumSpecialCharacterLevel = reader.GetInt32(20);
+            entity.Name = reader.IsDBNull(21) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(21));
+            entity.RequiresMasterClass = reader.GetBoolean(22);
+            entity.SaveRankingStatistics = reader.GetBoolean(23);
+            if (!reader.IsDBNull(24)) { entity.TicketItemId = reader.GetGuid(24); }
+            entity.TicketItemLevel = reader.GetInt32(25);
+            entity.Type = (global::MUnique.OpenMU.DataModel.Configuration.MiniGameType)reader.GetInt32(26);
             this._MiniGameDefinition[entity.Id] = entity;
-            this._MiniGameDefinitionRows.Add((entity, reader.IsDBNull(6) ? null : reader.GetGuid(6), reader.IsDBNull(20) ? null : reader.GetGuid(20), reader.IsDBNull(8) ? null : reader.GetGuid(8)));
+            this._MiniGameDefinitionRows.Add((entity, reader.IsDBNull(6) ? null : reader.GetGuid(6), reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(24) ? null : reader.GetGuid(24), reader.IsDBNull(9) ? null : reader.GetGuid(9)));
         }
     }
 
@@ -1196,13 +1363,18 @@ internal sealed partial class GameConfigurationLoader
             var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.MiniGameReward();
             entity.Id = reader.GetGuid(0);
             if (!reader.IsDBNull(1)) { entity.ItemRewardId = reader.GetGuid(1); }
-            if (!reader.IsDBNull(3)) { entity.Rank = reader.GetInt32(3); }
-            if (!reader.IsDBNull(4)) { entity.RequiredKillId = reader.GetGuid(4); }
-            entity.RequiredSuccess = (global::MUnique.OpenMU.DataModel.Configuration.MiniGameSuccessFlags)reader.GetInt32(5);
-            entity.RewardAmount = reader.GetInt32(6);
-            entity.RewardType = (global::MUnique.OpenMU.DataModel.Configuration.MiniGameRewardType)reader.GetInt32(7);
+            if (!reader.IsDBNull(2)) { entity.MaximumRank = reader.GetInt32(2); }
+            if (!reader.IsDBNull(3)) { entity.MaximumRankPercentage = reader.GetInt32(3); }
+            if (!reader.IsDBNull(4)) { entity.MaximumRankedPlayers = reader.GetInt32(4); }
+            if (!reader.IsDBNull(6)) { entity.MinimumRankPercentage = reader.GetInt32(6); }
+            if (!reader.IsDBNull(7)) { entity.MinimumRankedPlayers = reader.GetInt32(7); }
+            if (!reader.IsDBNull(8)) { entity.Rank = reader.GetInt32(8); }
+            if (!reader.IsDBNull(9)) { entity.RequiredKillId = reader.GetGuid(9); }
+            entity.RequiredSuccess = (global::MUnique.OpenMU.DataModel.Configuration.MiniGameSuccessFlags)reader.GetInt32(10);
+            entity.RewardAmount = reader.GetInt32(11);
+            entity.RewardType = (global::MUnique.OpenMU.DataModel.Configuration.MiniGameRewardType)reader.GetInt32(12);
             this._MiniGameReward[entity.Id] = entity;
-            this._MiniGameRewardRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(2) ? null : reader.GetGuid(2)));
+            this._MiniGameRewardRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(9) ? null : reader.GetGuid(9), reader.IsDBNull(5) ? null : reader.GetGuid(5)));
         }
     }
 
@@ -1233,18 +1405,21 @@ internal sealed partial class GameConfigurationLoader
             if (!reader.IsDBNull(3)) { entity.AttackSkillId = reader.GetGuid(3); }
             entity.Attribute = (global::System.Byte)reader.GetInt16(4);
             entity.Designation = reader.IsDBNull(5) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(5));
-            if (!reader.IsDBNull(7)) { entity.IntelligenceTypeName = reader.GetString(7); }
-            if (!reader.IsDBNull(8)) { entity.MerchantStoreId = reader.GetGuid(8); }
-            entity.MoveDelay = reader.GetFieldValue<global::System.TimeSpan>(9);
-            entity.MoveRange = (global::System.Byte)reader.GetInt16(10);
-            entity.NpcWindow = (global::MUnique.OpenMU.DataModel.Configuration.NpcWindow)reader.GetInt32(11);
-            entity.Number = reader.GetInt16(12);
-            entity.NumberOfMaximumItemDrops = reader.GetInt32(13);
-            entity.ObjectKind = (global::MUnique.OpenMU.DataModel.Configuration.NpcObjectKind)reader.GetInt32(14);
-            entity.RespawnDelay = reader.GetFieldValue<global::System.TimeSpan>(15);
-            entity.ViewRange = reader.GetInt16(16);
+            entity.DropsNoZen = reader.GetBoolean(6);
+            if (!reader.IsDBNull(8)) { entity.IntelligenceTypeName = reader.GetString(8); }
+            entity.IntroducedIn = (global::MUnique.OpenMU.DataModel.Configuration.GameVersion)reader.GetInt32(9);
+            entity.IsActive = reader.GetBoolean(10);
+            if (!reader.IsDBNull(11)) { entity.MerchantStoreId = reader.GetGuid(11); }
+            entity.MoveDelay = reader.GetFieldValue<global::System.TimeSpan>(12);
+            entity.MoveRange = (global::System.Byte)reader.GetInt16(13);
+            entity.NpcWindow = (global::MUnique.OpenMU.DataModel.Configuration.NpcWindow)reader.GetInt32(14);
+            entity.Number = reader.GetInt16(15);
+            entity.NumberOfMaximumItemDrops = reader.GetInt32(16);
+            entity.ObjectKind = (global::MUnique.OpenMU.DataModel.Configuration.NpcObjectKind)reader.GetInt32(17);
+            entity.RespawnDelay = reader.GetFieldValue<global::System.TimeSpan>(18);
+            entity.ViewRange = reader.GetInt16(19);
             this._MonsterDefinition[entity.Id] = entity;
-            this._MonsterDefinitionRows.Add((entity, reader.IsDBNull(3) ? null : reader.GetGuid(3), reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(6) ? null : reader.GetGuid(6)));
+            this._MonsterDefinitionRows.Add((entity, reader.IsDBNull(3) ? null : reader.GetGuid(3), reader.IsDBNull(11) ? null : reader.GetGuid(11), reader.IsDBNull(7) ? null : reader.GetGuid(7)));
         }
     }
 
@@ -1302,18 +1477,20 @@ internal sealed partial class GameConfigurationLoader
             entity.MultipleAllowed = reader.GetBoolean(4);
             entity.NpcPriceDivisor = reader.GetInt32(5);
             entity.ResultItemExcellentOptionChance = (global::System.Byte)reader.GetInt16(6);
-            entity.ResultItemLuckOptionChance = (global::System.Byte)reader.GetInt16(7);
-            entity.ResultItemMaxExcOptionCount = (global::System.Byte)reader.GetInt16(8);
-            entity.ResultItemSelect = (global::MUnique.OpenMU.DataModel.Configuration.ItemCrafting.ResultItemSelection)reader.GetInt32(9);
-            entity.ResultItemSkillChance = (global::System.Byte)reader.GetInt16(10);
-            entity.SuccessPercent = (global::System.Byte)reader.GetInt16(11);
-            entity.SuccessPercentageAdditionForAncientItem = reader.GetInt32(12);
-            entity.SuccessPercentageAdditionForExcellentItem = reader.GetInt32(13);
-            entity.SuccessPercentageAdditionForGuardianItem = reader.GetInt32(14);
-            entity.SuccessPercentageAdditionForLuck = reader.GetInt32(15);
-            entity.SuccessPercentageAdditionForSocketItem = reader.GetInt32(16);
+            if (!reader.IsDBNull(7)) { entity.ResultItemExcellentOptionCountTableId = reader.GetGuid(7); }
+            entity.ResultItemLuckOptionChance = (global::System.Byte)reader.GetInt16(8);
+            entity.ResultItemMaxExcOptionCount = (global::System.Byte)reader.GetInt16(9);
+            entity.ResultItemSelect = (global::MUnique.OpenMU.DataModel.Configuration.ItemCrafting.ResultItemSelection)reader.GetInt32(10);
+            entity.ResultItemSkillChance = (global::System.Byte)reader.GetInt16(11);
+            if (!reader.IsDBNull(12)) { entity.ResultItemSocketCountTableId = reader.GetGuid(12); }
+            entity.SuccessPercent = (global::System.Byte)reader.GetInt16(13);
+            entity.SuccessPercentageAdditionForAncientItem = reader.GetInt32(14);
+            entity.SuccessPercentageAdditionForExcellentItem = reader.GetInt32(15);
+            entity.SuccessPercentageAdditionForGuardianItem = reader.GetInt32(16);
+            entity.SuccessPercentageAdditionForLuck = reader.GetInt32(17);
+            entity.SuccessPercentageAdditionForSocketItem = reader.GetInt32(18);
             this._SimpleCraftingSettings[entity.Id] = entity;
-            this._SimpleCraftingSettingsRows.Add(entity);
+            this._SimpleCraftingSettingsRows.Add((entity, reader.IsDBNull(7) ? null : reader.GetGuid(7), reader.IsDBNull(12) ? null : reader.GetGuid(12)));
         }
     }
 
@@ -1345,12 +1522,13 @@ internal sealed partial class GameConfigurationLoader
             entity.Id = reader.GetGuid(0);
             entity.AddLevel = (global::System.Byte)reader.GetInt16(1);
             if (!reader.IsDBNull(2)) { entity.Durability = (global::System.Byte)reader.GetInt16(2); }
-            if (!reader.IsDBNull(3)) { entity.ItemDefinitionId = reader.GetGuid(3); }
-            entity.RandomMaximumLevel = (global::System.Byte)reader.GetInt16(4);
-            entity.RandomMinimumLevel = (global::System.Byte)reader.GetInt16(5);
-            entity.Reference = (global::System.Byte)reader.GetInt16(6);
+            if (!reader.IsDBNull(3)) { entity.ExcellentOptionChance = (global::System.Byte)reader.GetInt16(3); }
+            if (!reader.IsDBNull(4)) { entity.ItemDefinitionId = reader.GetGuid(4); }
+            entity.RandomMaximumLevel = (global::System.Byte)reader.GetInt16(5);
+            entity.RandomMinimumLevel = (global::System.Byte)reader.GetInt16(6);
+            entity.Reference = (global::System.Byte)reader.GetInt16(7);
             this._ItemCraftingResultItem[entity.Id] = entity;
-            this._ItemCraftingResultItemRows.Add((entity, reader.IsDBNull(3) ? null : reader.GetGuid(3), reader.IsDBNull(7) ? null : reader.GetGuid(7)));
+            this._ItemCraftingResultItemRows.Add((entity, reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(8) ? null : reader.GetGuid(8)));
         }
     }
 
@@ -1374,15 +1552,18 @@ internal sealed partial class GameConfigurationLoader
             entity.Id = reader.GetGuid(0);
             if (!reader.IsDBNull(1)) { entity.DefinitionId = reader.GetGuid(1); }
             entity.Durability = reader.GetDouble(2);
-            entity.HasSkill = reader.GetBoolean(3);
-            entity.ItemSlot = (global::System.Byte)reader.GetInt16(4);
-            if (!reader.IsDBNull(5)) { entity.ItemStorageId = reader.GetGuid(5); }
-            entity.Level = (global::System.Byte)reader.GetInt16(6);
-            entity.PetExperience = reader.GetInt32(7);
-            entity.SocketCount = reader.GetInt32(8);
-            if (!reader.IsDBNull(9)) { entity.StorePrice = reader.GetInt32(9); }
+            if (!reader.IsDBNull(3)) { entity.ExpiresAt = reader.GetFieldValue<global::System.DateTime>(3); }
+            entity.HasSkill = reader.GetBoolean(4);
+            entity.ItemSlot = (global::System.Byte)reader.GetInt16(5);
+            if (!reader.IsDBNull(6)) { entity.ItemStorageId = reader.GetGuid(6); }
+            entity.Level = (global::System.Byte)reader.GetInt16(7);
+            entity.PetExperience = reader.GetInt32(8);
+            entity.SocketCount = reader.GetInt32(9);
+            if (!reader.IsDBNull(10)) { entity.StorePrice = reader.GetInt32(10); }
+            if (!reader.IsDBNull(11)) { entity.StorePriceCoinType = (global::MUnique.OpenMU.DataModel.Configuration.CashShopCoinType)reader.GetInt32(11); }
+            if (!reader.IsDBNull(12)) { entity.StorePriceItemDefinitionId = reader.GetGuid(12); }
             this._Item[entity.Id] = entity;
-            this._ItemRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(5) ? null : reader.GetGuid(5)));
+            this._ItemRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(6) ? null : reader.GetGuid(6), reader.IsDBNull(12) ? null : reader.GetGuid(12)));
         }
     }
 
@@ -1407,19 +1588,21 @@ internal sealed partial class GameConfigurationLoader
             var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.QuestDefinition();
             entity.Id = reader.GetGuid(0);
             entity.Group = reader.GetInt16(1);
-            entity.MaximumCharacterLevel = reader.GetInt32(2);
-            entity.MinimumCharacterLevel = reader.GetInt32(3);
-            entity.Name = reader.IsDBNull(5) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(5));
-            entity.Number = reader.GetInt16(6);
-            if (!reader.IsDBNull(7)) { entity.QualifiedCharacterId = reader.GetGuid(7); }
-            if (!reader.IsDBNull(8)) { entity.QuestGiverId = reader.GetGuid(8); }
-            entity.RefuseNumber = reader.GetInt16(9);
-            entity.Repeatable = reader.GetBoolean(10);
-            entity.RequiredStartMoney = reader.GetInt32(11);
-            entity.RequiresClientAction = reader.GetBoolean(12);
-            entity.StartingNumber = reader.GetInt16(13);
+            entity.IntroducedIn = (global::MUnique.OpenMU.DataModel.Configuration.GameVersion)reader.GetInt32(2);
+            entity.IsActive = reader.GetBoolean(3);
+            entity.MaximumCharacterLevel = reader.GetInt32(4);
+            entity.MinimumCharacterLevel = reader.GetInt32(5);
+            entity.Name = reader.IsDBNull(7) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(7));
+            entity.Number = reader.GetInt16(8);
+            if (!reader.IsDBNull(9)) { entity.QualifiedCharacterId = reader.GetGuid(9); }
+            if (!reader.IsDBNull(10)) { entity.QuestGiverId = reader.GetGuid(10); }
+            entity.RefuseNumber = reader.GetInt16(11);
+            entity.Repeatable = reader.GetBoolean(12);
+            entity.RequiredStartMoney = reader.GetInt32(13);
+            entity.RequiresClientAction = reader.GetBoolean(14);
+            entity.StartingNumber = reader.GetInt16(15);
             this._QuestDefinition[entity.Id] = entity;
-            this._QuestDefinitionRows.Add((entity, reader.IsDBNull(7) ? null : reader.GetGuid(7), reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(4) ? null : reader.GetGuid(4)));
+            this._QuestDefinitionRows.Add((entity, reader.IsDBNull(9) ? null : reader.GetGuid(9), reader.IsDBNull(10) ? null : reader.GetGuid(10), reader.IsDBNull(6) ? null : reader.GetGuid(6)));
         }
     }
 
@@ -1492,21 +1675,25 @@ internal sealed partial class GameConfigurationLoader
             entity.AttackDamage = reader.GetInt32(2);
             entity.DamageType = (global::MUnique.OpenMU.DataModel.Configuration.DamageType)reader.GetInt32(3);
             if (!reader.IsDBNull(4)) { entity.ElementalModifierTargetId = reader.GetGuid(4); }
-            entity.ImplicitTargetRange = reader.GetInt16(6);
-            if (!reader.IsDBNull(7)) { entity.MagicEffectDefId = reader.GetGuid(7); }
-            if (!reader.IsDBNull(8)) { entity.MasterDefinitionId = reader.GetGuid(8); }
-            entity.MovesTarget = reader.GetBoolean(9);
-            entity.MovesToTarget = reader.GetBoolean(10);
-            entity.Name = reader.IsDBNull(11) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(11));
-            entity.Number = reader.GetInt16(12);
-            entity.NumberOfHitsPerAttack = reader.GetInt16(13);
-            entity.Range = reader.GetInt16(14);
-            entity.SkillType = (global::MUnique.OpenMU.DataModel.Configuration.SkillType)reader.GetInt32(15);
-            entity.SkipElementalModifier = reader.GetBoolean(16);
-            entity.Target = (global::MUnique.OpenMU.DataModel.Configuration.SkillTarget)reader.GetInt32(17);
-            entity.TargetRestriction = (global::MUnique.OpenMU.DataModel.Configuration.SkillTargetRestriction)reader.GetInt32(18);
+            if (!reader.IsDBNull(5)) { entity.ExplosionSettingsId = reader.GetGuid(5); }
+            entity.ImplicitTargetRange = reader.GetInt16(7);
+            entity.IntroducedIn = (global::MUnique.OpenMU.DataModel.Configuration.GameVersion)reader.GetInt32(8);
+            entity.IsActive = reader.GetBoolean(9);
+            if (!reader.IsDBNull(10)) { entity.MagicEffectDefId = reader.GetGuid(10); }
+            if (!reader.IsDBNull(11)) { entity.MasterDefinitionId = reader.GetGuid(11); }
+            entity.MovesTarget = reader.GetBoolean(12);
+            entity.MovesToTarget = reader.GetBoolean(13);
+            entity.Name = reader.IsDBNull(14) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(14));
+            entity.Number = reader.GetInt16(15);
+            entity.NumberOfHitsPerAttack = reader.GetInt16(16);
+            if (!reader.IsDBNull(17)) { entity.RageSettingsId = reader.GetGuid(17); }
+            entity.Range = reader.GetInt16(18);
+            entity.SkillType = (global::MUnique.OpenMU.DataModel.Configuration.SkillType)reader.GetInt32(19);
+            entity.SkipElementalModifier = reader.GetBoolean(20);
+            entity.Target = (global::MUnique.OpenMU.DataModel.Configuration.SkillTarget)reader.GetInt32(21);
+            entity.TargetRestriction = (global::MUnique.OpenMU.DataModel.Configuration.SkillTargetRestriction)reader.GetInt32(22);
             this._Skill[entity.Id] = entity;
-            this._SkillRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(7) ? null : reader.GetGuid(7), reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(5) ? null : reader.GetGuid(5)));
+            this._SkillRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(5) ? null : reader.GetGuid(5), reader.IsDBNull(10) ? null : reader.GetGuid(10), reader.IsDBNull(11) ? null : reader.GetGuid(11), reader.IsDBNull(17) ? null : reader.GetGuid(17), reader.IsDBNull(6) ? null : reader.GetGuid(6)));
         }
     }
 
@@ -1537,6 +1724,22 @@ internal sealed partial class GameConfigurationLoader
         }
     }
 
+    private async global::System.Threading.Tasks.ValueTask ReadSkillExplosionSettingsAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings();
+            entity.Id = reader.GetGuid(0);
+            entity.Chance = reader.GetDouble(1);
+            entity.DamageShare = reader.GetDouble(2);
+            entity.Delay = reader.GetFieldValue<global::System.TimeSpan>(3);
+            entity.Radius = reader.GetInt16(4);
+            if (!reader.IsDBNull(5)) { entity.SkillId = reader.GetGuid(5); }
+            this._SkillExplosionSettings[entity.Id] = entity;
+            this._SkillExplosionSettingsRows.Add((entity, reader.IsDBNull(5) ? null : reader.GetGuid(5)));
+        }
+    }
+
     private async global::System.Threading.Tasks.ValueTask ReadMasterSkillDefinitionAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
     {
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -1558,6 +1761,20 @@ internal sealed partial class GameConfigurationLoader
         }
     }
 
+    private async global::System.Threading.Tasks.ValueTask ReadRageSkillSettingsAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings();
+            entity.Id = reader.GetGuid(0);
+            entity.DelayBetweenHits = reader.GetFieldValue<global::System.TimeSpan>(1);
+            entity.MaximumNumberOfTargets = reader.GetInt32(2);
+            entity.NumberOfHitsPerTarget = reader.GetInt32(3);
+            this._RageSkillSettings[entity.Id] = entity;
+            this._RageSkillSettingsRows.Add(entity);
+        }
+    }
+
     private async global::System.Threading.Tasks.ValueTask ReadWarpInfoAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
     {
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -1567,10 +1784,37 @@ internal sealed partial class GameConfigurationLoader
             entity.Costs = reader.GetInt32(1);
             if (!reader.IsDBNull(3)) { entity.GateId = reader.GetGuid(3); }
             entity.Index = reader.GetInt32(4);
-            entity.LevelRequirement = reader.GetInt32(5);
-            entity.Name = reader.IsDBNull(6) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(6));
+            entity.IsWarpable = reader.GetBoolean(5);
+            entity.LevelRequirement = reader.GetInt32(6);
+            entity.Name = reader.IsDBNull(7) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(7));
             this._WarpInfo[entity.Id] = entity;
             this._WarpInfoRows.Add((entity, reader.IsDBNull(3) ? null : reader.GetGuid(3), reader.IsDBNull(2) ? null : reader.GetGuid(2)));
+        }
+    }
+
+    private async global::System.Threading.Tasks.ValueTask ReadWeightedValueTableAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable();
+            entity.Id = reader.GetGuid(0);
+            entity.Description = reader.IsDBNull(1) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(1));
+            entity.Name = reader.IsDBNull(3) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(3));
+            this._WeightedValueTable[entity.Id] = entity;
+            this._WeightedValueTableRows.Add((entity, reader.IsDBNull(2) ? null : reader.GetGuid(2)));
+        }
+    }
+
+    private async global::System.Threading.Tasks.ValueTask ReadWeightedValueAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValue();
+            entity.Id = reader.GetGuid(0);
+            entity.Value = reader.GetInt32(1);
+            entity.Weight = reader.GetDouble(2);
+            this._WeightedValue[entity.Id] = entity;
+            this._WeightedValueRows.Add((entity, reader.IsDBNull(3) ? null : reader.GetGuid(3)));
         }
     }
 
@@ -1752,6 +1996,14 @@ internal sealed partial class GameConfigurationLoader
             }
         }
 
+        foreach (var row in this._DropItemGroupRows)
+        {
+            if (row.Key1 is { } id)
+            {
+                row.Entity.RawSocketCountTable = this.GetWeightedValueTable(id);
+            }
+        }
+
         foreach (var row in this._DuelAreaRows)
         {
             if (row.Key0 is { } id)
@@ -1880,11 +2132,27 @@ internal sealed partial class GameConfigurationLoader
             }
         }
 
+        foreach (var row in this._ItemDropItemGroupRows)
+        {
+            if (row.Key1 is { } id)
+            {
+                row.Entity.RawSocketCountTable = this.GetWeightedValueTable(id);
+            }
+        }
+
         foreach (var row in this._ItemDefinitionRows)
         {
             if (row.Key1 is { } id)
             {
                 row.Entity.RawItemSlot = this.GetItemSlotType(id);
+            }
+        }
+
+        foreach (var row in this._ItemDefinitionRows)
+        {
+            if (row.Key2 is { } id)
+            {
+                row.Entity.RawPriceDefinition = this.GetItemPriceDefinition(id);
             }
         }
 
@@ -1898,9 +2166,25 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._ItemDefinitionRows)
         {
-            if (row.Key2 is { } id)
+            if (row.Key3 is { } id)
             {
                 row.Entity.RawSkill = this.GetSkill(id);
+            }
+        }
+
+        foreach (var row in this._ItemDefinitionRows)
+        {
+            if (row.Key4 is { } id)
+            {
+                row.Entity.RawSocketCountTable = this.GetWeightedValueTable(id);
+            }
+        }
+
+        foreach (var row in this._ItemDefinitionRows)
+        {
+            if (row.Key5 is { } id)
+            {
+                row.Entity.RawStatProfile = this.GetItemStatProfile(id);
             }
         }
 
@@ -1933,6 +2217,30 @@ internal sealed partial class GameConfigurationLoader
             if (row.Key0 is { } id)
             {
                 row.Entity.RawOptions = this.GetItemOptionDefinition(id);
+            }
+        }
+
+        foreach (var row in this._ItemRequirementFormulaRows)
+        {
+            if (row.Key0 is { } id)
+            {
+                row.Entity.RawAttribute = this.GetAttributeDefinition(id);
+            }
+        }
+
+        foreach (var row in this._ItemStatTermsRows)
+        {
+            if (row.Key0 is { } id)
+            {
+                row.Entity.RawAttribute = this.GetAttributeDefinition(id);
+            }
+        }
+
+        foreach (var row in this._ItemStatTermsRows)
+        {
+            if (row.Key1 is { } id)
+            {
+                row.Entity.RawTable = this.GetItemLevelBonusTable(id);
             }
         }
 
@@ -2080,6 +2388,14 @@ internal sealed partial class GameConfigurationLoader
             }
         }
 
+        foreach (var row in this._MiniGameDefinitionRows)
+        {
+            if (row.Key1 is { } id)
+            {
+                row.Entity.RawFreeTicketItem = this.GetItemDefinition(id);
+            }
+        }
+
         foreach (var row in this._MiniGameRewardRows)
         {
             if (row.Key0 is { } id)
@@ -2098,7 +2414,7 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._MiniGameDefinitionRows)
         {
-            if (row.Key1 is { } id)
+            if (row.Key2 is { } id)
             {
                 row.Entity.RawTicketItem = this.GetItemDefinition(id);
             }
@@ -2128,11 +2444,27 @@ internal sealed partial class GameConfigurationLoader
             }
         }
 
+        foreach (var row in this._SimpleCraftingSettingsRows)
+        {
+            if (row.Key0 is { } id)
+            {
+                row.Entity.RawResultItemExcellentOptionCountTable = this.GetWeightedValueTable(id);
+            }
+        }
+
         foreach (var row in this._ItemCraftingResultItemRows)
         {
             if (row.Key0 is { } id)
             {
                 row.Entity.RawItemDefinition = this.GetItemDefinition(id);
+            }
+        }
+
+        foreach (var row in this._SimpleCraftingSettingsRows)
+        {
+            if (row.Key1 is { } id)
+            {
+                row.Entity.RawResultItemSocketCountTable = this.GetWeightedValueTable(id);
             }
         }
 
@@ -2165,6 +2497,14 @@ internal sealed partial class GameConfigurationLoader
             if (row.Key1 is { } id)
             {
                 row.Entity.RawItemStorage = this.GetItemStorage(id);
+            }
+        }
+
+        foreach (var row in this._ItemRows)
+        {
+            if (row.Key2 is { } id)
+            {
+                row.Entity.RawStorePriceItemDefinition = this.GetItemDefinition(id);
             }
         }
 
@@ -2256,9 +2596,25 @@ internal sealed partial class GameConfigurationLoader
             }
         }
 
+        foreach (var row in this._SkillExplosionSettingsRows)
+        {
+            if (row.Key0 is { } id)
+            {
+                row.Entity.RawSkill = this.GetSkill(id);
+            }
+        }
+
         foreach (var row in this._SkillRows)
         {
-            if (row.Key2 is { } id)
+            if (row.Key2 is { } id && this._SkillExplosionSettings.TryGetValue(id, out var target))
+            {
+                row.Entity.RawExplosionSettings = target;
+            }
+        }
+
+        foreach (var row in this._SkillRows)
+        {
+            if (row.Key3 is { } id)
             {
                 row.Entity.RawMagicEffectDef = this.GetMagicEffectDefinition(id);
             }
@@ -2290,9 +2646,17 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._SkillRows)
         {
-            if (row.Key3 is { } id && this._MasterSkillDefinition.TryGetValue(id, out var target))
+            if (row.Key4 is { } id && this._MasterSkillDefinition.TryGetValue(id, out var target))
             {
                 row.Entity.RawMasterDefinition = target;
+            }
+        }
+
+        foreach (var row in this._SkillRows)
+        {
+            if (row.Key5 is { } id && this._RageSkillSettings.TryGetValue(id, out var target))
+            {
+                row.Entity.RawRageSettings = target;
             }
         }
 
@@ -2527,7 +2891,7 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._DropItemGroupRows)
         {
-            if (row.Key1 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
+            if (row.Key2 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
             {
                 var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.DropItemGroup>)parent.RawDropItemGroups;
                 var item = row.Entity;
@@ -2694,6 +3058,32 @@ internal sealed partial class GameConfigurationLoader
             }
         }
 
+        foreach (var row in this._ItemLevelPriceRows)
+        {
+            if (row.Key0 is { } id && this._ItemPriceDefinition.TryGetValue(id, out var parent))
+            {
+                var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemLevelPrice>)parent.RawPricePerLevel;
+                var item = row.Entity;
+                if (!collection.Contains(item))
+                {
+                    collection.Add(item);
+                }
+            }
+        }
+
+        foreach (var row in this._ItemPriceDefinitionRows)
+        {
+            if (row.Key0 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
+            {
+                var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemPriceDefinition>)parent.RawItemPriceDefinitions;
+                var item = row.Entity;
+                if (!collection.Contains(item))
+                {
+                    collection.Add(item);
+                }
+            }
+        }
+
         foreach (var row in this._ItemBasePowerUpDefinitionRows)
         {
             if (row.Key2 is { } id && this._ItemDefinition.TryGetValue(id, out var parent))
@@ -2709,7 +3099,7 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._ItemDropItemGroupRows)
         {
-            if (row.Key1 is { } id && this._ItemDefinition.TryGetValue(id, out var parent))
+            if (row.Key2 is { } id && this._ItemDefinition.TryGetValue(id, out var parent))
             {
                 var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemDropItemGroup>)parent.RawDropItems;
                 var item = row.Entity;
@@ -2735,7 +3125,7 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._ItemDefinitionRows)
         {
-            if (row.Key3 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
+            if (row.Key6 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
             {
                 var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemDefinition>)parent.RawItems;
                 var item = row.Entity;
@@ -2777,6 +3167,45 @@ internal sealed partial class GameConfigurationLoader
             if (row.Key0 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
             {
                 var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemSlotType>)parent.RawItemSlotTypes;
+                var item = row.Entity;
+                if (!collection.Contains(item))
+                {
+                    collection.Add(item);
+                }
+            }
+        }
+
+        foreach (var row in this._ItemRequirementFormulaRows)
+        {
+            if (row.Key1 is { } id && this._ItemStatProfile.TryGetValue(id, out var parent))
+            {
+                var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemRequirementFormula>)parent.RawRequirementFormulas;
+                var item = row.Entity;
+                if (!collection.Contains(item))
+                {
+                    collection.Add(item);
+                }
+            }
+        }
+
+        foreach (var row in this._ItemStatTermsRows)
+        {
+            if (row.Key2 is { } id && this._ItemStatProfile.TryGetValue(id, out var parent))
+            {
+                var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatTerms>)parent.RawStatTerms;
+                var item = row.Entity;
+                if (!collection.Contains(item))
+                {
+                    collection.Add(item);
+                }
+            }
+        }
+
+        foreach (var row in this._ItemStatProfileRows)
+        {
+            if (row.Key0 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
+            {
+                var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatProfile>)parent.RawItemStatProfiles;
                 var item = row.Entity;
                 if (!collection.Contains(item))
                 {
@@ -2902,6 +3331,19 @@ internal sealed partial class GameConfigurationLoader
             }
         }
 
+        foreach (var row in this._GameMapTerrainVariantRows)
+        {
+            if (row.Key0 is { } id && this._GameMapDefinition.TryGetValue(id, out var parent))
+            {
+                var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant>)parent.RawTerrainVariants;
+                var item = row.Entity;
+                if (!collection.Contains(item))
+                {
+                    collection.Add(item);
+                }
+            }
+        }
+
         foreach (var row in this._GameMapDefinitionRows)
         {
             if (row.Key2 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
@@ -2982,7 +3424,7 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._MiniGameDefinitionRows)
         {
-            if (row.Key2 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
+            if (row.Key3 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
             {
                 var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.MiniGameDefinition>)parent.RawMiniGameDefinitions;
                 var item = row.Entity;
@@ -3216,9 +3658,22 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._SkillRows)
         {
-            if (row.Key4 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
+            if (row.Key6 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
             {
                 var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.Skill>)parent.RawSkills;
+                var item = row.Entity;
+                if (!collection.Contains(item))
+                {
+                    collection.Add(item);
+                }
+            }
+        }
+
+        foreach (var row in this._AttributeRequirementRows)
+        {
+            if (row.Key5 is { } id && this._WarpInfo.TryGetValue(id, out var parent))
+            {
+                var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.AttributeRequirement>)parent.RawRequirements;
                 var item = row.Entity;
                 if (!collection.Contains(item))
                 {
@@ -3232,6 +3687,32 @@ internal sealed partial class GameConfigurationLoader
             if (row.Key1 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
             {
                 var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.WarpInfo>)parent.RawWarpList;
+                var item = row.Entity;
+                if (!collection.Contains(item))
+                {
+                    collection.Add(item);
+                }
+            }
+        }
+
+        foreach (var row in this._WeightedValueRows)
+        {
+            if (row.Key0 is { } id && this._WeightedValueTable.TryGetValue(id, out var parent))
+            {
+                var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValue>)parent.RawValues;
+                var item = row.Entity;
+                if (!collection.Contains(item))
+                {
+                    collection.Add(item);
+                }
+            }
+        }
+
+        foreach (var row in this._WeightedValueTableRows)
+        {
+            if (row.Key0 is { } id && this._GameConfiguration.TryGetValue(id, out var parent))
+            {
+                var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable>)parent.RawWeightedValueTables;
                 var item = row.Entity;
                 if (!collection.Contains(item))
                 {
@@ -3748,6 +4229,30 @@ internal sealed partial class GameConfigurationLoader
         return entity;
     }
 
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemPriceDefinition GetItemPriceDefinition(global::System.Guid id)
+    {
+        if (!this._ItemPriceDefinition.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemPriceDefinition { Id = id };
+            this._ItemPriceDefinition.Add(id, entity);
+        }
+
+        return entity;
+    }
+
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemLevelPrice GetItemLevelPrice(global::System.Guid id)
+    {
+        if (!this._ItemLevelPrice.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemLevelPrice { Id = id };
+            this._ItemLevelPrice.Add(id, entity);
+        }
+
+        return entity;
+    }
+
     private global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemDefinition GetItemDefinition(global::System.Guid id)
     {
         if (!this._ItemDefinition.TryGetValue(id, out var entity))
@@ -3827,6 +4332,42 @@ internal sealed partial class GameConfigurationLoader
             // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
             entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemSlotType { Id = id };
             this._ItemSlotType.Add(id, entity);
+        }
+
+        return entity;
+    }
+
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatProfile GetItemStatProfile(global::System.Guid id)
+    {
+        if (!this._ItemStatProfile.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatProfile { Id = id };
+            this._ItemStatProfile.Add(id, entity);
+        }
+
+        return entity;
+    }
+
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemRequirementFormula GetItemRequirementFormula(global::System.Guid id)
+    {
+        if (!this._ItemRequirementFormula.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemRequirementFormula { Id = id };
+            this._ItemRequirementFormula.Add(id, entity);
+        }
+
+        return entity;
+    }
+
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatTerms GetItemStatTerms(global::System.Guid id)
+    {
+        if (!this._ItemStatTerms.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStatTerms { Id = id };
+            this._ItemStatTerms.Add(id, entity);
         }
 
         return entity;
@@ -3923,6 +4464,18 @@ internal sealed partial class GameConfigurationLoader
             // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
             entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSpawnArea { Id = id };
             this._MonsterSpawnArea.Add(id, entity);
+        }
+
+        return entity;
+    }
+
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant GetGameMapTerrainVariant(global::System.Guid id)
+    {
+        if (!this._GameMapTerrainVariant.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapTerrainVariant { Id = id };
+            this._GameMapTerrainVariant.Add(id, entity);
         }
 
         return entity;
@@ -4204,6 +4757,18 @@ internal sealed partial class GameConfigurationLoader
         return entity;
     }
 
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings GetSkillExplosionSettings(global::System.Guid id)
+    {
+        if (!this._SkillExplosionSettings.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.SkillExplosionSettings { Id = id };
+            this._SkillExplosionSettings.Add(id, entity);
+        }
+
+        return entity;
+    }
+
     private global::MUnique.OpenMU.Persistence.EntityFramework.Model.MasterSkillDefinition GetMasterSkillDefinition(global::System.Guid id)
     {
         if (!this._MasterSkillDefinition.TryGetValue(id, out var entity))
@@ -4216,6 +4781,18 @@ internal sealed partial class GameConfigurationLoader
         return entity;
     }
 
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings GetRageSkillSettings(global::System.Guid id)
+    {
+        if (!this._RageSkillSettings.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.RageSkillSettings { Id = id };
+            this._RageSkillSettings.Add(id, entity);
+        }
+
+        return entity;
+    }
+
     private global::MUnique.OpenMU.Persistence.EntityFramework.Model.WarpInfo GetWarpInfo(global::System.Guid id)
     {
         if (!this._WarpInfo.TryGetValue(id, out var entity))
@@ -4223,6 +4800,30 @@ internal sealed partial class GameConfigurationLoader
             // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
             entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.WarpInfo { Id = id };
             this._WarpInfo.Add(id, entity);
+        }
+
+        return entity;
+    }
+
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable GetWeightedValueTable(global::System.Guid id)
+    {
+        if (!this._WeightedValueTable.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable { Id = id };
+            this._WeightedValueTable.Add(id, entity);
+        }
+
+        return entity;
+    }
+
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValue GetWeightedValue(global::System.Guid id)
+    {
+        if (!this._WeightedValue.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValue { Id = id };
+            this._WeightedValue.Add(id, entity);
         }
 
         return entity;

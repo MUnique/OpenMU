@@ -339,9 +339,18 @@ public class ComposableAttributeTests
 
         public ReentrantElement(Action onFirstRead) => this._onFirstRead = onFirstRead;
 
-#pragma warning disable CS0067 // required by IElement; this test element never raises it
-        public event EventHandler? ValueChanged;
-#pragma warning restore CS0067
+        public event EventHandler? ValueChanged
+        {
+            add
+            {
+                // The event is never raised, so there is nothing to subscribe to.
+            }
+
+            remove
+            {
+                // The event is never raised, so there is nothing to unsubscribe from.
+            }
+        }
 
         public AggregateType AggregateType => AggregateType.AddRaw;
 
@@ -358,5 +367,43 @@ public class ComposableAttributeTests
                 return 0;
             }
         }
+    }
+
+    /// <summary>
+    /// Tests if a disposed attribute no longer follows its elements, but still provides its last value.
+    /// </summary>
+    [Test]
+    public void DisposedAttributeIgnoresElementChanges()
+    {
+        var element = new SimpleElement { Value = 1 };
+        var attribute = new ComposableAttribute(new AttributeDefinition(Guid.NewGuid(), "A", "The A attribute"));
+        attribute.AddElement(element);
+        var eventCalled = false;
+        attribute.ValueChanged += (_, _) => eventCalled = true;
+
+        attribute.Dispose();
+        element.Value = 2;
+
+        Assert.That(eventCalled, Is.False);
+        Assert.That(attribute.Elements, Does.Contain(element));
+    }
+
+    /// <summary>
+    /// Tests if an element which is added after the attribute was disposed isn't followed either, e.g. by a
+    /// magic effect which got applied by a timer while its target was released.
+    /// </summary>
+    [Test]
+    public void ElementAddedAfterDisposeIsNotFollowed()
+    {
+        var attribute = new ComposableAttribute(new AttributeDefinition(Guid.NewGuid(), "A", "The A attribute"));
+        attribute.Dispose();
+        var element = new SimpleElement { Value = 1 };
+        attribute.AddElement(element);
+        var eventCalled = false;
+        attribute.ValueChanged += (_, _) => eventCalled = true;
+
+        element.Value = 2;
+
+        Assert.That(eventCalled, Is.False);
     }
 }

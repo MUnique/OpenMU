@@ -24,6 +24,9 @@ public class ShowRageAttackRangePlugIn : IShowRageAttackRangePlugIn
 {
     private const ushort UndefinedTargetId = 10000;
 
+    // The packet holds five targets; a larger server-side selection still gets hit, but only the first five are shown.
+    private const int MaximumShownTargets = 5;
+
     private readonly RemotePlayer _player;
 
     /// <summary>
@@ -47,14 +50,14 @@ public class ShowRageAttackRangePlugIn : IShowRageAttackRangePlugIn
             var packet = new RageAttackRangeResponseRef(span);
             packet.SkillId = skillId;
             var i = 0;
-            foreach (var target in targets)
+            foreach (var target in targets.Take(MaximumShownTargets))
             {
                 var block = packet[i];
                 block.TargetId = target.GetId(this._player);
                 i++;
             }
 
-            for (; i < 5; i++)
+            for (; i < MaximumShownTargets; i++)
             {
                 var block = packet[i];
                 block.TargetId = UndefinedTargetId;

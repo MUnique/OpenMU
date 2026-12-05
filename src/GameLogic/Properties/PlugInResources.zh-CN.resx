@@ -82,10 +82,10 @@
   <data name="CastleSiegePendingRewardPlugIn_Description" xml:space="preserve">
     <value>角色进入游戏时发放待领取的攻城战参与奖励。</value>
   </data>
-  <data name="CastleSiegeGuardsmanTalkPlugIn_Name" xml:space="preserve">
-    <value>攻城战守卫</value>
+  <data name="CastleSiegeLandOfTrialsGuardTalkPlugIn_Name" xml:space="preserve">
+    <value>攻城战魔炼之地守卫</value>
   </data>
-  <data name="CastleSiegeGuardsmanTalkPlugIn_Description" xml:space="preserve">
+  <data name="CastleSiegeLandOfTrialsGuardTalkPlugIn_Description" xml:space="preserve">
     <value>显示魔炼之地是否开放及适用的入场费用。</value>
   </data>
   <data name="MuHelperFeaturePlugIn_Name" xml:space="preserve">
@@ -226,6 +226,42 @@
   <data name="FruitConsumeHandlerPlugIn_Description" xml:space="preserve">
     <value>处理果实的使用和消耗。</value>
   </data>
+  <data name="StrengthResetFruitConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>力量重置果实使用</value>
+  </data>
+  <data name="StrengthResetFruitConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理力量重置果实，收回已分配的力量点数并返还为升级点数。</value>
+  </data>
+  <data name="AgilityResetFruitConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>敏捷重置果实使用</value>
+  </data>
+  <data name="AgilityResetFruitConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理敏捷重置果实，收回已分配的敏捷点数并返还为升级点数。</value>
+  </data>
+  <data name="VitalityResetFruitConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>体力重置果实使用</value>
+  </data>
+  <data name="VitalityResetFruitConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理体力重置果实，收回已分配的体力点数并返还为升级点数。</value>
+  </data>
+  <data name="EnergyResetFruitConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>智力重置果实使用</value>
+  </data>
+  <data name="EnergyResetFruitConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理智力重置果实，收回已分配的智力点数并返还为升级点数。</value>
+  </data>
+  <data name="CommandResetFruitConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>统率重置果实使用</value>
+  </data>
+  <data name="CommandResetFruitConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理统率重置果实，收回已分配的统率点数并返还为升级点数。</value>
+  </data>
+  <data name="ResetFruitConsumeHandlerConfiguration_PointsPerDurability_Name" xml:space="preserve">
+    <value>每点耐久的点数</value>
+  </data>
+  <data name="ResetFruitConsumeHandlerConfiguration_PointsPerDurability_Description" xml:space="preserve">
+    <value>重置果实每点耐久收回的属性点数。</value>
+  </data>
   <data name="HarmonyJewelConsumeHandlerPlugIn_Name" xml:space="preserve">
     <value>再生宝石使用</value>
   </data>
@@ -340,6 +376,15 @@
   <data name="SummoningOrbConsumeHandlerPlugIn_Description" xml:space="preserve">
     <value>处理召唤石的使用和消耗。</value>
   </data>
+  <data name="SantaVillageInvitationConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>圣诞村邀请函使用</value>
+  </data>
+  <data name="SantaVillageInvitationConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理圣诞村邀请函，将玩家传送到圣诞村。</value>
+  </data>
+  <data name="SantaVillageInvitationConsumeHandlerConfiguration_MapNumber_Name" xml:space="preserve">
+    <value>地图编号</value>
+  </data>
   <data name="TownPortalScrollConsumeHandlerPlugIn_Name" xml:space="preserve">
     <value>回城卷轴使用</value>
   </data>
@@ -369,12 +414,6 @@
   </data>
   <data name="EarthShakeSkillPlugIn_Description" xml:space="preserve">
     <value>处理黑王马的地裂技能，将目标击退。</value>
-  </data>
-  <data name="FireScreamSkillPlugIn_Name" xml:space="preserve">
-    <value>火舞旋风技能</value>
-  </data>
-  <data name="FireScreamSkillPlugIn_Description" xml:space="preserve">
-    <value>处理圣导师的火舞旋风技能，有概率对目标周围一定范围内的目标造成额外爆炸伤害。</value>
   </data>
   <data name="ForceSkillAction_Name" xml:space="preserve">
     <value>冲击技能</value>
@@ -1033,18 +1072,6 @@
   <data name="RecoverConsumeHandlerConfiguration_RecoverPercentageIncreaseByPotionLevel_Name" xml:space="preserve">
     <value>每级药水增加的恢复比例</value>
   </data>
-  <data name="RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Name" xml:space="preserve">
-    <value>每级药水减少的恢复延迟比例</value>
-  </data>
-  <data name="RecoverConsumeHandlerConfiguration_RecoverDelayReductionByPotionLevel_Description" xml:space="preserve">
-    <value>取值大于 0 且小于 1。若设为 1，则药水从 1 级起便会瞬间恢复。</value>
-  </data>
-  <data name="RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Name" xml:space="preserve">
-    <value>额外恢复基数（减去角色等级）</value>
-  </data>
-  <data name="RecoverConsumeHandlerConfiguration_AdditionalRecoverMinusCharacterLevel_Description" xml:space="preserve">
-    <value>额外恢复量的基数，实际计算时减去角色等级。</value>
-  </data>
   <data name="RecoverConsumeHandlerConfiguration_CooldownTime_Name" xml:space="preserve">
     <value>使用冷却时间</value>
   </data>
@@ -1056,6 +1083,12 @@
   </data>
   <data name="RecoverConsumeHandlerConfiguration_RecoverSteps_Description" xml:space="preserve">
     <value>未配置恢复步骤时立即完成恢复。</value>
+  </data>
+  <data name="RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Name" xml:space="preserve">
+    <value>1级物品的恢复步骤</value>
+  </data>
+  <data name="RecoverConsumeHandlerConfiguration_RecoverStepsForItemLevelOne_Description" xml:space="preserve">
+    <value>适用于1级物品的恢复步骤。</value>
   </data>
   <data name="SelfDefensePlugInConfiguration_SelfDefenseTimeOut_Name" xml:space="preserve">
     <value>正当防卫持续时间</value>
@@ -1307,7 +1340,13 @@
     <value>每种宝石储备量</value>
   </data>
   <data name="BotConfiguration_JewelStockPerKind_Description" xml:space="preserve">
-    <value>机器人分别保留的祝福、灵魂、生命宝石数量；超过后停止拾取并出售多余部分。</value>
+    <value>机器人对祝福宝石、灵魂宝石、生命宝石和玛雅之石各自保留的数量；达到储备量后停止拾取该类宝石，并在前往商店时出售多余部分。</value>
+  </data>
+  <data name="BotConfiguration_MapsForbiddenForBots_Name" xml:space="preserve">
+    <value>禁止机器人前往的地图</value>
+  </data>
+  <data name="BotConfiguration_MapsForbiddenForBots_Description" xml:space="preserve">
+    <value>机器人从不传送到这些地图：不在那里狩猎、不跟随队长前往、不参加在那里举行的活动；在这些地图上登录的机器人会离开。玩家不受影响。</value>
   </data>
   <data name="BotConfiguration_PotionStockCharges_Name" xml:space="preserve">
     <value>药水储备量（使用次数）</value>
@@ -1380,6 +1419,12 @@
   </data>
   <data name="SoccerSpawnGatePlugIn_Description" xml:space="preserve">
     <value>将正在参加足球比赛的玩家生成在足球场上。</value>
+  </data>
+  <data name="TalismanOfResurrectionSpawnGatePlugIn_Name" xml:space="preserve">
+    <value>复活护身符</value>
+  </data>
+  <data name="TalismanOfResurrectionSpawnGatePlugIn_Description" xml:space="preserve">
+    <value>携带复活护身符的玩家死亡后在死亡地点复活，并消耗该护身符。不适用于小游戏、决斗和战盟战。</value>
   </data>
   <data name="PetExperiencePlugIn_Name" xml:space="preserve">
     <value>宠物经验分配</value>
@@ -1555,5 +1600,469 @@
   </data>
   <data name="LostConnectionDetectionConfiguration_Timeout_Description" xml:space="preserve">
     <value>客户端未报告在线状态多久后，连接被视为已丢失。游戏客户端每 20 秒报告一次。设为零则禁用检测。</value>
+  </data>
+  <data name="DurabilityDecayPlugIn_Name" xml:space="preserve">
+    <value>耐久度随时间消耗</value>
+  </data>
+  <data name="DurabilityDecayPlugIn_Description" xml:space="preserve">
+    <value>更新按时间消耗耐久度的物品的耐久度。</value>
+  </data>
+  <data name="KanturuStartConfiguration_TowerOpenDuration_Name" xml:space="preserve">
+    <value>提炼之塔开放时长</value>
+  </data>
+  <data name="KanturuStartConfiguration_TowerOpenDuration_Description" xml:space="preserve">
+    <value>击败首领咒怨魔王后，提炼之塔保持开放的时长。开放期间跳过定时活动启动；游戏管理员仍可启动活动，并结束当前开放时段。</value>
+  </data>
+  <data name="KanturuStartConfiguration_TowerOpenUntilUtc_Name" xml:space="preserve">
+    <value>提炼之塔开放截止时间（UTC）</value>
+  </data>
+  <data name="KanturuStartConfiguration_TowerOpenUntilUtc_Description" xml:space="preserve">
+    <value>当前开放时段的结束时间，使用UTC。击败咒怨魔王后自动设置。</value>
+  </data>
+  <data name="RaklionPlugIn_Name" xml:space="preserve">
+    <value>孵化魔地活动</value>
+  </data>
+  <data name="RaklionPlugIn_Description" xml:space="preserve">
+    <value>冰霜之城孵化魔地的活动：摧毁全部蜘蛛卵后，冰霜巨蛛出现。战斗结束后，孵化魔地将暂时关闭。</value>
+  </data>
+  <data name="ImperialGuardianFeaturePlugIn_Name" xml:space="preserve">
+    <value>帝国军要塞活动</value>
+  </data>
+  <data name="ImperialGuardianFeaturePlugIn_Description" xml:space="preserve">
+    <value>配置帝国军要塞活动的运行规则，例如各阶段时间、经验奖励和怪物强度调整。</value>
+  </data>
+  <data name="SuspiciousScrapOfPaperStackedPlugIn_Name" xml:space="preserve">
+    <value>奇怪的小纸条堆叠转换</value>
+  </data>
+  <data name="SuspiciousScrapOfPaperStackedPlugIn_Description" xml:space="preserve">
+    <value>将堆叠满的奇怪的小纸条转换为凯文的指令。</value>
+  </data>
+  <data name="GensFeaturePlugIn_Name" xml:space="preserve">
+    <value>家族系统</value>
+  </data>
+  <data name="GensFeaturePlugIn_Description" xml:space="preserve">
+    <value>配置家族系统。玩家可通过家族管家加入多普瑞恩或巴内尔特家族。</value>
+  </data>
+  <data name="GensMembershipPlugIn_Name" xml:space="preserve">
+    <value>家族成员身份</value>
+  </data>
+  <data name="GensMembershipPlugIn_Description" xml:space="preserve">
+    <value>角色进入游戏时加载其家族成员信息，并向玩家显示。</value>
+  </data>
+  <data name="GensBattleZonePlugIn_Name" xml:space="preserve">
+    <value>家族纷争区域</value>
+  </data>
+  <data name="GensBattleZonePlugIn_Description" xml:space="preserve">
+    <value>只有家族成员可以进入纷争区域。不同家族成员在区域内击杀对方会改变家族名声，击杀者不会因此变为红名。</value>
+  </data>
+  <data name="GensRankingPlugIn_Name" xml:space="preserve">
+    <value>家族排名</value>
+  </data>
+  <data name="GensRankingPlugIn_Description" xml:space="preserve">
+    <value>按配置的时间间隔计算家族排名，并更新所有成员的排名和阶级。</value>
+  </data>
+  <data name="GensRelationshipRulesPlugIn_Name" xml:space="preserve">
+    <value>家族组队及战盟规则</value>
+  </data>
+  <data name="GensRelationshipRulesPlugIn_Description" xml:space="preserve">
+    <value>规定家族对组队、战盟和同盟的限制：不同家族之间以及纷争区域内禁止组队；战盟和同盟成员必须属于同一家族。</value>
+  </data>
+  <data name="KalimaTicketConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>卡利玛门票使用处理器</value>
+  </data>
+  <data name="KalimaTicketConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>打开通往与角色等级相符的卡利玛层级的传送门。每次使用消耗门票的一次使用次数。</value>
+  </data>
+  <data name="KalimaTicketConsumeHandlerConfiguration_MinimumLevels_Name" xml:space="preserve">
+    <value>卡利玛各层级的最低等级</value>
+  </data>
+  <data name="KalimaTicketConsumeHandlerConfiguration_SpecialCharacterMinimumLevels_Name" xml:space="preserve">
+    <value>特殊角色的卡利玛各层级最低等级</value>
+  </data>
+  <data name="SiegePotionConsumeHandlerConfiguration_BlessEffectNumber_Name" xml:space="preserve">
+    <value>祝福药水效果编号</value>
+  </data>
+  <data name="SiegePotionConsumeHandlerConfiguration_SoulEffectNumber_Name" xml:space="preserve">
+    <value>灵魂药水效果编号</value>
+  </data>
+  <data name="BloodCastleArchangelTalkPlugIn_Name" xml:space="preserve">
+    <value>血色城堡大天使</value>
+  </data>
+  <data name="BloodCastleArchangelTalkPlugIn_Description" xml:space="preserve">
+    <value>处理血色城堡活动中与大天使的对话，玩家向其交付任务物品以完成活动。</value>
+  </data>
+  <data name="NpcTalkPlugInConfiguration_Npc_Name" xml:space="preserve">
+    <value>NPC</value>
+  </data>
+  <data name="NpcTalkPlugInConfiguration_Npc_Description" xml:space="preserve">
+    <value>由此插件处理对话的NPC。未设置时，插件不处理任何NPC的对话。</value>
+  </data>
+  <data name="TwisterAnimationCounterStrategy_Name" xml:space="preserve">
+    <value>龙卷风动画计数</value>
+  </data>
+  <data name="TwisterAnimationCounterStrategy_Description" xml:space="preserve">
+    <value>定义客户端对龙卷风动画的计数方式：每次动画均计数，命中数据不包含动画计数器。</value>
+  </data>
+  <data name="EvilSpiritAnimationCounterStrategy_Name" xml:space="preserve">
+    <value>黑龙波动画计数</value>
+  </data>
+  <data name="EvilSpiritAnimationCounterStrategy_Description" xml:space="preserve">
+    <value>定义客户端对黑龙波动画的计数方式：每次动画均计数。</value>
+  </data>
+  <data name="MultiShotAnimationCounterStrategy_Name" xml:space="preserve">
+    <value>五重箭动画计数</value>
+  </data>
+  <data name="MultiShotAnimationCounterStrategy_Description" xml:space="preserve">
+    <value>定义客户端对五重箭动画的计数方式：命中数据不包含动画计数器。</value>
+  </data>
+  <data name="CastleSiegeRegistrationGuardsmanTalkPlugIn_Name" xml:space="preserve">
+    <value>攻城战报名守卫</value>
+  </data>
+  <data name="CastleSiegeRegistrationGuardsmanTalkPlugIn_Description" xml:space="preserve">
+    <value>玩家在攻城战地图上与守卫对话时，打开显示攻城战状态的攻城战报名窗口。</value>
+  </data>
+  <data name="GameEventPublisherPlugIn_Name" xml:space="preserve">
+    <value>游戏事件发布器</value>
+  </data>
+  <data name="GameEventPublisherPlugIn_Description" xml:space="preserve">
+    <value>向整个服务器发布小游戏、入侵活动、攻城战状态变化和稀有物品掉落等游戏事件，例如供 Discord 集成使用。</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_PublishMiniGameEvents_Name" xml:space="preserve">
+    <value>发布小游戏事件</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_PublishInvasionEvents_Name" xml:space="preserve">
+    <value>发布入侵活动事件</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_PublishCastleSiegeEvents_Name" xml:space="preserve">
+    <value>发布攻城战事件</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_PublishGlobalNotices_Name" xml:space="preserve">
+    <value>发布 GM 全服公告</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_PublishExcellentItemDrops_Name" xml:space="preserve">
+    <value>发布卓越物品掉落</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_PublishAncientItemDrops_Name" xml:space="preserve">
+    <value>发布套装物品掉落</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_PublishBossKills_Name" xml:space="preserve">
+    <value>发布 Boss 击杀</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_BossMonsterNumbers_Name" xml:space="preserve">
+    <value>Boss 怪物编号</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_PublishLevelMilestones_Name" xml:space="preserve">
+    <value>发布等级里程碑</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_LevelMilestones_Name" xml:space="preserve">
+    <value>等级里程碑</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_MasterLevelMilestones_Name" xml:space="preserve">
+    <value>大师等级里程碑</value>
+  </data>
+  <data name="GameEventPublisherConfiguration_PublishChatMessages_Name" xml:space="preserve">
+    <value>发布战盟、联盟和世界聊天</value>
+  </data>
+  <data name="EliteHealingPotionConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>精华治疗药水使用</value>
+  </data>
+  <data name="EliteHealingPotionConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理精华治疗药水的使用和消耗，立即恢复生命值。</value>
+  </data>
+  <data name="EliteManaPotionConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>精华魔力药水使用</value>
+  </data>
+  <data name="EliteManaPotionConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理精华魔力药水的使用和消耗，立即恢复魔力值。</value>
+  </data>
+  <data name="EliteShieldPotionConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>精华SD药水使用</value>
+  </data>
+  <data name="EliteShieldPotionConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理精华SD药水的使用和消耗，立即恢复SD值。</value>
+  </data>
+  <data name="MediumEliteHealingPotionConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>中瓶精华治疗药水使用</value>
+  </data>
+  <data name="MediumEliteHealingPotionConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理中瓶精华治疗药水的使用和消耗，立即恢复部分生命值。</value>
+  </data>
+  <data name="TalismanOfMobilityConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>机动护身符使用</value>
+  </data>
+  <data name="TalismanOfMobilityConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>处理机动护身符。第一次使用保存角色的位置，第二次使用将角色传送回保存的位置。</value>
+  </data>
+  <data name="StartIllusionTempleEventChatCommandPlugIn_Name" xml:space="preserve"><value>开启幻影寺院活动命令</value></data>
+  <data name="StartIllusionTempleEventChatCommandPlugIn_Description" xml:space="preserve"><value>处理 /startit 命令，在下一个允许的时机开启幻影寺院活动。</value></data>
+  <data name="LoginTimeoutPlugIn_Name" xml:space="preserve"><value>登录超时</value></data>
+  <data name="LoginTimeoutPlugIn_Description" xml:space="preserve"><value>客户端连接后若未在设定时间内登录，则断开连接。</value></data>
+  <data name="LoginTimeoutPlugInConfiguration_Timeout_Caption" xml:space="preserve"><value>超时时长</value></data>
+  <data name="IllusionTempleStoneStatueTalkPlugIn_Name" xml:space="preserve"><value>幻影寺院石像交互</value></data>
+  <data name="IllusionTempleStoneStatueTalkPlugIn_Description" xml:space="preserve"><value>处理玩家与幻影寺院石像的交互，玩家可从石像处取得圣物。</value></data>
+  <data name="IllusionTempleAllianceStorageTalkPlugIn_Name" xml:space="preserve"><value>幻影寺院盟军物品仓库交互</value></data>
+  <data name="IllusionTempleAllianceStorageTalkPlugIn_Description" xml:space="preserve"><value>处理玩家与幻影寺院盟军物品仓库的交互。盟军将圣物送至此处可获得一分。</value></data>
+  <data name="IllusionTempleIllusionStorageTalkPlugIn_Name" xml:space="preserve"><value>幻影寺院幻影物品仓库交互</value></data>
+  <data name="IllusionTempleIllusionStorageTalkPlugIn_Description" xml:space="preserve"><value>处理玩家与幻影寺院幻影物品仓库的交互。幻影军将圣物送至此处可获得一分。</value></data>
+  <data name="TalismanOfResurrectionSpawnGatePlugInConfiguration_ItemGroup_Caption" xml:space="preserve">
+    <value>物品组</value>
+  </data>
+  <data name="TalismanOfResurrectionSpawnGatePlugInConfiguration_ItemNumber_Caption" xml:space="preserve">
+    <value>物品编号</value>
+  </data>
+  <data name="LuckyCoinFeaturePlugIn_Name" xml:space="preserve">
+    <value>幸运币活动</value>
+  </data>
+  <data name="LuckyCoinFeaturePlugIn_Description" xml:space="preserve">
+    <value>玩家可以在NPC德尔加多处登记幸运币，或用10、20或30枚幸运币兑换一件物品。兑换的奖励在此配置。</value>
+  </data>
+  <data name="GladiatorsHonorConsumeHandlerPlugIn_Name" xml:space="preserve">
+    <value>角斗士的荣耀使用</value>
+  </data>
+  <data name="GladiatorsHonorConsumeHandlerPlugIn_Description" xml:space="preserve">
+    <value>应用角斗士的荣耀的效果，该物品只能在囚禁之岛使用。</value>
+  </data>
+  <data name="VulcanusExperiencePlugIn_Name" xml:space="preserve">
+    <value>囚禁之岛经验加成</value>
+  </data>
+  <data name="VulcanusExperiencePlugIn_Description" xml:space="preserve">
+    <value>按玩家在囚禁之岛的经验倍率（例如角斗士的荣耀）增加其在囚禁之岛获得的经验。</value>
+  </data>
+  <data name="VulcanusMapConfiguration_MapNumber_Name" xml:space="preserve">
+    <value>地图编号</value>
+  </data>
+  <data name="WaitingItemsDeliveryPlugIn_Name" xml:space="preserve">
+    <value>等待物品发放</value>
+  </data>
+  <data name="WaitingItemsDeliveryPlugIn_Description" xml:space="preserve">
+    <value>角色进入游戏或打开仓库时以及之后定期，将等待背包空间的物品放入背包（有足够空间时）。停用后物品会继续等待。</value>
+  </data>
+  <data name="WaitingItemsChatCommandPlugIn_Name" xml:space="preserve">
+    <value>等待物品命令</value>
+  </data>
+  <data name="WaitingItemsChatCommandPlugIn_Description" xml:space="preserve">
+    <value>处理 /waiting，列出等待背包空间的物品。</value>
+  </data>
+  <data name="WaitingItemsDeliveryPlugInConfiguration_CheckInterval_Name" xml:space="preserve">
+    <value>检查间隔</value>
+  </data>
+  <data name="WaitingItemsDeliveryPlugInConfiguration_CheckInterval_Description" xml:space="preserve">
+    <value>多久将等待的物品放入背包一次（有足够空间时）。</value>
+  </data>
+  <data name="WaitingItemsDeliveryPlugInConfiguration_ItemsNamed_Name" xml:space="preserve">
+    <value>列出的物品数</value>
+  </data>
+  <data name="WaitingItemsDeliveryPlugInConfiguration_ItemsNamed_Description" xml:space="preserve">
+    <value>进入游戏或打开仓库时告知玩家的等待物品数量，每条消息一件。</value>
+  </data>
+  <data name="WaitingItemsCommandConfiguration_ItemsNamed_Name" xml:space="preserve">
+    <value>列出的物品数</value>
+  </data>
+  <data name="WaitingItemsCommandConfiguration_ItemsNamed_Description" xml:space="preserve">
+    <value>列出的等待物品数量，每条消息一件。</value>
+  </data>
+  <data name="ItemExpirationPlugIn_Name" xml:space="preserve">
+    <value>限时物品过期</value>
+  </data>
+  <data name="ItemExpirationPlugIn_Description" xml:space="preserve">
+    <value>当玩家的限时物品（例如在商城租用的宠物）过期时通知玩家，移除其效果，并在客户端中显示为已过期。过期的物品会留在背包中。</value>
+  </data>
+  <data name="InventoryItemUseFeaturePlugIn_Name" xml:space="preserve">
+    <value>在背包中使用的物品</value>
+  </data>
+  <data name="InventoryItemUseFeaturePlugIn_Description" xml:space="preserve">
+    <value>雕像和护身符等物品在背包中使用。物品使用期间，其加成生效。</value>
+  </data>
+  <data name="InventoryItemUseConfiguration_Items_Name" xml:space="preserve">
+    <value>物品</value>
+  </data>
+  <data name="InventoryItemUseConfiguration_Items_Description" xml:space="preserve">
+    <value>在背包中使用而不是装备的物品，例如雕像和护符。同一互斥组的物品不能同时使用。</value>
+  </data>
+  <data name="InventoryItemUseConfiguration_InUseDurability_Name" xml:space="preserve">
+    <value>使用中的耐久度</value>
+  </data>
+  <data name="InventoryItemUseConfiguration_InUseDurability_Description" xml:space="preserve">
+    <value>正在使用的物品的耐久度。游戏客户端据此判断物品是否在使用，因此必须与客户端一致（默认 254）。</value>
+  </data>
+  <data name="InventoryItemUseConfiguration_NotInUseDurability_Name" xml:space="preserve">
+    <value>未使用时的耐久度</value>
+  </data>
+  <data name="InventoryItemUseConfiguration_NotInUseDurability_Description" xml:space="preserve">
+    <value>未使用的物品以及新物品的耐久度。必须与游戏客户端一致（默认 255）。</value>
+  </data>
+  <data name="InventoryUsedItemIdentifier_Group_Name" xml:space="preserve">
+    <value>组</value>
+  </data>
+  <data name="InventoryUsedItemIdentifier_Group_Description" xml:space="preserve">
+    <value>物品定义的组。</value>
+  </data>
+  <data name="InventoryUsedItemIdentifier_Number_Name" xml:space="preserve">
+    <value>编号</value>
+  </data>
+  <data name="InventoryUsedItemIdentifier_Number_Description" xml:space="preserve">
+    <value>物品定义的编号。</value>
+  </data>
+  <data name="InventoryUsedItemIdentifier_ExclusiveGroup_Name" xml:space="preserve">
+    <value>互斥组</value>
+  </data>
+  <data name="InventoryUsedItemIdentifier_ExclusiveGroup_Description" xml:space="preserve">
+    <value>同一互斥组中同时只能使用一个物品，例如鹰雕像或山羊雕像。为 0 时，只排除同一定义的其他物品。</value>
+  </data>
+  <data name="MossMerchantPlugIn_Name" xml:space="preserve">
+    <value>苔藓商人</value>
+  </data>
+  <data name="MossMerchantPlugIn_Description" xml:space="preserve">
+    <value>让赌徒苔藓商人在时间表规定的时间出现，并在配置的持续时间结束后移除。他在场期间，购买其商店中的物品会获得对应类别的随机奖励。奖励和价格在此配置中折叠的“奖励与价格”区域中编辑。</value>
+  </data>
+  <data name="MossMerchantConfiguration_Price_Caption" xml:space="preserve">
+    <value>价格</value>
+  </data>
+  <data name="MossMerchantConfiguration_RewardGroups_Caption" xml:space="preserve">
+    <value>奖励组</value>
+  </data>
+  <data name="MossMerchantConfiguration_RewardGroups_Description" xml:space="preserve">
+    <value>可能的奖励，苔藓商店的每件物品对应一个组。</value>
+  </data>
+  <data name="MossRewardGroup_MossItemGroup_Caption" xml:space="preserve">
+    <value>苔藓物品组</value>
+  </data>
+  <data name="MossRewardGroup_MossItemGroup_Description" xml:space="preserve">
+    <value>此奖励组所属的苔藓商店物品的物品组。</value>
+  </data>
+  <data name="MossRewardGroup_MossItemNumber_Caption" xml:space="preserve">
+    <value>苔藓物品编号</value>
+  </data>
+  <data name="MossRewardGroup_MossItemNumber_Description" xml:space="preserve">
+    <value>此奖励组所属的苔藓商店物品的物品编号。</value>
+  </data>
+  <data name="MossRewardGroup_Rewards_Caption" xml:space="preserve">
+    <value>奖励</value>
+  </data>
+  <data name="MossRewardGroup_Rewards_Description" xml:space="preserve">
+    <value>购买苔藓商店物品可能获得的奖励。</value>
+  </data>
+  <data name="MossRewardItem_ItemGroup_Caption" xml:space="preserve">
+    <value>物品组</value>
+  </data>
+  <data name="MossRewardItem_ItemGroup_Description" xml:space="preserve">
+    <value>奖励的物品组。</value>
+  </data>
+  <data name="MossRewardItem_ItemNumber_Caption" xml:space="preserve">
+    <value>物品编号</value>
+  </data>
+  <data name="MossRewardItem_ItemNumber_Description" xml:space="preserve">
+    <value>奖励的物品编号。</value>
+  </data>
+  <data name="MossRewardItem_Weight_Caption" xml:space="preserve">
+    <value>权重</value>
+  </data>
+  <data name="MossRewardItem_Weight_Description" xml:space="preserve">
+    <value>此结果相对于组内其他结果的权重。</value>
+  </data>
+  <data name="MossRewardItem_MinimumLevel_Caption" xml:space="preserve">
+    <value>最低等级</value>
+  </data>
+  <data name="MossRewardItem_MinimumLevel_Description" xml:space="preserve">
+    <value>奖励的最低物品等级。</value>
+  </data>
+  <data name="MossRewardItem_MaximumLevel_Caption" xml:space="preserve">
+    <value>最高等级</value>
+  </data>
+  <data name="MossRewardItem_MaximumLevel_Description" xml:space="preserve">
+    <value>奖励的最高物品等级。</value>
+  </data>
+  <data name="MossRewardItem_SkillChancePercentage_Caption" xml:space="preserve">
+    <value>技能几率（%）</value>
+  </data>
+  <data name="MossRewardItem_SkillChancePercentage_Description" xml:space="preserve">
+    <value>奖励带有技能的几率（百分比），前提是该物品可以带技能。</value>
+  </data>
+  <data name="MossRewardItem_LuckChancePercentage_Caption" xml:space="preserve">
+    <value>幸运几率（%）</value>
+  </data>
+  <data name="MossRewardItem_LuckChancePercentage_Description" xml:space="preserve">
+    <value>奖励带有幸运属性的几率（百分比），前提是该物品可以带幸运。</value>
+  </data>
+  <data name="MossRewardItem_AdditionalOptionChancePercentage_Caption" xml:space="preserve">
+    <value>追加属性几率（%）</value>
+  </data>
+  <data name="MossRewardItem_AdditionalOptionChancePercentage_Description" xml:space="preserve">
+    <value>奖励带有追加属性（+4、+8、+12）的几率（百分比），前提是该物品可以带追加属性。</value>
+  </data>
+  <data name="MossRewardItem_MinimumAdditionalOptionLevel_Caption" xml:space="preserve">
+    <value>追加属性最低等级</value>
+  </data>
+  <data name="MossRewardItem_MinimumAdditionalOptionLevel_Description" xml:space="preserve">
+    <value>追加属性的最低等级。每一级代表 +4。</value>
+  </data>
+  <data name="MossRewardItem_MaximumAdditionalOptionLevel_Caption" xml:space="preserve">
+    <value>追加属性最高等级</value>
+  </data>
+  <data name="MossRewardItem_MaximumAdditionalOptionLevel_Description" xml:space="preserve">
+    <value>追加属性的最高等级。每一级代表 +4。</value>
+  </data>
+  <data name="MossRewardItem_ExcellentChancePercentage_Caption" xml:space="preserve">
+    <value>卓越几率（%）</value>
+  </data>
+  <data name="MossRewardItem_ExcellentChancePercentage_Description" xml:space="preserve">
+    <value>奖励带有卓越属性的几率（百分比），前提是该物品可以带卓越属性。</value>
+  </data>
+  <data name="MossRewardItem_MinimumExcellentOptions_Caption" xml:space="preserve">
+    <value>最少卓越属性数</value>
+  </data>
+  <data name="MossRewardItem_MinimumExcellentOptions_Description" xml:space="preserve">
+    <value>卓越判定成功时的最少卓越属性数量。</value>
+  </data>
+  <data name="MossRewardItem_MaximumExcellentOptions_Caption" xml:space="preserve">
+    <value>最多卓越属性数</value>
+  </data>
+  <data name="MossRewardItem_MaximumExcellentOptions_Description" xml:space="preserve">
+    <value>卓越判定成功时的最多卓越属性数量，受该物品最大卓越属性数量的限制。</value>
+  </data>
+  <data name="MossRewardItem_Announce_Caption" xml:space="preserve">
+    <value>全服公告</value>
+  </data>
+  <data name="MossRewardItem_Announce_Description" xml:space="preserve">
+    <value>启用后，赢得此奖励时会向全服公告并显示烟花效果。</value>
+  </data>
+  <data name="MossMerchantConfiguration_MerchantNumber_Name" xml:space="preserve">
+    <value>商人编号</value>
+  </data>
+  <data name="MossMerchantConfiguration_MerchantNumber_Description" xml:space="preserve">
+    <value>苔藓商人的怪物编号。其刷新点为拥有该怪物且触发方式为“活动手动”的地图刷新点。</value>
+  </data>
+  <data name="MossMerchantSchedule_StartMessage" xml:space="preserve">
+    <value>苔藓商人出现了！</value>
+  </data>
+  <data name="MossMerchantSchedule_EndMessage" xml:space="preserve">
+    <value>苔藓商人离开了！</value>
+  </data>
+  <data name="MossMerchantConfiguration_Defaults_Caption" xml:space="preserve">
+    <value>默认值</value>
+  </data>
+  <data name="MossMerchantConfiguration_Defaults_Description" xml:space="preserve">
+    <value>所有奖励使用的值，除非某个奖励覆盖它们。仅对不同的值使用奖励的覆盖设置。</value>
+  </data>
+  <data name="MossMerchantConfiguration_Editor_Caption" xml:space="preserve">
+    <value>奖励与价格</value>
+  </data>
+  <data name="MossMerchantConfiguration_Editor_Description" xml:space="preserve">
+    <value>一次赌博的价格、所有奖励的默认值以及每件商店物品的奖励。奖励只需填写与默认值不同的值。</value>
+  </data>
+  <data name="MossMerchantConfiguration_ResetToDefaults" xml:space="preserve">
+    <value>恢复默认</value>
+  </data>
+  <data name="MossMerchantConfiguration_ResetQuestion" xml:space="preserve">
+    <value>用默认值替换价格、默认值和所有奖励吗？只有保存后更改才会生效。</value>
+  </data>
+  <data name="MossRewardItem_Overrides_Caption" xml:space="preserve">
+    <value>覆盖设置</value>
+  </data>
+  <data name="MossRewardItem_Overrides_Description" xml:space="preserve">
+    <value>替换此奖励默认值的值。空字段使用其中显示的默认值。</value>
+  </data>
+  <data name="MossRewardItem_ClearOverrides_Caption" xml:space="preserve">
+    <value>使用默认值</value>
   </data>
 </root>

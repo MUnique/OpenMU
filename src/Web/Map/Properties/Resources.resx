@@ -183,4 +183,19 @@
   <data name="AnalyzeTraffic" xml:space="preserve">
     <value>Analyze the network traffic</value>
   </data>
+  <data name="SearchObjectsPlaceholder" xml:space="preserve">
+    <value>Search monsters and players...</value>
+  </data>
+  <data name="MatchingObjects" xml:space="preserve">
+    <value>{0} matching monsters and players</value>
+  </data>
+  <data name="NoMatchingObjects" xml:space="preserve">
+    <value>No matching monster or player on this map</value>
+  </data>
+  <data name="ResetView" xml:space="preserve">
+    <value>Reset view</value>
+  </data>
+  <data name="ZoomHint" xml:space="preserve">
+    <value>Zoom with the mouse wheel, pan by dragging with the middle mouse button</value>
+  </data>
 </root>

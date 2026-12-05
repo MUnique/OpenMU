@@ -71,7 +71,7 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
         // instead of the game context one: ChaosCastleDropGenerator only overrides monster
         // kill drops and delegates reward generation back to the context generator,
         // so this is behavior-preserving while staying correct for custom generators.
-        this._rewards = new MiniGameRewardService(this.Definition, this._gameContext, this.Map, () => this.DropGenerator, () => this.RemainingTime, () => this.Winner, this.Logger, this);
+        this._rewards = new MiniGameRewardService(this.Definition, this._gameContext, this.Map, () => this.DropGenerator, () => this.RemainingTime, () => this.Winner, this.IsWinner, this.IsInWinningParty, this.Logger, this);
 
         this._changeEvents = new MiniGameChangeEventProcessor(
             this.Definition,
@@ -212,9 +212,10 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
     protected IDropGenerator DropGenerator { get; set; }
 
     /// <summary>
-    /// Gets the minimum player count to start the game.
+    /// Gets the minimum player count to start the game. Reads <see cref="MiniGameDefinition.MinimumPlayerCount"/>
+    /// when it's configured (greater than 0); otherwise falls back to the game type's built-in default.
     /// </summary>
-    protected virtual int MinimumPlayerCount => 1;
+    protected virtual int MinimumPlayerCount => this.Definition.MinimumPlayerCount > 0 ? this.Definition.MinimumPlayerCount : 1;
 
     /// <summary>
     /// Tries to enter the mini game. It fails if it's full or if it's not in an open state.
@@ -266,6 +267,13 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
     {
         return this._spawnWaves.IsActive(waveNumber);
     }
+
+    /// <summary>
+    /// Gets the spawn gate at which the specified player should be placed on this game's map.
+    /// </summary>
+    /// <param name="player">The player for which the spawn gate is requested.</param>
+    /// <returns>The spawn gate, or <c>null</c> if this game doesn't define one for the player.</returns>
+    public virtual ExitGate? GetSpawnGate(Player player) => null;
 
     /// <summary>
     /// Determines whether an item allowed to be equipped during this game.
@@ -353,7 +361,25 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
     /// </summary>
     /// <param name="player">The player which enters.</param>
     /// <returns>The spawn position, or <c>null</c> to keep the warp target.</returns>
-    internal virtual Point? GetEntrySpawnPosition(Player player) => null;
+    /// <remarks>
+    /// The warp picks a random tile of the entrance gate without looking at the terrain, and some gates contain
+    /// blocked tiles (e.g. the pillars in the entrance of the illusion temples). A player who lands on one would
+    /// be warped to the safezone, out of the game he just paid for, so he gets a random walkable tile of the
+    /// entrance gate instead.
+    /// </remarks>
+    internal virtual Point? GetEntrySpawnPosition(Player player)
+    {
+        if (player.SelectedCharacter is not { } character
+            || this.Map.Terrain.WalkMap[character.PositionX, character.PositionY]
+            || this.Definition.Entrance is not { } entrance)
+        {
+            return null;
+        }
+
+        var walkMap = this.Map.Terrain.WalkMap;
+        var walkablePoints = entrance.GetPossibleLandingPoints().Where(point => walkMap[point.X, point.Y]).ToList();
+        return walkablePoints.Count > 0 ? walkablePoints[Rand.NextInt(0, walkablePoints.Count)] : null;
+    }
 
     /// <summary>
     /// Starts the game loop, unless it was started before. It can't start in the
@@ -364,7 +390,14 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
     {
         if (Interlocked.CompareExchange(ref this._gameLoopStarted, 1, 0) == 0)
         {
-            _ = Task.Run(() => this.RunGameAsync(this.GameEndedToken), this.GameEndedToken);
+            var cancellationToken = this.GameEndedToken;
+
+            // The detached loop must acquire player persistence locks instead of inheriting
+            // the admitting request's reentrancy flag through its execution context.
+            using (ExecutionContext.SuppressFlow())
+            {
+                _ = Task.Run(() => this.RunGameAsync(cancellationToken), cancellationToken);
+            }
         }
     }
 
@@ -402,6 +435,16 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
         catch (Exception ex)
         {
             this.Logger.LogError(ex, "{context}: Unexpected error during dispose: {ex}", this, ex);
+        }
+
+        try
+        {
+            // Separately, so that the map is released even if a previous step failed.
+            await this.TearDownMapAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            this.Logger.LogError(ex, "{context}: Unexpected error during the teardown of the map: {ex}", this, ex);
         }
     }
 
@@ -621,11 +664,33 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
     /// </summary>
     /// <param name="player">The player who should receive the rewards.</param>
     /// <param name="rank">The rank of the player in the current game.</param>
+    /// <param name="rankedPlayers">The number of ranked players in the current game.</param>
+    /// <param name="rewardFilter">
+    /// An optional filter which selects the rewards to give. Games which hand out their rewards in
+    /// more than one step (e.g. the illusion temple, which grants the experience right away but the
+    /// rest only when the player claims it) use it to pick the part they're granting right now.
+    /// </param>
     /// <returns>The bonus score and the given money.</returns>
-    protected Task<(int BonusScore, int GivenMoney)> GiveRewardsAndGetBonusScoreAsync(Player player, int rank)
+    protected Task<(int BonusScore, int GivenMoney)> GiveRewardsAndGetBonusScoreAsync(Player player, int rank, int rankedPlayers, Func<MiniGameReward, bool>? rewardFilter = null)
     {
-        return this._rewards.GiveRewardsAndGetBonusScoreAsync(player, rank);
+        return this._rewards.GiveRewardsAndGetBonusScoreAsync(player, rank, rankedPlayers, rewardFilter);
     }
+
+    /// <summary>
+    /// Determines whether the specified player is a winner of this game.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <returns><c>true</c>, if the player is a winner; otherwise, <c>false</c>.</returns>
+    protected virtual bool IsWinner(Player player) => this.Winner == player;
+
+    /// <summary>
+    /// Determines whether the specified player belongs to the winning party. Games which don't decide
+    /// their winners by party (e.g. the team based illusion temple) override this accordingly.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <returns><c>true</c>, if the player belongs to the winning party; otherwise, <c>false</c>.</returns>
+    protected virtual bool IsInWinningParty(Player player)
+        => this.Winner?.Party is { } winningParty && winningParty == player.Party;
 
     /// <summary>
     /// Saves the ranking of this game.
@@ -840,6 +905,21 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
         await this.MovePlayersToSafezoneAsync().ConfigureAwait(false);
 
         await this.DisposeAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Frees the map of this game. Every run of a game creates its own map instance, and the NPCs on it
+    /// are registered for configuration changes, which would keep the map alive for as long as the server runs.
+    /// </summary>
+    private async ValueTask TearDownMapAsync()
+    {
+        // Players which weren't part of the game (e.g. a game master) may still be on the map.
+        foreach (var player in this.Map.GetPlayers())
+        {
+            await player.WarpToSafezoneAsync().ConfigureAwait(false);
+        }
+
+        await this.Map.TearDownAsync().ConfigureAwait(false);
     }
 
     private async ValueTask MovePlayersToSafezoneAsync()

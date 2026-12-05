@@ -17,12 +17,32 @@ public partial class ItemDefinition
     /// <summary>
     /// Gets or sets the (Sub-)Id of this item. Must be unique in an item group.
     /// </summary>
+    [Display(AutoGenerateField = true)]
     public short Number { get; set; }
 
     /// <summary>
     /// Gets or sets the item slot where it can get equipped.
     /// </summary>
     public virtual ItemSlotType? ItemSlot { get; set; }
+
+    /// <summary>
+    /// Gets or sets the stat profile: the item formulas of this item.
+    /// Without one, the item has the formulas of the profile "default". A new configuration and the update which adds
+    /// the profiles give each item the profile of its kind.
+    /// </summary>
+    public virtual ItemStatProfile? StatProfile { get; set; }
+
+    /// <summary>
+    /// Gets or sets a fixed bonus which an excellent item of this kind gets on its damage and magic power,
+    /// instead of the excellent part of its stat profile. 0 means the excellent part applies.
+    /// </summary>
+    public byte ExcellentBonus { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether an excellent item of this kind needs a higher level,
+    /// by the <see cref="ItemStatProfile.ExcellentLevelAdd"/> of its stat profile.
+    /// </summary>
+    public bool ExcellentRaisesLevel { get; set; } = true;
 
     /// <summary>
     /// Gets or sets the width of the Item.
@@ -100,9 +120,40 @@ public partial class ItemDefinition
     public bool IsRepairable { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets a value indicating whether an expired time-limited item of this kind can be sold to
+    /// an NPC merchant, even if <see cref="IsSellableToNpc"/> doesn't allow it.
+    /// </summary>
+    /// <remarks>
+    /// The items which are rented in the cash shop can't be sold while they are valid, but once they
+    /// expired. Together with <see cref="IsDroppable"/> and <see cref="IsSellableToNpc"/> it decides
+    /// whether the player can get rid of such an item.
+    /// </remarks>
+    public bool IsSellableWhenExpired { get; set; }
+
+    /// <summary>
     /// Gets or sets the name of the item.
     /// </summary>
     public LocalizedString Name { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether this item is active in the game.
+    /// </summary>
+    /// <remarks>
+    /// Inactive items stay in the configuration, but are not available in the game,
+    /// e.g. they are not dropped by monsters and not sold by merchants.
+    /// This allows to restrict the game to the features of a certain game version, e.g. a season,
+    /// without having to delete them.
+    /// </remarks>
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the version of the original game which introduced this item.
+    /// </summary>
+    /// <remarks>
+    /// It's informational and allows to activate or deactivate the content of certain game versions
+    /// in batches (see <see cref="IsActive"/>).
+    /// </remarks>
+    public GameVersion IntroducedIn { get; set; }
 
     /// <summary>
     /// Gets or sets the item drop level, which indicates the minimum monster lvl of which this item can be dropped.
@@ -128,12 +179,19 @@ public partial class ItemDefinition
     /// <summary>
     /// Gets or sets the item Group (0-15). TODO: Might change item groups to classes, and replace this by it.
     /// </summary>
+    [Display(AutoGenerateField = true)]
     public byte Group { get; set; }
 
     /// <summary>
     /// Gets or sets the value which defines the worth of an item in zen currency.
     /// </summary>
     public int Value { get; set; }
+
+    /// <summary>
+    /// Gets or sets the definition of how the price of this item is calculated.
+    /// When it's <c>null</c>, the price is calculated automatically, like for usual equipment.
+    /// </summary>
+    public virtual ItemPriceDefinition? PriceDefinition { get; set; }
 
     /// <summary>
     /// Gets or sets the formula to calculate the required experience for a specific pet level.
@@ -152,6 +210,16 @@ public partial class ItemDefinition
     /// Gets or sets the maximum number of sockets an instance of this item can have.
     /// </summary>
     public int MaximumSockets { get; set; }
+
+    /// <summary>
+    /// Gets or sets the table from which the number of sockets of a dropped instance of this item is selected.
+    /// </summary>
+    /// <remarks>
+    /// Values above <see cref="MaximumSockets"/> are never selected. If <c>null</c>, the number of sockets is
+    /// selected uniformly between 1 and <see cref="MaximumSockets"/>. A drop group can override it,
+    /// see <see cref="DropItemGroup.SocketCountTable"/>.
+    /// </remarks>
+    public virtual WeightedValueTable? SocketCountTable { get; set; }
 
     /// <summary>
     /// Gets or sets the skill which this items adds to the skill list while wearing or which can be learned by consuming this item.

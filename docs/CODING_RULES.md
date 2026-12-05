@@ -277,6 +277,21 @@ database. See [Architecture](../docs-website/docs/development/architecture.md).
   separate processes. When you change such an interface, update the
   [`Dapr`](../src/Dapr) glue with it.
 
+### Admin operations and agents
+
+Implement new admin functionality in the UI independent
+`MUnique.OpenMU.Web.AdminPanel.Operations` layer; Razor pages and REST controllers
+call that layer. Expose every operation through an MCP tool with a description,
+a minimum role and read-only, destructive and idempotent annotations. Link the
+tool with `[ExposesOperation(typeof(Service), nameof(Service.OperationAsync))]`,
+or mark the operation `[NotExposedToAgents("reason")]` when it has no useful agent
+equivalent, such as a graphical editor. Update the tool in the same change when
+an operation's parameters or meaning change. The parity and tool schema tests in
+`MUnique.OpenMU.Web.Tests/Mcp` enforce this for operations in the new layer.
+Existing UI-bound operations are migrated one area at a time; this rule does not
+require a retroactive rewrite. Phase one exposes only reads: adding write tools
+also requires the authorization, audit and preview safeguards of issue #1257.
+
 ## 8. Extend through the existing seam
 
 Before adding a special case to shared code, look for the extension point that
@@ -368,9 +383,13 @@ Text a player can see is localized. Don't put English strings in the code.
 The project uses [StyleCop.Analyzers](https://www.nuget.org/packages/StyleCop.Analyzers/)
 and the Visual Studio threading analyzers, configured in
 [`src/Directory.Build.props`](../src/Directory.Build.props) and
-[`src/.editorconfig`](../src/.editorconfig). **A change should not add warnings.**
-Fix the finding rather than suppressing it; if a suppression is genuinely right,
-explain why in a comment.
+[`src/.editorconfig`](../src/.editorconfig). **A change must not introduce any
+new build warnings — including analyzer warnings (SA, CA, CS, VSTHRD, etc.).**
+Build the solution (`dotnet build src/MUnique.OpenMU.sln`) after your change and
+verify the warning count did not increase. Fix every finding rather than
+suppressing it; if a suppression is genuinely right, explain why in a comment.
+Do not ignore, defer, or `#pragma warning disable` a warning without
+justification.
 
 StyleCop already enforces the copyright file header, the `using` directives
 after the file-scoped namespace, the `this.` prefix, XML documentation on exposed
@@ -395,6 +414,30 @@ members and one type per file — the warnings tell you what to fix. Beyond that
 * Give a chat command the minimum character status it actually needs, and be able
   to say why it needs it.
 
+### Web UI
+
+The Razor UIs have established patterns for the recurring elements. Follow them
+instead of writing a local variant.
+
+* **Reuse the shared components** from [`src/Web/Shared`](../src/Web/Shared):
+  `Pager` / `GridPager` for paging, `AutoForm` for generated editors, and the
+  modal, toast and `SearchInput` components. If one doesn't fit, extend it
+  rather than copying its markup into a page.
+* **Match the page patterns** around it: button variant (`btn-primary` for the
+  primary action, `btn-secondary` for secondary, `btn-danger` for destructive),
+  icon, spacing, disabled and loading state, order and confirmation. Start from
+  the closest existing page and keep its ARIA attributes.
+* **One label per action.** Reuse the existing `Resources` key instead of a
+  synonym, and keep the distinction the project already makes: *Save* persists
+  edits, *Reload* discards unsaved edits and re-reads stored data, *Refresh*
+  re-queries read-only or live data, *Discard changes* leaves without saving.
+* **Use Bootstrap the way the project does** (`nav-tabs` for tabs,
+  `table table-striped table-sm`, `text-end` for numbers, …) before adding
+  page-specific CSS to the `.razor.css`.
+
+When you change a shared component's look, update the pages which use it in the
+same change.
+
 ## 13. Test it, and document what a user would notice
 
 **Run your change before submitting it.** For anything non-trivial, say in the
@@ -402,7 +445,11 @@ pull request what you ran.
 
 * `dotnet test` for the affected projects under [`tests`](../tests). There is a
   project per area; find the existing tests that cover what you touched and run
-  them — they catch more than a fresh test written to pass.
+  them — they catch more than a fresh test written to pass. Build once, then
+  run the test projects with `--no-build` as long as the code didn't change in
+  between; every plain `dotnet test` repeats the build. Use the same
+  configuration for both, and build again after any code change (see
+  [`AGENTS.md`](../AGENTS.md#building-and-running-tests)).
 * Configuration data changes: `MUnique.OpenMU.Persistence.Initialization.Tests`,
   which runs the data initialization in memory — no database needed — and
   holds the per-feature data tests (see rule 4). The variant against a real

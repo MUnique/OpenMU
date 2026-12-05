@@ -4,6 +4,8 @@
 
 namespace MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
 
+using System.Runtime.CompilerServices;
+using System.Threading;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.PlugIns;
@@ -13,6 +15,8 @@ using MUnique.OpenMU.PlugIns;
 /// </summary>
 public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, ISupportCustomConfiguration<RecoverConsumeHandlerConfiguration>, ISupportDefaultCustomConfiguration
 {
+    private static readonly ConditionalWeakTable<Player, PendingRecoverySteps> PendingRecoveries = new();
+
     /// <summary>
     /// Gets or sets the configuration.
     /// </summary>
@@ -57,18 +61,19 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
 
         var configuration = this.Configuration ??= (RecoverConsumeHandlerConfiguration)this.CreateDefaultConfig();
 
-        var recoverPercentage = configuration.TotalRecoverPercentage + (item.Level * configuration.RecoverPercentageIncreaseByPotionLevel);
-        var additionalRecover = Math.Max(0, configuration.AdditionalRecoverMinusCharacterLevel - player.Attributes[Stats.Level]);
-        var totalRecoverAmount = (player.Attributes[this.MaximumAttribute] * recoverPercentage / 100.0) + additionalRecover;
-        var delayReduction = configuration.RecoverDelayReductionByPotionLevel * item.Level;
-        if (configuration.RecoverSteps.Count == 0 || delayReduction >= 1)
+        var totalRecoverAmount = this.CalculateTotalRecoverAmount(player, item, configuration);
+        var recoverSteps = this.GetRecoverSteps(item, configuration);
+
+        // As in the original, using another potion advances the pending recovery of the same attribute.
+        AdvancePendingRecoveries(player, this.CurrentAttribute);
+        if (recoverSteps.Count == 0)
         {
             player.Attributes[this.CurrentAttribute] = (uint)Math.Min(player.Attributes[this.MaximumAttribute], player.Attributes[this.CurrentAttribute] + totalRecoverAmount);
             await this.OnAfterRecoverAsync(player).ConfigureAwait(false);
         }
         else
         {
-            _ = this.RecoverByStepsAsync(player, delayReduction, configuration, totalRecoverAmount);
+            _ = this.RecoverByStepsAsync(player, recoverSteps, totalRecoverAmount, DateTime.UtcNow);
         }
 
         player.PotionCooldownUntil = DateTime.UtcNow.Add(this.Configuration.CooldownTime);
@@ -78,6 +83,7 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
     protected override bool CheckPreconditions(Player player, Item item)
     {
         return base.CheckPreconditions(player, item)
+               && item.Definition is not null
                && player.PotionCooldownUntil <= DateTime.UtcNow;
     }
 
@@ -91,29 +97,92 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
         return default;
     }
 
-    private async Task RecoverByStepsAsync(Player player, double delayReduction, RecoverConsumeHandlerConfiguration configuration, double totalRecoverAmount)
+    /// <summary>
+    /// Calculates the total amount recovered by this potion.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="item">The consumed item.</param>
+    /// <param name="configuration">The recovery configuration.</param>
+    /// <returns>The total recovery amount.</returns>
+    protected virtual double CalculateTotalRecoverAmount(Player player, Item item, RecoverConsumeHandlerConfiguration configuration)
     {
-        foreach (var step in configuration.RecoverSteps)
+        var recoverPercentage = configuration.TotalRecoverPercentage + (item.Level * configuration.RecoverPercentageIncreaseByPotionLevel);
+        return player.Attributes![this.MaximumAttribute] * recoverPercentage / 100.0;
+    }
+
+    /// <summary>
+    /// Gets the recovery steps for the consumed item.
+    /// </summary>
+    /// <param name="item">The consumed item.</param>
+    /// <param name="configuration">The recovery configuration.</param>
+    /// <returns>The recovery steps.</returns>
+    protected virtual ICollection<RecoverStep> GetRecoverSteps(Item item, RecoverConsumeHandlerConfiguration configuration)
+    {
+        return item.Level == 1 && configuration.RecoverStepsForItemLevelOne.Count > 0
+            ? configuration.RecoverStepsForItemLevelOne
+            : configuration.RecoverSteps;
+    }
+
+    private static void AdvancePendingRecoveries(Player player, AttributeDefinition attribute)
+    {
+        if (PendingRecoveries.TryGetValue(player, out var pendingRecoveries))
         {
-            if (!player.IsAlive || player.Attributes is not { } playerAttributes)
+            pendingRecoveries.Advance(attribute);
+        }
+    }
+
+    private async Task RecoverByStepsAsync(Player player, ICollection<RecoverStep> recoverSteps, double totalRecoverAmount, DateTime startedAt)
+    {
+        var nextStepAt = startedAt;
+        foreach (var step in recoverSteps)
+        {
+            if (!player.IsAlive
+                || player.Attributes is not { } playerAttributes
+                || playerAttributes[this.CurrentAttribute] >= playerAttributes[this.MaximumAttribute])
             {
                 break;
             }
 
-            var delay = TimeSpan.FromMilliseconds(step.Delay.TotalMilliseconds * (1.0 - delayReduction));
-            if (delay.TotalMilliseconds > 0)
+            nextStepAt = nextStepAt.Add(TimeSpan.FromMilliseconds(step.Delay.TotalMilliseconds));
+            var pendingRecoveries = PendingRecoveries.GetValue(player, _ => new PendingRecoverySteps());
+            var advanceSignal = pendingRecoveries.Register(this.CurrentAttribute);
+            try
             {
-                await Task.Delay(delay).ConfigureAwait(false);
+                var delay = nextStepAt - DateTime.UtcNow;
+                if (delay > TimeSpan.Zero)
+                {
+                    using var cancellationTokenSource = new CancellationTokenSource();
+                    var delayTask = Task.Delay(delay, cancellationTokenSource.Token);
+                    if (await Task.WhenAny(delayTask, advanceSignal.Task).ConfigureAwait(false) == delayTask)
+                    {
+                        await delayTask.ConfigureAwait(false);
+                    }
+                    else
+                    {
+                        await cancellationTokenSource.CancelAsync().ConfigureAwait(false);
+                    }
+                }
+            }
+            finally
+            {
+                pendingRecoveries.Unregister(this.CurrentAttribute, advanceSignal);
+            }
+
+            if (!player.IsAlive
+                || player.Attributes is not { } attributes
+                || attributes[this.CurrentAttribute] >= attributes[this.MaximumAttribute])
+            {
+                break;
             }
 
             var recoverAmount = totalRecoverAmount * (step.RecoverPercentage / 100.0);
-            playerAttributes[this.CurrentAttribute] = (uint)Math.Min(playerAttributes[this.MaximumAttribute], playerAttributes[this.CurrentAttribute] + recoverAmount);
+            attributes[this.CurrentAttribute] = (uint)Math.Min(attributes[this.MaximumAttribute], attributes[this.CurrentAttribute] + recoverAmount);
             await this.OnAfterRecoverAsync(player).ConfigureAwait(false);
         }
     }
 
     /// <summary>
-    /// The base class for health and mana /.
+    /// The base class for health and mana.
     /// </summary>
     public abstract class ManaHealthConsumeHandlerPlugIn : RecoverConsumeHandlerPlugIn
     {
@@ -127,30 +196,90 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
         {
             return new RecoverConsumeHandlerConfiguration
             {
-                TotalRecoverPercentage = this.Multiplier * 10,
-                AdditionalRecoverMinusCharacterLevel = (this.Multiplier + 1) * 50,
-                RecoverDelayReductionByPotionLevel = 1.0 / 16.0,
-                RecoverPercentageIncreaseByPotionLevel = 1,
+                TotalRecoverPercentage = (this.Multiplier + 1) * 10,
+                RecoverPercentageIncreaseByPotionLevel = 5,
                 CooldownTime = TimeSpan.FromSeconds(0.5),
+                RecoverStepsForItemLevelOne =
+                {
+                    new RecoverStep { Delay = TimeSpan.FromSeconds(1), RecoverPercentage = 54 },
+                    new RecoverStep { Delay = TimeSpan.FromSeconds(1), RecoverPercentage = 46 },
+                },
                 RecoverSteps =
                 {
-                    new RecoverStep
-                    {
-                        Delay = TimeSpan.FromMilliseconds(200),
-                        RecoverPercentage = 20,
-                    },
-                    new RecoverStep
-                    {
-                        Delay = TimeSpan.FromMilliseconds(600),
-                        RecoverPercentage = 60,
-                    },
-                    new RecoverStep
-                    {
-                        Delay = TimeSpan.FromMilliseconds(200),
-                        RecoverPercentage = 20,
-                    },
+                    new RecoverStep { Delay = TimeSpan.FromSeconds(1), RecoverPercentage = 34 },
+                    new RecoverStep { Delay = TimeSpan.FromSeconds(1), RecoverPercentage = 34 },
+                    new RecoverStep { Delay = TimeSpan.FromSeconds(1), RecoverPercentage = 32 },
                 },
             };
+        }
+
+        /// <inheritdoc />
+        protected override double CalculateTotalRecoverAmount(Player player, Item item, RecoverConsumeHandlerConfiguration configuration)
+        {
+            var itemValue = item.Definition!.Value;
+            var level = player.Attributes![Stats.Level];
+            var baseRecoverAmount = Math.Max(0, (itemValue * 10) - (level * 2));
+            var recoverPercentage = configuration.TotalRecoverPercentage + (item.Level * configuration.RecoverPercentageIncreaseByPotionLevel);
+            var maximumAttribute = player.Attributes![this.MaximumAttribute];
+            return baseRecoverAmount + (maximumAttribute * recoverPercentage / 100.0);
+        }
+    }
+
+    private sealed class PendingRecoverySteps
+    {
+        private readonly object _syncRoot = new();
+
+        private readonly Dictionary<AttributeDefinition, List<TaskCompletionSource>> _waitingSteps = new();
+
+        public TaskCompletionSource Register(AttributeDefinition attribute)
+        {
+            var signal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            lock (this._syncRoot)
+            {
+                if (!this._waitingSteps.TryGetValue(attribute, out var waitingSteps))
+                {
+                    waitingSteps = new List<TaskCompletionSource>();
+                    this._waitingSteps.Add(attribute, waitingSteps);
+                }
+
+                waitingSteps.Add(signal);
+            }
+
+            return signal;
+        }
+
+        public void Unregister(AttributeDefinition attribute, TaskCompletionSource signal)
+        {
+            lock (this._syncRoot)
+            {
+                if (this._waitingSteps.TryGetValue(attribute, out var waitingSteps))
+                {
+                    waitingSteps.Remove(signal);
+                    if (waitingSteps.Count == 0)
+                    {
+                        this._waitingSteps.Remove(attribute);
+                    }
+                }
+            }
+        }
+
+        public void Advance(AttributeDefinition attribute)
+        {
+            TaskCompletionSource[] waitingSteps;
+            lock (this._syncRoot)
+            {
+                if (!this._waitingSteps.TryGetValue(attribute, out var registeredSteps))
+                {
+                    return;
+                }
+
+                waitingSteps = registeredSteps.ToArray();
+            }
+
+            foreach (var waitingStep in waitingSteps)
+            {
+                waitingStep.TrySetResult();
+            }
         }
     }
 }

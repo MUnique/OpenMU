@@ -197,7 +197,7 @@ public abstract class AddMovementSpeedAttributesPlugInBase : UpdatePlugInBase
 
     private ItemLevelBonusTable GetOrCreateRunningMovementSpeedTable(IContext context, GameConfiguration gameConfiguration)
     {
-        if (gameConfiguration.ItemLevelBonusTables.FirstOrDefault(t => t.Name == RunningMovementSpeedTableName) is { } existingTable)
+        if (gameConfiguration.ItemLevelBonusTables.FirstOrDefault(t => t.Name.ValueInNeutralLanguage == RunningMovementSpeedTableName) is { } existingTable)
         {
             return existingTable;
         }
@@ -320,7 +320,7 @@ public abstract class AddMovementSpeedAttributesPlugInBase : UpdatePlugInBase
                 e => e.Number == (short)effectNumber
                      && e.SubType == (byte)(0xFF - type)
                      && Equals(e.Duration?.ConstantValue.Value, durationInSeconds)
-                     && Equals(e.Chance?.ConstantValue.Value, chance)
+                     && (e.Chance?.ConstantValue.Value ?? 0) == chance
                      && e.PowerUpDefinitions.FirstOrDefault()?.TargetAttribute == targetAttribute) is { } existingEffect)
         {
             return existingEffect;

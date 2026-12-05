@@ -1,4 +1,5 @@
 ﻿@page "/gameServer/{gameServerId:int}/map/{mapId:guid}"
+@attribute [Authorize(Policy = AdminPolicies.Operator)]
 @implements IDisposable
 
 @using MUnique.OpenMU.Web.AdminPanel.Properties
@@ -108,7 +109,7 @@
             : NetworkAnalyzer.PlayerRoute;
 
         var maps = await context.GetMapsAsync();
-        this._mapName = maps.FirstOrDefault(m => m.Id == this.MapId)?.Definition.Name;
+        this._mapName = maps.FirstOrDefault(m => m.Id == this.MapId)?.Definition.Name.ToString();
 
         var uri = new Uri(this.NavigationManager.Uri);
         var query = QueryHelpers.ParseQuery(uri.Query);

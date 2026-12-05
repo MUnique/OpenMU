@@ -26,14 +26,13 @@ public class PreCalculatedPathFinder : IPathFinder
     public IList<PathResultNode>? FindPath(Point start, Point end, byte[,] terrain, bool includeSafezone, CancellationToken cancellationToken = default)
     {
         var result = new List<PathResultNode>();
-        Point nextStep;
-        while (this._nextSteps.TryGetValue(new PointCombination(start, end), out nextStep))
+        while (start != end && this._nextSteps.TryGetValue(new PointCombination(start, end), out var nextStep))
         {
             result.Add(new PathResultNode(nextStep, start));
             start = nextStep;
         }
 
-        if (result.Count == 0 || nextStep != end)
+        if (result.Count == 0 || start != end)
         {
             return null;
         }

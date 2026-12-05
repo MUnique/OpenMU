@@ -32,7 +32,7 @@ public class AppearanceChangedExtendedPlugIn : IAppearanceChangedPlugIn
     public AppearanceChangedExtendedPlugIn(RemotePlayer player) => this._player = player;
 
     /// <inheritdoc/>
-    public async ValueTask AppearanceChangedAsync(Player changedPlayer, Item item, bool isEquipped)
+    public async ValueTask AppearanceChangedAsync(Player changedPlayer, Item changedItem, bool isEquipped)
     {
         var connection = this._player.Connection;
         if (connection is null || changedPlayer.Inventory is null)
@@ -40,14 +40,26 @@ public class AppearanceChangedExtendedPlugIn : IAppearanceChangedPlugIn
             return;
         }
 
+        var isShown = isEquipped && changedItem.IsShownInAppearance(DateTime.UtcNow);
+        var change = new ExtendedAppearanceChange
+        {
+            ItemGroup = (byte)((isShown ? changedItem.Definition?.Group : 0xFF) ?? 0xFF),
+            ItemNumber = (ushort)(changedItem.Definition?.Number ?? 0xFFFF),
+            ItemLevel = changedItem.Level,
+            ExcellentFlags = (byte)(ItemSerializerHelper.GetExcellentByte(changedItem) | ItemSerializerHelper.GetFenrirByte(changedItem)),
+            AncientDiscriminator = (byte)(changedItem.ItemSetGroups.FirstOrDefault(set => set.AncientSetDiscriminator != 0)?.AncientSetDiscriminator ?? 0),
+        };
+        this._player.GameContext.PlugInManager?.GetPlugInPoint<IExtendedAppearanceChangingPlugIn>()
+            ?.AppearanceChanging(changedPlayer, changedItem, isShown, change);
+
         await connection.SendAppearanceChangedExtendedAsync(
             changedPlayer.GetId(this._player),
-            item.ItemSlot,
-            (byte)((isEquipped ? item.Definition?.Group : 0xFF) ?? 0xFF),
-            (ushort)(item.Definition?.Number ?? 0xFFFF),
-            item.Level,
-            (byte)(ItemSerializerHelper.GetExcellentByte(item) | ItemSerializerHelper.GetFenrirByte(item)),
-            (byte)(item.ItemSetGroups.FirstOrDefault(set => set.AncientSetDiscriminator != 0)?.AncientSetDiscriminator ?? 0),
+            changedItem.ItemSlot,
+            change.ItemGroup,
+            change.ItemNumber,
+            change.ItemLevel,
+            change.ExcellentFlags,
+            change.AncientDiscriminator,
             changedPlayer.SelectedCharacter?.HasFullAncientSetEquipped() is true)
             .ConfigureAwait(false);
     }

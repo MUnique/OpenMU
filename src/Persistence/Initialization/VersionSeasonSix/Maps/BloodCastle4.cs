@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Maps;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.Initialization.Skills;
 
 /// <summary>
@@ -142,7 +143,7 @@ internal class BloodCastle4 : BloodCastleBase
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 113;
-            monster.Designation = "Chief Skeleton Warrior 4";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.ChiefSkeletonWarrior4);
             monster.MoveRange = 3;
             monster.AttackRange = 1;
             monster.ViewRange = 3;
@@ -153,17 +154,17 @@ internal class BloodCastle4 : BloodCastleBase
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
-                { Stats.Level, 76 },
-                { Stats.MaximumHealth, 17000 },
-                { Stats.MinimumPhysBaseDmg, 260 },
-                { Stats.MaximumPhysBaseDmg, 290 },
-                { Stats.DefenseBase, 210 },
-                { Stats.AttackRatePvm, 460 },
-                { Stats.DefenseRatePvm, 150 },
-                { Stats.PoisonResistance, 6f / 255 },
-                { Stats.IceResistance, 6f / 255 },
-                { Stats.FireResistance, 6f / 255 },
-                { Stats.LightningResistance, 6f / 255 },
+                { Stats.Level, 64 },
+                { Stats.MaximumHealth, 7500 },
+                { Stats.MinimumPhysBaseDmg, 180 },
+                { Stats.MaximumPhysBaseDmg, 220 },
+                { Stats.DefenseBase, 150 },
+                { Stats.AttackRatePvm, 340 },
+                { Stats.DefenseRatePvm, 98 },
+                { Stats.IceResistance, 4 },
+                { Stats.PoisonResistance, 4 },
+                { Stats.LightningResistance, 4 },
+                { Stats.FireResistance, 4 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -174,7 +175,7 @@ internal class BloodCastle4 : BloodCastleBase
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 114;
-            monster.Designation = "Chief Skeleton Archer 4";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.ChiefSkeletonArcher4);
             monster.MoveRange = 3;
             monster.AttackRange = 5;
             monster.ViewRange = 7;
@@ -185,17 +186,17 @@ internal class BloodCastle4 : BloodCastleBase
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
-                { Stats.Level, 81 },
-                { Stats.MaximumHealth, 20000 },
-                { Stats.MinimumPhysBaseDmg, 320 },
-                { Stats.MaximumPhysBaseDmg, 350 },
-                { Stats.DefenseBase, 270 },
-                { Stats.AttackRatePvm, 520 },
-                { Stats.DefenseRatePvm, 160 },
-                { Stats.PoisonResistance, 6f / 255 },
-                { Stats.IceResistance, 6f / 255 },
-                { Stats.FireResistance, 6f / 255 },
-                { Stats.LightningResistance, 6f / 255 },
+                { Stats.Level, 69 },
+                { Stats.MaximumHealth, 9500 },
+                { Stats.MinimumPhysBaseDmg, 200 },
+                { Stats.MaximumPhysBaseDmg, 240 },
+                { Stats.DefenseBase, 170 },
+                { Stats.AttackRatePvm, 380 },
+                { Stats.DefenseRatePvm, 110 },
+                { Stats.IceResistance, 4 },
+                { Stats.PoisonResistance, 4 },
+                { Stats.LightningResistance, 4 },
+                { Stats.FireResistance, 4 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -206,7 +207,7 @@ internal class BloodCastle4 : BloodCastleBase
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 115;
-            monster.Designation = "Dark Skull Soldier 4";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.DarkSkullSoldier4);
             monster.MoveRange = 3;
             monster.AttackRange = 1;
             monster.ViewRange = 3;
@@ -217,17 +218,17 @@ internal class BloodCastle4 : BloodCastleBase
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
-                { Stats.Level, 86 },
-                { Stats.MaximumHealth, 25000 },
-                { Stats.MinimumPhysBaseDmg, 390 },
-                { Stats.MaximumPhysBaseDmg, 420 },
-                { Stats.DefenseBase, 360 },
-                { Stats.AttackRatePvm, 580 },
-                { Stats.DefenseRatePvm, 195 },
-                { Stats.PoisonResistance, 6f / 255 },
-                { Stats.IceResistance, 6f / 255 },
-                { Stats.FireResistance, 6f / 255 },
-                { Stats.LightningResistance, 6f / 255 },
+                { Stats.Level, 75 },
+                { Stats.MaximumHealth, 12000 },
+                { Stats.MinimumPhysBaseDmg, 220 },
+                { Stats.MaximumPhysBaseDmg, 260 },
+                { Stats.DefenseBase, 190 },
+                { Stats.AttackRatePvm, 440 },
+                { Stats.DefenseRatePvm, 130 },
+                { Stats.IceResistance, 4 },
+                { Stats.PoisonResistance, 4 },
+                { Stats.LightningResistance, 4 },
+                { Stats.FireResistance, 4 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -238,7 +239,7 @@ internal class BloodCastle4 : BloodCastleBase
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 116;
-            monster.Designation = "Giant Ogre 4";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.GiantOgre4);
             monster.MoveRange = 3;
             monster.AttackRange = 5;
             monster.ViewRange = 7;
@@ -250,17 +251,17 @@ internal class BloodCastle4 : BloodCastleBase
             monster.AttackSkill = this.GameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.EnergyBall);
             var attributes = new Dictionary<AttributeDefinition, float>
             {
-                { Stats.Level, 90 },
-                { Stats.MaximumHealth, 32000 },
-                { Stats.MinimumPhysBaseDmg, 440 },
-                { Stats.MaximumPhysBaseDmg, 500 },
-                { Stats.DefenseBase, 400 },
-                { Stats.AttackRatePvm, 660 },
-                { Stats.DefenseRatePvm, 230 },
-                { Stats.PoisonResistance, 6f / 255 },
-                { Stats.IceResistance, 6f / 255 },
-                { Stats.FireResistance, 6f / 255 },
-                { Stats.LightningResistance, 6f / 255 },
+                { Stats.Level, 79 },
+                { Stats.MaximumHealth, 15000 },
+                { Stats.MinimumPhysBaseDmg, 250 },
+                { Stats.MaximumPhysBaseDmg, 290 },
+                { Stats.DefenseBase, 210 },
+                { Stats.AttackRatePvm, 500 },
+                { Stats.DefenseRatePvm, 150 },
+                { Stats.IceResistance, 4 },
+                { Stats.PoisonResistance, 4 },
+                { Stats.LightningResistance, 4 },
+                { Stats.FireResistance, 4 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -271,7 +272,7 @@ internal class BloodCastle4 : BloodCastleBase
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 117;
-            monster.Designation = "Red Skeleton Knight 4";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.RedSkeletonKnight4);
             monster.MoveRange = 3;
             monster.AttackRange = 1;
             monster.ViewRange = 3;
@@ -282,17 +283,17 @@ internal class BloodCastle4 : BloodCastleBase
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
-                { Stats.Level, 94 },
-                { Stats.MaximumHealth, 38000 },
-                { Stats.MinimumPhysBaseDmg, 480 },
-                { Stats.MaximumPhysBaseDmg, 540 },
-                { Stats.DefenseBase, 450 },
-                { Stats.AttackRatePvm, 720 },
-                { Stats.DefenseRatePvm, 260 },
-                { Stats.PoisonResistance, 6f / 255 },
-                { Stats.IceResistance, 6f / 255 },
-                { Stats.FireResistance, 6f / 255 },
-                { Stats.LightningResistance, 6f / 255 },
+                { Stats.Level, 82 },
+                { Stats.MaximumHealth, 18000 },
+                { Stats.MinimumPhysBaseDmg, 270 },
+                { Stats.MaximumPhysBaseDmg, 320 },
+                { Stats.DefenseBase, 290 },
+                { Stats.AttackRatePvm, 560 },
+                { Stats.DefenseRatePvm, 170 },
+                { Stats.IceResistance, 4 },
+                { Stats.PoisonResistance, 4 },
+                { Stats.LightningResistance, 4 },
+                { Stats.FireResistance, 4 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -303,7 +304,7 @@ internal class BloodCastle4 : BloodCastleBase
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 118;
-            monster.Designation = "Magic Skeleton 4";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.MagicSkeleton4);
             monster.MoveRange = 4;
             monster.AttackRange = 4;
             monster.ViewRange = 6;
@@ -315,17 +316,17 @@ internal class BloodCastle4 : BloodCastleBase
             monster.AttackSkill = this.GameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.MonsterSkill);
             var attributes = new Dictionary<AttributeDefinition, float>
             {
-                { Stats.Level, 99 },
-                { Stats.MaximumHealth, 47000 },
-                { Stats.MinimumPhysBaseDmg, 530 },
-                { Stats.MaximumPhysBaseDmg, 580 },
-                { Stats.DefenseBase, 500 },
-                { Stats.AttackRatePvm, 840 },
-                { Stats.DefenseRatePvm, 280 },
-                { Stats.PoisonResistance, 9f / 255 },
-                { Stats.IceResistance, 9f / 255 },
-                { Stats.FireResistance, 9f / 255 },
-                { Stats.LightningResistance, 9f / 255 },
+                { Stats.Level, 84 },
+                { Stats.MaximumHealth, 24000 },
+                { Stats.MinimumPhysBaseDmg, 300 },
+                { Stats.MaximumPhysBaseDmg, 350 },
+                { Stats.DefenseBase, 360 },
+                { Stats.AttackRatePvm, 640 },
+                { Stats.DefenseRatePvm, 200 },
+                { Stats.IceResistance, 7 },
+                { Stats.PoisonResistance, 7 },
+                { Stats.LightningResistance, 7 },
+                { Stats.FireResistance, 7 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);

@@ -219,6 +219,9 @@
   <data name="NoKalimaGateOnEventMap" xml:space="preserve">
     <value>Cannot create kalima gate on event map.</value>
   </data>
+  <data name="NoKalimaGateInKalima" xml:space="preserve">
+    <value>Cannot create kalima gate in Kalima.</value>
+  </data>
   <data name="NoKalimaGateInSafezone" xml:space="preserve">
     <value>Cannot create kalima gate in safe zone.</value>
   </data>
@@ -477,6 +480,9 @@
   <data name="PickupLimitReached" xml:space="preserve">
     <value>Limit reached for '{0}'.</value>
   </data>
+  <data name="MoneyPickupLimitReached" xml:space="preserve">
+    <value>You can't carry more zen.</value>
+  </data>
   <data name="NotEnoughMoneyToEnter" xml:space="preserve">
     <value>Not enough zen to enter {0}.</value>
   </data>
@@ -504,11 +510,56 @@
   <data name="MiniGameForceStartInitiatedFormat" xml:space="preserve">
     <value>{0} will start soon.</value>
   </data>
+  <data name="MiniGameForceStartUnavailableFormat" xml:space="preserve">
+    <value>The {0} event is not available on this game server.</value>
+  </data>
   <data name="KillAllMonstersFormat" xml:space="preserve">
     <value>Killed {0} monster(s).</value>
   </data>
   <data name="TalkingNotImplementedFormat" xml:space="preserve">
     <value>Talking to this NPC ({0}, {1}) is not implemented yet.</value>
+  </data>
+  <data name="IllusionTempleRelicPickedUpFormat" xml:space="preserve">
+    <value>{0} has taken the holy relic!</value>
+  </data>
+  <data name="IllusionTempleRelicDroppedFormat" xml:space="preserve">
+    <value>{0} dropped the holy relic!</value>
+  </data>
+  <data name="IllusionTempleScoreFormat" xml:space="preserve">
+    <value>Score - Allied Forces: {0} | Illusion Forces: {1}</value>
+  </data>
+  <data name="IllusionTempleStatueSpawnedMessage" xml:space="preserve">
+    <value>A new sacred relic has appeared!</value>
+  </data>
+  <data name="MiniGameEnterFailed" xml:space="preserve">
+    <value>You can't enter this event.</value>
+  </data>
+  <data name="MiniGameNotConfigured" xml:space="preserve">
+    <value>This event isn't configured on this server and can't be started.</value>
+  </data>
+  <data name="MiniGameCharacterLevelTooLowFormat" xml:space="preserve">
+    <value>Your level is too low. You need to be at least level {0} to enter this event.</value>
+  </data>
+  <data name="MiniGameCharacterLevelTooHighFormat" xml:space="preserve">
+    <value>Your level is too high. You need to be at most level {0} to enter this event.</value>
+  </data>
+  <data name="MiniGameTicketRequired" xml:space="preserve">
+    <value>You need a ticket to enter this event.</value>
+  </data>
+  <data name="MiniGameEntranceFeeRequiredFormat" xml:space="preserve">
+    <value>You need {0} zen to enter this event.</value>
+  </data>
+  <data name="MiniGamePlayerKillersCantEnter" xml:space="preserve">
+    <value>Killers can't enter!</value>
+  </data>
+  <data name="MiniGameNotDuringGuildWar" xml:space="preserve">
+    <value>You can't enter this event during a guild war.</value>
+  </data>
+  <data name="MiniGameNotOpenFormat" xml:space="preserve">
+    <value>{0} is not open right now.</value>
+  </data>
+  <data name="IllusionTempleBattleStartedMessage" xml:space="preserve">
+    <value>The battle has begun!</value>
   </data>
   <data name="BloodCastleCrystalStatusDestroyed" xml:space="preserve">
     <value>{0} has destroyed the Crystal Statue!</value>
@@ -635,6 +686,9 @@
   </data>
   <data name="MissingMapRequirement" xml:space="preserve">
     <value>Missing requirement to enter the map: {0}</value>
+  </data>
+  <data name="MissingWarpRequirement" xml:space="preserve">
+    <value>Missing requirement for this warp: {0}</value>
   </data>
   <data name="UnexpectedErrorDuringClosingTrade" xml:space="preserve">
     <value>An unexpected error occured during closing the trade.</value>
@@ -913,6 +967,114 @@ Used Fruit Points: {16}
 Used Neg Fruit Points: {17}
 Inventory Extensions: {18}</value>
   </data>
+  <data name="CrywolfNotify1" xml:space="preserve">
+    <value>Balgass has joined forces with Kundun's army and is preparing to attack the Crywolf Fortress.</value>
+  </data>
+  <data name="CrywolfNotify2" xml:space="preserve">
+    <value>The army of Balgass is ready to attack the Crywolf Fortress.</value>
+  </data>
+  <data name="CrywolfReady" xml:space="preserve">
+    <value>The army of Balgass is marching towards the Crywolf Fortress.</value>
+  </data>
+  <data name="CrywolfStart" xml:space="preserve">
+    <value>The army of Balgass attacks the Crywolf Fortress!</value>
+  </data>
+  <data name="CrywolfContractsStartInMinutes" xml:space="preserve">
+    <value>The contracts of the wolf altars begin in {0} minute(s).</value>
+  </data>
+  <data name="CrywolfContractsStartInSeconds" xml:space="preserve">
+    <value>The contracts of the wolf altars begin in {0} second(s).</value>
+  </data>
+  <data name="CrywolfAttackStartsInMinutes" xml:space="preserve">
+    <value>The army of Balgass attacks in {0} minute(s).</value>
+  </data>
+  <data name="CrywolfAttackStartsInSeconds" xml:space="preserve">
+    <value>The army of Balgass attacks in {0} second(s).</value>
+  </data>
+  <data name="CrywolfNoAltarContracted" xml:space="preserve">
+    <value>Without the protection of the Muses, the statue of the holy wolf will be stolen.</value>
+  </data>
+  <data name="CrywolfStatueAttack" xml:space="preserve">
+    <value>The army of Balgass starts attacking the statue of the holy wolf!</value>
+  </data>
+  <data name="CrywolfBalgassAppeared" xml:space="preserve">
+    <value>Balgass is coming! Protect the statue of the holy wolf!</value>
+  </data>
+  <data name="CrywolfBalgassDefeated" xml:space="preserve">
+    <value>Balgass has been defeated with the help of the heroes!</value>
+  </data>
+  <data name="CrywolfBalgassAlive" xml:space="preserve">
+    <value>Balgass stayed alive until the end of the battle.</value>
+  </data>
+  <data name="CrywolfDefenseSucceeded" xml:space="preserve">
+    <value>Defending has been successful! The statue of the holy wolf has been protected.</value>
+  </data>
+  <data name="CrywolfDefenseFailed" xml:space="preserve">
+    <value>Defending has failed! The statue of the holy wolf has been taken over by Balgass.</value>
+  </data>
+  <data name="CrywolfRankResult" xml:space="preserve">
+    <value>Your MvP rank is {0}. You received {1} experience points.</value>
+  </data>
+  <data name="CrywolfCurrentScore" xml:space="preserve">
+    <value>Your current MvP score is {0}.</value>
+  </data>
+  <data name="CrywolfBalgassKilled" xml:space="preserve">
+    <value>Balgass has been killed by {0}!</value>
+  </data>
+  <data name="CrywolfDarkElfKilled" xml:space="preserve">
+    <value>The Dark Elf leader ({0}) of the army of Balgass has been killed by {1}!</value>
+  </data>
+  <data name="CrywolfContractAttempt" xml:space="preserve">
+    <value>{0} is trying to contract the altar ({1})!</value>
+  </data>
+  <data name="CrywolfContractAttemptInfo" xml:space="preserve">
+    <value>The contract is valid in {0} seconds. Do not move until it is completed.</value>
+  </data>
+  <data name="CrywolfContractValid" xml:space="preserve">
+    <value>You are connected to the altar ({0}) of the holy wolf.</value>
+  </data>
+  <data name="CrywolfContractValidToOthers" xml:space="preserve">
+    <value>{0} connected the Muse to the altar ({1}) of the holy wolf.</value>
+  </data>
+  <data name="CrywolfContractCancelled" xml:space="preserve">
+    <value>The connection to the altar ({0}) has been cancelled.</value>
+  </data>
+  <data name="CrywolfAltarCooldown" xml:space="preserve">
+    <value>The altar ({0}) of the holy wolf can not be contracted yet.</value>
+  </data>
+  <data name="CrywolfContractWrongPosition" xml:space="preserve">
+    <value>You have to stand on the altar ({0}) of the holy wolf to contract it.</value>
+  </data>
+  <data name="CrywolfContractRequirement" xml:space="preserve">
+    <value>Contracting an altar requires a Muse of level {0} or higher.</value>
+  </data>
+  <data name="CrywolfBarrierCreated" xml:space="preserve">
+    <value>The barrier of the statue of the holy wolf has been created.</value>
+  </data>
+  <data name="CrywolfBarrierDisappeared" xml:space="preserve">
+    <value>The barrier of the statue of the holy wolf has disappeared.</value>
+  </data>
+  <data name="CrywolfBarrierStatus" xml:space="preserve">
+    <value>Muses protecting the statue of the holy wolf: {0}, barrier: {1}%.</value>
+  </data>
+  <data name="CrywolfBattleOnOtherServer" xml:space="preserve">
+    <value>The battle of the Crywolf Fortress takes place on another server.</value>
+  </data>
+  <data name="CrywolfRunsOnOtherServer" xml:space="preserve">
+    <value>The crywolf event runs on the game server {0}.</value>
+  </data>
+  <data name="CrywolfNotActive" xml:space="preserve">
+    <value>The crywolf event is not active.</value>
+  </data>
+  <data name="CrywolfProceeds" xml:space="preserve">
+    <value>The crywolf event proceeds from the state {0}.</value>
+  </data>
+  <data name="CrywolfAltarNotAvailable" xml:space="preserve">
+    <value>The altar ({0}) of the holy wolf can not be contracted now.</value>
+  </data>
+  <data name="CrywolfContractMounted" xml:space="preserve">
+    <value>An altar can not be contracted on a mount.</value>
+  </data>
   <data name="GoblinPointsForPlayTime" xml:space="preserve">
     <value>You received {0} Goblin Points for your play time.</value>
   </data>
@@ -924,5 +1086,173 @@ Inventory Extensions: {18}</value>
   </data>
   <data name="CashShopCharacterClassUnlocked" xml:space="preserve">
     <value>You can now create a character of the class {0}.</value>
+  </data>
+  <data name="ShopCurrencyZen" xml:space="preserve">
+    <value>Zen</value>
+  </data>
+  <data name="ShopCurrencyWCoinC" xml:space="preserve">
+    <value>WCoin (C)</value>
+  </data>
+  <data name="ShopCurrencyWCoinP" xml:space="preserve">
+    <value>WCoin (P)</value>
+  </data>
+  <data name="ShopCurrencyGoblinPoints" xml:space="preserve">
+    <value>Goblin Points</value>
+  </data>
+  <data name="PlayerShopCurrencyNotAllowed" xml:space="preserve">
+    <value>Prices in {0} are not allowed in personal stores.</value>
+  </data>
+  <data name="PlayerShopPriceTooHigh" xml:space="preserve">
+    <value>The price can be at most {0} {1}.</value>
+  </data>
+  <data name="PlayerShopNotEnoughCurrency" xml:space="preserve">
+    <value>You need {0} {1} to buy this item.</value>
+  </data>
+  <data name="PlayerShopItemPriceNotPayableExactly" xml:space="preserve">
+    <value>Your items can't pay exactly {0} {1}. Bundles are not split, and there is no change.</value>
+  </data>
+  <data name="PlayerShopCoinsReceived" xml:space="preserve">
+    <value>You received {0} {1} for an item of your store.</value>
+  </data>
+  <data name="PlayerShopCoinsPaid" xml:space="preserve">
+    <value>You paid {0} {1}.</value>
+  </data>
+  <data name="PlayerShopPriceCommandUsage" xml:space="preserve">
+    <value>Usage: {0} [position 1-32] [amount] [currency]. Without arguments, the prices of your store are listed.</value>
+  </data>
+  <data name="PlayerShopUnknownCurrency" xml:space="preserve">
+    <value>Unknown currency '{0}'. Available: {1}.</value>
+  </data>
+  <data name="PlayerShopCloseToChangePrices" xml:space="preserve">
+    <value>Close your store to change its prices.</value>
+  </data>
+  <data name="PlayerShopPriceSet" xml:space="preserve">
+    <value>The price of the item at position {0} is now {1} {2}.</value>
+  </data>
+  <data name="PlayerShopPriceRemoved" xml:space="preserve">
+    <value>The price of the item at position {0} has been removed.</value>
+  </data>
+  <data name="PlayerShopPriceItemNotFound" xml:space="preserve">
+    <value>There is no item at position {0} of your store.</value>
+  </data>
+  <data name="PlayerShopPriceLevelTooLow" xml:space="preserve">
+    <value>Your character level is too low to sell items in a personal store.</value>
+  </data>
+  <data name="PlayerShopIsEmpty" xml:space="preserve">
+    <value>Your store is empty.</value>
+  </data>
+  <data name="PlayerShopPriceListEntry" xml:space="preserve">
+    <value>#{0} {1} - {2} {3}</value>
+  </data>
+  <data name="PlayerShopPriceListEntryWithoutPrice" xml:space="preserve">
+    <value>#{0} {1} - no price</value>
+  </data>
+  <data name="ItemBoxRequiresLevel" xml:space="preserve">
+    <value>You need to be level {0} to open this box.</value>
+  </data>
+  <data name="DiscordLinkCode" xml:space="preserve">
+    <value>Your code to link Discord is {0}. In Discord, choose the command /link of the bot from the list and enter the code within {1} minutes.</value>
+  </data>
+  <data name="DiscordLinked" xml:space="preserve">
+    <value>Your account is linked to the Discord user {0}, who appears as {1}. Use /discord unlink to remove the link.</value>
+  </data>
+  <data name="DiscordNotLinked" xml:space="preserve">
+    <value>Your account isn't linked to Discord. Use /discord link to get a code for linking.</value>
+  </data>
+  <data name="DiscordUnlinked" xml:space="preserve">
+    <value>Your account isn't linked to Discord anymore.</value>
+  </data>
+  <data name="WorldChatMessage" xml:space="preserve">
+    <value>[World] {0}: {1}</value>
+  </data>
+  <data name="GuildChatMirrored" xml:space="preserve">
+    <value>The chat of your guild is mirrored to Discord. Members who linked their Discord user can read and write it there.</value>
+  </data>
+  <data name="AllianceChatMirrored" xml:space="preserve">
+    <value>The chat of your alliance is mirrored to Discord. Members who linked their Discord user can read and write it there.</value>
+  </data>
+  <data name="DiscordNotifications" xml:space="preserve">
+    <value>Direct messages in Discord about: {0}. Turn them on or off with /discord notify login, letter or friend.</value>
+  </data>
+  <data name="MapIsNotActive" xml:space="preserve">
+    <value>This map is not available.</value>
+  </data>
+  <data name="WarpOnlyForGameMasters" xml:space="preserve">
+    <value>This warp is only available to game masters.</value>
+  </data>
+  <data name="ItemCantBeUsedOnThisMap" xml:space="preserve">
+    <value>This item can't be used on this map.</value>
+  </data>
+  <data name="ItemsWaitForSpace" xml:space="preserve">
+    <value>{0} item(s) wait for space in your inventory. They are put into it as soon as they fit:</value>
+  </data>
+  <data name="NoWaitingItems" xml:space="preserve">
+    <value>No items wait for space in your inventory.</value>
+  </data>
+  <data name="WaitingItemDelivered" xml:space="preserve">
+    <value>{0} was put into your inventory.</value>
+  </data>
+  <data name="MoreWaitingItems" xml:space="preserve">
+    <value>... and {0} more. /waiting lists more of them.</value>
+  </data>
+  <data name="CantDeleteCharacterWithWaitingItems" xml:space="preserve">
+    <value>Can't delete a character while items wait for space in its inventory. Enter the game with it and make room first.</value>
+  </data>
+  <data name="MoreWaitingItemsNotNamed" xml:space="preserve">
+    <value>... and {0} more.</value>
+  </data>
+  <data name="CantDeleteCharacterWithUndeliverableWaitingItems" xml:space="preserve">
+    <value>Can't delete a character while items wait for it whose item type doesn't exist anymore. Please ask an admin.</value>
+  </data>
+  <data name="ItemHasExpired" xml:space="preserve">
+    <value>{0} has expired.</value>
+  </data>
+  <data name="TimeLimitedItemCannotBeMixed" xml:space="preserve">
+    <value>A time-limited item can't be used here.</value>
+  </data>
+  <data name="QuestZenLimitReached" xml:space="preserve">
+    <value>You have reached your Zen limit. Can't complete the quest.</value>
+  </data>
+  <data name="SameItemAlreadyInUse" xml:space="preserve">
+    <value>An item of the same kind is already in use. Stop using it first, and then try again.</value>
+  </data>
+  <data name="MobilityTalismanPlaceSaved" xml:space="preserve">
+    <value>The place has been saved. Use the talisman again to return to it.</value>
+  </data>
+  <data name="MobilityTalismanNoPlaceSaved" xml:space="preserve">
+    <value>No place has been saved with a Talisman of Mobility.</value>
+  </data>
+  <data name="LandOfTrialsClosed" xml:space="preserve">
+    <value>The Land of Trials is only open to the alliance of the castle owner.</value>
+  </data>
+  <data name="MobilityTalismanReturnBlocked" xml:space="preserve">
+    <value>The way back to the saved place is blocked by a closed gate.</value>
+  </data>
+  <data name="MobilityTalismanReturnPending" xml:space="preserve">
+    <value>Another Talisman of Mobility still has to return to the saved place. Use it first.</value>
+  </data>
+  <data name="CastleSiegeWarpNotPossible" xml:space="preserve">
+    <value>You can't warp onto the siege map while the battle is running.</value>
+  </data>
+  <data name="LordsMixOnlyForCastleOwner" xml:space="preserve">
+    <value>Only the guild master of the guild which owns the castle can use the Lord's Mix.</value>
+  </data>
+  <data name="LordsMixLimitReached" xml:space="preserve">
+    <value>The limit of the Lord's Mix is reached; it can be used again in the next period.</value>
+  </data>
+  <data name="TradeZenChangeRefused" xml:space="preserve">
+    <value>You can't change the Zen of the trade, the Zen in the window would exceed your Zen limit. Cancel the trade to get it back.</value>
+  </data>
+  <data name="TradeZenLimitReached" xml:space="preserve">
+    <value>Trade cancelled: the received Zen would exceed your Zen limit.</value>
+  </data>
+  <data name="TradeZenLimitReachedByPartner" xml:space="preserve">
+    <value>Trade cancelled: {0} can't receive that much Zen, it would exceed the Zen limit.</value>
+  </data>
+  <data name="MossMerchantHasNoReward" xml:space="preserve">
+    <value>The merchant has no reward for you right now.</value>
+  </data>
+  <data name="MossMerchantRareReward" xml:space="preserve">
+    <value>{0} won a rare item from Moss the Gambler!</value>
   </data>
 </root>

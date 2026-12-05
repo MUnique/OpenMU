@@ -50,6 +50,8 @@ internal sealed class BasicModelConverter
             IncreasableItemOption value => this.Convert(value),
             ItemDropItemGroup value => this.Convert(value),
             Account value => this.Convert(value),
+            AccountAttributeGrant value => this.Convert(value),
+            AccountExternalLink value => this.Convert(value),
             AppearanceData value => this.Convert(value),
             AreaSkillSettings value => this.Convert(value),
             AttributeDefinition value => this.Convert(value),
@@ -81,6 +83,7 @@ internal sealed class BasicModelConverter
             ConfigurationUpdateState value => this.Convert(value),
             ConnectServerDefinition value => this.Convert(value),
             ConstValueAttribute value => this.Convert(value),
+            CrywolfData value => this.Convert(value),
             DropItemGroup value => this.Convert(value),
             DuelArea value => this.Convert(value),
             DuelConfiguration value => this.Convert(value),
@@ -88,11 +91,13 @@ internal sealed class BasicModelConverter
             GameClientDefinition value => this.Convert(value),
             GameConfiguration value => this.Convert(value),
             GameMapDefinition value => this.Convert(value),
+            GameMapTerrainVariant value => this.Convert(value),
             GameServerConfiguration value => this.Convert(value),
             GameServerDefinition value => this.Convert(value),
             Gate value => this.Convert(value),
             GensAbuse value => this.Convert(value),
             GensMember value => this.Convert(value),
+            GuildChatBinding value => this.Convert(value),
             GuildMember value => this.Convert(value),
             Item value => this.Convert(value),
             ItemAppearance value => this.Convert(value),
@@ -102,6 +107,7 @@ internal sealed class BasicModelConverter
             ItemCraftingResultItem value => this.Convert(value),
             ItemDefinition value => this.Convert(value),
             ItemLevelBonusTable value => this.Convert(value),
+            ItemLevelPrice value => this.Convert(value),
             ItemOfItemSet value => this.Convert(value),
             ItemOption value => this.Convert(value),
             ItemOptionCombinationBonus value => this.Convert(value),
@@ -109,14 +115,19 @@ internal sealed class BasicModelConverter
             ItemOptionLink value => this.Convert(value),
             ItemOptionOfLevel value => this.Convert(value),
             ItemOptionType value => this.Convert(value),
+            ItemPriceDefinition value => this.Convert(value),
+            ItemRequirementFormula value => this.Convert(value),
             ItemSetGroup value => this.Convert(value),
             ItemSlotType value => this.Convert(value),
+            ItemStatProfile value => this.Convert(value),
+            ItemStatTerms value => this.Convert(value),
             ItemStorage value => this.Convert(value),
             JewelMix value => this.Convert(value),
             LetterBody value => this.Convert(value),
             LetterHeader value => this.Convert(value),
             LevelBonus value => this.Convert(value),
             LevelDependentDamage value => this.Convert(value),
+            LoginTicket value => this.Convert(value),
             MagicEffectDefinition value => this.Convert(value),
             MasterSkillDefinition value => this.Convert(value),
             MasterSkillRoot value => this.Convert(value),
@@ -137,15 +148,20 @@ internal sealed class BasicModelConverter
             QuestMonsterKillRequirement value => this.Convert(value),
             QuestMonsterKillRequirementState value => this.Convert(value),
             QuestReward value => this.Convert(value),
+            RageSkillSettings value => this.Convert(value),
             Rectangle value => this.Convert(value),
             SimpleCraftingSettings value => this.Convert(value),
             Skill value => this.Convert(value),
             SkillComboDefinition value => this.Convert(value),
             SkillComboStep value => this.Convert(value),
             SkillEntry value => this.Convert(value),
+            SkillExplosionSettings value => this.Convert(value),
             StatAttributeDefinition value => this.Convert(value),
             SystemConfiguration value => this.Convert(value),
+            WaitingItem value => this.Convert(value),
             WarpInfo value => this.Convert(value),
+            WeightedValue value => this.Convert(value),
+            WeightedValueTable value => this.Convert(value),
             _ => source,
         };
     }
@@ -175,6 +191,7 @@ internal sealed class BasicModelConverter
         }
 
         target.RegistrationDate = source.RegistrationDate;
+        target.LastSeenDate = source.LastSeenDate;
         target.State = source.State;
         target.TimeZone = source.TimeZone;
         target.VaultPassword = source.VaultPassword;
@@ -202,6 +219,52 @@ internal sealed class BasicModelConverter
             }
         }
 
+        if (source.AttributeGrants is { } attributeGrantsItems)
+        {
+            foreach (var item in attributeGrantsItems)
+            {
+                target.AttributeGrants.Add((MUnique.OpenMU.DataModel.Entities.AccountAttributeGrant)this.ConvertObject(item)!);
+            }
+        }
+
+        return target;
+    }
+
+    private BasicModel.AccountAttributeGrant Convert(AccountAttributeGrant source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.AccountAttributeGrant)converted;
+        }
+
+        var target = new BasicModel.AccountAttributeGrant();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Attribute = (MUnique.OpenMU.AttributeSystem.AttributeDefinition)this.ConvertObject(source.Attribute)!;
+        target.Value = source.Value;
+        target.ValidUntil = source.ValidUntil;
+        return target;
+    }
+
+    private BasicModel.AccountExternalLink Convert(AccountExternalLink source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.AccountExternalLink)converted;
+        }
+
+        var target = new BasicModel.AccountExternalLink();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.AccountId = source.AccountId;
+        target.Provider = source.Provider;
+        target.ExternalUserId = source.ExternalUserId;
+        target.ExternalUserName = source.ExternalUserName;
+        target.CharacterName = source.CharacterName;
+        target.LinkedAt = source.LinkedAt;
+        target.Notifications = source.Notifications;
+        target.CodeHash = source.CodeHash;
+        target.CodeExpiresAt = source.CodeExpiresAt;
         return target;
     }
 
@@ -306,6 +369,7 @@ internal sealed class BasicModelConverter
         target.Id = source.Id;
         target.Attribute = (MUnique.OpenMU.AttributeSystem.AttributeDefinition)this.ConvertObject(source.Attribute)!;
         target.MinimumValue = source.MinimumValue;
+        target.MinimumItemLevel = source.MinimumItemLevel;
         return target;
     }
 
@@ -564,6 +628,8 @@ internal sealed class BasicModelConverter
 
         target.DefenseRespawnArea = (MUnique.OpenMU.DataModel.Configuration.CastleSiegeZoneDefinition)this.ConvertObject(source.DefenseRespawnArea)!;
         target.AttackRespawnArea = (MUnique.OpenMU.DataModel.Configuration.CastleSiegeZoneDefinition)this.ConvertObject(source.AttackRespawnArea)!;
+        target.LordsMixLimit = source.LordsMixLimit;
+        target.LordsMixLimitPeriod = source.LordsMixLimitPeriod;
         return target;
     }
 
@@ -584,6 +650,8 @@ internal sealed class BasicModelConverter
         target.TaxHunt = source.TaxHunt;
         target.IsHuntZoneEnabled = source.IsHuntZoneEnabled;
         target.TributeMoney = source.TributeMoney;
+        target.LordsMixCount = source.LordsMixCount;
+        target.LordsMixCountDate = source.LordsMixCountDate;
         if (source.NpcStates is { } npcStatesItems)
         {
             foreach (var item in npcStatesItems)
@@ -810,6 +878,14 @@ internal sealed class BasicModelConverter
             }
         }
 
+        if (source.WaitingItems is { } waitingItemsItems)
+        {
+            foreach (var item in waitingItemsItems)
+            {
+                target.WaitingItems.Add((MUnique.OpenMU.DataModel.Entities.WaitingItem)this.ConvertObject(item)!);
+            }
+        }
+
         return target;
     }
 
@@ -825,6 +901,8 @@ internal sealed class BasicModelConverter
         target.Id = source.Id;
         target.Number = source.Number;
         target.Name = source.Name;
+        target.IsActive = source.IsActive;
+        target.IntroducedIn = source.IntroducedIn;
         target.CanGetCreated = source.CanGetCreated;
         target.LevelRequirementByCreation = source.LevelRequirementByCreation;
         target.CreationAllowedFlag = source.CreationAllowedFlag;
@@ -1024,6 +1102,23 @@ internal sealed class BasicModelConverter
         return target;
     }
 
+    private BasicModel.CrywolfData Convert(CrywolfData source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.CrywolfData)converted;
+        }
+
+        var target = new BasicModel.CrywolfData();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.IsOccupied = source.IsOccupied;
+        target.IsWarRunning = source.IsWarRunning;
+        target.WarStart = source.WarStart;
+        target.LastBattleEnd = source.LastBattleEnd;
+        return target;
+    }
+
     private BasicModel.DropItemGroup Convert(DropItemGroup source)
     {
         if (this._converted.TryGetValue(source, out var converted))
@@ -1041,6 +1136,9 @@ internal sealed class BasicModelConverter
         target.Monster = (MUnique.OpenMU.DataModel.Configuration.MonsterDefinition)this.ConvertObject(source.Monster)!;
         target.ItemLevel = source.ItemLevel;
         target.ItemType = source.ItemType;
+        target.ExcellentOptionsAddChance = source.ExcellentOptionsAddChance;
+        target.ExcellentOptionsMaximumOptionsPerItem = source.ExcellentOptionsMaximumOptionsPerItem;
+        target.SocketCountTable = (MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(source.SocketCountTable)!;
         if (source.PossibleItems is { } possibleItemsItems)
         {
             foreach (var item in possibleItemsItems)
@@ -1193,6 +1291,8 @@ internal sealed class BasicModelConverter
         target.MaximumVaultMoney = source.MaximumVaultMoney;
         target.ClampMoneyOnPickup = source.ClampMoneyOnPickup;
         target.ExcellentItemDropLevelDelta = source.ExcellentItemDropLevelDelta;
+        target.ExcellentDropLevelBonus = source.ExcellentDropLevelBonus;
+        target.AncientDropLevelBonus = source.AncientDropLevelBonus;
         target.ExperienceFormula = source.ExperienceFormula;
         target.MasterExperienceFormula = source.MasterExperienceFormula;
         target.RecoveryInterval = source.RecoveryInterval;
@@ -1262,6 +1362,30 @@ internal sealed class BasicModelConverter
             foreach (var item in itemLevelBonusTablesItems)
             {
                 target.ItemLevelBonusTables.Add((MUnique.OpenMU.DataModel.Configuration.Items.ItemLevelBonusTable)this.ConvertObject(item)!);
+            }
+        }
+
+        if (source.WeightedValueTables is { } weightedValueTablesItems)
+        {
+            foreach (var item in weightedValueTablesItems)
+            {
+                target.WeightedValueTables.Add((MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(item)!);
+            }
+        }
+
+        if (source.ItemStatProfiles is { } itemStatProfilesItems)
+        {
+            foreach (var item in itemStatProfilesItems)
+            {
+                target.ItemStatProfiles.Add((MUnique.OpenMU.DataModel.Configuration.Items.ItemStatProfile)this.ConvertObject(item)!);
+            }
+        }
+
+        if (source.ItemPriceDefinitions is { } itemPriceDefinitionsItems)
+        {
+            foreach (var item in itemPriceDefinitionsItems)
+            {
+                target.ItemPriceDefinitions.Add((MUnique.OpenMU.DataModel.Configuration.Items.ItemPriceDefinition)this.ConvertObject(item)!);
             }
         }
 
@@ -1394,7 +1518,17 @@ internal sealed class BasicModelConverter
         target.Id = source.Id;
         target.Number = source.Number;
         target.Name = source.Name;
+        target.IsActive = source.IsActive;
+        target.IntroducedIn = source.IntroducedIn;
         target.TerrainData = source.TerrainData;
+        if (source.TerrainVariants is { } terrainVariantsItems)
+        {
+            foreach (var item in terrainVariantsItems)
+            {
+                target.TerrainVariants.Add((MUnique.OpenMU.DataModel.Configuration.GameMapTerrainVariant)this.ConvertObject(item)!);
+            }
+        }
+
         if (source.MonsterSpawns is { } monsterSpawnsItems)
         {
             foreach (var item in monsterSpawnsItems)
@@ -1450,6 +1584,22 @@ internal sealed class BasicModelConverter
         return target;
     }
 
+    private BasicModel.GameMapTerrainVariant Convert(GameMapTerrainVariant source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.GameMapTerrainVariant)converted;
+        }
+
+        var target = new BasicModel.GameMapTerrainVariant();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Number = source.Number;
+        target.Description = source.Description;
+        target.TerrainData = source.TerrainData;
+        return target;
+    }
+
     private BasicModel.GameServerConfiguration Convert(GameServerConfiguration source)
     {
         if (this._converted.TryGetValue(source, out var converted))
@@ -1493,6 +1643,14 @@ internal sealed class BasicModelConverter
             foreach (var item in endpointsItems)
             {
                 target.Endpoints.Add((MUnique.OpenMU.DataModel.Configuration.GameServerEndpoint)this.ConvertObject(item)!);
+            }
+        }
+
+        if (source.JoinRequirements is { } joinRequirementsItems)
+        {
+            foreach (var item in joinRequirementsItems)
+            {
+                target.JoinRequirements.Add((MUnique.OpenMU.DataModel.Configuration.Items.AttributeRequirement)this.ConvertObject(item)!);
             }
         }
 
@@ -1566,6 +1724,7 @@ internal sealed class BasicModelConverter
         target.RankingPosition = source.RankingPosition;
         target.JoinedAt = source.JoinedAt;
         target.LeftAt = source.LeftAt;
+        target.RewardClaimedAt = source.RewardClaimedAt;
         return target;
     }
 
@@ -1593,6 +1752,27 @@ internal sealed class BasicModelConverter
         target.Notice = source.Notice;
         target.Hostility = (MUnique.OpenMU.Interfaces.Guild)this.ConvertObject(source.Hostility)!;
         target.AllianceGuild = (MUnique.OpenMU.Interfaces.Guild)this.ConvertObject(source.AllianceGuild)!;
+        return target;
+    }
+
+    private BasicModel.GuildChatBinding Convert(GuildChatBinding source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.GuildChatBinding)converted;
+        }
+
+        var target = new BasicModel.GuildChatBinding();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.GuildId = source.GuildId;
+        target.Scope = source.Scope;
+        target.Provider = source.Provider;
+        target.ExternalServerId = source.ExternalServerId;
+        target.ExternalChannelId = source.ExternalChannelId;
+        target.IsHosted = source.IsHosted;
+        target.BoundBy = source.BoundBy;
+        target.BoundAt = source.BoundAt;
         return target;
     }
 
@@ -1671,7 +1851,10 @@ internal sealed class BasicModelConverter
 
         target.SocketCount = source.SocketCount;
         target.StorePrice = source.StorePrice;
+        target.StorePriceItemDefinition = (MUnique.OpenMU.DataModel.Configuration.Items.ItemDefinition)this.ConvertObject(source.StorePriceItemDefinition)!;
+        target.StorePriceCoinType = source.StorePriceCoinType;
         target.PetExperience = source.PetExperience;
+        target.ExpiresAt = source.ExpiresAt;
         return target;
     }
 
@@ -1787,6 +1970,7 @@ internal sealed class BasicModelConverter
         target.Durability = source.Durability;
         target.Reference = source.Reference;
         target.AddLevel = source.AddLevel;
+        target.ExcellentOptionChance = source.ExcellentOptionChance;
         return target;
     }
 
@@ -1802,6 +1986,9 @@ internal sealed class BasicModelConverter
         target.Id = source.Id;
         target.Number = source.Number;
         target.ItemSlot = (MUnique.OpenMU.DataModel.Configuration.Items.ItemSlotType)this.ConvertObject(source.ItemSlot)!;
+        target.StatProfile = (MUnique.OpenMU.DataModel.Configuration.Items.ItemStatProfile)this.ConvertObject(source.StatProfile)!;
+        target.ExcellentBonus = source.ExcellentBonus;
+        target.ExcellentRaisesLevel = source.ExcellentRaisesLevel;
         target.Width = source.Width;
         target.Height = source.Height;
         target.DropsFromMonsters = source.DropsFromMonsters;
@@ -1815,16 +2002,21 @@ internal sealed class BasicModelConverter
         target.IsSellableToNpc = source.IsSellableToNpc;
         target.IsPersonalStoreSellable = source.IsPersonalStoreSellable;
         target.IsRepairable = source.IsRepairable;
+        target.IsSellableWhenExpired = source.IsSellableWhenExpired;
         target.Name = source.Name;
+        target.IsActive = source.IsActive;
+        target.IntroducedIn = source.IntroducedIn;
         target.DropLevel = source.DropLevel;
         target.MaximumDropLevel = source.MaximumDropLevel;
         target.MaximumItemLevel = source.MaximumItemLevel;
         target.Durability = source.Durability;
         target.Group = source.Group;
         target.Value = source.Value;
+        target.PriceDefinition = (MUnique.OpenMU.DataModel.Configuration.Items.ItemPriceDefinition)this.ConvertObject(source.PriceDefinition)!;
         target.PetExperienceFormula = source.PetExperienceFormula;
         target.ConsumeEffect = (MUnique.OpenMU.DataModel.Configuration.MagicEffectDefinition)this.ConvertObject(source.ConsumeEffect)!;
         target.MaximumSockets = source.MaximumSockets;
+        target.SocketCountTable = (MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(source.SocketCountTable)!;
         target.Skill = (MUnique.OpenMU.DataModel.Configuration.Skill)this.ConvertObject(source.Skill)!;
         if (source.QualifiedCharacters is { } qualifiedCharactersItems)
         {
@@ -1900,6 +2092,9 @@ internal sealed class BasicModelConverter
         target.Monster = (MUnique.OpenMU.DataModel.Configuration.MonsterDefinition)this.ConvertObject(source.Monster)!;
         target.ItemLevel = source.ItemLevel;
         target.ItemType = source.ItemType;
+        target.ExcellentOptionsAddChance = source.ExcellentOptionsAddChance;
+        target.ExcellentOptionsMaximumOptionsPerItem = source.ExcellentOptionsMaximumOptionsPerItem;
+        target.SocketCountTable = (MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(source.SocketCountTable)!;
         if (source.PossibleItems is { } possibleItemsItems)
         {
             foreach (var item in possibleItemsItems)
@@ -1931,6 +2126,21 @@ internal sealed class BasicModelConverter
             }
         }
 
+        return target;
+    }
+
+    private BasicModel.ItemLevelPrice Convert(ItemLevelPrice source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.ItemLevelPrice)converted;
+        }
+
+        var target = new BasicModel.ItemLevelPrice();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Level = source.Level;
+        target.Price = source.Price;
         return target;
     }
 
@@ -2067,6 +2277,52 @@ internal sealed class BasicModelConverter
         return target;
     }
 
+    private BasicModel.ItemPriceDefinition Convert(ItemPriceDefinition source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.ItemPriceDefinition)converted;
+        }
+
+        var target = new BasicModel.ItemPriceDefinition();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Name = source.Name;
+        target.BasePriceFormula = source.BasePriceFormula;
+        if (source.PricePerLevel is { } pricePerLevelItems)
+        {
+            foreach (var item in pricePerLevelItems)
+            {
+                target.PricePerLevel.Add((MUnique.OpenMU.DataModel.Configuration.Items.ItemLevelPrice)this.ConvertObject(item)!);
+            }
+        }
+
+        target.QuantityScaling = source.QuantityScaling;
+        target.Modifiers = source.Modifiers;
+        target.SellingPriceRounding = source.SellingPriceRounding;
+        target.CraftingReferencePrice = source.CraftingReferencePrice;
+        return target;
+    }
+
+    private BasicModel.ItemRequirementFormula Convert(ItemRequirementFormula source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.ItemRequirementFormula)converted;
+        }
+
+        var target = new BasicModel.ItemRequirementFormula();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Attribute = (MUnique.OpenMU.AttributeSystem.AttributeDefinition)this.ConvertObject(source.Attribute)!;
+        target.KeepBase = source.KeepBase;
+        target.Add = source.Add;
+        target.LevelWeight = source.LevelWeight;
+        target.Percent = source.Percent;
+        target.LevelRequirementBasis = source.LevelRequirementBasis;
+        return target;
+    }
+
     private BasicModel.ItemSetGroup Convert(ItemSetGroup source)
     {
         if (this._converted.TryGetValue(source, out var converted))
@@ -2113,6 +2369,65 @@ internal sealed class BasicModelConverter
             }
         }
 
+        return target;
+    }
+
+    private BasicModel.ItemStatProfile Convert(ItemStatProfile source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.ItemStatProfile)converted;
+        }
+
+        var target = new BasicModel.ItemStatProfile();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Name = source.Name;
+        target.LevelPerItemLevel = source.LevelPerItemLevel;
+        target.ExcellentLevelAdd = source.ExcellentLevelAdd;
+        target.StrengthPerOptionLevel = source.StrengthPerOptionLevel;
+        if (source.StatTerms is { } statTermsItems)
+        {
+            foreach (var item in statTermsItems)
+            {
+                target.StatTerms.Add((MUnique.OpenMU.DataModel.Configuration.Items.ItemStatTerms)this.ConvertObject(item)!);
+            }
+        }
+
+        if (source.RequirementFormulas is { } requirementFormulasItems)
+        {
+            foreach (var item in requirementFormulasItems)
+            {
+                target.RequirementFormulas.Add((MUnique.OpenMU.DataModel.Configuration.Items.ItemRequirementFormula)this.ConvertObject(item)!);
+            }
+        }
+
+        return target;
+    }
+
+    private BasicModel.ItemStatTerms Convert(ItemStatTerms source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.ItemStatTerms)converted;
+        }
+
+        var target = new BasicModel.ItemStatTerms();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Attribute = (MUnique.OpenMU.AttributeSystem.AttributeDefinition)this.ConvertObject(source.Attribute)!;
+        target.TableState = source.TableState;
+        target.Table = (MUnique.OpenMU.DataModel.Configuration.Items.ItemLevelBonusTable)this.ConvertObject(source.Table)!;
+        target.ExcellentState = source.ExcellentState;
+        target.ExcellentTimes = source.ExcellentTimes;
+        target.ExcellentAdd = source.ExcellentAdd;
+        target.ExcellentDropLevelDivisor = source.ExcellentDropLevelDivisor;
+        target.AncientState = source.AncientState;
+        target.AncientTimes = source.AncientTimes;
+        target.AncientAdd = source.AncientAdd;
+        target.AncientDropLevelDivisor = source.AncientDropLevelDivisor;
+        target.AncientAfterLevelBonus = source.AncientAfterLevelBonus;
+        target.PerLevelAfterHalving = source.PerLevelAfterHalving;
         return target;
     }
 
@@ -2217,6 +2532,24 @@ internal sealed class BasicModelConverter
         target.Id = source.Id;
         target.Level = source.Level;
         target.Damage = source.Damage;
+        return target;
+    }
+
+    private BasicModel.LoginTicket Convert(LoginTicket source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.LoginTicket)converted;
+        }
+
+        var target = new BasicModel.LoginTicket();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.AccountId = source.AccountId;
+        target.TokenHash = source.TokenHash;
+        target.CreatedAt = source.CreatedAt;
+        target.ExpiresAt = source.ExpiresAt;
+        target.UsedAt = source.UsedAt;
         return target;
     }
 
@@ -2357,6 +2690,8 @@ internal sealed class BasicModelConverter
         target.Id = source.Id;
         target.Type = source.Type;
         target.Name = source.Name;
+        target.IsActive = source.IsActive;
+        target.IntroducedIn = source.IntroducedIn;
         target.Description = source.Description;
         target.GameLevel = source.GameLevel;
         target.MapCreationPolicy = source.MapCreationPolicy;
@@ -2364,6 +2699,7 @@ internal sealed class BasicModelConverter
         target.GameDuration = source.GameDuration;
         target.ExitDuration = source.ExitDuration;
         target.MaximumPlayerCount = source.MaximumPlayerCount;
+        target.MinimumPlayerCount = source.MinimumPlayerCount;
         target.SaveRankingStatistics = source.SaveRankingStatistics;
         target.RequiresMasterClass = source.RequiresMasterClass;
         target.MinimumCharacterLevel = source.MinimumCharacterLevel;
@@ -2376,6 +2712,7 @@ internal sealed class BasicModelConverter
         target.AllowParty = source.AllowParty;
         target.Entrance = (MUnique.OpenMU.DataModel.Configuration.ExitGate)this.ConvertObject(source.Entrance)!;
         target.TicketItem = (MUnique.OpenMU.DataModel.Configuration.Items.ItemDefinition)this.ConvertObject(source.TicketItem)!;
+        target.FreeTicketItem = (MUnique.OpenMU.DataModel.Configuration.Items.ItemDefinition)this.ConvertObject(source.FreeTicketItem)!;
         if (source.Rewards is { } rewardsItems)
         {
             foreach (var item in rewardsItems)
@@ -2433,6 +2770,11 @@ internal sealed class BasicModelConverter
         this._converted.Add(source, target);
         target.Id = source.Id;
         target.Rank = source.Rank;
+        target.MaximumRank = source.MaximumRank;
+        target.MinimumRankedPlayers = source.MinimumRankedPlayers;
+        target.MaximumRankedPlayers = source.MaximumRankedPlayers;
+        target.MinimumRankPercentage = source.MinimumRankPercentage;
+        target.MaximumRankPercentage = source.MaximumRankPercentage;
         target.RewardType = source.RewardType;
         target.RewardAmount = source.RewardAmount;
         target.RequiredSuccess = source.RequiredSuccess;
@@ -2506,6 +2848,8 @@ internal sealed class BasicModelConverter
         target.Id = source.Id;
         target.Number = source.Number;
         target.Designation = source.Designation;
+        target.IsActive = source.IsActive;
+        target.IntroducedIn = source.IntroducedIn;
         target.MoveRange = source.MoveRange;
         target.AttackRange = source.AttackRange;
         target.ViewRange = source.ViewRange;
@@ -2514,6 +2858,7 @@ internal sealed class BasicModelConverter
         target.RespawnDelay = source.RespawnDelay;
         target.Attribute = source.Attribute;
         target.NumberOfMaximumItemDrops = source.NumberOfMaximumItemDrops;
+        target.DropsNoZen = source.DropsNoZen;
         target.NpcWindow = source.NpcWindow;
         target.ObjectKind = source.ObjectKind;
         target.IntelligenceTypeName = source.IntelligenceTypeName;
@@ -2689,6 +3034,8 @@ internal sealed class BasicModelConverter
             }
         }
 
+        target.IsActive = source.IsActive;
+        target.IntroducedIn = source.IntroducedIn;
         return target;
     }
 
@@ -2756,6 +3103,22 @@ internal sealed class BasicModelConverter
         return target;
     }
 
+    private BasicModel.RageSkillSettings Convert(RageSkillSettings source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.RageSkillSettings)converted;
+        }
+
+        var target = new BasicModel.RageSkillSettings();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.MaximumNumberOfTargets = source.MaximumNumberOfTargets;
+        target.NumberOfHitsPerTarget = source.NumberOfHitsPerTarget;
+        target.DelayBetweenHits = source.DelayBetweenHits;
+        return target;
+    }
+
     private BasicModel.Rectangle Convert(Rectangle source)
     {
         if (this._converted.TryGetValue(source, out var converted))
@@ -2815,6 +3178,8 @@ internal sealed class BasicModelConverter
         target.ResultItemSkillChance = source.ResultItemSkillChance;
         target.ResultItemExcellentOptionChance = source.ResultItemExcellentOptionChance;
         target.ResultItemMaxExcOptionCount = source.ResultItemMaxExcOptionCount;
+        target.ResultItemExcellentOptionCountTable = (MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(source.ResultItemExcellentOptionCountTable)!;
+        target.ResultItemSocketCountTable = (MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(source.ResultItemSocketCountTable)!;
         return target;
     }
 
@@ -2876,7 +3241,11 @@ internal sealed class BasicModelConverter
 
         target.MasterDefinition = (MUnique.OpenMU.DataModel.Configuration.MasterSkillDefinition)this.ConvertObject(source.MasterDefinition)!;
         target.AreaSkillSettings = (MUnique.OpenMU.DataModel.Configuration.AreaSkillSettings)this.ConvertObject(source.AreaSkillSettings)!;
+        target.ExplosionSettings = (MUnique.OpenMU.DataModel.Configuration.SkillExplosionSettings)this.ConvertObject(source.ExplosionSettings)!;
+        target.RageSettings = (MUnique.OpenMU.DataModel.Configuration.RageSkillSettings)this.ConvertObject(source.RageSettings)!;
         target.NumberOfHitsPerAttack = source.NumberOfHitsPerAttack;
+        target.IsActive = source.IsActive;
+        target.IntroducedIn = source.IntroducedIn;
         return target;
     }
 
@@ -2931,6 +3300,24 @@ internal sealed class BasicModelConverter
         target.Id = source.Id;
         target.Skill = (MUnique.OpenMU.DataModel.Configuration.Skill)this.ConvertObject(source.Skill)!;
         target.Level = source.Level;
+        return target;
+    }
+
+    private BasicModel.SkillExplosionSettings Convert(SkillExplosionSettings source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.SkillExplosionSettings)converted;
+        }
+
+        var target = new BasicModel.SkillExplosionSettings();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Chance = source.Chance;
+        target.DamageShare = source.DamageShare;
+        target.Radius = source.Radius;
+        target.Delay = source.Delay;
+        target.Skill = (MUnique.OpenMU.DataModel.Configuration.Skill)this.ConvertObject(source.Skill)!;
         return target;
     }
 
@@ -2990,6 +3377,22 @@ internal sealed class BasicModelConverter
         return target;
     }
 
+    private BasicModel.WaitingItem Convert(WaitingItem source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.WaitingItem)converted;
+        }
+
+        var target = new BasicModel.WaitingItem();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Item = (MUnique.OpenMU.DataModel.Entities.Item)this.ConvertObject(source.Item)!;
+        target.Reason = source.Reason;
+        target.AddedAt = source.AddedAt;
+        return target;
+    }
+
     private BasicModel.WarpInfo Convert(WarpInfo source)
     {
         if (this._converted.TryGetValue(source, out var converted))
@@ -3004,7 +3407,54 @@ internal sealed class BasicModelConverter
         target.Name = source.Name;
         target.Costs = source.Costs;
         target.LevelRequirement = source.LevelRequirement;
+        target.IsWarpable = source.IsWarpable;
+        if (source.Requirements is { } requirementsItems)
+        {
+            foreach (var item in requirementsItems)
+            {
+                target.Requirements.Add((MUnique.OpenMU.DataModel.Configuration.Items.AttributeRequirement)this.ConvertObject(item)!);
+            }
+        }
+
         target.Gate = (MUnique.OpenMU.DataModel.Configuration.ExitGate)this.ConvertObject(source.Gate)!;
+        return target;
+    }
+
+    private BasicModel.WeightedValue Convert(WeightedValue source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.WeightedValue)converted;
+        }
+
+        var target = new BasicModel.WeightedValue();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Value = source.Value;
+        target.Weight = source.Weight;
+        return target;
+    }
+
+    private BasicModel.WeightedValueTable Convert(WeightedValueTable source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.WeightedValueTable)converted;
+        }
+
+        var target = new BasicModel.WeightedValueTable();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Name = source.Name;
+        target.Description = source.Description;
+        if (source.Values is { } valuesItems)
+        {
+            foreach (var item in valuesItems)
+            {
+                target.Values.Add((MUnique.OpenMU.DataModel.Configuration.WeightedValue)this.ConvertObject(item)!);
+            }
+        }
+
         return target;
     }
 

@@ -88,6 +88,15 @@ namespace MUnique.OpenMU.Web.Map.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Search monsters and players....
+        /// </summary>
+        public static string SearchObjectsPlaceholder {
+            get {
+                return ResourceManager.GetString("SearchObjectsPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Home.
         /// </summary>
         public static string Home {
@@ -133,6 +142,15 @@ namespace MUnique.OpenMU.Web.Map.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} matching monsters and players.
+        /// </summary>
+        public static string MatchingObjects {
+            get {
+                return ResourceManager.GetString("MatchingObjects", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Name.
         /// </summary>
         public static string Name {
@@ -147,6 +165,15 @@ namespace MUnique.OpenMU.Web.Map.Properties {
         public static string NoGameMapsHosted {
             get {
                 return ResourceManager.GetString("NoGameMapsHosted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No matching monster or player on this map.
+        /// </summary>
+        public static string NoMatchingObjects {
+            get {
+                return ResourceManager.GetString("NoMatchingObjects", resourceCulture);
             }
         }
         
@@ -255,6 +282,24 @@ namespace MUnique.OpenMU.Web.Map.Properties {
         public static string AnalyzeTraffic {
             get {
                 return ResourceManager.GetString("AnalyzeTraffic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset view.
+        /// </summary>
+        public static string ResetView {
+            get {
+                return ResourceManager.GetString("ResetView", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Zoom with the mouse wheel, pan by dragging with the middle mouse button.
+        /// </summary>
+        public static string ZoomHint {
+            get {
+                return ResourceManager.GetString("ZoomHint", resourceCulture);
             }
         }
     }

@@ -37,12 +37,12 @@ public class StatIncreaseResultPlugIn097 : StatIncreaseResultPlugIn
     }
 
     /// <inheritdoc/>
-    protected override async ValueTask SendSinglePointResultAsync(IConnection connection, AttributeDefinition attribute, bool success)
+    protected override async ValueTask SendSinglePointResultAsync(IConnection connection, AttributeDefinition statType, bool success)
     {
         await connection.SendCharacterStatIncreaseResponse097Async(
             success,
-            attribute.GetStatType(),
-            this.GetDependentMaximumStat(attribute),
+            statType.GetStatType(),
+            this.GetDependentMaximumStat(statType),
             this._player.Attributes![Stats.MaximumAbility].ToUInt16Clamped()).ConfigureAwait(false);
     }
 }

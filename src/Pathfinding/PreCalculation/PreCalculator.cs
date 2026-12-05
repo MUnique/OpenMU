@@ -1,4 +1,4 @@
-﻿// <copyright file="PreCalculator.cs" company="MUnique">
+// <copyright file="PreCalculator.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -50,25 +50,26 @@ public class PreCalculator
 
     private IEnumerable<PathInfo> FindPaths(Point start, bool[,] map, byte[,] aiGrid, IPathFinder pathFinder, int maxDistance)
     {
-        byte toX = (byte)Math.Min(start.X + maxDistance - 1, 0xFF);
-        byte toY = (byte)Math.Min(start.Y + maxDistance - 1, 0xFF);
-        byte fromX = (byte)Math.Max(start.X - maxDistance, 0);
-        byte fromY = (byte)Math.Max(start.Y - maxDistance, 0);
-        for (byte x = fromX; x <= toX; x++)
+        var toX = Math.Min(start.X + maxDistance - 1, 0xFF);
+        var toY = Math.Min(start.Y + maxDistance - 1, 0xFF);
+        var fromX = Math.Max(start.X - maxDistance, 0);
+        var fromY = Math.Max(start.Y - maxDistance, 0);
+        for (var x = fromX; x <= toX; x++)
         {
-            for (byte y = fromY; y <= toY; y++)
+            for (var y = fromY; y <= toY; y++)
             {
                 if (!map[x, y] || (x == start.X && y == start.Y))
                 {
                     continue;
                 }
 
-                var nodes = pathFinder.FindPath(new Point(x, y), start, aiGrid, false);
+                var end = new Point((byte)x, (byte)y);
+                var nodes = pathFinder.FindPath(start, end, aiGrid, false);
                 if (nodes is { Count: > 0 })
                 {
                     var firstNode = nodes[0];
 
-                    yield return new PathInfo(new PointCombination(new Point(start.X, start.Y), new Point(x, y)), new Point(firstNode.X, firstNode.Y));
+                    yield return new PathInfo(new PointCombination(start, end), firstNode.Point);
                 }
             }
         }

@@ -4,7 +4,9 @@
 
 namespace MUnique.OpenMU.Web.Shared.Components.Form;
 
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.AspNetCore.Components;
@@ -22,6 +24,17 @@ using MUnique.OpenMU.Web.Shared.Components.Modal;
 public partial class ItemTable<TItem>
     where TItem : class
 {
+    /// <summary>
+    /// The properties of <typeparamref name="TItem"/> which are shown as additional columns,
+    /// because their <see cref="DisplayAttribute"/> has <see cref="DisplayAttribute.AutoGenerateField"/> set to <c>true</c>.
+    /// </summary>
+    private static readonly PropertyInfo[] AdditionalColumns = typeof(TItem).GetProperties()
+        .Select(p => (Property: p, Display: (DisplayAttribute?)Attribute.GetCustomAttribute(p, typeof(DisplayAttribute), true)))
+        .Where(c => c.Display?.GetAutoGenerateField() == true)
+        .OrderBy(c => c.Display!.GetOrder() ?? 0)
+        .Select(c => c.Property)
+        .ToArray();
+
     private readonly int _searchThreshold = 10;
 
     private bool _isEditable;
@@ -80,7 +93,8 @@ public partial class ItemTable<TItem>
         this._isInlineEditable = this._isEditable && isMemberOfAggregate && this.ValueExpression!.ScaffoldColumn();
         this._isAddingSupported = !isMemberOfAggregate;
         this._isCreatingSupported = isMemberOfAggregate;
-        this._isStartingCollapsed = this.Value is not null && this.Value.Count > this._searchThreshold;
+        this._isStartingCollapsed = this.Value is { Count: > 0 } value
+                                    && (value.Count > this._searchThreshold || this.ValueExpression!.IsCollapsedByDefault());
         this._isCollapsed = this._isStartingCollapsed;
     }
 
@@ -95,6 +109,17 @@ public partial class ItemTable<TItem>
     protected override bool TryParseValueFromString(string? value, [MaybeNullWhen(false)] out ICollection<TItem> result, [NotNullWhen(false)] out string? validationErrorMessage)
     {
         throw new NotImplementedException();
+    }
+
+    private static string GetColumnValue(PropertyInfo column, TItem item)
+    {
+        return column.GetValue(item) switch
+        {
+            null => string.Empty,
+            IFormattable formattable => formattable.ToString(null, CultureInfo.CurrentCulture),
+            string text => text,
+            var value => value.GetName(),
+        };
     }
 
     private void OnToggleCollapseClick()

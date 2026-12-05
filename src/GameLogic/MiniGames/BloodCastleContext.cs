@@ -223,13 +223,13 @@ public sealed class BloodCastleContext : MiniGameContext
         {
             rank++;
             state.Rank = rank;
-            var (bonusScore, givenMoney) = await this.GiveRewardsAndGetBonusScoreAsync(state.Player, rank).ConfigureAwait(false);
+            var (bonusScore, givenMoney) = await this.GiveRewardsAndGetBonusScoreAsync(state.Player, rank, sortedFinishers.Count).ConfigureAwait(false);
             state.AddScore(bonusScore);
 
             scoreList.Add((
                 state.Player.Name,
                 state.Score,
-                this.Definition.Rewards.FirstOrDefault(r => r.RewardType == MiniGameRewardType.Experience && (r.Rank is null || r.Rank == rank))?.RewardAmount ?? 0,
+                this.Definition.Rewards.FirstOrDefault(r => r.RewardType == MiniGameRewardType.Experience && r.IsApplicableToRank(rank, sortedFinishers.Count))?.RewardAmount ?? 0,
                 givenMoney));
 
             await this.TryRemoveQuestItemFromPlayerAsync(state.Player).ConfigureAwait(false);
@@ -247,7 +247,7 @@ public sealed class BloodCastleContext : MiniGameContext
         if (this._highScoreTable is { } table)
         {
             var isSuccessful = this._winner is not null;
-            var (name, score, bonusMoney, bonusExp) = table.First(t => t.Name == player.Name);
+            var (name, score, bonusExp, bonusMoney) = table.First(t => t.Name == player.Name);
             await player.InvokeViewPlugInAsync<IBloodCastleScoreTableViewPlugin>(p => p.ShowScoreTableAsync(isSuccessful, name, score, bonusExp, bonusMoney)).ConfigureAwait(false);
         }
     }

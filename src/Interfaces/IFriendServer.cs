@@ -7,22 +7,6 @@
 namespace MUnique.OpenMU.Interfaces;
 
 /// <summary>
-/// Defines some server ids which are used for some specific states.
-/// </summary>
-public enum SpecialServerId : byte
-{
-    /// <summary>
-    /// Gets the server id which represents being offline.
-    /// </summary>
-    Offline = 0xFF,
-
-    /// <summary>
-    /// Gets the server id which represents being invisible (=offline to other players).
-    /// </summary>
-    Invisible = 0xFE,
-}
-
-/// <summary>
 /// The friend server interface.
 /// </summary>
 public interface IFriendServer
@@ -106,4 +90,14 @@ public interface IFriendServer
     /// <param name="roomNumber">The room number.</param>
     /// <returns>The success of the invitation.</returns>
     ValueTask<bool> InviteFriendToChatRoomAsync(string selectedCharacterName, string friendName, ushort roomNumber);
+
+    /// <summary>
+    /// Gets the identifier of the game server on which the character is online.
+    /// </summary>
+    /// <param name="characterName">The name of the character.</param>
+    /// <returns>
+    /// The identifier of the game server; or <see langword="null"/>, if the character is offline
+    /// or invisible (which looks like offline to other players).
+    /// </returns>
+    ValueTask<byte?> GetOnlineServerIdAsync(string characterName);
 }

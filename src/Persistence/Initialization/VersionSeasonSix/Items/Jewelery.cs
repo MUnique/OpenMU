@@ -28,6 +28,114 @@ internal class Jewelery : Version095d.Items.Jewelery
     {
     }
 
+    /// <summary>
+    /// Creates the rings and necklaces of the in-game shop, which don't exist yet.
+    /// </summary>
+    /// <returns>The created items.</returns>
+    /// <remarks>
+    /// Their bonuses are fixed, they have no options and can't be upgraded. The values are the ones which
+    /// the game client shows (MuMain item data src/bin/Data/Items/Group13_Helper.json, and for the
+    /// Lethal Wizard's Ring the special options of ZzzInfomation.cpp). Like the excellent options, the
+    /// percentages of the client are multipliers or chances here.
+    /// Like the other jewelery, they wear out slowly while they're equipped outside of the safezone.
+    /// In the shop, they're sold for a limited time, which isn't supported yet, so the packages which
+    /// contain them stay not for sale.
+    /// The rules which block trading them are applied by the <see cref="ItemRules"/>. They can still be sold to
+    /// an NPC, so a player can get rid of one which wore out, because they can't be repaired.
+    /// </remarks>
+    internal IReadOnlyList<ItemDefinition> CreateCashShopJewelery()
+    {
+        var createdItems = new List<ItemDefinition>();
+        void CreateIfMissing(byte number, int slot, LocalizedString name, byte durability, params (AttributeDefinition Attribute, float Value, AggregateType AggregateType)[] powerUps)
+        {
+            if (this.GameConfiguration.Items.Any(item => item.Group == 13 && item.Number == number))
+            {
+                return;
+            }
+
+            var item = this.CreateJewelery(number, slot, false, name, 0, durability, null, null, withHealthOption: false);
+            item.MaximumItemLevel = 0;
+            foreach (var (attribute, value, aggregateType) in powerUps)
+            {
+                item.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(attribute, value, aggregateType));
+            }
+
+            createdItems.Add(item);
+        }
+
+        // The client defines no durability for the rings and necklaces other than the Lethal Wizard's Ring,
+        // but an item without durability has no effect, so they get the maximum, like the Panda Ring.
+        const byte defaultDurability = 255;
+        const int ringSlot = 10;
+        const int pendantSlot = 9;
+
+        // Damage +15%, wizardry damage +15% and attack speed +10, like the Wizard's Ring with +10%.
+        CreateIfMissing(
+            107,
+            ringSlot,
+            LocalizedString.FromResource(() => ItemNames.LethalWizardsRing),
+            100,
+            (Stats.MinimumPhysBaseDmg, 1.15f, AggregateType.Multiplicate),
+            (Stats.MaximumPhysBaseDmg, 1.15f, AggregateType.Multiplicate),
+            (Stats.MinimumWizBaseDmg, 1.15f, AggregateType.Multiplicate),
+            (Stats.MaximumWizBaseDmg, 1.15f, AggregateType.Multiplicate),
+            (Stats.AttackSpeedAny, 10, AggregateType.AddRaw));
+
+        // Each of the others has an automatic HP recovery of 3% and one bonus.
+        var healthRecovery = (Stats.HealthRecoveryMultiplier, 0.03f, AggregateType.AddRaw);
+        CreateIfMissing(
+            109,
+            ringSlot,
+            LocalizedString.FromResource(() => ItemNames.SapphireRing),
+            defaultDurability,
+            healthRecovery,
+            (Stats.MaximumMana, 1.04f, AggregateType.Multiplicate));
+        CreateIfMissing(
+            110,
+            ringSlot,
+            LocalizedString.FromResource(() => ItemNames.RubyRing),
+            defaultDurability,
+            healthRecovery,
+            (Stats.MaximumHealth, 1.04f, AggregateType.Multiplicate));
+        CreateIfMissing(
+            111,
+            ringSlot,
+            LocalizedString.FromResource(() => ItemNames.TopazRing),
+            defaultDurability,
+            healthRecovery,
+            (Stats.MoneyAmountRate, 1.3f, AggregateType.Multiplicate));
+        CreateIfMissing(
+            112,
+            ringSlot,
+            LocalizedString.FromResource(() => ItemNames.AmethystRing),
+            defaultDurability,
+            healthRecovery,
+            (Stats.ArmorDamageDecrease, 0.04f, AggregateType.AddRaw));
+        CreateIfMissing(
+            113,
+            pendantSlot,
+            LocalizedString.FromResource(() => ItemNames.RubyNecklace),
+            defaultDurability,
+            healthRecovery,
+            (Stats.ExcellentDamageChance, 0.1f, AggregateType.AddRaw));
+        CreateIfMissing(
+            114,
+            pendantSlot,
+            LocalizedString.FromResource(() => ItemNames.EmeraldNecklace),
+            defaultDurability,
+            healthRecovery,
+            (Stats.AttackSpeedAny, 7, AggregateType.AddRaw));
+        CreateIfMissing(
+            115,
+            pendantSlot,
+            LocalizedString.FromResource(() => ItemNames.SapphireNecklace),
+            defaultDurability,
+            healthRecovery,
+            (Stats.ManaAfterMonsterKillMultiplier, 1f / 8f, AggregateType.AddRaw));
+
+        return createdItems;
+    }
+
     /// <inheritdoc/>
     protected override void CreateItems()
     {
@@ -54,28 +162,38 @@ internal class Jewelery : Version095d.Items.Jewelery
 
         this.CreateWizardsRing();
 
-        /* Cash shop rings
-        this.CreateJewelery(107, 10, false, "Lethal Wizard's Ring", 0, 100, null, null, null);
-        this.CreateJewelery(109, 10, false, "Sapphire Ring", 0, 0, null, null, null);
-        this.CreateJewelery(110, 10, false, "Ruby Ring", 0, 0, null, null, null);
-        this.CreateJewelery(111, 10, false, "Topaz Ring", 0, 0, null, null, null);
-        this.CreateJewelery(112, 10, false, "Amethyst Ring", 0, 0, null, null, null);
-        this.CreateJewelery(113, 9, false, "Ruby Necklace", 0, 0, null, null, null);
-        this.CreateJewelery(114, 9, false, "Emerald Necklace", 0, 0, null, null, null);
-        this.CreateJewelery(115, 9, false, "Sapphire Necklace", 0, 0, null, null, null);
-        */
+        this.CreateCashShopJewelery();
 
-#pragma warning disable SA1117 // Parameters should be on same line or separete lines
-        var eliteSkeletonRing = this.CreateTransformationRing(39, LocalizedString.FromResource(() => ItemNames.EliteSkeletonTransformationRing), 10, 255, 10, CharacterTransformationSkin.EliteSkeleton,
+        var eliteSkeletonRing = this.CreateTransformationRing(
+            39,
+            LocalizedString.FromResource(() => ItemNames.EliteSkeletonTransformationRing),
+            10,
+            255,
+            10,
+            CharacterTransformationSkin.EliteSkeleton,
             (Stats.DefenseBase, 1.1f, AggregateType.Multiplicate));
         eliteSkeletonRing.PossibleItemOptions.Add(
-            this.CreateItemOptionDefinition(LocalizedString.FromResource(() => ItemOptionNames.EliteSkeletonTransformationRing), ItemOptionDefinitionNumbers.EliteSkeletonTransformationRing,
+            this.CreateItemOptionDefinition(
+                LocalizedString.FromResource(() => ItemOptionNames.EliteSkeletonTransformationRing),
+                ItemOptionDefinitionNumbers.EliteSkeletonTransformationRing,
                 (Stats.MaximumHealth, 0, AggregateType.AddRaw, (Stats.Level, 1))));
 
         this.CreateTransformationRing(40, LocalizedString.FromResource(() => ItemNames.JackOLanternTransformationRing), 10, 100, 10, CharacterTransformationSkin.JackOlantern);
-        this.CreateTransformationRing(41, LocalizedString.FromResource(() => ItemNames.ChristmasTransformationRing), 1, 100, 0, CharacterTransformationSkin.Christmas,
+        this.CreateTransformationRing(
+            41,
+            LocalizedString.FromResource(() => ItemNames.ChristmasTransformationRing),
+            1,
+            100,
+            0,
+            CharacterTransformationSkin.Christmas,
             (Stats.BaseDamageBonus, 20, AggregateType.AddRaw));
-        this.CreateTransformationRing(42, LocalizedString.FromResource(() => ItemNames.GameMasterTransformationRing), 0, 255, 0, CharacterTransformationSkin.GameMaster,
+        this.CreateTransformationRing(
+            42,
+            LocalizedString.FromResource(() => ItemNames.GameMasterTransformationRing),
+            0,
+            255,
+            0,
+            CharacterTransformationSkin.GameMaster,
             (Stats.IceDamageBonus, 255, AggregateType.AddRaw),
             (Stats.PoisonDamageBonus, 255, AggregateType.AddRaw),
             (Stats.LightningDamageBonus, 255, AggregateType.AddRaw),
@@ -91,17 +209,31 @@ internal class Jewelery : Version095d.Items.Jewelery
             (Stats.WindResistance, 255, AggregateType.Maximum),
             (Stats.WaterResistance, 255, AggregateType.Maximum));
         this.CreateTransformationRing(68, LocalizedString.FromResource(() => ItemNames.SnowmanTransformationRing), 10, 100, 10, CharacterTransformationSkin.Snowman);
-        this.CreateTransformationRing(76, LocalizedString.FromResource(() => ItemNames.PandaTransformationRing), 28, 255, 0, CharacterTransformationSkin.Panda,
+        this.CreateTransformationRing(
+            76,
+            LocalizedString.FromResource(() => ItemNames.PandaTransformationRing),
+            28,
+            255,
+            0,
+            CharacterTransformationSkin.Panda,
             (Stats.BaseDamageBonus, 30, AggregateType.AddRaw),
             (Stats.CurseBaseDmg, 30, AggregateType.AddRaw),
             (Stats.MoneyAmountRate, 1.5f, AggregateType.Multiplicate),
             (Stats.FinalDamageBonus, 30, AggregateType.AddRaw));
 
-        var skeletonRing = this.CreateTransformationRing(122, LocalizedString.FromResource(() => ItemNames.SkeletonTransformationRing), 1, 255, 0, CharacterTransformationSkin.Skeleton,
+        var skeletonRing = this.CreateTransformationRing(
+            122,
+            LocalizedString.FromResource(() => ItemNames.SkeletonTransformationRing),
+            1,
+            255,
+            0,
+            CharacterTransformationSkin.Skeleton,
             (Stats.BaseDamageBonus, 40, AggregateType.AddRaw),
             (Stats.CurseBaseDmg, 40, AggregateType.AddRaw));
         skeletonRing.PossibleItemOptions.Add(
-            this.CreateItemOptionDefinition(LocalizedString.FromResource(() => ItemOptionNames.SkeletonTransformationRing), ItemOptionDefinitionNumbers.SkeletonTransformationRing,
+            this.CreateItemOptionDefinition(
+                LocalizedString.FromResource(() => ItemOptionNames.SkeletonTransformationRing),
+                ItemOptionDefinitionNumbers.SkeletonTransformationRing,
                 (Stats.BonusExperienceRate, 0, AggregateType.AddRaw, (Stats.IsPetSkeletonEquipped, 0.3f))));
 
         /* Next season xfm rings
@@ -116,7 +248,6 @@ internal class Jewelery : Version095d.Items.Jewelery
         var greatHeavenlyMageRing = this.CreateTransformationRing(165, "Great Heavenly Mage Transformation Ring", 1, 255, ??, (CharacterTransformationSkin)642,
             (Stats.BaseDamageBonus, 40, AggregateType.AddRaw),
             (Stats.CurseBaseDmg, 40, AggregateType.AddRaw));*/
-#pragma warning restore SA1011
     }
 
     private ItemOptionDefinition CreateItemOptionDefinition(LocalizedString name, short number, params (AttributeDefinition TargetOption, float Value, AggregateType AggregateType, (AttributeDefinition? SourceAttribute, float Multiplier))[] options)

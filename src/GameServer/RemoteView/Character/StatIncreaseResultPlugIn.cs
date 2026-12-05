@@ -32,7 +32,7 @@ public class StatIncreaseResultPlugIn : IStatIncreaseResultPlugIn
     public StatIncreaseResultPlugIn(RemotePlayer player) => this._player = player;
 
     /// <inheritdoc/>
-    public async ValueTask StatIncreaseResultAsync(AttributeDefinition attribute, ushort addedPoints)
+    public async ValueTask StatIncreaseResultAsync(AttributeDefinition statType, ushort addedPoints)
     {
         var connection = this._player.Connection;
         if (connection is null)
@@ -42,7 +42,7 @@ public class StatIncreaseResultPlugIn : IStatIncreaseResultPlugIn
 
         if (addedPoints <= 1)
         {
-            await this.SendSinglePointResultAsync(connection, attribute, addedPoints > 0).ConfigureAwait(false);
+            await this.SendSinglePointResultAsync(connection, statType, addedPoints > 0).ConfigureAwait(false);
             return;
         }
 
@@ -69,31 +69,31 @@ public class StatIncreaseResultPlugIn : IStatIncreaseResultPlugIn
     /// Sends the result of a stat increase by a single point to the client.
     /// </summary>
     /// <param name="connection">The connection.</param>
-    /// <param name="attribute">The increased attribute.</param>
+    /// <param name="statType">The increased stat.</param>
     /// <param name="success">If set to <c>true</c>, the point was added.</param>
-    protected virtual async ValueTask SendSinglePointResultAsync(IConnection connection, AttributeDefinition attribute, bool success)
+    protected virtual async ValueTask SendSinglePointResultAsync(IConnection connection, AttributeDefinition statType, bool success)
     {
         await connection.SendCharacterStatIncreaseResponseAsync(
             success,
-            attribute.GetStatType(),
-            this.GetDependentMaximumStat(attribute),
+            statType.GetStatType(),
+            this.GetDependentMaximumStat(statType),
             this._player.Attributes![Stats.MaximumShield].ToUInt16Clamped(),
             this._player.Attributes[Stats.MaximumAbility].ToUInt16Clamped()).ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Gets the maximum value of the stat which depends on the increased attribute.
+    /// Gets the maximum value of the stat which depends on the increased stat.
     /// </summary>
-    /// <param name="attribute">The increased attribute.</param>
+    /// <param name="statType">The increased stat.</param>
     /// <returns>The maximum mana for energy, the maximum health for vitality, otherwise 0.</returns>
-    protected ushort GetDependentMaximumStat(AttributeDefinition attribute)
+    protected ushort GetDependentMaximumStat(AttributeDefinition statType)
     {
-        if (attribute == Stats.BaseEnergy)
+        if (statType == Stats.BaseEnergy)
         {
             return this._player.Attributes![Stats.MaximumMana].ToUInt16Clamped();
         }
 
-        if (attribute == Stats.BaseVitality)
+        if (statType == Stats.BaseVitality)
         {
             return this._player.Attributes![Stats.MaximumHealth].ToUInt16Clamped();
         }

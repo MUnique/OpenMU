@@ -8,7 +8,6 @@ using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Interfaces;
-using MUnique.OpenMU.Persistence.Initialization.Properties;
 using MUnique.OpenMU.Persistence.Initialization.Skills;
 
 /// <summary>
@@ -158,7 +157,7 @@ internal class ChaosCastle5 : BaseMapInitializer
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 170;
-            monster.Designation = "Chaos Castle 9";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.ChaosCastle9);
             monster.MoveRange = 50;
             monster.AttackRange = 1;
             monster.ViewRange = 7;
@@ -176,10 +175,10 @@ internal class ChaosCastle5 : BaseMapInitializer
                 { Stats.DefenseBase, 170 },
                 { Stats.AttackRatePvm, 370 },
                 { Stats.DefenseRatePvm, 120 },
-                { Stats.PoisonResistance, 5f / 255 },
-                { Stats.IceResistance, 5f / 255 },
-                { Stats.FireResistance, 5f / 255 },
-                { Stats.LightningResistance, 5f / 255 },
+                { Stats.IceResistance, 5 },
+                { Stats.PoisonResistance, 5 },
+                { Stats.LightningResistance, 5 },
+                { Stats.FireResistance, 5 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -190,7 +189,7 @@ internal class ChaosCastle5 : BaseMapInitializer
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 171;
-            monster.Designation = "Chaos Castle 10";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.ChaosCastle10);
             monster.MoveRange = 50;
             monster.AttackRange = 6;
             monster.ViewRange = 7;
@@ -209,10 +208,10 @@ internal class ChaosCastle5 : BaseMapInitializer
                 { Stats.DefenseBase, 190 },
                 { Stats.AttackRatePvm, 400 },
                 { Stats.DefenseRatePvm, 130 },
-                { Stats.PoisonResistance, 5f / 255 },
-                { Stats.IceResistance, 5f / 255 },
-                { Stats.FireResistance, 5f / 255 },
-                { Stats.LightningResistance, 5f / 255 },
+                { Stats.IceResistance, 5 },
+                { Stats.PoisonResistance, 5 },
+                { Stats.LightningResistance, 5 },
+                { Stats.FireResistance, 5 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);

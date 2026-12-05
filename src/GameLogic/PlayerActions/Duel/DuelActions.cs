@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.Duel;
 using Microsoft.Extensions.Logging;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.GuildWar;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.PlugIns.ChatCommands;
 using MUnique.OpenMU.GameLogic.Views.Duel;
 
@@ -53,6 +54,10 @@ public class DuelActions
         target.DuelRoom = duelRoom;
 
         await target.InvokeViewPlugInAsync<IShowDuelRequestPlugIn>(p => p.ShowDuelRequestAsync(player)).ConfigureAwait(false);
+        if (player.GameContext.PlugInManager.GetPlugInPoint<IDuelRequestedPlugIn>() is { } plugInPoint)
+        {
+            await plugInPoint.DuelRequestedAsync(player, target).ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -134,6 +139,12 @@ public class DuelActions
             return;
         }
 
+        if (!duelRoom.IsDuelist(player))
+        {
+            player.Logger.LogWarning($"Player {player.Name} sent request to stop the duel, but it is only a spectator of it.");
+            return;
+        }
+
         if (duelRoom.State is DuelState.DuelFinished)
         {
             player.Logger.LogWarning($"Player {player.Name} sent request to stop the duel, but it is already finished.");
@@ -165,7 +176,7 @@ public class DuelActions
             return;
         }
 
-        if (duelRoom.Spectators.Count >= config.MaximumSpectatorsPerDuelRoom)
+        if (!duelRoom.IsOpen)
         {
             player.Logger.LogWarning($"Player {player.Name} tried to join duel channel with index {requestedDuelIndex}, but it is full.");
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.DuelChannelIsFull)).ConfigureAwait(false);

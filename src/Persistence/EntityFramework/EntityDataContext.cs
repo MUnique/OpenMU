@@ -46,6 +46,11 @@ public class EntityDataContext : ExtendedTypeContext
     internal DbSet<CastleSiegeData> CastleSiegeData => this.Set<CastleSiegeData>();
 
     /// <summary>
+    /// Gets the persistent state of the crywolf event.
+    /// </summary>
+    internal DbSet<CrywolfData> CrywolfData => this.Set<CrywolfData>();
+
+    /// <summary>
     /// Gets the Castle Siege guild registrations.
     /// </summary>
     internal DbSet<CastleSiegeGuildRegistration> CastleSiegeGuildRegistrations => this.Set<CastleSiegeGuildRegistration>();
@@ -69,6 +74,21 @@ public class EntityDataContext : ExtendedTypeContext
     /// Gets the grants of cash shop coins to the accounts.
     /// </summary>
     internal DbSet<CashShopCoinGrant> CashShopCoinGrants => this.Set<CashShopCoinGrant>();
+
+    /// <summary>
+    /// Gets the links of the accounts to users of external services.
+    /// </summary>
+    internal DbSet<AccountExternalLink> AccountExternalLinks => this.Set<AccountExternalLink>();
+
+    /// <summary>
+    /// Gets the tickets, with which game clients log into accounts without a password.
+    /// </summary>
+    internal DbSet<LoginTicket> LoginTickets => this.Set<LoginTicket>();
+
+    /// <summary>
+    /// Gets the bindings of the chats of guilds to channels of external services.
+    /// </summary>
+    internal DbSet<GuildChatBinding> GuildChatBindings => this.Set<GuildChatBinding>();
 
     /// <summary>
     /// Gets the gens memberships of the characters.
@@ -124,23 +144,32 @@ public class EntityDataContext : ExtendedTypeContext
         modelBuilder.Entity<CastleSiegePendingReward>().Apply();
         modelBuilder.Entity<CastleSiegeNpcDefinition>().Apply();
         modelBuilder.Entity<CastleSiegeNpcState>().Apply();
+        modelBuilder.Entity<CashShopPackage>().Apply();
         modelBuilder.Entity<CashShopStorageItem>().Apply();
         modelBuilder.Entity<CashShopCoinGrant>().Apply();
+        modelBuilder.Entity<AccountExternalLink>().Apply();
+        modelBuilder.Entity<LoginTicket>().Apply();
+        modelBuilder.Entity<GuildChatBinding>().Apply();
         modelBuilder.Entity<DropItemGroup>().Apply();
         modelBuilder.Entity<ExitGate>().Apply();
         modelBuilder.Entity<GameConfiguration>().Apply();
+        modelBuilder.Entity<WeightedValueTable>().Apply();
         modelBuilder.Entity<GameMapDefinition>().Apply();
         modelBuilder.Entity<GensMember>().Apply();
         modelBuilder.Entity<GensAbuse>().Apply();
         modelBuilder.Entity<ItemCrafting>().Apply();
         modelBuilder.Entity<ItemDefinition>().Apply();
         modelBuilder.Entity<ItemLevelBonusTable>().Apply();
+        modelBuilder.Entity<ItemPriceDefinition>().Apply();
         modelBuilder.Entity<ItemDropItemGroup>().Apply();
         modelBuilder.Entity<ItemOptionCombinationBonus>().Apply();
         modelBuilder.Entity<ItemOptionDefinition>().Apply();
         modelBuilder.Entity<ItemOptionType>().Apply();
         modelBuilder.Entity<ItemSetGroup>().Apply();
         modelBuilder.Entity<ItemSlotType>().Apply();
+        modelBuilder.Entity<ItemStatProfile>().Apply();
+        modelBuilder.Entity<ItemStatTerms>().Apply();
+        modelBuilder.Entity<ItemRequirementFormula>().Apply();
         modelBuilder.Entity<ItemStorage>().Apply();
         modelBuilder.Entity<ItemBasePowerUpDefinition>();
         modelBuilder.Entity<LevelBonus>().Apply();
