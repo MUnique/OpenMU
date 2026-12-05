@@ -81,66 +81,51 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// </summary>
     protected void BuildSets()
     {
-        var sets = this.GameConfiguration.Items.Where(item => item.Group is >= 7 and <= 11).GroupBy(item => item.Number);
+        var (defenseRateBonusDef, defenseBonus) = this.CreateSetBonusOptions();
+        this.BuildSets(this.GameConfiguration.Items.Where(item => item.Group is >= 7 and <= 11), defenseRateBonusDef, defenseBonus);
+    }
 
-        var defenseRateBonusDef = this.Context.CreateNew<ItemOptionDefinition>();
-        defenseRateBonusDef.SetGuid(ItemOptionDefinitionNumbers.DefenseRateSetBonusOption);
-        defenseRateBonusDef.Name = LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusAnyLevel);
-        defenseRateBonusDef.AddChance = 0;
-        defenseRateBonusDef.AddsRandomly = false;
-        this.GameConfiguration.ItemOptions.Add(defenseRateBonusDef);
+    /// <summary>
+    /// Builds the sets of armor pieces which are added to an existing configuration.
+    /// The set bonus options which <see cref="BuildSets()"/> created before are used for them.
+    /// </summary>
+    /// <param name="addedItems">The added armor pieces.</param>
+    protected void BuildSetsOfAddedItems(IEnumerable<ItemDefinition> addedItems)
+    {
+        ItemOptionDefinition GetOption(short number)
+        {
+            var id = GuidHelper.CreateGuid<ItemOptionDefinition>(number);
+            return this.GameConfiguration.ItemOptions.First(option => option.GetId() == id);
+        }
 
-        var defenseRateBonus = this.Context.CreateNew<IncreasableItemOption>();
-        defenseRateBonus.SetGuid(ItemOptionDefinitionNumbers.DefenseRateSetBonusOption);
-        defenseRateBonus.PowerUpDefinition = this.Context.CreateNew<PowerUpDefinition>();
-        defenseRateBonus.PowerUpDefinition.Boost = this.Context.CreateNew<PowerUpDefinitionValue>();
-        defenseRateBonus.PowerUpDefinition.Boost.ConstantValue.AggregateType = AggregateType.Multiplicate;
-        defenseRateBonus.PowerUpDefinition.Boost.ConstantValue.Value = 1.1f;
-        defenseRateBonus.PowerUpDefinition.TargetAttribute = Stats.DefenseRatePvm.GetPersistent(this.GameConfiguration);
-        defenseRateBonusDef.PossibleOptions.Add(defenseRateBonus);
-
+        var defenseRateBonusDef = GetOption(ItemOptionDefinitionNumbers.DefenseRateSetBonusOption);
         var defenseBonus = new Dictionary<int, ItemOptionDefinition>();
         for (byte setLevel = 10; setLevel <= this.MaximumArmorLevel; setLevel++)
         {
-            var def = this.Context.CreateNew<ItemOptionDefinition>();
-            def.SetGuid(setLevel);
-            def.Name = setLevel switch
-            {
-                10 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel10),
-                11 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel11),
-                12 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel12),
-                13 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel13),
-                14 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel14),
-                15 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel15),
-                _ => new LocalizedString($"Complete Set Bonus (Level {setLevel})"),
-            };
-            def.PossibleOptions.Add(this.BuildDefenseBonusOption(1 + ((setLevel - 9) * 0.05f), setLevel));
-            defenseBonus.Add(setLevel, def);
-            this.GameConfiguration.ItemOptions.Add(def);
+            defenseBonus.Add(setLevel, GetOption(setLevel));
         }
 
-        foreach (var group in sets)
+        this.BuildSets(addedItems.Where(item => item.Group is >= 7 and <= 11), defenseRateBonusDef, defenseBonus);
+    }
+
+    /// <summary>
+    /// Takes the item level bonus tables of the armors and shields of an existing configuration,
+    /// so that armors can be added to it without creating the tables again.
+    /// </summary>
+    protected void UseBonusTablesOfExistingItems()
+    {
+        ItemLevelBonusTable? FindTable(Func<ItemDefinition, bool> itemFilter, AttributeDefinition targetAttribute)
         {
-            var setForDefenseRate = this.Context.CreateNew<ItemSetGroup>();
-            this.GameConfiguration.ItemSetGroups.Add(setForDefenseRate);
-            setForDefenseRate.Name = GetSetName(group, null);
-            setForDefenseRate.MinimumItemCount = group.Count();
-            setForDefenseRate.Options = defenseRateBonusDef;
-            setForDefenseRate.AlwaysApplies = true;
-            foreach (var item in group)
-            {
-                item.PossibleItemSetGroups.Add(setForDefenseRate);
-                var itemOfSet = this.Context.CreateNew<ItemOfItemSet>();
-                itemOfSet.SetGuid(item.Group, item.Number, 0xFF);
-                itemOfSet.ItemDefinition = item;
-                setForDefenseRate.Items.Add(itemOfSet);
-            }
-
-            for (byte setLevel = 10; setLevel <= this.MaximumArmorLevel; setLevel++)
-            {
-                this.CreateSetGroup(setLevel, defenseBonus[setLevel], group.ToList());
-            }
+            return this.GameConfiguration.Items.Where(itemFilter)
+                .SelectMany(item => item.BasePowerUpAttributes)
+                .FirstOrDefault(powerUp => powerUp.TargetAttribute == targetAttribute && powerUp.BonusPerLevelTable is not null)?
+                .BonusPerLevelTable;
         }
+
+        this._defenseIncreaseTable = FindTable(item => item.Group is >= 7 and <= 11, Stats.DefenseBase);
+        this._shieldDefenseIncreaseTable = FindTable(item => item.Group == 6, Stats.DefenseShield);
+        this._shieldDefenseRateIncreaseTable = FindTable(item => item.Group == 6, Stats.DefenseRatePvm);
+        this._runningMovementSpeedTable = FindTable(item => item.Group == 11, Stats.MovementSpeed);
     }
 
     /// <summary>
@@ -460,6 +445,73 @@ public abstract class ArmorInitializerBase : InitializerBase
         defenseBonus.PowerUpDefinition.Boost.ConstantValue.Value = bonus;
         defenseBonus.PowerUpDefinition.TargetAttribute = Stats.DefenseBase.GetPersistent(this.GameConfiguration);
         return defenseBonus;
+    }
+
+    private (ItemOptionDefinition DefenseRateBonus, Dictionary<int, ItemOptionDefinition> DefenseBonus) CreateSetBonusOptions()
+    {
+        var defenseRateBonusDef = this.Context.CreateNew<ItemOptionDefinition>();
+        defenseRateBonusDef.SetGuid(ItemOptionDefinitionNumbers.DefenseRateSetBonusOption);
+        defenseRateBonusDef.Name = LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusAnyLevel);
+        defenseRateBonusDef.AddChance = 0;
+        defenseRateBonusDef.AddsRandomly = false;
+        this.GameConfiguration.ItemOptions.Add(defenseRateBonusDef);
+
+        var defenseRateBonus = this.Context.CreateNew<IncreasableItemOption>();
+        defenseRateBonus.SetGuid(ItemOptionDefinitionNumbers.DefenseRateSetBonusOption);
+        defenseRateBonus.PowerUpDefinition = this.Context.CreateNew<PowerUpDefinition>();
+        defenseRateBonus.PowerUpDefinition.Boost = this.Context.CreateNew<PowerUpDefinitionValue>();
+        defenseRateBonus.PowerUpDefinition.Boost.ConstantValue.AggregateType = AggregateType.Multiplicate;
+        defenseRateBonus.PowerUpDefinition.Boost.ConstantValue.Value = 1.1f;
+        defenseRateBonus.PowerUpDefinition.TargetAttribute = Stats.DefenseRatePvm.GetPersistent(this.GameConfiguration);
+        defenseRateBonusDef.PossibleOptions.Add(defenseRateBonus);
+
+        var defenseBonus = new Dictionary<int, ItemOptionDefinition>();
+        for (byte setLevel = 10; setLevel <= this.MaximumArmorLevel; setLevel++)
+        {
+            var def = this.Context.CreateNew<ItemOptionDefinition>();
+            def.SetGuid(setLevel);
+            def.Name = setLevel switch
+            {
+                10 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel10),
+                11 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel11),
+                12 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel12),
+                13 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel13),
+                14 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel14),
+                15 => LocalizedString.FromResource(() => ItemOptionNames.CompleteSetBonusLevel15),
+                _ => new LocalizedString($"Complete Set Bonus (Level {setLevel})"),
+            };
+            def.PossibleOptions.Add(this.BuildDefenseBonusOption(1 + ((setLevel - 9) * 0.05f), setLevel));
+            defenseBonus.Add(setLevel, def);
+            this.GameConfiguration.ItemOptions.Add(def);
+        }
+
+        return (defenseRateBonusDef, defenseBonus);
+    }
+
+    private void BuildSets(IEnumerable<ItemDefinition> armorItems, ItemOptionDefinition defenseRateBonusDef, Dictionary<int, ItemOptionDefinition> defenseBonus)
+    {
+        foreach (var group in armorItems.GroupBy(item => item.Number))
+        {
+            var setForDefenseRate = this.Context.CreateNew<ItemSetGroup>();
+            this.GameConfiguration.ItemSetGroups.Add(setForDefenseRate);
+            setForDefenseRate.Name = GetSetName(group, null);
+            setForDefenseRate.MinimumItemCount = group.Count();
+            setForDefenseRate.Options = defenseRateBonusDef;
+            setForDefenseRate.AlwaysApplies = true;
+            foreach (var item in group)
+            {
+                item.PossibleItemSetGroups.Add(setForDefenseRate);
+                var itemOfSet = this.Context.CreateNew<ItemOfItemSet>();
+                itemOfSet.SetGuid(item.Group, item.Number, 0xFF);
+                itemOfSet.ItemDefinition = item;
+                setForDefenseRate.Items.Add(itemOfSet);
+            }
+
+            for (byte setLevel = 10; setLevel <= this.MaximumArmorLevel; setLevel++)
+            {
+                this.CreateSetGroup(setLevel, defenseBonus[setLevel], group.ToList());
+            }
+        }
     }
 
     private void CreateSetGroup(byte setLevel, ItemOptionDefinition options, ICollection<ItemDefinition> group)

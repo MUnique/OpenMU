@@ -1098,4 +1098,10 @@
   <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
     <value>Dieses Update verschiebt die Explosion von Fire Scream sowie die Ziele und Treffer von Dark Side aus dem Servercode in die Fertigkeitsdaten und entfernt die Konfiguration des Fire-Scream-Plug-ins, das dies bisher erledigt hat.</value>
   </data>
+  <data name="AddSecondClassesUpdatePlugIn095d_Name" xml:space="preserve">
+    <value>Zweite Klassen hinzufügen</value>
+  </data>
+  <data name="AddSecondClassesUpdatePlugIn095d_Description" xml:space="preserve">
+    <value>Fügt die Inhalte hinzu, die der Client 0.95d bereits unterstützt: Seelenmeister, Klingenritter und Musenelfe, die Quests der Priesterin Sevina, um sie zu erreichen, die Sets Sturmkrähe, Schwarzdrache, Dunkelphönix, Großseele, Göttlich und Donnerfalke, den Himmlischen Bogen und den Drachenseelenstab.</value>
+  </data>
 </root>
