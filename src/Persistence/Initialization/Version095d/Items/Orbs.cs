@@ -32,5 +32,18 @@ internal class Orbs : Version075.Items.Orbs
     {
         base.Initialize();
         this.CreateOrb(7, SkillNumber.TwistingSlash, 1, LocalizedString.FromResource(() => ItemNames.OrbOfTwistingSlash), 47, 80, 0, 0, 0, 29000, CharacterClasses.DarkKnight | CharacterClasses.MagicGladiator);
+        AllowSummonSoldier(this.GameConfiguration);
+    }
+
+    /// <summary>
+    /// Raises the maximum level of the Orb of Summoning to 6, which teaches the Summon Soldier skill.
+    /// </summary>
+    /// <param name="gameConfiguration">The game configuration.</param>
+    internal static void AllowSummonSoldier(GameConfiguration gameConfiguration)
+    {
+        if (gameConfiguration.Items.FirstOrDefault(item => item is { Group: 12, Number: 11 }) is { MaximumItemLevel: < 6 } summonOrb)
+        {
+            summonOrb.MaximumItemLevel = 6;
+        }
     }
 }

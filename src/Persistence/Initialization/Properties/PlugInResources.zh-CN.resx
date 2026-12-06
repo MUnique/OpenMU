@@ -589,6 +589,6 @@
     <value>添加二转职业</value>
   </data>
   <data name="AddSecondClassesUpdatePlugIn095d_Description" xml:space="preserve">
-    <value>添加 0.95d 客户端已支持的内容：魔导师、骑士和圣射手，以及转职所需的圣导士塞维娜任务，亚特兰蒂斯、黑龙王、黑凤凰、火麒麟、圣灵和奔雷套装，圣灵之弓和麒麟之杖。</value>
+    <value>添加 0.95d 客户端已支持的内容：魔导师、骑士和圣射手，以及转职所需的圣导士塞维娜任务，亚特兰蒂斯、黑龙王、黑凤凰、火麒麟、圣灵和奔雷套装，圣灵之弓、麒麟之杖，以及召唤魔石 +6 的召唤士兵技能。</value>
   </data>
 </root>
