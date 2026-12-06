@@ -1,16 +1,14 @@
-﻿// <copyright file="BaseTradeAction.cs" company="MUnique">
+// <copyright file="BaseTradeAction.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
 namespace MUnique.OpenMU.GameLogic.PlayerActions.Trade;
 
 using System.Diagnostics.Metrics;
-using MUnique.OpenMU.GameLogic.Views;
-using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.Interfaces;
 
 /// <summary>
-/// Action to cancel a trade.
+/// Shared helpers of the trade actions.
 /// </summary>
 public class BaseTradeAction
 {
@@ -24,12 +22,12 @@ public class BaseTradeAction
     /// <summary>
     /// Gets the counter for finished trades.
     /// </summary>
-    protected static Counter<int> FinishedTrades { get; } = TradeMeter.CreateCounter<int>("FinishedTradesCount");
+    internal static Counter<int> FinishedTrades { get; } = TradeMeter.CreateCounter<int>("FinishedTradesCount");
 
     /// <summary>
     /// Gets the counter for cancelled trades.
     /// </summary>
-    private static Counter<int> CancelledTrades { get; } = TradeMeter.CreateCounter<int>("CancelledTradesCount");
+    internal static Counter<int> CancelledTrades { get; } = TradeMeter.CreateCounter<int>("CancelledTradesCount");
 
     /// <summary>
     /// Determines whether the trader has an open personal store.
@@ -57,88 +55,11 @@ public class BaseTradeAction
     }
 
     /// <summary>
-    /// Cancels the trade.
-    /// </summary>
-    /// <param name="trader">The trader.</param>
-    /// <param name="checkState">If set to <c>true</c>, the player state is checked. Otherwise, it's ignored.</param>
-    protected async ValueTask CancelTradeAsync(ITrader trader, bool checkState = true)
-    {
-        CancelledTrades.Add(1);
-        await using (var context = await trader.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
-        {
-            if (checkState && !context.Allowed)
-            {
-                return;
-            }
-
-            var zenBefore = trader.Money;
-            var tradingMoney = trader.TradingMoney;
-            trader.TradingMoney = 0;
-            if (trader.BackupInventory != null)
-            {
-                trader.Inventory!.Clear();
-                trader.BackupInventory.RestoreItemStates();
-                foreach (var item in trader.BackupInventory.Items)
-                {
-                    try
-                    {
-                        if (!await trader.Inventory.AddItemAsync(item.ItemSlot, item).ConfigureAwait(false)
-                            && !await trader.Inventory.AddItemAsync(item).ConfigureAwait(false))
-                        {
-                            trader.Logger.LogError(
-                                "Failed to restore item {item} during trade cancellation for {trader}.",
-                                item,
-                                trader.Name);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        trader.Logger.LogError(
-                            ex,
-                            "Error restoring item {item} during trade cancellation for {trader}.",
-                            item,
-                            trader.Name);
-                    }
-                }
-
-                trader.BackupInventory = null;
-            }
-
-            // Only the zen of the trade window goes back. Restoring the zen of the backup instead would
-            // revert every other change of the balance since the trade was opened.
-            if (trader.Inventory is { } inventory)
-            {
-                inventory.ItemStorage.Money = MoneyAfterReturn(zenBefore, tradingMoney);
-            }
-
-            if (trader.Money != zenBefore)
-            {
-                // The zen of the trade window is back in the inventory, so the client needs to know.
-                await trader.InvokeViewPlugInAsync<IUpdateMoneyPlugIn>(p => p.UpdateMoneyAsync()).ConfigureAwait(false);
-            }
-        }
-
-        this.ResetTradeState(trader);
-    }
-
-    /// <summary>
-    /// Resets the trade.
-    /// </summary>
-    /// <param name="trader">The trader.</param>
-    protected void ResetTradeState(ITrader trader)
-    {
-        trader.TradingPartner = null;
-        trader.TradingMoney = 0;
-        trader.BackupInventory = null;
-        trader.TemporaryStorage!.Clear();
-    }
-
-    /// <summary>
     /// Sends the message to the trader.
     /// </summary>
     /// <param name="trader">The trader.</param>
     /// <param name="messageKey">The key of the message in <see cref="PlayerMessage"/>.</param>
-    protected async ValueTask SendMessageAsync(ITrader trader, string messageKey)
+    internal static async ValueTask SendMessageAsync(ITrader trader, string messageKey)
     {
         if (trader is Player player)
         {

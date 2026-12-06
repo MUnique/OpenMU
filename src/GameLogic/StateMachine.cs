@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic;
 
 using System.ComponentModel;
+using System.Threading;
 using MUnique.OpenMU.PlugIns;
 using Nito.AsyncEx;
 
@@ -13,6 +14,8 @@ using Nito.AsyncEx;
 /// </summary>
 public class StateMachine
 {
+    private static long _lastTransitionLockId;
+
     /// <summary>
     /// The lock object for state transitions.
     /// </summary>
@@ -41,6 +44,12 @@ public class StateMachine
     /// Event that fires after the state have changed.
     /// </summary>
     public event AsyncEventHandler<StateChangedEventArgs>? StateChanged;
+
+    /// <summary>
+    /// Gets the identity of the transition lock. Operations which acquire the locks of several state machines
+    /// acquire them in the order of these ids, so that two of them can't wait for each other.
+    /// </summary>
+    public long TransitionLockId { get; } = Interlocked.Increment(ref _lastTransitionLockId);
 
     /// <summary>
     /// Gets the current state.

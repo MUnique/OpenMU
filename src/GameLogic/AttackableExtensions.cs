@@ -411,18 +411,25 @@ public static class AttackableExtensions
         foreach (var powerUpDefinition in skill.MagicEffectDef?.PowerUpDefinitions ?? Enumerable.Empty<PowerUpDefinition>())
         {
             var regeneration = Stats.IntervalRegenerationAttributes.FirstOrDefault(r => r.CurrentAttribute == powerUpDefinition.TargetAttribute);
-            if (regeneration != null)
-            {
-                var regenerationValue = player.Attributes.CreateElement(powerUpDefinition);
-                var value = regenerationValue.Value + (skillEntry.Level == 0 ? 0 : regenerationValue.Value * skillEntry.CalculateValue() / 100);
-                target.Attributes[regeneration.CurrentAttribute] = Math.Min(
-                    target.Attributes[regeneration.CurrentAttribute] + value,
-                    target.Attributes[regeneration.MaximumAttribute]);
-            }
-            else
+            if (regeneration is null)
             {
                 player.Logger.LogWarning(
                     $"Regeneration skill {skill.Name} is configured to regenerate a non-regeneration-able target attribute {powerUpDefinition.TargetAttribute}.");
+                continue;
+            }
+
+            var regenerationValue = player.Attributes.CreateElement(powerUpDefinition);
+            var value = regenerationValue.Value + (skillEntry.Level == 0 ? 0 : regenerationValue.Value * skillEntry.CalculateValue() / 100);
+            if (target is Player playerTarget)
+            {
+                var changes = playerTarget.Vitals.Restore(regeneration.CurrentAttribute, value);
+                await playerTarget.PublishStatChangesAsync(changes).ConfigureAwait(false);
+            }
+            else
+            {
+                target.Attributes[regeneration.CurrentAttribute] = Math.Min(
+                    target.Attributes[regeneration.CurrentAttribute] + value,
+                    target.Attributes[regeneration.MaximumAttribute]);
             }
         }
     }

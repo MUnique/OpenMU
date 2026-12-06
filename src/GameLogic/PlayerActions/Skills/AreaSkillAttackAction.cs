@@ -135,7 +135,7 @@ public class AreaSkillAttackAction
     /// </summary>
     /// <param name="player">The player who performed the skill.</param>
     /// <param name="attackCount">The number of scheduled attacks.</param>
-    private static void ApplyElectricSpikePartyCost(Player player, int attackCount)
+    private static async ValueTask ApplyElectricSpikePartyCostAsync(Player player, int attackCount)
     {
         if (attackCount == 0 || player.Attributes![Stats.NearbyPartyMemberCount] <= 0)
         {
@@ -144,10 +144,11 @@ public class AreaSkillAttackAction
 
         foreach (var partyMember in player.Party?.PartyList.OfType<Player>().Where(m => m.Observers.Contains(player)) ?? [])
         {
-            if (partyMember.Attributes is { } memberAttributes)
+            if (partyMember.Attributes is not null)
             {
-                memberAttributes[Stats.CurrentHealth] *= 0.8f;
-                memberAttributes[Stats.CurrentMana] *= 0.95f;
+                var changes = partyMember.Vitals.Scale(Stats.CurrentHealth, 0.8f);
+                await partyMember.PublishStatChangesAsync(changes).ConfigureAwait(false);
+                partyMember.Attributes[Stats.CurrentMana] *= 0.95f;
             }
         }
     }
@@ -292,7 +293,7 @@ public class AreaSkillAttackAction
 
         if (skillEntry.Skill?.Number == ElectricSpikeSkillId)
         {
-            ApplyElectricSpikePartyCost(player, attackCount);
+            await ApplyElectricSpikePartyCostAsync(player, attackCount).ConfigureAwait(false);
         }
 
         return extraTarget;
