@@ -339,9 +339,10 @@ public sealed class BloodCastleContext : MiniGameContext
             return;
         }
 
-        var dropped = new DroppedItem(item, player.Position, this.Map, player);
-        await this.Map.AddAsync(dropped).ConfigureAwait(false);
         await player.Inventory!.RemoveItemAsync(item).ConfigureAwait(false);
+        var (droppedItem, wasPersisted) = player.ReleaseItemForDrop(item);
+        var dropped = new DroppedItem(droppedItem, player.Position, this.Map, player, null, wasPersisted);
+        await this.Map.AddAsync(dropped).ConfigureAwait(false);
         await player.InvokeViewPlugInAsync<IItemDropResultPlugIn>(p => p.ItemDropResultAsync(item.ItemSlot, true)).ConfigureAwait(false);
 
         this._questItemOwner = null;
