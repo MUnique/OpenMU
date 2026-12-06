@@ -11,6 +11,7 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Configuration.Quests;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
+using MUnique.OpenMU.Persistence.Initialization.Skills;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.Persistence.InMemory;
 
@@ -21,6 +22,8 @@ using MUnique.OpenMU.Persistence.InMemory;
 internal class SecondClasses095dDataTest
 {
     private const short SevinaNumber = 235;
+
+    private const short SoldierNumber = 151;
 
     private static readonly (CharacterClassNumber First, CharacterClassNumber Second)[] Evolutions =
     [
@@ -53,17 +56,21 @@ internal class SecondClasses095dDataTest
         RemoveSecondClassContent(gameConfiguration);
         var bonusTableCount = gameConfiguration.ItemLevelBonusTables.Count;
         var itemOptionCount = gameConfiguration.ItemOptions.Count;
+        var monsterCount = gameConfiguration.Monsters.Count;
 
         var update = new AddSecondClassesUpdatePlugIn095d();
         await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
         var itemCount = gameConfiguration.Items.Count;
         var setGroupCount = gameConfiguration.ItemSetGroups.Count;
+        var skillCount = gameConfiguration.Skills.Count;
         await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
 
         Assert.That(gameConfiguration.Items, Has.Count.EqualTo(itemCount));
         Assert.That(gameConfiguration.ItemSetGroups, Has.Count.EqualTo(setGroupCount));
         Assert.That(gameConfiguration.ItemLevelBonusTables, Has.Count.EqualTo(bonusTableCount));
         Assert.That(gameConfiguration.ItemOptions, Has.Count.EqualTo(itemOptionCount));
+        Assert.That(gameConfiguration.Skills, Has.Count.EqualTo(skillCount));
+        Assert.That(gameConfiguration.Monsters, Has.Count.EqualTo(monsterCount + 1));
         AssertSecondClassContent(gameConfiguration);
     }
 
@@ -98,6 +105,10 @@ internal class SecondClasses095dDataTest
             Assert.That(GetItem(8, 15).QualifiedCharacters, Is.EquivalentTo(new[] { GetClass(CharacterClassNumber.MagicGladiator) }), "Storm Crow Armor");
             Assert.That(GetItem(4, 17).QualifiedCharacters, Is.EquivalentTo(new[] { GetClass(CharacterClassNumber.MuseElf) }), "Celestial Bow");
             Assert.That(GetItem(5, 9).QualifiedCharacters, Is.EquivalentTo(new[] { GetClass(CharacterClassNumber.SoulMaster) }), "Dragon Soul Staff");
+
+            Assert.That(GetItem(12, 11).MaximumItemLevel, Is.EqualTo(6), "Orb of Summoning");
+            Assert.That(gameConfiguration.Skills.Single(s => s.Number == (short)SkillNumber.SummonSoldier).QualifiedCharacters, Is.EquivalentTo(new[] { GetClass(CharacterClassNumber.FairyElf), GetClass(CharacterClassNumber.MuseElf) }), "Summon Soldier");
+            Assert.That(gameConfiguration.Monsters.Count(m => m.Number == SoldierNumber), Is.EqualTo(1), "Soldier");
 
             foreach (var (number, pieceCount) in new (short Number, int PieceCount)[] { (15, 4), (16, 5), (17, 5), (18, 5), (19, 5), (20, 4) })
             {
@@ -172,6 +183,10 @@ internal class SecondClasses095dDataTest
         }
 
         gameConfiguration.Monsters.Single(m => m.Number == SevinaNumber).Quests.Clear();
+
+        gameConfiguration.Skills.Remove(gameConfiguration.Skills.Single(s => s.Number == (short)SkillNumber.SummonSoldier));
+        gameConfiguration.Monsters.Remove(gameConfiguration.Monsters.Single(m => m.Number == SoldierNumber));
+        gameConfiguration.Items.Single(i => i is { Group: 12, Number: 11 }).MaximumItemLevel = 5;
     }
 
     private static async Task<(IContext Context, GameConfiguration GameConfiguration)> CreateConfigurationAsync()

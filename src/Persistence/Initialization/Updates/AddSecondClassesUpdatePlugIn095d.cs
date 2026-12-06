@@ -15,7 +15,8 @@ using MUnique.OpenMU.PlugIns;
 /// <summary>
 /// Adds the content which the client of version 0.95d already supports, but the configuration didn't have:
 /// the second classes of the dark wizard, dark knight and fairy elf, the quests of Sevina the Priestess
-/// to reach them, and the armors and weapons of the second classes and of the magic gladiator.
+/// to reach them, the armors and weapons of the second classes and of the magic gladiator,
+/// and the Summon Soldier skill of the fairy elf.
 /// </summary>
 [PlugIn]
 [Display(Name = nameof(PlugInResources.AddSecondClassesUpdatePlugIn095d_Name), Description = nameof(PlugInResources.AddSecondClassesUpdatePlugIn095d_Description), ResourceType = typeof(PlugInResources))]
@@ -30,7 +31,7 @@ public class AddSecondClassesUpdatePlugIn095d : UpdatePlugInBase
     /// <summary>
     /// The plug in description.
     /// </summary>
-    internal const string PlugInDescription = "Adds the content which the 0.95d client already supports: the Soul Master, Blade Knight and Muse Elf, the quests of Sevina the Priestess to reach them, the Storm Crow, Black Dragon, Dark Phoenix, Grand Soul, Divine and Thunder Hawk sets, the Celestial Bow and the Dragon Soul Staff. Existing content with the same numbers is left unchanged.";
+    internal const string PlugInDescription = "Adds the content which the 0.95d client already supports: the Soul Master, Blade Knight and Muse Elf, the quests of Sevina the Priestess to reach them, the Storm Crow, Black Dragon, Dark Phoenix, Grand Soul, Divine and Thunder Hawk sets, the Celestial Bow, the Dragon Soul Staff, and the Summon Soldier skill of the Orb of Summoning +6. Existing content with the same numbers is left unchanged.";
 
     /// <inheritdoc />
     public override string DataInitializationKey => Version095d.DataInitialization.Id;
@@ -68,6 +69,8 @@ public class AddSecondClassesUpdatePlugIn095d : UpdatePlugInBase
         new Version095d.CharacterClassInitialization(context, gameConfiguration).AddSecondClasses();
         new Weapons(context, gameConfiguration).AddSecondClassWeapons();
         new Armors(context, gameConfiguration).AddSecondClassArmors();
+        new SkillsInitializer(context, gameConfiguration).AddSummonSoldier();
+        Orbs.AllowSummonSoldier(gameConfiguration);
 
         if (!gameConfiguration.Items.Any(item => item is { Group: 14, Number: VersionSeasonSix.Items.Quest.ScrollOfEmperorNumber }))
         {

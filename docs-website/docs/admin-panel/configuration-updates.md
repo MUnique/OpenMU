@@ -71,7 +71,9 @@ second classes* adds them to existing 0.95d configurations:
 * the quests of Sevina the Priestess in Devias, which change a character to its
   second class from level 150 on,
 * the Storm Crow, Black Dragon, Dark Phoenix, Grand Soul, Divine and Thunder
-  Hawk sets, the Celestial Bow and the Dragon Soul Staff.
+  Hawk sets, the Celestial Bow and the Dragon Soul Staff,
+* the Summon Soldier skill of the Fairy Elf, which the Orb of Summoning +6
+  teaches.
 
 A second class can use every item and skill of its first class. Fresh 0.95d
 databases already contain all of this. If you don't want it on your server,
