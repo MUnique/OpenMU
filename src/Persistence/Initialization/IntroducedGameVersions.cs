@@ -24,6 +24,8 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 /// Where the history contradicts the data of the older versions, the data wins: according to the history,
 /// the Magic Gladiator and its Storm Crow set were introduced before 0.75, but the 0.75 client is not capable of
 /// showing them, so they are listed as introduced in <see cref="GameVersion.Version095d"/>.
+/// The same applies to the second classes, their quests and the sets of the second classes and the Magic Gladiator:
+/// the history dates them to 0.95k, but the 0.95d client already supports them, so the 0.95d data contains them.
 /// </remarks>
 public static class IntroducedGameVersions
 {
@@ -113,13 +115,13 @@ public static class IntroducedGameVersions
     public static IReadOnlyDictionary<byte, GameVersion> CharacterClasses { get; } = new Dictionary<byte, GameVersion>
     {
         [0] = GameVersion.Version029, // Dark Wizard
-        [2] = GameVersion.Version095k, // Soul Master
+        [2] = GameVersion.Version095d, // Soul Master
         [3] = GameVersion.Season2, // Grand Master
         [4] = GameVersion.Version029, // Dark Knight
-        [6] = GameVersion.Version095k, // Blade Knight
+        [6] = GameVersion.Version095d, // Blade Knight
         [7] = GameVersion.Season2, // Blade Master
         [8] = GameVersion.Version034, // Fairy Elf
-        [10] = GameVersion.Version095k, // Muse Elf
+        [10] = GameVersion.Version095d, // Muse Elf
         [11] = GameVersion.Season2, // High Elf
         [12] = GameVersion.Version095d, // Magic Gladiator
         [13] = GameVersion.Season2, // Duel Master
@@ -317,7 +319,7 @@ public static class IntroducedGameVersions
         (4, 13, 14, GameVersion.Version064), // Bluewing Crossbow - Aquagold Crossbow
         (4, 15, 15, GameVersion.Version034), // Arrows
         (4, 16, 16, GameVersion.Version084), // Saint Crossbow
-        (4, 17, 17, GameVersion.Version095k), // Celestial Bow
+        (4, 17, 17, GameVersion.Version095d), // Celestial Bow
         (4, 18, 18, GameVersion.Version096y), // Divine Crossbow of Archangel
         (4, 19, 19, GameVersion.Version097p), // Great Reign Crossbow
         (4, 20, 20, GameVersion.Version099GPlus), // Arrow Viper Bow
@@ -330,7 +332,7 @@ public static class IntroducedGameVersions
         (5, 6, 6, GameVersion.Version064), // Staff of Resurrection
         (5, 7, 7, GameVersion.Version068), // Chaos Lightning Staff
         (5, 8, 8, GameVersion.Version084), // Staff of Destruction
-        (5, 9, 9, GameVersion.Version095k), // Dragon Soul Staff
+        (5, 9, 9, GameVersion.Version095d), // Dragon Soul Staff
         (5, 10, 10, GameVersion.Version096y), // Divine Staff of Archangel
         (5, 11, 11, GameVersion.Version099GPlus), // Staff of Kundun
         (5, 12, 12, GameVersion.Season1), // Grand Viper Staff
@@ -352,7 +354,7 @@ public static class IntroducedGameVersions
         (7, 10, 13, GameVersion.Version034), // Vine Helm - Spirit Helm
         (7, 14, 14, GameVersion.Version045), // Guardian Helm
         (7, 16, 16, GameVersion.Version084), // Black Dragon Helm
-        (7, 17, 19, GameVersion.Version095k), // Dark Phoenix Helm - Divine Helm
+        (7, 17, 19, GameVersion.Version095d), // Dark Phoenix Helm - Divine Helm
         (7, 21, 22, GameVersion.Version099GPlus), // Great Dragon Helm - Dark Soul Helm
         (7, 24, 28, GameVersion.Version099GPlus), // Red Spirit Helm - Dark Master Mask
         (7, 29, 31, GameVersion.Season1), // Dragon Knight Helm - Sylphid Ray Helm
@@ -375,7 +377,7 @@ public static class IntroducedGameVersions
         (8, 14, 14, GameVersion.Version045), // Guardian Armor
         (8, 15, 15, GameVersion.Version095d), // Storm Crow Armor
         (8, 16, 16, GameVersion.Version084), // Black Dragon Armor
-        (8, 17, 20, GameVersion.Version095k), // Dark Phoenix Armor - Thunder Hawk Armor
+        (8, 17, 20, GameVersion.Version095d), // Dark Phoenix Armor - Thunder Hawk Armor
         (8, 21, 28, GameVersion.Version099GPlus), // Great Dragon Armor - Dark Master Armor
         (8, 29, 33, GameVersion.Season1), // Dragon Knight Armor - Sunlight Armor
         (8, 34, 38, GameVersion.Season2), // Ashcrow Armor - Glorious Armor
@@ -392,7 +394,7 @@ public static class IntroducedGameVersions
         (9, 14, 14, GameVersion.Version045), // Guardian Pants
         (9, 15, 15, GameVersion.Version095d), // Storm Crow Pants
         (9, 16, 16, GameVersion.Version084), // Black Dragon Pants
-        (9, 17, 20, GameVersion.Version095k), // Dark Phoenix Pants - Thunder Hawk Pants
+        (9, 17, 20, GameVersion.Version095d), // Dark Phoenix Pants - Thunder Hawk Pants
         (9, 21, 28, GameVersion.Version099GPlus), // Great Dragon Pants - Dark Master Pants
         (9, 29, 33, GameVersion.Season1), // Dragon Knight Pants - Sunlight Pants
         (9, 34, 38, GameVersion.Season2), // Ashcrow Pants - Glorious Pants
@@ -407,7 +409,7 @@ public static class IntroducedGameVersions
         (10, 14, 14, GameVersion.Version045), // Guardian Gloves
         (10, 15, 15, GameVersion.Version095d), // Storm Crow Gloves
         (10, 16, 16, GameVersion.Version084), // Black Dragon Gloves
-        (10, 17, 20, GameVersion.Version095k), // Dark Phoenix Gloves - Thunder Hawk Gloves
+        (10, 17, 20, GameVersion.Version095d), // Dark Phoenix Gloves - Thunder Hawk Gloves
         (10, 21, 28, GameVersion.Version099GPlus), // Great Dragon Gloves - Dark Master Gloves
         (10, 29, 33, GameVersion.Season1), // Dragon Knight Gloves - Sunlight Gloves
         (10, 34, 38, GameVersion.Season2), // Ashcrow Gloves - Glorious Gloves
@@ -420,7 +422,7 @@ public static class IntroducedGameVersions
         (11, 14, 14, GameVersion.Version045), // Guardian Boots
         (11, 15, 15, GameVersion.Version095d), // Storm Crow Boots
         (11, 16, 16, GameVersion.Version084), // Black Dragon Boots
-        (11, 17, 20, GameVersion.Version095k), // Dark Phoenix Boots - Thunder Hawk Boots
+        (11, 17, 20, GameVersion.Version095d), // Dark Phoenix Boots - Thunder Hawk Boots
         (11, 21, 28, GameVersion.Version099GPlus), // Great Dragon Boots - Dark Master Boots
         (11, 29, 33, GameVersion.Season1), // Dragon Knight Boots - Sunlight Boots
         (11, 34, 38, GameVersion.Season2), // Ashcrow Boots - Glorious Boots
@@ -487,7 +489,7 @@ public static class IntroducedGameVersions
         (14, 16, 16, GameVersion.Version084), // Jewel of Life
         (14, 17, 19, GameVersion.Version095d), // Devil's Eye - Devil's Invitation
         (14, 21, 22, GameVersion.Version094b), // Rena - Jewel of Creation
-        (14, 23, 26, GameVersion.Version095k), // Scroll of Emperor,Ring of Honor - Soul Shard of Wizard
+        (14, 23, 26, GameVersion.Version095d), // Scroll of Emperor,Ring of Honor - Soul Shard of Wizard
         (14, 28, 29, GameVersion.Version099GPlus), // Lost Map - Symbol of Kundun
         (14, 31, 31, GameVersion.Season1), // Jewel of Guardian
         (14, 35, 40, GameVersion.Season1), // Small Shield Potion - Large Complex Potion
@@ -554,6 +556,33 @@ public static class IntroducedGameVersions
             item.IntroducedIn = Items
                 .FirstOrDefault(range => range.Group == item.Group && range.From <= item.Number && item.Number <= range.To)
                 .Version;
+        }
+    }
+
+    /// <summary>
+    /// Corrects the versions which an earlier version of this data set differently, as long as they still have the earlier value.
+    /// Versions which were changed by the server owner stay as they are.
+    /// </summary>
+    /// <remarks>
+    /// The second classes, their quest items and the sets of the second classes and the Magic Gladiator were listed as
+    /// introduced in <see cref="GameVersion.Version095k"/>, before the data of 0.95d contained them.
+    /// </remarks>
+    /// <param name="gameConfiguration">The game configuration.</param>
+    public static void ApplyCorrections(GameConfiguration gameConfiguration)
+    {
+        foreach (var characterClass in gameConfiguration.CharacterClasses.Where(c => c.IntroducedIn == GameVersion.Version095k
+                     && CharacterClasses.GetValueOrDefault(c.Number) == GameVersion.Version095d))
+        {
+            characterClass.IntroducedIn = GameVersion.Version095d;
+        }
+
+        foreach (var item in gameConfiguration.Items.Where(i => i.IntroducedIn == GameVersion.Version095k))
+        {
+            var version = Items.FirstOrDefault(range => range.Group == item.Group && range.From <= item.Number && item.Number <= range.To).Version;
+            if (version == GameVersion.Version095d)
+            {
+                item.IntroducedIn = version;
+            }
         }
     }
 }

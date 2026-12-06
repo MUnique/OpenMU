@@ -47,7 +47,7 @@ internal class ChineseCharacterClassNamesTests
     /// <param name="version">The supported initialization version.</param>
     /// <param name="classCount">The number of classes in that version.</param>
     [TestCase("075", 3)]
-    [TestCase("095d", 4)]
+    [TestCase("095d", 7)]
     [TestCase("Season6", 18)]
     public async Task InitializationIncludesOfficialNamesAsync(string version, int classCount)
     {
