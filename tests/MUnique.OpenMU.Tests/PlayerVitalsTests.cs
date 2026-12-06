@@ -4,6 +4,9 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using System.Threading;
+using MUnique.OpenMU.AttributeSystem;
+using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 
@@ -42,9 +45,9 @@ public class PlayerVitalsTests
         player.Attributes[Stats.CurrentShield] = 0;
         Assert.That(player.Attributes[Stats.MaximumHealth], Is.GreaterThan(50 + SimultaneousChanges));
 
-        await Task.WhenAll(
-            Enumerable.Range(0, SimultaneousChanges).Select(_ => Task.Run(() => player.Vitals.TakeHit(OneHealthDamage, 0, false)))
-                .Concat(Enumerable.Range(0, SimultaneousChanges).Select(_ => Task.Run(() => player.Vitals.Restore(Stats.CurrentHealth, 1))))).ConfigureAwait(false);
+        var hits = Enumerable.Range(0, SimultaneousChanges).Select(_ => Task.Run(() => player.Vitals.TakeHit(OneHealthDamage, 0, false)));
+        var heals = Enumerable.Range(0, SimultaneousChanges).Select(_ => Task.Run(() => player.Vitals.Restore(Stats.CurrentHealth, 1)));
+        await Task.WhenAll(hits.Cast<Task>().Concat(heals)).ConfigureAwait(false);
 
         Assert.That(player.Attributes[Stats.CurrentHealth], Is.EqualTo(50));
     }
@@ -125,6 +128,93 @@ public class PlayerVitalsTests
         {
             Assert.That(commit.IsLethal, Is.True);
             Assert.That(player.Attributes[Stats.CurrentHealth], Is.Zero);
+        });
+    }
+
+    /// <summary>
+    /// Concurrent <see cref="Player.AttackByAsync"/> calls from multiple attackers do not collide on
+    /// attribute notification deferral and apply all damage to health.
+    /// </summary>
+    [Test]
+    public async Task ConcurrentAttacksDoNotCollideOnDeferralAsync()
+    {
+        const int attackerCount = 8;
+        const int rounds = 20;
+
+        await using var target = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        target.GameContext.Configuration.Maps.Single().BattleZone = new BattleZoneDefinition();
+        target.Attributes!.AddElement(new SimpleElement(10_000, AggregateType.AddRaw), Stats.MaximumHealth);
+        target.Attributes[Stats.CurrentHealth] = target.Attributes[Stats.MaximumHealth];
+        target.Attributes[Stats.CurrentShield] = 0;
+
+        var attackers = new Player[attackerCount];
+        for (var i = 0; i < attackerCount; i++)
+        {
+            var attacker = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+            attacker.Attributes!.AddElement(new SimpleElement(1000, AggregateType.AddRaw), Stats.AttackRatePvp);
+            attacker.Attributes.AddElement(new SimpleElement(50, AggregateType.AddRaw), Stats.MinimumPhysBaseDmg);
+            attacker.Attributes.AddElement(new SimpleElement(50, AggregateType.AddRaw), Stats.MaximumPhysBaseDmg);
+            attackers[i] = attacker;
+        }
+
+        try
+        {
+            var initialHealth = target.Attributes[Stats.CurrentHealth];
+            long totalDamage = 0;
+
+            for (var round = 0; round < rounds; round++)
+            {
+                using var barrier = new Barrier(attackerCount);
+                var hits = await Task.WhenAll(
+                    attackers.Select(attacker => Task.Run(async () =>
+                    {
+                        barrier.SignalAndWait();
+                        return await target.AttackByAsync(attacker, null, false).ConfigureAwait(false);
+                    }))).ConfigureAwait(false);
+
+                totalDamage += hits.Sum(hit => hit?.HealthDamage ?? 0);
+            }
+
+            Assert.That(target.Attributes[Stats.CurrentHealth], Is.EqualTo(initialHealth - totalDamage));
+        }
+        finally
+        {
+            foreach (var attacker in attackers)
+            {
+                await attacker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Mutators on <see cref="PlayerVitals"/> defer attribute notifications until after the lock is
+    /// released and return the changed attributes to the caller.
+    /// </summary>
+    [Test]
+    public async Task MutatorsDeferNotificationsAndReturnChangesAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var attributes = player.Attributes!;
+        attributes[Stats.CurrentHealth] = 100;
+        attributes[Stats.CurrentShield] = 0;
+
+        var raisedSynchronously = new List<AttributeDefinition>();
+        attributes.AttributeValueChanged += (_, attribute) => raisedSynchronously.Add(attribute.Definition);
+
+        var hitCommit = player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
+        var restoreChanges = player.Vitals.Restore(Stats.CurrentHealth, 5);
+        var tollCommit = player.Vitals.TakeHealthToll(5);
+        var killChanges = player.Vitals.Kill();
+        var reviveChanges = player.Vitals.Revive();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(raisedSynchronously, Is.Empty, "No synchronous AttributeValueChanged event should fire inside the vitals lock.");
+            Assert.That(hitCommit.Changes.Select(a => a.Definition), Contains.Item(Stats.CurrentHealth));
+            Assert.That(restoreChanges.Select(a => a.Definition), Is.EqualTo(new[] { Stats.CurrentHealth }));
+            Assert.That(tollCommit.Changes.Select(a => a.Definition), Is.EqualTo(new[] { Stats.CurrentHealth }));
+            Assert.That(killChanges.Select(a => a.Definition), Is.EqualTo(new[] { Stats.CurrentHealth }));
+            Assert.That(reviveChanges.Select(a => a.Definition), Contains.Item(Stats.CurrentHealth));
         });
     }
 

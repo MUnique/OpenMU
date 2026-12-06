@@ -810,7 +810,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
 
         var hitInfo = new HitInfo((uint)this.Attributes[Stats.CurrentHealth], (uint)this.Attributes[Stats.CurrentShield], DamageAttributes.Undefined);
-        this.Vitals.Kill();
+        var changes = this.Vitals.Kill();
+        await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
 
         this.LastDeath = new DeathInformation(0, string.Empty, hitInfo, 0);
         await this.OnDeathAsync(null).ConfigureAwait(false);
@@ -965,7 +966,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         foreach (var recoverAfterMonsterKill in Stats.AfterMonsterKillRegenerationAttributes)
         {
             var additionalValue = (uint)((this.Attributes![recoverAfterMonsterKill.RegenerationMultiplier] * this.Attributes[recoverAfterMonsterKill.MaximumAttribute]) + this.Attributes[recoverAfterMonsterKill.AbsoluteAttribute]);
-            this.Vitals.Restore(recoverAfterMonsterKill.CurrentAttribute, additionalValue);
+            var changes = this.Vitals.Restore(recoverAfterMonsterKill.CurrentAttribute, additionalValue);
+            await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
         }
     }
 
@@ -1093,9 +1095,10 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
                 factor += (float)((now - this._lastRegenerate) / interval);
 
-                this.Vitals.Restore(
+                var changes = this.Vitals.Restore(
                     r.CurrentAttribute,
                     ((attributes[r.MaximumAttribute] * attributes[r.RegenerationMultiplier]) + attributes[r.AbsoluteAttribute]) * factor);
+                await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
 
                 // this.Logger.LogDebug($"Regenerated {r.CurrentAttribute} with elapsed time {now - this._lastRegenerate} and factor {factor}");
             }
@@ -1611,7 +1614,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <param name="amount">The health which the player pays.</param>
     internal async ValueTask ApplyHealthTollAsync(float amount)
     {
-        if (!this.Vitals.TakeHealthToll(amount).IsLethal)
+        var commit = this.Vitals.TakeHealthToll(amount);
+        await this.PublishStatChangesAsync(commit.Changes).ConfigureAwait(false);
+        if (!commit.IsLethal)
         {
             return;
         }
@@ -1621,9 +1626,21 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <summary>
-    /// Sets the current values of the regeneration attributes to their maximum values.
+    /// Sets the current values of the regeneration attributes to their maximum values and publishes the changes.
     /// </summary>
-    internal void SetReclaimableAttributesToMaximum() => this.Vitals.SetToMaximums();
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal ValueTask SetReclaimableAttributesToMaximumAsync() => this.PublishStatChangesAsync(this.Vitals.SetToMaximums());
+
+    /// <summary>
+    /// Sends the changes which were collected while the attribute notifications were deferred, one
+    /// after another. A failing update is logged and doesn't stop the next one.
+    /// </summary>
+    /// <param name="changes">The changed attributes.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal ValueTask PublishStatChangesAsync(IReadOnlyList<IAttribute> changes)
+    {
+        return changes.Count == 0 ? ValueTask.CompletedTask : this.PublishStatChangesCoreAsync(changes);
+    }
 
     /// <summary>
     /// Sets the current map without raising the enter/leave map events, when the player is
@@ -1851,26 +1868,15 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     {
         this._summon.RegisterHit(attacker);
 
-        HitCommit commit;
-        var batch = this.Attributes!.DeferNotifications();
-        try
-        {
-            commit = this.Vitals.TakeHit(hitInfo, healthToll, fullyRecoverHealthAfterHit);
-        }
-        finally
-        {
-            batch.Dispose();
-        }
-
+        var commit = this.Vitals.TakeHit(hitInfo, healthToll, fullyRecoverHealthAfterHit);
+        await this.PublishStatChangesAsync(commit.Changes).ConfigureAwait(false);
         if (commit.IsRejected)
         {
             return commit;
         }
 
-        await this.PublishStatChangesAsync(batch.Changes).ConfigureAwait(false);
-
         if (commit.Split.ShieldBroke
-            && commit.Split.HealthDamage > this.Attributes[Stats.MaximumHealth] * this.Attributes[Stats.OverShieldBurstDamageRatio]
+            && commit.Split.HealthDamage > this.Attributes![Stats.MaximumHealth] * this.Attributes[Stats.OverShieldBurstDamageRatio]
             && this.CurrentMiniGame?.Definition.Type != MiniGameType.ChaosCastle)
         {
             await this.ForEachWorldObserverAsync<IShowEffectPlugIn>(p => p.ShowEffectAsync(this, IShowEffectPlugIn.EffectType.ShieldBurst), true).ConfigureAwait(false);
@@ -1911,7 +1917,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         {
             var attackableAttacker = attacker is AttackerSurrogate surrogate ? surrogate.Owner : (IAttackable)attacker;
 
-            var reflectPercentage = this.Attributes[Stats.DamageReflection];
+            var reflectPercentage = this.Attributes![Stats.DamageReflection];
             if (reflectPercentage > 0)
             {
                 HitReflector.ReflectAfterDelay(this, attackableAttacker, hitInfo.TotalDamage * reflectPercentage);
@@ -1969,7 +1975,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
                 await this._summon.RemoveAsync().ConfigureAwait(false);
 
                 await this.MagicEffectList.ClearEffectsAfterDeathAsync().ConfigureAwait(false);
-                this.Vitals.Revive();
+                var changes = this.Vitals.Revive();
+                await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
                 await this.RespawnAtAsync(await this._mapTransitions.GetSpawnGateOfCurrentMapAsync().ConfigureAwait(false)).ConfigureAwait(false);
                 await this.RespawnOfDuelPartnerIfInDuelAsync().ConfigureAwait(false);
             }
@@ -2009,7 +2016,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             && duelRoom.GetSpawnGate(duelPartner) is { } partnerSpawnGate)
         {
             duelPartner.IsAlive = false; // Avoid ending the duel...
-            duelPartner.SetReclaimableAttributesToMaximum();
+            await duelPartner.SetReclaimableAttributesToMaximumAsync().ConfigureAwait(false);
             await duelPartner.RespawnAtAsync(partnerSpawnGate).ConfigureAwait(false);
         }
     }
@@ -2348,10 +2355,10 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     private void SetReclaimableAttributesBeforeEnterGame()
     {
-        this.Vitals.SetToMaximum(Stats.CurrentShield);
-        this.Vitals.SetToMaximum(Stats.CurrentMana);
-        this.Vitals.Set(Stats.CurrentAbility, this.Attributes![Stats.MaximumAbility] / 2);
-        this.Vitals.EnforceMaximum(Stats.MaximumHealth);
+        _ = this.Vitals.SetToMaximum(Stats.CurrentShield);
+        _ = this.Vitals.SetToMaximum(Stats.CurrentMana);
+        _ = this.Vitals.Set(Stats.CurrentAbility, this.Attributes![Stats.MaximumAbility] / 2);
+        _ = this.Vitals.EnforceMaximum(Stats.MaximumHealth);
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "Catching all Exceptions.")]
@@ -2373,8 +2380,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <param name="attribute">The changed attribute.</param>
     private async ValueTask HandleStatChangeAsync(IAttribute attribute)
     {
-        this.Vitals.EnforceMaximum(attribute.Definition);
+        var clampedChanges = this.Vitals.EnforceMaximum(attribute.Definition);
         await this.SendStatChangeAsync(attribute).ConfigureAwait(false);
+        await this.PublishStatChangesAsync(clampedChanges).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -2384,12 +2392,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     private ValueTask SendStatChangeAsync(IAttribute attribute)
         => this.InvokeViewPlugInAsync<IUpdateStatsPlugIn>(p => p.UpdateStatsAsync(attribute.Definition, attribute.Value));
 
-    /// <summary>
-    /// Sends the changes which were collected while the attribute notifications were deferred, one
-    /// after another. A failing update is logged and doesn't stop the next one.
-    /// </summary>
-    /// <param name="changes">The changed attributes.</param>
-    private async ValueTask PublishStatChangesAsync(IEnumerable<IAttribute> changes)
+    private async ValueTask PublishStatChangesCoreAsync(IReadOnlyList<IAttribute> changes)
     {
         foreach (var attribute in changes)
         {

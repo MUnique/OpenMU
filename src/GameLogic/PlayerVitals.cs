@@ -21,7 +21,7 @@ internal sealed class PlayerVitals
     private static readonly IReadOnlyList<Stats.Regeneration> CurrentValues = Stats.IntervalRegenerationAttributes.ToArray();
 
     private readonly object _gate = new();
-    private readonly IAttributeSystem _attributes;
+    private readonly ItemAwareAttributeSystem _attributes;
 
     private bool _deathOwned;
 
@@ -29,7 +29,7 @@ internal sealed class PlayerVitals
     /// Initializes a new instance of the <see cref="PlayerVitals"/> class.
     /// </summary>
     /// <param name="attributes">The attributes of the player.</param>
-    public PlayerVitals(IAttributeSystem attributes)
+    public PlayerVitals(ItemAwareAttributeSystem attributes)
     {
         this._attributes = attributes;
     }
@@ -42,15 +42,15 @@ internal sealed class PlayerVitals
     /// <param name="healthToll">The health which the player pays for getting hit, before the damage is applied.</param>
     /// <param name="fullyRecoverHealthAfterHit">A value indicating whether the hit is fully recovered before the damage is applied.</param>
     /// <returns>
-    /// The commit, which tells which part of the hit took effect. It's rejected when this life is already over.
+    /// The commit, which tells which part of the hit took effect and which attributes changed. It's rejected when this life is already over.
     /// </returns>
     public HitCommit TakeHit(HitInfo hit, float healthToll, bool fullyRecoverHealthAfterHit)
     {
-        lock (this._gate)
+        var (commit, changes) = this.ExecuteDeferred(() =>
         {
             if (this._deathOwned)
             {
-                return HitCommit.Rejected;
+                return HitCommit.Rejected([]);
             }
 
             var health = Math.Max(0, this._attributes[Stats.CurrentHealth] - healthToll);
@@ -64,26 +64,30 @@ internal sealed class PlayerVitals
             this._attributes[Stats.CurrentShield] = shield - split.ShieldDamage;
             this._attributes[Stats.CurrentHealth] = Math.Max(0, health - split.HealthDamage);
             return this.CommitDeath(split);
-        }
+        });
+
+        return commit with { Changes = changes };
     }
 
     /// <summary>
     /// Applies a health cost which the player pays for a hit it dealt, e.g. a skill's toll.
     /// </summary>
     /// <param name="amount">The health which the player pays.</param>
-    /// <returns>The commit, which tells whether the cost took the last health.</returns>
+    /// <returns>The commit, which tells whether the cost took the last health and which attributes changed.</returns>
     public HitCommit TakeHealthToll(float amount)
     {
-        lock (this._gate)
+        var (commit, changes) = this.ExecuteDeferred(() =>
         {
             if (this._deathOwned)
             {
-                return HitCommit.Rejected;
+                return HitCommit.Rejected([]);
             }
 
             this._attributes[Stats.CurrentHealth] = Math.Max(0, this._attributes[Stats.CurrentHealth] - amount);
             return this.CommitDeath(default);
-        }
+        });
+
+        return commit with { Changes = changes };
     }
 
     /// <summary>
@@ -92,7 +96,8 @@ internal sealed class PlayerVitals
     /// </summary>
     /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
     /// <param name="amount">The amount to add.</param>
-    public void Restore(AttributeDefinition currentAttribute, double amount)
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> Restore(AttributeDefinition currentAttribute, double amount)
         => this.Restore(currentAttribute, amount, wholePoints: false);
 
     /// <summary>
@@ -101,7 +106,8 @@ internal sealed class PlayerVitals
     /// </summary>
     /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
     /// <param name="amount">The amount to add.</param>
-    public void RestoreWholePoints(AttributeDefinition currentAttribute, double amount)
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> RestoreWholePoints(AttributeDefinition currentAttribute, double amount)
         => this.Restore(currentAttribute, amount, wholePoints: true);
 
     /// <summary>
@@ -110,9 +116,9 @@ internal sealed class PlayerVitals
     /// </summary>
     /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
     /// <param name="factor">The factor to apply.</param>
-    public void Scale(AttributeDefinition currentAttribute, float factor)
-    {
-        lock (this._gate)
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> Scale(AttributeDefinition currentAttribute, float factor)
+        => this.ExecuteDeferred(() =>
         {
             if (this._deathOwned)
             {
@@ -120,30 +126,29 @@ internal sealed class PlayerVitals
             }
 
             this._attributes[currentAttribute] *= factor;
-        }
-    }
+        });
 
     /// <summary>
     /// Limits the current value which belongs to the specified maximum, which is necessary after that
     /// maximum was lowered.
     /// </summary>
     /// <param name="maximumAttribute">The maximum attribute, e.g. <see cref="Stats.MaximumHealth"/>.</param>
-    public void EnforceMaximum(AttributeDefinition maximumAttribute)
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> EnforceMaximum(AttributeDefinition maximumAttribute)
     {
-        lock (this._gate)
+        if (CurrentValues.FirstOrDefault(candidate => candidate.MaximumAttribute == maximumAttribute) is not { } currentValue)
         {
-            var currentValue = CurrentValues.FirstOrDefault(candidate => candidate.MaximumAttribute == maximumAttribute);
-            if (currentValue is null)
-            {
-                return;
-            }
+            return [];
+        }
 
+        return this.ExecuteDeferred(() =>
+        {
             var maximum = this._attributes[maximumAttribute];
             if (this._attributes[currentValue.CurrentAttribute] > maximum)
             {
                 this._attributes[currentValue.CurrentAttribute] = maximum;
             }
-        }
+        });
     }
 
     /// <summary>
@@ -151,60 +156,46 @@ internal sealed class PlayerVitals
     /// </summary>
     /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
     /// <param name="value">The new value.</param>
-    public void Set(AttributeDefinition currentAttribute, float value)
-    {
-        lock (this._gate)
-        {
-            this._attributes[currentAttribute] = value;
-        }
-    }
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> Set(AttributeDefinition currentAttribute, float value)
+        => this.ExecuteDeferred(() => { this._attributes[currentAttribute] = value; });
 
     /// <summary>
     /// Sets the specified current value to its maximum.
     /// </summary>
     /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentShield"/>.</param>
-    public void SetToMaximum(AttributeDefinition currentAttribute)
-    {
-        lock (this._gate)
-        {
-            this._attributes[currentAttribute] = this._attributes[MaximumOf(currentAttribute)];
-        }
-    }
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> SetToMaximum(AttributeDefinition currentAttribute)
+        => this.ExecuteDeferred(() => { this._attributes[currentAttribute] = this._attributes[MaximumOf(currentAttribute)]; });
 
     /// <summary>
     /// Sets all current values to their maximums, e.g. on a level up.
     /// </summary>
-    public void SetToMaximums()
-    {
-        lock (this._gate)
-        {
-            this.SetCurrentValuesToMaximums();
-        }
-    }
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> SetToMaximums()
+        => this.ExecuteDeferred(this.SetCurrentValuesToMaximums);
 
     /// <summary>
     /// Ends the current life: the health is zero and no further commit can take it.
     /// </summary>
-    public void Kill()
-    {
-        lock (this._gate)
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> Kill()
+        => this.ExecuteDeferred(() =>
         {
             this._attributes[Stats.CurrentHealth] = 0;
             this._deathOwned = true;
-        }
-    }
+        });
 
     /// <summary>
     /// Starts the next life with full current values.
     /// </summary>
-    public void Revive()
-    {
-        lock (this._gate)
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> Revive()
+        => this.ExecuteDeferred(() =>
         {
             this._deathOwned = false;
             this.SetCurrentValuesToMaximums();
-        }
-    }
+        });
 
     private static AttributeDefinition MaximumOf(AttributeDefinition currentAttribute)
         => CurrentValues.FirstOrDefault(candidate => candidate.CurrentAttribute == currentAttribute)?.MaximumAttribute
@@ -213,9 +204,34 @@ internal sealed class PlayerVitals
                currentAttribute,
                "The attribute is not a current value of a player.");
 
-    private void Restore(AttributeDefinition currentAttribute, double amount, bool wholePoints)
+    private (T Result, IReadOnlyList<IAttribute> Changes) ExecuteDeferred<T>(Func<T> action)
     {
         lock (this._gate)
+        {
+            var batch = this._attributes.DeferNotifications();
+            T result;
+            try
+            {
+                result = action();
+            }
+            finally
+            {
+                batch.Dispose();
+            }
+
+            return (result, batch.Changes);
+        }
+    }
+
+    private IReadOnlyList<IAttribute> ExecuteDeferred(Action action)
+        => this.ExecuteDeferred(() =>
+        {
+            action();
+            return true;
+        }).Changes;
+
+    private IReadOnlyList<IAttribute> Restore(AttributeDefinition currentAttribute, double amount, bool wholePoints)
+        => this.ExecuteDeferred(() =>
         {
             if (this._deathOwned)
             {
@@ -225,13 +241,12 @@ internal sealed class PlayerVitals
             var maximum = this._attributes[MaximumOf(currentAttribute)];
             var recovered = Math.Min(maximum, this._attributes[currentAttribute] + amount);
             this._attributes[currentAttribute] = wholePoints ? (float)Math.Floor(recovered) : (float)recovered;
-        }
-    }
+        });
 
     private HitCommit CommitDeath(DamageSplit split)
     {
         this._deathOwned = this._attributes[Stats.CurrentHealth] < 1;
-        return HitCommit.Accepted(split, this._deathOwned);
+        return HitCommit.Accepted(split, this._deathOwned, []);
     }
 
     private void SetCurrentValuesToMaximums()

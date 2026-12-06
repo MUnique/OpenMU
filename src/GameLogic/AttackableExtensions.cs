@@ -422,7 +422,8 @@ public static class AttackableExtensions
             var value = regenerationValue.Value + (skillEntry.Level == 0 ? 0 : regenerationValue.Value * skillEntry.CalculateValue() / 100);
             if (target is Player playerTarget)
             {
-                playerTarget.Vitals.Restore(regeneration.CurrentAttribute, value);
+                var changes = playerTarget.Vitals.Restore(regeneration.CurrentAttribute, value);
+                await playerTarget.PublishStatChangesAsync(changes).ConfigureAwait(false);
             }
             else
             {
