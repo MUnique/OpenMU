@@ -45,6 +45,6 @@ public class DrainLifeSkillPlugIn : IAreaSkillPlugIn
         }
 
         var changes = attackerPlayer.Vitals.Restore(Stats.CurrentHealth, restoreHealth);
-        _ = attackerPlayer.PublishStatChangesAsync(changes);
+        await attackerPlayer.PublishStatChangesAsync(changes).ConfigureAwait(false);
     }
 }

@@ -884,7 +884,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         var commit = await this.HitAsync(hitInfo, attacker, skill?.Skill, isFinalStreakHit, healthToll, fullyRecoverHealthAfterHit).ConfigureAwait(false);
         if (commit.IsRejected)
         {
-            return hitInfo;
+            return null;
         }
 
         bool isPvpDamage = attacker is Player or IPlayerSurrogate;
@@ -1866,14 +1866,14 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         float healthToll = 0,
         bool fullyRecoverHealthAfterHit = false)
     {
-        this._summon.RegisterHit(attacker);
-
         var (commit, changes) = this.Vitals.TakeHit(hitInfo, healthToll, fullyRecoverHealthAfterHit);
         await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
         if (commit.IsRejected)
         {
             return commit;
         }
+
+        this._summon.RegisterHit(attacker);
 
         if (commit.Split.ShieldBroke
             && commit.Split.HealthDamage > this.Attributes![Stats.MaximumHealth] * this.Attributes[Stats.OverShieldBurstDamageRatio]
@@ -2263,7 +2263,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         this._storages.CreateForCharacter(selectedCharacter);
         this.ReleaseSkillList();
         this.SkillList = new SkillList(this);
-        this.SetReclaimableAttributesBeforeEnterGame();
+        this.Vitals.ResetForEnterGame();
         if (this.DetermineComboDefinition() is { } comboDefinition)
         {
             this._comboStateLazy = new Lazy<ComboStateMachine>(() => ComboStateMachine.Create(comboDefinition));
@@ -2345,20 +2345,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         var eventArgs = new CancelEventArgs();
         plugInPoint.CheckAttack(attackerPlayer, this, eventArgs);
         return eventArgs.Cancel;
-    }
-
-    /// <summary>
-    /// Sets the reclaimable attributes before a character enters the game.
-    /// Current shield and mana are set to their maximum values.
-    /// Current ability starts at the half of the maximum (as at the original server).
-    /// The current health value was restored from the previous session and is not set to the maximum value - it's just limited by the maximum value.
-    /// </summary>
-    private void SetReclaimableAttributesBeforeEnterGame()
-    {
-        _ = this.Vitals.SetToMaximum(Stats.CurrentShield);
-        _ = this.Vitals.SetToMaximum(Stats.CurrentMana);
-        _ = this.Vitals.Set(Stats.CurrentAbility, this.Attributes![Stats.MaximumAbility] / 2);
-        _ = this.Vitals.EnforceMaximum(Stats.MaximumHealth);
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "Catching all Exceptions.")]

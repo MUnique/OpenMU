@@ -145,28 +145,30 @@ internal sealed class PlayerVitals
     }
 
     /// <summary>
-    /// Overwrites the specified current value.
-    /// </summary>
-    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
-    /// <param name="value">The new value.</param>
-    /// <returns>The attributes which changed while the vitals lock was held.</returns>
-    public IReadOnlyList<IAttribute> Set(AttributeDefinition currentAttribute, float value)
-        => this.ExecuteDeferred(() => { this._attributes[currentAttribute] = value; });
-
-    /// <summary>
-    /// Sets the specified current value to its maximum.
-    /// </summary>
-    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentShield"/>.</param>
-    /// <returns>The attributes which changed while the vitals lock was held.</returns>
-    public IReadOnlyList<IAttribute> SetToMaximum(AttributeDefinition currentAttribute)
-        => this.ExecuteDeferred(() => { this._attributes[currentAttribute] = this._attributes[MaximumOf(currentAttribute)]; });
-
-    /// <summary>
     /// Sets all current values to their maximums, e.g. on a level up.
     /// </summary>
     /// <returns>The attributes which changed while the vitals lock was held.</returns>
     public IReadOnlyList<IAttribute> SetToMaximums()
         => this.ExecuteDeferred(this.SetCurrentValuesToMaximums);
+
+    /// <summary>
+    /// Prepares the current values for a character which enters the game: shield and mana start at
+    /// their maximum, ability at half of it, and the health restored from the previous session is
+    /// limited by its maximum.
+    /// </summary>
+    /// <remarks>
+    /// The changes are not published, because the caller sends the complete character stats right afterwards.
+    /// </remarks>
+    public void ResetForEnterGame()
+    {
+        this.ExecuteDeferred(() =>
+        {
+            this._attributes[Stats.CurrentShield] = this._attributes[Stats.MaximumShield];
+            this._attributes[Stats.CurrentMana] = this._attributes[Stats.MaximumMana];
+            this._attributes[Stats.CurrentAbility] = this._attributes[Stats.MaximumAbility] / 2;
+            this._attributes[Stats.CurrentHealth] = Math.Min(this._attributes[Stats.CurrentHealth], this._attributes[Stats.MaximumHealth]);
+        });
+    }
 
     /// <summary>
     /// Ends the current life: the health is zero and no further commit can take it.

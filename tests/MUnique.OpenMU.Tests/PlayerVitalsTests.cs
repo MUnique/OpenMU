@@ -143,6 +143,7 @@ public class PlayerVitalsTests
 
         await using var target = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         target.GameContext.Configuration.Maps.Single().BattleZone = new BattleZoneDefinition();
+        target.IsAlive = true;
         target.Attributes!.AddElement(new SimpleElement(10_000, AggregateType.AddRaw), Stats.MaximumHealth);
         target.Attributes[Stats.CurrentHealth] = target.Attributes[Stats.MaximumHealth];
         target.Attributes[Stats.CurrentShield] = 0;
@@ -175,7 +176,11 @@ public class PlayerVitalsTests
                 totalDamage += hits.Sum(hit => hit?.HealthDamage ?? 0);
             }
 
-            Assert.That(target.Attributes[Stats.CurrentHealth], Is.EqualTo(initialHealth - totalDamage));
+            Assert.Multiple(() =>
+            {
+                Assert.That(totalDamage, Is.GreaterThan(0), "The test must apply hits, otherwise it can't prove anything about their collision.");
+                Assert.That(target.Attributes[Stats.CurrentHealth], Is.EqualTo(initialHealth - totalDamage));
+            });
         }
         finally
         {
@@ -184,6 +189,69 @@ public class PlayerVitalsTests
                 await attacker.DisposeAsync().ConfigureAwait(false);
             }
         }
+    }
+
+    /// <summary>
+    /// A hit which loses the race for the death is not reported as a hit, so that its caller applies
+    /// no effect to the target anymore.
+    /// </summary>
+    [Test]
+    public async Task RejectedHitIsNotReportedAsHitAsync()
+    {
+        await using var target = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        target.GameContext.Configuration.Maps.Single().BattleZone = new BattleZoneDefinition();
+        target.IsAlive = true;
+        target.Attributes![Stats.CurrentHealth] = 10;
+        target.Attributes[Stats.CurrentShield] = 0;
+
+        var attacker = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        attacker.Attributes!.AddElement(new SimpleElement(1000, AggregateType.AddRaw), Stats.AttackRatePvp);
+        attacker.Attributes.AddElement(new SimpleElement(50, AggregateType.AddRaw), Stats.MinimumPhysBaseDmg);
+        attacker.Attributes.AddElement(new SimpleElement(50, AggregateType.AddRaw), Stats.MaximumPhysBaseDmg);
+
+        try
+        {
+            // The death is owned already, but its handling did not clear IsAlive yet - which is the
+            // window in which a concurrent hit still reaches the vitals.
+            var (lethalCommit, _) = target.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
+            Assert.That(lethalCommit.IsLethal, Is.True);
+
+            var rejectedHit = await target.AttackByAsync(attacker, null, false).ConfigureAwait(false);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(target.IsAlive, Is.True, "The test needs the window before the death handling clears IsAlive.");
+                Assert.That(rejectedHit, Is.Null, "A rejected hit must not be reported as a hit.");
+                Assert.That(target.Attributes[Stats.CurrentHealth], Is.Zero);
+            });
+        }
+        finally
+        {
+            await attacker.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Entering the game starts shield and mana at their maximum and limits the restored health by
+    /// its maximum.
+    /// </summary>
+    [Test]
+    public async Task ResetForEnterGameSetsCurrentValuesAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var attributes = player.Attributes!;
+        attributes[Stats.CurrentShield] = 0;
+        attributes[Stats.CurrentMana] = 0;
+        attributes[Stats.CurrentHealth] = attributes[Stats.MaximumHealth] + 50;
+
+        player.Vitals.ResetForEnterGame();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(attributes[Stats.CurrentShield], Is.EqualTo(attributes[Stats.MaximumShield]));
+            Assert.That(attributes[Stats.CurrentMana], Is.EqualTo(attributes[Stats.MaximumMana]));
+            Assert.That(attributes[Stats.CurrentHealth], Is.EqualTo(attributes[Stats.MaximumHealth]));
+        });
     }
 
     /// <summary>
