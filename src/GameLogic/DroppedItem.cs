@@ -30,6 +30,11 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
     /// </summary>
     private readonly bool _wasItemPersisted;
 
+    /// <summary>
+    /// The durability of the item when it was dropped, which is the one which is saved on the database.
+    /// </summary>
+    private readonly double _droppedDurability;
+
     private Player? _dropper;
 
     private IEnumerable<object>? _owners;
@@ -67,6 +72,7 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
         this._dropper = dropper;
         this._owners = owners;
         this._wasItemPersisted = wasItemPersisted;
+        this._droppedDurability = item.Durability;
         this._removeTimer = new Timer(this.OnRemoveTimerElapsed, null, (int)map.ItemDropDuration.TotalMilliseconds, Timeout.Infinite);
     }
 
@@ -266,7 +272,7 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
             if (!itemWasTemporary)
             {
                 // We already attach it here so that the next changes are in the context.
-                player.PersistenceContext.Attach(this.Item);
+                this.AttachTo(player);
             }
 
             if (!await player.Inventory!.AddItemAsync((byte)slot, this.Item).ConfigureAwait(false))
@@ -312,6 +318,23 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Attaches the item to the persistence context of the player who picks it up.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <remarks>
+    /// A partial stack lowers the durability of the item while it lies on the ground, where no context tracks it.
+    /// An attached item is unchanged for the context, so it's attached with the durability which is saved on the
+    /// database, and gets its current durability afterwards. This way, the context saves it.
+    /// </remarks>
+    private void AttachTo(Player player)
+    {
+        var durability = this.Item.Durability;
+        this.Item.Durability = this._droppedDurability;
+        player.PersistenceContext.Attach(this.Item);
+        this.Item.Durability = durability;
     }
 
     private async ValueTask TryFillPartialStackAsync(Player player)
