@@ -45,6 +45,8 @@ public class SpeedHackAntiCheatTests
 
     private static readonly Point StartPoint = new(100, 100);
 
+    private static readonly TimeSpan WalkTimeout = TimeSpan.FromSeconds(5);
+
     /// <summary>
     /// Tests that the speed check detects speed hacks on walk and bans the account after exceeding limits.
     /// </summary>
@@ -178,10 +180,9 @@ public class SpeedHackAntiCheatTests
     /// <summary>
     /// Tests that the next part of a running walk, which a client sends before it reaches the end of the
     /// current part, is accepted up to the configured walk start offset, and refused beyond it.
-    /// The running walk performs its first step on its own thread, so the server position is already
-    /// one tile ahead of the start point at an unpredictable moment. The refused case therefore keeps
-    /// a margin, so it can't flip to accepted when this step is done before the next part arrives.
-    /// The exact bound is tested in <see cref="TestWalkStartWithinAllowedOffsetIsAcceptedAsync"/>.
+    /// The request is issued from the walk's real first step, so a scheduling stall can't move the measured
+    /// offset into the lag allowance. The exact bound is covered by
+    /// <see cref="TestWalkStartWithinAllowedOffsetIsAcceptedAsync"/>.
     /// </summary>
     /// <param name="offset">The distance between the reported start and the server position.</param>
     /// <param name="isAccepted">A value indicating whether the reported start is taken over.</param>
@@ -192,22 +193,35 @@ public class SpeedHackAntiCheatTests
     {
         var player = await CreatePlayerWithSpeedAttributesAsync().ConfigureAwait(false);
         player.Position = StartPoint;
+        player.Attributes![Stats.MovementSpeedFactor] = 0.01f;
 
-        Point P(int step) => new((byte)(StartPoint.X + step), StartPoint.Y);
-        WalkingStep[] steps = Enumerable.Range(0, 12).Select(i => new WalkingStep { From = P(i), To = P(i + 1), Direction = Direction.East }).ToArray();
-        await player.WalkToAsync(P(12), steps).ConfigureAwait(false);
-        Assert.That(player.IsWalking, Is.True);
-
-        WalkingStep[] next = [new() { From = P(offset), To = P(offset + 1), Direction = Direction.East }];
-        await player.WalkToAsync(P(offset + 1), next).ConfigureAwait(false);
-
-        var objectMovedPlugIn = Mock.Get<IObjectMovedPlugIn>(player.ViewPlugIns.GetPlugIn<IObjectMovedPlugIn>()!);
-        Assert.Multiple(() =>
+        try
         {
-            Assert.That(player.IsWalking, Is.EqualTo(isAccepted));
-            Assert.That(player.Position.X, isAccepted ? Is.GreaterThanOrEqualTo(P(offset).X) : Is.LessThan(P(offset).X));
-        });
-        objectMovedPlugIn.Verify(m => m.ObjectMovedAsync(player, MoveType.Instant), isAccepted ? Times.Never() : Times.Once());
+            var next = await StartWalkAndRequestNextPartAsync(player, offset).WaitAsync(WalkTimeout).ConfigureAwait(false);
+            var remainingSteps = new WalkingStep[16];
+            var remainingCount = await player.GetStepsAsync(remainingSteps).ConfigureAwait(false);
+            var objectMovedPlugIn = Mock.Get<IObjectMovedPlugIn>(player.ViewPlugIns.GetPlugIn<IObjectMovedPlugIn>()!);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(next.StepDelay, Is.GreaterThan(WalkTimeout), "A step delay beyond the deadline keeps the lag allowance below two tiles.");
+                Assert.That(next.Position, Is.EqualTo(WalkPoint(1)), "The request is issued from the walk's first step.");
+                Assert.That(next.PreviousTarget, Is.EqualTo(WalkPoint(12)), "The previous walk was still running.");
+                Assert.That(player.IsWalking, Is.EqualTo(isAccepted));
+                Assert.That(player.Position, Is.EqualTo(isAccepted ? next.From : next.Position));
+                Assert.That(player.WalkTarget, Is.EqualTo(isAccepted ? next.To : default(Point)));
+                Assert.That(remainingCount, Is.EqualTo(isAccepted ? 1 : 0));
+                if (isAccepted)
+                {
+                    Assert.That(remainingSteps[0], Is.EqualTo(new WalkingStep(next.From, next.To, Direction.East)));
+                }
+            });
+            objectMovedPlugIn.Verify(m => m.ObjectMovedAsync(player, MoveType.Instant), isAccepted ? Times.Never() : Times.Once());
+        }
+        finally
+        {
+            await player.DisposeAsync().ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -2002,6 +2016,47 @@ public class SpeedHackAntiCheatTests
         return (player, plugin, timeProvider);
     }
 
+    private static Point WalkPoint(int step) => new((byte)(StartPoint.X + step), StartPoint.Y);
+
+    // Starts a twelve-step walk, requests its next part from the walker's first step and waits until it was processed.
+    private static async Task<NextWalkPart> StartWalkAndRequestNextPartAsync(Player player, int offset)
+    {
+        var requested = new TaskCompletionSource<NextWalkPart>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var recorder = new RecordingWalkStepPlugIn
+        {
+            StepPerformed = (walkingPlayer, step, stepDelay) =>
+            {
+                if (step.From == StartPoint && step.To == WalkPoint(1))
+                {
+                    requested.TrySetResult(RequestNextWalkPart(walkingPlayer, offset, stepDelay));
+                }
+            },
+        };
+        player.GameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IWalkStepPlugIn>(recorder);
+
+        WalkingStep[] steps = Enumerable.Range(0, 12).Select(i => new WalkingStep { From = WalkPoint(i), To = WalkPoint(i + 1), Direction = Direction.East }).ToArray();
+        await player.WalkToAsync(WalkPoint(12), steps).ConfigureAwait(false);
+        var next = await requested.Task.ConfigureAwait(false);
+        await next.Request.ConfigureAwait(false);
+        return next;
+    }
+
+    // Called while the walker holds its lock, so the request is only queued here.
+    private static NextWalkPart RequestNextWalkPart(Player player, int offset, TimeSpan stepDelay)
+    {
+        var position = player.Position;
+        var previousTarget = player.WalkTarget;
+        var from = new Point((byte)(position.X + offset), position.Y);
+        var to = new Point((byte)(from.X + 1), from.Y);
+        WalkingStep[] steps = [new() { From = from, To = to, Direction = Direction.East }];
+
+        var request = player.WalkToAsync(to, steps).AsTask();
+        return new NextWalkPart(request, position, previousTarget, from, to, stepDelay);
+    }
+
+    // The state observed when the next part of a running walk was requested.
+    private sealed record NextWalkPart(Task Request, Point Position, Point PreviousTarget, Point From, Point To, TimeSpan StepDelay);
+
     /// <summary>
     /// Counts the walk steps which the server took over from the client, instead of executing them itself.
     /// </summary>
@@ -2012,12 +2067,16 @@ public class SpeedHackAntiCheatTests
 
         public int TakenOverSteps => System.Threading.Volatile.Read(ref this._takenOverSteps);
 
+        public Action<Player, WalkingStep, TimeSpan>? StepPerformed { get; init; }
+
         public void WalkStepPerformed(Player player, WalkingStep step, TimeSpan stepDelay)
         {
             if (step.Direction == Direction.Undefined)
             {
                 System.Threading.Interlocked.Increment(ref this._takenOverSteps);
             }
+
+            this.StepPerformed?.Invoke(player, step, stepDelay);
         }
     }
 
