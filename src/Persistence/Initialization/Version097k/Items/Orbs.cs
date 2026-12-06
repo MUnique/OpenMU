@@ -13,8 +13,7 @@ using MUnique.OpenMU.Persistence.Initialization.Skills;
 /// Initializer for the orbs of version 0.97k.
 /// </summary>
 /// <remarks>
-/// Compared to version 0.95d, it adds the orbs of the skills which the client of 0.97k supports, with the same values as in season 6,
-/// and the Orb of Summoning can summon a soldier at level 6.
+/// Compared to version 0.95d, it adds the orbs of the skills which the client of 0.97k supports, with the same values as in season 6.
 /// </remarks>
 internal class Orbs : Version095d.Items.Orbs
 {
@@ -40,8 +39,5 @@ internal class Orbs : Version095d.Items.Orbs
         this.CreateOrb(17, SkillNumber.Penetration, 1, LocalizedString.FromResource(() => ItemNames.OrbOfPenetration), 64, 130, 0, 0, 0, 72000, CharacterClasses.FairyElf);
         this.CreateOrb(18, SkillNumber.IceArrow, 1, LocalizedString.FromResource(() => ItemNames.OrbOfIceArrow), 81, 0, 0, 0, 258, 195000, CharacterClasses.MuseElf);
         this.CreateOrb(19, SkillNumber.DeathStab, 1, LocalizedString.FromResource(() => ItemNames.OrbOfDeathStab), 72, 160, 0, 0, 0, 85000, CharacterClasses.BladeKnight);
-
-        var summonOrb = this.GameConfiguration.Items.First(item => item is { Group: 12, Number: 11 });
-        summonOrb.MaximumItemLevel = 6;
     }
 }

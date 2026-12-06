@@ -45,7 +45,6 @@ internal class SkillsInitializer : Version095d.SkillsInitializer
 
         this.CreateSkill(SkillNumber.TeleportAlly, LocalizedString.FromResource(() => SkillNames.TeleportAlly), CharacterClasses.SoulMaster, distance: 6, abilityConsumption: 25, manaConsumption: 90, energyRequirement: 644, skillType: SkillType.Other);
         this.CreateSkill(SkillNumber.SoulBarrier, LocalizedString.FromResource(() => SkillNames.SoulBarrier), CharacterClasses.DarkWizard, distance: 6, abilityConsumption: 22, manaConsumption: 70, energyRequirement: 408, skillType: SkillType.Buff, implicitTargetRange: 0, targetRestriction: SkillTargetRestriction.Party);
-        this.CreateSkill(SkillNumber.SummonSoldier, LocalizedString.FromResource(() => SkillNames.SummonSoldier), CharacterClasses.FairyElf, manaConsumption: 350, energyRequirement: 280, skillType: SkillType.SummonMonster);
         this.CreateSkill(SkillNumber.RagefulBlow, LocalizedString.FromResource(() => SkillNames.RagefulBlow), CharacterClasses.BladeKnight, DamageType.Physical, 60, 3, 20, 25, 170, elementalModifier: ElementalType.Earth, skillType: SkillType.AreaSkillAutomaticHits);
         this.CreateSkill(SkillNumber.DeathStab, LocalizedString.FromResource(() => SkillNames.DeathStab), CharacterClasses.BladeKnight, DamageType.Physical, 70, 2, 12, 15, 160, elementalModifier: ElementalType.Wind, skillType: SkillType.DirectHit, skillTarget: SkillTarget.ExplicitWithImplicitInRange, implicitTargetRange: 1);
         this.CreateSkill(SkillNumber.SwellLife, LocalizedString.FromResource(() => SkillNames.SwellLife), CharacterClasses.DarkKnight, abilityConsumption: 24, manaConsumption: 22, levelRequirement: 120, skillType: SkillType.Buff, skillTarget: SkillTarget.ImplicitParty);
@@ -75,49 +74,11 @@ internal class SkillsInitializer : Version095d.SkillsInitializer
             // Like for the skills of version 0.95d, the effects are numbered by their skills.
             effect.Number = skill.Number;
         }
-
-        this.CreateSoldier();
     }
 
     private void AddAttributeRelationship(SkillNumber skillNumber, AttributeDefinition targetAttribute, float multiplier, AttributeDefinition sourceAttribute)
     {
         var skill = this.GameConfiguration.Skills.First(s => s.Number == (short)skillNumber);
         skill.AttributeRelationships.Add(CharacterClassHelper.CreateAttributeRelationship(this.Context, this.GameConfiguration, targetAttribute, multiplier, sourceAttribute));
-    }
-
-    /// <summary>
-    /// Creates the soldier, which the fairy elf can summon. It's the same as in season 6.
-    /// </summary>
-    private void CreateSoldier()
-    {
-        var monster = this.Context.CreateNew<MonsterDefinition>();
-        this.GameConfiguration.Monsters.Add(monster);
-        monster.Number = 151;
-        monster.Designation = LocalizedString.FromResource(() => MonsterNames.Soldier);
-        monster.MoveRange = 3;
-        monster.AttackRange = 4;
-        monster.ViewRange = 7;
-        monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
-        monster.AttackDelay = new TimeSpan(1600 * TimeSpan.TicksPerMillisecond);
-        monster.RespawnDelay = new TimeSpan(100 * TimeSpan.TicksPerSecond);
-        monster.Attribute = 2;
-        monster.NumberOfMaximumItemDrops = 1;
-        var attributes = new Dictionary<AttributeDefinition, float>
-        {
-            { Stats.Level, 58 },
-            { Stats.MaximumHealth, 4000 },
-            { Stats.MinimumPhysBaseDmg, 175 },
-            { Stats.MaximumPhysBaseDmg, 180 },
-            { Stats.DefenseBase, 110 },
-            { Stats.AttackRatePvm, 290 },
-            { Stats.DefenseRatePvm, 86 },
-            { Stats.IceResistance, 6 },
-            { Stats.PoisonResistance, 6 },
-            { Stats.LightningResistance, 6 },
-            { Stats.FireResistance, 6 },
-        };
-
-        monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
-        monster.SetGuid(monster.Number);
     }
 }
