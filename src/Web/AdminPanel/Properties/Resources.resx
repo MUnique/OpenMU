@@ -204,6 +204,9 @@
   <data name="SavedChanges" xml:space="preserve">
     <value>The changes have been saved.</value>
   </data>
+  <data name="ItemsWithoutDefinitionNotSaved" xml:space="preserve">
+    <value>{0} item(s) without a chosen item definition were not saved.</value>
+  </data>
   <data name="NoChangesToSave" xml:space="preserve">
     <value>There were no changes to save.</value>
   </data>

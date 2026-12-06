@@ -204,6 +204,9 @@
   <data name="SavedChanges" xml:space="preserve">
     <value>更改已保存。</value>
   </data>
+  <data name="ItemsWithoutDefinitionNotSaved" xml:space="preserve">
+    <value>{0} 个未选择物品定义的物品未被保存。</value>
+  </data>
   <data name="NoChangesToSave" xml:space="preserve">
     <value>没有需要保存的更改。</value>
   </data>
