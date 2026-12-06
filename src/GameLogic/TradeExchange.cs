@@ -148,7 +148,7 @@ internal sealed class TradeExchange
         AttachItemsToPersistenceContext(traderItems, itemContext);
         AttachItemsToPersistenceContext(partnerItems, itemContext);
 
-        if (!await this.TryMoveOffersAsync(trader, partner, traderItems, partnerItems).ConfigureAwait(false))
+        if (!await this.TryMoveOffersAsync(trader, partner, partnerItems).ConfigureAwait(false))
         {
             return TradeResult.FailedByFullInventory;
         }
@@ -206,7 +206,7 @@ internal sealed class TradeExchange
         }
     }
 
-    private async ValueTask<bool> TryMoveOffersAsync(ITrader trader, ITrader partner, IReadOnlyList<Item> traderItems, IReadOnlyList<Item> partnerItems)
+    private async ValueTask<bool> TryMoveOffersAsync(ITrader trader, ITrader partner, IReadOnlyList<Item> partnerItems)
     {
         // Snapshot the temporary-storage slots before TryMoveItemsAsync overwrites Item.ItemSlot with the receiver's inventory slot.
         var partnerItemSlots = partnerItems.Select(item => (item.ItemSlot, item)).ToList();

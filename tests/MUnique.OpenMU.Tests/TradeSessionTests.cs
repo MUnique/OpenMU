@@ -232,6 +232,7 @@ public class TradeSessionTests
         // Fill accepter's inventory so moving requester's offer into it fails after requester already took accepter's offer.
         while (await accepter.Inventory.AddItemAsync(CreateItem(0)).ConfigureAwait(false))
         {
+            // Fill every remaining slot so moving requester's offer into accepter's inventory fails.
         }
 
         var session = requester.TradeSession!;

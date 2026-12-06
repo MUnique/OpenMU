@@ -130,14 +130,10 @@ public sealed class TradeSession
                 secondScope.Allowed = false;
                 cancelRequired = true;
             }
-            else if (!IsConfirmed(first) || !IsConfirmed(second))
+            else if (!IsConfirmed(first) || !IsConfirmed(second) || !this.TryEnd())
             {
-                // A confirmation was taken back after the caller checked it. The trade stays open.
-                firstScope.Allowed = false;
-                secondScope.Allowed = false;
-            }
-            else if (!this.TryEnd())
-            {
+                // Either a confirmation was taken back after the caller checked it (trade stays open),
+                // or another caller already claimed the end of the session.
                 firstScope.Allowed = false;
                 secondScope.Allowed = false;
             }
