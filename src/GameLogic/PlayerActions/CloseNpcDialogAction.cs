@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.PlayerActions;
 
+using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Views.NPC;
 
 /// <summary>
@@ -20,27 +21,41 @@ public class CloseNpcDialogAction
     public async ValueTask CloseNpcDialogAsync(Player player)
     {
         using var loggerScope = player.Logger.BeginScope(this.GetType());
-        var npc = player.OpenedNpc;
-        if (npc != null && await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
-        {
-            player.Logger.LogDebug($"Player {player.SelectedCharacter?.Name} closes NPC {player.OpenedNpc}");
-            player.OpenedNpc = null;
-            player.Vault = null;
-            if (npc.Definition.ItemCraftings.Any())
-            {
-                // The backup which was taken when the crafting dialog opened only guards a disconnect while
-                // it's open. Kept beyond, a disconnect would roll the inventory back to that moment, losing or
-                // duplicating everything since. Items left in the machine are returned through the temporary
-                // storage instead.
-                player.BackupInventory = null;
+        NonPlayerCharacter? closedNpc = null;
 
+        await using (var context = await player.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
+        {
+            var currentNpc = player.OpenedNpc;
+            context.Allowed &= currentNpc is not null
+                && player.PlayerState.CurrentState == PlayerState.NpcDialogOpened;
+            if (context.Allowed)
+            {
+                closedNpc = currentNpc;
+                player.ClearOpenedNpc();
+                player.Vault = null;
+                if (closedNpc!.Definition.ItemCraftings?.Count > 0)
+                {
+                    // The backup which was taken when the crafting dialog opened only guards a disconnect while
+                    // it's open. Kept beyond, a disconnect would roll the inventory back to that moment, losing or
+                    // duplicating everything since. Items left in the machine are returned through the temporary
+                    // storage instead.
+                    player.BackupInventory = null;
+                }
+            }
+        }
+
+        if (closedNpc is not null)
+        {
+            player.Logger.LogDebug($"Player {player.SelectedCharacter?.Name} closes NPC {closedNpc}");
+            if (closedNpc.Definition.ItemCraftings?.Count > 0)
+            {
                 // Items the player left in the machine would stay hidden in the server's tray, out of the
                 // client's inventory and out of its (reset) tray, until the next login.
                 await player.ReturnTemporaryStorageItemsAsync().ConfigureAwait(false);
             }
 
-            await player.InvokeViewPlugInAsync<INpcDialogClosedPlugIn>(p => p.DialogClosedAsync(npc.Definition)).ConfigureAwait(false);
-            if (npc.Definition.Number == ChaosGoblinNumber)
+            await player.InvokeViewPlugInAsync<INpcDialogClosedPlugIn>(p => p.DialogClosedAsync(closedNpc.Definition)).ConfigureAwait(false);
+            if (closedNpc.Definition.Number == ChaosGoblinNumber)
             {
                 try
                 {

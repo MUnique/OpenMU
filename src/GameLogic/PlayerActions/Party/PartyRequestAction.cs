@@ -69,11 +69,34 @@ public class PartyRequestAction
             return;
         }
 
-        if (await toRequest.PlayerState.TryAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false))
+        PartyInvitation invitation;
+        await using (var context = await toRequest.PlayerState.TryBeginAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false))
         {
-            await this.SendPartyRequestAsync(toRequest, player).ConfigureAwait(false);
-            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.RequestedPlayerForParty), toRequest.Name).ConfigureAwait(false);
+            context.Allowed &= player.IsAlive
+                && toRequest.IsAlive
+                && !ReferenceEquals(player, toRequest)
+                && toRequest.Party is null
+                && toRequest.LastPartyRequester is null;
+            if (!context.Allowed)
+            {
+                return;
+            }
+
+            invitation = toRequest.BeginPartyInvitation(player);
         }
+
+        if (invitation.IsCurrent)
+        {
+            await this.SendPartyRequestAsync(invitation).ConfigureAwait(false);
+        }
+
+        if (!player.IsAlive || !toRequest.IsAlive)
+        {
+            await invitation.ClearIfCurrentAsync().ConfigureAwait(false);
+            return;
+        }
+
+        await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.RequestedPlayerForParty), toRequest.Name).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -94,23 +117,23 @@ public class PartyRequestAction
         return eventArgs.Cancel;
     }
 
-    private async ValueTask SendPartyRequestAsync(IPartyMember toRequest, IPartyMember requester)
+    private async ValueTask SendPartyRequestAsync(PartyInvitation invitation)
     {
-        if (Equals(requester, toRequest))
+        if (!invitation.IsCurrent)
         {
             return;
         }
 
-        toRequest.LastPartyRequester = requester;
-
-        if (toRequest is Player receiver && requester is Player requesterPlayer)
+        if (await PartyRequestHandler.TryAutoAcceptPartyRequestAsync(invitation.Recipient, invitation.Requester).ConfigureAwait(false))
         {
-            if (await PartyRequestHandler.TryAutoAcceptPartyRequestAsync(receiver, requesterPlayer).ConfigureAwait(false))
-            {
-                return;
-            }
+            return;
         }
 
-        await toRequest.InvokeViewPlugInAsync<IShowPartyRequestPlugIn>(p => p.ShowPartyRequestAsync(requester)).ConfigureAwait(false);
+        if (!invitation.IsCurrent)
+        {
+            return;
+        }
+
+        await invitation.Recipient.InvokeViewPlugInAsync<IShowPartyRequestPlugIn>(p => p.ShowPartyRequestAsync(invitation.Requester)).ConfigureAwait(false);
     }
 }

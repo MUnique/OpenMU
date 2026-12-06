@@ -72,6 +72,17 @@ public static class PartyRequestHandler
 
     private static async ValueTask<bool> AcceptPartyRequestAsync(Player receiver, Player requester)
     {
+        var invitation = receiver.PendingPartyInvitation;
+        if (receiver.LastPartyRequester is not null && !ReferenceEquals(receiver.LastPartyRequester, requester))
+        {
+            return false;
+        }
+
+        if (invitation is not null && !invitation.IsCurrent)
+        {
+            return false;
+        }
+
         bool success = false;
         try
         {
@@ -98,8 +109,14 @@ public static class PartyRequestHandler
         }
         finally
         {
-            await receiver.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
-            receiver.LastPartyRequester = null;
+            var canClear = invitation is not null
+                ? ReferenceEquals(receiver.PendingPartyInvitation, invitation) && !invitation.HasEnded
+                : receiver.LastPartyRequester is null;
+            if (canClear)
+            {
+                await receiver.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
+                receiver.ClearPartyInvitation();
+            }
         }
 
         return success;

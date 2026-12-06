@@ -47,7 +47,7 @@ public class TradeMoneyAction
         await player.InvokeViewPlugInAsync<IRequestedTradeMoneyHasBeenSetPlugIn>(p => p.RequestedTradeMoneyHasBeenSetAsync()).ConfigureAwait(false);
 
         await player.InvokeViewPlugInAsync<IChangeTradeButtonStatePlugIn>(p => p.ChangeTradeButtonStateAsync(TradeButtonState.Red)).ConfigureAwait(false);
-        if (player.TradingPartner is { } tradingPartner)
+        if (player.TradeSession?.GetPartner(player) is { } tradingPartner)
         {
             // Send the Money Packet to the Trading Partner
             await tradingPartner.InvokeViewPlugInAsync<ISetTradeMoneyPlugIn>(p => p.SetTradeMoneyAsync(moneyAmount)).ConfigureAwait(false);

@@ -46,7 +46,7 @@ internal class DoppelgangerEnterRequestHandlerPlugIn : ISubPacketHandlerPlugIn
         if (player.CurrentMiniGame is not null)
         {
             // The client closes the window when it changes the map, so the player isn't at Lugard anymore.
-            player.OpenedNpc = null;
+            player.ClearOpenedNpc();
         }
     }
 }

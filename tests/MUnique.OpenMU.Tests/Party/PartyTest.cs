@@ -4,12 +4,14 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.MuHelper;
 using MUnique.OpenMU.GameLogic.PlayerActions.Party;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Party;
 using MUnique.OpenMU.GameServer;
 using MUnique.OpenMU.Interfaces;
@@ -514,6 +516,193 @@ public class PartyTest
         return gameServer;
     }
 
+    /// <summary>
+    /// Verifies that a delayed party request does not show the request popup if the recipient died
+    /// while auto-accept evaluation was awaiting.
+    /// </summary>
+    [Test]
+    public async ValueTask DelayedPartyRequestDoesNotShowPopupWhenRecipientDiesAsync()
+    {
+        var checkEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseCheck = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var friendServer = new Mock<IFriendServer>();
+        friendServer.Setup(f => f.IsFriendAsync(It.IsAny<string>(), It.IsAny<string>()))
+            .Returns(async () =>
+            {
+                checkEntered.TrySetResult();
+                await releaseCheck.Task.ConfigureAwait(false);
+                return false;
+            });
+
+        var gameContext = PartyTest.CreateGameServerContext(friendServer.Object);
+        var requester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var recipient = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        requester.SelectedCharacter!.Name = "Requester";
+        recipient.SelectedCharacter!.Name = "Recipient";
+        requester.Observers.Add(recipient);
+
+        var settingsMock = new Mock<IMuHelperSettings>();
+        settingsMock.Setup(s => s.AutoAcceptFriend).Returns(true);
+        recipient.MuHelperSettings = settingsMock.Object;
+
+        var requestTask = new PartyRequestAction().HandlePartyRequestAsync(requester, recipient).AsTask();
+        await checkEntered.Task.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+
+        recipient.IsAlive = false;
+        releaseCheck.SetResult();
+        await requestTask.ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(recipient.LastPartyRequester, Is.Null);
+            Assert.That(recipient.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+        });
+
+        Mock.Get(recipient.ViewPlugIns.GetPlugIn<IShowPartyRequestPlugIn>()!)
+            .Verify(v => v.ShowPartyRequestAsync(It.IsAny<IPartyMember>()), Times.Never);
+    }
+
+    /// <summary>
+    /// Verifies that a delayed party response from an earlier request cannot clear a newer
+    /// requester's pending invitation.
+    /// </summary>
+    [Test]
+    [NonParallelizable]
+    public async ValueTask DelayedPartyResponseDoesNotClearNewerRequesterAsync()
+    {
+        var gameContext = GameContextTestHelper.CreateGameContext();
+        var checkEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseCheck = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        DelayedPartyRequestingPlugIn.Handler = async (_, _, args) =>
+        {
+            if (!checkEntered.Task.IsCompleted)
+            {
+                checkEntered.TrySetResult();
+                await releaseCheck.Task.ConfigureAwait(false);
+                args.Cancel = true;
+            }
+        };
+
+        try
+        {
+            gameContext.PlugInManager.RegisterPlugIn<IPartyRequestingPlugIn, DelayedPartyRequestingPlugIn>();
+
+            var firstRequester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+            var secondRequester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+            var recipient = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+
+            recipient.LastPartyRequester = firstRequester;
+            await recipient.PlayerState.TryAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false);
+
+            var firstResponse = new PartyResponseAction().HandleResponseAsync(recipient, accepted: true).AsTask();
+            await checkEntered.Task.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+
+            // Recipient is back in EnteredWorld and receives a new party request while the old one is still awaiting.
+            await new PartyRequestAction().HandlePartyRequestAsync(secondRequester, recipient).ConfigureAwait(false);
+            releaseCheck.SetResult();
+            await firstResponse.ConfigureAwait(false);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(recipient.LastPartyRequester, Is.SameAs(secondRequester));
+                Assert.That(recipient.PlayerState.CurrentState, Is.EqualTo(PlayerState.PartyRequest));
+            });
+        }
+        finally
+        {
+            DelayedPartyRequestingPlugIn.Handler = null;
+        }
+    }
+
+    /// <summary>
+    /// Verifies that when the same requester sends a second party request after the first was
+    /// declined, the delayed first request does not show a duplicate popup.
+    /// </summary>
+    [Test]
+    public async ValueTask SameRequesterAskingAgainDoesNotShowDuplicatePopupAsync()
+    {
+        var firstCheckEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseFirstCheck = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var callCount = 0;
+
+        var friendServer = new Mock<IFriendServer>();
+        friendServer.Setup(f => f.IsFriendAsync(It.IsAny<string>(), It.IsAny<string>()))
+            .Returns(async () =>
+            {
+                if (Interlocked.Increment(ref callCount) == 1)
+                {
+                    firstCheckEntered.TrySetResult();
+                    await releaseFirstCheck.Task.ConfigureAwait(false);
+                }
+
+                return false;
+            });
+
+        var gameContext = PartyTest.CreateGameServerContext(friendServer.Object);
+        var requester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var recipient = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        requester.SelectedCharacter!.Name = "Requester";
+        recipient.SelectedCharacter!.Name = "Recipient";
+        requester.Observers.Add(recipient);
+
+        var settingsMock = new Mock<IMuHelperSettings>();
+        settingsMock.Setup(s => s.AutoAcceptFriend).Returns(true);
+        recipient.MuHelperSettings = settingsMock.Object;
+
+        var requestAction = new PartyRequestAction();
+        var firstRequest = requestAction.HandlePartyRequestAsync(requester, recipient).AsTask();
+        await firstCheckEntered.Task.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+
+        await new PartyResponseAction().HandleResponseAsync(recipient, accepted: false).ConfigureAwait(false);
+        await requestAction.HandlePartyRequestAsync(requester, recipient).ConfigureAwait(false);
+
+        releaseFirstCheck.SetResult();
+        await firstRequest.ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(recipient.LastPartyRequester, Is.SameAs(requester));
+            Assert.That(recipient.PlayerState.CurrentState, Is.EqualTo(PlayerState.PartyRequest));
+        });
+
+        Mock.Get(recipient.ViewPlugIns.GetPlugIn<IShowPartyRequestPlugIn>()!)
+            .Verify(v => v.ShowPartyRequestAsync(requester), Times.Once);
+    }
+
+    /// <summary>
+    /// Verifies that auto-accept refuses and leaves a pending invitation intact when another
+    /// requester's invitation is already pending.
+    /// </summary>
+    [Test]
+    public async ValueTask AutoAcceptDoesNotProceedOrClearWhenAnotherRequestIsPendingAsync()
+    {
+        var gameContext = GameContextTestHelper.CreateGameContext();
+        var firstRequester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var guildRequester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var recipient = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+
+        firstRequester.Observers.Add(recipient);
+        recipient.GuildStatus = new MUnique.OpenMU.Interfaces.GuildMemberStatus(1, MUnique.OpenMU.Interfaces.GuildPosition.NormalMember);
+        guildRequester.GuildStatus = new MUnique.OpenMU.Interfaces.GuildMemberStatus(1, MUnique.OpenMU.Interfaces.GuildPosition.NormalMember);
+
+        var settingsMock = new Mock<IMuHelperSettings>();
+        settingsMock.Setup(s => s.AutoAcceptGuild).Returns(true);
+        recipient.MuHelperSettings = settingsMock.Object;
+
+        await new PartyRequestAction().HandlePartyRequestAsync(firstRequester, recipient).ConfigureAwait(false);
+
+        var handled = await PartyRequestHandler.TryAutoAcceptPartyRequestAsync(recipient, guildRequester).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(handled, Is.True);
+            Assert.That(recipient.Party, Is.Null);
+            Assert.That(recipient.LastPartyRequester, Is.SameAs(firstRequester));
+            Assert.That(recipient.PlayerState.CurrentState, Is.EqualTo(PlayerState.PartyRequest));
+        });
+    }
+
     private async ValueTask<Player> CreatePartyMemberAsync()
     {
         var result = await PlayerTestHelper.CreatePlayerAsync(GameContextTestHelper.CreateGameContext()).ConfigureAwait(false);
@@ -552,5 +741,16 @@ public class PartyTest
         }
 
         return party;
+    }
+
+    [System.Runtime.InteropServices.Guid("8B02F5E3-4C9D-4A2F-8B3E-6D7C8F9A0123")]
+    private sealed class DelayedPartyRequestingPlugIn : IPartyRequestingPlugIn
+    {
+        public static Func<Player, Player, System.ComponentModel.CancelEventArgs, ValueTask>? Handler { get; set; }
+
+        public ValueTask PartyRequestingAsync(Player requester, Player target, System.ComponentModel.CancelEventArgs eventArgs)
+        {
+            return Handler?.Invoke(requester, target, eventArgs) ?? ValueTask.CompletedTask;
+        }
     }
 }

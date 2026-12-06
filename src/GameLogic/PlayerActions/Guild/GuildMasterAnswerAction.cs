@@ -38,9 +38,16 @@ public class GuildMasterAnswerAction
         {
             await player.InvokeViewPlugInAsync<IShowGuildCreationDialogPlugIn>(p => p.ShowGuildCreationDialogAsync()).ConfigureAwait(false);
         }
-        else if (player.OpenedNpc?.Definition.NpcWindow == NpcWindow.GuildMaster && await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
+        else if (player.OpenedNpc?.Definition.NpcWindow == NpcWindow.GuildMaster)
         {
-            player.OpenedNpc = null;
+            if (player.DialogSession is { } session && ReferenceEquals(session.Npc, player.OpenedNpc))
+            {
+                await session.CompleteAsync().ConfigureAwait(false);
+            }
+            else if (await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
+            {
+                player.ClearOpenedNpc();
+            }
         }
         else
         {

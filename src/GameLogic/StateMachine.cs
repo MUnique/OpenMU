@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic;
 
 using System.ComponentModel;
+using System.Threading;
 using MUnique.OpenMU.PlugIns;
 using Nito.AsyncEx;
 
@@ -13,6 +14,8 @@ using Nito.AsyncEx;
 /// </summary>
 public class StateMachine
 {
+    private static long _lastTransitionLockId;
+
     /// <summary>
     /// The lock object for state transitions.
     /// </summary>
@@ -43,6 +46,12 @@ public class StateMachine
     public event AsyncEventHandler<StateChangedEventArgs>? StateChanged;
 
     /// <summary>
+    /// Gets the identity of the transition lock. Operations which acquire the locks of several state machines
+    /// acquire them in the order of these ids, so that two of them can't wait for each other.
+    /// </summary>
+    public long TransitionLockId { get; } = Interlocked.Increment(ref _lastTransitionLockId);
+
+    /// <summary>
     /// Gets the current state.
     /// </summary>
     public State CurrentState { get; private set; }
@@ -51,6 +60,15 @@ public class StateMachine
     /// Gets a value indicating whether the state machine is in a finished state, that means that no further state changes are possible.
     /// </summary>
     public bool Finished => this.CurrentState?.PossibleTransitions is null || this.CurrentState.PossibleTransitions.Count == 0;
+
+    /// <summary>
+    /// Acquires the state-transition lock without starting a state transition.
+    /// </summary>
+    /// <returns>A disposable handle that releases the lock.</returns>
+    public async ValueTask<IDisposable> LockAsync()
+    {
+        return await this._asyncLock.LockAsync().ConfigureAwait(false);
+    }
 
     /// <summary>
     /// Tries to advance the state to <paramref name="nextState"/>.

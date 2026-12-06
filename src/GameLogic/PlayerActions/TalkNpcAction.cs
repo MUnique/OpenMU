@@ -10,6 +10,7 @@ using MUnique.OpenMU.GameLogic.PlayerActions.Quests;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.Guild;
+using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.NPC;
 using MUnique.OpenMU.GameLogic.Views.Quest;
 using MUnique.OpenMU.GameLogic.Views.Vault;
@@ -35,31 +36,32 @@ public class TalkNpcAction
             return;
         }
 
-        if (this.AdvancePlayerState(npc))
+        var isMerchant = npcStats.MerchantStore != null && npcStats.MerchantStore.Items.Count > 0;
+        var (session, returnedLeftovers) = await this.TryOpenDialogAsync(player, npc, isMerchant).ConfigureAwait(false);
+        if (session is null)
         {
-            if (!await player.PlayerState.TryAdvanceToAsync(PlayerState.NpcDialogOpened).ConfigureAwait(false))
-            {
-                return;
-            }
-        }
-        else
-        {
-            if (player.PlayerState.CurrentState != PlayerState.EnteredWorld)
-            {
-                return;
-            }
+            return;
         }
 
-        player.OpenedNpc = npc;
-        if (npcStats.MerchantStore != null && npcStats.MerchantStore.Items.Count > 0)
+        if (returnedLeftovers
+            && !await session.TryPresentAsync(() => player.InvokeViewPlugInAsync<IUpdateInventoryListPlugIn>(p => p.UpdateInventoryListAsync())).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        if (isMerchant)
         {
             await Task.Delay(500).ConfigureAwait(false);
-            await player.InvokeViewPlugInAsync<IOpenNpcWindowPlugIn>(p => p.OpenNpcWindowAsync(npcStats.NpcWindow != NpcWindow.Undefined ? npcStats.NpcWindow : NpcWindow.Merchant)).ConfigureAwait(false);
-            await player.InvokeViewPlugInAsync<IShowMerchantStoreItemListPlugIn>(p => p.ShowMerchantStoreItemListAsync(npcStats.MerchantStore.GetOfferedItems(), StoreKind.Normal)).ConfigureAwait(false);
+            if (!await session.TryPresentAsync(() => player.InvokeViewPlugInAsync<IOpenNpcWindowPlugIn>(p => p.OpenNpcWindowAsync(npcStats.NpcWindow != NpcWindow.Undefined ? npcStats.NpcWindow : NpcWindow.Merchant))).ConfigureAwait(false))
+            {
+                return;
+            }
+
+            await session.TryPresentAsync(() => player.InvokeViewPlugInAsync<IShowMerchantStoreItemListPlugIn>(p => p.ShowMerchantStoreItemListAsync(npcStats.MerchantStore!.GetOfferedItems(), StoreKind.Normal))).ConfigureAwait(false);
         }
-        else
+        else if (session.CanPresentOutput())
         {
-            await this.ShowDialogOfOpenedNpcAsync(player).ConfigureAwait(false);
+            await this.ShowDialogOfOpenedNpcAsync(session).ConfigureAwait(false);
         }
     }
 
@@ -74,14 +76,59 @@ public class TalkNpcAction
     /// </remarks>
     protected virtual bool AdvancePlayerState(NonPlayerCharacter npc) => npc.Definition.NpcWindow != NpcWindow.IllusionTemple;
 
-    private async ValueTask ShowDialogOfOpenedNpcAsync(Player player)
+    private static async ValueTask<(DialogSession Session, bool ReturnedLeftovers)> BeginSessionAndPrepareCraftingAsync(
+        Player player,
+        NonPlayerCharacter npc,
+        bool advancePlayerState,
+        bool isMerchant)
     {
-        var npcStats = player.OpenedNpc!.Definition;
-        if (npcStats.ItemCraftings.Any())
+        var session = player.BeginDialog(npc, advancePlayerState);
+        var returnedLeftovers = false;
+        if (!isMerchant && npc.Definition.ItemCraftings?.Count > 0)
         {
             // Leftovers of a crafting dialog which was left without closing it properly.
-            await player.ReturnTemporaryStorageItemsAsync().ConfigureAwait(false);
+            returnedLeftovers = await player.TryReturnTemporaryStorageItemsAsync().ConfigureAwait(false);
+
+            // Taken together with the opening: a response which continues after this dialog was closed
+            // (e.g. by a death) must not publish a backup which a later disconnect would restore.
+            player.BackupInventory = new BackupItemStorage(player.Inventory!.ItemStorage);
         }
+
+        return (session, returnedLeftovers);
+    }
+
+    private async ValueTask<(DialogSession? Session, bool ReturnedLeftovers)> TryOpenDialogAsync(Player player, NonPlayerCharacter npc, bool isMerchant)
+    {
+        var advancePlayerState = this.AdvancePlayerState(npc);
+        if (advancePlayerState)
+        {
+            await using var context = await player.PlayerState.TryBeginAdvanceToAsync(PlayerState.NpcDialogOpened).ConfigureAwait(false);
+            if (!context.Allowed || !player.IsAlive)
+            {
+                context.Allowed = false;
+                return (null, false);
+            }
+
+            return await BeginSessionAndPrepareCraftingAsync(player, npc, advancePlayerState, isMerchant).ConfigureAwait(false);
+        }
+
+        // Older clients and Illusion Temple keep NPC responses in the entered world state.
+        using (await player.PlayerState.LockAsync().ConfigureAwait(false))
+        {
+            if (player.PlayerState.CurrentState != PlayerState.EnteredWorld || !player.IsAlive)
+            {
+                return (null, false);
+            }
+
+            return await BeginSessionAndPrepareCraftingAsync(player, npc, advancePlayerState, isMerchant).ConfigureAwait(false);
+        }
+    }
+
+    private async ValueTask ShowDialogOfOpenedNpcAsync(DialogSession session)
+    {
+        var player = session.Player;
+        var npc = session.Npc;
+        var npcStats = npc.Definition;
 
         switch (npcStats.NpcWindow)
         {
@@ -89,19 +136,21 @@ public class TalkNpcAction
                 var eventArgs = new NpcTalkEventArgs();
                 if (player.GameContext.PlugInManager.GetPlugInPoint<IPlayerTalkToNpcPlugIn>() is { } talkToNpcPlugIn)
                 {
-                    await talkToNpcPlugIn.PlayerTalksToNpcAsync(player, player.OpenedNpc, eventArgs).ConfigureAwait(false);
+                    await talkToNpcPlugIn.PlayerTalksToNpcAsync(player, npc, eventArgs).ConfigureAwait(false);
                 }
 
                 if (!eventArgs.HasBeenHandled)
                 {
-                    await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.TalkingNotImplementedFormat), npcStats.Number, npcStats.Designation).ConfigureAwait(false);
+                    if (!await session.TryPresentAsync(() => player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.TalkingNotImplementedFormat), npcStats.Number, npcStats.Designation)).ConfigureAwait(false))
+                    {
+                        return;
+                    }
 
-                    await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
+                    await session.CompleteAsync(clearNpc: false).ConfigureAwait(false);
                 }
                 else if (!eventArgs.LeavesDialogOpen)
                 {
-                    player.OpenedNpc = null;
-                    await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
+                    await session.CompleteAsync().ConfigureAwait(false);
                 }
                 else
                 {
@@ -119,30 +168,29 @@ public class TalkNpcAction
                 if ((character.WaitingItems?.Count ?? 0) > waitingItemCount
                     && WaitingItemsDeliveryPlugIn.GetActive(player.GameContext) is { } delivery)
                 {
-                    await delivery.DeliverAndShowAsync(player).ConfigureAwait(false);
+                    await session.TryPresentAsync(() => delivery.DeliverAndShowAsync(player)).ConfigureAwait(false);
                 }
 
                 break;
             case NpcWindow.GuildMaster:
-                if (await this.IsPlayedAllowedToCreateGuildAsync(player).ConfigureAwait(false))
+                if (await this.IsPlayedAllowedToCreateGuildAsync(session).ConfigureAwait(false))
                 {
-                    await player.InvokeViewPlugInAsync<IShowGuildMasterDialogPlugIn>(p => p.ShowGuildMasterDialogAsync()).ConfigureAwait(false);
+                    await session.TryPresentAsync(() => player.InvokeViewPlugInAsync<IShowGuildMasterDialogPlugIn>(p => p.ShowGuildMasterDialogAsync())).ConfigureAwait(false);
                 }
                 else
                 {
-                    player.OpenedNpc = null;
-                    await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
+                    await session.CompleteAsync().ConfigureAwait(false);
                 }
 
                 break;
             case NpcWindow.LegacyQuest:
-                await this.ShowLegacyQuestDialogAsync(player).ConfigureAwait(false);
+                await this.ShowLegacyQuestDialogAsync(session).ConfigureAwait(false);
                 break;
             case NpcWindow.DoorkeeperTitusDuelWatch:
                 await player.InvokeViewPlugInAsync<IOpenNpcWindowPlugIn>(p => p.OpenNpcWindowAsync(npcStats.NpcWindow)).ConfigureAwait(false);
                 _ = Task.Run(async () =>
                 {
-                    while (player.IsActive() && player.OpenedNpc?.Definition.NpcWindow == NpcWindow.DoorkeeperTitusDuelWatch)
+                    while (player.IsActive() && session.CanPresentOutput())
                     {
                         await player.GameContext.DuelRoomManager.ShowRoomsAsync(player).ConfigureAwait(false);
                         await Task.Delay(5000).ConfigureAwait(false);
@@ -158,25 +206,21 @@ public class TalkNpcAction
                 await player.InvokeViewPlugInAsync<IOpenNpcWindowPlugIn>(p => p.OpenNpcWindowAsync(npcStats.NpcWindow)).ConfigureAwait(false);
                 break;
         }
-
-        if (npcStats.ItemCraftings.Any())
-        {
-            player.BackupInventory = new BackupItemStorage(player.Inventory!.ItemStorage);
-        }
     }
 
-    private async ValueTask ShowLegacyQuestDialogAsync(Player player)
+    private async ValueTask ShowLegacyQuestDialogAsync(DialogSession session)
     {
-        var quests = player.OpenedNpc!.Definition.Quests
+        var player = session.Player;
+        var npc = session.Npc;
+        var quests = npc.Definition.Quests
             .Where(q => q.IsOfferedTo(player))
             .Where(q => q.QualifiedCharacter is null || Equals(q.QualifiedCharacter, player.SelectedCharacter!.CharacterClass))
             .Where(q => !q.IsOfAnEvolutionAlreadyHad(player));
 
         if (!quests.Any())
         {
-            await player.InvokeViewPlugInAsync<IShowMessageOfObjectPlugIn>(p => p.ShowMessageOfObjectAsync("I have no quests for you.", player.OpenedNpc)).ConfigureAwait(false);
-            player.OpenedNpc = null;
-            await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
+            await player.InvokeViewPlugInAsync<IShowMessageOfObjectPlugIn>(p => p.ShowMessageOfObjectAsync("I have no quests for you.", npc)).ConfigureAwait(false);
+            await session.CompleteAsync().ConfigureAwait(false);
             return;
         }
 
@@ -184,9 +228,8 @@ public class TalkNpcAction
         {
             await player.InvokeViewPlugInAsync<IShowMessageOfObjectPlugIn>(p => p.ShowMessageOfObjectAsync(
                 "I have nothing to do for you. Come back with more power.",
-                player.OpenedNpc)).ConfigureAwait(false);
-            player.OpenedNpc = null;
-            await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
+                npc)).ConfigureAwait(false);
+            await session.CompleteAsync().ConfigureAwait(false);
             return;
         }
 
@@ -197,26 +240,27 @@ public class TalkNpcAction
         {
             await player.InvokeViewPlugInAsync<IShowMessageOfObjectPlugIn>(p => p.ShowMessageOfObjectAsync(
                 "I have nothing to do for you. You solved all my quests already.",
-                player.OpenedNpc)).ConfigureAwait(false);
-            player.OpenedNpc = null;
-            await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
+                npc)).ConfigureAwait(false);
+            await session.CompleteAsync().ConfigureAwait(false);
             return;
         }
 
         await player.InvokeViewPlugInAsync<ILegacyQuestStateDialogPlugIn>(p => p.ShowAsync()).ConfigureAwait(false);
     }
 
-    private async ValueTask<bool> IsPlayedAllowedToCreateGuildAsync(Player player)
+    private async ValueTask<bool> IsPlayedAllowedToCreateGuildAsync(DialogSession session)
     {
+        var player = session.Player;
+        var npc = session.Npc;
         if (player.Level < 100)
         {
-            await player.InvokeViewPlugInAsync<IShowMessageOfObjectPlugIn>(p => p.ShowMessageOfObjectAsync("Your level should be at least level 100", player.OpenedNpc!)).ConfigureAwait(false);
+            await player.InvokeViewPlugInAsync<IShowMessageOfObjectPlugIn>(p => p.ShowMessageOfObjectAsync("Your level should be at least level 100", npc)).ConfigureAwait(false);
             return false;
         }
 
         if (player.GuildStatus != null)
         {
-            await player.InvokeViewPlugInAsync<IShowMessageOfObjectPlugIn>(p => p.ShowMessageOfObjectAsync("You already belong to a guild", player.OpenedNpc!)).ConfigureAwait(false);
+            await player.InvokeViewPlugInAsync<IShowMessageOfObjectPlugIn>(p => p.ShowMessageOfObjectAsync("You already belong to a guild", npc)).ConfigureAwait(false);
             return false;
         }
 
