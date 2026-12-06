@@ -1614,6 +1614,15 @@
   <data name="ResetItemCostTier_RequiredItemAmount_Name" xml:space="preserve">
     <value>Erforderliche Gegenstandsmenge</value>
   </data>
+  <data name="ResetConfiguration_RequiredLevelTiers_Name" xml:space="preserve">
+    <value>Stufen des erforderlichen Levels</value>
+  </data>
+  <data name="ResetLevelTier_MinimumResetCount_Name" xml:space="preserve">
+    <value>Minimale Anzahl an Resets</value>
+  </data>
+  <data name="ResetLevelTier_RequiredLevel_Name" xml:space="preserve">
+    <value>Erforderliches Level</value>
+  </data>
   <data name="ActorHitRecorderPlugIn_Name" xml:space="preserve">
     <value>Treffer-Aufzeichnung für Testakteure</value>
   </data>
