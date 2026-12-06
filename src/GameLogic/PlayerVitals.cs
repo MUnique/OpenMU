@@ -18,7 +18,7 @@ using MUnique.OpenMU.GameLogic.Attributes;
 /// </remarks>
 internal sealed class PlayerVitals
 {
-    private static readonly IReadOnlyList<Stats.Regeneration> CurrentValues = Stats.IntervalRegenerationAttributes.ToArray();
+    private static readonly Stats.Regeneration[] CurrentValues = Stats.IntervalRegenerationAttributes.ToArray();
 
     private readonly object _gate = new();
     private readonly ItemAwareAttributeSystem _attributes;
@@ -129,19 +129,16 @@ internal sealed class PlayerVitals
     /// <returns>The attributes which changed while the vitals lock was held.</returns>
     public IReadOnlyList<IAttribute> EnforceMaximum(AttributeDefinition maximumAttribute)
     {
-        if (CurrentValues.FirstOrDefault(candidate => candidate.MaximumAttribute == maximumAttribute) is not { } currentValue)
+        for (var i = 0; i < CurrentValues.Length; i++)
         {
-            return [];
+            if (CurrentValues[i].MaximumAttribute == maximumAttribute)
+            {
+                var currentAttribute = CurrentValues[i].CurrentAttribute;
+                return this.ExecuteDeferred(() => this.ClampToMaximum(currentAttribute, maximumAttribute));
+            }
         }
 
-        return this.ExecuteDeferred(() =>
-        {
-            var maximum = this._attributes[maximumAttribute];
-            if (this._attributes[currentValue.CurrentAttribute] > maximum)
-            {
-                this._attributes[currentValue.CurrentAttribute] = maximum;
-            }
-        });
+        return [];
     }
 
     /// <summary>
@@ -193,11 +190,29 @@ internal sealed class PlayerVitals
         });
 
     private static AttributeDefinition MaximumOf(AttributeDefinition currentAttribute)
-        => CurrentValues.FirstOrDefault(candidate => candidate.CurrentAttribute == currentAttribute)?.MaximumAttribute
-           ?? throw new ArgumentOutOfRangeException(
-               nameof(currentAttribute),
-               currentAttribute,
-               "The attribute is not a current value of a player.");
+    {
+        for (var i = 0; i < CurrentValues.Length; i++)
+        {
+            if (CurrentValues[i].CurrentAttribute == currentAttribute)
+            {
+                return CurrentValues[i].MaximumAttribute;
+            }
+        }
+
+        throw new ArgumentOutOfRangeException(
+            nameof(currentAttribute),
+            currentAttribute,
+            "The attribute is not a current value of a player.");
+    }
+
+    private void ClampToMaximum(AttributeDefinition currentAttribute, AttributeDefinition maximumAttribute)
+    {
+        var maximum = this._attributes[maximumAttribute];
+        if (this._attributes[currentAttribute] > maximum)
+        {
+            this._attributes[currentAttribute] = maximum;
+        }
+    }
 
     private (T Result, IReadOnlyList<IAttribute> Changes) ExecuteDeferred<T>(Func<T> action)
     {
@@ -226,7 +241,14 @@ internal sealed class PlayerVitals
         }).Changes;
 
     private IReadOnlyList<IAttribute> Restore(AttributeDefinition currentAttribute, double amount, bool wholePoints)
-        => this.ExecuteDeferred(() =>
+    {
+        if (amount <= 0 || this.IsAtMaximum(currentAttribute))
+        {
+            // Nothing to recover - neither the lock nor a change batch is worth it.
+            return [];
+        }
+
+        return this.ExecuteDeferred(() =>
         {
             if (this._deathOwned)
             {
@@ -237,6 +259,16 @@ internal sealed class PlayerVitals
             var recovered = Math.Min(maximum, this._attributes[currentAttribute] + amount);
             this._attributes[currentAttribute] = wholePoints ? (float)Math.Floor(recovered) : (float)recovered;
         });
+    }
+
+    /// <summary>
+    /// Determines whether the current value already reached its maximum. It's read without the lock,
+    /// because it is only a shortcut for the common case that there is nothing to recover.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <returns><c>true</c>, if there is nothing to recover.</returns>
+    private bool IsAtMaximum(AttributeDefinition currentAttribute)
+        => this._attributes[currentAttribute] >= this._attributes[MaximumOf(currentAttribute)];
 
     private HitCommit CommitDeath(DamageSplit split)
     {

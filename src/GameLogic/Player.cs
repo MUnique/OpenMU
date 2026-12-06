@@ -1614,6 +1614,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <param name="amount">The health which the player pays.</param>
     internal async ValueTask ApplyHealthTollAsync(float amount)
     {
+        if (amount <= 0)
+        {
+            return;
+        }
+
         var (commit, changes) = this.Vitals.TakeHealthToll(amount);
         await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
         if (!commit.IsLethal)
@@ -1915,29 +1920,39 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         if (attacker is IAttackable or AttackerSurrogate)
         {
-            var attackableAttacker = attacker is AttackerSurrogate surrogate ? surrogate.Owner : (IAttackable)attacker;
-
-            var reflectPercentage = this.Attributes![Stats.DamageReflection];
-            if (reflectPercentage > 0)
-            {
-                HitReflector.ReflectAfterDelay(this, attackableAttacker, hitInfo.TotalDamage * reflectPercentage);
-            }
-
-            if (attacker is not AttackerSurrogate)
-            {
-                // Raven does not cause full reflect.
-                var fullReflectChance = this.Attributes[Stats.FullyReflectDamageAfterHitChance];
-                if (fullReflectChance > 0 && Rand.NextRandomBool(fullReflectChance))
-                {
-                    var reflectedDamage = attackableAttacker is Player
-                        ? hitInfo.TotalDamage
-                        : attackableAttacker.Attributes[Stats.MaximumPhysBaseDmg];
-                    HitReflector.ReflectAfterDelay(this, attackableAttacker, reflectedDamage);
-                }
-            }
+            this.ReflectDamage(hitInfo, attacker);
         }
 
         return commit;
+    }
+
+    /// <summary>
+    /// Reflects the damage of the hit to the attacker, as the reflection attributes of this player define it.
+    /// </summary>
+    /// <param name="hitInfo">The hit.</param>
+    /// <param name="attacker">The attacker which receives the reflected damage.</param>
+    private void ReflectDamage(HitInfo hitInfo, IAttacker attacker)
+    {
+        var attackableAttacker = attacker is AttackerSurrogate surrogate ? surrogate.Owner : (IAttackable)attacker;
+
+        var reflectPercentage = this.Attributes![Stats.DamageReflection];
+        if (reflectPercentage > 0)
+        {
+            HitReflector.ReflectAfterDelay(this, attackableAttacker, hitInfo.TotalDamage * reflectPercentage);
+        }
+
+        if (attacker is not AttackerSurrogate)
+        {
+            // Raven does not cause full reflect.
+            var fullReflectChance = this.Attributes[Stats.FullyReflectDamageAfterHitChance];
+            if (fullReflectChance > 0 && Rand.NextRandomBool(fullReflectChance))
+            {
+                var reflectedDamage = attackableAttacker is Player
+                    ? hitInfo.TotalDamage
+                    : attackableAttacker.Attributes[Stats.MaximumPhysBaseDmg];
+                HitReflector.ReflectAfterDelay(this, attackableAttacker, reflectedDamage);
+            }
+        }
     }
 
     private async ValueTask OnDeathAsync(IAttacker? killer)

@@ -114,6 +114,26 @@ public class PlayerVitalsTests
     }
 
     /// <summary>
+    /// A recovery at the maximum changes nothing and reports no change, so that a regeneration tick
+    /// of a full player doesn't take the lock and allocate a change batch.
+    /// </summary>
+    [Test]
+    public async Task RestoreAtMaximumChangesNothingAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var attributes = player.Attributes!;
+        attributes[Stats.CurrentHealth] = attributes[Stats.MaximumHealth];
+
+        var changes = player.Vitals.Restore(Stats.CurrentHealth, 10);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(changes, Is.Empty);
+            Assert.That(attributes[Stats.CurrentHealth], Is.EqualTo(attributes[Stats.MaximumHealth]));
+        });
+    }
+
+    /// <summary>
     /// A health toll which takes the last health is lethal.
     /// </summary>
     [Test]
