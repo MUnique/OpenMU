@@ -305,6 +305,11 @@
                 itemStorage.Items.Add(item);
                 this._selectedItem = item;
             }
+            else
+            {
+                // No free slot: the new item must not stay in the context without a storage.
+                await this.PersistenceContext.DeleteAsync(item);
+            }
 
             await this.InvokeAsync(this.StateHasChanged);
         }

@@ -14,6 +14,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
+using MUnique.OpenMU.Web.AdminPanel.Services;
 using MUnique.OpenMU.Web.Shared;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
@@ -258,6 +259,12 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
 
             if (this._persistenceContext is { } context)
             {
+                // An item which was created in an item storage, but got no definition, can't be used by the game.
+                if (await EmptyItemCleanup.RemoveAsync(this._model, context).ConfigureAwait(true) is var removed and > 0)
+                {
+                    this.ToastService.ShowWarning(string.Format(Resources.ItemsWithoutDefinitionNotSaved, removed));
+                }
+
                 var success = await context.SaveChangesAsync().ConfigureAwait(true);
                 var text = success ? Resources.SavedChanges : Resources.NoChangesToSave;
                 this.ToastService.ShowSuccess(text);
