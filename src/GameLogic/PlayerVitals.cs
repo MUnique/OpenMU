@@ -42,15 +42,15 @@ internal sealed class PlayerVitals
     /// <param name="healthToll">The health which the player pays for getting hit, before the damage is applied.</param>
     /// <param name="fullyRecoverHealthAfterHit">A value indicating whether the hit is fully recovered before the damage is applied.</param>
     /// <returns>
-    /// The commit, which tells which part of the hit took effect and which attributes changed. It's rejected when this life is already over.
+    /// The commit, which tells which part of the hit took effect (rejected when this life is already over),
+    /// and the attributes which changed while the vitals lock was held.
     /// </returns>
-    public HitCommit TakeHit(HitInfo hit, float healthToll, bool fullyRecoverHealthAfterHit)
-    {
-        var (commit, changes) = this.ExecuteDeferred(() =>
+    public (HitCommit Commit, IReadOnlyList<IAttribute> Changes) TakeHit(HitInfo hit, float healthToll, bool fullyRecoverHealthAfterHit)
+        => this.ExecuteDeferred(() =>
         {
             if (this._deathOwned)
             {
-                return HitCommit.Rejected([]);
+                return HitCommit.Rejected;
             }
 
             var health = Math.Max(0, this._attributes[Stats.CurrentHealth] - healthToll);
@@ -66,29 +66,22 @@ internal sealed class PlayerVitals
             return this.CommitDeath(split);
         });
 
-        return commit with { Changes = changes };
-    }
-
     /// <summary>
     /// Applies a health cost which the player pays for a hit it dealt, e.g. a skill's toll.
     /// </summary>
     /// <param name="amount">The health which the player pays.</param>
-    /// <returns>The commit, which tells whether the cost took the last health and which attributes changed.</returns>
-    public HitCommit TakeHealthToll(float amount)
-    {
-        var (commit, changes) = this.ExecuteDeferred(() =>
+    /// <returns>The commit, which tells whether the cost took the last health, and the attributes which changed while the vitals lock was held.</returns>
+    public (HitCommit Commit, IReadOnlyList<IAttribute> Changes) TakeHealthToll(float amount)
+        => this.ExecuteDeferred(() =>
         {
             if (this._deathOwned)
             {
-                return HitCommit.Rejected([]);
+                return HitCommit.Rejected;
             }
 
             this._attributes[Stats.CurrentHealth] = Math.Max(0, this._attributes[Stats.CurrentHealth] - amount);
             return this.CommitDeath(default);
         });
-
-        return commit with { Changes = changes };
-    }
 
     /// <summary>
     /// Adds the amount to the specified current value, limited by its maximum. It's ignored when this
@@ -246,7 +239,7 @@ internal sealed class PlayerVitals
     private HitCommit CommitDeath(DamageSplit split)
     {
         this._deathOwned = this._attributes[Stats.CurrentHealth] < 1;
-        return HitCommit.Accepted(split, this._deathOwned, []);
+        return HitCommit.Accepted(split, this._deathOwned);
     }
 
     private void SetCurrentValuesToMaximums()

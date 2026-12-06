@@ -1614,8 +1614,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <param name="amount">The health which the player pays.</param>
     internal async ValueTask ApplyHealthTollAsync(float amount)
     {
-        var commit = this.Vitals.TakeHealthToll(amount);
-        await this.PublishStatChangesAsync(commit.Changes).ConfigureAwait(false);
+        var (commit, changes) = this.Vitals.TakeHealthToll(amount);
+        await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
         if (!commit.IsLethal)
         {
             return;
@@ -1868,8 +1868,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     {
         this._summon.RegisterHit(attacker);
 
-        var commit = this.Vitals.TakeHit(hitInfo, healthToll, fullyRecoverHealthAfterHit);
-        await this.PublishStatChangesAsync(commit.Changes).ConfigureAwait(false);
+        var (commit, changes) = this.Vitals.TakeHit(hitInfo, healthToll, fullyRecoverHealthAfterHit);
+        await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
         if (commit.IsRejected)
         {
             return commit;

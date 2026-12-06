@@ -62,8 +62,8 @@ public class PlayerVitalsTests
         player.Attributes![Stats.CurrentHealth] = 10;
         player.Attributes[Stats.CurrentShield] = 0;
 
-        var firstCommit = player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
-        var secondCommit = player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
+        var (firstCommit, _) = player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
+        var (secondCommit, _) = player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
 
         Assert.Multiple(() =>
         {
@@ -94,7 +94,7 @@ public class PlayerVitalsTests
         Assert.Multiple(() =>
         {
             Assert.That(player.Attributes[Stats.CurrentHealth], Is.EqualTo(player.Attributes[Stats.MaximumHealth]));
-            Assert.That(player.Vitals.TakeHit(OneHealthDamage, 0, false).IsRejected, Is.False);
+            Assert.That(player.Vitals.TakeHit(OneHealthDamage, 0, false).Commit.IsRejected, Is.False);
         });
     }
 
@@ -122,7 +122,7 @@ public class PlayerVitalsTests
         var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         player.Attributes![Stats.CurrentHealth] = 3;
 
-        var commit = player.Vitals.TakeHealthToll(3);
+        var (commit, _) = player.Vitals.TakeHealthToll(3);
 
         Assert.Multiple(() =>
         {
@@ -201,18 +201,18 @@ public class PlayerVitalsTests
         var raisedSynchronously = new List<AttributeDefinition>();
         attributes.AttributeValueChanged += (_, attribute) => raisedSynchronously.Add(attribute.Definition);
 
-        var hitCommit = player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
+        var (_, hitChanges) = player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
         var restoreChanges = player.Vitals.Restore(Stats.CurrentHealth, 5);
-        var tollCommit = player.Vitals.TakeHealthToll(5);
+        var (_, tollChanges) = player.Vitals.TakeHealthToll(5);
         var killChanges = player.Vitals.Kill();
         var reviveChanges = player.Vitals.Revive();
 
         Assert.Multiple(() =>
         {
             Assert.That(raisedSynchronously, Is.Empty, "No synchronous AttributeValueChanged event should fire inside the vitals lock.");
-            Assert.That(hitCommit.Changes.Select(a => a.Definition), Contains.Item(Stats.CurrentHealth));
+            Assert.That(hitChanges.Select(a => a.Definition), Contains.Item(Stats.CurrentHealth));
             Assert.That(restoreChanges.Select(a => a.Definition), Is.EqualTo(new[] { Stats.CurrentHealth }));
-            Assert.That(tollCommit.Changes.Select(a => a.Definition), Is.EqualTo(new[] { Stats.CurrentHealth }));
+            Assert.That(tollChanges.Select(a => a.Definition), Is.EqualTo(new[] { Stats.CurrentHealth }));
             Assert.That(killChanges.Select(a => a.Definition), Is.EqualTo(new[] { Stats.CurrentHealth }));
             Assert.That(reviveChanges.Select(a => a.Definition), Contains.Item(Stats.CurrentHealth));
         });
