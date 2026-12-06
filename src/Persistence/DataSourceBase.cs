@@ -93,6 +93,14 @@ public abstract class DataSourceBase<TOwner> : IDataSource<TOwner>
             return owner;
         }
 
+        if (this._owner is not null && this._context?.HasChanges is not true)
+        {
+            // Another owner is requested. Its data must not be loaded into the context of the previous one:
+            // the context still tracks the previous graph, and an object which moved between the owners since
+            // then (e.g. a traded item) would be tracked twice, which the context refuses.
+            this.Reset();
+        }
+
         var context = await this.GetContextAsync(cancellationToken).ConfigureAwait(false);
         this._logger.LogDebug("Loading owner ...");
         var stopwatch = new Stopwatch();
