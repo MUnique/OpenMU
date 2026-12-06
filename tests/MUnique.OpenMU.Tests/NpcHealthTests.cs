@@ -91,14 +91,16 @@ public class NpcHealthTests
     {
         var gameContext = GameContextTestHelper.CreateGameContext();
         var player = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
-        await using var npc = await CreateNpcAsync(gameContext, 10).ConfigureAwait(false);
+        using var npc = await CreateMonsterAsync(gameContext, 10).ConfigureAwait(false);
+        var deaths = 0;
+        npc.Died += (_, _) => Interlocked.Increment(ref deaths);
         try
         {
             await ApplyConcurrentlyAsync(16, () => npc.ApplyDamageAsync(player, 10).AsTask()).ConfigureAwait(false);
 
             Assert.Multiple(() =>
             {
-                Assert.That(npc.Deaths, Is.EqualTo(1));
+                Assert.That(deaths, Is.EqualTo(1));
                 Assert.That(npc.IsAlive, Is.False);
                 Assert.That(npc.Health, Is.Zero);
             });
@@ -117,7 +119,9 @@ public class NpcHealthTests
     {
         var gameContext = GameContextTestHelper.CreateGameContext();
         var player = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
-        await using var npc = await CreateNpcAsync(gameContext, 100).ConfigureAwait(false);
+        using var npc = await CreateMonsterAsync(gameContext, 100).ConfigureAwait(false);
+        var deaths = 0;
+        npc.Died += (_, _) => Interlocked.Increment(ref deaths);
         try
         {
             await ApplyConcurrentlyAsync(64, () => npc.ApplyDamageAsync(player, 1).AsTask()).ConfigureAwait(false);
@@ -126,7 +130,7 @@ public class NpcHealthTests
             {
                 Assert.That(npc.Health, Is.EqualTo(36));
                 Assert.That(npc.IsAlive, Is.True);
-                Assert.That(npc.Deaths, Is.Zero);
+                Assert.That(deaths, Is.Zero);
             });
         }
         finally
@@ -135,11 +139,40 @@ public class NpcHealthTests
         }
     }
 
-    private static async ValueTask<TestNpc> CreateNpcAsync(IGameContext gameContext, int health)
+    private static async Task<Monster> CreateMonsterAsync(IGameContext gameContext, int health)
     {
+        // A unique id, because the attributes of monster definitions are cached by their id.
+        var definition = new MonsterDefinition
+        {
+            Id = Guid.NewGuid(),
+            ObjectKind = NpcObjectKind.Monster,
+            RespawnDelay = TimeSpan.FromSeconds(30),
+        };
+        definition.Attributes.Add(new MonsterAttribute { AttributeDefinition = Stats.MaximumHealth, Value = health });
         var map = await gameContext.GetMapAsync(0).ConfigureAwait(false)
                   ?? throw new InvalidOperationException("The test map is not available.");
-        return new TestNpc(gameContext, map, health);
+        var spawnArea = new MonsterSpawnArea
+        {
+            MonsterDefinition = definition,
+            GameMap = map.Definition,
+            SpawnTrigger = SpawnTrigger.Automatic,
+            X1 = SpawnPoint.X,
+            Y1 = SpawnPoint.Y,
+            X2 = SpawnPoint.X,
+            Y2 = SpawnPoint.Y,
+            Quantity = 1,
+        };
+
+        var monster = new Monster(
+            spawnArea,
+            definition,
+            map,
+            NullDropGenerator.Instance,
+            new Mock<INpcIntelligence>().Object,
+            gameContext.PlugInManager,
+            gameContext.PathFinderPool);
+        monster.Initialize();
+        return monster;
     }
 
     private static async Task ApplyConcurrentlyAsync(int count, Func<Task> hit)
@@ -155,64 +188,5 @@ public class NpcHealthTests
 
         start.Set();
         await Task.WhenAll(hits).ConfigureAwait(false);
-    }
-
-    private sealed class TestNpc : AttackableNpcBase
-    {
-        private int _deaths;
-
-        public TestNpc(IGameContext gameContext, GameMap map, int health)
-            : this(gameContext, map, CreateDefinition(health))
-        {
-        }
-
-        private TestNpc(IGameContext gameContext, GameMap map, MonsterDefinition definition)
-            : base(
-                new MonsterSpawnArea
-                {
-                    MonsterDefinition = definition,
-                    GameMap = map.Definition,
-                    SpawnTrigger = SpawnTrigger.Automatic,
-                    X1 = SpawnPoint.X,
-                    Y1 = SpawnPoint.Y,
-                    X2 = SpawnPoint.X,
-                    Y2 = SpawnPoint.Y,
-                    Quantity = 1,
-                },
-                definition,
-                map,
-                null,
-                Mock.Of<IDropGenerator>(),
-                gameContext.PlugInManager)
-        {
-            this.Initialize();
-        }
-
-        public int Deaths => this._deaths;
-
-        public override ValueTask ApplyDamageAsync(IAttacker attacker, uint damage, DamageAttributes damageAttributes = DamageAttributes.Undefined)
-        {
-            return this.HitAsync(new HitInfo(damage, 0, damageAttributes), attacker, null);
-        }
-
-        protected override Player? GetHitNotificationTarget(IAttacker attacker) => null;
-
-        protected override ValueTask OnDeathAsync(IAttacker attacker)
-        {
-            Interlocked.Increment(ref this._deaths);
-            return ValueTask.CompletedTask;
-        }
-
-        private static MonsterDefinition CreateDefinition(int health)
-        {
-            // A unique id, because the attributes of monster definitions are cached by their id.
-            var definition = new MonsterDefinition
-            {
-                Id = Guid.NewGuid(),
-                ObjectKind = NpcObjectKind.Monster,
-            };
-            definition.Attributes.Add(new MonsterAttribute { AttributeDefinition = Stats.MaximumHealth, Value = health });
-            return definition;
-        }
     }
 }
