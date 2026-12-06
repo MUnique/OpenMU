@@ -60,7 +60,11 @@ public interface IAttackable : IIdentifiable, ILocateable
     ///     <c>true</c>, if it's the final hit;
     ///     <c>false</c>, for other hits.
     /// </param>
-    /// <returns>Returns information about the damage inflicted.</returns>
+    /// <returns>
+    /// The damage inflicted, or <c>null</c> when the target was not hit, e.g. because the attack was
+    /// not possible or because an earlier hit already decided the target's death. No effect may be
+    /// applied to the target in that case.
+    /// </returns>
     ValueTask<HitInfo?> AttackByAsync(IAttacker attacker, SkillEntry? skill, bool isCombo, double damageFactor = 1.0, bool? isFinalStreakHit = null);
 
     /// <summary>

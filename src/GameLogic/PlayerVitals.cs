@@ -1,0 +1,286 @@
+// <copyright file="PlayerVitals.cs" company="MUnique">
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+// </copyright>
+
+namespace MUnique.OpenMU.GameLogic;
+
+using MUnique.OpenMU.AttributeSystem;
+using MUnique.OpenMU.GameLogic.Attributes;
+
+/// <summary>
+/// Owns the current values of a player, i.e. its health, shield, mana and ability.
+/// </summary>
+/// <remarks>
+/// It's the only place which changes them, so that a hit, a potion, a regeneration tick or a lowered
+/// maximum can't overwrite each other's read-modify-write. Additionally, only one hit can own a death:
+/// once a commit took the last health, every further one is rejected until <see cref="Revive"/> starts
+/// the next life.
+/// </remarks>
+internal sealed class PlayerVitals
+{
+    private static readonly Stats.Regeneration[] CurrentValues = Stats.IntervalRegenerationAttributes.ToArray();
+
+    private readonly object _gate = new();
+    private readonly ItemAwareAttributeSystem _attributes;
+
+    private bool _deathOwned;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PlayerVitals"/> class.
+    /// </summary>
+    /// <param name="attributes">The attributes of the player.</param>
+    public PlayerVitals(ItemAwareAttributeSystem attributes)
+    {
+        this._attributes = attributes;
+    }
+
+    /// <summary>
+    /// Applies a hit: the health toll is paid first, then the shield absorbs its part and the rest
+    /// reaches the health.
+    /// </summary>
+    /// <param name="hit">The hit.</param>
+    /// <param name="healthToll">The health which the player pays for getting hit, before the damage is applied.</param>
+    /// <param name="fullyRecoverHealthAfterHit">A value indicating whether the hit is fully recovered before the damage is applied.</param>
+    /// <returns>
+    /// The commit, which tells which part of the hit took effect (rejected when this life is already over),
+    /// and the attributes which changed while the vitals lock was held.
+    /// </returns>
+    public (HitCommit Commit, IReadOnlyList<IAttribute> Changes) TakeHit(HitInfo hit, float healthToll, bool fullyRecoverHealthAfterHit)
+        => this.ExecuteDeferred(() =>
+        {
+            if (this._deathOwned)
+            {
+                return HitCommit.Rejected;
+            }
+
+            var health = Math.Max(0, this._attributes[Stats.CurrentHealth] - healthToll);
+            if (fullyRecoverHealthAfterHit)
+            {
+                health = this._attributes[Stats.MaximumHealth];
+            }
+
+            var shield = Math.Max(0, this._attributes[Stats.CurrentShield]);
+            var split = DamageAbsorption.Split(hit, shield);
+            this._attributes[Stats.CurrentShield] = shield - split.ShieldDamage;
+            this._attributes[Stats.CurrentHealth] = Math.Max(0, health - split.HealthDamage);
+            return this.CommitDeath(split);
+        });
+
+    /// <summary>
+    /// Applies a health cost which the player pays for a hit it dealt, e.g. a skill's toll.
+    /// </summary>
+    /// <param name="amount">The health which the player pays.</param>
+    /// <returns>The commit, which tells whether the cost took the last health, and the attributes which changed while the vitals lock was held.</returns>
+    public (HitCommit Commit, IReadOnlyList<IAttribute> Changes) TakeHealthToll(float amount)
+        => this.ExecuteDeferred(() =>
+        {
+            if (this._deathOwned)
+            {
+                return HitCommit.Rejected;
+            }
+
+            this._attributes[Stats.CurrentHealth] = Math.Max(0, this._attributes[Stats.CurrentHealth] - amount);
+            return this.CommitDeath(default);
+        });
+
+    /// <summary>
+    /// Adds the amount to the specified current value, limited by its maximum. It's ignored when this
+    /// life is over, because a corpse has nothing to heal.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> Restore(AttributeDefinition currentAttribute, double amount)
+        => this.Restore(currentAttribute, amount, wholePoints: false);
+
+    /// <summary>
+    /// Adds the amount to the specified current value like <see cref="Restore(AttributeDefinition, double)"/>, but limits the result
+    /// to whole points. Potions recover whole points, as in the original game.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> RestoreWholePoints(AttributeDefinition currentAttribute, double amount)
+        => this.Restore(currentAttribute, amount, wholePoints: true);
+
+    /// <summary>
+    /// Multiplies the specified current value, e.g. a party cost or a weakening skill. It's ignored
+    /// when this life is over.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="factor">The factor to apply.</param>
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> Scale(AttributeDefinition currentAttribute, float factor)
+        => this.ExecuteDeferred(() =>
+        {
+            if (this._deathOwned)
+            {
+                return;
+            }
+
+            this._attributes[currentAttribute] *= factor;
+        });
+
+    /// <summary>
+    /// Limits the current value which belongs to the specified maximum, which is necessary after that
+    /// maximum was lowered.
+    /// </summary>
+    /// <param name="maximumAttribute">The maximum attribute, e.g. <see cref="Stats.MaximumHealth"/>.</param>
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> EnforceMaximum(AttributeDefinition maximumAttribute)
+    {
+        for (var i = 0; i < CurrentValues.Length; i++)
+        {
+            if (CurrentValues[i].MaximumAttribute == maximumAttribute)
+            {
+                var currentAttribute = CurrentValues[i].CurrentAttribute;
+                return this.ExecuteDeferred(() => this.ClampToMaximum(currentAttribute, maximumAttribute));
+            }
+        }
+
+        return [];
+    }
+
+    /// <summary>
+    /// Sets all current values to their maximums, e.g. on a level up.
+    /// </summary>
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> SetToMaximums()
+        => this.ExecuteDeferred(this.SetCurrentValuesToMaximums);
+
+    /// <summary>
+    /// Prepares the current values for a character which enters the game: shield and mana start at
+    /// their maximum, ability at half of it, and the health restored from the previous session is
+    /// limited by its maximum.
+    /// </summary>
+    /// <remarks>
+    /// The changes are not published, because the caller sends the complete character stats right afterwards.
+    /// </remarks>
+    public void ResetForEnterGame()
+    {
+        this.ExecuteDeferred(() =>
+        {
+            this._attributes[Stats.CurrentShield] = this._attributes[Stats.MaximumShield];
+            this._attributes[Stats.CurrentMana] = this._attributes[Stats.MaximumMana];
+            this._attributes[Stats.CurrentAbility] = this._attributes[Stats.MaximumAbility] / 2;
+            this._attributes[Stats.CurrentHealth] = Math.Min(this._attributes[Stats.CurrentHealth], this._attributes[Stats.MaximumHealth]);
+        });
+    }
+
+    /// <summary>
+    /// Ends the current life: the health is zero and no further commit can take it.
+    /// </summary>
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> Kill()
+        => this.ExecuteDeferred(() =>
+        {
+            this._attributes[Stats.CurrentHealth] = 0;
+            this._deathOwned = true;
+        });
+
+    /// <summary>
+    /// Starts the next life with full current values.
+    /// </summary>
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> Revive()
+        => this.ExecuteDeferred(() =>
+        {
+            this._deathOwned = false;
+            this.SetCurrentValuesToMaximums();
+        });
+
+    private static AttributeDefinition MaximumOf(AttributeDefinition currentAttribute)
+    {
+        for (var i = 0; i < CurrentValues.Length; i++)
+        {
+            if (CurrentValues[i].CurrentAttribute == currentAttribute)
+            {
+                return CurrentValues[i].MaximumAttribute;
+            }
+        }
+
+        throw new ArgumentOutOfRangeException(
+            nameof(currentAttribute),
+            currentAttribute,
+            "The attribute is not a current value of a player.");
+    }
+
+    private void ClampToMaximum(AttributeDefinition currentAttribute, AttributeDefinition maximumAttribute)
+    {
+        var maximum = this._attributes[maximumAttribute];
+        if (this._attributes[currentAttribute] > maximum)
+        {
+            this._attributes[currentAttribute] = maximum;
+        }
+    }
+
+    private (T Result, IReadOnlyList<IAttribute> Changes) ExecuteDeferred<T>(Func<T> action)
+    {
+        lock (this._gate)
+        {
+            var batch = this._attributes.DeferNotifications();
+            T result;
+            try
+            {
+                result = action();
+            }
+            finally
+            {
+                batch.Dispose();
+            }
+
+            return (result, batch.Changes);
+        }
+    }
+
+    private IReadOnlyList<IAttribute> ExecuteDeferred(Action action)
+        => this.ExecuteDeferred(() =>
+        {
+            action();
+            return true;
+        }).Changes;
+
+    private IReadOnlyList<IAttribute> Restore(AttributeDefinition currentAttribute, double amount, bool wholePoints)
+    {
+        if (amount <= 0 || this.IsAtMaximum(currentAttribute))
+        {
+            // Nothing to recover - neither the lock nor a change batch is worth it.
+            return [];
+        }
+
+        return this.ExecuteDeferred(() =>
+        {
+            if (this._deathOwned)
+            {
+                return;
+            }
+
+            var maximum = this._attributes[MaximumOf(currentAttribute)];
+            var recovered = Math.Min(maximum, this._attributes[currentAttribute] + amount);
+            this._attributes[currentAttribute] = wholePoints ? (float)Math.Floor(recovered) : (float)recovered;
+        });
+    }
+
+    /// <summary>
+    /// Determines whether the current value already reached its maximum. It's read without the lock,
+    /// because it is only a shortcut for the common case that there is nothing to recover.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <returns><c>true</c>, if there is nothing to recover.</returns>
+    private bool IsAtMaximum(AttributeDefinition currentAttribute)
+        => this._attributes[currentAttribute] >= this._attributes[MaximumOf(currentAttribute)];
+
+    private HitCommit CommitDeath(DamageSplit split)
+    {
+        this._deathOwned = this._attributes[Stats.CurrentHealth] < 1;
+        return HitCommit.Accepted(split, this._deathOwned);
+    }
+
+    private void SetCurrentValuesToMaximums()
+    {
+        foreach (var currentValue in CurrentValues)
+        {
+            this._attributes[currentValue.CurrentAttribute] = this._attributes[currentValue.MaximumAttribute];
+        }
+    }
+}
