@@ -413,6 +413,13 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
             }
         }
 
+        /// <summary>Gets MaceOfTheKing from the configuration name resources.</summary>
+        public static string MaceOfTheKing {
+            get {
+                return ResourceManager.GetString("MaceOfTheKing", resourceCulture);
+            }
+        }
+
         /// <summary>Gets MasterScepter from the configuration name resources.</summary>
         public static string MasterScepter {
             get {

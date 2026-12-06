@@ -168,6 +168,9 @@
   <data name="BattleScepter" xml:space="preserve">
     <value>战斗权杖</value>
   </data>
+  <data name="MaceOfTheKing" xml:space="preserve">
+    <value>王者之槌</value>
+  </data>
   <data name="MasterScepter" xml:space="preserve">
     <value>征服权杖</value>
   </data>
