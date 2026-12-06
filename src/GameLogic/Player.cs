@@ -359,10 +359,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <inheritdoc/>
     public StateMachine PlayerState { get; } = new(GameLogic.PlayerState.Initial);
 
-    // TODO: TradeContext-object?
+    /// <inheritdoc/>
+    public TradeSession? TradeSession { get; set; }
 
     /// <inheritdoc/>
-    public ITrader? TradingPartner { get; set; }
+    public ITrader? TradingPartner => this.TradeSession?.GetPartner(this);
 
     /// <inheritdoc/>
     public int TradingMoney { get; set; }
