@@ -31,12 +31,13 @@ public abstract class SetIntroducedGameVersionsPlugInBase : UpdatePlugInBase
 
     /// <inheritdoc />
     /// <remarks>
-    /// Version 2 lists the second classes and their content as introduced in 0.95d, see <see cref="IntroducedGameVersions.ApplyCorrections"/>.
+    /// Version 2 lists the second classes and their content as introduced in 0.95d, and corrects the versions of Icarus,
+    /// its monsters and some items to the history of Season 0, see <see cref="IntroducedGameVersions.ApplyCorrections"/>.
     /// </remarks>
     public override int Version => 2;
 
     /// <inheritdoc />
-    public override DateTime UpdatedAt => new(2026, 12, 5, 0, 0, 0, DateTimeKind.Utc);
+    public override DateTime UpdatedAt => new(2026, 12, 6, 0, 0, 0, DateTimeKind.Utc);
 
     /// <inheritdoc />
     protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
