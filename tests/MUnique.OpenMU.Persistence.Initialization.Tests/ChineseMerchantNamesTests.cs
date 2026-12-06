@@ -1,4 +1,4 @@
-// <copyright file="ChineseMerchantNamesTests.cs" company="MUnique">
+﻿// <copyright file="ChineseMerchantNamesTests.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -50,7 +50,7 @@ internal class ChineseMerchantNamesTests
     [TestCase("075", 11)]
     [TestCase("095d", 11)]
     [TestCase("097k", 11)]
-    [TestCase("Season6", 22)]
+    [TestCase("Season6", 23)]
     public async Task InitializationIncludesChineseNamesAsync(string version, int merchantCount)
     {
         var provider = new InMemoryPersistenceContextProvider();
