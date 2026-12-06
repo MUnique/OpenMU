@@ -68,7 +68,7 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
         AdvancePendingRecoveries(player, this.CurrentAttribute);
         if (recoverSteps.Count == 0)
         {
-            player.Attributes[this.CurrentAttribute] = (uint)Math.Min(player.Attributes[this.MaximumAttribute], player.Attributes[this.CurrentAttribute] + totalRecoverAmount);
+            player.Vitals.RestoreWholePoints(this.CurrentAttribute, totalRecoverAmount);
             await this.OnAfterRecoverAsync(player).ConfigureAwait(false);
         }
         else
@@ -176,7 +176,7 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
             }
 
             var recoverAmount = totalRecoverAmount * (step.RecoverPercentage / 100.0);
-            attributes[this.CurrentAttribute] = (uint)Math.Min(attributes[this.MaximumAttribute], attributes[this.CurrentAttribute] + recoverAmount);
+            player.Vitals.RestoreWholePoints(this.CurrentAttribute, recoverAmount);
             await this.OnAfterRecoverAsync(player).ConfigureAwait(false);
         }
     }

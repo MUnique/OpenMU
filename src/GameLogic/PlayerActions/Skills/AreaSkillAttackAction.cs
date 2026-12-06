@@ -144,10 +144,10 @@ public class AreaSkillAttackAction
 
         foreach (var partyMember in player.Party?.PartyList.OfType<Player>().Where(m => m.Observers.Contains(player)) ?? [])
         {
-            if (partyMember.Attributes is { } memberAttributes)
+            if (partyMember.Attributes is not null)
             {
-                memberAttributes[Stats.CurrentHealth] *= 0.8f;
-                memberAttributes[Stats.CurrentMana] *= 0.95f;
+                partyMember.Vitals.Scale(Stats.CurrentHealth, 0.8f);
+                partyMember.Attributes[Stats.CurrentMana] *= 0.95f;
             }
         }
     }
