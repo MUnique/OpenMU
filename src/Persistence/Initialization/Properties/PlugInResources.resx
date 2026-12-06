@@ -544,4 +544,10 @@
   <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
     <value>This update moves Fire Scream's explosion and Dark Side's targets and hits from the server code into the skill data, and removes the configuration of the Fire Scream plug-in which did it before.</value>
   </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Name" xml:space="preserve">
+    <value>Add the gates of Tarkan and Icarus</value>
+  </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
+    <value>Adds the gates between Atlans and Tarkan and between Lost Tower and Icarus, the spawn gate of Tarkan, and the warp entries to Devias 2 to 4, Atlans 1 to 3, Tarkan 1 and 2 and Icarus. Without them, Tarkan and Icarus couldn't be reached.</value>
+  </data>
 </root>
