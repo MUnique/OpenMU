@@ -1449,6 +1449,9 @@
   <data name="ResetPointTier_PointsGranted_Name" xml:space="preserve"><value>Points granted</value></data>
   <data name="ResetItemCostTier_MinimumResetCount_Name" xml:space="preserve"><value>Minimum reset count</value></data>
   <data name="ResetItemCostTier_RequiredItemAmount_Name" xml:space="preserve"><value>Required item amount</value></data>
+  <data name="ResetConfiguration_RequiredLevelTiers_Name" xml:space="preserve"><value>Required level tiers</value></data>
+  <data name="ResetLevelTier_MinimumResetCount_Name" xml:space="preserve"><value>Minimum reset count</value></data>
+  <data name="ResetLevelTier_RequiredLevel_Name" xml:space="preserve"><value>Required level</value></data>
   <data name="ActorHitRecorderPlugIn_Name" xml:space="preserve"><value>Test actor hit recorder</value></data>
   <data name="ActorHitRecorderPlugIn_Description" xml:space="preserve"><value>Records hits dealt and received by scripted test actors in their event stream.</value></data>
   <data name="MonsterAttributeScalerConfiguration_HealthPercentage_Caption" xml:space="preserve"><value>Health Percentage</value></data>
@@ -2470,5 +2473,17 @@
   </data>
   <data name="MossRewardItem_ClearOverrides_Caption" xml:space="preserve">
     <value>Use default values</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Name" xml:space="preserve">
+    <value>Kalima gate after the Illusion of Kundun</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Description" xml:space="preserve">
+    <value>Opens a gate to the next level of Kalima for the killer and his party, when an Illusion of Kundun is killed on Kalima 1 to 5.</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name" xml:space="preserve">
+    <value>Monster numbers of the Illusions of Kundun</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
+    <value>Delay until the gate warps</value>
   </data>
 </root>

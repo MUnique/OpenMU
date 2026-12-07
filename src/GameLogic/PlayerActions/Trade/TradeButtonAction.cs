@@ -90,6 +90,14 @@ public class TradeButtonAction : BaseTradeAction
         }
     }
 
+    private static void TakeOverItems(IEnumerable<Item> items, IContext newContext, IContext previousContext)
+    {
+        foreach (var item in items)
+        {
+            newContext.TakeOver(item, previousContext);
+        }
+    }
+
     private async ValueTask<TradeResult> InternalFinishTradeAsync(ITrader trader, ITrader tradingPartner)
     {
         await using var context = await trader.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
@@ -125,22 +133,23 @@ public class TradeButtonAction : BaseTradeAction
             return TradeResult.Cancelled;
         }
 
-        this.AttachItemsToPersistenceContext(traderItems, itemContext);
-        this.AttachItemsToPersistenceContext(tradePartnerItems, itemContext);
-
-        if (!await TryAddItemsOfTradingPartnerAsync(trader).ConfigureAwait(false) || !await TryAddItemsOfTradingPartnerAsync(tradingPartner).ConfigureAwait(false))
-        {
-            // TODO: Maybe notify which player has the full inventory.
-            await this.SendMessageAsync(trader, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
-            await this.SendMessageAsync(tradingPartner, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
-            return TradeResult.FailedByFullInventory;
-        }
+        // The trade context takes over the items with their states: an item which was never saved yet
+        // (e.g. crafted or bought shortly before) is inserted by it, and changes which weren't saved yet are
+        // written. Attaching them as unchanged would update rows which don't exist yet, or lose these changes.
+        TakeOverItems(traderItems, itemContext, trader.PersistenceContext);
+        TakeOverItems(tradePartnerItems, itemContext, tradingPartner.PersistenceContext);
 
         var itemsCommitted = false;
         try
         {
-            this.DetachItemsFromPersistenceContext(traderItems, trader.PersistenceContext);
-            this.DetachItemsFromPersistenceContext(tradePartnerItems, trader.TradingPartner!.PersistenceContext);
+            if (!await TryAddItemsOfTradingPartnerAsync(trader).ConfigureAwait(false) || !await TryAddItemsOfTradingPartnerAsync(tradingPartner).ConfigureAwait(false))
+            {
+                // TODO: Maybe notify which player has the full inventory.
+                await this.SendMessageAsync(trader, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
+                await this.SendMessageAsync(tradingPartner, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
+                return TradeResult.FailedByFullInventory;
+            }
+
             if (!await itemContext.SaveChangesAsync().ConfigureAwait(false))
             {
                 throw new InvalidOperationException("Trade item changes were not saved.");
@@ -150,15 +159,15 @@ public class TradeButtonAction : BaseTradeAction
 
             // Item ownership is now committed. Move the escrowed money before any
             // post-commit attachment or client notification can fail.
-            trader.Money += trader.TradingPartner.TradingMoney;
-            trader.TradingPartner.Money += trader.TradingMoney;
+            trader.Money += tradingPartner.TradingMoney;
+            tradingPartner.Money += trader.TradingMoney;
 
             // Attaching a transferred item's entire graph would walk the receiving
             // inventory and can collide with items that context already tracks.
-            this.AttachTransferredItemsToPersistenceContext(traderItems, trader.TradingPartner.PersistenceContext);
+            this.AttachTransferredItemsToPersistenceContext(traderItems, tradingPartner.PersistenceContext);
             this.AttachTransferredItemsToPersistenceContext(tradePartnerItems, trader.PersistenceContext);
-            await trader.TradingPartner.InvokeViewPlugInAsync<IChangeTradeButtonStatePlugIn>(p => p.ChangeTradeButtonStateAsync(TradeButtonState.Checked)).ConfigureAwait(false);
-            this.ResetTradeState(trader.TradingPartner);
+            await tradingPartner.InvokeViewPlugInAsync<IChangeTradeButtonStatePlugIn>(p => p.ChangeTradeButtonStateAsync(TradeButtonState.Checked)).ConfigureAwait(false);
+            this.ResetTradeState(tradingPartner);
             this.ResetTradeState(trader);
             this.CallPlugIn(traderItems, trader, tradingPartner);
             this.CallPlugIn(tradePartnerItems, tradingPartner, trader);
@@ -190,6 +199,15 @@ public class TradeButtonAction : BaseTradeAction
             partnerContext.Allowed = false;
             (trader as Player)?.Logger.LogError(exception, $"An unexpected error occured during closing the trade. trader: {trader.Name}, partner:{tradingPartner.Name}");
             return TradeResult.Cancelled;
+        }
+        finally
+        {
+            if (!itemsCommitted)
+            {
+                // The items stay with their owners, so their contexts track them again, with their unsaved changes.
+                TakeOverItems(traderItems, trader.PersistenceContext, itemContext);
+                TakeOverItems(tradePartnerItems, tradingPartner.PersistenceContext, itemContext);
+            }
         }
     }
 
@@ -223,27 +241,11 @@ public class TradeButtonAction : BaseTradeAction
         }
     }
 
-    private void AttachItemsToPersistenceContext(IEnumerable<Item> items, IContext itemContext)
-    {
-        foreach (var item in items)
-        {
-            itemContext.Attach(item);
-        }
-    }
-
     private void AttachTransferredItemsToPersistenceContext(IEnumerable<Item> items, IContext itemContext)
     {
         foreach (var item in items)
         {
             itemContext.AttachWithoutParent(item);
-        }
-    }
-
-    private void DetachItemsFromPersistenceContext(IEnumerable<Item> items, IContext itemContext)
-    {
-        foreach (var item in items)
-        {
-            itemContext.Detach(item);
         }
     }
 }
