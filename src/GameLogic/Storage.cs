@@ -247,27 +247,40 @@ public class Storage : IStorage
     /// <inheritdoc/>
     public async ValueTask<bool> TryTakeAllAsync(IStorage anotherStorage)
     {
-        var result = true;
+        var result = false;
 
         var itemsWithSlots = anotherStorage.Items.Select(item => (item.ItemSlot, Item: item)).ToList();
+        var removedItems = new List<(byte ItemSlot, Item Item)>(itemsWithSlots.Count);
+        var addedItems = new List<Item>(itemsWithSlots.Count);
         try
         {
             foreach (var item in itemsWithSlots)
             {
                 await anotherStorage.RemoveItemAsync(item.Item).ConfigureAwait(false);
+                removedItems.Add(item);
                 if (!await this.AddItemAsync(item.Item).ConfigureAwait(false))
                 {
-                    result = false;
+                    return false;
                 }
+
+                addedItems.Add(item.Item);
             }
+
+            result = true;
         }
         finally
         {
             if (!result)
             {
-                foreach (var item in itemsWithSlots)
+                // Only the items which were added are removed again. An item which wasn't added still has
+                // the slot of the other storage, so removing it here would clear another item of this storage.
+                foreach (var item in addedItems)
                 {
-                    await this.RemoveItemAsync(item.Item).ConfigureAwait(false);
+                    await this.RemoveItemAsync(item).ConfigureAwait(false);
+                }
+
+                foreach (var item in removedItems)
+                {
                     await anotherStorage.AddItemAsync(item.ItemSlot, item.Item).ConfigureAwait(false);
                 }
             }
