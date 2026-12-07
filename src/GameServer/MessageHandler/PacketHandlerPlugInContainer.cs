@@ -116,6 +116,11 @@ public class PacketHandlerPlugInContainer<THandler> : StrategyPlugInProvider<byt
             return;
         }
 
+        if (this.Logger.IsEnabled(LogLevel.Debug))
+        {
+            this.Logger.LogDebug("PacketHandler: {handlerType}", handler.GetType().Name);
+        }
+
         using var loggingScope = this.Logger.BeginScope(("EventId", handler.GetType().Name));
         if (handler.IsEncryptionExpected && (packet.Span[0] < 0xC3))
         {
