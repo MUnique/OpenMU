@@ -4087,6 +4087,36 @@
   <data name="MiniGameReward_Rank_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="MiniGameReward_MaximumRank_Caption" xml:space="preserve">
+    <value>Maximum Rank</value>
+  </data>
+  <data name="MiniGameReward_MaximumRank_Description" xml:space="preserve">
+    <value>If set, the reward applies to the ranks from Rank to this rank; otherwise, only to Rank.</value>
+  </data>
+  <data name="MiniGameReward_MinimumRankedPlayers_Caption" xml:space="preserve">
+    <value>Minimum Ranked Players</value>
+  </data>
+  <data name="MiniGameReward_MinimumRankedPlayers_Description" xml:space="preserve">
+    <value>The reward applies only when at least this number of players is ranked.</value>
+  </data>
+  <data name="MiniGameReward_MaximumRankedPlayers_Caption" xml:space="preserve">
+    <value>Maximum Ranked Players</value>
+  </data>
+  <data name="MiniGameReward_MaximumRankedPlayers_Description" xml:space="preserve">
+    <value>The reward applies only when at most this number of players is ranked.</value>
+  </data>
+  <data name="MiniGameReward_MinimumRankPercentage_Caption" xml:space="preserve">
+    <value>Minimum Rank Percentage</value>
+  </data>
+  <data name="MiniGameReward_MinimumRankPercentage_Description" xml:space="preserve">
+    <value>The reward applies only when the rank percentage (rank * 100 / ranked players, rounded down) is at least this value.</value>
+  </data>
+  <data name="MiniGameReward_MaximumRankPercentage_Caption" xml:space="preserve">
+    <value>Maximum Rank Percentage</value>
+  </data>
+  <data name="MiniGameReward_MaximumRankPercentage_Description" xml:space="preserve">
+    <value>The reward applies only when the rank percentage (rank * 100 / ranked players, rounded down) is at most this value.</value>
+  </data>
   <data name="MiniGameReward_RewardType_Caption" xml:space="preserve">
     <value>Reward Type</value>
   </data>
@@ -4503,6 +4533,12 @@
   </data>
   <data name="MonsterDefinition_NumberOfMaximumItemDrops_Description" xml:space="preserve">
     <value></value>
+  </data>
+  <data name="MonsterDefinition_DropsNoZen_Caption" xml:space="preserve">
+    <value>Drops No Zen</value>
+  </data>
+  <data name="MonsterDefinition_DropsNoZen_Description" xml:space="preserve">
+    <value>If checked, the monster drops no zen when it died; its item drops are unaffected. For monsters which are rewarded by their event only.</value>
   </data>
   <data name="MonsterDefinition_NpcWindow_Caption" xml:space="preserve">
     <value>Npc Window</value>
@@ -6711,5 +6747,71 @@
   </data>
   <data name="LordsMixLimitPeriod_SiegeCycle_Caption" xml:space="preserve">
     <value>Siege Cycle</value>
+  </data>
+  <data name="Skill_IsActive_Caption" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="Skill_IsActive_Description" xml:space="preserve">
+    <value>Whether this skill is available in the game. Inactive skills can't be learned or used, but characters keep them, e.g. to restrict the game to the content of a certain game version.</value>
+  </data>
+  <data name="Skill_IntroducedIn_Caption" xml:space="preserve">
+    <value>Introduced In</value>
+  </data>
+  <data name="Skill_IntroducedIn_Description" xml:space="preserve">
+    <value>The version of the original game which introduced this skill. It is informational and allows to activate or deactivate the content of a game version in batches.</value>
+  </data>
+  <data name="QuestDefinition_IsActive_Caption" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="QuestDefinition_IsActive_Description" xml:space="preserve">
+    <value>Whether this quest is available in the game. Inactive quests aren't offered and can't be started, quests in progress keep running, e.g. to restrict the game to the content of a certain game version.</value>
+  </data>
+  <data name="QuestDefinition_IntroducedIn_Caption" xml:space="preserve">
+    <value>Introduced In</value>
+  </data>
+  <data name="QuestDefinition_IntroducedIn_Description" xml:space="preserve">
+    <value>The version of the original game which introduced this quest. It is informational and allows to activate or deactivate the content of a game version in batches.</value>
+  </data>
+  <data name="SkillExplosionSettings_TypeCaption" xml:space="preserve">
+    <value>Skill Explosion Settings</value>
+  </data>
+  <data name="SkillExplosionSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>Skill Explosion Settings</value>
+  </data>
+  <data name="SkillExplosionSettings_Chance_Caption" xml:space="preserve">
+    <value>Chance</value>
+  </data>
+  <data name="SkillExplosionSettings_DamageShare_Caption" xml:space="preserve">
+    <value>Damage share</value>
+  </data>
+  <data name="SkillExplosionSettings_Radius_Caption" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="SkillExplosionSettings_Delay_Caption" xml:space="preserve">
+    <value>Delay</value>
+  </data>
+  <data name="SkillExplosionSettings_Skill_Caption" xml:space="preserve">
+    <value>Skill</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaption" xml:space="preserve">
+    <value>Rage Skill Settings</value>
+  </data>
+  <data name="RageSkillSettings_TypeCaptionPlural" xml:space="preserve">
+    <value>Rage Skill Settings</value>
+  </data>
+  <data name="RageSkillSettings_MaximumNumberOfTargets_Caption" xml:space="preserve">
+    <value>Maximum number of targets</value>
+  </data>
+  <data name="RageSkillSettings_NumberOfHitsPerTarget_Caption" xml:space="preserve">
+    <value>Number of hits per target</value>
+  </data>
+  <data name="RageSkillSettings_DelayBetweenHits_Caption" xml:space="preserve">
+    <value>Delay between hits</value>
+  </data>
+  <data name="Skill_ExplosionSettings_Caption" xml:space="preserve">
+    <value>Explosion Settings</value>
+  </data>
+  <data name="Skill_RageSettings_Caption" xml:space="preserve">
+    <value>Rage Settings</value>
   </data>
 </root>

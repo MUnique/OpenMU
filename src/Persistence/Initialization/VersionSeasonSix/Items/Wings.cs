@@ -78,11 +78,11 @@ public class Wings : WingsInitializerBase
 
         // Second class wings:
         var secondWingOptions = this.CreateSecondClassWingOptions();
-        this.CreateWing(3, 5, 3, LocalizedString.FromResource(() => ItemNames.WingsOfSpirits), 150, 30, 200, 215, CharacterClasses.AllElfs, this.BuildOptions((0b10, OptionType.HealthRecover), (0b00, OptionType.PhysDamage)), 32, 25, this._damageIncreaseByLevelTableSecond, secondWingOptions);
-        this.CreateWing(4, 5, 3, LocalizedString.FromResource(() => ItemNames.WingsOfSoul), 150, 30, 200, 215, CharacterClasses.AllWizards, this.BuildOptions((0b00, OptionType.HealthRecover), (0b10, OptionType.WizDamage)), 32, 25, this._damageIncreaseByLevelTableSecond, secondWingOptions);
-        this.CreateWing(5, 3, 3, LocalizedString.FromResource(() => ItemNames.WingsOfDragon), 150, 45, 200, 215, CharacterClasses.AllKnights, this.BuildOptions((0b00, OptionType.HealthRecover), (0b10, OptionType.PhysDamage)), 32, 25, this._damageIncreaseByLevelTableSecond, secondWingOptions, movementSpeed: MovementSpeedConstants.FastWingMovementSpeed);
+        this.CreateWing(3, 5, 3, LocalizedString.FromResource(() => ItemNames.WingsOfSpirits), 150, 30, 200, 215, CharacterClasses.MuseElfAndHighElf, this.BuildOptions((0b10, OptionType.HealthRecover), (0b00, OptionType.PhysDamage)), 32, 25, this._damageIncreaseByLevelTableSecond, secondWingOptions);
+        this.CreateWing(4, 5, 3, LocalizedString.FromResource(() => ItemNames.WingsOfSoul), 150, 30, 200, 215, CharacterClasses.SoulMasterAndGrandMaster, this.BuildOptions((0b00, OptionType.HealthRecover), (0b10, OptionType.WizDamage)), 32, 25, this._damageIncreaseByLevelTableSecond, secondWingOptions);
+        this.CreateWing(5, 3, 3, LocalizedString.FromResource(() => ItemNames.WingsOfDragon), 150, 45, 200, 215, CharacterClasses.BladeKnightAndBladeMaster, this.BuildOptions((0b00, OptionType.HealthRecover), (0b10, OptionType.PhysDamage)), 32, 25, this._damageIncreaseByLevelTableSecond, secondWingOptions, movementSpeed: MovementSpeedConstants.FastWingMovementSpeed);
         this.CreateWing(6, 4, 2, LocalizedString.FromResource(() => ItemNames.WingsOfDarkness), 150, 40, 200, 215, CharacterClasses.AllMGs, this.BuildOptions((0b00, OptionType.WizDamage), (0b10, OptionType.PhysDamage)), 32, 25, this._damageIncreaseByLevelTableSecond, secondWingOptions);
-        this.CreateWing(42, 4, 3, LocalizedString.FromResource(() => ItemNames.WingsOfDespair), 150, 30, 200, 215, CharacterClasses.AllSummoners, this.BuildOptions((0b00, OptionType.CurseDamage), (0b10, OptionType.WizDamage)), 32, 25, this._damageIncreaseByLevelTableSecond, secondWingOptions);
+        this.CreateWing(42, 4, 3, LocalizedString.FromResource(() => ItemNames.WingsOfDespair), 150, 30, 200, 215, CharacterClasses.BloodySummonerAndDimensionMaster, this.BuildOptions((0b00, OptionType.CurseDamage), (0b10, OptionType.WizDamage)), 32, 25, this._damageIncreaseByLevelTableSecond, secondWingOptions);
 
         // The capes are a bit of a hybrid. Their damage gets increased like first wings, but they start slightly lower than 2nd wings.
         this.CreateWing(49, 2, 3, LocalizedString.FromResource(() => ItemNames.CapeOfFighter), 180, 15, 200, 180, CharacterClasses.AllFighters, this.BuildOptions((0b00, OptionType.HealthRecover), (0b10, OptionType.PhysDamage)), 20, 10, this._damageIncreaseByLevelTable, secondWingOptions);
@@ -203,7 +203,7 @@ public class Wings : WingsInitializerBase
         feather.MaximumItemLevel = 1;
         feather.Number = 52;
         feather.Group = 13;
-        feather.DropLevel = 120;
+        feather.DropLevel = 0;
         feather.Width = 1;
         feather.Height = 2;
         feather.Durability = 1;
@@ -312,11 +312,11 @@ public class Wings : WingsInitializerBase
             wing.QualifiedCharacters.Add(characterClass);
         }
 
-        // add CanFly Attribute to all wings
-        var canFlyPowerUp = this.Context.CreateNew<ItemBasePowerUpDefinition>();
-        canFlyPowerUp.TargetAttribute = Stats.CanFly.GetPersistent(this.GameConfiguration);
-        canFlyPowerUp.BaseValue = 1;
-        wing.BasePowerUpAttributes.Add(canFlyPowerUp);
+        // add IsWingEquipped Attribute to all wings
+        var isWingEquippedPowerUp = this.Context.CreateNew<ItemBasePowerUpDefinition>();
+        isWingEquippedPowerUp.TargetAttribute = Stats.IsWingEquipped.GetPersistent(this.GameConfiguration);
+        isWingEquippedPowerUp.BaseValue = 1;
+        wing.BasePowerUpAttributes.Add(isWingEquippedPowerUp);
 
         wing.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.MovementSpeed, movementSpeed, AggregateType.Maximum));
         wing.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.MovementSpeedUnderwater, movementSpeed, AggregateType.Maximum));

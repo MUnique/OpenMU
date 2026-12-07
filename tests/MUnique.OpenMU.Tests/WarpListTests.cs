@@ -4,7 +4,9 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using System.ComponentModel;
 using System.Globalization;
+using System.Runtime.InteropServices;
 using Moq;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
@@ -35,7 +37,7 @@ public class WarpListTests
     [Test]
     public async Task WarpListIsWrittenAsync()
     {
-        var (player, output) = CastleSiegeRemoteViewTestHelper.CreatePlayer();
+        var (player, output) = PlayerTestHelper.CreateRemotePlayer();
         player.Culture = CultureInfo.GetCultureInfo("de");
         var view = new ShowWarpListExtendedPlugIn(player);
         WarpInfo[] warps =
@@ -83,7 +85,7 @@ public class WarpListTests
     [Test]
     public async Task WarpListWithLongNameIsWrittenAsync()
     {
-        var (player, output) = CastleSiegeRemoteViewTestHelper.CreatePlayer();
+        var (player, output) = PlayerTestHelper.CreateRemotePlayer();
         var view = new ShowWarpListExtendedPlugIn(player);
 
         await view.ShowWarpListAsync([CreateWarp(1, new string('x', 40), 0, 10, 2000)]).ConfigureAwait(false);
@@ -101,7 +103,7 @@ public class WarpListTests
     [TestCase(106, true)]
     public void OnlyTheOpenSourceClientGetsTheWarpList(byte season, bool expected)
     {
-        var (player, _) = CastleSiegeRemoteViewTestHelper.CreatePlayer();
+        var (player, _) = PlayerTestHelper.CreateRemotePlayer();
         player.GameContext.PlugInManager.RegisterPlugIn<IViewPlugIn, ShowWarpListExtendedPlugIn>();
         player.ClientVersion = new ClientVersion(season, 3, ClientLanguage.English);
 
@@ -213,7 +215,7 @@ public class WarpListTests
     [Test]
     public async Task WarpRequirementsAreWrittenAfterTheWarpListAsync()
     {
-        var (player, output) = CastleSiegeRemoteViewTestHelper.CreatePlayer();
+        var (player, output) = PlayerTestHelper.CreateRemotePlayer();
         var view = new ShowWarpListExtendedPlugIn(player);
         var masterAndResets = CreateWarp(3, "Master and resets", 2, 10, 2000, (Stats.MasterLevel, 50), (Stats.MasterLevel, 80), (Stats.Resets, 2));
         var withoutRequirements = CreateWarp(5, "Without requirements", 4, 10, 2000);
@@ -247,7 +249,7 @@ public class WarpListTests
     [Test]
     public async Task NoWarpRequirementsAreWrittenWithoutMasterLevelOrResetsAsync()
     {
-        var (player, output) = CastleSiegeRemoteViewTestHelper.CreatePlayer();
+        var (player, output) = PlayerTestHelper.CreateRemotePlayer();
         var view = new ShowWarpListExtendedPlugIn(player);
         WarpInfo[] warps =
         [
@@ -400,6 +402,28 @@ public class WarpListTests
         Assert.That(navigator.GetMinWarpLevel(), Is.EqualTo(expected));
     }
 
+    /// <summary>
+    /// Tests that a warp which a <see cref="IWarpGateEnteringPlugIn"/> refuses costs nothing,
+    /// even when the player has the maximum inventory money, at which the money can't be added anymore.
+    /// </summary>
+    [Test]
+    public async Task RefusedWarpCostsNothingAtTheMoneyLimitAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.GameContext.Configuration.MaximumInventoryMoney = 100000;
+        player.Money = 100000;
+        var plugIn = new RefusingWarpGateEnteringPlugIn();
+        player.GameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IWarpGateEnteringPlugIn>(plugIn);
+        var warp = CreateWarp(1, "Lorencia", 0, 0, 10000);
+
+        await new WarpAction().WarpToAsync(player, warp).ConfigureAwait(false);
+
+        Assert.That(plugIn.RefusedPlayer, Is.SameAs(player));
+        Assert.That(plugIn.RefusedGate, Is.SameAs(warp.Gate));
+        Assert.That(player.Money, Is.EqualTo(100000));
+        Assert.That(player.PlayerState.CurrentState, Is.Not.EqualTo(PlayerState.ChangingMap));
+    }
+
     private static WarpInfo CreateWarp(int index, string name, short mapNumber, int level, int costs, params (AttributeDefinition Attribute, int MinimumValue)[] requirements)
     {
         var warp = new Persistence.BasicModel.WarpInfo
@@ -416,5 +440,31 @@ public class WarpListTests
         }
 
         return warp;
+    }
+
+    /// <summary>
+    /// A plug-in which refuses every warp.
+    /// </summary>
+    [Guid("5E2C1B0A-3F47-4C8D-9A61-7B2E4D9F0C13")]
+    private sealed class RefusingWarpGateEnteringPlugIn : IWarpGateEnteringPlugIn
+    {
+        /// <summary>
+        /// Gets the player whose warp was refused.
+        /// </summary>
+        public Player? RefusedPlayer { get; private set; }
+
+        /// <summary>
+        /// Gets the gate of the refused warp.
+        /// </summary>
+        public ExitGate? RefusedGate { get; private set; }
+
+        /// <inheritdoc />
+        public ValueTask WarpGateEnteringAsync(Player player, ExitGate targetGate, CancelEventArgs eventArgs)
+        {
+            this.RefusedPlayer = player;
+            this.RefusedGate = targetGate;
+            eventArgs.Cancel = true;
+            return ValueTask.CompletedTask;
+        }
     }
 }

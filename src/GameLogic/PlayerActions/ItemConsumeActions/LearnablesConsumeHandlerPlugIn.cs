@@ -23,7 +23,7 @@ public class LearnablesConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
     {
         var skill = this.GetLearnableSkill(item, player.GameContext.Configuration);
 
-        if (skill is null || player.SkillList!.ContainsSkill(skill.Number.ToUnsigned()))
+        if (skill is null || !skill.IsAvailable() || player.SkillList!.ContainsSkill(skill.Number.ToUnsigned()))
         {
             return false;
         }

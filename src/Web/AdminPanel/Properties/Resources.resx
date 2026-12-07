@@ -204,6 +204,9 @@
   <data name="SavedChanges" xml:space="preserve">
     <value>The changes have been saved.</value>
   </data>
+  <data name="ItemsWithoutDefinitionNotSaved" xml:space="preserve">
+    <value>{0} item(s) without a chosen item definition were not saved.</value>
+  </data>
   <data name="NoChangesToSave" xml:space="preserve">
     <value>There were no changes to save.</value>
   </data>
@@ -1677,7 +1680,7 @@
     <value>Content Activation</value>
   </data>
   <data name="ContentActivationDescription" xml:space="preserve">
-    <value>Activate or deactivate maps, character classes, monsters, items and mini games, e.g. to restrict the game to the content of a certain season. Inactive entries stay in the configuration, but are not available in the game. Monsters which are already spawned remain until the game server is restarted.</value>
+    <value>Activate or deactivate maps, character classes, monsters, items, mini games, skills and quests, e.g. to restrict the game to the content of a certain season. Inactive entries stay in the configuration, but are not available in the game. Monsters which are already spawned remain until the game server is restarted.</value>
   </data>
   <data name="ContentType" xml:space="preserve">
     <value>Content</value>
@@ -1965,7 +1968,7 @@
     <value>Only packages for sale</value>
   </data>
   <data name="CashShopPackageSequence" xml:space="preserve">
-    <value>Package number</value>
+    <value>Sequence</value>
   </data>
   <data name="CashShopProductSequence" xml:space="preserve">
     <value>Product number</value>
@@ -2661,8 +2664,6 @@
   <data name="AuditOperation" xml:space="preserve"><value>Operation</value></data>
   <data name="AuditArguments" xml:space="preserve"><value>Arguments</value></data>
   <data name="AuditOutcome" xml:space="preserve"><value>Outcome</value></data>
-  <data name="AuditPrevious" xml:space="preserve"><value>Previous</value></data>
-  <data name="AuditNext" xml:space="preserve"><value>Next</value></data>
   <data name="Leaderboards" xml:space="preserve">
     <value>Leaderboards</value>
   </data>
@@ -2834,5 +2835,11 @@
   </data>
   <data name="SocketCountTableHint" xml:space="preserve">
     <value>Selects the number of sockets of the socket items this group drops, also above the three of a normal drop, up to the maximum sockets of the item. Empty means that the table of the item applies.</value>
+  </data>
+  <data name="Configure" xml:space="preserve">
+    <value>Configure</value>
+  </data>
+  <data name="Quests" xml:space="preserve">
+    <value>Quests</value>
   </data>
 </root>

@@ -14,6 +14,9 @@ using MUnique.OpenMU.Interfaces;
 /// Type of the window which will be openend when talking to the npc.
 /// TODO: Maybe change to a class and do it data-driven.
 /// </summary>
+/// <remarks>
+/// The values are persisted, so new members must be appended at the end.
+/// </remarks>
 public enum NpcWindow
 {
     /// <summary>
@@ -180,6 +183,11 @@ public enum NpcWindow
     /// The castle siege guardsman window, which shows the castle siege status and the guild registration.
     /// </summary>
     CastleSiegeGuardsman,
+
+    /// <summary>
+    /// The moss merchant window.
+    /// </summary>
+    MossMerchant,
 }
 
 /// <summary>
@@ -311,6 +319,16 @@ public partial class MonsterDefinition
     /// Gets or sets the number of maximum item drops after an instance of this monster died.
     /// </summary>
     public int NumberOfMaximumItemDrops { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether an instance of this monster drops no zen when it died.
+    /// The drop groups of type <see cref="SpecialItemType.Money"/> are skipped then, the item drops are unaffected.
+    /// </summary>
+    /// <remarks>
+    /// It's for monsters which are only rewarded by their event, e.g. the bosses of the Imperial Guardian,
+    /// while the other monsters of the same map drop zen as usual.
+    /// </remarks>
+    public bool DropsNoZen { get; set; }
 
     /// <summary>
     /// Gets or sets the id of the npc window.

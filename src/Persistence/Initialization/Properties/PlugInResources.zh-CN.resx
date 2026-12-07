@@ -395,6 +395,8 @@
   </data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Name" xml:space="preserve"><value>添加合成成功率加成属性</value></data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Description" xml:space="preserve"><value>添加用于定义物品合成成功率额外增加的百分点的属性。</value></data>
+  <data name="AddPartyExperienceBonusAttributesPlugInBase_Name" xml:space="preserve"><value>添加组队经验加成属性</value></data>
+  <data name="AddPartyExperienceBonusAttributesPlugInBase_Description" xml:space="preserve"><value>添加用于定义队伍经验的属性（每增加一名队伍成员的倍率以及套装队伍加成），其默认值保持当前的队伍经验：每增加一名成员乘以1.05，套装队伍无加成。已有的值不会被更改。</value></data>
   <data name="FixSeedSphereMaximumItemLevelUpdatePlugIn_Name" xml:space="preserve"><value>修正种子球的最大物品等级</value></data>
   <data name="FixSeedSphereMaximumItemLevelUpdatePlugIn_Description" xml:space="preserve"><value>将种子球的最大物品等级设置为其元素的最高选项编号。种子球的物品等级决定其选项，因此此前无法创建第一个选项以外的种子球，例如通过物品聊天命令。</value></data>
   <data name="AddCrystalSwordIceChanceUpdatePlugIn_Name" xml:space="preserve">
@@ -475,8 +477,20 @@
   <data name="AddSealItemDropRateUpdatePlugIn_Description" xml:space="preserve">
     <value>此更新为财富之印、神圣之印和大师财富之印添加 150% 的物品掉落率，并添加只提高物品掉落率的第二个财富之印（13/116）。</value>
   </data>
+  <data name="AddTalismanOfMobilityUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加机动护身符</value>
+  </data>
+  <data name="AddTalismanOfMobilityUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新添加机动护身符，可保存一个位置并将角色传送回该位置。包含它的游戏内商城礼包将开始出售。</value>
+  </data>
   <data name="AddHitShockSettingsPlugIn_Name" xml:space="preserve"><value>添加受击硬直设置</value></data>
   <data name="AddHitShockSettingsPlugIn_Description" xml:space="preserve"><value>添加全局受击硬直概率和伤害阈值设置，以及独角兽标记，使骑乘独角兽的玩家免受受击硬直效果。</value></data>
+  <data name="UpdatePotionConsumeHandlerConfigurationsPlugIn_Name" xml:space="preserve">
+    <value>更新药水恢复配置</value>
+  </data>
+  <data name="UpdatePotionConsumeHandlerConfigurationsPlugIn_Description" xml:space="preserve">
+    <value>更新仍与旧默认值一致的药水恢复配置，并保留已自定义的配置。</value>
+  </data>
   <data name="FixKanturuRuins3LandingUpdatePlugIn_Name" xml:space="preserve"><value>修正坎特鲁废墟 3 的传送落点区域</value></data>
   <data name="FixKanturuRuins3LandingUpdatePlugIn_Description" xml:space="preserve"><value>将坎特鲁废墟 3 的原始传送落点区域缩小至可行走地形。自定义目的地和无关设置保持不变。</value></data>
   <data name="FieldMonsterSpawnsUpdatePlugInSeason6_Name" xml:space="preserve"><value>野外地图的第六季怪物刷新点</value></data>
@@ -544,5 +558,31 @@
   </data>
   <data name="AddWornHorseshoeUpdatePlugIn_Description" xml:space="preserve">
     <value>此更新添加破旧的马蹄铁，在背包中使用时使物品掉落率提高 20%。</value>
+  </data>
+  <data name="FixMiniGameZenDropsUpdatePlugIn_Name" xml:space="preserve">
+    <value>修复小游戏中的金币掉落</value>
+  </data>
+  <data name="FixMiniGameZenDropsUpdatePlugIn_Description" xml:space="preserve">
+    <value>在小游戏中被击杀的怪物的金币会像其他地方一样掉落，而不是直接加入背包。此更新会移除怪物不给金币的地图（恶魔广场、幻影寺院）上的金币掉落，并标记不掉落金币的活动怪物（多普尔根格、帝国守护者、坎特鲁）。</value>
+  </data>
+  <data name="DevilSquareRewardTiersUpdatePlugIn_Name" xml:space="preserve">
+    <value>恶魔广场所有名次的奖励</value>
+  </data>
+  <data name="DevilSquareRewardTiersUpdatePlugIn_Description" xml:space="preserve">
+    <value>按档次配置恶魔广场的奖励，使每位排名玩家都能获得奖励，而不仅是第 1 到 4 名：六名及以下玩家按名次，更多玩家按名次百分比。第 1 到 4 名的奖励数量保留为第 1 到 4 档的数量。</value>
+  </data>
+  <data name="AddMossMerchantUpdatePlugIn_Name" xml:space="preserve"><value>添加赌徒苔藓</value></data>
+  <data name="AddMossMerchantUpdatePlugIn_Description" xml:space="preserve"><value>添加赌徒苔藓（492）的商店物品、商店和苔藓窗口，让苔藓商人插件负责其刷新，并修正稀有奖励物品的过时名称。已自定义的商店、窗口、刷新触发方式和名称将被保留。</value></data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Name" xml:space="preserve">
+    <value>技能行为数据化</value>
+  </data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新将火舞旋风的爆炸以及暗黑之侧的目标与命中从服务器代码移入技能数据，并删除此前负责此功能的火舞旋风插件配置。</value>
+  </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Name" xml:space="preserve">
+    <value>添加死亡沙漠和天空之城的传送门</value>
+  </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
+    <value>添加亚特兰蒂斯与死亡沙漠之间、失落之塔与天空之城之间的传送门，死亡沙漠的出生点传送门，以及前往冰风谷 2 至 4、亚特兰蒂斯 1 至 3、死亡沙漠 1 和 2 以及天空之城的传送项。没有它们，就无法到达死亡沙漠和天空之城。</value>
   </data>
 </root>

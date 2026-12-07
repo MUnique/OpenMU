@@ -69,6 +69,34 @@ This is where the values live which most server operators want to change:
 * **Misc** — info range, recovery interval, letter settings, durability
   consumption
 
+### Party experience bonus
+
+A party gets more experience than its members would get alone. The experience of
+a party with *n* members is multiplied by `Party Experience Multiplier`^(*n* − 1),
+so every additional member multiplies it once more. The value is configured
+through the *Global base attribute values* of the game configuration, which you
+reach through the full configuration tree.
+
+The default is `1.05`, which is the party experience of all game versions
+(0.75, 0.95d and Season 6):
+
+| Members | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|
+| Experience bonus | 5% | 10.25% | 15.76% | 21.55% |
+
+A value of `0` or less (or an attribute which isn't configured) means no bonus,
+and a single player never gets a bonus.
+
+A party can additionally get a `Set Party Experience Bonus`, which is added to
+the multiplier (`0.02` adds 2%). It defaults to `0`, so it's disabled until you
+configure it. Zero or negative values are ignored. A **set party** is a party of
+at least three members in which every member belongs to a different class line,
+for example a Dark Wizard (or Soul Master, Grand Master, …), a Dark Knight and a
+Fairy Elf.
+
+The same attributes can also be defined per map, account or character, for
+example for an event; the first member of the party decides.
+
 ## Monsters
 
 Route `edit-config-grid/…MonsterDefinition/`
@@ -112,6 +140,47 @@ Route `edit-config-grid/…Skill/`
 
 Damage, mana and ability cost, range, target restrictions, the classes which can
 learn a skill, the master skill definitions and their dependencies.
+
+### Explosion settings
+
+An area skill with *Explosion Settings* lets a hit target explode and damage the
+attackables around it, like Fire Scream does. Players are only hit by it in a
+duel or a guild war.
+
+| Field | Meaning |
+|---|---|
+| Chance | Chance that a hit explodes, between 0 (never) and 1 (always). Fire Scream: 0.3. |
+| Damage share | Share of the hit's total damage which each attackable around the target gets, e.g. 0.1 for a tenth. |
+| Radius | Radius around the hit target, in tiles. |
+| Delay | Time between the hit and the explosion's damage. |
+| Skill | Skill which the attacker shows on each exploded target, so clients play its animation. Fire Scream: *Explosion* (79). Empty: damage only. |
+
+Fire Scream's explosion used to be the *Fire Scream* plugin. The plugin is gone;
+the configuration update *Skill behaviour as data* moved its effect into these
+settings and keeps a deactivated plugin switched off, with a chance of 0.
+
+### Rage settings
+
+A rage attack like Dark Side hits the explicit target and the nearest monsters
+around it. *Rage Settings* define it:
+
+| Field | Meaning |
+|---|---|
+| Maximum number of targets | 0 means no limit. |
+| Number of hits per target | How often each target gets hit. |
+| Delay between hits | Time before each hit. |
+
+A skill without rage settings hits up to five targets twice, 200 ms apart. The
+season 6 client shows at most five targets of a rage attack: with a higher or no
+limit, the further targets get hit, but the client doesn't show them as targets.
+
+### Master skills
+
+A master skill without its own explosion or rage settings uses the ones of the
+nearest skill it replaces which has them. For example, Rageful Blow Mastery
+uses the settings of Rageful Blow Strengthener, if that has some, else the ones
+of Rageful Blow. To switch an inherited explosion off, give the master skill
+its own explosion settings with a chance of 0.
 
 ## Items
 
@@ -271,6 +340,12 @@ entry requirements, ticket items, the spawn waves, rewards and the schedule at
 which they start. The time-of-day entries are interpreted in the time zone
 configured under [System](#system).
 
+A reward applies to a rank, or to a range of ranks with a *maximum rank*. It can
+be limited to a range of ranked players and to a range of rank percentages
+(rank × 100 / ranked players, rounded down). The Devil Square uses them for its
+four reward tiers: up to six players by rank, with more players by rank
+percentage, so that every ranked player gets a reward.
+
 ## Warp list
 
 Route `edit-config-grid/…WarpInfo/`
@@ -314,10 +389,16 @@ The jewel stacking (mix/unmix) definitions.
 
 Route `content-activation`
 
-Maps, character classes, monsters, items and mini games can be deactivated
-without deleting them from the configuration. This is how a server can be
-restricted to the content of a certain season: deactivate everything which was
-introduced later, and activate it again when you want to offer it.
+Maps, character classes, monsters, items, mini games, skills and quests can be
+deactivated without deleting them from the configuration. This is how a server
+can be restricted to the content of a certain season: deactivate everything
+which was introduced later, and activate it again when you want to offer it.
+Characters keep the inactive skills they learned, but can't use them or the
+master skills which build on them; master points spent on them stay there.
+A quest which was started before it was deactivated can still be
+completed, unless it rewards a skill which is inactive. The versions of the
+skills and quests are *Unknown* for now, so set them on their edit pages or
+change them with the list.
 
 Each entry knows in which version of the original game it was introduced, from
 the early version numbers before Season 1 (like 0.34, 0.95k or 0.99G+, as listed

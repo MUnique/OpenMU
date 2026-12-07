@@ -48,6 +48,12 @@ public partial class Typeahead<TItem, TValue> : ComponentBase, IDisposable
     public string Placeholder { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the compact size variant should be used.
+    /// </summary>
+    [Parameter]
+    public bool Small { get; set; }
+
+    /// <summary>
     /// Gets or sets the search method.
     /// </summary>
     [Parameter]

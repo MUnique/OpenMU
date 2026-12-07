@@ -23,8 +23,8 @@ public partial class MasterSkillDefinition
 
     /// <summary>
     /// Gets or sets a collection with the required skills.
-    /// Just one skill (of at least level 10) of this list is required
-    /// to meet the requirements when learning this skill.
+    /// All skills of this list which the character class can learn are required
+    /// (master skills of at least level 10) to meet the requirements when learning this skill.
     /// </summary>
     public virtual ICollection<Skill> RequiredMasterSkills { get; protected set; } = null!;
 

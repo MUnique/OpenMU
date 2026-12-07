@@ -14,7 +14,6 @@ using MUnique.OpenMU.DataModel.Composition;
 /// <summary>
 /// Source Generator which creates classes of the our entities specifically for the entity framework core.
 /// </summary>
-[Generator]
 public class EfCoreModelGenerator : IIncrementalGenerator, IUnboundSourceGenerator
 {
     /// <summary>
@@ -117,6 +116,12 @@ internal partial class {className} : {fullName}, IIdentifiable
         var baseObject = obj as IIdentifiable;
         if (baseObject != null)
         {{
+            if (baseObject.Id == Guid.Empty && this.Id == Guid.Empty)
+            {{
+                // Objects without an id yet (e.g. new ones which are not saved) are only equal to themselves.
+                return ReferenceEquals(this, baseObject);
+            }}
+
             return baseObject.Id == this.Id;
         }}
 

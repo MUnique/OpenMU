@@ -2,7 +2,7 @@ import * as THREE from "three";
 import TWEEN from "tween";
 import { WorldObjectPicker } from "./WorldObjectPicker";
 import { World } from "./World";
-import { MonsterFilterMatch, MonsterFilterMode, ObjectData } from "./Types";
+import { ObjectData, ObjectFilterMatch } from "./Types";
 
 const MAP_CENTER = 0;
 const MAP_PLANE_Z = 0;
@@ -107,20 +107,19 @@ export class MapApp {
     }
 
     /**
-     * Sets the monster filter, see World.setMonsterFilter.
-     * @param mode - How the name is compared with the text.
-     * @param text - The text; an empty one shows all monsters again.
+     * Sets the object filter, see World.setObjectFilter.
+     * @param text - The text; an empty one shows all monsters and players again.
      */
-    public setMonsterFilter(mode: MonsterFilterMode, text: string): void {
-        this.world.setMonsterFilter(mode, text);
+    public setObjectFilter(text: string): void {
+        this.world.setObjectFilter(text);
     }
 
     /**
-     * Gets the monsters which match the monster filter, see World.getMonsterFilterMatches.
-     * @returns The matching monsters; empty when no filter is set.
+     * Gets the monsters and players which match the object filter, see World.getObjectFilterMatches.
+     * @returns The matching monsters and players; empty when no filter is set.
      */
-    public getMonsterFilterMatches(): MonsterFilterMatch[] {
-        return this.world.getMonsterFilterMatches();
+    public getObjectFilterMatches(): ObjectFilterMatch[] {
+        return this.world.getObjectFilterMatches();
     }
 
     /**

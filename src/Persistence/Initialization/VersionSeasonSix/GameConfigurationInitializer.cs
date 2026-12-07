@@ -72,12 +72,14 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
         new Potions(this.Context, this.GameConfiguration).Initialize();
         new Jewels(this.Context, this.GameConfiguration).Initialize();
         new Misc(this.Context, this.GameConfiguration).Initialize();
+        new MossMerchantItems(this.Context, this.GameConfiguration).Initialize();
         new PackedJewels(this.Context, this.GameConfiguration).Initialize();
         new Jewelery(this.Context, this.GameConfiguration).Initialize();
         new AncientSets(this.Context, this.GameConfiguration).Initialize();
         new BoxOfLuck(this.Context, this.GameConfiguration).Initialize();
         new GensRewardItems(this.Context, this.GameConfiguration).Initialize();
         new GoblinBoxItems(this.Context, this.GameConfiguration).Initialize();
+        SkillBehaviours.Apply(this.Context, this.GameConfiguration);
         this.CreateJewelMixes();
         new NpcInitialization(this.Context, this.GameConfiguration).Initialize();
         new InvasionMobsInitialization(this.Context, this.GameConfiguration).Initialize();

@@ -204,6 +204,9 @@
   <data name="SavedChanges" xml:space="preserve">
     <value>Die Änderungen wurden gespeichert.</value>
   </data>
+  <data name="ItemsWithoutDefinitionNotSaved" xml:space="preserve">
+    <value>{0} Gegenstand/Gegenstände ohne gewählte Definition wurde(n) nicht gespeichert.</value>
+  </data>
   <data name="NoChangesToSave" xml:space="preserve">
     <value>Es gab keine Änderungen zum Speichern.</value>
   </data>
@@ -1699,7 +1702,7 @@
     <value>Inhaltsaktivierung</value>
   </data>
   <data name="ContentActivationDescription" xml:space="preserve">
-    <value>Aktivieren oder deaktivieren Sie Karten, Charakterklassen, Monster, Gegenstände und Minispiele, z. B. um das Spiel auf die Inhalte einer bestimmten Season zu beschränken. Inaktive Einträge bleiben in der Konfiguration erhalten, sind im Spiel aber nicht verfügbar. Bereits gespawnte Monster bleiben bestehen, bis der Spielserver neu gestartet wird.</value>
+    <value>Aktivieren oder deaktivieren Sie Karten, Charakterklassen, Monster, Gegenstände, Minispiele, Fähigkeiten und Quests, z. B. um das Spiel auf die Inhalte einer bestimmten Season zu beschränken. Inaktive Einträge bleiben in der Konfiguration erhalten, sind im Spiel aber nicht verfügbar. Bereits gespawnte Monster bleiben bestehen, bis der Spielserver neu gestartet wird.</value>
   </data>
   <data name="ContentType" xml:space="preserve">
     <value>Inhalt</value>
@@ -1876,7 +1879,7 @@
     <value>Nur Pakete im Verkauf</value>
   </data>
   <data name="CashShopPackageSequence" xml:space="preserve">
-    <value>Paketnummer</value>
+    <value>Sequenz</value>
   </data>
   <data name="CashShopProductSequence" xml:space="preserve">
     <value>Produktnummer</value>
@@ -2712,5 +2715,11 @@
   </data>
   <data name="SocketCountTableHint" xml:space="preserve">
     <value>Bestimmt die Sockelanzahl der Sockelgegenstände, die diese Gruppe fallen lässt, auch über die drei eines normalen Drops hinaus, bis zur maximalen Sockelanzahl des Gegenstands. Leer bedeutet, dass die Tabelle des Gegenstands gilt.</value>
+  </data>
+  <data name="Configure" xml:space="preserve">
+    <value>Konfigurieren</value>
+  </data>
+  <data name="Quests" xml:space="preserve">
+    <value>Quests</value>
   </data>
 </root>

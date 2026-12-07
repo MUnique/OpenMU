@@ -15,9 +15,9 @@ using MUnique.OpenMU.PlugIns;
 /// <remarks>
 /// Affected NPC: Christine the General Goods Merchant (545) in the Loren Market. She is given a
 /// clone of the general-goods (potion girl) store carried by Thompson the Merchant (231).
-/// Two other NPCs in that window state are intentionally left out: Moss The Merchant (492) is the
-/// gambler and Market Union Member Julia (547) is a warp NPC, so a general-goods store would not
-/// fit either of them.
+/// Two other NPCs are intentionally left out: Market Union Member Julia (547) is a warp NPC, so a
+/// general-goods store would not fit her, and Moss The Merchant (492) is the gambler, who gets his own
+/// store and window from the <see cref="AddMossMerchantUpdatePlugIn"/>.
 /// </remarks>
 [PlugIn]
 [Display(Name = nameof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources.AddMissingMerchantStoresPlugIn_Name), Description = nameof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources.AddMissingMerchantStoresPlugIn_Description), ResourceType = typeof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources))]

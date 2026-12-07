@@ -29,6 +29,8 @@ public class AddDuelConfigurationPlugIn : UpdatePlugInBase
     /// </summary>
     internal const string PlugInDescription = "This update adds data for the duel configuration";
 
+    private const int MaximumSpectatorsPerDuelRoom = 10;
+
     /// <inheritdoc />
     public override string Name => PlugInName;
 
@@ -45,10 +47,23 @@ public class AddDuelConfigurationPlugIn : UpdatePlugInBase
     public override DateTime CreatedAt => new(2024, 07, 11, 20, 0, 0, DateTimeKind.Utc);
 
     /// <inheritdoc />
+    public override int Version => 2;
+
+    /// <inheritdoc />
+    public override DateTime UpdatedAt => new(2026, 12, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <inheritdoc />
     protected override async ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
     {
-        if (gameConfiguration.DuelConfiguration is not null)
+        if (gameConfiguration.DuelConfiguration is { } existingConfiguration)
         {
+            // Version 1 created the configuration without a maximum spectator count, so it kept its default of 0
+            // and every duel room was considered full. Repair such configurations of existing installations.
+            if (existingConfiguration.MaximumSpectatorsPerDuelRoom <= 0)
+            {
+                existingConfiguration.MaximumSpectatorsPerDuelRoom = MaximumSpectatorsPerDuelRoom;
+            }
+
             return;
         }
 
@@ -84,6 +99,7 @@ public class AddDuelConfigurationPlugIn : UpdatePlugInBase
     {
         var duelConfig = context.CreateNew<DuelConfiguration>();
         duelConfig.MaximumScore = 10;
+        duelConfig.MaximumSpectatorsPerDuelRoom = MaximumSpectatorsPerDuelRoom;
         duelConfig.MinimumCharacterLevel = 30;
         duelConfig.EntranceFee = 30000;
         duelConfig.Exit = targetGates[294]; // Vulcanus, see above

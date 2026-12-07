@@ -3182,6 +3182,33 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You can&apos;t change the Zen of the trade, the Zen in the window would exceed your Zen limit. Cancel the trade to get it back..
+        /// </summary>
+        public static string TradeZenChangeRefused {
+            get {
+                return ResourceManager.GetString("TradeZenChangeRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trade cancelled: the received Zen would exceed your Zen limit..
+        /// </summary>
+        public static string TradeZenLimitReached {
+            get {
+                return ResourceManager.GetString("TradeZenLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Trade cancelled: {0} can&apos;t receive that much Zen, it would exceed the Zen limit..
+        /// </summary>
+        public static string TradeZenLimitReachedByPartner {
+            get {
+                return ResourceManager.GetString("TradeZenLimitReachedByPartner", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to [{0}] Account of {1} has been unbanned..
         /// </summary>
         public static string UnbanAccountOfCharacterResult {
@@ -3342,5 +3369,29 @@ namespace MUnique.OpenMU.GameLogic.Properties {
                 return ResourceManager.GetString("YourChatBanRemovedByGameMaster", resourceCulture);
             }
         }
+
+        /// <summary>Gets the localized CastleSiegeWarpNotPossible text.</summary>
+        public static string CastleSiegeWarpNotPossible => ResourceManager.GetString("CastleSiegeWarpNotPossible", resourceCulture)!;
+
+        /// <summary>Gets the localized LandOfTrialsClosed text.</summary>
+        public static string LandOfTrialsClosed => ResourceManager.GetString("LandOfTrialsClosed", resourceCulture)!;
+
+        /// <summary>Gets the localized MobilityTalismanNoPlaceSaved text.</summary>
+        public static string MobilityTalismanNoPlaceSaved => ResourceManager.GetString("MobilityTalismanNoPlaceSaved", resourceCulture)!;
+
+        /// <summary>Gets the localized MobilityTalismanPlaceSaved text.</summary>
+        public static string MobilityTalismanPlaceSaved => ResourceManager.GetString("MobilityTalismanPlaceSaved", resourceCulture)!;
+
+        /// <summary>Gets the localized MobilityTalismanReturnBlocked text.</summary>
+        public static string MobilityTalismanReturnBlocked => ResourceManager.GetString("MobilityTalismanReturnBlocked", resourceCulture)!;
+
+        /// <summary>Gets the localized MobilityTalismanReturnPending text.</summary>
+        public static string MobilityTalismanReturnPending => ResourceManager.GetString("MobilityTalismanReturnPending", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantHasNoReward text.</summary>
+        public static string MossMerchantHasNoReward => ResourceManager.GetString("MossMerchantHasNoReward", resourceCulture)!;
+
+        /// <summary>Gets the localized MossMerchantRareReward text.</summary>
+        public static string MossMerchantRareReward => ResourceManager.GetString("MossMerchantRareReward", resourceCulture)!;
     }
 }

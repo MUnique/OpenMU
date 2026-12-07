@@ -4,9 +4,13 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.PlayerActions.Skills;
 using MUnique.OpenMU.Pathfinding;
+using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 
 /// <summary>
 /// Tests for the area skill query center selection.
@@ -106,5 +110,68 @@ internal class AreaSkillTargetSelectorTest
             Assert.That(AreaSkillTargetSelector.ConvertAngleToRotation(90f), Is.EqualTo(64), "63.75 rounds up, truncation gives 63");
             Assert.That(AreaSkillTargetSelector.ConvertAngleToRotation(359.9f), Is.EqualTo(255));
         });
+    }
+
+    /// <summary>
+    /// Tests that when <see cref="GameConfiguration.AreaSkillHitsPlayer"/> is <c>false</c>,
+    /// area skills can hit the active duel opponent, but not spectators or non-dueling players.
+    /// </summary>
+    [Test]
+    public async Task WhereAttackableByDefault_AreaSkillHitsPlayerFalse_AllowsDuelOpponentOnlyAsync()
+    {
+        var requester = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var gameContext = requester.GameContext;
+        var opponent = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var spectator = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var bystander = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+
+        gameContext.Configuration.AreaSkillHitsPlayer = false;
+        Mock.Get(gameContext.Configuration).Setup(c => c.MagicEffects).Returns(new List<MagicEffectDefinition>());
+
+        var duelRoom = new DuelRoom(new BasicModel.DuelArea { Index = 0 }, requester, opponent)
+        {
+            State = DuelState.DuelStarted,
+        };
+        requester.DuelRoom = duelRoom;
+        opponent.DuelRoom = duelRoom;
+        await duelRoom.TryAddSpectatorAsync(spectator).ConfigureAwait(false);
+
+        var skill = new Skill { SkillType = SkillType.AreaSkillAutomaticHits };
+        var targets = AreaSkillTargetSelector.WhereAttackableByDefault(
+            [requester, opponent, spectator, bystander],
+            requester,
+            skill).ToList();
+
+        Assert.That(targets, Is.EquivalentTo(new[] { opponent }));
+    }
+
+    /// <summary>
+    /// Tests that when <see cref="GameConfiguration.AreaSkillHitsPlayer"/> is <c>false</c>,
+    /// area skills can hit the active guild-war opponent, but not bystanders.
+    /// </summary>
+    [Test]
+    public async Task WhereAttackableByDefault_AreaSkillHitsPlayerFalse_AllowsGuildWarOpponentOnlyAsync()
+    {
+        var attacker = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var gameContext = attacker.GameContext;
+        var guildWarOpponent = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var bystander = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+
+        gameContext.Configuration.AreaSkillHitsPlayer = false;
+
+        var guildWarContext = new GuildWarContext(GuildWarType.Normal, new GuildWarScore(), GuildWarTeam.First, attacker)
+        {
+            State = GuildWarState.Started,
+        };
+        attacker.GuildWarContext = guildWarContext;
+        guildWarOpponent.GuildWarContext = guildWarContext;
+
+        var skill = new Skill { SkillType = SkillType.AreaSkillAutomaticHits };
+        var targets = AreaSkillTargetSelector.WhereAttackableByDefault(
+            [attacker, guildWarOpponent, bystander],
+            attacker,
+            skill).ToList();
+
+        Assert.That(targets, Is.EquivalentTo(new[] { guildWarOpponent }));
     }
 }

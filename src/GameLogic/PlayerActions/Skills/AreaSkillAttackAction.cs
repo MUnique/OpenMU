@@ -334,6 +334,9 @@ public class AreaSkillAttackAction
         if (player.GameContext.PlugInManager.GetStrategy<short, IAreaSkillPlugIn>(baseSkill.Number) is { } baseSkillStrategy)
         {
             await baseSkillStrategy.AfterTargetGotAttackedAsync(player, target, skillEntry, targetAreaCenter, hitInfo).ConfigureAwait(false);
+            return;
         }
+
+        await SkillExplosion.ApplyAsync(player, target, skillEntry, hitInfo).ConfigureAwait(false);
     }
 }

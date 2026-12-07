@@ -6,8 +6,12 @@
 @typeparam TObject
 @inherits NotifyableInputBase<TObject>
 
-<div class="mb-3">
-    <FieldLabel Text="@Label" ValueExpression="@this.ValueExpression" />
+<div class="@(this.Small ? null : "mb-3")">
+    @if (this.Label is null || !string.IsNullOrWhiteSpace(this.Label))
+    {
+        <FieldLabel Text="@Label" ValueExpression="@this.ValueExpression" />
+    }
+
     <Typeahead TItem="TObject" TValue="TObject"
                @bind-Value="@this.CurrentValue"
                SearchMethod="@((text, _) => this.EffectiveLookupController.GetSuggestionsAsync<TObject>(text, this.PersistenceContext))"
@@ -15,6 +19,7 @@
                ShowDropDownOnFocus="@ShowAllOnFocus"
                ClearSearchOnFocus="@ShowAllOnFocus"
                MaximumSuggestions="20"
+               Small="@this.Small"
                Placeholder="@Resources.Search"
                Id="@this.FieldIdentifier.FieldName">
         <SelectedTemplate Context="item">

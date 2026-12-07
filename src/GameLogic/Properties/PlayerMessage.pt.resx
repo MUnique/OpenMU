@@ -1216,10 +1216,43 @@ Extensões de inventário: {18}</value>
   <data name="SameItemAlreadyInUse" xml:space="preserve">
     <value>Um item do mesmo tipo já está em uso. Pare de usá-lo primeiro e tente novamente.</value>
   </data>
+  <data name="MobilityTalismanPlaceSaved" xml:space="preserve">
+    <value>O local foi salvo. Use o talismã novamente para voltar a ele.</value>
+  </data>
+  <data name="MobilityTalismanNoPlaceSaved" xml:space="preserve">
+    <value>Nenhum local foi salvo com um Talismã da Mobilidade.</value>
+  </data>
+  <data name="LandOfTrialsClosed" xml:space="preserve">
+    <value>A Terra das Provações está aberta apenas para a aliança do dono do castelo.</value>
+  </data>
+  <data name="MobilityTalismanReturnBlocked" xml:space="preserve">
+    <value>O caminho de volta ao local salvo está bloqueado por um portão fechado.</value>
+  </data>
+  <data name="MobilityTalismanReturnPending" xml:space="preserve">
+    <value>Outro Talismã da Mobilidade ainda precisa retornar ao local salvo. Use-o primeiro.</value>
+  </data>
+  <data name="CastleSiegeWarpNotPossible" xml:space="preserve">
+    <value>Você não pode se teleportar para o mapa do cerco durante a batalha.</value>
+  </data>
   <data name="LordsMixOnlyForCastleOwner" xml:space="preserve">
     <value>Somente o mestre da guilda dona do castelo pode usar o Lord's Mix.</value>
   </data>
   <data name="LordsMixLimitReached" xml:space="preserve">
     <value>O limite do Lord's Mix foi atingido; ele pode ser usado novamente no próximo período.</value>
+  </data>
+  <data name="TradeZenChangeRefused" xml:space="preserve">
+    <value>Não dá para mudar o Zen da troca: o Zen da janela passaria do seu limite. Cancele a troca para recebê-lo de volta.</value>
+  </data>
+  <data name="TradeZenLimitReached" xml:space="preserve">
+    <value>Troca cancelada: o Zen recebido passaria do seu limite de Zen.</value>
+  </data>
+  <data name="TradeZenLimitReachedByPartner" xml:space="preserve">
+    <value>Troca cancelada: {0} não pode receber tanto Zen, passaria do limite de Zen.</value>
+  </data>
+  <data name="MossMerchantHasNoReward" xml:space="preserve">
+    <value>O mercador não tem nenhuma recompensa para você agora.</value>
+  </data>
+  <data name="MossMerchantRareReward" xml:space="preserve">
+    <value>{0} ganhou um item raro de Moss, o Apostador!</value>
   </data>
 </root>

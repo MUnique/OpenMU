@@ -264,7 +264,7 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
         string externalUserName,
         CancellationToken cancellationToken)
     {
-        using var l = await LinkLocks.GetValue(this.Provider, _ => new AsyncLock()).LockAsync(cancellationToken).ConfigureAwait(false);
+        using var l = await GetProviderLock(this.Provider).LockAsync(cancellationToken).ConfigureAwait(false);
         if (await this.GetAccountExternalLinkByCodeAsync(provider, codeHash, cancellationToken).ConfigureAwait(false) is not { } link
             || link.CodeExpiresAt is not { } expiresAt || expiresAt < nowUtc)
         {
@@ -384,6 +384,7 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
         string tokenHash,
         CancellationToken cancellationToken = default)
     {
+        using var l = await GetProviderLock(this.Provider).LockAsync(cancellationToken).ConfigureAwait(false);
         var tickets = await this.Provider.GetRepository<LoginTicket>()
             .GetAllAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -396,7 +397,7 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
         DateTime nowUtc,
         CancellationToken cancellationToken = default)
     {
-        using var l = await LinkLocks.GetValue(this.Provider, _ => new AsyncLock()).LockAsync(cancellationToken).ConfigureAwait(false);
+        using var l = await GetProviderLock(this.Provider).LockAsync(cancellationToken).ConfigureAwait(false);
         var tickets = await this.Provider.GetRepository<LoginTicket>()
             .GetAllAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -419,7 +420,7 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
         int maximumUnexpired,
         CancellationToken cancellationToken = default)
     {
-        using var l = await LinkLocks.GetValue(this.Provider, _ => new AsyncLock()).LockAsync(cancellationToken).ConfigureAwait(false);
+        using var l = await GetProviderLock(this.Provider).LockAsync(cancellationToken).ConfigureAwait(false);
         var tickets = await this.Provider.GetRepository<LoginTicket>()
             .GetAllAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -441,6 +442,7 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
         DateTime nowUtc,
         CancellationToken cancellationToken = default)
     {
+        using var l = await GetProviderLock(this.Provider).LockAsync(cancellationToken).ConfigureAwait(false);
         var repository = this.Provider.GetRepository<LoginTicket>();
         var tickets = await repository.GetAllAsync(cancellationToken).ConfigureAwait(false);
         foreach (var expired in tickets.Where(ticket => ticket.ExpiresAt <= nowUtc).ToList())
@@ -531,6 +533,8 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
             .ConfigureAwait(false);
         return abuses.FirstOrDefault(abuse => abuse.KillerId == killerId && abuse.VictimId == victimId);
     }
+
+    private static AsyncLock GetProviderLock(InMemoryRepositoryProvider provider) => LinkLocks.GetValue(provider, _ => new AsyncLock());
 
     private static float GetValue(DataModel.Entities.Character character, Guid attributeId)
         => character.Attributes.FirstOrDefault(a => a.Definition?.Id == attributeId)?.Value ?? 0;
