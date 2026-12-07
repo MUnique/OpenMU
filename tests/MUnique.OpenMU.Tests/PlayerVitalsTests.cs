@@ -339,7 +339,7 @@ public class PlayerVitalsTests
         player.Attributes![Stats.CurrentHealth] = 1;
         player.Attributes[Stats.CurrentShield] = 0;
 
-        var changes = player.Vitals.Scale(Stats.CurrentHealth, 0.8f);
+        player.Vitals.Scale(Stats.CurrentHealth, 0.8f);
 
         Assert.Multiple(() =>
         {
