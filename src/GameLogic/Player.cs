@@ -28,7 +28,6 @@ using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.MuHelper;
 using MUnique.OpenMU.GameLogic.Views.NPC;
 using MUnique.OpenMU.GameLogic.Views.Quest;
-using MUnique.OpenMU.GameLogic.Views.Trade;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Pathfinding;
@@ -822,14 +821,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         await this.ClaimDeathAsync(vitals, null, hitInfo, null).ConfigureAwait(false);
     }
-
-    /// <inheritdoc />
-    ValueTask IAttackable.RestoreAsync(AttributeDefinition currentAttribute, double amount)
-        => this.RestoreAsync(currentAttribute, amount);
-
-    /// <inheritdoc />
-    ValueTask IAttackable.ScaleAsync(AttributeDefinition currentAttribute, float factor)
-        => this.ScaleAsync(currentAttribute, factor);
 
     /// <inheritdoc/>
     public async ValueTask<HitInfo?> AttackByAsync(IAttacker attacker, SkillEntry? skill, bool isCombo, double damageFactor = 1.0, bool? isFinalStreakHit = null)
@@ -2173,28 +2164,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.Dead).ConfigureAwait(false))
         {
             return false;
-        }
-
-        // A death ends any open dialog and pending request, so that a later revival starts clean.
-        var openedNpc = this.OpenedNpc;
-        this.OpenedNpc = null;
-        this.LastPartyRequester = null;
-        this.LastGuildRequester = null;
-
-        if (openedNpc is not null)
-        {
-            // The state already advanced to Dead, so the normal close-dialog path (which needs
-            // EnteredWorld) can't run. Tell the client the dialog is gone anyway.
-            await this.InvokeViewPlugInAsync<INpcDialogClosedPlugIn>(p => p.DialogClosedAsync(openedNpc.Definition)).ConfigureAwait(false);
-        }
-
-        var tradingPartner = this.TradingPartner;
-        if (tradingPartner is not null)
-        {
-            this.TradingPartner = null;
-            tradingPartner.TradingPartner = null;
-            await this.InvokeViewPlugInAsync<ITradeFinishedPlugIn>(p => p.TradeFinishedAsync(TradeResult.Cancelled)).ConfigureAwait(false);
-            await tradingPartner.InvokeViewPlugInAsync<ITradeFinishedPlugIn>(p => p.TradeFinishedAsync(TradeResult.Cancelled)).ConfigureAwait(false);
         }
 
         await this._movement.StopWalkingAsync().ConfigureAwait(false);

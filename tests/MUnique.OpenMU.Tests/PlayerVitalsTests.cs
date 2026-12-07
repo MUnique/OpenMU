@@ -404,28 +404,6 @@ public class PlayerVitalsTests
     }
 
     /// <summary>
-    /// A death must be accepted even when a party request is pending, because the state machine has to
-    /// reach <see cref="PlayerState.Dead"/>; otherwise the player would stay death-owned but alive.
-    /// </summary>
-    [Test]
-    public async Task DeathIsAcceptedWhilePartyRequestIsPendingAsync()
-    {
-        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
-        Assert.That(await player.PlayerState.TryAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false), Is.True);
-        player.Attributes![Stats.CurrentHealth] = 1;
-        player.Attributes[Stats.CurrentShield] = 0;
-
-        await player.KillInstantlyAsync().ConfigureAwait(false);
-
-        Assert.Multiple(() =>
-        {
-            Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
-            Assert.That(player.IsAlive, Is.False);
-            Assert.That(player.Vitals.IsDeathOwned, Is.True);
-        });
-    }
-
-    /// <summary>
     /// A second instant kill must not take the already owned death again.
     /// </summary>
     [Test]

@@ -196,20 +196,6 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         (this.Attributes as MonsterAttributeHolder)?.ApplyChanges();
     }
 
-    /// <inheritdoc />
-    public ValueTask RestoreAsync(AttributeDefinition currentAttribute, double amount)
-    {
-        this.RestoreAttribute(currentAttribute, amount);
-        return ValueTask.CompletedTask;
-    }
-
-    /// <inheritdoc />
-    public ValueTask ScaleAsync(AttributeDefinition currentAttribute, float factor)
-    {
-        this.ScaleAttribute(currentAttribute, factor);
-        return ValueTask.CompletedTask;
-    }
-
     /// <summary>
     /// Restores a current value of this NPC, e.g. by a regeneration skill. The health is restored
     /// through its own atomic writer, so it can't revive a dead NPC or exceed its maximum.

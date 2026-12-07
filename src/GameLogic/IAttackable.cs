@@ -5,7 +5,6 @@
 namespace MUnique.OpenMU.GameLogic;
 
 using MUnique.OpenMU.AttributeSystem;
-using MUnique.OpenMU.GameLogic.Attributes;
 
 /// <summary>
 /// Interface for an object which is attackable.
@@ -61,11 +60,7 @@ public interface IAttackable : IIdentifiable, ILocateable
     ///     <c>true</c>, if it's the final hit;
     ///     <c>false</c>, for other hits.
     /// </param>
-    /// <returns>
-    /// The damage inflicted, or <c>null</c> when the target was not hit, e.g. because the attack was
-    /// not possible or because an earlier hit already decided the target's death. No effect may be
-    /// applied to the target in that case.
-    /// </returns>
+    /// <returns>Returns information about the damage inflicted.</returns>
     ValueTask<HitInfo?> AttackByAsync(IAttacker attacker, SkillEntry? skill, bool isCombo, double damageFactor = 1.0, bool? isFinalStreakHit = null);
 
     /// <summary>
@@ -104,37 +99,4 @@ public interface IAttackable : IIdentifiable, ILocateable
     /// Kills the attackable instantly.
     /// </summary>
     ValueTask KillInstantlyAsync();
-
-    /// <summary>
-    /// Restores the specified current value by the amount, publishing the change. A no-op when the
-    /// vitals are no longer available.
-    /// </summary>
-    /// <param name="currentAttribute">The current value, e.g. Stats.CurrentHealth.</param>
-    /// <param name="amount">The amount to add.</param>
-    /// <returns>A task representing the asynchronous operation.</returns>
-    /// <remarks>
-    /// The default implementation mutates the attribute directly and clamps health to its maximum.
-    /// Player and NPC overrides use their own atomic writers, so a regeneration attribute is only
-    /// required for those. External implementers inherit this default.
-    /// </remarks>
-    ValueTask RestoreAsync(AttributeDefinition currentAttribute, double amount)
-    {
-        var attributes = this.Attributes;
-        var maximumAttribute = Stats.IntervalRegenerationAttributes
-            .FirstOrDefault(regeneration => regeneration.CurrentAttribute == currentAttribute)?.MaximumAttribute;
-        attributes[currentAttribute] = maximumAttribute is { } maximum
-            ? Math.Min(attributes[currentAttribute] + (float)amount, attributes[maximum])
-            : attributes[currentAttribute] + (float)amount;
-        return ValueTask.CompletedTask;
-    }
-
-    /// <remarks>
-    /// The default implementation multiplies the attribute directly. Player and NPC overrides keep
-    /// a living minimum for health.
-    /// </remarks>
-    ValueTask ScaleAsync(AttributeDefinition currentAttribute, float factor)
-    {
-        this.Attributes[currentAttribute] *= factor;
-        return ValueTask.CompletedTask;
-    }
 }
