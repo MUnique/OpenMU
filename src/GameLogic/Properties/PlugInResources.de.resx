@@ -2286,4 +2286,16 @@
   <data name="MossRewardItem_ClearOverrides_Caption" xml:space="preserve">
     <value>Standardwerte verwenden</value>
   </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Name" xml:space="preserve">
+    <value>Kalima-Tor nach der Illusion von Kundun</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Description" xml:space="preserve">
+    <value>Öffnet für den Spieler, der eine Illusion von Kundun in Kalima 1 bis 5 besiegt, und seine Gruppe ein Tor zur nächsten Kalima-Stufe.</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name" xml:space="preserve">
+    <value>Monsternummern der Illusionen von Kundun</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
+    <value>Verzögerung, bis das Tor teleportiert</value>
+  </data>
 </root>
