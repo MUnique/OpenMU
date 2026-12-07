@@ -2480,4 +2480,7 @@
   <data name="KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name" xml:space="preserve">
     <value>Monster numbers of the Illusions of Kundun</value>
   </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
+    <value>Delay until the gate warps</value>
+  </data>
 </root>

@@ -13,6 +13,8 @@ using MUnique.OpenMU.PlugIns;
 /// <summary>
 /// Opens a gate to the next level of Kalima where an Illusion of Kundun was killed on a Kalima map.
 /// Like the gate of a lost map, only the killer and the members of his party can enter it.
+/// The gate starts to warp them only after <see cref="KalimaGateOnKundunKilledPlugInConfiguration.WarpDelay"/>,
+/// so that the killers standing at the corpse can pick up the drop first.
 /// </summary>
 [PlugIn]
 [Display(Name = nameof(PlugInResources.KalimaGateOnKundunKilledPlugIn_Name), Description = nameof(PlugInResources.KalimaGateOnKundunKilledPlugIn_Description), ResourceType = typeof(PlugInResources))]
@@ -46,7 +48,7 @@ public class KalimaGateOnKundunKilledPlugIn : IAttackableGotKilledPlugIn, ISuppo
             return;
         }
 
-        await KalimaGate.TryOpenAsync(player, kalimaLevel + 1, monster.Position).ConfigureAwait(false);
+        await KalimaGate.TryOpenAsync(player, kalimaLevel + 1, monster.Position, configuration.WarpDelay).ConfigureAwait(false);
     }
 
     /// <inheritdoc />

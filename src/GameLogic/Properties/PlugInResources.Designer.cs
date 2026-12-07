@@ -5164,6 +5164,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Delay until the gate warps.
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Minimum levels of the Kalima levels.
         /// </summary>
         public static string KalimaTicketConsumeHandlerConfiguration_MinimumLevels_Name {

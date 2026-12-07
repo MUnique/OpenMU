@@ -1,4 +1,4 @@
-// <copyright file="KalimaGate.cs" company="MUnique">
+﻿// <copyright file="KalimaGate.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -49,8 +49,9 @@ internal static class KalimaGate
     /// <param name="player">The player who opens the gate.</param>
     /// <param name="kalimaLevel">The level of Kalima, from 1 to <see cref="MaximumLevel"/>.</param>
     /// <param name="target">The coordinates of the gate.</param>
+    /// <param name="warpDelay">The delay after which the gate starts to warp players.</param>
     /// <returns><c>true</c>, if the gate was opened.</returns>
-    public static async ValueTask<bool> TryOpenAsync(Player player, int kalimaLevel, Point target)
+    public static async ValueTask<bool> TryOpenAsync(Player player, int kalimaLevel, Point target, TimeSpan warpDelay = default)
     {
         if (player.CurrentMap is not { } currentMap)
         {
@@ -96,7 +97,7 @@ internal static class KalimaGate
             return false;
         }
 
-        var gate = new GateNpc(spawnArea, gateNpcDef, currentMap, player, targetGate, TimeSpan.FromMinutes(1));
+        var gate = new GateNpc(spawnArea, gateNpcDef, currentMap, player, targetGate, TimeSpan.FromMinutes(1), warpDelay);
         gate.Initialize();
         await currentMap.AddAsync(gate).ConfigureAwait(false);
         return true;

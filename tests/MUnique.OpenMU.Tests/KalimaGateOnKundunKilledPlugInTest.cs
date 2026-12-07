@@ -9,6 +9,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
+using MUnique.OpenMU.Pathfinding;
 
 /// <summary>
 /// Tests the <see cref="KalimaGateOnKundunKilledPlugIn"/>.
@@ -40,6 +41,35 @@ public class KalimaGateOnKundunKilledPlugInTest
 
         var gate = monster.CurrentMap.GetNpcsInRange(monster.Position, 2).OfType<GateNpc>().Single();
         Assert.That(gate.Definition.Number, Is.EqualTo(FirstGateNpcNumber + kalimaLevel));
+        Assert.That(gate.WarpDelay, Is.EqualTo(new KalimaGateOnKundunKilledPlugInConfiguration().WarpDelay));
+    }
+
+    /// <summary>
+    /// Tests that the gate doesn't warp the killer standing at the corpse before the configured delay is over,
+    /// so that he can pick up the drop first, and that it warps him to the next level afterwards.
+    /// </summary>
+    [Test]
+    public async Task GateWarpsKillerAtCorpseOnlyAfterDelayAsync()
+    {
+        var (player, monster) = await CreatePlayerAndMonsterAsync(KalimaMapNumbers[0], IllusionOfKundunNumbers[0], atPlayer: true).ConfigureAwait(false);
+        var plugIn = new KalimaGateOnKundunKilledPlugIn
+        {
+            Configuration = new KalimaGateOnKundunKilledPlugInConfiguration { WarpDelay = TimeSpan.FromSeconds(3) },
+        };
+
+        await plugIn.AttackableGotKilledAsync(monster, player).ConfigureAwait(false);
+        Assert.That(monster.CurrentMap.GetNpcsInRange(monster.Position, 2).OfType<GateNpc>(), Is.Not.Empty);
+
+        // The gate checks once per second; without the delay, it would have warped him already.
+        await Task.Delay(TimeSpan.FromSeconds(2)).ConfigureAwait(false);
+        Assert.That(player.SelectedCharacter!.CurrentMap!.Number, Is.EqualTo(KalimaMapNumbers[0]), "The killer was warped before he could pick up the drop.");
+
+        for (var i = 0; i < 50 && player.SelectedCharacter!.CurrentMap!.Number == KalimaMapNumbers[0]; i++)
+        {
+            await Task.Delay(100).ConfigureAwait(false);
+        }
+
+        Assert.That(player.SelectedCharacter!.CurrentMap!.Number, Is.EqualTo(KalimaMapNumbers[1]), "The killer wasn't warped to the next level after the delay.");
     }
 
     /// <summary>
@@ -81,7 +111,7 @@ public class KalimaGateOnKundunKilledPlugInTest
         Assert.That(monster.CurrentMap.GetNpcsInRange(monster.Position, 5).OfType<GateNpc>(), Is.Empty);
     }
 
-    private static async ValueTask<(Player Player, Monster Monster)> CreatePlayerAndMonsterAsync(short mapNumber, short monsterNumber)
+    private static async ValueTask<(Player Player, Monster Monster)> CreatePlayerAndMonsterAsync(short mapNumber, short monsterNumber, bool atPlayer = false)
     {
         var gameContext = GameContextTestHelper.CreateGameContext();
         var configuration = gameContext.Configuration;
@@ -107,15 +137,16 @@ public class KalimaGateOnKundunKilledPlugInTest
         await player.ClientReadyAfterMapChangeAsync().ConfigureAwait(false);
 
         var map = player.CurrentMap!;
+        var monsterPosition = atPlayer ? player.Position : new Point(52, 52);
         var monsterDefinition = new MUnique.OpenMU.Persistence.BasicModel.MonsterDefinition { Id = Guid.NewGuid(), Number = monsterNumber, ObjectKind = NpcObjectKind.Monster };
         var spawnArea = new MUnique.OpenMU.Persistence.BasicModel.MonsterSpawnArea
         {
             MonsterDefinition = monsterDefinition,
             GameMap = map.Definition,
-            X1 = 52,
-            Y1 = 52,
-            X2 = 52,
-            Y2 = 52,
+            X1 = monsterPosition.X,
+            Y1 = monsterPosition.Y,
+            X2 = monsterPosition.X,
+            Y2 = monsterPosition.Y,
             Quantity = 1,
         };
         var monster = new Monster(

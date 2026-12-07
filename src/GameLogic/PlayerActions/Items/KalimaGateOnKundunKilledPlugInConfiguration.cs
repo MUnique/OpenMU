@@ -18,4 +18,14 @@ public class KalimaGateOnKundunKilledPlugInConfiguration
     /// </remarks>
     [Display(ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name))]
     public List<short> IllusionOfKundunNumbers { get; set; } = [161, 181, 189, 197, 267];
+
+    /// <summary>
+    /// Gets or sets the delay after which the gate starts to warp the killer and his party.
+    /// </summary>
+    /// <remarks>
+    /// The gate opens where the Illusion of Kundun died, and its drop lands there as well.
+    /// Without a delay, the killers standing at the corpse would be warped before they can pick up the drop.
+    /// </remarks>
+    [Display(ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name))]
+    public TimeSpan WarpDelay { get; set; } = TimeSpan.FromSeconds(10);
 }
