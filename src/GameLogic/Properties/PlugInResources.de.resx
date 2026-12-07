@@ -471,12 +471,6 @@
   <data name="EarthShakeSkillPlugIn_Description" xml:space="preserve">
     <value>Verarbeitet die Fähigkeit Earth Shake des Dunklen Pferdes. Stößt die Ziele vom Angreifer weg.</value>
   </data>
-  <data name="FireScreamSkillPlugIn_Name" xml:space="preserve">
-    <value>Fähigkeit Fire Scream</value>
-  </data>
-  <data name="FireScreamSkillPlugIn_Description" xml:space="preserve">
-    <value>Verarbeitet die Fähigkeit Fire Scream der Klasse Dunkler Lord. Mit einer gewissen Chance verursacht sie zusätzlichen Schaden (Explosion) an allen Zielen in einem Radius um das Ziel selbst.</value>
-  </data>
   <data name="ForceSkillAction_Name" xml:space="preserve">
     <value>Fähigkeit Force</value>
   </data>
@@ -2126,5 +2120,161 @@
   </data>
   <data name="TalismanOfMobilityConsumeHandlerPlugIn_Description" xml:space="preserve">
     <value>Plugin, das den Talisman der Mobilität verarbeitet. Die erste Benutzung speichert den Ort des Charakters, die zweite versetzt ihn an den gespeicherten Ort zurück.</value>
+  </data>
+  <data name="MossMerchantPlugIn_Name" xml:space="preserve">
+    <value>Moos-Händler</value>
+  </data>
+  <data name="MossMerchantPlugIn_Description" xml:space="preserve">
+    <value>Lässt den Händler Moss den Glücksspieler zu den Zeiten des Zeitplans erscheinen und entfernt ihn nach der konfigurierten Dauer. Solange er da ist, gibt der Kauf eines Gegenstands seines Shops eine zufällige Belohnung seiner Kategorie. Die Belohnungen und der Preis werden im eingeklappten Bereich "Belohnungen und Preis" dieser Konfiguration bearbeitet.</value>
+  </data>
+  <data name="MossMerchantConfiguration_Price_Caption" xml:space="preserve">
+    <value>Preis</value>
+  </data>
+  <data name="MossMerchantConfiguration_RewardGroups_Caption" xml:space="preserve">
+    <value>Belohnungsgruppen</value>
+  </data>
+  <data name="MossMerchantConfiguration_RewardGroups_Description" xml:space="preserve">
+    <value>Die möglichen Belohnungen, eine Gruppe für jeden Gegenstand des Moos-Shops.</value>
+  </data>
+  <data name="MossRewardGroup_MossItemGroup_Caption" xml:space="preserve">
+    <value>Gruppe des Moos-Gegenstands</value>
+  </data>
+  <data name="MossRewardGroup_MossItemGroup_Description" xml:space="preserve">
+    <value>Die Gegenstandsgruppe des Moos-Shop-Gegenstands, zu dem diese Gruppe gehört.</value>
+  </data>
+  <data name="MossRewardGroup_MossItemNumber_Caption" xml:space="preserve">
+    <value>Nummer des Moos-Gegenstands</value>
+  </data>
+  <data name="MossRewardGroup_MossItemNumber_Description" xml:space="preserve">
+    <value>Die Gegenstandsnummer des Moos-Shop-Gegenstands, zu dem diese Gruppe gehört.</value>
+  </data>
+  <data name="MossRewardGroup_Rewards_Caption" xml:space="preserve">
+    <value>Belohnungen</value>
+  </data>
+  <data name="MossRewardGroup_Rewards_Description" xml:space="preserve">
+    <value>Die Belohnungen, die durch den Kauf des Moos-Shop-Gegenstands gewonnen werden können.</value>
+  </data>
+  <data name="MossRewardItem_ItemGroup_Caption" xml:space="preserve">
+    <value>Gegenstandsgruppe</value>
+  </data>
+  <data name="MossRewardItem_ItemGroup_Description" xml:space="preserve">
+    <value>Die Gegenstandsgruppe der Belohnung.</value>
+  </data>
+  <data name="MossRewardItem_ItemNumber_Caption" xml:space="preserve">
+    <value>Gegenstandsnummer</value>
+  </data>
+  <data name="MossRewardItem_ItemNumber_Description" xml:space="preserve">
+    <value>Die Gegenstandsnummer der Belohnung.</value>
+  </data>
+  <data name="MossRewardItem_Weight_Caption" xml:space="preserve">
+    <value>Gewichtung</value>
+  </data>
+  <data name="MossRewardItem_Weight_Description" xml:space="preserve">
+    <value>Die Gewichtung dieses Ergebnisses im Verhältnis zu den anderen Ergebnissen der Gruppe.</value>
+  </data>
+  <data name="MossRewardItem_MinimumLevel_Caption" xml:space="preserve">
+    <value>Minimale Stufe</value>
+  </data>
+  <data name="MossRewardItem_MinimumLevel_Description" xml:space="preserve">
+    <value>Die minimale Gegenstandsstufe der Belohnung.</value>
+  </data>
+  <data name="MossRewardItem_MaximumLevel_Caption" xml:space="preserve">
+    <value>Maximale Stufe</value>
+  </data>
+  <data name="MossRewardItem_MaximumLevel_Description" xml:space="preserve">
+    <value>Die maximale Gegenstandsstufe der Belohnung.</value>
+  </data>
+  <data name="MossRewardItem_SkillChancePercentage_Caption" xml:space="preserve">
+    <value>Skill-Chance (%)</value>
+  </data>
+  <data name="MossRewardItem_SkillChancePercentage_Description" xml:space="preserve">
+    <value>Die Chance in Prozent, dass die Belohnung ihren Skill hat, sofern der Gegenstand einen haben kann.</value>
+  </data>
+  <data name="MossRewardItem_LuckChancePercentage_Caption" xml:space="preserve">
+    <value>Glücks-Chance (%)</value>
+  </data>
+  <data name="MossRewardItem_LuckChancePercentage_Description" xml:space="preserve">
+    <value>Die Chance in Prozent, dass die Belohnung die Glücks-Option hat, sofern der Gegenstand sie haben kann.</value>
+  </data>
+  <data name="MossRewardItem_AdditionalOptionChancePercentage_Caption" xml:space="preserve">
+    <value>Zusatzoptions-Chance (%)</value>
+  </data>
+  <data name="MossRewardItem_AdditionalOptionChancePercentage_Description" xml:space="preserve">
+    <value>Die Chance in Prozent, dass die Belohnung die Zusatzoption (+4, +8, +12) hat, sofern der Gegenstand sie haben kann.</value>
+  </data>
+  <data name="MossRewardItem_MinimumAdditionalOptionLevel_Caption" xml:space="preserve">
+    <value>Minimale Stufe der Zusatzoption</value>
+  </data>
+  <data name="MossRewardItem_MinimumAdditionalOptionLevel_Description" xml:space="preserve">
+    <value>Die minimale Stufe der Zusatzoption. Eine Stufe entspricht +4.</value>
+  </data>
+  <data name="MossRewardItem_MaximumAdditionalOptionLevel_Caption" xml:space="preserve">
+    <value>Maximale Stufe der Zusatzoption</value>
+  </data>
+  <data name="MossRewardItem_MaximumAdditionalOptionLevel_Description" xml:space="preserve">
+    <value>Die maximale Stufe der Zusatzoption. Eine Stufe entspricht +4.</value>
+  </data>
+  <data name="MossRewardItem_ExcellentChancePercentage_Caption" xml:space="preserve">
+    <value>Excellent-Chance (%)</value>
+  </data>
+  <data name="MossRewardItem_ExcellentChancePercentage_Description" xml:space="preserve">
+    <value>Die Chance in Prozent, dass die Belohnung Excellent-Optionen hat, sofern der Gegenstand sie haben kann.</value>
+  </data>
+  <data name="MossRewardItem_MinimumExcellentOptions_Caption" xml:space="preserve">
+    <value>Minimale Anzahl Excellent-Optionen</value>
+  </data>
+  <data name="MossRewardItem_MinimumExcellentOptions_Description" xml:space="preserve">
+    <value>Die minimale Anzahl der Excellent-Optionen, wenn der Excellent-Wurf gelingt.</value>
+  </data>
+  <data name="MossRewardItem_MaximumExcellentOptions_Caption" xml:space="preserve">
+    <value>Maximale Anzahl Excellent-Optionen</value>
+  </data>
+  <data name="MossRewardItem_MaximumExcellentOptions_Description" xml:space="preserve">
+    <value>Die maximale Anzahl der Excellent-Optionen, wenn der Excellent-Wurf gelingt. Sie wird durch die maximale Anzahl der Excellent-Optionen des Gegenstands begrenzt.</value>
+  </data>
+  <data name="MossRewardItem_Announce_Caption" xml:space="preserve">
+    <value>Ankündigen</value>
+  </data>
+  <data name="MossRewardItem_Announce_Description" xml:space="preserve">
+    <value>Wenn aktiviert, wird der Gewinn dieser Belohnung dem gesamten Server angekündigt und mit Feuerwerk angezeigt.</value>
+  </data>
+  <data name="MossMerchantConfiguration_MerchantNumber_Name" xml:space="preserve">
+    <value>Händlernummer</value>
+  </data>
+  <data name="MossMerchantConfiguration_MerchantNumber_Description" xml:space="preserve">
+    <value>Die Monsternummer des Moos-Händlers. Sein Spawn ist der Spawn der Karten, die dieses Monster und den Auslöser "Manuell für Event" haben.</value>
+  </data>
+  <data name="MossMerchantSchedule_StartMessage" xml:space="preserve">
+    <value>Der Moos-Händler ist erschienen!</value>
+  </data>
+  <data name="MossMerchantSchedule_EndMessage" xml:space="preserve">
+    <value>Der Moos-Händler ist weitergezogen!</value>
+  </data>
+  <data name="MossMerchantConfiguration_Defaults_Caption" xml:space="preserve">
+    <value>Standardwerte</value>
+  </data>
+  <data name="MossMerchantConfiguration_Defaults_Description" xml:space="preserve">
+    <value>Die Werte, die alle Belohnungen verwenden, sofern eine Belohnung sie nicht überschreibt. Überschreibe nur Werte, die abweichen.</value>
+  </data>
+  <data name="MossMerchantConfiguration_Editor_Caption" xml:space="preserve">
+    <value>Belohnungen und Preis</value>
+  </data>
+  <data name="MossMerchantConfiguration_Editor_Description" xml:space="preserve">
+    <value>Der Preis eines Glücksspiels, die Standardwerte aller Belohnungen und die Belohnungen jedes Shop-Gegenstands. Eine Belohnung braucht nur die Werte, die von den Standardwerten abweichen.</value>
+  </data>
+  <data name="MossMerchantConfiguration_ResetToDefaults" xml:space="preserve">
+    <value>Auf Standard zurücksetzen</value>
+  </data>
+  <data name="MossMerchantConfiguration_ResetQuestion" xml:space="preserve">
+    <value>Preis, Standardwerte und alle Belohnungen durch die Standardwerte ersetzen? Die Änderungen werden erst beim Speichern übernommen.</value>
+  </data>
+  <data name="MossRewardItem_Overrides_Caption" xml:space="preserve">
+    <value>Überschreibungen</value>
+  </data>
+  <data name="MossRewardItem_Overrides_Description" xml:space="preserve">
+    <value>Werte, die für diese Belohnung die Standardwerte ersetzen. Ein leeres Feld verwendet den darin angezeigten Standardwert.</value>
+  </data>
+  <data name="MossRewardItem_ClearOverrides_Caption" xml:space="preserve">
+    <value>Standardwerte verwenden</value>
   </data>
 </root>

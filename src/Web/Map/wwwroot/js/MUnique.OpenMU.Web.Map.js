@@ -118,7 +118,7 @@ System.register("Queue", [], function (exports_1, context_1) {
 });
 System.register("Types", [], function (exports_2, context_2) {
     "use strict";
-    var Direction, DamageAttributes, MonsterFilterMode;
+    var Direction, DamageAttributes;
     var __moduleName = context_2 && context_2.id;
     return {
         setters: [],
@@ -147,11 +147,6 @@ System.register("Types", [], function (exports_2, context_2) {
                 DamageAttributes[DamageAttributes["RageFighterStreakHit"] = 256] = "RageFighterStreakHit";
                 DamageAttributes[DamageAttributes["RageFighterStreakFinalHit"] = 512] = "RageFighterStreakFinalHit";
             })(DamageAttributes || (exports_2("DamageAttributes", DamageAttributes = {})));
-            (function (MonsterFilterMode) {
-                MonsterFilterMode[MonsterFilterMode["Contains"] = 0] = "Contains";
-                MonsterFilterMode[MonsterFilterMode["StartsWith"] = 1] = "StartsWith";
-                MonsterFilterMode[MonsterFilterMode["EndsWith"] = 2] = "EndsWith";
-            })(MonsterFilterMode || (exports_2("MonsterFilterMode", MonsterFilterMode = {})));
         }
     };
 });
@@ -1033,8 +1028,7 @@ System.register("World", ["three", "Attack", "DamageNumbers", "TerrainShader", "
                     _this.zoom = 1;
                     _this.renderSize = 0;
                     _this.isDisposed = false;
-                    _this.monsterFilterMode = 0;
-                    _this.monsterFilterText = "";
+                    _this.objectFilterText = "";
                     _this.objects = {};
                     var attacksZ = 100;
                     _this.attacks = new Attack_1.Attacks();
@@ -1093,7 +1087,7 @@ System.register("World", ["three", "Attack", "DamageNumbers", "TerrainShader", "
                                 case 4:
                                     Debug_1.logDebug("Updating npc", npcData);
                                     obj.respawn(npcData);
-                                    this.applyMonsterFilter(obj);
+                                    this.applyObjectFilter(obj);
                                     _a.label = 5;
                                 case 5: return [2];
                             }
@@ -1123,6 +1117,7 @@ System.register("World", ["three", "Attack", "DamageNumbers", "TerrainShader", "
                                 case 4:
                                     Debug_1.logDebug("Updating player", playerData, obj.data);
                                     obj.respawn(playerData);
+                                    this.applyObjectFilter(obj);
                                     _a.label = 5;
                                 case 5: return [2];
                             }
@@ -1214,25 +1209,30 @@ System.register("World", ["three", "Attack", "DamageNumbers", "TerrainShader", "
                     (_a = this.terrainTexture) === null || _a === void 0 ? void 0 : _a.dispose();
                     this.terrainTexture = null;
                 };
-                World.prototype.setMonsterFilter = function (mode, text) {
-                    this.monsterFilterMode = mode;
-                    this.monsterFilterText = (text !== null && text !== void 0 ? text : "").trim().toLowerCase();
+                World.prototype.setObjectFilter = function (text) {
+                    this.objectFilterText = (text !== null && text !== void 0 ? text : "").trim().toLowerCase();
                     for (var id in this.objects) {
                         if (this.objects.hasOwnProperty(id)) {
-                            this.applyMonsterFilter(this.objects[id]);
+                            this.applyObjectFilter(this.objects[id]);
                         }
                     }
                 };
-                World.prototype.getMonsterFilterMatches = function () {
+                World.prototype.getObjectFilterMatches = function () {
                     var matches = [];
-                    if (this.monsterFilterText === "") {
+                    if (this.objectFilterText === "") {
                         return matches;
                     }
                     for (var id in this.objects) {
                         if (this.objects.hasOwnProperty(id)) {
                             var obj = this.objects[id];
-                            if (obj instanceof NonPlayerCharacter_1.NonPlayerCharacter && obj.isMonster() && obj.visible) {
-                                matches.push({ id: obj.data.id, name: Attackable_3.getDisplayName(obj.data), x: obj.data.x, y: obj.data.y });
+                            if (this.isFilterable(obj) && obj.visible) {
+                                matches.push({
+                                    id: obj.data.id,
+                                    isPlayer: obj instanceof Player_1.Player,
+                                    name: Attackable_3.getDisplayName(obj.data),
+                                    x: obj.data.x,
+                                    y: obj.data.y,
+                                });
                             }
                         }
                     }
@@ -1293,7 +1293,7 @@ System.register("World", ["three", "Attack", "DamageNumbers", "TerrainShader", "
                     this.addObjectMesh(npc);
                     npc.respawn(data);
                     npc.setZoom(this.zoom);
-                    this.applyMonsterFilter(npc);
+                    this.applyObjectFilter(npc);
                 };
                 World.prototype.addPlayer = function (data) {
                     if (this.isDisposed) {
@@ -1303,6 +1303,7 @@ System.register("World", ["three", "Attack", "DamageNumbers", "TerrainShader", "
                     this.addObjectMesh(player);
                     player.respawn(data);
                     player.setZoom(this.zoom);
+                    this.applyObjectFilter(player);
                 };
                 World.prototype.removeObject = function (objectId) {
                     var mesh = this.objects[objectId];
@@ -1330,25 +1331,19 @@ System.register("World", ["three", "Attack", "DamageNumbers", "TerrainShader", "
                 World.prototype.getObjectById = function (objectId) {
                     return this.objects[objectId];
                 };
-                World.prototype.applyMonsterFilter = function (obj) {
-                    if (!(obj instanceof NonPlayerCharacter_1.NonPlayerCharacter) || !obj.isMonster()) {
+                World.prototype.applyObjectFilter = function (obj) {
+                    if (!this.isFilterable(obj)) {
                         return;
                     }
-                    obj.visible = this.monsterFilterText === "" || this.matchesMonsterFilter(Attackable_3.getDisplayName(obj.data));
+                    obj.visible =
+                        this.objectFilterText === "" ||
+                            Attackable_3.getDisplayName(obj.data).toLowerCase().includes(this.objectFilterText);
                     if (!obj.visible && this.lastLabelObjectId === obj.data.id) {
                         this.hideLastLabel();
                     }
                 };
-                World.prototype.matchesMonsterFilter = function (name) {
-                    var lowerName = name.toLowerCase();
-                    switch (this.monsterFilterMode) {
-                        case 1:
-                            return lowerName.startsWith(this.monsterFilterText);
-                        case 2:
-                            return lowerName.endsWith(this.monsterFilterText);
-                        default:
-                            return lowerName.includes(this.monsterFilterText);
-                    }
+                World.prototype.isFilterable = function (obj) {
+                    return obj instanceof Player_1.Player || (obj instanceof NonPlayerCharacter_1.NonPlayerCharacter && obj.isMonster());
                 };
                 World.prototype.getDamageColor = function (healthDamage, shieldDamage, attributes) {
                     if ((attributes & 4) !== 0) {
@@ -1563,11 +1558,11 @@ System.register("MapApp", ["three", "tween", "WorldObjectPicker", "World"], func
                 MapApp.prototype.highlightByName = function (playerName) {
                     return this.world.highlightPlayerByName(playerName);
                 };
-                MapApp.prototype.setMonsterFilter = function (mode, text) {
-                    this.world.setMonsterFilter(mode, text);
+                MapApp.prototype.setObjectFilter = function (text) {
+                    this.world.setObjectFilter(text);
                 };
-                MapApp.prototype.getMonsterFilterMatches = function () {
-                    return this.world.getMonsterFilterMatches();
+                MapApp.prototype.getObjectFilterMatches = function () {
+                    return this.world.getObjectFilterMatches();
                 };
                 MapApp.prototype.selectObject = function (objectId) {
                     var _a;

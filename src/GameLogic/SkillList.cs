@@ -55,7 +55,7 @@ public sealed class SkillList : ISkillList, IDisposable
             .ForEach(item => this.TryAddItemSkill(item.Definition!.Skill!));
         this._inventory = this._player.Inventory;
         this._inventory.EquippedItemsChanged += this.Inventory_WearingItemsChangedAsync;
-        foreach (var skill in this._learnedSkills)
+        foreach (var skill in this._learnedSkills.Where(entry => entry.Skill!.IsAvailable()))
         {
             this.CreatePassivePowerUps(skill);
         }
@@ -198,6 +198,7 @@ public sealed class SkillList : ISkillList, IDisposable
 
     /// <summary>
     /// Creates the dictionary of the available skills from the learned skills of the character.
+    /// Skills which aren't available (see <see cref="MasterSkillExtensions.IsAvailable"/>) stay learned, but aren't added.
     /// A character may have the same skill in its stored skill list more than once - it's data which
     /// shouldn't exist, but it must never keep the character from entering the game. Such duplicates
     /// are removed from the character, keeping the entry with the highest level.
@@ -206,7 +207,7 @@ public sealed class SkillList : ISkillList, IDisposable
     private Dictionary<ushort, SkillEntry> CreateAvailableSkills()
     {
         var availableSkills = new Dictionary<ushort, SkillEntry>();
-        foreach (var skillEntry in this._learnedSkills.ToList())
+        foreach (var skillEntry in this._learnedSkills.Where(entry => entry.Skill!.IsAvailable()).ToList())
         {
             var skillId = skillEntry.Skill!.Number.ToUnsigned();
             if (availableSkills.TryAdd(skillId, skillEntry))
@@ -252,7 +253,7 @@ public sealed class SkillList : ISkillList, IDisposable
             return false;
         }
 
-        if (!skill.QualifiedCharacters.Contains(this._player.SelectedCharacter.CharacterClass!))
+        if (!skill.IsAvailable() || !skill.QualifiedCharacters.Contains(this._player.SelectedCharacter.CharacterClass!))
         {
             return false;
         }

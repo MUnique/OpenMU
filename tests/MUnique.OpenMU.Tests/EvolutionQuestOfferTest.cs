@@ -53,6 +53,61 @@ public class EvolutionQuestOfferTest
         Assert.That(player.GetQuest(EvolutionGroup, 5), Is.Not.Null);
     }
 
+    /// <summary>
+    /// Tests that an inactive quest isn't offered and can't be selected.
+    /// </summary>
+    [Test]
+    public async ValueTask InactiveQuestIsNotOfferedAsync()
+    {
+        var (_, darkLord) = CreateClasses();
+        var player = await CreatePlayerAtNpcAsync(darkLord).ConfigureAwait(false);
+        player.OpenedNpc!.Definition.Quests.Single(q => q.Group == OtherGroup).IsActive = false;
+
+        var available = player.GetAvailableQuestsOfOpenedNpc().ToList();
+
+        Assert.That(available.Select(q => q.Group), Has.None.EqualTo(OtherGroup));
+        Assert.That(player.GetQuest(OtherGroup, 1), Is.Null);
+        Assert.That(player.GetQuest(EvolutionGroup, 5), Is.Not.Null, "Other quests are still offered.");
+    }
+
+    /// <summary>
+    /// Tests that a quest which was deactivated after the character started it is still offered, so that it can be completed.
+    /// </summary>
+    [Test]
+    public async ValueTask StartedQuestIsStillOfferedWhenDeactivatedAsync()
+    {
+        var (_, darkLord) = CreateClasses();
+        var player = await CreatePlayerAtNpcAsync(darkLord).ConfigureAwait(false);
+        var quest = player.OpenedNpc!.Definition.Quests.Single(q => q.Group == OtherGroup);
+        quest.IsActive = false;
+        player.SelectedCharacter!.QuestStates.Add(new BasicModel.CharacterQuestState { Group = OtherGroup, ActiveQuest = quest });
+
+        Assert.That(player.GetAvailableQuestsOfOpenedNpc(), Does.Contain(quest));
+        Assert.That(player.GetQuest(OtherGroup, 1), Is.SameAs(quest));
+    }
+
+    /// <summary>
+    /// Tests that a quest which rewards an inactive skill isn't offered, and can't be completed,
+    /// so that the skill isn't lost.
+    /// </summary>
+    [Test]
+    public async ValueTask QuestWithInactiveSkillRewardIsNotOfferedAsync()
+    {
+        var (_, darkLord) = CreateClasses();
+        var player = await CreatePlayerAtNpcAsync(darkLord).ConfigureAwait(false);
+        var quest = player.OpenedNpc!.Definition.Quests.Single(q => q.Group == OtherGroup);
+        var skill = new BasicModel.Skill { Number = 1, IsActive = false };
+        quest.Rewards.Add(new BasicModel.QuestReward { RewardType = QuestRewardType.Skill, SkillReward = skill });
+
+        Assert.That(quest.HasAvailableRewards(), Is.False);
+        Assert.That(player.GetQuest(OtherGroup, 1), Is.Null);
+
+        skill.IsActive = true;
+
+        Assert.That(quest.HasAvailableRewards(), Is.True);
+        Assert.That(player.GetQuest(OtherGroup, 1), Is.SameAs(quest));
+    }
+
     private static (CharacterClass LastClass, CharacterClass ClassBefore) CreateClasses()
     {
         var lordEmperor = new BasicModel.CharacterClass { Number = 17, IsActive = true };
@@ -64,6 +119,7 @@ public class EvolutionQuestOfferTest
     {
         var player = await PlayerTestHelper.CreatePlayerAsync(GameContextTestHelper.CreateGameContext()).ConfigureAwait(false);
         Mock.Get(player.SelectedCharacter!).Setup(c => c.CharacterClass).Returns(characterClass);
+        Mock.Get(player.SelectedCharacter!).Setup(c => c.QuestStates).Returns(new List<DataModel.Entities.CharacterQuestState>());
 
         var npc = new BasicModel.MonsterDefinition();
         npc.Quests.Add(new BasicModel.QuestDefinition { Group = EvolutionGroup, Number = 4 });

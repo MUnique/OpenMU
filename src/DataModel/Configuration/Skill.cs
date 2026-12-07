@@ -311,9 +311,40 @@ public partial class Skill
     public virtual AreaSkillSettings? AreaSkillSettings { get; set; }
 
     /// <summary>
+    /// Gets or sets the settings of the explosion around a hit target.
+    /// </summary>
+    [MemberOfAggregate]
+    public virtual SkillExplosionSettings? ExplosionSettings { get; set; }
+
+    /// <summary>
+    /// Gets or sets the settings of a rage attack.
+    /// </summary>
+    [MemberOfAggregate]
+    public virtual RageSkillSettings? RageSettings { get; set; }
+
+    /// <summary>
     /// Gets or sets the number of hits per attack.
     /// </summary>
     public short NumberOfHitsPerAttack { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether this skill is active in the game.
+    /// </summary>
+    /// <remarks>
+    /// Inactive skills stay in the configuration, but can't be learned or used, and characters which learned them keep them for when they are active again.
+    /// This allows to restrict the game to the features of a certain game version, e.g. a season,
+    /// without having to delete them.
+    /// </remarks>
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the version of the original game which introduced this skill.
+    /// </summary>
+    /// <remarks>
+    /// It's informational and allows to activate or deactivate the content of certain game versions
+    /// in batches (see <see cref="IsActive"/>).
+    /// </remarks>
+    public GameVersion IntroducedIn { get; set; }
 
     /// <inheritdoc />
     public override string? ToString()

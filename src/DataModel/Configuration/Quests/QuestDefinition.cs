@@ -99,6 +99,25 @@ public partial class QuestDefinition
     [MemberOfAggregate]
     public virtual ICollection<QuestReward> Rewards { get; protected set; } = null!;
 
+    /// <summary>
+    /// Gets or sets a value indicating whether this quest is active in the game.
+    /// </summary>
+    /// <remarks>
+    /// Inactive quests stay in the configuration, but aren't offered and can't be started. Quests which were started before keep running.
+    /// This allows to restrict the game to the features of a certain game version, e.g. a season,
+    /// without having to delete them.
+    /// </remarks>
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the version of the original game which introduced this quest.
+    /// </summary>
+    /// <remarks>
+    /// It's informational and allows to activate or deactivate the content of certain game versions
+    /// in batches (see <see cref="IsActive"/>).
+    /// </remarks>
+    public GameVersion IntroducedIn { get; set; }
+
     /// <inheritdoc />
     public override string? ToString()
     {

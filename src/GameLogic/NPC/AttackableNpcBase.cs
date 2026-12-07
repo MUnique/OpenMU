@@ -6,7 +6,6 @@ namespace MUnique.OpenMU.GameLogic.NPC;
 
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Threading;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.PlugIns;
@@ -27,7 +26,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     private readonly IDropGenerator _dropGenerator;
     private readonly PlugInManager _plugInManager;
 
-    private int _health;
+    private readonly NpcHealth _health = new();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AttackableNpcBase" /> class.
@@ -60,7 +59,15 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     public MagicEffectsList MagicEffectList { get; }
 
     /// <inheritdoc />
-    public bool IsAlive { get; private set; }
+    public bool IsAlive => this._health.IsAlive;
+
+    /// <summary>
+    /// Gets the time between the death and the drop of the items and money.
+    /// </summary>
+    /// <remarks>
+    /// With a delay of zero, the drop is part of the death, so the drops lie on the map when the killing hit returned.
+    /// </remarks>
+    public TimeSpan DropDelay { get; init; } = TimeSpan.FromSeconds(1);
 
     /// <summary>
     /// Gets a value indicating whether this <see cref="IAttackable" /> is currently teleporting and can't be directly targeted.
@@ -95,10 +102,11 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     /// <summary>
     /// Gets or sets the current health.
     /// </summary>
+    /// <remarks>An assignment can't revive a dead NPC; only <see cref="Initialize"/> starts a new life.</remarks>
     public int Health
     {
-        get => Math.Max(Volatile.Read(ref this._health), 0);
-        set => Interlocked.Exchange(ref this._health, value);
+        get => this._health.Value;
+        set => this._health.Assign(value);
     }
 
     private bool ShouldRespawn => this.SpawnArea.SpawnTrigger == SpawnTrigger.Automatic
@@ -176,8 +184,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     public override void Initialize()
     {
         base.Initialize();
-        this.Health = this.SpawnArea.MaximumHealthOverride ?? (int)this.Attributes[Stats.MaximumHealth];
-        this.IsAlive = true;
+        this._health.Initialize(this.SpawnArea.MaximumHealthOverride ?? (int)this.Attributes[Stats.MaximumHealth]);
     }
 
     /// <summary>
@@ -195,7 +202,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         if (disposing)
         {
             this.Died = null;
-            this.IsAlive = false;
+            this._health.Kill();
         }
 
         base.Dispose(disposing);
@@ -222,12 +229,17 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     /// </param>
     protected async ValueTask HitAsync(HitInfo hitInfo, IAttacker attacker, Skill? skill, bool? isFinalStreakHit = null)
     {
-        if (!this.IsAlive)
+        var outcome = this._health.ApplyDamage(hitInfo.TotalDamage);
+        if (outcome == NpcHealth.DamageOutcome.AlreadyDead)
         {
             return;
         }
 
-        var killed = this.TryHit(hitInfo.TotalDamage, attacker);
+        var killed = outcome == NpcHealth.DamageOutcome.Lethal;
+        if (hitInfo.TotalDamage > 0)
+        {
+            this.RegisterHit(attacker);
+        }
 
         var player = this.GetHitNotificationTarget(attacker);
         if (player is not null)
@@ -286,36 +298,12 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     }
 
     /// <summary>
-    /// Atomically restores health without exceeding the specified maximum.
+    /// Restores health without exceeding the specified maximum or reviving a dead NPC.
     /// </summary>
     /// <param name="amount">The maximum amount of health to restore.</param>
     /// <param name="maximumHealth">The maximum health after the restoration.</param>
     /// <returns>The restored health.</returns>
-    protected int RestoreHealth(int amount, int maximumHealth)
-    {
-        if (amount <= 0 || maximumHealth <= 0)
-        {
-            return 0;
-        }
-
-        while (true)
-        {
-            var currentHealth = Volatile.Read(ref this._health);
-            if (currentHealth <= 0 || currentHealth >= maximumHealth)
-            {
-                return 0;
-            }
-
-            var restoredHealth = Math.Min(amount, maximumHealth - currentHealth);
-            if (Interlocked.CompareExchange(
-                    ref this._health,
-                    currentHealth + restoredHealth,
-                    currentHealth) == currentHealth)
-            {
-                return restoredHealth;
-            }
-        }
-    }
+    protected int RestoreHealth(int amount, int maximumHealth) => this._health.Restore(amount, maximumHealth);
 
     /// <summary>
     /// Called when this instance died.
@@ -366,7 +354,14 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
                     selectedCharacter.StateRemainingSeconds -= (int)this.Attributes[Stats.Level];
                 }
 
-                _ = this.DropItemDelayedAsync(player, experienceShares); // don't wait for completion.
+                if (this.DropDelay > TimeSpan.Zero)
+                {
+                    _ = this.DropItemDelayedAsync(player, experienceShares); // don't wait for completion.
+                }
+                else
+                {
+                    await this.DropItemDelayedAsync(player, experienceShares).ConfigureAwait(false);
+                }
             }
         }
     }
@@ -404,31 +399,6 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         catch (Exception ex)
         {
             Debug.Fail(ex.Message, ex.StackTrace);
-        }
-    }
-
-    private bool TryHit(uint damage, IAttacker attacker)
-    {
-        if (damage > 0)
-        {
-            this.RegisterHit(attacker);
-        }
-
-        if (damage >= this.Health)
-        {
-            this.IsAlive = false;
-            this.Health = 0;
-            return true;
-        }
-
-        try
-        {
-            Interlocked.Add(ref this._health, -(int)damage);
-            return false;
-        }
-        catch
-        {
-            return false;
         }
     }
 
@@ -513,7 +483,11 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     {
         try
         {
-            await Task.Delay(1000).ConfigureAwait(false);
+            if (this.DropDelay > TimeSpan.Zero)
+            {
+                await Task.Delay(this.DropDelay).ConfigureAwait(false);
+            }
+
             await this.DropItemAsync(experienceShares, player).ConfigureAwait(false);
         }
         catch (Exception ex)

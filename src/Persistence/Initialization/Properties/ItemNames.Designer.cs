@@ -5560,5 +5560,40 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("WornHorseshoe", resourceCulture);
             }
         }
+
+        /// <summary>Gets MossSwordMaceSpear from the configuration name resources.</summary>
+        public static string MossSwordMaceSpear {
+            get {
+                return ResourceManager.GetString("MossSwordMaceSpear", resourceCulture);
+            }
+        }
+
+        /// <summary>Gets MossStaff from the configuration name resources.</summary>
+        public static string MossStaff {
+            get {
+                return ResourceManager.GetString("MossStaff", resourceCulture);
+            }
+        }
+
+        /// <summary>Gets MossBowCrossbow from the configuration name resources.</summary>
+        public static string MossBowCrossbow {
+            get {
+                return ResourceManager.GetString("MossBowCrossbow", resourceCulture);
+            }
+        }
+
+        /// <summary>Gets MossScepter from the configuration name resources.</summary>
+        public static string MossScepter {
+            get {
+                return ResourceManager.GetString("MossScepter", resourceCulture);
+            }
+        }
+
+        /// <summary>Gets MossStick from the configuration name resources.</summary>
+        public static string MossStick {
+            get {
+                return ResourceManager.GetString("MossStick", resourceCulture);
+            }
+        }
     }
 }

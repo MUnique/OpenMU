@@ -204,6 +204,9 @@
   <data name="SavedChanges" xml:space="preserve">
     <value>As alterações foram salvas.</value>
   </data>
+  <data name="ItemsWithoutDefinitionNotSaved" xml:space="preserve">
+    <value>{0} item(ns) sem definição escolhida não foi(ram) salvo(s).</value>
+  </data>
   <data name="NoChangesToSave" xml:space="preserve">
     <value>Não houve alterações para salvar.</value>
   </data>
@@ -2796,5 +2799,8 @@
   </data>
   <data name="Configure" xml:space="preserve">
     <value>Configurar</value>
+  </data>
+  <data name="Quests" xml:space="preserve">
+    <value>Missões</value>
   </data>
 </root>

@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.Tests;
 
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
@@ -12,6 +13,7 @@ using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Resets;
+using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Persistence.InMemory;
 using MUnique.OpenMU.PlugIns;
 
@@ -168,6 +170,81 @@ public class ResetCharacterActionTest
         Assert.That((int)player.Attributes[Stats.Level], Is.EqualTo(levelAfterReset));
         Assert.That(player.SelectedCharacter.Experience, Is.EqualTo(player.GameContext.ExperienceTable[levelAfterReset]));
         Assert.That(player.SelectedCharacter.Experience, Is.LessThan(player.GameContext.ExperienceTable[levelAfterReset + 1]));
+    }
+
+    /// <summary>
+    /// Verifies that a reset with <see cref="ResetConfiguration.MoveHome"/> and without logout warps the player
+    /// to the safezone of its home map, instead of only changing its saved position on the current map.
+    /// </summary>
+    [Test]
+    public async Task MoveHomeWithoutLogoutWarpsToHomeMapAsync()
+    {
+        var (player, homeGate) = await CreatePlayerWithHomeMapAsync().ConfigureAwait(false);
+        var configuration = this.CreateConfiguration(new ItemDefinition { Name = "Jewel of Creation", Group = 14, Number = 22, Width = 1, Height = 1 });
+        configuration.RequiredResetItem = null;
+        configuration.MoveHome = true;
+        player.GameContext.FeaturePlugIns.AddPlugIn(new ResetFeaturePlugIn { Configuration = configuration }, true);
+
+        await new ResetCharacterAction(player).ResetCharacterAsync().ConfigureAwait(false);
+
+        Assert.That((int)player.Attributes![Stats.Resets], Is.EqualTo(1));
+        Assert.That(player.SelectedCharacter!.CurrentMap, Is.SameAs(homeGate.Map));
+        Assert.That(player.SelectedCharacter.PositionX, Is.InRange(homeGate.X1, homeGate.X2));
+        Assert.That(player.SelectedCharacter.PositionY, Is.InRange(homeGate.Y1, homeGate.Y2));
+        Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.ChangingMap));
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IMapChangePlugIn>()!).Verify(p => p.MapChangeAsync(), Times.Once);
+    }
+
+    /// <summary>
+    /// Verifies that a reset with <see cref="ResetConfiguration.MoveHome"/> and logout saves the position at the
+    /// safezone of the home map, where the character enters the game the next time, without a warp.
+    /// </summary>
+    [Test]
+    public async Task MoveHomeWithLogoutSavesHomePositionAsync()
+    {
+        var (player, homeGate) = await CreatePlayerWithHomeMapAsync().ConfigureAwait(false);
+        var configuration = this.CreateConfiguration(new ItemDefinition { Name = "Jewel of Creation", Group = 14, Number = 22, Width = 1, Height = 1 });
+        configuration.RequiredResetItem = null;
+        configuration.MoveHome = true;
+        configuration.LogOut = true;
+        player.GameContext.FeaturePlugIns.AddPlugIn(new ResetFeaturePlugIn { Configuration = configuration }, true);
+        // The logout clears the selected character and the view plug-ins of the player.
+        var character = player.SelectedCharacter!;
+        var mapChangePlugIn = Mock.Get(player.ViewPlugIns.GetPlugIn<IMapChangePlugIn>()!);
+
+        await new ResetCharacterAction(player).ResetCharacterAsync().ConfigureAwait(false);
+
+        Assert.That(character.LevelUpPoints, Is.EqualTo(800), "The reset didn't happen.");
+        Assert.That(character.CurrentMap, Is.SameAs(homeGate.Map));
+        Assert.That(character.PositionX, Is.InRange(homeGate.X1, homeGate.X2));
+        Assert.That(character.PositionY, Is.InRange(homeGate.Y1, homeGate.Y2));
+        mapChangePlugIn.Verify(p => p.MapChangeAsync(), Times.Never);
+    }
+
+    private static async ValueTask<(Player Player, ExitGate HomeGate)> CreatePlayerWithHomeMapAsync()
+    {
+        var gameConfiguration = PlayerTestHelper.CreateGameConfiguration();
+        var homeMap = new Mock<GameMapDefinition>();
+        homeMap.SetupAllProperties();
+        homeMap.Setup(m => m.DropItemGroups).Returns(new List<DropItemGroup>());
+        homeMap.Setup(m => m.MonsterSpawns).Returns(new List<MonsterSpawnArea>());
+        homeMap.Setup(m => m.ExitGates).Returns(new List<ExitGate>());
+        homeMap.Object.Number = 1;
+        homeMap.Object.TerrainData = new byte[ushort.MaxValue + 3];
+        var homeGate = new ExitGate { Map = homeMap.Object, X1 = 130, X2 = 132, Y1 = 120, Y2 = 122, IsSpawnGate = true };
+        homeMap.Object.ExitGates.Add(homeGate);
+        gameConfiguration.Maps.Add(homeMap.Object);
+
+        var mapInitializer = new MapInitializer(gameConfiguration, new NullLogger<MapInitializer>(), NullDropGenerator.Instance, null);
+        var gameContext = new GameContext(gameConfiguration, new InMemoryPersistenceContextProvider(), mapInitializer, new NullLoggerFactory(), new PlugInManager(null, new NullLoggerFactory(), null, null), NullDropGenerator.Instance, new ConfigurationChangeMediator());
+        mapInitializer.PlugInManager = gameContext.PlugInManager;
+        mapInitializer.PathFinderPool = gameContext.PathFinderPool;
+        var player = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        player.Attributes![Stats.Level] = 400;
+        player.Money = 1_000;
+        Mock.Get(player.SelectedCharacter!.CharacterClass!).Setup(c => c.HomeMap).Returns(homeMap.Object);
+        Assume.That(player.SelectedCharacter.CurrentMap, Is.Not.SameAs(homeMap.Object));
+        return (player, homeGate);
     }
 
     private static async ValueTask AddRequiredItemsAsync(Player player, ItemDefinition requiredItem, int count)

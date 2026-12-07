@@ -1090,6 +1090,20 @@
   <data name="DevilSquareRewardTiersUpdatePlugIn_Description" xml:space="preserve">
     <value>Konfiguriert die Belohnungen des Devil Square in Stufen, sodass jeder platzierte Spieler eine Belohnung erhält statt nur die Ränge 1 bis 4: bis zu sechs Spieler nach Rang, bei mehr Spielern nach Rang-Prozentsatz. Die Beträge der Ränge 1 bis 4 bleiben als Beträge der Stufen 1 bis 4 erhalten.</value>
   </data>
+  <data name="AddMossMerchantUpdatePlugIn_Name" xml:space="preserve"><value>Moss den Glücksspieler hinzufügen</value></data>
+  <data name="AddMossMerchantUpdatePlugIn_Description" xml:space="preserve"><value>Fügt die Shop-Gegenstände, den Shop und das Moos-Fenster von Moss dem Glücksspieler (492) hinzu, lässt ihn vom Moos-Händler-Plugin spawnen und korrigiert die veralteten Namen der seltenen Belohnungsgegenstände. Angepasste Shops, Fenster, Spawn-Auslöser und Namen bleiben erhalten.</value></data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Name" xml:space="preserve">
+    <value>Fertigkeitsverhalten als Daten</value>
+  </data>
+  <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
+    <value>Dieses Update verschiebt die Explosion von Fire Scream sowie die Ziele und Treffer von Dark Side aus dem Servercode in die Fertigkeitsdaten und entfernt die Konfiguration des Fire-Scream-Plug-ins, das dies bisher erledigt hat.</value>
+  </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Name" xml:space="preserve">
+    <value>Tore von Tarkan und Ikarus hinzufügen</value>
+  </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
+    <value>Fügt die Tore zwischen Atlans und Tarkan sowie zwischen dem Verlorenen Turm und Ikarus hinzu, das Ankunftstor von Tarkan und die Warp-Einträge nach Devias 2 bis 4, Atlans 1 bis 3, Tarkan 1 und 2 sowie Ikarus. Ohne sie waren Tarkan und Ikarus nicht erreichbar.</value>
+  </data>
   <data name="FixSkillBehaviorUpdatePlugInBase_Name" xml:space="preserve">
     <value>Verhalten von Rage-Fighter-Fähigkeiten korrigieren</value>
   </data>

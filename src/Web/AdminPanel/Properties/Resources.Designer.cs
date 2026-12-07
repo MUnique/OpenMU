@@ -2497,7 +2497,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Activate or deactivate maps, character classes, monsters, items and mini games, e.g. to restrict the game to the content of a certain season. Inactive entries stay in the configuration, but are not available in the game. Monsters which are already spawned remain until the game server is restarted..
+        ///   Looks up a localized string similar to Activate or deactivate maps, character classes, monsters, items, mini games, skills and quests, e.g. to restrict the game to the content of a certain season. Inactive entries stay in the configuration, but are not available in the game. Monsters which are already spawned remain until the game server is restarted..
         /// </summary>
         public static string ContentActivationDescription {
             get {
@@ -6494,6 +6494,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
                 return ResourceManager.GetString("MiniGames", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Quests.
+        /// </summary>
+        public static string Quests {
+            get {
+                return ResourceManager.GetString("Quests", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to Mini game &apos;{0}&apos;.
@@ -6717,6 +6726,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string NoChangesSaved {
             get {
                 return ResourceManager.GetString("NoChangesSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} item(s) without a chosen item definition were not saved..
+        /// </summary>
+        public static string ItemsWithoutDefinitionNotSaved {
+            get {
+                return ResourceManager.GetString("ItemsWithoutDefinitionNotSaved", resourceCulture);
             }
         }
         

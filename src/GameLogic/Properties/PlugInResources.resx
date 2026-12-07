@@ -465,12 +465,6 @@
   <data name="EarthShakeSkillPlugIn_Description" xml:space="preserve">
     <value>Handles the earth shake skill of the dark horse. Pushes the targets away from the attacker.</value>
   </data>
-  <data name="FireScreamSkillPlugIn_Name" xml:space="preserve">
-    <value>Fire scream skill</value>
-  </data>
-  <data name="FireScreamSkillPlugIn_Description" xml:space="preserve">
-    <value>Handles the fire scream skill of the dark lord class. Based on a chance, it does an additional damage (explosion) to any targets in a radius which origin is the target itself.</value>
-  </data>
   <data name="ForceSkillAction_Name" xml:space="preserve">
     <value>ForceSkillAction</value>
   </data>
@@ -2320,5 +2314,161 @@
   </data>
   <data name="TalismanOfMobilityConsumeHandlerPlugIn_Description" xml:space="preserve">
     <value>Plugin which handles the Talisman of Mobility. The first usage saves the place of the character, the second one warps it back to the saved place.</value>
+  </data>
+  <data name="MossMerchantPlugIn_Name" xml:space="preserve">
+    <value>Moss Merchant</value>
+  </data>
+  <data name="MossMerchantPlugIn_Description" xml:space="preserve">
+    <value>Lets the Moss the Gambler merchant appear at the times of the timetable and removes him after the configured duration. While he is there, buying an item of his shop gives a random reward of its category. The rewards and the price are edited in the collapsed "Rewards and price" section of this configuration.</value>
+  </data>
+  <data name="MossMerchantConfiguration_Price_Caption" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="MossMerchantConfiguration_RewardGroups_Caption" xml:space="preserve">
+    <value>Reward groups</value>
+  </data>
+  <data name="MossMerchantConfiguration_RewardGroups_Description" xml:space="preserve">
+    <value>The possible rewards, one group for each item of the moss shop.</value>
+  </data>
+  <data name="MossRewardGroup_MossItemGroup_Caption" xml:space="preserve">
+    <value>Moss item group</value>
+  </data>
+  <data name="MossRewardGroup_MossItemGroup_Description" xml:space="preserve">
+    <value>The item group of the moss shop item which this group belongs to.</value>
+  </data>
+  <data name="MossRewardGroup_MossItemNumber_Caption" xml:space="preserve">
+    <value>Moss item number</value>
+  </data>
+  <data name="MossRewardGroup_MossItemNumber_Description" xml:space="preserve">
+    <value>The item number of the moss shop item which this group belongs to.</value>
+  </data>
+  <data name="MossRewardGroup_Rewards_Caption" xml:space="preserve">
+    <value>Rewards</value>
+  </data>
+  <data name="MossRewardGroup_Rewards_Description" xml:space="preserve">
+    <value>The rewards which can be won by buying the moss shop item.</value>
+  </data>
+  <data name="MossRewardItem_ItemGroup_Caption" xml:space="preserve">
+    <value>Item group</value>
+  </data>
+  <data name="MossRewardItem_ItemGroup_Description" xml:space="preserve">
+    <value>The item group of the reward.</value>
+  </data>
+  <data name="MossRewardItem_ItemNumber_Caption" xml:space="preserve">
+    <value>Item number</value>
+  </data>
+  <data name="MossRewardItem_ItemNumber_Description" xml:space="preserve">
+    <value>The item number of the reward.</value>
+  </data>
+  <data name="MossRewardItem_Weight_Caption" xml:space="preserve">
+    <value>Weight</value>
+  </data>
+  <data name="MossRewardItem_Weight_Description" xml:space="preserve">
+    <value>The weight of this outcome, relative to the other outcomes of the group.</value>
+  </data>
+  <data name="MossRewardItem_MinimumLevel_Caption" xml:space="preserve">
+    <value>Minimum level</value>
+  </data>
+  <data name="MossRewardItem_MinimumLevel_Description" xml:space="preserve">
+    <value>The minimum item level of the reward.</value>
+  </data>
+  <data name="MossRewardItem_MaximumLevel_Caption" xml:space="preserve">
+    <value>Maximum level</value>
+  </data>
+  <data name="MossRewardItem_MaximumLevel_Description" xml:space="preserve">
+    <value>The maximum item level of the reward.</value>
+  </data>
+  <data name="MossRewardItem_SkillChancePercentage_Caption" xml:space="preserve">
+    <value>Skill chance (%)</value>
+  </data>
+  <data name="MossRewardItem_SkillChancePercentage_Description" xml:space="preserve">
+    <value>The chance in percent that the reward has its skill, if the item can have one.</value>
+  </data>
+  <data name="MossRewardItem_LuckChancePercentage_Caption" xml:space="preserve">
+    <value>Luck chance (%)</value>
+  </data>
+  <data name="MossRewardItem_LuckChancePercentage_Description" xml:space="preserve">
+    <value>The chance in percent that the reward has the luck option, if the item can have it.</value>
+  </data>
+  <data name="MossRewardItem_AdditionalOptionChancePercentage_Caption" xml:space="preserve">
+    <value>Additional option chance (%)</value>
+  </data>
+  <data name="MossRewardItem_AdditionalOptionChancePercentage_Description" xml:space="preserve">
+    <value>The chance in percent that the reward has the additional option (+4, +8, +12), if the item can have it.</value>
+  </data>
+  <data name="MossRewardItem_MinimumAdditionalOptionLevel_Caption" xml:space="preserve">
+    <value>Minimum additional option level</value>
+  </data>
+  <data name="MossRewardItem_MinimumAdditionalOptionLevel_Description" xml:space="preserve">
+    <value>The minimum level of the additional option. One level stands for +4.</value>
+  </data>
+  <data name="MossRewardItem_MaximumAdditionalOptionLevel_Caption" xml:space="preserve">
+    <value>Maximum additional option level</value>
+  </data>
+  <data name="MossRewardItem_MaximumAdditionalOptionLevel_Description" xml:space="preserve">
+    <value>The maximum level of the additional option. One level stands for +4.</value>
+  </data>
+  <data name="MossRewardItem_ExcellentChancePercentage_Caption" xml:space="preserve">
+    <value>Excellent chance (%)</value>
+  </data>
+  <data name="MossRewardItem_ExcellentChancePercentage_Description" xml:space="preserve">
+    <value>The chance in percent that the reward has excellent options, if the item can have them.</value>
+  </data>
+  <data name="MossRewardItem_MinimumExcellentOptions_Caption" xml:space="preserve">
+    <value>Minimum excellent options</value>
+  </data>
+  <data name="MossRewardItem_MinimumExcellentOptions_Description" xml:space="preserve">
+    <value>The minimum number of excellent options if the excellent roll succeeds.</value>
+  </data>
+  <data name="MossRewardItem_MaximumExcellentOptions_Caption" xml:space="preserve">
+    <value>Maximum excellent options</value>
+  </data>
+  <data name="MossRewardItem_MaximumExcellentOptions_Description" xml:space="preserve">
+    <value>The maximum number of excellent options if the excellent roll succeeds. It is limited by the maximum number of excellent options of the item.</value>
+  </data>
+  <data name="MossRewardItem_Announce_Caption" xml:space="preserve">
+    <value>Announce</value>
+  </data>
+  <data name="MossRewardItem_Announce_Description" xml:space="preserve">
+    <value>If enabled, winning this reward is announced to the whole server and shown with fireworks.</value>
+  </data>
+  <data name="MossMerchantConfiguration_MerchantNumber_Name" xml:space="preserve">
+    <value>Merchant number</value>
+  </data>
+  <data name="MossMerchantConfiguration_MerchantNumber_Description" xml:space="preserve">
+    <value>The monster number of the moss merchant. Its spawn is the one of the maps which has this monster and the spawn trigger "Manually for event".</value>
+  </data>
+  <data name="MossMerchantSchedule_StartMessage" xml:space="preserve">
+    <value>The Moss Merchant has appeared!</value>
+  </data>
+  <data name="MossMerchantSchedule_EndMessage" xml:space="preserve">
+    <value>The Moss Merchant has departed!</value>
+  </data>
+  <data name="MossMerchantConfiguration_Defaults_Caption" xml:space="preserve">
+    <value>Default values</value>
+  </data>
+  <data name="MossMerchantConfiguration_Defaults_Description" xml:space="preserve">
+    <value>The values which all rewards use, unless a reward overrides them. Use the overrides of a reward only for values which differ.</value>
+  </data>
+  <data name="MossMerchantConfiguration_Editor_Caption" xml:space="preserve">
+    <value>Rewards and price</value>
+  </data>
+  <data name="MossMerchantConfiguration_Editor_Description" xml:space="preserve">
+    <value>The price of a gamble, the default values of all rewards and the rewards of each shop item. A reward only needs the values which differ from the default values.</value>
+  </data>
+  <data name="MossMerchantConfiguration_ResetToDefaults" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="MossMerchantConfiguration_ResetQuestion" xml:space="preserve">
+    <value>Replace the price, the default values and all rewards by the defaults? The changes are only saved when you save them.</value>
+  </data>
+  <data name="MossRewardItem_Overrides_Caption" xml:space="preserve">
+    <value>Overrides</value>
+  </data>
+  <data name="MossRewardItem_Overrides_Description" xml:space="preserve">
+    <value>Values which replace the default values for this reward. An empty field uses the default value, which is shown in it.</value>
+  </data>
+  <data name="MossRewardItem_ClearOverrides_Caption" xml:space="preserve">
+    <value>Use default values</value>
   </data>
 </root>

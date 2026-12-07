@@ -55,12 +55,13 @@ public static class ItemExchangeExport
     /// </summary>
     /// <remarks>
     /// A field has the client's key and meaning, e.g. the size, <c>width</c> and <c>height</c>, is
-    /// the cells the item takes in an item grid.
+    /// the cells the item takes in an item grid, and <c>maximumSockets</c> the sockets it can have.
     /// </remarks>
     internal static IReadOnlyList<ItemExchangeField> Fields { get; } =
     [
         NumberField("width", item => item.Width),
         NumberField("height", item => item.Height),
+        NumberField("maximumSockets", item => item.MaximumSockets),
     ];
 
     /// <summary>

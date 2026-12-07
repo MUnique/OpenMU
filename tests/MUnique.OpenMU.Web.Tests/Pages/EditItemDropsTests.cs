@@ -92,6 +92,10 @@ public class EditItemDropsTests
         var addButton = cut.FindAll("button").First(button => button.TextContent.Contains("Add drop item group"));
         addButton.Click();
 
-        Assert.That(this._map.DropItemGroups, Has.Count.EqualTo(1));
+        // The click starts an asynchronous event handler; wait for its state change instead of
+        // asserting immediately after the click.
+        cut.WaitForAssertion(
+            () => Assert.That(this._map.DropItemGroups, Has.Count.EqualTo(1)),
+            TimeSpan.FromSeconds(10));
     }
 }

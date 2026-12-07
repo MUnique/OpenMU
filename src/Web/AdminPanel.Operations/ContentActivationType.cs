@@ -35,4 +35,14 @@ public enum ContentActivationType
     /// The mini games (<see cref="MiniGameDefinition"/>).
     /// </summary>
     MiniGames,
+
+    /// <summary>
+    /// The skills (<see cref="Skill"/>).
+    /// </summary>
+    Skills,
+
+    /// <summary>
+    /// The quests (<see cref="DataModel.Configuration.Quests.QuestDefinition"/>).
+    /// </summary>
+    Quests,
 }

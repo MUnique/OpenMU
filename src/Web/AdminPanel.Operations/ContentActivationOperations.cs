@@ -13,7 +13,7 @@ using MUnique.OpenMU.Persistence.AdminAuth;
 
 /// <summary>
 /// Lists, activates and deactivates the content of the game configuration (maps, character classes,
-/// monsters, items and mini games), e.g. to restrict the game to the content of a season.
+/// monsters, items, mini games, skills and quests), e.g. to restrict the game to the content of a season.
 /// The panel and the agents share these operations, including preview, confirmation and audit.
 /// </summary>
 /// <param name="persistence">The persistence provider.</param>
@@ -162,6 +162,17 @@ public sealed class ContentActivationOperations(IPersistenceContextProvider pers
         {
             yield return new(new(ContentActivationType.MiniGames, miniGame.GetId(), $"{miniGame.Type} {miniGame.GameLevel}", miniGame.Name.ToString() ?? string.Empty, miniGame.IntroducedIn, miniGame.IsActive), value => miniGame.IsActive = value);
         }
+
+        foreach (var skill in configuration.Skills.OrderBy(s => s.Number))
+        {
+            yield return new(new(ContentActivationType.Skills, skill.GetId(), $"{skill.Number}", skill.Name.ToString() ?? string.Empty, skill.IntroducedIn, skill.IsActive), value => skill.IsActive = value);
+        }
+
+        foreach (var quest in configuration.Monsters.SelectMany(m => m.Quests).Distinct().OrderBy(q => q.Group).ThenBy(q => q.Number).ThenBy(q => q.QualifiedCharacter?.Number))
+        {
+            var key = quest.QualifiedCharacter is { } characterClass ? $"{quest.Group}/{quest.Number}/{characterClass.Number}" : $"{quest.Group}/{quest.Number}";
+            yield return new(new(ContentActivationType.Quests, quest.GetId(), key, quest.Name.ToString() ?? string.Empty, quest.IntroducedIn, quest.IsActive), value => quest.IsActive = value);
+        }
     }
 
     /// <summary>Creates the diff of the changed entries, grouped by their type.</summary>
@@ -220,7 +231,7 @@ public sealed class ContentActivationOperations(IPersistenceContextProvider pers
         var content = Enumerate(config).ToList();
         if (requiredIds is not null && requiredIds.Except(content.Select(c => c.Entry.Id)).Any())
         {
-            throw new AdminOperationException("Every identifier must belong to a map, character class, monster, item or mini game of the active game configuration. Use content_list.", AdminOperationErrorKind.InvalidInput);
+            throw new AdminOperationException("Every identifier must belong to a map, character class, monster, item, mini game, skill or quest of the active game configuration. Use content_list.", AdminOperationErrorKind.InvalidInput);
         }
 
         var changes = content.Where(c => getRequestedState(c) is { } requested && requested != c.Entry.IsActive).ToList();

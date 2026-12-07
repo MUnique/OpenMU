@@ -415,12 +415,6 @@
   <data name="EarthShakeSkillPlugIn_Description" xml:space="preserve">
     <value>处理黑王马的地裂技能，将目标击退。</value>
   </data>
-  <data name="FireScreamSkillPlugIn_Name" xml:space="preserve">
-    <value>火舞旋风技能</value>
-  </data>
-  <data name="FireScreamSkillPlugIn_Description" xml:space="preserve">
-    <value>处理圣导师的火舞旋风技能，有概率对目标周围一定范围内的目标造成额外爆炸伤害。</value>
-  </data>
   <data name="ForceSkillAction_Name" xml:space="preserve">
     <value>冲击技能</value>
   </data>
@@ -1914,5 +1908,161 @@
   </data>
   <data name="InventoryUsedItemIdentifier_ExclusiveGroup_Description" xml:space="preserve">
     <value>同一互斥组中同时只能使用一个物品，例如鹰雕像或山羊雕像。为 0 时，只排除同一定义的其他物品。</value>
+  </data>
+  <data name="MossMerchantPlugIn_Name" xml:space="preserve">
+    <value>苔藓商人</value>
+  </data>
+  <data name="MossMerchantPlugIn_Description" xml:space="preserve">
+    <value>让赌徒苔藓商人在时间表规定的时间出现，并在配置的持续时间结束后移除。他在场期间，购买其商店中的物品会获得对应类别的随机奖励。奖励和价格在此配置中折叠的“奖励与价格”区域中编辑。</value>
+  </data>
+  <data name="MossMerchantConfiguration_Price_Caption" xml:space="preserve">
+    <value>价格</value>
+  </data>
+  <data name="MossMerchantConfiguration_RewardGroups_Caption" xml:space="preserve">
+    <value>奖励组</value>
+  </data>
+  <data name="MossMerchantConfiguration_RewardGroups_Description" xml:space="preserve">
+    <value>可能的奖励，苔藓商店的每件物品对应一个组。</value>
+  </data>
+  <data name="MossRewardGroup_MossItemGroup_Caption" xml:space="preserve">
+    <value>苔藓物品组</value>
+  </data>
+  <data name="MossRewardGroup_MossItemGroup_Description" xml:space="preserve">
+    <value>此奖励组所属的苔藓商店物品的物品组。</value>
+  </data>
+  <data name="MossRewardGroup_MossItemNumber_Caption" xml:space="preserve">
+    <value>苔藓物品编号</value>
+  </data>
+  <data name="MossRewardGroup_MossItemNumber_Description" xml:space="preserve">
+    <value>此奖励组所属的苔藓商店物品的物品编号。</value>
+  </data>
+  <data name="MossRewardGroup_Rewards_Caption" xml:space="preserve">
+    <value>奖励</value>
+  </data>
+  <data name="MossRewardGroup_Rewards_Description" xml:space="preserve">
+    <value>购买苔藓商店物品可能获得的奖励。</value>
+  </data>
+  <data name="MossRewardItem_ItemGroup_Caption" xml:space="preserve">
+    <value>物品组</value>
+  </data>
+  <data name="MossRewardItem_ItemGroup_Description" xml:space="preserve">
+    <value>奖励的物品组。</value>
+  </data>
+  <data name="MossRewardItem_ItemNumber_Caption" xml:space="preserve">
+    <value>物品编号</value>
+  </data>
+  <data name="MossRewardItem_ItemNumber_Description" xml:space="preserve">
+    <value>奖励的物品编号。</value>
+  </data>
+  <data name="MossRewardItem_Weight_Caption" xml:space="preserve">
+    <value>权重</value>
+  </data>
+  <data name="MossRewardItem_Weight_Description" xml:space="preserve">
+    <value>此结果相对于组内其他结果的权重。</value>
+  </data>
+  <data name="MossRewardItem_MinimumLevel_Caption" xml:space="preserve">
+    <value>最低等级</value>
+  </data>
+  <data name="MossRewardItem_MinimumLevel_Description" xml:space="preserve">
+    <value>奖励的最低物品等级。</value>
+  </data>
+  <data name="MossRewardItem_MaximumLevel_Caption" xml:space="preserve">
+    <value>最高等级</value>
+  </data>
+  <data name="MossRewardItem_MaximumLevel_Description" xml:space="preserve">
+    <value>奖励的最高物品等级。</value>
+  </data>
+  <data name="MossRewardItem_SkillChancePercentage_Caption" xml:space="preserve">
+    <value>技能几率（%）</value>
+  </data>
+  <data name="MossRewardItem_SkillChancePercentage_Description" xml:space="preserve">
+    <value>奖励带有技能的几率（百分比），前提是该物品可以带技能。</value>
+  </data>
+  <data name="MossRewardItem_LuckChancePercentage_Caption" xml:space="preserve">
+    <value>幸运几率（%）</value>
+  </data>
+  <data name="MossRewardItem_LuckChancePercentage_Description" xml:space="preserve">
+    <value>奖励带有幸运属性的几率（百分比），前提是该物品可以带幸运。</value>
+  </data>
+  <data name="MossRewardItem_AdditionalOptionChancePercentage_Caption" xml:space="preserve">
+    <value>追加属性几率（%）</value>
+  </data>
+  <data name="MossRewardItem_AdditionalOptionChancePercentage_Description" xml:space="preserve">
+    <value>奖励带有追加属性（+4、+8、+12）的几率（百分比），前提是该物品可以带追加属性。</value>
+  </data>
+  <data name="MossRewardItem_MinimumAdditionalOptionLevel_Caption" xml:space="preserve">
+    <value>追加属性最低等级</value>
+  </data>
+  <data name="MossRewardItem_MinimumAdditionalOptionLevel_Description" xml:space="preserve">
+    <value>追加属性的最低等级。每一级代表 +4。</value>
+  </data>
+  <data name="MossRewardItem_MaximumAdditionalOptionLevel_Caption" xml:space="preserve">
+    <value>追加属性最高等级</value>
+  </data>
+  <data name="MossRewardItem_MaximumAdditionalOptionLevel_Description" xml:space="preserve">
+    <value>追加属性的最高等级。每一级代表 +4。</value>
+  </data>
+  <data name="MossRewardItem_ExcellentChancePercentage_Caption" xml:space="preserve">
+    <value>卓越几率（%）</value>
+  </data>
+  <data name="MossRewardItem_ExcellentChancePercentage_Description" xml:space="preserve">
+    <value>奖励带有卓越属性的几率（百分比），前提是该物品可以带卓越属性。</value>
+  </data>
+  <data name="MossRewardItem_MinimumExcellentOptions_Caption" xml:space="preserve">
+    <value>最少卓越属性数</value>
+  </data>
+  <data name="MossRewardItem_MinimumExcellentOptions_Description" xml:space="preserve">
+    <value>卓越判定成功时的最少卓越属性数量。</value>
+  </data>
+  <data name="MossRewardItem_MaximumExcellentOptions_Caption" xml:space="preserve">
+    <value>最多卓越属性数</value>
+  </data>
+  <data name="MossRewardItem_MaximumExcellentOptions_Description" xml:space="preserve">
+    <value>卓越判定成功时的最多卓越属性数量，受该物品最大卓越属性数量的限制。</value>
+  </data>
+  <data name="MossRewardItem_Announce_Caption" xml:space="preserve">
+    <value>全服公告</value>
+  </data>
+  <data name="MossRewardItem_Announce_Description" xml:space="preserve">
+    <value>启用后，赢得此奖励时会向全服公告并显示烟花效果。</value>
+  </data>
+  <data name="MossMerchantConfiguration_MerchantNumber_Name" xml:space="preserve">
+    <value>商人编号</value>
+  </data>
+  <data name="MossMerchantConfiguration_MerchantNumber_Description" xml:space="preserve">
+    <value>苔藓商人的怪物编号。其刷新点为拥有该怪物且触发方式为“活动手动”的地图刷新点。</value>
+  </data>
+  <data name="MossMerchantSchedule_StartMessage" xml:space="preserve">
+    <value>苔藓商人出现了！</value>
+  </data>
+  <data name="MossMerchantSchedule_EndMessage" xml:space="preserve">
+    <value>苔藓商人离开了！</value>
+  </data>
+  <data name="MossMerchantConfiguration_Defaults_Caption" xml:space="preserve">
+    <value>默认值</value>
+  </data>
+  <data name="MossMerchantConfiguration_Defaults_Description" xml:space="preserve">
+    <value>所有奖励使用的值，除非某个奖励覆盖它们。仅对不同的值使用奖励的覆盖设置。</value>
+  </data>
+  <data name="MossMerchantConfiguration_Editor_Caption" xml:space="preserve">
+    <value>奖励与价格</value>
+  </data>
+  <data name="MossMerchantConfiguration_Editor_Description" xml:space="preserve">
+    <value>一次赌博的价格、所有奖励的默认值以及每件商店物品的奖励。奖励只需填写与默认值不同的值。</value>
+  </data>
+  <data name="MossMerchantConfiguration_ResetToDefaults" xml:space="preserve">
+    <value>恢复默认</value>
+  </data>
+  <data name="MossMerchantConfiguration_ResetQuestion" xml:space="preserve">
+    <value>用默认值替换价格、默认值和所有奖励吗？只有保存后更改才会生效。</value>
+  </data>
+  <data name="MossRewardItem_Overrides_Caption" xml:space="preserve">
+    <value>覆盖设置</value>
+  </data>
+  <data name="MossRewardItem_Overrides_Description" xml:space="preserve">
+    <value>替换此奖励默认值的值。空字段使用其中显示的默认值。</value>
+  </data>
+  <data name="MossRewardItem_ClearOverrides_Caption" xml:space="preserve">
+    <value>使用默认值</value>
   </data>
 </root>

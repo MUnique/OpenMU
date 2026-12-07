@@ -1087,4 +1087,10 @@ Inventarerweiterungen: {18}</value>
   <data name="LordsMixLimitReached" xml:space="preserve">
     <value>Das Limit des Lord's Mix ist erreicht; er kann im nächsten Zeitraum wieder verwendet werden.</value>
   </data>
+  <data name="MossMerchantHasNoReward" xml:space="preserve">
+    <value>Der Händler hat gerade keine Belohnung für dich.</value>
+  </data>
+  <data name="MossMerchantRareReward" xml:space="preserve">
+    <value>{0} hat bei Moss dem Spieler einen seltenen Gegenstand gewonnen!</value>
+  </data>
 </root>

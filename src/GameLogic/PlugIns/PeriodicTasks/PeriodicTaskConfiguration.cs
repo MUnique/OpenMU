@@ -113,15 +113,21 @@ public class PeriodicTaskConfiguration
     /// <returns>The next start time, in UTC; or <see langword="null"/>, if the timetable is empty.</returns>
     public DateTime? GetNextStartUtc(DateTime utcNow, TimeZoneInfo serverTimeZone)
     {
+        if (this.Timetable.Count == 0)
+        {
+            return null;
+        }
+
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utcNow, serverTimeZone));
         DateTime? result = null;
 
         // Today, the remaining times of the timetable can still come; otherwise the first one of tomorrow.
-        foreach (var date in new[] { today, today.AddDays(1) })
+        for (var dayOffset = 0; dayOffset <= 1; dayOffset++)
         {
+            var date = today.AddDays(dayOffset);
             foreach (var time in this.Timetable)
             {
-                var startUtc = TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(time, DateTimeKind.Unspecified), serverTimeZone);
+                var startUtc = ToUtc(date, time, serverTimeZone);
                 if (startUtc > utcNow && (result is null || startUtc < result))
                 {
                     result = startUtc;
@@ -130,5 +136,52 @@ public class PeriodicTaskConfiguration
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Gets the end of the appearance which is active at the specified time.
+    /// </summary>
+    /// <param name="utcNow">The current time, in UTC.</param>
+    /// <param name="serverTimeZone">The time zone in which the times of the timetable are defined.</param>
+    /// <returns>The end of the appearance, in UTC; or <see langword="null"/> if no appearance is active at this time.</returns>
+    public DateTime? GetActiveWindowEndUtc(DateTime utcNow, TimeZoneInfo serverTimeZone)
+    {
+        if (this.Timetable.Count == 0 || this.TaskDuration <= TimeSpan.Zero)
+        {
+            return null;
+        }
+
+        var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(utcNow, serverTimeZone));
+        DateTime? latestEnd = null;
+
+        // Yesterday as well, because an appearance can last over midnight.
+        for (var dayOffset = -1; dayOffset <= 0; dayOffset++)
+        {
+            var date = today.AddDays(dayOffset);
+            foreach (var time in this.Timetable)
+            {
+                var startUtc = ToUtc(date, time, serverTimeZone);
+                if (startUtc > utcNow)
+                {
+                    continue;
+                }
+
+                var endUtc = startUtc.Add(this.TaskDuration);
+                if (utcNow < endUtc && (latestEnd is null || endUtc > latestEnd))
+                {
+                    latestEnd = endUtc;
+                }
+            }
+        }
+
+        return latestEnd;
+    }
+
+    private static DateTime ToUtc(DateOnly date, TimeOnly time, TimeZoneInfo serverTimeZone)
+    {
+        var local = date.ToDateTime(time, DateTimeKind.Unspecified);
+        return serverTimeZone.IsInvalidTime(local)
+            ? DateTime.SpecifyKind(local - serverTimeZone.BaseUtcOffset, DateTimeKind.Utc)
+            : TimeZoneInfo.ConvertTimeToUtc(local, serverTimeZone);
     }
 }

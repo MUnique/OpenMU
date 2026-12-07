@@ -44,6 +44,27 @@ public class LearnablesConsumeHandlerPlugInTest
     }
 
     /// <summary>
+    /// Tests that an inactive skill isn't learned, and its item isn't consumed.
+    /// </summary>
+    [Test]
+    public async ValueTask InactiveSkillIsNotLearnedAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var skill = CreateSkill(1, 10);
+        skill.IsActive = false;
+        var scroll = await AddItemAsync(player, CreateItemDefinition(15, 0, skill, player), 0).ConfigureAwait(false);
+
+        var consumed = await new LearnablesConsumeHandlerPlugIn().ConsumeItemAsync(player, scroll, null, FruitUsage.Undefined).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(consumed, Is.False);
+            Assert.That(player.SkillList!.ContainsSkill((ushort)skill.Number), Is.False);
+            Assert.That(scroll.Durability, Is.EqualTo(1));
+        });
+    }
+
+    /// <summary>
     /// Tests that the Orb of Summoning requires the requirements of the skill of its item level.
     /// </summary>
     /// <param name="itemLevel">The level of the orb.</param>

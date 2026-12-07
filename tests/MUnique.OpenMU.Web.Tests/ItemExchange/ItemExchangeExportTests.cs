@@ -357,6 +357,30 @@ public sealed class ItemExchangeExportTests
         Assert.That(items[2].GetProperty("height").GetInt32(), Is.EqualTo(3));
     }
 
+    /// <summary>
+    /// Tests the sockets: <c>maximumSockets</c> is the item's, e.g. 5 for the Flamberge, and left out
+    /// for an item without sockets, as the client's files leave it out.
+    /// </summary>
+    [Test]
+    public void SocketsAreTheItemsMaximumSockets()
+    {
+        using var file = Parse(ItemExchangeExport.Write(this._seasonSixConfiguration, ItemExchangeExport.ClientGameVersion));
+        var items = file.RootElement.GetProperty("items").EnumerateArray().ToList();
+        var exported = ItemExchangeExport.GetExportedItems(this._seasonSixConfiguration).ToList();
+
+        Assert.That(ItemExchangeExport.Fields.Select(field => field.Key), Contains.Item("maximumSockets"));
+        Assert.That(items, Has.Count.EqualTo(exported.Count));
+        foreach (var (definition, item) in exported.Zip(items))
+        {
+            Assert.That(GetNumberOrZero(item, "maximumSockets"), Is.EqualTo(definition.MaximumSockets), $"sockets of {definition.Group},{definition.Number}");
+        }
+
+        var flamberge = items.First(item => item.GetProperty("group").GetInt32() == 0 && item.GetProperty("number").GetInt32() == 26);
+        Assert.That(flamberge.GetProperty("maximumSockets").GetInt32(), Is.EqualTo(5));
+        var kris = items.First(item => item.GetProperty("group").GetInt32() == 0 && item.GetProperty("number").GetInt32() == 0);
+        Assert.That(kris.TryGetProperty("maximumSockets", out _), Is.False);
+    }
+
     private static JsonDocument Parse(byte[] file) => JsonDocument.Parse(file);
 
     private static List<(int Group, int Number)> GetItemKeys(byte[] file)

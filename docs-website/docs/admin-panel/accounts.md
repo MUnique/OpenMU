@@ -102,10 +102,12 @@ The **Learned Skills** of a character are split into two parts:
 
 Below each master skill name you see the skills it requires (`↑`). Like in the
 game, a master skill needs its required skills and a skill of the previous rank
-at level 10 or higher. Skills whose requirements are not met yet are dimmed; a
-skill which has a level although its requirements are not met gets a red dashed
-border. The admin panel doesn't prevent this, so you can fix inconsistent data
-in any order.
+at level 10 or higher. A required skill which the character's class can't learn
+is ignored, so one master skill can be shared by several classes even when only
+one of them needs the prerequisite. Skills whose requirements are not met yet
+are dimmed; a skill which has a level although its requirements are not met gets
+a red dashed border. The admin panel doesn't prevent this, so you can fix
+inconsistent data in any order.
 
 Changing a level by hand does not change the character's **Master Level Up
 Points**. **Reset Master Skill Tree** removes all master skills after a
