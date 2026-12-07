@@ -666,12 +666,12 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext
         void AddState(object entity)
         {
             var entry = this.Context.Entry(entity);
-            var state = entry.State switch
+            var state = entry.State;
+            if (state == EntityState.Detached)
             {
                 // An object without a key was never saved; with a key, we assume it was saved, like Attach does.
-                EntityState.Detached => entry.IsKeySet ? EntityState.Unchanged : EntityState.Added,
-                _ => entry.State,
-            };
+                state = entry.IsKeySet ? EntityState.Unchanged : EntityState.Added;
+            }
 
             states.Add((entity, state));
         }
