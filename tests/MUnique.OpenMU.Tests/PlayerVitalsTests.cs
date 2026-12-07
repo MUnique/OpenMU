@@ -359,11 +359,9 @@ public class PlayerVitalsTests
         player.Attributes[Stats.CurrentShield] = 0;
         player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
 
-        var changes = player.Vitals.Scale(Stats.CurrentHealth, 0.8f);
-
         Assert.Multiple(() =>
         {
-            Assert.That(changes, Is.Empty);
+            Assert.That(player.Vitals.Scale(Stats.CurrentHealth, 0.8f), Is.Empty);
             Assert.That(player.Attributes[Stats.CurrentHealth], Is.Zero);
         });
     }
