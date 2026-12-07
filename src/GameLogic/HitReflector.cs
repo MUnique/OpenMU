@@ -17,8 +17,9 @@ internal static class HitReflector
     /// <param name="defender">The defender which reflects the damage.</param>
     /// <param name="attacker">The attacker which receives the reflected damage.</param>
     /// <param name="damage">The damage to reflect.</param>
-    public static void ReflectAfterDelay(Player defender, IAttackable attacker, float damage)
-        => _ = ReflectAfterDelayAsync(defender, attacker, damage, DefaultDelay, TimeProvider.System);
+    /// <param name="timeProvider">The time provider which provides the delay.</param>
+    public static void ReflectAfterDelay(Player defender, IAttackable attacker, float damage, TimeProvider? timeProvider = null)
+        => _ = ReflectAfterDelayAsync(defender, attacker, damage, DefaultDelay, timeProvider ?? TimeProvider.System);
 
     /// <summary>
     /// Reflects the damage to the attacker after the specified delay, but only if it's still alive then.

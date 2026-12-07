@@ -800,57 +800,6 @@ public static class AttackableExtensions
         return defender.Attributes[Stats.DefenseRatePvm] + defender.Attributes[Stats.IncreaseBlockBonus];
     }
 
-    /// <summary>
-    /// Restores the specified current value on the target. It delegates to the writer of the concrete
-    /// attackable type, so that the NPC health is restored through its own atomic writer.
-    /// </summary>
-    /// <param name="target">The attackable whose value is restored.</param>
-    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
-    /// <param name="amount">The amount to add.</param>
-    public static async ValueTask RestoreAsync(this IAttackable target, AttributeDefinition currentAttribute, double amount)
-    {
-        switch (target)
-        {
-            case Player player:
-                await player.RestoreAsync(currentAttribute, amount).ConfigureAwait(false);
-                break;
-            case AttackableNpcBase npc:
-                await npc.RestoreAttributeAsync(currentAttribute, amount).ConfigureAwait(false);
-                break;
-            default:
-                var attributes = target.Attributes;
-                var maximumAttribute = Stats.IntervalRegenerationAttributes
-                    .FirstOrDefault(regeneration => regeneration.CurrentAttribute == currentAttribute)?.MaximumAttribute;
-                attributes[currentAttribute] = maximumAttribute is { } maximum
-                    ? Math.Min(attributes[currentAttribute] + (float)amount, attributes[maximum])
-                    : attributes[currentAttribute] + (float)amount;
-                break;
-        }
-    }
-
-    /// <summary>
-    /// Scales the specified current value on the target. It delegates to the writer of the concrete
-    /// attackable type, so that the NPC health keeps its living minimum.
-    /// </summary>
-    /// <param name="target">The attackable whose value is scaled.</param>
-    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
-    /// <param name="factor">The factor to apply.</param>
-    public static async ValueTask ScaleAsync(this IAttackable target, AttributeDefinition currentAttribute, float factor)
-    {
-        switch (target)
-        {
-            case Player player:
-                await player.ScaleAsync(currentAttribute, factor).ConfigureAwait(false);
-                break;
-            case AttackableNpcBase npc:
-                await npc.ScaleAttributeAsync(currentAttribute, factor).ConfigureAwait(false);
-                break;
-            default:
-                target.Attributes[currentAttribute] *= factor;
-                break;
-        }
-    }
-
     private static bool IsAttackSuccessfulTo(this IAttacker attacker, IAttackable defender)
     {
         var hitChance = attacker.GetHitChanceTo(defender);

@@ -232,6 +232,38 @@ internal sealed class PlayerMapTransitions
         player.ThrowNotInitializedProperty(player.SelectedCharacter is null, nameof(player.SelectedCharacter));
         player.SelectedCharacter.ThrowNotInitializedProperty(player.SelectedCharacter.CurrentMap is null, nameof(player.SelectedCharacter.CurrentMap));
 
+        if (player.TryGetVitals(out var vitals) && vitals.IsDeathOwned)
+        {
+            // The player died while the map change was in flight. Completing the change as if it
+            // were alive would leave a death-owned corpse looking alive at zero health, but ignoring
+            // it entirely strands the player on a loading screen forever, because CurrentMap stays
+            // null and the respawn task (which waits for a non-null map) never runs. Assign the map
+            // and add the player to it, so the already scheduled respawn can find it, while skipping
+            // the state advance and the revival.
+            player.Logger.LogDebug("Player {0} is dead during the map change; assigning the map without reviving.", player);
+
+            if (player.CurrentMap is null)
+            {
+                if (player.CurrentMiniGame is { } miniGame)
+                {
+                    player.CurrentMap = miniGame.Map;
+                }
+                else if (await this.GetMapToEnterAsync(player.SelectedCharacter!.CurrentMap).ConfigureAwait(false) is { } map)
+                {
+                    player.CurrentMap = map;
+                }
+                else
+                {
+                    await this.WarpToHomeMapAsync().ConfigureAwait(false);
+                    return;
+                }
+
+                await player.CurrentMap!.AddAsync(player).ConfigureAwait(false);
+            }
+
+            return;
+        }
+
         if (player.CurrentMap is not null)
         {
             // Guard against a repeated F3 12 (client ready after map change) packet.

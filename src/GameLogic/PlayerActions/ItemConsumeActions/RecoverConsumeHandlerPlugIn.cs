@@ -54,7 +54,7 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
     /// <param name="item">The item.</param>
     internal async ValueTask RecoverAsync(Player player, Item item)
     {
-        if (!player.TryGetVitals(out _) || player.Attributes is null)
+        if (!player.TryGetVitals(out _))
         {
             return;
         }

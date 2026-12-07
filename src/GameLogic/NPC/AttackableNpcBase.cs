@@ -196,14 +196,27 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         (this.Attributes as MonsterAttributeHolder)?.ApplyChanges();
     }
 
+    /// <inheritdoc />
+    public ValueTask RestoreAsync(AttributeDefinition currentAttribute, double amount)
+    {
+        this.RestoreAttribute(currentAttribute, amount);
+        return ValueTask.CompletedTask;
+    }
+
+    /// <inheritdoc />
+    public ValueTask ScaleAsync(AttributeDefinition currentAttribute, float factor)
+    {
+        this.ScaleAttribute(currentAttribute, factor);
+        return ValueTask.CompletedTask;
+    }
+
     /// <summary>
     /// Restores a current value of this NPC, e.g. by a regeneration skill. The health is restored
     /// through its own atomic writer, so it can't revive a dead NPC or exceed its maximum.
     /// </summary>
     /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
     /// <param name="amount">The amount to add.</param>
-    /// <returns>A task representing the asynchronous operation.</returns>
-    internal ValueTask RestoreAttributeAsync(AttributeDefinition currentAttribute, double amount)
+    internal void RestoreAttribute(AttributeDefinition currentAttribute, double amount)
     {
         if (currentAttribute == Stats.CurrentHealth)
         {
@@ -213,8 +226,6 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         {
             this.Attributes[currentAttribute] += (float)amount;
         }
-
-        return ValueTask.CompletedTask;
     }
 
     /// <summary>
@@ -223,22 +234,16 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     /// </summary>
     /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
     /// <param name="factor">The factor to apply.</param>
-    /// <returns>A task representing the asynchronous operation.</returns>
-    internal ValueTask ScaleAttributeAsync(AttributeDefinition currentAttribute, float factor)
+    internal void ScaleAttribute(AttributeDefinition currentAttribute, float factor)
     {
         if (currentAttribute == Stats.CurrentHealth)
         {
-            if (this.IsAlive && this.Health > 0)
-            {
-                this.Health = Math.Max(1, (int)(this.Health * factor));
-            }
+            this._health.Scale(factor, 1);
         }
         else
         {
             this.Attributes[currentAttribute] *= factor;
         }
-
-        return ValueTask.CompletedTask;
     }
 
     /// <inheritdoc/>

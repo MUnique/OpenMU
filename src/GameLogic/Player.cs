@@ -26,7 +26,9 @@ using MUnique.OpenMU.GameLogic.Views.Character;
 using MUnique.OpenMU.GameLogic.Views.Guild;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.MuHelper;
+using MUnique.OpenMU.GameLogic.Views.NPC;
 using MUnique.OpenMU.GameLogic.Views.Quest;
+using MUnique.OpenMU.GameLogic.Views.Trade;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Pathfinding;
@@ -805,9 +807,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <inheritdoc />
     public async ValueTask KillInstantlyAsync()
     {
-        if (!this.TryGetVitals(out var vitals) || this.Attributes is not { } attributes)
+        if (!this.TryGetInGame(out var vitals, out var attributes))
         {
-            throw this.NotInGameException();
+            return;
         }
 
         var hitInfo = new HitInfo((uint)attributes[Stats.CurrentHealth], (uint)attributes[Stats.CurrentShield], DamageAttributes.Undefined);
@@ -818,19 +820,23 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             return;
         }
 
-        this.RecordDeath(null, hitInfo, 0);
-        if (!await this.OnDeathAsync(null).ConfigureAwait(false))
-        {
-            vitals.RollbackDeath();
-        }
+        await this.ClaimDeathAsync(vitals, null, hitInfo, null).ConfigureAwait(false);
     }
+
+    /// <inheritdoc />
+    ValueTask IAttackable.RestoreAsync(AttributeDefinition currentAttribute, double amount)
+        => this.RestoreAsync(currentAttribute, amount);
+
+    /// <inheritdoc />
+    ValueTask IAttackable.ScaleAsync(AttributeDefinition currentAttribute, float factor)
+        => this.ScaleAsync(currentAttribute, factor);
 
     /// <inheritdoc/>
     public async ValueTask<HitInfo?> AttackByAsync(IAttacker attacker, SkillEntry? skill, bool isCombo, double damageFactor = 1.0, bool? isFinalStreakHit = null)
     {
-        if (!this.TryGetVitals(out var vitals) || this.Attributes is not { } attributes)
+        if (!this.TryGetInGame(out var vitals, out var attributes))
         {
-            throw this.NotInGameException();
+            return null;
         }
 
         if (!this.IsAlive
@@ -1529,6 +1535,20 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <summary>
+    /// Gets the vitals and the attributes of this player, if it is still in the game. Both are released
+    /// together, so a single check is enough.
+    /// </summary>
+    /// <param name="vitals">The vitals, if the character is still in the game.</param>
+    /// <param name="attributes">The attributes, if the character is still in the game.</param>
+    /// <returns><c>true</c>, if the character is still in the game; otherwise, <c>false</c>.</returns>
+    internal bool TryGetInGame([NotNullWhen(true)] out PlayerVitals? vitals, [NotNullWhen(true)] out IAttributeSystem? attributes)
+    {
+        vitals = this._vitals;
+        attributes = this.Attributes;
+        return vitals is not null && attributes is not null;
+    }
+
+    /// <summary>
     /// Is called after the player killed a <see cref="Player"/>.
     /// Increment PK Level.
     /// </summary>
@@ -1621,11 +1641,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             return;
         }
 
-        this.RecordDeath(null, default, 0);
-        if (!await this.OnDeathAsync(null).ConfigureAwait(false))
-        {
-            vitals.RollbackDeath();
-        }
+        var hitInfo = default(HitInfo);
+        await this.ClaimDeathAsync(vitals, null, hitInfo, null).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1684,7 +1701,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             // Setting the values to their maximums would make the character look alive while its
             // death is still owned, so hits would be rejected and restores ignored. Refuse instead
             // of leaving that inconsistent state behind.
-            this.Logger.LogWarning("Ignored setting the current values of {Player} to their maximums while its death is still owned.", this);
+            this.Logger.LogDebug("Ignored setting the current values of {Player} to their maximums while its death is still owned.", this);
             return ValueTask.CompletedTask;
         }
 
@@ -1968,11 +1985,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         if (commit.IsLethal)
         {
-            this.RecordDeath(attacker, hitInfo, skill?.Number ?? 0);
-            if (!await this.OnDeathAsync(attacker).ConfigureAwait(false))
-            {
-                vitals.RollbackDeath();
-            }
+            await this.ClaimDeathAsync(vitals, attacker, hitInfo, skill).ConfigureAwait(false);
         }
 
         if (hitInfo.Attributes.HasFlag(DamageAttributes.Poison)
@@ -2031,6 +2044,39 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <summary>
+    /// Takes ownership of a death which was already committed to the vitals and announces it. When the
+    /// announcement can't be made (e.g. the player can't reach <see cref="PlayerState.Dead"/>), the
+    /// ownership is rolled back so that a later hit can retry it.
+    /// </summary>
+    /// <param name="vitals">The vitals which committed the death.</param>
+    /// <param name="killer">The killer, if any.</param>
+    /// <param name="hitInfo">The final hit.</param>
+    /// <param name="skill">The skill which dealt the final hit.</param>
+    private async ValueTask ClaimDeathAsync(PlayerVitals vitals, IAttacker? killer, HitInfo hitInfo, Skill? skill)
+    {
+        this.RecordDeath(killer, hitInfo, skill?.Number ?? 0);
+        try
+        {
+            if (!await this.OnDeathAsync(killer).ConfigureAwait(false))
+            {
+                // Only the state advance can fail here; roll back the committed death so that a
+                // later hit can retry it.
+                vitals.RollbackDeath();
+                this.LastDeath = null;
+                this.Logger.LogWarning("Rolled back the death of {Player}, because it could not be announced.", this);
+            }
+        }
+        catch (Exception ex)
+        {
+            // A failure after the state already advanced to Dead must not undo the death: doing so
+            // would leave a dead player with an un-owned death, so regeneration and potions could
+            // heal it. LastDeath is left in place, because Died handlers may already have read it.
+            this.Logger.LogError(ex, "Announcing the death of {Player} failed.", this);
+            throw;
+        }
+    }
+
+    /// <summary>
     /// Applies an operation to the vitals and publishes the attributes it changed. A no-op when the
     /// vitals are no longer available, e.g. because a delayed continuation outlived the game.
     /// </summary>
@@ -2057,6 +2103,17 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             return;
         }
 
+        await this.ShortenFrozenAndClearAsleepAsync(attributes).ConfigureAwait(false);
+        await this.ApplyManaAfterHitAsync(hitInfo, attributes).ConfigureAwait(false);
+        await this.DecreaseEquippedItemsDurabilityAsync(hitInfo, attacker, skill).ConfigureAwait(false);
+        await this.ApplySurrogateAndAttackerEffectsAsync(hitInfo, attacker, skill, attributes).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Shortens the frozen effect and clears the asleep effect after an accepted hit.
+    /// </summary>
+    private async ValueTask ShortenFrozenAndClearAsleepAsync(IAttributeSystem attributes)
+    {
         if (attributes[Stats.IsFrozen] > 0)
         {
             await this.MagicEffectList.ShortenEffectsProducingSpecificStatAsync(Stats.IsFrozen, 1).ConfigureAwait(false);
@@ -2066,17 +2123,35 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         {
             await this.MagicEffectList.ClearAllEffectsProducingSpecificStatAsync(Stats.IsAsleep).ConfigureAwait(false);
         }
+    }
 
+    /// <summary>
+    /// Applies the mana toll or recovery of an accepted hit.
+    /// </summary>
+    private async ValueTask ApplyManaAfterHitAsync(HitInfo hitInfo, IAttributeSystem attributes)
+    {
         var manaFullyRecovered = Rand.NextRandomBool(attributes[Stats.FullyRecoverManaAfterHitChance]);
         if (hitInfo.ManaToll > 0 || manaFullyRecovered)
         {
             await this.ApplyVitalsAsync(vitals => vitals.ApplyManaAfterHit(hitInfo.ManaToll, manaFullyRecovered)).ConfigureAwait(false);
         }
+    }
 
+    /// <summary>
+    /// Decreases the durability of the player's equipped items after an accepted hit.
+    /// </summary>
+    private async ValueTask DecreaseEquippedItemsDurabilityAsync(HitInfo hitInfo, IAttacker attacker, SkillEntry? skill)
+    {
         bool isPvpDamage = attacker is Player or IPlayerSurrogate;
         float damage = isPvpDamage ? hitInfo.TotalDamage : attacker.Attributes[Stats.MinimumPhysBaseDmg];
         await this.DecreaseItemDurabilityAfterHitAsync(damage, isPvpDamage, skill, hitInfo.PetDamage).ConfigureAwait(false);
+    }
 
+    /// <summary>
+    /// Applies the after-hit effects of a surrogate or a player attacker.
+    /// </summary>
+    private async ValueTask ApplySurrogateAndAttackerEffectsAsync(HitInfo hitInfo, IAttacker attacker, SkillEntry? skill, IAttributeSystem attributes)
+    {
         if (attacker as IPlayerSurrogate is { } playerSurrogate)
         {
             await playerSurrogate.AfterHitTargetAsync(hitInfo.TotalDamage, this).ConfigureAwait(false);
@@ -2098,6 +2173,28 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.Dead).ConfigureAwait(false))
         {
             return false;
+        }
+
+        // A death ends any open dialog and pending request, so that a later revival starts clean.
+        var openedNpc = this.OpenedNpc;
+        this.OpenedNpc = null;
+        this.LastPartyRequester = null;
+        this.LastGuildRequester = null;
+
+        if (openedNpc is not null)
+        {
+            // The state already advanced to Dead, so the normal close-dialog path (which needs
+            // EnteredWorld) can't run. Tell the client the dialog is gone anyway.
+            await this.InvokeViewPlugInAsync<INpcDialogClosedPlugIn>(p => p.DialogClosedAsync(openedNpc.Definition)).ConfigureAwait(false);
+        }
+
+        var tradingPartner = this.TradingPartner;
+        if (tradingPartner is not null)
+        {
+            this.TradingPartner = null;
+            tradingPartner.TradingPartner = null;
+            await this.InvokeViewPlugInAsync<ITradeFinishedPlugIn>(p => p.TradeFinishedAsync(TradeResult.Cancelled)).ConfigureAwait(false);
+            await tradingPartner.InvokeViewPlugInAsync<ITradeFinishedPlugIn>(p => p.TradeFinishedAsync(TradeResult.Cancelled)).ConfigureAwait(false);
         }
 
         await this._movement.StopWalkingAsync().ConfigureAwait(false);

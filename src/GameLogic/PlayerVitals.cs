@@ -254,7 +254,7 @@ internal sealed class PlayerVitals
 
             this._attributes[Stats.CurrentHealth] = 0;
             this._deathOwned = true;
-            return HitCommit.Accepted(default, isLethal: true);
+            return HitCommit.Lethal(default);
         });
 
     /// <summary>
@@ -307,6 +307,12 @@ internal sealed class PlayerVitals
     }
 
     private (T Result, IReadOnlyList<IAttribute> Changes) ExecuteDeferredWithResult<T>(Func<T> action)
+        => this.ExecuteDeferredCore(action);
+
+    private IReadOnlyList<IAttribute> ExecuteDeferred(Action action)
+        => this.ExecuteDeferredCore(action);
+
+    private (T Result, IReadOnlyList<IAttribute> Changes) ExecuteDeferredCore<T>(Func<T> action)
     {
         lock (this._gate)
         {
@@ -325,7 +331,7 @@ internal sealed class PlayerVitals
         }
     }
 
-    private IReadOnlyList<IAttribute> ExecuteDeferred(Action action)
+    private IReadOnlyList<IAttribute> ExecuteDeferredCore(Action action)
     {
         lock (this._gate)
         {
@@ -376,7 +382,7 @@ internal sealed class PlayerVitals
     private HitCommit CommitDeath(DamageSplit split)
     {
         this._deathOwned = this._attributes[Stats.CurrentHealth] < MinimumHealthWhileAlive;
-        return HitCommit.Accepted(split, this._deathOwned);
+        return this._deathOwned ? HitCommit.Lethal(split) : HitCommit.Accepted(split);
     }
 
     private void SetCurrentValuesToMaximums()

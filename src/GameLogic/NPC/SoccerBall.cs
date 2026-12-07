@@ -86,6 +86,7 @@ public sealed class SoccerBall : NonPlayerCharacter, IAttackable, IMovable
         throw new NotImplementedException();
     }
 
+
     /// <inheritdoc />
     public async ValueTask MoveAsync(Point target)
     {
