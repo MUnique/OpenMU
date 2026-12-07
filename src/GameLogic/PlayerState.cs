@@ -101,6 +101,15 @@ public static class PlayerState
         foreach (var inGameState in inGameStates)
         {
             inGameState.PossibleTransitions!.Add(PlayerState.Authenticated);
+
+            // A lethal hit can happen in every in-game state, e.g. while a party request is pending or
+            // an NPC dialog is open. Not allowing the transition would leave the player alive-looking
+            // but death-owned, so the death has to be accepted from all of them.
+            if (inGameState != PlayerState.Dead
+                && !inGameState.PossibleTransitions.Contains(PlayerState.Dead))
+            {
+                inGameState.PossibleTransitions.Add(PlayerState.Dead);
+            }
         }
     }
 

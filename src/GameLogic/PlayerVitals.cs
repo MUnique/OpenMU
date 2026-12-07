@@ -29,7 +29,7 @@ internal sealed class PlayerVitals
     /// </summary>
     private const float MinimumHealthWhileAlive = 1;
 
-    private static readonly Stats.Regeneration[] CurrentValues = Stats.IntervalRegenerationAttributes.ToArray();
+    private static readonly Stats.Regeneration[] RegenerationValues = Stats.IntervalRegenerationAttributes.ToArray();
 
     private readonly object _gate = new();
     private readonly ItemAwareAttributeSystem _attributes;
@@ -120,6 +120,32 @@ internal sealed class PlayerVitals
         => this.Restore(currentAttribute, amount, wholePoints: true);
 
     /// <summary>
+    /// Applies the mana which a hit costs and/or recovers, in one lock section so that neither part
+    /// overwrites the other and a death can't slip in between.
+    /// </summary>
+    /// <param name="manaToll">The mana which the hit costs.</param>
+    /// <param name="fullyRecover">A value indicating whether the mana is fully recovered before the toll is paid.</param>
+    /// <returns>The attributes which changed while the vitals lock was held.</returns>
+    public IReadOnlyList<IAttribute> ApplyManaAfterHit(uint manaToll, bool fullyRecover)
+        => this.ExecuteDeferred(() =>
+        {
+            if (this._deathOwned)
+            {
+                return;
+            }
+
+            if (fullyRecover)
+            {
+                this._attributes[Stats.CurrentMana] = this._attributes[Stats.MaximumMana];
+            }
+
+            if (manaToll > 0)
+            {
+                this._attributes[Stats.CurrentMana] = Math.Max(0, this._attributes[Stats.CurrentMana] - manaToll);
+            }
+        });
+
+    /// <summary>
     /// Reduces the specified current value by the amount, limited by zero, e.g. the mana toll of a hit.
     /// It's ignored when this life is over.
     /// </summary>
@@ -173,11 +199,11 @@ internal sealed class PlayerVitals
     /// <returns>The attributes which changed while the vitals lock was held.</returns>
     public IReadOnlyList<IAttribute> EnforceMaximum(AttributeDefinition maximumAttribute)
     {
-        for (var i = 0; i < CurrentValues.Length; i++)
+        for (var i = 0; i < RegenerationValues.Length; i++)
         {
-            if (CurrentValues[i].MaximumAttribute == maximumAttribute)
+            if (RegenerationValues[i].MaximumAttribute == maximumAttribute)
             {
-                var currentAttribute = CurrentValues[i].CurrentAttribute;
+                var currentAttribute = RegenerationValues[i].CurrentAttribute;
                 return this.ExecuteDeferred(() => this.ClampToMaximum(currentAttribute, maximumAttribute));
             }
         }
@@ -232,6 +258,19 @@ internal sealed class PlayerVitals
         });
 
     /// <summary>
+    /// Gives up the ownership of the death without restoring the health, so that the next hit can
+    /// retry it. It's used when the death couldn't be announced, e.g. because the player was in a
+    /// state which couldn't advance to <see cref="PlayerState.Dead"/>.
+    /// </summary>
+    public void RollbackDeath()
+    {
+        lock (this._gate)
+        {
+            this._deathOwned = false;
+        }
+    }
+
+    /// <summary>
     /// Starts the next life with full current values.
     /// </summary>
     /// <returns>The attributes which changed while the vitals lock was held.</returns>
@@ -244,11 +283,11 @@ internal sealed class PlayerVitals
 
     private static AttributeDefinition MaximumOf(AttributeDefinition currentAttribute)
     {
-        for (var i = 0; i < CurrentValues.Length; i++)
+        for (var i = 0; i < RegenerationValues.Length; i++)
         {
-            if (CurrentValues[i].CurrentAttribute == currentAttribute)
+            if (RegenerationValues[i].CurrentAttribute == currentAttribute)
             {
-                return CurrentValues[i].MaximumAttribute;
+                return RegenerationValues[i].MaximumAttribute;
             }
         }
 
@@ -287,11 +326,22 @@ internal sealed class PlayerVitals
     }
 
     private IReadOnlyList<IAttribute> ExecuteDeferred(Action action)
-        => this.ExecuteDeferredWithResult(() =>
+    {
+        lock (this._gate)
         {
-            action();
-            return true;
-        }).Changes;
+            var batch = this._attributes.DeferNotifications();
+            try
+            {
+                action();
+            }
+            finally
+            {
+                batch.Dispose();
+            }
+
+            return batch.Changes;
+        }
+    }
 
     private IReadOnlyList<IAttribute> Restore(AttributeDefinition currentAttribute, double amount, bool wholePoints)
     {
@@ -325,13 +375,13 @@ internal sealed class PlayerVitals
 
     private HitCommit CommitDeath(DamageSplit split)
     {
-        this._deathOwned = this._attributes[Stats.CurrentHealth] < 1;
+        this._deathOwned = this._attributes[Stats.CurrentHealth] < MinimumHealthWhileAlive;
         return HitCommit.Accepted(split, this._deathOwned);
     }
 
     private void SetCurrentValuesToMaximums()
     {
-        foreach (var currentValue in CurrentValues)
+        foreach (var currentValue in RegenerationValues)
         {
             this._attributes[currentValue.CurrentAttribute] = this._attributes[currentValue.MaximumAttribute];
         }

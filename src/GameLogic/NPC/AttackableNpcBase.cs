@@ -196,6 +196,51 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         (this.Attributes as MonsterAttributeHolder)?.ApplyChanges();
     }
 
+    /// <summary>
+    /// Restores a current value of this NPC, e.g. by a regeneration skill. The health is restored
+    /// through its own atomic writer, so it can't revive a dead NPC or exceed its maximum.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal ValueTask RestoreAttributeAsync(AttributeDefinition currentAttribute, double amount)
+    {
+        if (currentAttribute == Stats.CurrentHealth)
+        {
+            this.RestoreHealth((int)amount, (int)this.Attributes[Stats.MaximumHealth]);
+        }
+        else
+        {
+            this.Attributes[currentAttribute] += (float)amount;
+        }
+
+        return ValueTask.CompletedTask;
+    }
+
+    /// <summary>
+    /// Scales a current value of this NPC. A living health is kept at least at one point, mirroring
+    /// the player path, because only a hit may own a death.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="factor">The factor to apply.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal ValueTask ScaleAttributeAsync(AttributeDefinition currentAttribute, float factor)
+    {
+        if (currentAttribute == Stats.CurrentHealth)
+        {
+            if (this.IsAlive && this.Health > 0)
+            {
+                this.Health = Math.Max(1, (int)(this.Health * factor));
+            }
+        }
+        else
+        {
+            this.Attributes[currentAttribute] *= factor;
+        }
+
+        return ValueTask.CompletedTask;
+    }
+
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {

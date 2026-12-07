@@ -403,5 +403,81 @@ public class PlayerVitalsTests
         Assert.That(player.TryGetVitals(out _), Is.False);
     }
 
+    /// <summary>
+    /// A death must be accepted even when a party request is pending, because the state machine has to
+    /// reach <see cref="PlayerState.Dead"/>; otherwise the player would stay death-owned but alive.
+    /// </summary>
+    [Test]
+    public async Task DeathIsAcceptedWhilePartyRequestIsPendingAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        Assert.That(await player.PlayerState.TryAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false), Is.True);
+        player.Attributes![Stats.CurrentHealth] = 1;
+        player.Attributes[Stats.CurrentShield] = 0;
+
+        await player.KillInstantlyAsync().ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+            Assert.That(player.IsAlive, Is.False);
+            Assert.That(player.Vitals.IsDeathOwned, Is.True);
+        });
+    }
+
+    /// <summary>
+    /// A second instant kill must not take the already owned death again.
+    /// </summary>
+    [Test]
+    public async Task SecondInstantKillIsRejectedAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = 10;
+        player.Attributes[Stats.CurrentShield] = 0;
+
+        await player.KillInstantlyAsync().ConfigureAwait(false);
+        await player.KillInstantlyAsync().ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.Attributes[Stats.CurrentHealth], Is.Zero);
+            Assert.That(player.Vitals.IsDeathOwned, Is.True);
+        });
+    }
+
+    /// <summary>
+    /// A health toll which takes the last health owns the death like a hit does.
+    /// </summary>
+    [Test]
+    public async Task HealthTollCanOwnTheDeathAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = 5;
+
+        await player.ApplyHealthTollAsync(10).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.Vitals.IsDeathOwned, Is.True);
+            Assert.That(player.IsAlive, Is.False);
+        });
+    }
+
+    /// <summary>
+    /// A mana toll is paid even after the mana was fully recovered by the same hit, so that the
+    /// recovery never overwrites the toll.
+    /// </summary>
+    [Test]
+    public async Task ManaTollIsAppliedAfterFullRecoveryAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentMana] = 5;
+        var maximumMana = player.Attributes[Stats.MaximumMana];
+
+        player.Vitals.ApplyManaAfterHit(20, fullyRecover: true);
+
+        Assert.That(player.Attributes[Stats.CurrentMana], Is.EqualTo(Math.Max(0, maximumMana - 20)));
+    }
+
     private static HitInfo OneHealthDamage => new(1, 0, DamageAttributes.Undefined);
 }
