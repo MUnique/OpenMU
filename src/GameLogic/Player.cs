@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameLogic;
 
 using System;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Threading;
 using MUnique.OpenMU.AttributeSystem;
@@ -668,7 +669,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <summary>
     /// Gets the vitals of the character which is in the game, i.e. its current values.
     /// </summary>
-    internal PlayerVitals Vitals => this._vitals ?? throw new InvalidOperationException("AttributeSystem not set.");
+    internal PlayerVitals Vitals => this._vitals ?? throw this.NotInGameException();
 
     /// <summary>
     /// Gets a value indicating whether opening the player store after entering the game is supported by this instance.
@@ -804,25 +805,29 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <inheritdoc />
     public async ValueTask KillInstantlyAsync()
     {
-        if (this.Attributes is null)
+        if (!this.TryGetVitals(out var vitals) || this.Attributes is not { } attributes)
         {
-            throw new InvalidOperationException("AttributeSystem not set.");
+            throw this.NotInGameException();
         }
 
-        var hitInfo = new HitInfo((uint)this.Attributes[Stats.CurrentHealth], (uint)this.Attributes[Stats.CurrentShield], DamageAttributes.Undefined);
-        var changes = this.Vitals.Kill();
+        var hitInfo = new HitInfo((uint)attributes[Stats.CurrentHealth], (uint)attributes[Stats.CurrentShield], DamageAttributes.Undefined);
+        var (commit, changes) = vitals.Kill();
         await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
+        if (commit.IsRejected)
+        {
+            return;
+        }
 
-        this.LastDeath = new DeathInformation(0, string.Empty, hitInfo, 0);
+        this.RecordDeath(null, hitInfo, 0);
         await this.OnDeathAsync(null).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
     public async ValueTask<HitInfo?> AttackByAsync(IAttacker attacker, SkillEntry? skill, bool isCombo, double damageFactor = 1.0, bool? isFinalStreakHit = null)
     {
-        if (this.Attributes is null)
+        if (!this.TryGetVitals(out var vitals) || this.Attributes is not { } attributes)
         {
-            throw new InvalidOperationException("AttributeSystem not set.");
+            throw this.NotInGameException();
         }
 
         if (!this.IsAlive
@@ -862,49 +867,17 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             return hitInfo;
         }
 
-        if (this.Attributes[Stats.IsFrozen] > 0)
-        {
-            await this.MagicEffectList.ShortenEffectsProducingSpecificStatAsync(Stats.IsFrozen, 1).ConfigureAwait(false);
-        }
-
-        if (this.Attributes[Stats.IsAsleep] > 0)
-        {
-            await this.MagicEffectList.ClearAllEffectsProducingSpecificStatAsync(Stats.IsAsleep).ConfigureAwait(false);
-        }
-
-        var healthToll = this.Attributes[Stats.HealthLossAfterHit];
-        var fullyRecoverHealthAfterHit = Rand.NextRandomBool(this.Attributes[Stats.FullyRecoverHealthAfterHitChance]);
-
-        var manaFullyRecovered = Rand.NextRandomBool(this.Attributes[Stats.FullyRecoverManaAfterHitChance]);
-        if (hitInfo.ManaToll > 0 || manaFullyRecovered)
-        {
-            this.Attributes[Stats.CurrentMana] = (manaFullyRecovered ? this.Attributes[Stats.MaximumMana] : this.Attributes[Stats.CurrentMana]) - hitInfo.ManaToll;
-        }
+        var healthToll = attributes[Stats.HealthLossAfterHit];
+        var fullyRecoverHealthAfterHit = Rand.NextRandomBool(attributes[Stats.FullyRecoverHealthAfterHitChance]);
 
         var commit = await this.HitAsync(hitInfo, attacker, skill?.Skill, isFinalStreakHit, healthToll, fullyRecoverHealthAfterHit).ConfigureAwait(false);
         if (commit.IsRejected)
         {
+            // The life is already over: not even the effects of the hit apply.
             return null;
         }
 
-        bool isPvpDamage = attacker is Player or IPlayerSurrogate;
-        float damage = isPvpDamage ? hitInfo.TotalDamage : attacker.Attributes[Stats.MinimumPhysBaseDmg];
-        await this.DecreaseItemDurabilityAfterHitAsync(damage, isPvpDamage, skill, hitInfo.PetDamage).ConfigureAwait(false);
-
-        if (attacker as IPlayerSurrogate is { } playerSurrogate)
-        {
-            await playerSurrogate.AfterHitTargetAsync(hitInfo.TotalDamage, this).ConfigureAwait(false);
-        }
-
-        if (attacker is Player attackerPlayer)
-        {
-            await attackerPlayer.AfterHitTargetAsync(this.Attributes[Stats.DefenseFinal], skill, this).ConfigureAwait(false);
-
-            if (this.IsAlive && Rand.NextRandomBool(attackerPlayer.Attributes![Stats.MaceMasteryStunChance]))
-            {
-                await attackerPlayer.ApplyMaceMasteryStunEffectAsync(this).ConfigureAwait(false);
-            }
-        }
+        await this.ApplyAcceptedHitEffectsAsync(hitInfo, attacker, skill, vitals).ConfigureAwait(false);
 
         return hitInfo;
     }
@@ -925,6 +898,58 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         await this.ApplyHealthTollAsync(healthToll).ConfigureAwait(false);
         await this.DecreaseWeaponDurabilityAfterHitAsync(targetDefense, skill?.Skill?.DamageType ?? DamageType.Physical).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Applies the effects which follow an accepted hit: frozen/asleep shortening, mana recovery/toll,
+    /// item durability loss and the attacker's own after-hit handling.
+    /// </summary>
+    private async ValueTask ApplyAcceptedHitEffectsAsync(HitInfo hitInfo, IAttacker attacker, SkillEntry? skill, PlayerVitals vitals)
+    {
+        var attributes = this.Attributes!;
+
+        if (attributes[Stats.IsFrozen] > 0)
+        {
+            await this.MagicEffectList.ShortenEffectsProducingSpecificStatAsync(Stats.IsFrozen, 1).ConfigureAwait(false);
+        }
+
+        if (attributes[Stats.IsAsleep] > 0)
+        {
+            await this.MagicEffectList.ClearAllEffectsProducingSpecificStatAsync(Stats.IsAsleep).ConfigureAwait(false);
+        }
+
+        var manaFullyRecovered = Rand.NextRandomBool(attributes[Stats.FullyRecoverManaAfterHitChance]);
+        if (hitInfo.ManaToll > 0 || manaFullyRecovered)
+        {
+            IReadOnlyList<IAttribute> manaChanges = manaFullyRecovered
+                ? vitals.Restore(Stats.CurrentMana, attributes[Stats.MaximumMana])
+                : [];
+            if (hitInfo.ManaToll > 0)
+            {
+                manaChanges = vitals.Reduce(Stats.CurrentMana, hitInfo.ManaToll);
+            }
+
+            await this.PublishStatChangesAsync(manaChanges).ConfigureAwait(false);
+        }
+
+        bool isPvpDamage = attacker is Player or IPlayerSurrogate;
+        float damage = isPvpDamage ? hitInfo.TotalDamage : attacker.Attributes[Stats.MinimumPhysBaseDmg];
+        await this.DecreaseItemDurabilityAfterHitAsync(damage, isPvpDamage, skill, hitInfo.PetDamage).ConfigureAwait(false);
+
+        if (attacker as IPlayerSurrogate is { } playerSurrogate)
+        {
+            await playerSurrogate.AfterHitTargetAsync(hitInfo.TotalDamage, this).ConfigureAwait(false);
+        }
+
+        if (attacker is Player attackerPlayer)
+        {
+            await attackerPlayer.AfterHitTargetAsync(attributes[Stats.DefenseFinal], skill, this).ConfigureAwait(false);
+
+            if (this.IsAlive && Rand.NextRandomBool(attackerPlayer.Attributes![Stats.MaceMasteryStunChance]))
+            {
+                await attackerPlayer.ApplyMaceMasteryStunEffectAsync(this).ConfigureAwait(false);
+            }
+        }
     }
 
     /// <inheritdoc/>
@@ -963,11 +988,15 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     public async ValueTask AfterKilledMonsterAsync()
     {
+        if (!this.TryGetVitals(out var vitals) || this.Attributes is not { } attributes)
+        {
+            return;
+        }
+
         foreach (var recoverAfterMonsterKill in Stats.AfterMonsterKillRegenerationAttributes)
         {
-            var additionalValue = (uint)((this.Attributes![recoverAfterMonsterKill.RegenerationMultiplier] * this.Attributes[recoverAfterMonsterKill.MaximumAttribute]) + this.Attributes[recoverAfterMonsterKill.AbsoluteAttribute]);
-            var changes = this.Vitals.Restore(recoverAfterMonsterKill.CurrentAttribute, additionalValue);
-            await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
+            var additionalValue = (uint)((attributes[recoverAfterMonsterKill.RegenerationMultiplier] * attributes[recoverAfterMonsterKill.MaximumAttribute]) + attributes[recoverAfterMonsterKill.AbsoluteAttribute]);
+            await this.RestoreWholePointsAsync(recoverAfterMonsterKill.CurrentAttribute, additionalValue).ConfigureAwait(false);
         }
     }
 
@@ -1066,7 +1095,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     {
         try
         {
-            if (this.Attributes is not { } attributes)
+            if (this.Attributes is not { } attributes || !this.TryGetVitals(out _))
             {
                 return;
             }
@@ -1095,10 +1124,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
                 factor += (float)((now - this._lastRegenerate) / interval);
 
-                var changes = this.Vitals.Restore(
+                await this.RestoreAsync(
                     r.CurrentAttribute,
-                    ((attributes[r.MaximumAttribute] * attributes[r.RegenerationMultiplier]) + attributes[r.AbsoluteAttribute]) * factor);
-                await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
+                    ((attributes[r.MaximumAttribute] * attributes[r.RegenerationMultiplier]) + attributes[r.AbsoluteAttribute]) * factor).ConfigureAwait(false);
 
                 // this.Logger.LogDebug($"Regenerated {r.CurrentAttribute} with elapsed time {now - this._lastRegenerate} and factor {factor}");
             }
@@ -1534,6 +1562,22 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <summary>
+    /// Gets the vitals of the character, if it is still in the game.
+    /// </summary>
+    /// <remarks>
+    /// The attribute system and the vitals are released together when the character leaves the game.
+    /// A delayed continuation, e.g. the remaining steps of a potion, can outlive that release, so it
+    /// must not read <see cref="Attributes"/> alone to decide whether the vitals are still usable.
+    /// </remarks>
+    /// <param name="vitals">The vitals, if the character is still in the game.</param>
+    /// <returns><c>true</c>, if the character is still in the game; otherwise, <c>false</c>.</returns>
+    internal bool TryGetVitals([NotNullWhen(true)] out PlayerVitals? vitals)
+    {
+        vitals = this._vitals;
+        return vitals is not null;
+    }
+
+    /// <summary>
     /// Is called after the player killed a <see cref="Player"/>.
     /// Increment PK Level.
     /// </summary>
@@ -1614,27 +1658,111 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <param name="amount">The health which the player pays.</param>
     internal async ValueTask ApplyHealthTollAsync(float amount)
     {
-        if (amount <= 0)
+        if (amount <= 0 || !this.TryGetVitals(out var vitals))
         {
             return;
         }
 
-        var (commit, changes) = this.Vitals.TakeHealthToll(amount);
+        var (commit, changes) = vitals.TakeHealthToll(amount);
         await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
         if (!commit.IsLethal)
         {
             return;
         }
 
-        this.LastDeath = new DeathInformation(0, string.Empty, default, 0);
+        this.RecordDeath(null, default, 0);
         await this.OnDeathAsync(null).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Restores the specified current value by the amount, publishing the change. A no-op when the
+    /// vitals are no longer available.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    internal async ValueTask RestoreAsync(AttributeDefinition currentAttribute, double amount)
+    {
+        if (!this.TryGetVitals(out var vitals))
+        {
+            return;
+        }
+
+        var changes = vitals.Restore(currentAttribute, amount);
+        await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Restores the specified current value by the amount, limited to whole points, publishing the
+    /// change. A no-op when the vitals are no longer available.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    internal async ValueTask RestoreWholePointsAsync(AttributeDefinition currentAttribute, double amount)
+    {
+        if (!this.TryGetVitals(out var vitals))
+        {
+            return;
+        }
+
+        var changes = vitals.RestoreWholePoints(currentAttribute, amount);
+        await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Scales the specified current value by the factor, publishing the change. A no-op when the
+    /// vitals are no longer available.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="factor">The factor to apply.</param>
+    internal async ValueTask ScaleAsync(AttributeDefinition currentAttribute, float factor)
+    {
+        if (!this.TryGetVitals(out var vitals))
+        {
+            return;
+        }
+
+        var changes = vitals.Scale(currentAttribute, factor);
+        await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Reduces the specified current value by the amount, publishing the change. A no-op when the
+    /// vitals are no longer available.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentMana"/>.</param>
+    /// <param name="amount">The amount to subtract.</param>
+    internal async ValueTask ReduceAsync(AttributeDefinition currentAttribute, double amount)
+    {
+        if (!this.TryGetVitals(out var vitals))
+        {
+            return;
+        }
+
+        var changes = vitals.Reduce(currentAttribute, amount);
+        await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
     }
 
     /// <summary>
     /// Sets the current values of the regeneration attributes to their maximum values and publishes the changes.
     /// </summary>
     /// <returns>A task representing the asynchronous operation.</returns>
-    internal ValueTask SetReclaimableAttributesToMaximumAsync() => this.PublishStatChangesAsync(this.Vitals.SetToMaximums());
+    internal ValueTask SetReclaimableAttributesToMaximumAsync()
+    {
+        if (!this.TryGetVitals(out var vitals))
+        {
+            return ValueTask.CompletedTask;
+        }
+
+        if (vitals.IsDeathOwned)
+        {
+            // Setting the values to their maximums makes the character look alive while its death is
+            // still owned, so hits are rejected and restores are ignored. No current path should get
+            // here; if one does, the warning is the only trace left for the operator.
+            this.Logger.LogWarning("Setting the current values of {Player} to their maximums while its death is still owned.", this);
+        }
+
+        return this.PublishStatChangesAsync(vitals.SetToMaximums());
+    }
 
     /// <summary>
     /// Sends the changes which were collected while the attribute notifications were deferred, one
@@ -1871,7 +1999,13 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         float healthToll = 0,
         bool fullyRecoverHealthAfterHit = false)
     {
-        var (commit, changes) = this.Vitals.TakeHit(hitInfo, healthToll, fullyRecoverHealthAfterHit);
+        if (!this.TryGetVitals(out var vitals))
+        {
+            // The character left the game while the hit was in flight.
+            return HitCommit.Rejected;
+        }
+
+        var (commit, changes) = vitals.TakeHit(hitInfo, healthToll, fullyRecoverHealthAfterHit);
         await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
         if (commit.IsRejected)
         {
@@ -1907,7 +2041,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         if (commit.IsLethal)
         {
-            this.LastDeath = new DeathInformation(attacker.Id, attacker.GetName(), hitInfo, skill?.Number ?? 0);
+            this.RecordDeath(attacker, hitInfo, skill?.Number ?? 0);
             await this.OnDeathAsync(attacker).ConfigureAwait(false);
         }
 
@@ -1955,6 +2089,17 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
     }
 
+    /// <summary>
+    /// Records the death of this player, so that the death event names the killer and the final hit.
+    /// </summary>
+    /// <param name="killer">The killer, if any.</param>
+    /// <param name="finalHit">The final hit.</param>
+    /// <param name="skillNumber">The number of the skill which dealt the final hit.</param>
+    private void RecordDeath(IAttacker? killer, HitInfo finalHit, short skillNumber)
+    {
+        this.LastDeath = new DeathInformation(killer?.Id ?? 0, killer?.GetName() ?? string.Empty, finalHit, skillNumber);
+    }
+
     private async ValueTask OnDeathAsync(IAttacker? killer)
     {
         if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.Dead).ConfigureAwait(false))
@@ -1982,7 +2127,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             {
                 await Task.Delay(3000, cancellationToken).ConfigureAwait(false);
 
-                if (cancellationToken.IsCancellationRequested || this.CurrentMap is null)
+                if (cancellationToken.IsCancellationRequested || this.CurrentMap is null || !this.TryGetVitals(out var vitals))
                 {
                     return;
                 }
@@ -1990,7 +2135,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
                 await this._summon.RemoveAsync().ConfigureAwait(false);
 
                 await this.MagicEffectList.ClearEffectsAfterDeathAsync().ConfigureAwait(false);
-                var changes = this.Vitals.Revive();
+                var changes = vitals.Revive();
                 await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
                 await this.RespawnAtAsync(await this._mapTransitions.GetSpawnGateOfCurrentMapAsync().ConfigureAwait(false)).ConfigureAwait(false);
                 await this.RespawnOfDuelPartnerIfInDuelAsync().ConfigureAwait(false);
@@ -2124,6 +2269,12 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <summary>
+    /// Creates the exception for an operation which needs a character in the game, but there is none.
+    /// </summary>
+    /// <returns>The exception.</returns>
+    private InvalidOperationException NotInGameException() => new("AttributeSystem not set.");
+
+    /// <summary>
     /// Releases the attribute system of the character which was in the game.
     /// </summary>
     /// <remarks>
@@ -2142,6 +2293,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             attributes.Dispose();
         }
 
+        this.Attributes = null;
         this._vitals = null;
     }
 
@@ -2381,7 +2533,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <param name="attribute">The changed attribute.</param>
     private async ValueTask HandleStatChangeAsync(IAttribute attribute)
     {
-        var clampedChanges = this.Vitals.EnforceMaximum(attribute.Definition);
+        var clampedChanges = this.TryGetVitals(out var vitals) ? vitals.EnforceMaximum(attribute.Definition) : [];
         await this.SendStatChangeAsync(attribute).ConfigureAwait(false);
         await this.PublishStatChangesAsync(clampedChanges).ConfigureAwait(false);
     }
