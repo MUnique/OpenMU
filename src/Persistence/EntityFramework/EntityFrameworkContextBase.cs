@@ -150,6 +150,31 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext
     }
 
     /// <inheritdoc />
+    public void TakeOver(object item, IContext previousContext)
+    {
+        if (ReferenceEquals(previousContext, this))
+        {
+            return;
+        }
+
+        if (previousContext is not EntityFrameworkContextBase previous)
+        {
+            previousContext.Detach(item);
+            this.AttachWithoutParent(item);
+            return;
+        }
+
+        // The locks are taken one after the other, so two contexts which take over items from each other can't deadlock.
+        var states = previous.DetachKeepingStates(item);
+        using var l = this._lock.Lock();
+        foreach (var (entity, state) in states)
+        {
+            // Entry.State only tracks this entity, like in AttachWithoutParentInternal.
+            this.Context.Entry(entity).State = state;
+        }
+    }
+
+    /// <inheritdoc />
     public T CreateNew<T>(params object?[] args)
         where T : class
     {
@@ -616,6 +641,40 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext
         this.ForEachAggregate(item, this.DetachSingle, stopAtSharedConfiguration: false);
 
         return previousState != EntityState.Added;
+    }
+
+    /// <summary>
+    /// Detaches the item and its aggregate members, and returns the states they had.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns>The item and its aggregate members, with the states which another context should continue with.</returns>
+    private List<(object Entity, EntityState State)> DetachKeepingStates(object item)
+    {
+        using var l = this._lock.Lock();
+        var states = new List<(object Entity, EntityState State)>();
+
+        // The item comes first: getting its entry detects its changes, so that e.g. a new option of it is tracked as added.
+        AddState(item);
+        this.ForEachAggregate(item, AddState, stopAtSharedConfiguration: false);
+        foreach (var (entity, _) in states)
+        {
+            this.Context.Entry(entity).State = EntityState.Detached;
+        }
+
+        return states;
+
+        void AddState(object entity)
+        {
+            var entry = this.Context.Entry(entity);
+            var state = entry.State;
+            if (state == EntityState.Detached)
+            {
+                // An object without a key was never saved; with a key, we assume it was saved, like Attach does.
+                state = entry.IsKeySet ? EntityState.Unchanged : EntityState.Added;
+            }
+
+            states.Add((entity, state));
+        }
     }
 
     private void DetachSingle(object item)
