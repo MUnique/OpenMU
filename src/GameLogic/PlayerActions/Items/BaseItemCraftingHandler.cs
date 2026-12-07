@@ -156,6 +156,22 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     protected abstract ValueTask<List<Item>> CreateOrModifyResultItemsAsync(IList<CraftingRequiredItemLink> requiredItems, Player player, byte socketSlot, byte successRate);
 
     /// <summary>
+    /// Removes an option from an item and deletes it.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="item">The item.</param>
+    /// <param name="optionLink">The option link which should be removed.</param>
+    /// <remarks>
+    /// Just removing the option from the item doesn't delete its row on the database.
+    /// The row would stay there without an item.
+    /// </remarks>
+    private static async ValueTask RemoveOptionAsync(Player player, Item item, ItemOptionLink optionLink)
+    {
+        item.ItemOptions.Remove(optionLink);
+        await player.PersistenceContext.DeleteAsync(optionLink).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Performs the crafting with the specified items.
     /// </summary>
     /// <param name="requiredItems">The required items.</param>
@@ -209,7 +225,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
 
                 break;
             case MixResult.ChaosWeaponAndFirstWingsDowngradedRandom:
-                itemLink.Items.ForEach(item =>
+                foreach (var item in itemLink.Items)
                 {
                     var previousLevel = item.Level;
                     var hadSkill = item.HasSkill;
@@ -231,7 +247,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
                         }
                         else
                         {
-                            item.ItemOptions.Remove(optionLink);
+                            await RemoveOptionAsync(player, item, optionLink).ConfigureAwait(false);
                         }
                     }
 
@@ -243,22 +259,22 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
                         item.Level,
                         hadSkill && !item.HasSkill,
                         optionLowered);
-                });
+                }
 
                 break;
             case MixResult.ThirdWingsDowngradedRandom:
-                itemLink.Items.ForEach(item =>
+                foreach (var item in itemLink.Items)
                 {
                     var previousLevel = item.Level;
                     item.Level -= (byte)(Rand.NextRandomBool() ? 2 : 3);
                     if (item.ItemOptions.FirstOrDefault(o => o.ItemOption?.OptionType == ItemOptionTypes.Option) is { } optionLink)
                     {
-                        item.ItemOptions.Remove(optionLink);
+                        await RemoveOptionAsync(player, item, optionLink).ConfigureAwait(false);
                     }
 
                     item.Durability = item.GetMaximumDurabilityOfOnePiece();
                     player.Logger.LogDebug("Item {0} was downgraded from level {1} to {2}. Item option was removed.", item, previousLevel, item.Level);
-                });
+                }
 
                 break;
             default:
