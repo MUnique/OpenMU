@@ -1449,6 +1449,9 @@
   <data name="ResetPointTier_PointsGranted_Name" xml:space="preserve"><value>Points granted</value></data>
   <data name="ResetItemCostTier_MinimumResetCount_Name" xml:space="preserve"><value>Minimum reset count</value></data>
   <data name="ResetItemCostTier_RequiredItemAmount_Name" xml:space="preserve"><value>Required item amount</value></data>
+  <data name="ResetConfiguration_RequiredLevelTiers_Name" xml:space="preserve"><value>Required level tiers</value></data>
+  <data name="ResetLevelTier_MinimumResetCount_Name" xml:space="preserve"><value>Minimum reset count</value></data>
+  <data name="ResetLevelTier_RequiredLevel_Name" xml:space="preserve"><value>Required level</value></data>
   <data name="ActorHitRecorderPlugIn_Name" xml:space="preserve"><value>Test actor hit recorder</value></data>
   <data name="ActorHitRecorderPlugIn_Description" xml:space="preserve"><value>Records hits dealt and received by scripted test actors in their event stream.</value></data>
   <data name="MonsterAttributeScalerConfiguration_HealthPercentage_Caption" xml:space="preserve"><value>Health Percentage</value></data>
