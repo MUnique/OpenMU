@@ -258,15 +258,17 @@ public partial class Skill
     /// <summary>
     /// Gets or sets a value indicating whether the skill moves the attacker to the target.
     /// </summary>
-    /// <remarks>Used by dark knight and rage fighter weapon skills (plus chain drive), e.g. Slash.</remarks>
+    /// <remarks>
+    /// Used by dark knight weapon skills, e.g. Slash. Used by rage fighter skills Killing Blow, Beast Uppercut, Chain Drive and Dragon Slasher.
+    /// </remarks>
     public bool MovesToTarget { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the skill moves the target.
     /// </summary>
     /// <remarks>
-    /// Used by dark knight and rage fighter weapon physical attack skills (plus chain drive and phoenix shot), e.g. Slash. The target gets pushed around randomly.
-    /// This is not a use case for the lightning skill, since resistances play a role there.
+    /// Used by dark knight weapon skills, e.g. Slash. Used by rage fighter skills Killing Blow, Beast Uppercut, Chain Drive and Phoenix Shot.
+    /// The target gets pushed around randomly. This is not a use case for the lightning skill, since resistances play a role there.
     /// </remarks>
     public bool MovesTarget { get; set; }
 

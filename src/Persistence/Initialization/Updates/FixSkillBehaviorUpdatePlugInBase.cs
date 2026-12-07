@@ -23,7 +23,7 @@ public abstract class FixSkillBehaviorUpdatePlugInBase : UpdatePlugInBase
     public override bool IsMandatory => true;
 
     /// <inheritdoc />
-    public override DateTime CreatedAt => new(2026, 12, 3, 11, 46, 51, DateTimeKind.Utc);
+    public override DateTime CreatedAt => new(2026, 12, 7, 12, 20, 00, DateTimeKind.Utc);
 
     /// <inheritdoc />
     protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)

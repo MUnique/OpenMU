@@ -13,7 +13,7 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.FixSkillBehaviorUpdatePlugInBase_Name), Description = nameof(PlugInResources.FixSkillBehaviorUpdatePlugInBase_Description), ResourceType = typeof(PlugInResources))]
 [Guid("436a9159-1b90-47b8-a914-a9f56b30f54f")]
-public class FixSkillBehaviorUpdatePlugIn095d : FixSkillBehaviorUpdatePlugInBase
+public class FixSkillBehaviorUpdatePlugIn095D : FixSkillBehaviorUpdatePlugInBase
 {
     /// <inheritdoc />
     public override string DataInitializationKey => Version095d.DataInitialization.Id;
