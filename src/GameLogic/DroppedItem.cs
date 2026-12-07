@@ -182,6 +182,34 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
         return $"{this.Id}: {this.Item} at {this.CurrentMap.Definition.Name} ({this.Position})";
     }
 
+    /// <summary>
+    /// Removes the item from the ground and deletes it, unless a player picked it up before.
+    /// It's called when the item lay on the ground long enough.
+    /// </summary>
+    /// <returns>The task.</returns>
+    internal async ValueTask ExpireAsync()
+    {
+        bool expired;
+        using (await this._pickupLock.LockAsync().ConfigureAwait(false))
+        {
+            expired = this._availableToPick;
+            this._availableToPick = false;
+        }
+
+        if (!expired)
+        {
+            // A player picked it up in the meantime, so the item belongs to the player now and must not be deleted.
+            // The pickup disposes this instance on its own.
+            return;
+        }
+
+        await this.DisposeAndDeleteAsync(true).ConfigureAwait(false);
+        if (this.Expired is { } expiredCallback)
+        {
+            await expiredCallback(this).ConfigureAwait(false);
+        }
+    }
+
     /// <inheritdoc/>
     protected override async ValueTask DisposeAsyncCore()
     {
@@ -201,28 +229,10 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "Catching all Exceptions.")]
     private async void OnRemoveTimerElapsed(object? state)
     {
-        var expiredCallback = this.Expired;
-        if (expiredCallback is null)
-        {
-            this.DisposeAndDelete(state);
-            return;
-        }
-
         var dropper = this._dropper;
         try
         {
-            bool expired;
-            using (await this._pickupLock.LockAsync().ConfigureAwait(false))
-            {
-                expired = this._availableToPick;
-                this._availableToPick = false;
-            }
-
-            this.DisposeAndDelete(state);
-            if (expired)
-            {
-                await expiredCallback(this).ConfigureAwait(false);
-            }
+            await this.ExpireAsync().ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -231,8 +241,7 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
         }
     }
 
-    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "Catching all Exceptions.")]
-    private async void DisposeAndDelete(object? state)
+    private async ValueTask DisposeAndDeleteAsync(bool expired)
     {
         var player = this._dropper;
         try
@@ -240,12 +249,12 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
             await this.DisposeAsync().ConfigureAwait(false);
             if (player != null)
             {
-                await this.DeleteItemAsync(player).ConfigureAwait(false);
+                await this.DeleteItemAsync(player, expired).ConfigureAwait(false);
             }
         }
         catch (Exception ex)
         {
-            // we have to catch all errors, because it runs under a pooled thread without an additional safety net ;-)
+            // A failed deletion must not fail the expiry or the pickup, so it's just logged.
             player?.Logger.LogError(ex, "Error during DroppedItem.DisposeAndDeleteAsync");
         }
     }
@@ -388,7 +397,7 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
         }
 
         player.Logger.LogInformation("Item '{0}' got picked up by player '{1}'. Durability of available stack {2} increased to {3}", this, player, stackTarget, stackTarget.Durability);
-        this.DisposeAndDelete(null);
+        await this.DisposeAndDeleteAsync(false).ConfigureAwait(false);
         if (player.GameContext.PlugInManager.GetPlugInPoint<PlugIns.IItemStackedPlugIn>() is { } itemStackedPlugIn)
         {
             await itemStackedPlugIn.ItemStackedAsync(player, this.Item, stackTarget).ConfigureAwait(false);
@@ -397,7 +406,7 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
         return true;
     }
 
-    private async ValueTask DeleteItemAsync(Player player)
+    private async ValueTask DeleteItemAsync(Player player, bool expired)
     {
         player.Logger.LogDebug("Item '{0}' which was dropped by player '{1}' is getting deleted.", this, player);
         if (!this._wasItemPersisted)
@@ -416,7 +425,10 @@ public sealed class DroppedItem : AsyncDisposable, ILocateable
             context.Attach(this.Item);
             await context.DeleteAsync(this.Item).ConfigureAwait(false);
             await context.SaveChangesAsync().ConfigureAwait(false);
-            player.Logger.LogInformation("Item expired: '{DroppedItem}', dropped by {Player}, wasn't picked up and got deleted.", this, player);
+            if (expired)
+            {
+                player.Logger.LogInformation("Item expired: '{DroppedItem}', dropped by {Player}, wasn't picked up and got deleted.", this, player);
+            }
         }
         catch (Exception e)
         {
