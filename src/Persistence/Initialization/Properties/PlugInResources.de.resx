@@ -1104,4 +1104,10 @@
   <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
     <value>Fügt die Tore zwischen Atlans und Tarkan sowie zwischen dem Verlorenen Turm und Ikarus hinzu, das Ankunftstor von Tarkan und die Warp-Einträge nach Devias 2 bis 4, Atlans 1 bis 3, Tarkan 1 und 2 sowie Ikarus. Ohne sie waren Tarkan und Ikarus nicht erreichbar.</value>
   </data>
+  <data name="FixMasterSkillDisplayValuesPlugInSeason6_Name" xml:space="preserve">
+    <value>Angezeigte Werte der Meisterfertigkeiten korrigieren</value>
+  </data>
+  <data name="FixMasterSkillDisplayValuesPlugInSeason6_Description" xml:space="preserve">
+    <value>Zeigt in den Tooltips von Defense Success Rate Increase, Mace Mastery, Spear Mastery, den drei Tome Masteries, beiden Summoned Monster Strengtheners und Durability Reduction (1) und (2) den Prozentwert statt des Bruchteils oder Multiplikators an. Die Wirkung der Fertigkeiten ändert sich nicht. Der Client muss den Wert von Defense Success Rate Increase als Prozentwert lesen.</value>
+  </data>
 </root>

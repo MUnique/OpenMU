@@ -585,4 +585,10 @@
   <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
     <value>添加亚特兰蒂斯与死亡沙漠之间、失落之塔与天空之城之间的传送门，死亡沙漠的出生点传送门，以及前往冰风谷 2 至 4、亚特兰蒂斯 1 至 3、死亡沙漠 1 和 2 以及天空之城的传送项。没有它们，就无法到达死亡沙漠和天空之城。</value>
   </data>
+  <data name="FixMasterSkillDisplayValuesPlugInSeason6_Name" xml:space="preserve">
+    <value>修复大师技能的显示数值</value>
+  </data>
+  <data name="FixMasterSkillDisplayValuesPlugInSeason6_Description" xml:space="preserve">
+    <value>在 Defense Success Rate Increase、Mace Mastery、Spear Mastery、三个 Tome Mastery、两个 Summoned Monster Strengthener 以及 Durability Reduction (1)、(2) 的提示中显示百分比，而不是小数或倍数。技能效果不变。客户端需要把 Defense Success Rate Increase 的数值按百分比读取。</value>
+  </data>
 </root>
