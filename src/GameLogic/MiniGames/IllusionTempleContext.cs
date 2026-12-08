@@ -137,6 +137,11 @@ public sealed class IllusionTempleContext : MiniGameContext
     private const int SpecialSkillMaximumDistance = 6;
 
     /// <summary>
+    /// The fraction which the "Weaken" special skill takes from the current shield of its target.
+    /// </summary>
+    private const float WeakenShieldFactor = 0.5f;
+
+    /// <summary>
     /// The number of the magic effect which the "Order of Protection" special skill applies to its
     /// caster. Matches the seeded magic effect of the same number - see
     /// <c>IllusionTempleInitializer.CreateSpecialSkillEffects</c>.
@@ -985,17 +990,18 @@ public sealed class IllusionTempleContext : MiniGameContext
     /// <summary>
     /// Skill 213 - instantly halves the target's current shield, within <see cref="SpecialSkillMaximumDistance"/>.
     /// </summary>
-    private ValueTask<bool> UseWeakenAsync(Player player, IAttackable? target)
+    private async ValueTask<bool> UseWeakenAsync(Player player, IAttackable? target)
     {
         if (target is null
             || !this.IsHostileTarget(player, target)
             || player.GetDistanceTo(target) > SpecialSkillMaximumDistance)
         {
-            return ValueTask.FromResult(false);
+            return false;
         }
 
-        target.Attributes[Stats.CurrentShield] /= 2;
-        return ValueTask.FromResult(true);
+        await target.ScaleAsync(Stats.CurrentShield, WeakenShieldFactor).ConfigureAwait(false);
+
+        return true;
     }
 
     /// <summary>

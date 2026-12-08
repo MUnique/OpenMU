@@ -20,6 +20,21 @@ public class AreaSkillAttackAction
     private const short ElectricSpikeSkillId = 65;
 
     /// <summary>
+    /// The fraction of the current health which a nearby party member pays when Electric Spike hits.
+    /// </summary>
+    private const float ElectricSpikeHealthFactor = 0.8f;
+
+    /// <summary>
+    /// The fraction of the current mana which a nearby party member pays when Electric Spike hits.
+    /// </summary>
+    private const float ElectricSpikeManaFactor = 0.95f;
+
+    /// <summary>
+    /// The hit chance used once the minimum number of attacks has been reached.
+    /// </summary>
+    private const double HitChanceAfterMinimumAttacks = 0.5;
+
+    /// <summary>
     /// Performs the skill by the player at the specified area. Additionally, to the target area, a target object can be specified.
     /// </summary>
     /// <param name="player">The player.</param>
@@ -119,7 +134,7 @@ public class AreaSkillAttackAction
         }
         else if (attackCount >= minAttacks)
         {
-            hitChance = 0.5;
+            hitChance = HitChanceAfterMinimumAttacks;
         }
         else
         {
@@ -135,7 +150,7 @@ public class AreaSkillAttackAction
     /// </summary>
     /// <param name="player">The player who performed the skill.</param>
     /// <param name="attackCount">The number of scheduled attacks.</param>
-    private static void ApplyElectricSpikePartyCost(Player player, int attackCount)
+    private static async ValueTask ApplyElectricSpikePartyCostAsync(Player player, int attackCount)
     {
         if (attackCount == 0 || player.Attributes![Stats.NearbyPartyMemberCount] <= 0)
         {
@@ -144,11 +159,8 @@ public class AreaSkillAttackAction
 
         foreach (var partyMember in player.Party?.PartyList.OfType<Player>().Where(m => m.Observers.Contains(player)) ?? [])
         {
-            if (partyMember.Attributes is { } memberAttributes)
-            {
-                memberAttributes[Stats.CurrentHealth] *= 0.8f;
-                memberAttributes[Stats.CurrentMana] *= 0.95f;
-            }
+            await partyMember.ScaleAsync(Stats.CurrentHealth, ElectricSpikeHealthFactor).ConfigureAwait(false);
+            await partyMember.ScaleAsync(Stats.CurrentMana, ElectricSpikeManaFactor).ConfigureAwait(false);
         }
     }
 
@@ -292,7 +304,7 @@ public class AreaSkillAttackAction
 
         if (skillEntry.Skill?.Number == ElectricSpikeSkillId)
         {
-            ApplyElectricSpikePartyCost(player, attackCount);
+            await ApplyElectricSpikePartyCostAsync(player, attackCount).ConfigureAwait(false);
         }
 
         return extraTarget;
