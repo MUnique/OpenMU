@@ -1,4 +1,4 @@
-// <copyright file="TradeButtonAction.cs" company="MUnique">
+﻿// <copyright file="TradeButtonAction.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -9,7 +9,7 @@ using MUnique.OpenMU.GameLogic.Views.Trade;
 /// <summary>
 /// Action to change the trade button state.
 /// </summary>
-public class TradeButtonAction : BaseTradeAction
+public class TradeButtonAction
 {
     /// <summary>
     /// Tries to change the trade button change to the new <paramref name="tradeButtonState"/>.
@@ -45,7 +45,13 @@ public class TradeButtonAction : BaseTradeAction
             return;
         }
 
-        if (tradeResult != TradeResult.Success)
+        if (tradeResult == TradeResult.Success)
+        {
+            // The partner committed the trade without pressing its button again, so it has to see the
+            // confirmation of the trader which closed it.
+            await tradingPartner.InvokeViewPlugInAsync<IChangeTradeButtonStatePlugIn>(p => p.ChangeTradeButtonStateAsync(TradeButtonState.Checked)).ConfigureAwait(false);
+        }
+        else
         {
             (trader as Player)?.Logger.LogDebug("Cancelled the trade because of unfinished state. trader: {trader}, partner: {partner}", trader.Name, tradingPartner.Name);
         }

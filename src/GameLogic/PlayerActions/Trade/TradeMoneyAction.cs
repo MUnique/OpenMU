@@ -26,6 +26,12 @@ public class TradeMoneyAction
             return;
         }
 
+        // Read once, before the first await: a successor trade must not get the amount of this one.
+        if (player.TradeSession is not { HasEnded: false } session || session.GetPartner(player) is not { } tradingPartner)
+        {
+            return;
+        }
+
         // Check if the Player got enough Zen/Money
         if (player.Money < moneyAmount)
         {
@@ -47,12 +53,15 @@ public class TradeMoneyAction
         await player.InvokeViewPlugInAsync<IRequestedTradeMoneyHasBeenSetPlugIn>(p => p.RequestedTradeMoneyHasBeenSetAsync()).ConfigureAwait(false);
 
         await player.InvokeViewPlugInAsync<IChangeTradeButtonStatePlugIn>(p => p.ChangeTradeButtonStateAsync(TradeButtonState.Red)).ConfigureAwait(false);
-        if (player.TradeSession?.GetPartner(player) is { } tradingPartner)
+        if (session.HasEnded)
         {
-            // Send the Money Packet to the Trading Partner
-            await tradingPartner.InvokeViewPlugInAsync<ISetTradeMoneyPlugIn>(p => p.SetTradeMoneyAsync(moneyAmount)).ConfigureAwait(false);
-            await tradingPartner.PlayerState.TryAdvanceToAsync(PlayerState.TradeOpened).ConfigureAwait(false);
-            await tradingPartner.InvokeViewPlugInAsync<IChangeTradeButtonStatePlugIn>(p => p.ChangeTradeButtonStateAsync(TradeButtonState.Red)).ConfigureAwait(false);
+            // The trade was cancelled while the client was updated; the session has already returned the zen.
+            return;
         }
+
+        // Send the Money Packet to the Trading Partner
+        await tradingPartner.InvokeViewPlugInAsync<ISetTradeMoneyPlugIn>(p => p.SetTradeMoneyAsync(moneyAmount)).ConfigureAwait(false);
+        await tradingPartner.PlayerState.TryAdvanceToAsync(PlayerState.TradeOpened).ConfigureAwait(false);
+        await tradingPartner.InvokeViewPlugInAsync<IChangeTradeButtonStatePlugIn>(p => p.ChangeTradeButtonStateAsync(TradeButtonState.Red)).ConfigureAwait(false);
     }
 }

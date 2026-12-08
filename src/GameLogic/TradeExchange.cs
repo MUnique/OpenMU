@@ -1,4 +1,4 @@
-// <copyright file="TradeExchange.cs" company="MUnique">
+﻿// <copyright file="TradeExchange.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -21,9 +21,9 @@ internal sealed class TradeExchange
         this._session = session;
     }
 
-    private ITrader First => this._session.A;
+    private ITrader Trader => this._session.Requester;
 
-    private ITrader Second => this._session.B;
+    private ITrader Partner => this._session.Responder;
 
     /// <summary>
     /// Executes the exchange of the offers of both participants of the session.
@@ -32,7 +32,7 @@ internal sealed class TradeExchange
     /// <returns>The result of the exchange.</returns>
     public static async ValueTask<TradeResult> ExecuteAsync(TradeSession session)
     {
-        return await new TradeExchange(session).ExecuteAsync().ConfigureAwait(false);
+        return await new TradeExchange(session).ExecuteCoreAsync().ConfigureAwait(false);
     }
 
     private static bool ExceedsMoneyLimit(ITrader receiver, int receivedMoney)
@@ -57,6 +57,23 @@ internal sealed class TradeExchange
         if (giver is Player givingPlayer)
         {
             await givingPlayer.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.TradeZenLimitReachedByPartner), receiver.Name).ConfigureAwait(false);
+        }
+    }
+
+    private static async ValueTask SendMessageAsync(ITrader trader, string messageKey)
+    {
+        if (trader is not Player player)
+        {
+            return;
+        }
+
+        try
+        {
+            await player.ShowLocalizedBlueMessageAsync(messageKey).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            trader.Logger.LogError(ex, "Error sending a message");
         }
     }
 
@@ -110,10 +127,10 @@ internal sealed class TradeExchange
         }
     }
 
-    private async ValueTask<TradeResult> ExecuteAsync()
+    private async ValueTask<TradeResult> ExecuteCoreAsync()
     {
-        var trader = this.First;
-        var partner = this.Second;
+        var trader = this.Trader;
+        var partner = this.Partner;
 
         // Checked before anything is moved, so that the cancellation gives everything back. It's checked here,
         // and not only when the money is put into the trade, because the receiver may gain money in between.
@@ -167,11 +184,9 @@ internal sealed class TradeExchange
             // inventory and can collide with items that context already tracks.
             AttachTransferredItemsToPersistenceContext(traderItems, partner.PersistenceContext);
             AttachTransferredItemsToPersistenceContext(partnerItems, trader.PersistenceContext);
-            await partner.InvokeViewPlugInAsync<IChangeTradeButtonStatePlugIn>(p => p.ChangeTradeButtonStateAsync(TradeButtonState.Checked)).ConfigureAwait(false);
-            this._session.Complete();
+            this.MarkTradeAsCompleted();
             CallPlugIn(traderItems, trader, partner);
             CallPlugIn(partnerItems, partner, trader);
-            BaseTradeAction.FinishedTrades.Add(1);
             return TradeResult.Success;
         }
         catch (Exception exception)
@@ -187,13 +202,12 @@ internal sealed class TradeExchange
                     "Trade was committed but post-commit completion failed. trader: {Trader}, partner: {Partner}.",
                     trader.Name,
                     partner.Name);
-                this._session.Complete();
-                BaseTradeAction.FinishedTrades.Add(1);
+                this.MarkTradeAsCompleted();
                 return TradeResult.Success;
             }
 
-            await BaseTradeAction.SendMessageAsync(trader, nameof(PlayerMessage.UnexpectedErrorDuringClosingTrade)).ConfigureAwait(false);
-            await BaseTradeAction.SendMessageAsync(partner, nameof(PlayerMessage.UnexpectedErrorDuringClosingTrade)).ConfigureAwait(false);
+            await SendMessageAsync(trader, nameof(PlayerMessage.UnexpectedErrorDuringClosingTrade)).ConfigureAwait(false);
+            await SendMessageAsync(partner, nameof(PlayerMessage.UnexpectedErrorDuringClosingTrade)).ConfigureAwait(false);
             trader.Logger?.LogError(exception, "An unexpected error occured during closing the trade. trader: {Trader}, partner: {Partner}", trader.Name, partner.Name);
             return TradeResult.Cancelled;
         }
@@ -232,8 +246,8 @@ internal sealed class TradeExchange
     private async ValueTask SendInventoryFullAsync(ITrader trader, ITrader partner)
     {
         // TODO: Maybe notify which player has the full inventory.
-        await BaseTradeAction.SendMessageAsync(trader, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
-        await BaseTradeAction.SendMessageAsync(partner, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
+        await SendMessageAsync(trader, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
+        await SendMessageAsync(partner, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
     }
 
     private async ValueTask<bool> CheckItemsAreTradableAsync(ITrader trader, IEnumerable<Item> items)
@@ -248,7 +262,17 @@ internal sealed class TradeExchange
             "Trader {0} offered {1}, which its item definition doesn't allow to trade. The trade is cancelled.",
             trader.Name,
             notTradable);
-        await BaseTradeAction.SendMessageAsync(trader, nameof(PlayerMessage.ItemCannotBeTraded)).ConfigureAwait(false);
+        await SendMessageAsync(trader, nameof(PlayerMessage.ItemCannotBeTraded)).ConfigureAwait(false);
         return false;
+    }
+
+    /// <summary>
+    /// Removes the trade from both participants and counts it once, for both the regular and the
+    /// post-commit failure path.
+    /// </summary>
+    private void MarkTradeAsCompleted()
+    {
+        this._session.Complete();
+        TradeMetrics.FinishedTrades.Add(1);
     }
 }

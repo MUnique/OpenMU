@@ -1,4 +1,4 @@
-// <copyright file="TradeAcceptAction.cs" company="MUnique">
+﻿// <copyright file="TradeAcceptAction.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -9,7 +9,7 @@ using MUnique.OpenMU.GameLogic.Views.Trade;
 /// <summary>
 /// Action to accept the trade.
 /// </summary>
-public class TradeAcceptAction : BaseTradeAction
+public class TradeAcceptAction
 {
     /// <summary>
     /// Handles the trade request answer.
@@ -24,24 +24,41 @@ public class TradeAcceptAction : BaseTradeAction
             return;
         }
 
+        if (ReferenceEquals(tradeAccepter, session.Requester))
+        {
+            // Only the requested participant may answer the request. A modified client could send the
+            // answer of its partner otherwise, and open a trade window nobody asked for.
+            tradeAccepter.Logger.LogWarning("Trader {0} tried to answer its own trade request.", tradeAccepter.Name);
+            return;
+        }
+
         if (tradeAccepter.PlayerState.CurrentState != PlayerState.TradeRequested)
         {
             return;
         }
 
-        if (accept && (HasOpenStore(tradeAccepter) || HasOpenStore(tradePartner)))
+        if (accept && (tradeAccepter.HasOpenStore() || tradePartner.HasOpenStore()))
         {
             // The store may have been opened after the trade was requested.
-            // See PlayerState.AllowsPersonalStoreTransactions why a store and a trade exclude each other.
             tradeAccepter.Logger.LogWarning("{0} or the trade partner {1} has an open store, cannot trade.", tradeAccepter.Name, tradePartner.Name);
             accept = false;
         }
 
-        if (accept && await this.TryOpenAsync(session).ConfigureAwait(false))
+        if (accept)
         {
-            await this.AnswerAsync(tradeAccepter, true).ConfigureAwait(false);
-            await this.AnswerAsync(tradePartner, true).ConfigureAwait(false);
-            return;
+            var openResult = await session.TryOpenAsync().ConfigureAwait(false);
+            if (openResult == TradeOpenResult.Opened)
+            {
+                await this.AnswerAsync(tradeAccepter, true).ConfigureAwait(false);
+                await this.AnswerAsync(tradePartner, true).ConfigureAwait(false);
+                return;
+            }
+
+            if (openResult == TradeOpenResult.ClaimLost)
+            {
+                // Another call opened or ended the trade; it announces the outcome to both participants.
+                return;
+            }
         }
 
         if (!await session.TryCancelAsync().ConfigureAwait(false))
@@ -51,28 +68,6 @@ public class TradeAcceptAction : BaseTradeAction
 
         await this.AnswerAsync(tradeAccepter, false).ConfigureAwait(false);
         await this.AnswerAsync(tradePartner, false).ConfigureAwait(false);
-    }
-
-    private async ValueTask<bool> TryOpenAsync(TradeSession session)
-    {
-        try
-        {
-            // The backups of both traders have to exist before the state allows to put zen or items
-            // into the trade. Otherwise, zen or items which are put into the trade in between would
-            // already be missing in the backup, and wouldn't come back when the trade is cancelled.
-            if (!await session.TryPrepareAsync().ConfigureAwait(false))
-            {
-                return false;
-            }
-
-            return await session.A.PlayerState.TryAdvanceToAsync(PlayerState.TradeOpened).ConfigureAwait(false)
-                   && await session.B.PlayerState.TryAdvanceToAsync(PlayerState.TradeOpened).ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            session.A.Logger.LogError(ex, "Error while opening a trade between {tradeAccepter} and {tradePartner}", session.A.Name, session.B.Name);
-            return false;
-        }
     }
 
     private async ValueTask AnswerAsync(ITrader trader, bool accepted)

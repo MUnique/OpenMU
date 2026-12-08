@@ -1,17 +1,15 @@
-// <copyright file="TradeSession.cs" company="MUnique">
+﻿// <copyright file="TradeSession.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
 namespace MUnique.OpenMU.GameLogic;
 
-using System.Threading;
 using MUnique.OpenMU.GameLogic.PlayerActions.Trade;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.Trade;
-using MUnique.OpenMU.Persistence;
 
 /// <summary>
-/// Owns one trade: both participants, the inventory backups it created and the single point at which the trade ends.
+/// Owns one trade: both participants, the inventory backups it created and the single transition which ends it.
 /// </summary>
 /// <remarks>
 /// An action never acts on a partner it read before an <c>await</c>. It acts on this session, and a session
@@ -21,40 +19,88 @@ using MUnique.OpenMU.Persistence;
 public sealed class TradeSession
 {
     private readonly HashSet<ITrader> _backedUpParticipants = new();
-    private int _ended;
 
-    private TradeSession(ITrader a, ITrader b)
+    private readonly object _phaseLock = new();
+
+    private Phase _phase;
+
+    private TradeSession(ITrader requester, ITrader responder)
     {
-        this.A = a;
-        this.B = b;
+        this.Requester = requester;
+        this.Responder = responder;
     }
 
     /// <summary>
-    /// Gets the first participant.
+    /// The lifecycle of the trade. Only one caller may advance it, and only one may end it.
     /// </summary>
-    public ITrader A { get; }
+    private enum Phase
+    {
+        /// <summary>
+        /// The request was sent to the responder, who didn't answer yet.
+        /// </summary>
+        Requested,
+
+        /// <summary>
+        /// One accept is backing up the inventories.
+        /// </summary>
+        Opening,
+
+        /// <summary>
+        /// The trade is open, and both participants may offer items and zen.
+        /// </summary>
+        Open,
+
+        /// <summary>
+        /// The trade is over; nothing may act on it anymore.
+        /// </summary>
+        Ended,
+    }
 
     /// <summary>
-    /// Gets the second participant.
+    /// Gets the participant which requested the trade.
     /// </summary>
-    public ITrader B { get; }
+    public ITrader Requester { get; }
+
+    /// <summary>
+    /// Gets the participant which got requested.
+    /// </summary>
+    public ITrader Responder { get; }
 
     /// <summary>
     /// Gets a value indicating whether the trade has ended.
     /// </summary>
-    public bool HasEnded => Volatile.Read(ref this._ended) != 0;
+    public bool HasEnded
+    {
+        get
+        {
+            lock (this._phaseLock)
+            {
+                return this._phase == Phase.Ended;
+            }
+        }
+    }
 
     /// <summary>
-    /// Opens a trade between two participants.
+    /// Creates a session for a trade request and assigns it to both participants.
     /// </summary>
-    /// <param name="a">The first participant.</param>
-    /// <param name="b">The second participant.</param>
-    /// <returns>The new session.</returns>
-    public static TradeSession Open(ITrader a, ITrader b)
+    /// <param name="requester">The participant which requests the trade.</param>
+    /// <param name="responder">The participant which gets requested.</param>
+    /// <returns>
+    /// The new session, or <c>null</c> if the participants are the same or one of them already takes part
+    /// in another trade.
+    /// </returns>
+    public static TradeSession? Create(ITrader requester, ITrader responder)
     {
-        var session = new TradeSession(a, b);
-        a.TradeSession = session;
-        b.TradeSession = session;
+        if (ReferenceEquals(requester, responder)
+            || requester.TradeSession is not null
+            || responder.TradeSession is not null)
+        {
+            return null;
+        }
+
+        var session = new TradeSession(requester, responder);
+        requester.TradeSession = session;
+        responder.TradeSession = session;
         return session;
     }
 
@@ -65,26 +111,12 @@ public sealed class TradeSession
     /// <returns>The other participant, or <c>null</c> if the trader doesn't take part in this session.</returns>
     public ITrader? GetPartner(ITrader trader)
     {
-        if (ReferenceEquals(trader, this.A))
+        if (ReferenceEquals(trader, this.Requester))
         {
-            return this.B;
+            return this.Responder;
         }
 
-        return ReferenceEquals(trader, this.B) ? this.A : null;
-    }
-
-    /// <summary>
-    /// Backs up the inventories of both participants, so that a cancellation can restore them.
-    /// It has to be done before the participants are allowed to offer zen or items.
-    /// </summary>
-    /// <returns>
-    /// <c>true</c>, if both halves are prepared; <c>false</c> when the trade must not be opened. A participant
-    /// whose items couldn't be returned from the temporary storage keeps them there.
-    /// </returns>
-    public async ValueTask<bool> TryPrepareAsync()
-    {
-        return await this.TryPrepareParticipantAsync(this.A).ConfigureAwait(false)
-               && await this.TryPrepareParticipantAsync(this.B).ConfigureAwait(false);
+        return ReferenceEquals(trader, this.Responder) ? this.Requester : null;
     }
 
     /// <summary>
@@ -98,9 +130,7 @@ public sealed class TradeSession
             return false;
         }
 
-        BaseTradeAction.CancelledTrades.Add(1);
-        await this.ReleaseParticipantAsync(this.A).ConfigureAwait(false);
-        await this.ReleaseParticipantAsync(this.B).ConfigureAwait(false);
+        await this.ReleaseParticipantsAsync().ConfigureAwait(false);
         return true;
     }
 
@@ -126,24 +156,21 @@ public sealed class TradeSession
         {
             if (!firstScope.Allowed || !secondScope.Allowed)
             {
-                firstScope.Allowed = false;
-                secondScope.Allowed = false;
+                Abort(firstScope, secondScope);
                 cancelRequired = true;
             }
             else if (!IsConfirmed(first) || !IsConfirmed(second) || !this.TryEnd())
             {
                 // Either a confirmation was taken back after the caller checked it (trade stays open),
                 // or another caller already claimed the end of the session.
-                firstScope.Allowed = false;
-                secondScope.Allowed = false;
+                Abort(firstScope, secondScope);
             }
             else
             {
                 result = await TradeExchange.ExecuteAsync(this).ConfigureAwait(false);
                 if (result != TradeResult.Success)
                 {
-                    firstScope.Allowed = false;
-                    secondScope.Allowed = false;
+                    Abort(firstScope, secondScope);
                 }
             }
         }
@@ -157,11 +184,49 @@ public sealed class TradeSession
 
         if (result is { } tradeResult && tradeResult != TradeResult.Success)
         {
-            await this.ReleaseParticipantAsync(this.A).ConfigureAwait(false);
-            await this.ReleaseParticipantAsync(this.B).ConfigureAwait(false);
+            await this.ReleaseParticipantsAsync().ConfigureAwait(false);
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Opens the trade: backs up both inventories, and only then allows items and zen in the trade window.
+    /// </summary>
+    /// <returns>
+    /// <see cref="TradeOpenResult.Opened"/> if this call opened the trade. <see cref="TradeOpenResult.Failed"/>
+    /// if this call owned the attempt and it failed, so the caller has to cancel the trade.
+    /// <see cref="TradeOpenResult.ClaimLost"/> if another call owns the attempt or the trade already ended;
+    /// the caller must neither answer nor cancel then, because the owning call announces the outcome.
+    /// </returns>
+    internal async ValueTask<TradeOpenResult> TryOpenAsync()
+    {
+        if (!this.TrySetPhase(Phase.Requested, Phase.Opening))
+        {
+            return TradeOpenResult.ClaimLost;
+        }
+
+        try
+        {
+            if (!await this.TryPrepareAsync().ConfigureAwait(false)
+                || !this.TrySetPhase(Phase.Opening, Phase.Open))
+            {
+                return TradeOpenResult.Failed;
+            }
+
+            if (!await this.Requester.PlayerState.TryAdvanceToAsync(PlayerState.TradeOpened).ConfigureAwait(false)
+                || !await this.Responder.PlayerState.TryAdvanceToAsync(PlayerState.TradeOpened).ConfigureAwait(false))
+            {
+                return TradeOpenResult.Failed;
+            }
+
+            return TradeOpenResult.Opened;
+        }
+        catch (Exception ex)
+        {
+            this.Requester.Logger.LogError(ex, "Error while opening a trade between {requester} and {responder}", this.Requester.Name, this.Responder.Name);
+            return TradeOpenResult.Failed;
+        }
     }
 
     /// <summary>
@@ -169,13 +234,54 @@ public sealed class TradeSession
     /// </summary>
     internal void Complete()
     {
-        this.DiscardOffer(this.A);
-        this.DiscardOffer(this.B);
+        this.DiscardOffer(this.Requester);
+        this.DiscardOffer(this.Responder);
+    }
+
+    /// <summary>
+    /// Takes both state scopes back, so that the participants keep their state.
+    /// </summary>
+    /// <param name="first">The scope of the first participant.</param>
+    /// <param name="second">The scope of the second participant.</param>
+    private static void Abort(StateMachine.StateChangeContext first, StateMachine.StateChangeContext second)
+    {
+        first.Allowed = false;
+        second.Allowed = false;
     }
 
     private static bool IsConfirmed(ITrader trader)
     {
         return trader.PlayerState.CurrentState == PlayerState.TradeButtonPressed;
+    }
+
+    /// <summary>
+    /// Backs up the inventories of both participants, so that a cancellation can restore them.
+    /// It has to be done before the participants are allowed to offer zen or items.
+    /// </summary>
+    /// <returns>
+    /// <c>true</c>, if both halves are prepared; <c>false</c> when the trade must not be opened. A participant
+    /// whose items couldn't be returned from the temporary storage keeps them there.
+    /// </returns>
+    private async ValueTask<bool> TryPrepareAsync()
+    {
+        return await this.TryPrepareParticipantAsync(this.Requester).ConfigureAwait(false)
+               && await this.TryPrepareParticipantAsync(this.Responder).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Ends the trade for both participants.
+    /// </summary>
+    /// <remarks>
+    /// The cancelled counter is incremented once per participant, as it was when every participant was
+    /// cancelled on its own, so the metric keeps its meaning.
+    /// </remarks>
+    private async ValueTask ReleaseParticipantsAsync()
+    {
+        foreach (var participant in new[] { this.Requester, this.Responder })
+        {
+            TradeMetrics.CancelledTrades.Add(1);
+            await this.ReleaseParticipantAsync(participant).ConfigureAwait(false);
+        }
     }
 
     private async ValueTask<bool> TryPrepareParticipantAsync(ITrader trader)
@@ -257,24 +363,7 @@ public sealed class TradeSession
         trader.TradingMoney = 0;
         if (trader.BackupInventory is { } backupInventory)
         {
-            trader.Inventory!.Clear();
-            backupInventory.RestoreItemStates();
-            foreach (var item in backupInventory.Items)
-            {
-                try
-                {
-                    if (!await trader.Inventory.AddItemAsync(item.ItemSlot, item).ConfigureAwait(false)
-                        && !await trader.Inventory.AddItemAsync(item).ConfigureAwait(false))
-                    {
-                        trader.Logger.LogError("Failed to restore item {item} during trade cancellation for {trader}.", item, trader.Name);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    trader.Logger.LogError(ex, "Error restoring item {item} during trade cancellation for {trader}.", item, trader.Name);
-                }
-            }
-
+            await backupInventory.RestoreToAsync(trader.Inventory!, trader.Logger).ConfigureAwait(false);
             trader.BackupInventory = null;
         }
 
@@ -282,7 +371,7 @@ public sealed class TradeSession
         // revert every other change of the balance since the trade was opened.
         if (trader.Inventory is { } inventory)
         {
-            inventory.ItemStorage.Money = BaseTradeAction.MoneyAfterReturn(zenBefore, tradingMoney);
+            inventory.ReturnTradedZen(tradingMoney);
         }
 
         if (trader.Money != zenBefore)
@@ -327,15 +416,38 @@ public sealed class TradeSession
 
     private bool TryEnd()
     {
-        return Interlocked.CompareExchange(ref this._ended, 1, 0) == 0;
+        lock (this._phaseLock)
+        {
+            if (this._phase == Phase.Ended)
+            {
+                return false;
+            }
+
+            this._phase = Phase.Ended;
+            return true;
+        }
+    }
+
+    private bool TrySetPhase(Phase expected, Phase next)
+    {
+        lock (this._phaseLock)
+        {
+            if (this._phase != expected)
+            {
+                return false;
+            }
+
+            this._phase = next;
+            return true;
+        }
     }
 
     private (ITrader First, ITrader Second) OrderedParticipants()
     {
         // Both state locks are acquired in the same order by every trade, so two simultaneous
         // finishes can't wait for each other.
-        return this.A.PlayerState.TransitionLockId <= this.B.PlayerState.TransitionLockId
-            ? (this.A, this.B)
-            : (this.B, this.A);
+        return this.Requester.PlayerState.TransitionLockId <= this.Responder.PlayerState.TransitionLockId
+            ? (this.Requester, this.Responder)
+            : (this.Responder, this.Requester);
     }
 }

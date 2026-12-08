@@ -1,4 +1,4 @@
-// <copyright file="TradeSessionTests.cs" company="MUnique">
+﻿// <copyright file="TradeSessionTests.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -84,11 +84,11 @@ public class TradeSessionTests
         var partner = CreateTrader(PlayerState.TradeRequested);
         var successorPartner = CreateTrader(PlayerState.TradeRequested);
         TradeSession? successor = null;
-        var session = TradeSession.Open(trader, partner);
+        var session = TradeSession.Create(trader, partner)!;
         Mock.Get(trader).Setup(t => t.SaveProgressAsync(It.IsAny<CancellationToken>()))
             .Returns(() => OpenSuccessorAsync());
 
-        Assert.That(await session.TryPrepareAsync().ConfigureAwait(false), Is.False);
+        Assert.That(await session.TryOpenAsync().ConfigureAwait(false), Is.EqualTo(TradeOpenResult.Failed));
         Assert.That(trader.TradeSession, Is.SameAs(successor));
         Assert.That(trader.BackupInventory, Is.Null);
         Assert.That(successor!.HasEnded, Is.False);
@@ -96,7 +96,8 @@ public class TradeSessionTests
         async ValueTask<bool> OpenSuccessorAsync()
         {
             await Task.Yield();
-            successor = TradeSession.Open(trader, successorPartner);
+            await session.TryCancelAsync().ConfigureAwait(false);
+            successor = TradeSession.Create(trader, successorPartner);
             return true;
         }
     }
@@ -109,17 +110,17 @@ public class TradeSessionTests
     {
         var trader = CreateTrader(PlayerState.TradeRequested);
         var partner = CreateTrader(PlayerState.TradeRequested);
-        var session = TradeSession.Open(trader, partner);
+        var session = TradeSession.Create(trader, partner)!;
         Assert.That(await session.TryCancelAsync().ConfigureAwait(false), Is.True);
 
         var successorPartner = CreateTrader(PlayerState.TradeRequested);
-        var successor = TradeSession.Open(trader, successorPartner);
+        var successor = TradeSession.Create(trader, successorPartner);
         trader.TradingMoney = 500;
 
         Assert.That(await session.TryCancelAsync().ConfigureAwait(false), Is.False);
         Assert.That(trader.TradeSession, Is.SameAs(successor));
         Assert.That(trader.TradingMoney, Is.EqualTo(500));
-        Assert.That(successor.HasEnded, Is.False);
+        Assert.That(successor!.HasEnded, Is.False);
     }
 
     /// <summary>
@@ -130,7 +131,7 @@ public class TradeSessionTests
     {
         var trader = CreateTrader(PlayerState.TradeOpened);
         var partner = CreateTrader(PlayerState.TradeOpened);
-        TradeSession.Open(trader, partner);
+        TradeSession.Create(trader, partner);
         var action = new TradeCancelAction();
 
         await action.CancelTradeAsync(trader).ConfigureAwait(false);
@@ -169,12 +170,14 @@ public class TradeSessionTests
     [Test]
     public async ValueTask FailedExchangeRestoresBothHalvesAsync()
     {
-        var trader = CreateTrader(PlayerState.TradeButtonPressed);
-        var partner = CreateTrader(PlayerState.TradeButtonPressed);
-        var session = TradeSession.Open(trader, partner);
-        Assert.That(await session.TryPrepareAsync().ConfigureAwait(false), Is.True);
+        var trader = CreateTrader(PlayerState.TradeRequested);
+        var partner = CreateTrader(PlayerState.TradeRequested);
+        var session = TradeSession.Create(trader, partner)!;
+        Assert.That(await session.TryOpenAsync().ConfigureAwait(false), Is.EqualTo(TradeOpenResult.Opened));
         Assert.That(trader.BackupInventory, Is.Not.Null);
         Assert.That(partner.BackupInventory, Is.Not.Null);
+        Assert.That(await trader.PlayerState.TryAdvanceToAsync(PlayerState.TradeButtonPressed).ConfigureAwait(false), Is.True);
+        Assert.That(await partner.PlayerState.TryAdvanceToAsync(PlayerState.TradeButtonPressed).ConfigureAwait(false), Is.True);
 
         var tradeContext = new Mock<IContext>();
         tradeContext.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()))
@@ -287,13 +290,13 @@ public class TradeSessionTests
         var requester = CreateTrader(PlayerState.TradeRequested);
         var accepter = CreateTrader(PlayerState.TradeRequested);
         var successorPartner = CreateTrader(PlayerState.TradeRequested);
-        var session = TradeSession.Open(requester, accepter);
+        var session = TradeSession.Create(requester, accepter)!;
 
         Mock.Get(requester).Setup(t => t.SaveProgressAsync(It.IsAny<CancellationToken>()))
             .Returns(async () =>
             {
                 await session.TryCancelAsync().ConfigureAwait(false);
-                TradeSession.Open(requester, successorPartner);
+                TradeSession.Create(requester, successorPartner);
                 return true;
             });
 
@@ -314,7 +317,7 @@ public class TradeSessionTests
     {
         var trader = CreateTrader(PlayerState.TradeOpened);
         var partner = CreateTrader(PlayerState.Disconnected);
-        var session = TradeSession.Open(trader, partner);
+        var session = TradeSession.Create(trader, partner)!;
 
         await new TradeCancelAction().CancelTradeAsync(trader).ConfigureAwait(false);
         var finishResult = await session.TryFinishAsync().ConfigureAwait(false);
