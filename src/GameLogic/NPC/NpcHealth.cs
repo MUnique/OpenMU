@@ -132,6 +132,49 @@ internal sealed class NpcHealth
     }
 
     /// <summary>
+    /// Scales the current health by the specified factor, keeping it at least at the specified minimum
+    /// while the NPC is alive. A dead NPC is left untouched.
+    /// </summary>
+    /// <param name="factor">The factor to apply.</param>
+    /// <param name="minimum">The minimum health while alive.</param>
+    /// <returns>The resulting health.</returns>
+    public int Scale(float factor, int minimum)
+    {
+        while (true)
+        {
+            var current = Volatile.Read(ref this._current);
+            if (current < 0)
+            {
+                return 0;
+            }
+
+            // A fresh life may have zero health, which is below the minimum. Scaling must not raise
+            // such a value to the minimum, because that would turn a living NPC at zero health into
+            // a living one with health. Leave it unchanged instead.
+            if (current < minimum)
+            {
+                return current;
+            }
+
+            var scaled = (int)Math.Clamp((double)current * factor, int.MinValue, int.MaxValue);
+            if (scaled < minimum)
+            {
+                scaled = minimum;
+            }
+
+            if (scaled < 0)
+            {
+                scaled = 0;
+            }
+
+            if (Interlocked.CompareExchange(ref this._current, scaled, current) == current)
+            {
+                return scaled;
+            }
+        }
+    }
+
+    /// <summary>
     /// Ends the life without a death, e.g. when the NPC is disposed.
     /// </summary>
     public void Kill()

@@ -5137,6 +5137,42 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Opens a gate to the next level of Kalima for the killer and his party, when an Illusion of Kundun is killed on Kalima 1 to 5..
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugIn_Description {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kalima gate after the Illusion of Kundun.
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugIn_Name {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Monster numbers of the Illusions of Kundun.
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delay until the gate warps.
+        /// </summary>
+        public static string KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name {
+            get {
+                return ResourceManager.GetString("KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Minimum levels of the Kalima levels.
         /// </summary>
         public static string KalimaTicketConsumeHandlerConfiguration_MinimumLevels_Name {
@@ -6973,6 +7009,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Required level tiers.
+        /// </summary>
+        public static string ResetConfiguration_RequiredLevelTiers_Name {
+            get {
+                return ResourceManager.GetString("ResetConfiguration_RequiredLevelTiers_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Required money.
         /// </summary>
         public static string ResetConfiguration_RequiredMoney_Name {
@@ -7077,6 +7122,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string ResetItemCostTier_RequiredItemAmount_Name {
             get {
                 return ResourceManager.GetString("ResetItemCostTier_RequiredItemAmount_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum reset count.
+        /// </summary>
+        public static string ResetLevelTier_MinimumResetCount_Name {
+            get {
+                return ResourceManager.GetString("ResetLevelTier_MinimumResetCount_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Required level.
+        /// </summary>
+        public static string ResetLevelTier_RequiredLevel_Name {
+            get {
+                return ResourceManager.GetString("ResetLevelTier_RequiredLevel_Name", resourceCulture);
             }
         }
         

@@ -292,7 +292,7 @@ public class PlayerVitalsTests
         var (_, hitChanges) = player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
         var restoreChanges = player.Vitals.Restore(Stats.CurrentHealth, 5);
         var (_, tollChanges) = player.Vitals.TakeHealthToll(5);
-        var killChanges = player.Vitals.Kill();
+        var (killCommit, killChanges) = player.Vitals.Kill();
         var reviveChanges = player.Vitals.Revive();
 
         Assert.Multiple(() =>
@@ -301,9 +301,160 @@ public class PlayerVitalsTests
             Assert.That(hitChanges.Select(a => a.Definition), Contains.Item(Stats.CurrentHealth));
             Assert.That(restoreChanges.Select(a => a.Definition), Is.EqualTo(new[] { Stats.CurrentHealth }));
             Assert.That(tollChanges.Select(a => a.Definition), Is.EqualTo(new[] { Stats.CurrentHealth }));
+            Assert.That(killCommit.IsLethal, Is.True);
             Assert.That(killChanges.Select(a => a.Definition), Is.EqualTo(new[] { Stats.CurrentHealth }));
             Assert.That(reviveChanges.Select(a => a.Definition), Contains.Item(Stats.CurrentHealth));
         });
+    }
+
+    /// <summary>
+    /// A second kill is rejected, so a death is handled only once.
+    /// </summary>
+    [Test]
+    public async Task SecondKillIsRejectedAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = 10;
+
+        var (firstCommit, _) = player.Vitals.Kill();
+        var (secondCommit, _) = player.Vitals.Kill();
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(firstCommit.IsLethal, Is.True);
+            Assert.That(firstCommit.IsRejected, Is.False);
+            Assert.That(secondCommit.IsRejected, Is.True);
+            Assert.That(player.Attributes[Stats.CurrentHealth], Is.Zero);
+        });
+    }
+
+    /// <summary>
+    /// Scaling health is not lethal: it can't take a living player below one point, because that
+    /// range is reserved for a lethal commit.
+    /// </summary>
+    [Test]
+    public async Task ScaleKeepsLivingHealthAtLeastOneAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = 1;
+        player.Attributes[Stats.CurrentShield] = 0;
+
+        player.Vitals.Scale(Stats.CurrentHealth, 0.8f);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.Attributes[Stats.CurrentHealth], Is.EqualTo(1));
+            Assert.That(player.Vitals.TakeHit(OneHealthDamage, 0, false).Commit.IsRejected, Is.False);
+        });
+    }
+
+    /// <summary>
+    /// A scaling effect doesn't change a corpse, because its life is already over.
+    /// </summary>
+    [Test]
+    public async Task ScaleOnDeadPlayerChangesNothingAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = 10;
+        player.Attributes[Stats.CurrentShield] = 0;
+        player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.Vitals.Scale(Stats.CurrentHealth, 0.8f), Is.Empty);
+            Assert.That(player.Attributes[Stats.CurrentHealth], Is.Zero);
+        });
+    }
+
+    /// <summary>
+    /// Setting the values to their maximums after death doesn't revive the vitals: the death stays
+    /// owned, so hits are still rejected and heals are still ignored until <see cref="PlayerVitals.Revive"/>.
+    /// </summary>
+    [Test]
+    public async Task HealAfterSetToMaximumsWhileDeadIsIgnoredAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = 10;
+        player.Attributes[Stats.CurrentShield] = 0;
+        player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
+
+        player.Vitals.SetToMaximums();
+        var changes = player.Vitals.Restore(Stats.CurrentHealth, 10);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(changes, Is.Empty);
+            Assert.That(player.Vitals.IsDeathOwned, Is.True);
+            Assert.That(player.Vitals.TakeHit(OneHealthDamage, 0, false).Commit.IsRejected, Is.True);
+        });
+    }
+
+    /// <summary>
+    /// A delayed continuation can outlive the character leaving the game. Then the vitals are no
+    /// longer available, and <see cref="Player.TryGetVitals"/> tells that without throwing.
+    /// </summary>
+    [Test]
+    public async Task VitalsAreNotAvailableAfterReleaseAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+
+        await player.DisposeAsync().ConfigureAwait(false);
+
+        Assert.That(player.TryGetVitals(out _), Is.False);
+    }
+
+    /// <summary>
+    /// A second instant kill must not take the already owned death again.
+    /// </summary>
+    [Test]
+    public async Task SecondInstantKillIsRejectedAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = 10;
+        player.Attributes[Stats.CurrentShield] = 0;
+
+        await player.KillInstantlyAsync().ConfigureAwait(false);
+        await player.KillInstantlyAsync().ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.Attributes[Stats.CurrentHealth], Is.Zero);
+            Assert.That(player.Vitals.IsDeathOwned, Is.True);
+        });
+    }
+
+    /// <summary>
+    /// A health toll which takes the last health owns the death like a hit does.
+    /// </summary>
+    [Test]
+    public async Task HealthTollCanOwnTheDeathAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = 5;
+
+        await player.ApplyHealthTollAsync(10).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.Vitals.IsDeathOwned, Is.True);
+            Assert.That(player.IsAlive, Is.False);
+        });
+    }
+
+    /// <summary>
+    /// A mana toll is paid even after the mana was fully recovered by the same hit, so that the
+    /// recovery never overwrites the toll.
+    /// </summary>
+    [Test]
+    public async Task ManaTollIsAppliedAfterFullRecoveryAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentMana] = 5;
+        var maximumMana = player.Attributes[Stats.MaximumMana];
+
+        player.Vitals.ApplyManaAfterHit(20, fullyRecover: true);
+
+        Assert.That(player.Attributes[Stats.CurrentMana], Is.EqualTo(Math.Max(0, maximumMana - 20)));
     }
 
     private static HitInfo OneHealthDamage => new(1, 0, DamageAttributes.Undefined);

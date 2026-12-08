@@ -94,11 +94,11 @@ internal sealed class TradeExchange
         }
     }
 
-    private static void AttachItemsToPersistenceContext(IEnumerable<Item> items, IContext itemContext)
+    private static void TakeOverItems(IEnumerable<Item> items, IContext newContext, IContext previousContext)
     {
         foreach (var item in items)
         {
-            itemContext.Attach(item);
+            newContext.TakeOver(item, previousContext);
         }
     }
 
@@ -107,14 +107,6 @@ internal sealed class TradeExchange
         foreach (var item in items)
         {
             itemContext.AttachWithoutParent(item);
-        }
-    }
-
-    private static void DetachItemsFromPersistenceContext(IEnumerable<Item> items, IContext itemContext)
-    {
-        foreach (var item in items)
-        {
-            itemContext.Detach(item);
         }
     }
 
@@ -145,19 +137,20 @@ internal sealed class TradeExchange
             return TradeResult.Cancelled;
         }
 
-        AttachItemsToPersistenceContext(traderItems, itemContext);
-        AttachItemsToPersistenceContext(partnerItems, itemContext);
-
-        if (!await this.TryMoveOffersAsync(trader, partner, partnerItems).ConfigureAwait(false))
-        {
-            return TradeResult.FailedByFullInventory;
-        }
+        // The trade context takes over the items with their states: an item which was never saved yet
+        // (e.g. crafted or bought shortly before) is inserted by it, and changes which weren't saved yet are
+        // written. Attaching them as unchanged would update rows which don't exist yet, or lose these changes.
+        TakeOverItems(traderItems, itemContext, trader.PersistenceContext);
+        TakeOverItems(partnerItems, itemContext, partner.PersistenceContext);
 
         var itemsCommitted = false;
         try
         {
-            DetachItemsFromPersistenceContext(traderItems, trader.PersistenceContext);
-            DetachItemsFromPersistenceContext(partnerItems, partner.PersistenceContext);
+            if (!await this.TryMoveOffersAsync(trader, partner, partnerItems).ConfigureAwait(false))
+            {
+                return TradeResult.FailedByFullInventory;
+            }
+
             if (!await itemContext.SaveChangesAsync().ConfigureAwait(false))
             {
                 throw new InvalidOperationException("Trade item changes were not saved.");
@@ -203,6 +196,15 @@ internal sealed class TradeExchange
             await BaseTradeAction.SendMessageAsync(partner, nameof(PlayerMessage.UnexpectedErrorDuringClosingTrade)).ConfigureAwait(false);
             trader.Logger?.LogError(exception, "An unexpected error occured during closing the trade. trader: {Trader}, partner: {Partner}", trader.Name, partner.Name);
             return TradeResult.Cancelled;
+        }
+        finally
+        {
+            if (!itemsCommitted)
+            {
+                // The items stay with their owners, so their contexts track them again, with their unsaved changes.
+                TakeOverItems(traderItems, trader.PersistenceContext, itemContext);
+                TakeOverItems(partnerItems, partner.PersistenceContext, itemContext);
+            }
         }
     }
 
