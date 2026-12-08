@@ -152,7 +152,13 @@ public class RavenCommandManager : Disposable, IPetCommandManager
                         true)
                     .ConfigureAwait(false);
 
-                await target.AttackByAsync(this._petAttackerSurrogate, null, false).ConfigureAwait(false);
+                // A target which died in the meantime still gets the animation, but no more hits:
+                // they would only wear down the raven.
+                if (target.IsAlive)
+                {
+                    await target.AttackByAsync(this._petAttackerSurrogate, null, false).ConfigureAwait(false);
+                }
+
                 await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
             }
         }
