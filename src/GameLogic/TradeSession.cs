@@ -334,17 +334,32 @@ public sealed class TradeSession
             return;
         }
 
+        // A death already owns the state, and its respawn ends that life. Advancing the participant to
+        // the world here would announce a living player which still waits for its respawn.
+        if (trader.PlayerState.CurrentState != PlayerState.Dead)
+        {
+            await using var context = await trader.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
+            if (!context.Allowed)
+            {
+                // The participant is leaving anyway; the leave-game restore takes care of its backup.
+                return;
+            }
+        }
+
+        await this.DiscardBackupAsync(trader).ConfigureAwait(false);
+        this.Detach(trader);
+    }
+
+    /// <summary>
+    /// Gives a backed-up participant its inventory back and clears the temporary storage of the offer.
+    /// </summary>
+    /// <param name="trader">The participant.</param>
+    private async ValueTask DiscardBackupAsync(ITrader trader)
+    {
         bool wasBackedUp;
         lock (this._backedUpParticipants)
         {
             wasBackedUp = this._backedUpParticipants.Remove(trader);
-        }
-
-        await using var context = await trader.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
-        if (!context.Allowed)
-        {
-            // The participant is leaving anyway; the leave-game restore takes care of its backup.
-            return;
         }
 
         if (wasBackedUp)
@@ -352,8 +367,6 @@ public sealed class TradeSession
             await this.RestoreInventoryAsync(trader).ConfigureAwait(false);
             trader.TemporaryStorage?.Clear();
         }
-
-        this.Detach(trader);
     }
 
     private async ValueTask RestoreInventoryAsync(ITrader trader)

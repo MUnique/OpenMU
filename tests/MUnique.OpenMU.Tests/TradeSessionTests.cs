@@ -329,6 +329,54 @@ public class TradeSessionTests
             .Verify(v => v!.TradeFinishedAsync(It.IsAny<TradeResult>()), Times.Once);
     }
 
+    /// <summary>
+    /// A trader which is killed must die. The death cancels the trade and returns the offer of the
+    /// victim to its inventory, so that the partner is released and the corpse keeps its items.
+    /// </summary>
+    [Test]
+    public async ValueTask KilledTraderDiesAndItsTradeIsCancelledAsync()
+    {
+        var requester = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var responder = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var offered = CreateItem(0);
+        await requester.Inventory!.AddItemAsync(offered).ConfigureAwait(false);
+        await new TradeRequestAction().RequestTradeAsync(requester, responder).ConfigureAwait(false);
+        await new TradeAcceptAction().HandleTradeAcceptAsync(responder, true).ConfigureAwait(false);
+
+        // The item is offered through the trade window, i.e. it's in the temporary storage now.
+        await requester.Inventory.RemoveItemAsync(offered).ConfigureAwait(false);
+        await requester.TemporaryStorage!.AddItemAsync(0, offered).ConfigureAwait(false);
+
+        await requester.KillInstantlyAsync().ConfigureAwait(false);
+
+        Assert.That(requester.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+        Assert.That(requester.TradeSession, Is.Null);
+        Assert.That(requester.BackupInventory, Is.Null);
+        Assert.That(requester.TemporaryStorage.Items, Is.Empty);
+        Assert.That(requester.Inventory.Items, Does.Contain(offered));
+        Assert.That(responder.TradeSession, Is.Null);
+        Assert.That(responder.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+    }
+
+    /// <summary>
+    /// An unanswered trade request is no reason to survive a lethal hit, and the responder must not be
+    /// left with a pending invitation of a dead player.
+    /// </summary>
+    [Test]
+    public async ValueTask KilledRequesterDiesWhileItsTradeRequestIsPendingAsync()
+    {
+        var requester = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var responder = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        await new TradeRequestAction().RequestTradeAsync(requester, responder).ConfigureAwait(false);
+
+        await requester.KillInstantlyAsync().ConfigureAwait(false);
+
+        Assert.That(requester.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+        Assert.That(requester.TradeSession, Is.Null);
+        Assert.That(responder.TradeSession, Is.Null);
+        Assert.That(responder.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+    }
+
     private static Item CreateItem(byte slot)
     {
         return new Persistence.BasicModel.Item

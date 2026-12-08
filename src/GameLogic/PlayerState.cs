@@ -17,6 +17,7 @@ public static class PlayerState
             PossibleTransitions = new List<State>
             {
                 Disconnected,
+                Dead,
                 EnteredWorld,
             },
         };
@@ -38,6 +39,7 @@ public static class PlayerState
             PossibleTransitions = new List<State>
             {
                 Disconnected,
+                Dead,
                 TradeOpened,
                 EnteredWorld,
             },

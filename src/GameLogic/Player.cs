@@ -2162,6 +2162,12 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private async ValueTask<bool> OnDeathAsync(IAttacker? killer)
     {
+        // A trade keeps the player in a state of its own, and its backup must be returned before the
+        // death is announced: the offer belongs back in the inventory of a corpse. It also has to
+        // happen first, because the cancellation moves the participants back into the world, which
+        // is the state this death advances from.
+        await this.CloseTradeIfNeededAsync().ConfigureAwait(false);
+
         if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.Dead).ConfigureAwait(false))
         {
             return false;
