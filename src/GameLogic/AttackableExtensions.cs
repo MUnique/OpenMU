@@ -420,17 +420,7 @@ public static class AttackableExtensions
 
             var regenerationValue = player.Attributes.CreateElement(powerUpDefinition);
             var value = regenerationValue.Value + (skillEntry.Level == 0 ? 0 : regenerationValue.Value * skillEntry.CalculateValue() / 100);
-            if (target is Player playerTarget)
-            {
-                var changes = playerTarget.Vitals.Restore(regeneration.CurrentAttribute, value);
-                await playerTarget.PublishStatChangesAsync(changes).ConfigureAwait(false);
-            }
-            else
-            {
-                target.Attributes[regeneration.CurrentAttribute] = Math.Min(
-                    target.Attributes[regeneration.CurrentAttribute] + value,
-                    target.Attributes[regeneration.MaximumAttribute]);
-            }
+            await target.RestoreAsync(regeneration.CurrentAttribute, value).ConfigureAwait(false);
         }
     }
 
@@ -1185,4 +1175,68 @@ public static class AttackableExtensions
         return damage >= defender.Attributes[Stats.HitShockDamageThreshold]
             && Rand.NextRandomBool(defender.Attributes[Stats.HitShockChance]);
     }
+
+    /// <summary>
+    /// Restores the specified current value on the target, publishing the change for players and
+    /// writing directly for other attackables. Removes the player/NPC type switch at call sites.
+    /// </summary>
+    /// <param name="target">The attackable whose value is restored.</param>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    public static async ValueTask RestoreAsync(this IAttackable target, AttributeDefinition currentAttribute, double amount)
+    {
+        if (target is Player player)
+        {
+            await player.RestoreAsync(currentAttribute, amount).ConfigureAwait(false);
+            return;
+        }
+
+        if (target is AttackableNpcBase npc)
+        {
+            npc.RestoreAttribute(currentAttribute, amount);
+            return;
+        }
+
+        if (target.Attributes is { } attributes)
+        {
+            var maximumAttribute = Stats.IntervalRegenerationAttributes
+                .FirstOrDefault(regeneration => regeneration.CurrentAttribute == currentAttribute)?.MaximumAttribute;
+            if (maximumAttribute is { })
+            {
+                attributes[currentAttribute] = Math.Min(attributes[currentAttribute] + (float)amount, attributes[maximumAttribute]);
+            }
+            else
+            {
+                attributes[currentAttribute] += (float)amount;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Scales the specified current value on the target, publishing the change for players and
+    /// writing directly for other attackables.
+    /// </summary>
+    /// <param name="target">The attackable whose value is scaled.</param>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="factor">The factor to apply.</param>
+    public static async ValueTask ScaleAsync(this IAttackable target, AttributeDefinition currentAttribute, float factor)
+    {
+        if (target is Player player)
+        {
+            await player.ScaleAsync(currentAttribute, factor).ConfigureAwait(false);
+            return;
+        }
+
+        if (target is AttackableNpcBase npc)
+        {
+            npc.ScaleAttribute(currentAttribute, factor);
+            return;
+        }
+
+        if (target.Attributes is { } attributes)
+        {
+            attributes[currentAttribute] *= factor;
+        }
+    }
+
 }

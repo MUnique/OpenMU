@@ -59,4 +59,36 @@ public class DamageAbsorptionTests
             Assert.That(split.ShieldBroke, Is.False);
         });
     }
+
+    /// <summary>
+    /// The overflow is truncated to whole points, as the original hit handling did.
+    /// </summary>
+    [Test]
+    public void FractionalOverflowIsTruncated()
+    {
+        var split = DamageAbsorption.Split(new HitInfo(10, 40, DamageAttributes.Undefined), 25.7f);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(split.ShieldDamage, Is.EqualTo(25.7f));
+            Assert.That(split.HealthDamage, Is.EqualTo(24f));
+            Assert.That(split.ShieldBroke, Is.True);
+        });
+    }
+
+    /// <summary>
+    /// The remaining shield is truncated to whole points, as the original hit handling did.
+    /// </summary>
+    [Test]
+    public void FractionalRemainingShieldIsTruncated()
+    {
+        var split = DamageAbsorption.Split(new HitInfo(10, 40, DamageAttributes.Undefined), 40.5f);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(split.ShieldDamage, Is.EqualTo(40.5f));
+            Assert.That(split.HealthDamage, Is.EqualTo(10f));
+            Assert.That(split.ShieldBroke, Is.False);
+        });
+    }
 }

@@ -1555,6 +1555,15 @@
   <data name="ResetItemCostTier_RequiredItemAmount_Name" xml:space="preserve">
     <value>所需物品数量</value>
   </data>
+  <data name="ResetConfiguration_RequiredLevelTiers_Name" xml:space="preserve">
+    <value>所需等级档位</value>
+  </data>
+  <data name="ResetLevelTier_MinimumResetCount_Name" xml:space="preserve">
+    <value>最低转生次数</value>
+  </data>
+  <data name="ResetLevelTier_RequiredLevel_Name" xml:space="preserve">
+    <value>所需等级</value>
+  </data>
   <data name="ActorHitRecorderPlugIn_Name" xml:space="preserve">
     <value>测试角色攻击记录</value>
   </data>
@@ -2064,5 +2073,17 @@
   </data>
   <data name="MossRewardItem_ClearOverrides_Caption" xml:space="preserve">
     <value>使用默认值</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Name" xml:space="preserve">
+    <value>击杀昆顿幻影后的卡利玛入口</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Description" xml:space="preserve">
+    <value>在卡利玛 1 至 5 层击杀昆顿幻影时，为击杀者及其队伍打开通往下一层卡利玛的入口。</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name" xml:space="preserve">
+    <value>昆顿幻影的怪物编号</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
+    <value>入口开始传送前的延迟</value>
   </data>
 </root>

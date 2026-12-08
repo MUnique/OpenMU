@@ -20,6 +20,12 @@ public class TradeRequestAction
     /// <returns>The success of sending the request to the <paramref name="partner"/>.</returns>
     public async ValueTask<bool> RequestTradeAsync(ITrader player, ITrader partner)
     {
+        if (ReferenceEquals(player, partner))
+        {
+            player.Logger.LogWarning("The player tried to trade with itself.");
+            return false;
+        }
+
         if (player.TradeSession is not null || partner.TradeSession is not null)
         {
             player.Logger.LogWarning("The player or the requested player is already in a trade.");
@@ -32,9 +38,8 @@ public class TradeRequestAction
             return false;
         }
 
-        if (BaseTradeAction.HasOpenStore(player) || BaseTradeAction.HasOpenStore(partner))
+        if (player.HasOpenStore() || partner.HasOpenStore())
         {
-            // See PlayerState.AllowsPersonalStoreTransactions why a store and a trade exclude each other.
             player.Logger.LogWarning("{0} or the requested player {1} has an open store, cannot trade.", player.Name, partner.Name);
             return false;
         }
@@ -57,12 +62,32 @@ public class TradeRequestAction
 
         if (!await player.PlayerState.TryAdvanceToAsync(PlayerState.TradeRequested).ConfigureAwait(false))
         {
-            await partner.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
+            await RevertRequestAsync(partner).ConfigureAwait(false);
             return false;
         }
 
-        TradeSession.Open(player, partner);
+        if (TradeSession.Create(player, partner) is null)
+        {
+            // Another request took one of them in the meantime.
+            await RevertRequestAsync(player).ConfigureAwait(false);
+            await RevertRequestAsync(partner).ConfigureAwait(false);
+            return false;
+        }
+
         await partner.InvokeViewPlugInAsync<IShowTradeRequestPlugIn>(p => p.ShowTradeRequestAsync(player)).ConfigureAwait(false);
         return true;
+    }
+
+    /// <summary>
+    /// Takes a participant back out of the requested state, unless it belongs to a session which was opened
+    /// in the meantime.
+    /// </summary>
+    /// <param name="trader">The participant whose request failed.</param>
+    private static async ValueTask RevertRequestAsync(ITrader trader)
+    {
+        if (trader.TradeSession is null)
+        {
+            await trader.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
+        }
     }
 }

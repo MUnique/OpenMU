@@ -55,6 +55,49 @@ public class BotResetHandlerTests
     }
 
     /// <summary>
+    /// With level tiers every reset counts as the level span it actually took.
+    /// </summary>
+    [Test]
+    public async ValueTask EffectiveLevelCountsTieredResetLevelsAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var configuration = new ResetConfiguration
+        {
+            RequiredLevel = 400,
+            RequiredLevelTiers = [new() { MinimumResetCount = 1, RequiredLevel = 220 }, new() { MinimumResetCount = 2, RequiredLevel = 400 }],
+        };
+        player.GameContext.FeaturePlugIns.AddPlugIn(new ResetFeaturePlugIn { Configuration = configuration }, true);
+        player.Attributes![Stats.Level] = 50;
+        player.Attributes[Stats.Resets] = 3;
+
+        Assert.That(BotResetHandler.GetEffectiveLevel(player), Is.EqualTo(220 + 400 + 400 + 50));
+    }
+
+    /// <summary>
+    /// A bot's reset is due at the required level of its next reset's level tier.
+    /// </summary>
+    [Test]
+    public async ValueTask TryResetRespectsLevelTiersAsync()
+    {
+        var player = await PlayerTestHelper.CreateOfflineLevelingPlayerAsync(this._gameContext).ConfigureAwait(false);
+        var configuration = new ResetConfiguration
+        {
+            RequiredLevel = 400,
+            RequiredLevelTiers = [new() { MinimumResetCount = 1, RequiredLevel = 220 }, new() { MinimumResetCount = 2, RequiredLevel = 400 }],
+            MoveHome = false,
+            LogOut = false,
+        };
+        this._gameContext.FeaturePlugIns.AddPlugIn(new ResetFeaturePlugIn { Configuration = configuration }, true);
+
+        player.Attributes![Stats.Level] = 220;
+        Assert.That(await BotResetHandler.TryResetAsync(player, configuration, payCosts: false).ConfigureAwait(false), Is.True);
+
+        player.Attributes[Stats.Level] = 220;
+        Assert.That(await BotResetHandler.TryResetAsync(player, configuration, payCosts: false).ConfigureAwait(false), Is.False);
+        Assert.That((int)player.Attributes[Stats.Resets], Is.EqualTo(1));
+    }
+
+    /// <summary>
     /// A due reset raises the reset count, drops the level and grants the configured points, without
     /// consuming any costs when the bot doesn't pay them.
     /// </summary>

@@ -1,4 +1,4 @@
-// <copyright file="TradeCancelAction.cs" company="MUnique">
+﻿// <copyright file="TradeCancelAction.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -9,7 +9,7 @@ using MUnique.OpenMU.GameLogic.Views.Trade;
 /// <summary>
 /// Action to cancel the trade.
 /// </summary>
-public class TradeCancelAction : BaseTradeAction
+public class TradeCancelAction
 {
     /// <summary>
     /// Cancels the trade.

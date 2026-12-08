@@ -1,4 +1,4 @@
-// <copyright file="TradeExchange.cs" company="MUnique">
+﻿// <copyright file="TradeExchange.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -21,9 +21,9 @@ internal sealed class TradeExchange
         this._session = session;
     }
 
-    private ITrader First => this._session.A;
+    private ITrader Trader => this._session.Requester;
 
-    private ITrader Second => this._session.B;
+    private ITrader Partner => this._session.Responder;
 
     /// <summary>
     /// Executes the exchange of the offers of both participants of the session.
@@ -32,7 +32,7 @@ internal sealed class TradeExchange
     /// <returns>The result of the exchange.</returns>
     public static async ValueTask<TradeResult> ExecuteAsync(TradeSession session)
     {
-        return await new TradeExchange(session).ExecuteAsync().ConfigureAwait(false);
+        return await new TradeExchange(session).ExecuteCoreAsync().ConfigureAwait(false);
     }
 
     private static bool ExceedsMoneyLimit(ITrader receiver, int receivedMoney)
@@ -57,6 +57,23 @@ internal sealed class TradeExchange
         if (giver is Player givingPlayer)
         {
             await givingPlayer.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.TradeZenLimitReachedByPartner), receiver.Name).ConfigureAwait(false);
+        }
+    }
+
+    private static async ValueTask SendMessageAsync(ITrader trader, string messageKey)
+    {
+        if (trader is not Player player)
+        {
+            return;
+        }
+
+        try
+        {
+            await player.ShowLocalizedBlueMessageAsync(messageKey).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            trader.Logger.LogError(ex, "Error sending a message");
         }
     }
 
@@ -94,11 +111,11 @@ internal sealed class TradeExchange
         }
     }
 
-    private static void AttachItemsToPersistenceContext(IEnumerable<Item> items, IContext itemContext)
+    private static void TakeOverItems(IEnumerable<Item> items, IContext newContext, IContext previousContext)
     {
         foreach (var item in items)
         {
-            itemContext.Attach(item);
+            newContext.TakeOver(item, previousContext);
         }
     }
 
@@ -110,18 +127,10 @@ internal sealed class TradeExchange
         }
     }
 
-    private static void DetachItemsFromPersistenceContext(IEnumerable<Item> items, IContext itemContext)
+    private async ValueTask<TradeResult> ExecuteCoreAsync()
     {
-        foreach (var item in items)
-        {
-            itemContext.Detach(item);
-        }
-    }
-
-    private async ValueTask<TradeResult> ExecuteAsync()
-    {
-        var trader = this.First;
-        var partner = this.Second;
+        var trader = this.Trader;
+        var partner = this.Partner;
 
         // Checked before anything is moved, so that the cancellation gives everything back. It's checked here,
         // and not only when the money is put into the trade, because the receiver may gain money in between.
@@ -145,19 +154,20 @@ internal sealed class TradeExchange
             return TradeResult.Cancelled;
         }
 
-        AttachItemsToPersistenceContext(traderItems, itemContext);
-        AttachItemsToPersistenceContext(partnerItems, itemContext);
-
-        if (!await this.TryMoveOffersAsync(trader, partner, partnerItems).ConfigureAwait(false))
-        {
-            return TradeResult.FailedByFullInventory;
-        }
+        // The trade context takes over the items with their states: an item which was never saved yet
+        // (e.g. crafted or bought shortly before) is inserted by it, and changes which weren't saved yet are
+        // written. Attaching them as unchanged would update rows which don't exist yet, or lose these changes.
+        TakeOverItems(traderItems, itemContext, trader.PersistenceContext);
+        TakeOverItems(partnerItems, itemContext, partner.PersistenceContext);
 
         var itemsCommitted = false;
         try
         {
-            DetachItemsFromPersistenceContext(traderItems, trader.PersistenceContext);
-            DetachItemsFromPersistenceContext(partnerItems, partner.PersistenceContext);
+            if (!await this.TryMoveOffersAsync(trader, partner, partnerItems).ConfigureAwait(false))
+            {
+                return TradeResult.FailedByFullInventory;
+            }
+
             if (!await itemContext.SaveChangesAsync().ConfigureAwait(false))
             {
                 throw new InvalidOperationException("Trade item changes were not saved.");
@@ -174,11 +184,9 @@ internal sealed class TradeExchange
             // inventory and can collide with items that context already tracks.
             AttachTransferredItemsToPersistenceContext(traderItems, partner.PersistenceContext);
             AttachTransferredItemsToPersistenceContext(partnerItems, trader.PersistenceContext);
-            await partner.InvokeViewPlugInAsync<IChangeTradeButtonStatePlugIn>(p => p.ChangeTradeButtonStateAsync(TradeButtonState.Checked)).ConfigureAwait(false);
-            this._session.Complete();
+            this.MarkTradeAsCompleted();
             CallPlugIn(traderItems, trader, partner);
             CallPlugIn(partnerItems, partner, trader);
-            BaseTradeAction.FinishedTrades.Add(1);
             return TradeResult.Success;
         }
         catch (Exception exception)
@@ -194,15 +202,23 @@ internal sealed class TradeExchange
                     "Trade was committed but post-commit completion failed. trader: {Trader}, partner: {Partner}.",
                     trader.Name,
                     partner.Name);
-                this._session.Complete();
-                BaseTradeAction.FinishedTrades.Add(1);
+                this.MarkTradeAsCompleted();
                 return TradeResult.Success;
             }
 
-            await BaseTradeAction.SendMessageAsync(trader, nameof(PlayerMessage.UnexpectedErrorDuringClosingTrade)).ConfigureAwait(false);
-            await BaseTradeAction.SendMessageAsync(partner, nameof(PlayerMessage.UnexpectedErrorDuringClosingTrade)).ConfigureAwait(false);
+            await SendMessageAsync(trader, nameof(PlayerMessage.UnexpectedErrorDuringClosingTrade)).ConfigureAwait(false);
+            await SendMessageAsync(partner, nameof(PlayerMessage.UnexpectedErrorDuringClosingTrade)).ConfigureAwait(false);
             trader.Logger?.LogError(exception, "An unexpected error occured during closing the trade. trader: {Trader}, partner: {Partner}", trader.Name, partner.Name);
             return TradeResult.Cancelled;
+        }
+        finally
+        {
+            if (!itemsCommitted)
+            {
+                // The items stay with their owners, so their contexts track them again, with their unsaved changes.
+                TakeOverItems(traderItems, trader.PersistenceContext, itemContext);
+                TakeOverItems(partnerItems, partner.PersistenceContext, itemContext);
+            }
         }
     }
 
@@ -230,8 +246,8 @@ internal sealed class TradeExchange
     private async ValueTask SendInventoryFullAsync(ITrader trader, ITrader partner)
     {
         // TODO: Maybe notify which player has the full inventory.
-        await BaseTradeAction.SendMessageAsync(trader, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
-        await BaseTradeAction.SendMessageAsync(partner, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
+        await SendMessageAsync(trader, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
+        await SendMessageAsync(partner, nameof(PlayerMessage.InventoryFull)).ConfigureAwait(false);
     }
 
     private async ValueTask<bool> CheckItemsAreTradableAsync(ITrader trader, IEnumerable<Item> items)
@@ -246,7 +262,17 @@ internal sealed class TradeExchange
             "Trader {0} offered {1}, which its item definition doesn't allow to trade. The trade is cancelled.",
             trader.Name,
             notTradable);
-        await BaseTradeAction.SendMessageAsync(trader, nameof(PlayerMessage.ItemCannotBeTraded)).ConfigureAwait(false);
+        await SendMessageAsync(trader, nameof(PlayerMessage.ItemCannotBeTraded)).ConfigureAwait(false);
         return false;
+    }
+
+    /// <summary>
+    /// Removes the trade from both participants and counts it once, for both the regular and the
+    /// post-commit failure path.
+    /// </summary>
+    private void MarkTradeAsCompleted()
+    {
+        this._session.Complete();
+        TradeMetrics.FinishedTrades.Add(1);
     }
 }

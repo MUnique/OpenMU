@@ -17,8 +17,12 @@ internal static class DamageAbsorption
     /// <returns>The part of the hit which the shield absorbed and the part which reaches the health.</returns>
     public static DamageSplit Split(HitInfo hit, float shield)
     {
-        var absorbed = Math.Min(shield, hit.ShieldDamage);
-        var overflow = hit.ShieldDamage - absorbed;
-        return new DamageSplit(absorbed, hit.HealthDamage + overflow, shield > 0 && overflow > 0);
+        var remainingShield = (int)(shield - hit.ShieldDamage);
+        if (remainingShield < 0)
+        {
+            return new DamageSplit(shield, hit.HealthDamage + (uint)-remainingShield, shield > 0);
+        }
+
+        return new DamageSplit(shield - remainingShield, hit.HealthDamage, false);
     }
 }

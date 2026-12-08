@@ -185,16 +185,32 @@ public sealed class CastleSiegeLifeStone : AttackableNpcBase, IObserverDependent
         this._nextHealingUtc = utcNow + HealingInterval;
         foreach (var player in this.Context.GetSiegePlayers())
         {
-            if (player is not { IsAlive: true, Attributes: { } attributes }
+            if (player is not { IsAlive: true, Attributes: { } }
                 || this.Context.GetPlayerJoinSide(player) != this.JoinSide
                 || !player.IsInRange(this.Position, HealingRange))
             {
                 continue;
             }
 
-            RestorePercentage(attributes, Stats.CurrentHealth, Stats.MaximumHealth);
-            RestorePercentage(attributes, Stats.CurrentMana, Stats.MaximumMana);
-            RestorePercentage(attributes, Stats.CurrentAbility, Stats.MaximumAbility);
+            // Route through the player's vitals writer, so a life-stone tick can't overwrite a
+            // concurrent hit's health reduction and can't heal a death-owned player.
+            var healthMaximum = player.Attributes[Stats.MaximumHealth];
+            if (healthMaximum > 0)
+            {
+                await player.RestoreAsync(Stats.CurrentHealth, healthMaximum * HealingPercentage / PercentageBase).ConfigureAwait(false);
+            }
+
+            var manaMaximum = player.Attributes[Stats.MaximumMana];
+            if (manaMaximum > 0)
+            {
+                await player.RestoreAsync(Stats.CurrentMana, manaMaximum * HealingPercentage / PercentageBase).ConfigureAwait(false);
+            }
+
+            var abilityMaximum = player.Attributes[Stats.MaximumAbility];
+            if (abilityMaximum > 0)
+            {
+                await player.RestoreAsync(Stats.CurrentAbility, abilityMaximum * HealingPercentage / PercentageBase).ConfigureAwait(false);
+            }
         }
     }
 
@@ -234,18 +250,4 @@ public sealed class CastleSiegeLifeStone : AttackableNpcBase, IObserverDependent
         base.Dispose(disposing);
     }
 
-    private static void RestorePercentage(
-        IAttributeSystem attributes,
-        AttributeDefinition currentAttribute,
-        AttributeDefinition maximumAttribute)
-    {
-        var maximum = attributes[maximumAttribute];
-        if (maximum <= 0)
-        {
-            return;
-        }
-
-        var restored = maximum * HealingPercentage / PercentageBase;
-        attributes[currentAttribute] = Math.Min(maximum, attributes[currentAttribute] + restored);
-    }
 }
