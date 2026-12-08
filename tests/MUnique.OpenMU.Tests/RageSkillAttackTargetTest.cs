@@ -14,6 +14,7 @@ using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Pathfinding;
 using MonsterAttribute = MUnique.OpenMU.Persistence.BasicModel.MonsterAttribute;
 using MonsterDefinition = MUnique.OpenMU.Persistence.BasicModel.MonsterDefinition;
+using Skill = MUnique.OpenMU.Persistence.BasicModel.Skill;
 
 /// <summary>
 /// Tests the target selection of the rage fighter area skills (dark side).
