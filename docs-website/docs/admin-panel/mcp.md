@@ -71,9 +71,10 @@ absent from **Audit history** and survive only as long as the logs do. Neither
 exception applies to MCP or API requests.
 
 Use HTTPS for remote clients. Direct HTTP requests are accepted only from the
-loopback interface (and from networks you trust explicitly, see below). The host rejects remote HTTP before authentication; this
-cannot protect a key already sent over an unencrypted connection. Always use an
-HTTPS URL in the agent.
+loopback interface (and from networks you trust explicitly, see below). The
+host rejects remote HTTP before authentication; this cannot protect a key
+already sent over an unencrypted connection. Always use an HTTPS URL in the
+agent.
 
 ### Plain HTTP from a container network
 
@@ -93,7 +94,8 @@ you can trust that network for plain HTTP:
 }
 ```
 
-…or, as environment variables, `AdminPanel__Mcp__TrustedNetworks__0=172.16.0.0/12`.
+…or, as an environment variable,
+`AdminPanel__Mcp__TrustedNetworks__0=172.16.0.0/12`.
 The list is empty by default, and an entry which isn't in CIDR notation stops
 the start. Every client within these networks may send requests over plain HTTP,
 where the API key isn't encrypted. So only trust networks whose traffic stays on
