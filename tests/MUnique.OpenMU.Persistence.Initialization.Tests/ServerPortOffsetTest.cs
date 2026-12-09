@@ -18,7 +18,7 @@ internal class ServerPortOffsetTest
     /// </summary>
     /// <returns>The task.</returns>
     [Test]
-    public async Task OffsetIsAddedToAllServerPortsAsync()
+    public async ValueTask OffsetIsAddedToAllServerPortsAsync()
     {
         using var context = await CreateContextAsync().ConfigureAwait(false);
 
@@ -40,7 +40,7 @@ internal class ServerPortOffsetTest
     /// <returns>The task.</returns>
     [TestCase(-45000)]
     [TestCase(20000)]
-    public async Task OffsetOutsideOfThePortRangeIsRejectedAsync(int offset)
+    public async ValueTask OffsetOutsideOfThePortRangeIsRejectedAsync(int offset)
     {
         using var context = await CreateContextAsync().ConfigureAwait(false);
 
