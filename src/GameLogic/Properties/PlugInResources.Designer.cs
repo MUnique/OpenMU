@@ -9629,5 +9629,11 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized InitialItem_ExcellentOptions_Description text.</summary>
         public static string InitialItem_ExcellentOptions_Description => ResourceManager.GetString("InitialItem_ExcellentOptions_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Duration_Name text.</summary>
+        public static string InitialItem_Duration_Name => ResourceManager.GetString("InitialItem_Duration_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Duration_Description text.</summary>
+        public static string InitialItem_Duration_Description => ResourceManager.GetString("InitialItem_Duration_Description", resourceCulture)!;
     }
 }

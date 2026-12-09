@@ -8,6 +8,7 @@ using System.Globalization;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Administration;
+using MUnique.OpenMU.GameLogic.CashShop;
 using MUnique.OpenMU.GameLogic.PlugIns.InitialItems;
 using MUnique.OpenMU.Interfaces;
 
@@ -87,6 +88,20 @@ public static class InitialItemOptions
     public static bool CanHaveSkill(ItemDefinition? definition) => definition?.Skill is not null;
 
     /// <summary>
+    /// Determines whether items of the item definition can expire, by the same rule as for the cash shop.
+    /// </summary>
+    /// <param name="definition">The item definition.</param>
+    /// <returns><c>true</c>, if the item can have a <see cref="InitialItem.Duration"/>.</returns>
+    public static bool CanBeTimeLimited(ItemDefinition? definition) => definition?.CanBeTimeLimited() is true;
+
+    /// <summary>
+    /// Determines whether the item has a duration which the plug-in ignores, because the item can't expire.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns><c>true</c>, if the duration of the item is ignored.</returns>
+    public static bool HasIgnoredDuration(InitialItem item) => item.Duration > TimeSpan.Zero && item.Item is not null && !CanBeTimeLimited(item.Item);
+
+    /// <summary>
     /// Gets the caption of an option.
     /// </summary>
     /// <param name="option">The option.</param>
@@ -145,6 +160,11 @@ public static class InitialItemOptions
         else if (item.OptionLevel > GetOptionLevels(definition).Count)
         {
             item.OptionLevel = 0;
+        }
+
+        if (!CanBeTimeLimited(definition))
+        {
+            item.Duration = TimeSpan.Zero;
         }
 
         item.ExcellentOptions = (byte)(item.ExcellentOptions & GetExcellentOptions(definition).Aggregate(0, (mask, o) => mask | (1 << (o.Number - 1))));

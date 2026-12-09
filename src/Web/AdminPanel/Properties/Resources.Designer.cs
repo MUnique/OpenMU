@@ -8726,5 +8726,59 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
                 return ResourceManager.GetString("InitialItemsNone", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to d.
+        /// </summary>
+        public static string InitialItemsDays {
+            get {
+                return ResourceManager.GetString("InitialItemsDays", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to h.
+        /// </summary>
+        public static string InitialItemsHours {
+            get {
+                return ResourceManager.GetString("InitialItemsHours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to min.
+        /// </summary>
+        public static string InitialItemsMinutes {
+            get {
+                return ResourceManager.GetString("InitialItemsMinutes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Permanent.
+        /// </summary>
+        public static string InitialItemsPermanent {
+            get {
+                return ResourceManager.GetString("InitialItemsPermanent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 0 means that the item doesn't expire..
+        /// </summary>
+        public static string InitialItemsPermanentHint {
+            get {
+                return ResourceManager.GetString("InitialItemsPermanentHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This item can't expire, so it's given without expiration: like in the cash shop, only an item which is equipped, isn't consumed, and can be dropped or sold to an NPC once it expired can be time-limited..
+        /// </summary>
+        public static string InitialItemsCantExpire {
+            get {
+                return ResourceManager.GetString("InitialItemsCantExpire", resourceCulture);
+            }
+        }
     }
 }

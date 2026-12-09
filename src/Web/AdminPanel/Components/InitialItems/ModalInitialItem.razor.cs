@@ -4,6 +4,8 @@
 
 namespace MUnique.OpenMU.Web.AdminPanel.Components.InitialItems;
 
+using System.ComponentModel.DataAnnotations;
+using System.Reflection;
 using Microsoft.AspNetCore.Components;
 using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration.Items;
@@ -35,11 +37,37 @@ public partial class ModalInitialItem
     [Parameter]
     public IContext PersistenceContext { get; set; } = null!;
 
+    private int DurationDays
+    {
+        get => this.Item.Duration.Days;
+        set => this.SetDuration(value, this.DurationHours, this.DurationMinutes);
+    }
+
+    private int DurationHours
+    {
+        get => this.Item.Duration.Hours;
+        set => this.SetDuration(this.DurationDays, value, this.DurationMinutes);
+    }
+
+    private int DurationMinutes
+    {
+        get => this.Item.Duration.Minutes;
+        set => this.SetDuration(this.DurationDays, this.DurationHours, value);
+    }
+
     private static string Caption(string propertyName) => typeof(InitialItem).GetPropertyCaption(propertyName);
+
+    private static string? Description(string propertyName) => typeof(InitialItem).GetProperty(propertyName)?.GetCustomAttribute<DisplayAttribute>()?.GetDescription();
 
     private static byte SetBits(byte value, int bits, bool isSet)
     {
         return (byte)(isSet ? value | bits : value & ~bits);
+    }
+
+    private void SetDuration(int days, int hours, int minutes)
+    {
+        var duration = TimeSpan.FromDays(Math.Max(0, days)) + TimeSpan.FromHours(Math.Max(0, hours)) + TimeSpan.FromMinutes(Math.Max(0, minutes));
+        this.Item.Duration = duration;
     }
 
     private void OnDefinitionChanged()

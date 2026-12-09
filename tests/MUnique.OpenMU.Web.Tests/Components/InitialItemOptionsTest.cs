@@ -76,6 +76,7 @@ public class InitialItemOptionsTest
             Luck = true,
             OptionLevel = 4,
             ExcellentOptions = 0b0111,
+            Duration = TimeSpan.FromDays(1),
         };
         Assert.That(InitialItemOptions.IsValid(item), Is.False);
 
@@ -85,7 +86,22 @@ public class InitialItemOptionsTest
         Assert.That(item.Luck, Is.False);
         Assert.That(item.OptionLevel, Is.Zero);
         Assert.That(item.ExcellentOptions, Is.EqualTo(0b0011));
+        Assert.That(item.Duration, Is.EqualTo(TimeSpan.Zero), "The item has no slot, so it can't expire.");
         Assert.That(InitialItemOptions.IsValid(item), Is.True);
+    }
+
+    /// <summary>
+    /// Tests that the duration of an item which isn't equipped is ignored, while the one of an equippable item isn't.
+    /// </summary>
+    [Test]
+    public void DurationIsOnlyKeptForEquippableItems()
+    {
+        var potion = new InitialItem { Item = this.CreateDefinition(), Duration = TimeSpan.FromDays(1) };
+        var ring = new InitialItem { Item = this.CreateDefinition(), Duration = TimeSpan.FromDays(1) };
+        ring.Item.ItemSlot = this._context.CreateNew<ItemSlotType>();
+
+        Assert.That(InitialItemOptions.HasIgnoredDuration(potion), Is.True);
+        Assert.That(InitialItemOptions.HasIgnoredDuration(ring), Is.False);
     }
 
     /// <summary>

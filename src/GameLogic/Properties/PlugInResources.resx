@@ -2633,4 +2633,10 @@
   <data name="InitialItem_ExcellentOptions_Description" xml:space="preserve">
     <value>The excellent options as bit mask: 1, 2, 4, 8, 16 and 32 are the first to sixth excellent option; add them up to combine them. 0 means no excellent option.</value>
   </data>
+  <data name="InitialItem_Duration_Name" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="InitialItem_Duration_Description" xml:space="preserve">
+    <value>The time for which the item is usable, starting when the character is created. 0 means that the item doesn't expire. A time-limited item can't be traded or stored, and it stays in the inventory without effect when it expired.</value>
+  </data>
 </root>

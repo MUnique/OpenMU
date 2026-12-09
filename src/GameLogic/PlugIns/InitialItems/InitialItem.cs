@@ -72,6 +72,18 @@ public class InitialItem
     public byte ExcellentOptions { get; set; }
 
     /// <summary>
+    /// Gets or sets the duration for which the item is usable, starting when the character is created.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="TimeSpan.Zero"/> means, that the item isn't limited. A time-limited item can't be traded, stored
+    /// in the vault or sold in a personal store, and it stays in the inventory without effect when it expired.
+    /// Like in the cash shop, only an item which is equipped, isn't consumed, and can be dropped or sold once it
+    /// expired can be time-limited; the duration of another item is ignored.
+    /// </remarks>
+    [Display(Name = nameof(PlugInResources.InitialItem_Duration_Name), Description = nameof(PlugInResources.InitialItem_Duration_Description), ResourceType = typeof(PlugInResources))]
+    public TimeSpan Duration { get; set; }
+
+    /// <summary>
     /// Creates a copy of this item, e.g. to edit it without changing the original until the changes are accepted.
     /// </summary>
     /// <returns>The copy, which references the same character class and item definition.</returns>

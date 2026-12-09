@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameLogic.PlugIns.InitialItems;
 
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic.Administration;
+using MUnique.OpenMU.GameLogic.CashShop;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
@@ -17,6 +18,8 @@ using MUnique.OpenMU.PlugIns;
 /// Unlike the fixed initial item plug-ins of the data initialization, the items are taken from the
 /// configuration, so they can be added and removed in the admin panel.
 /// An item whose options don't fit to its definition, or which finds no free place, is skipped and logged.
+/// A duration is only applied to an item which can expire, by the same rule as for the cash shop
+/// (see <see cref="CashShopProductExtensions.CanBeTimeLimited"/>); otherwise the item is given without expiration.
 /// </remarks>
 [Guid("6DCE0740-01D2-45FF-BFFE-BDE8C6EA55BE")]
 [PlugIn]
@@ -77,6 +80,18 @@ public class InitialItemsPlugIn : ICharacterCreatedPlugIn, ISupportCustomConfigu
 
             var item = temporaryItem.MakePersistent(persistenceContext);
             item.ItemSlot = slot;
+            if (initialItem.Duration > TimeSpan.Zero)
+            {
+                if (definition.CanBeTimeLimited())
+                {
+                    item.ExpiresAt = DateTime.UtcNow + initialItem.Duration;
+                }
+                else
+                {
+                    logger.LogWarning("Initial item {InitialItem} has a duration, but its item can't expire, so it's given without expiration.", initialItem);
+                }
+            }
+
             inventory.Items.Add(item);
         }
     }

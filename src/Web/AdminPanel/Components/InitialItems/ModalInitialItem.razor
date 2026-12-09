@@ -42,6 +42,39 @@
                 </div>
             </div>
 
+            var canExpire = InitialItemOptions.CanBeTimeLimited(definition);
+            <fieldset class="mb-3">
+                <legend class="form-label fs-6 mb-1" title="@Description(nameof(InitialItem.Duration))">@Caption(nameof(InitialItem.Duration))</legend>
+                <div class="row g-2">
+                    <div class="col-4">
+                        <div class="input-group">
+                            <input type="number" class="form-control" min="0" max="3650" aria-label="@Resources.InitialItemsDays" @bind="this.DurationDays" disabled="@(!canExpire)" />
+                            <span class="input-group-text">@Resources.InitialItemsDays</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="input-group">
+                            <input type="number" class="form-control" min="0" max="23" aria-label="@Resources.InitialItemsHours" @bind="this.DurationHours" disabled="@(!canExpire)" />
+                            <span class="input-group-text">@Resources.InitialItemsHours</span>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="input-group">
+                            <input type="number" class="form-control" min="0" max="59" aria-label="@Resources.InitialItemsMinutes" @bind="this.DurationMinutes" disabled="@(!canExpire)" />
+                            <span class="input-group-text">@Resources.InitialItemsMinutes</span>
+                        </div>
+                    </div>
+                </div>
+                @if (!canExpire)
+                {
+                    <div class="form-text text-warning">@Resources.InitialItemsCantExpire</div>
+                }
+                else
+                {
+                    <div class="form-text">@(this.Item.Duration > TimeSpan.Zero ? Description(nameof(InitialItem.Duration)) : Resources.InitialItemsPermanentHint)</div>
+                }
+            </fieldset>
+
             <div class="mb-3">
                 <div class="form-check form-check-inline">
                     <InputCheckbox id="initialItemSkill" class="form-check-input" @bind-Value="this.Item.Skill" disabled="@(!InitialItemOptions.CanHaveSkill(definition))" />

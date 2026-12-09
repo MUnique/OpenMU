@@ -2983,4 +2983,22 @@
   <data name="InitialItemsNone" xml:space="preserve">
     <value>None</value>
   </data>
+  <data name="InitialItemsDays" xml:space="preserve">
+    <value>d</value>
+  </data>
+  <data name="InitialItemsHours" xml:space="preserve">
+    <value>h</value>
+  </data>
+  <data name="InitialItemsMinutes" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="InitialItemsPermanent" xml:space="preserve">
+    <value>Permanent</value>
+  </data>
+  <data name="InitialItemsPermanentHint" xml:space="preserve">
+    <value>0 means that the item doesn't expire.</value>
+  </data>
+  <data name="InitialItemsCantExpire" xml:space="preserve">
+    <value>This item can't expire, so it's given without expiration: like in the cash shop, only an item which is equipped, isn't consumed, and can be dropped or sold to an NPC once it expired can be time-limited.</value>
+  </data>
 </root>

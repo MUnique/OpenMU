@@ -73,6 +73,44 @@ public class InitialItemsPlugInTest
     }
 
     /// <summary>
+    /// Tests that an item with a duration expires after this duration, counted from the creation of the character,
+    /// and that an item without duration doesn't expire.
+    /// </summary>
+    [Test]
+    public void ItemWithDurationExpires()
+    {
+        this.MakeEquippable(this._axe);
+        var plugIn = this.CreatePlugIn(
+            new InitialItem { Item = this._axe, ItemSlot = 0, Duration = TimeSpan.FromDays(7) },
+            new InitialItem { Item = this._potion });
+        var knight = this.CreateCharacter(DarkKnightNumber);
+
+        var before = DateTime.UtcNow;
+        this.Invoke(plugIn, knight);
+        var after = DateTime.UtcNow;
+
+        var axe = knight.Inventory!.Items.Single(i => i.Definition == this._axe);
+        var potion = knight.Inventory.Items.Single(i => i.Definition == this._potion);
+        Assert.That(axe.ExpiresAt, Is.InRange(before + TimeSpan.FromDays(7), after + TimeSpan.FromDays(7)));
+        Assert.That(potion.ExpiresAt, Is.Null);
+    }
+
+    /// <summary>
+    /// Tests that the duration of an item which can't expire, like in the cash shop, is ignored:
+    /// the item is given without expiration.
+    /// </summary>
+    [Test]
+    public void DurationOfItemWhichCantExpireIsIgnored()
+    {
+        var plugIn = this.CreatePlugIn(new InitialItem { Item = this._potion, Duration = TimeSpan.FromDays(7) });
+        var knight = this.CreateCharacter(DarkKnightNumber);
+
+        this.Invoke(plugIn, knight);
+
+        Assert.That(knight.Inventory!.Items.Single().ExpiresAt, Is.Null);
+    }
+
+    /// <summary>
     /// Tests that items without class and slot are added to every class, each at the next free place of the inventory,
     /// with the configured durability.
     /// </summary>
@@ -121,6 +159,13 @@ public class InitialItemsPlugInTest
         this.Invoke(plugIn, knight);
 
         Assert.That(knight.Inventory!.Items, Is.Empty);
+    }
+
+    private void MakeEquippable(ItemDefinition definition)
+    {
+        var slotType = this._context.CreateNew<ItemSlotType>();
+        slotType.ItemSlots.Add(0);
+        definition.ItemSlot = slotType;
     }
 
     private InitialItemsPlugIn CreatePlugIn(params InitialItem[] items)

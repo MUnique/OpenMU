@@ -72,6 +72,7 @@
             <th class="text-center">@Caption(nameof(InitialItem.Luck))</th>
             <th class="text-end">@Caption(nameof(InitialItem.OptionLevel))</th>
             <th class="text-end">@Caption(nameof(InitialItem.ExcellentOptions))</th>
+            <th>@Caption(nameof(InitialItem.Duration))</th>
             <th></th>
         </tr>
         </thead>
@@ -79,7 +80,7 @@
         @if (this._items.Count == 0)
         {
             <tr>
-                <td colspan="11" class="text-muted">@Resources.NoItems</td>
+                <td colspan="12" class="text-muted">@Resources.NoItems</td>
             </tr>
         }
 
@@ -108,6 +109,16 @@
                 <td class="text-center">@CheckMark(item.Luck)</td>
                 <td class="text-end">@(item.OptionLevel > 0 ? item.OptionLevel.ToString() : string.Empty)</td>
                 <td class="text-end" title="@string.Join(Environment.NewLine, InitialItemOptions.GetSelectedExcellentCaptions(item))">@(item.ExcellentOptions > 0 ? BitOperations.PopCount(item.ExcellentOptions).ToString() : string.Empty)</td>
+                <td class="text-nowrap">
+                    @if (InitialItemOptions.HasIgnoredDuration(item))
+                    {
+                        <span class="text-warning" title="@Resources.InitialItemsCantExpire"><span class="oi oi-warning me-1" aria-hidden="true"></span><s>@FormatDuration(item.Duration)</s></span>
+                    }
+                    else
+                    {
+                        @FormatDuration(item.Duration)
+                    }
+                </td>
                 <td class="text-nowrap text-end">
                     <button type="button" class="btn btn-sm btn-outline-secondary" title="@Resources.InitialItemsMoveUp" disabled="@(index == 0)" @onclick="() => this.Move(index, -1)"><span class="oi oi-arrow-top" aria-hidden="true"></span></button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" title="@Resources.InitialItemsMoveDown" disabled="@(index == this._items.Count - 1)" @onclick="() => this.Move(index, 1)"><span class="oi oi-arrow-bottom" aria-hidden="true"></span></button>
@@ -126,4 +137,30 @@
     private static string Caption(string propertyName) => typeof(InitialItem).GetPropertyCaption(propertyName);
 
     private static string CheckMark(bool value) => value ? "✓" : string.Empty;
+
+    private static string FormatDuration(TimeSpan duration)
+    {
+        if (duration <= TimeSpan.Zero)
+        {
+            return Resources.InitialItemsPermanent;
+        }
+
+        var parts = new List<string>();
+        if (duration.Days > 0)
+        {
+            parts.Add($"{duration.Days} {Resources.InitialItemsDays}");
+        }
+
+        if (duration.Hours > 0)
+        {
+            parts.Add($"{duration.Hours} {Resources.InitialItemsHours}");
+        }
+
+        if (duration.Minutes > 0)
+        {
+            parts.Add($"{duration.Minutes} {Resources.InitialItemsMinutes}");
+        }
+
+        return string.Join(" ", parts);
+    }
 }
