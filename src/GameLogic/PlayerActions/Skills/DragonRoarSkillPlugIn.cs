@@ -81,6 +81,7 @@ public class DragonRoarSkillPlugIn : IAreaSkillPlugIn
                 // first three 100% chance, others 50% chance
                 if (skill.MovesTarget)
                 {
+                    // Phoenix Shot derives from Dragon Roar.
                     await extraTarget.MoveRandomlyAsync().ConfigureAwait(false);
                 }
 
