@@ -8708,5 +8708,23 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
                 return ResourceManager.GetString("InitialItemsOrderHint", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the item first; the available options depend on it..
+        /// </summary>
+        public static string InitialItemsSelectItemFirst {
+            get {
+                return ResourceManager.GetString("InitialItemsSelectItemFirst", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to None.
+        /// </summary>
+        public static string InitialItemsNone {
+            get {
+                return ResourceManager.GetString("InitialItemsNone", resourceCulture);
+            }
+        }
     }
 }

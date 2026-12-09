@@ -2977,4 +2977,10 @@
   <data name="InitialItemsOrderHint" xml:space="preserve">
     <value>The items are given in this order to newly created characters. An item without a slot is put into the first free place of the inventory. The changes apply after saving.</value>
   </data>
+  <data name="InitialItemsSelectItemFirst" xml:space="preserve">
+    <value>Select the item first; the available options depend on it.</value>
+  </data>
+  <data name="InitialItemsNone" xml:space="preserve">
+    <value>None</value>
+  </data>
 </root>

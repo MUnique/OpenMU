@@ -1,0 +1,123 @@
+@* <copyright file="ModalInitialItem.razor" company="MUnique">
+   Licensed under the MIT License. See LICENSE file in the project root for full license information.
+   </copyright> *@
+
+@using MUnique.OpenMU.DataModel.Configuration
+@using MUnique.OpenMU.DataModel.Configuration.Items
+@using MUnique.OpenMU.GameLogic.PlugIns.InitialItems
+@using MUnique.OpenMU.Persistence
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+@using SharedResources = MUnique.OpenMU.Web.Shared.Properties.Resources
+
+<EditForm Model="@this.Item" OnValidSubmit="@this.SubmitAsync">
+    <CascadingValue Value="@this.PersistenceContext">
+        <div class="row">
+            <div class="col-md-6">
+                <LookupField TObject="CharacterClass" @bind-Value="this.Item.CharacterClass" ShowAllOnFocus="true" />
+            </div>
+            <div class="col-md-6">
+                <LookupField TObject="ItemDefinition" @bind-Value="this.Item.Item" @bind-Value:after="this.OnDefinitionChanged" />
+            </div>
+        </div>
+        @if (this.Item.CharacterClass is null)
+        {
+            <p class="form-text mt-n2">@Caption(nameof(InitialItem.CharacterClass)): @Resources.InitialItemsAllClasses</p>
+        }
+
+        @if (this.Item.Item is not { } definition)
+        {
+            <div class="alert alert-info">@Resources.InitialItemsSelectItemFirst</div>
+        }
+        else
+        {
+            <div class="row">
+                <div class="col-md-4">
+                    <NullableByteField @bind-Value="this.Item.ItemSlot" />
+                </div>
+                <div class="col-md-4">
+                    <ByteField @bind-Value="this.Item.Level" Max="@definition.MaximumItemLevel" />
+                </div>
+                <div class="col-md-4">
+                    <ByteField @bind-Value="this.Item.Durability" />
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <div class="form-check form-check-inline">
+                    <InputCheckbox id="initialItemSkill" class="form-check-input" @bind-Value="this.Item.Skill" disabled="@(!InitialItemOptions.CanHaveSkill(definition))" />
+                    <label class="form-check-label" for="initialItemSkill">@Caption(nameof(InitialItem.Skill))</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <InputCheckbox id="initialItemLuck" class="form-check-input" @bind-Value="this.Item.Luck" disabled="@(!InitialItemOptions.CanHaveLuck(definition))" />
+                    <label class="form-check-label" for="initialItemLuck">@Caption(nameof(InitialItem.Luck))</label>
+                </div>
+            </div>
+
+            @if (InitialItemOptions.GetFixedOptions(definition) is { Count: > 0 } fixedOptions)
+            {
+                <fieldset class="mb-3">
+                    <legend class="form-label fs-6">@Caption(nameof(InitialItem.OptionLevel))</legend>
+                    @foreach (var option in fixedOptions)
+                    {
+                        var id = $"initialItemFixedOption{option.Number}";
+                        <div class="form-check">
+                            <input type="checkbox" id="@id" class="form-check-input"
+                                   checked="@((this.Item.OptionLevel & option.Number) != 0)"
+                                   @onchange="@(args => this.Item.OptionLevel = SetBits(this.Item.OptionLevel, option.Number, args.Value is true))" />
+                            <label class="form-check-label" for="@id">@InitialItemOptions.GetCaption(option)</label>
+                        </div>
+                    }
+                </fieldset>
+            }
+            else if (InitialItemOptions.GetOptionLevels(definition) is { Count: > 0 } optionLevels)
+            {
+                <div class="mb-3">
+                    <label class="form-label" for="initialItemOptionLevel">@Caption(nameof(InitialItem.OptionLevel))</label>
+                    <select id="initialItemOptionLevel" class="form-select" @bind="this.Item.OptionLevel">
+                        <option value="0">-</option>
+                        @foreach (var (level, caption) in optionLevels)
+                        {
+                            <option value="@level">@caption</option>
+                        }
+                    </select>
+                </div>
+            }
+
+            @if (InitialItemOptions.GetExcellentOptions(definition) is { Count: > 0 } excellentOptions)
+            {
+                <fieldset class="card mb-3">
+                    <legend class="card-header fs-6 d-flex align-items-center">
+                        <span class="me-auto">@Caption(nameof(InitialItem.ExcellentOptions))</span>
+                        <button type="button" class="btn btn-sm btn-outline-secondary me-1" @onclick="@(() => this.SetAllExcellentOptions(excellentOptions, true))">@Resources.All</button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="@(() => this.SetAllExcellentOptions(excellentOptions, false))">@Resources.InitialItemsNone</button>
+                    </legend>
+                    <div class="card-body row">
+                        @foreach (var option in excellentOptions)
+                        {
+                            var bit = (byte)(1 << (option.Number - 1));
+                            var id = $"initialItemExcellentOption{option.Number}";
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input type="checkbox" id="@id" class="form-check-input"
+                                           checked="@((this.Item.ExcellentOptions & bit) != 0)"
+                                           @onchange="@(args => this.Item.ExcellentOptions = SetBits(this.Item.ExcellentOptions, bit, args.Value is true))" />
+                                    <label class="form-check-label" for="@id">@InitialItemOptions.GetCaption(option)</label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </fieldset>
+            }
+
+            @if (!InitialItemOptions.IsValid(this.Item))
+            {
+                <div class="alert alert-danger">@Resources.InitialItemsInvalidItem</div>
+            }
+        }
+    </CascadingValue>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary" disabled="@(this.Item.Item is null)">@SharedResources.Submit</button>
+        <button type="button" @onclick="@this.CancelAsync" class="btn btn-secondary">@SharedResources.Cancel</button>
+    </div>
+</EditForm>

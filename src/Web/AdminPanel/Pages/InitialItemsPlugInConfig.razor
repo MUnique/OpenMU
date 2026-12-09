@@ -5,6 +5,7 @@
 @using MUnique.OpenMU.DataModel
 @using MUnique.OpenMU.Persistence
 @using MUnique.OpenMU.GameLogic.PlugIns.InitialItems
+@using MUnique.OpenMU.Web.AdminPanel.Components.InitialItems
 @using MUnique.OpenMU.Web.AdminPanel.Properties
 @using PlugInResources = MUnique.OpenMU.GameLogic.Properties.PlugInResources
 
@@ -84,7 +85,7 @@
 
         @foreach (var (item, index) in this.FilteredItems)
         {
-            var isValid = IsValid(item);
+            var isValid = InitialItemOptions.IsValid(item);
             <tr class="@(isValid ? null : "table-danger")" title="@(isValid ? null : Resources.InitialItemsInvalidItem)">
                 <td class="text-muted">@(index + 1)</td>
                 <td>@(item.CharacterClass?.GetName() ?? Resources.InitialItemsAllClasses)</td>
@@ -106,7 +107,7 @@
                 <td class="text-center">@CheckMark(item.Skill)</td>
                 <td class="text-center">@CheckMark(item.Luck)</td>
                 <td class="text-end">@(item.OptionLevel > 0 ? item.OptionLevel.ToString() : string.Empty)</td>
-                <td class="text-end" title="@Convert.ToString(item.ExcellentOptions, 2).PadLeft(8, '0')">@(item.ExcellentOptions > 0 ? BitOperations.PopCount(item.ExcellentOptions).ToString() : string.Empty)</td>
+                <td class="text-end" title="@string.Join(Environment.NewLine, InitialItemOptions.GetSelectedExcellentCaptions(item))">@(item.ExcellentOptions > 0 ? BitOperations.PopCount(item.ExcellentOptions).ToString() : string.Empty)</td>
                 <td class="text-nowrap text-end">
                     <button type="button" class="btn btn-sm btn-outline-secondary" title="@Resources.InitialItemsMoveUp" disabled="@(index == 0)" @onclick="() => this.Move(index, -1)"><span class="oi oi-arrow-top" aria-hidden="true"></span></button>
                     <button type="button" class="btn btn-sm btn-outline-secondary" title="@Resources.InitialItemsMoveDown" disabled="@(index == this._items.Count - 1)" @onclick="() => this.Move(index, 1)"><span class="oi oi-arrow-bottom" aria-hidden="true"></span></button>

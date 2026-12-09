@@ -5,17 +5,14 @@
 namespace MUnique.OpenMU.Web.AdminPanel.Pages;
 
 using System.Globalization;
-using System.Numerics;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Routing;
 using Microsoft.JSInterop;
 using MUnique.OpenMU.DataModel;
-using MUnique.OpenMU.GameLogic.Administration;
 using MUnique.OpenMU.GameLogic.PlugIns.InitialItems;
-using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Web.AdminPanel.Components.InitialItems;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
-using MUnique.OpenMU.Web.Shared.Components.Form.Modal;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
 using MUnique.OpenMU.Web.Shared.Models;
@@ -77,20 +74,6 @@ public partial class InitialItemsPlugInConfig
     private static string GetFilterKey(InitialItem item)
     {
         return item.CharacterClass?.Number.ToString(CultureInfo.InvariantCulture) ?? AllClassesFilter;
-    }
-
-    /// <summary>
-    /// Determines whether the plug-in gives the item, the same way it checks it when a character is created.
-    /// </summary>
-    private static bool IsValid(InitialItem item)
-    {
-        if (item.Item is not { } definition)
-        {
-            return false;
-        }
-
-        var specification = new ItemSpecification(definition.Group, definition.Number, item.Level, item.Skill, item.Luck, item.OptionLevel, item.ExcellentOptions);
-        return GameMasterItemFactory.IsValid(definition, specification);
     }
 
     private async Task LoadAsync()
@@ -210,14 +193,15 @@ public partial class InitialItemsPlugInConfig
     private async Task<bool> ShowEditDialogAsync(InitialItem item, string title)
     {
         var parameters = new ModalParameters();
-        parameters.Add(nameof(ModalCreateNew<InitialItem>.Item), item);
-        parameters.Add(nameof(ModalCreateNew<InitialItem>.PersistenceContext), this._persistenceContext!);
+        parameters.Add(nameof(ModalInitialItem.Item), item);
+        parameters.Add(nameof(ModalInitialItem.PersistenceContext), this._persistenceContext!);
         var options = new ModalOptions
         {
             DisableBackgroundCancel = true,
+            Size = ModalSize.Large,
         };
 
-        var modal = this.ModalService.Show<ModalCreateNew<InitialItem>>(title, parameters, options);
+        var modal = this.ModalService.Show<ModalInitialItem>(title, parameters, options);
         var result = await modal.Result.ConfigureAwait(true);
         return !result.Cancelled;
     }
