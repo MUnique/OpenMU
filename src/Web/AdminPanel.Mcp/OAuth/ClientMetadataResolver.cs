@@ -28,16 +28,6 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 /// </remarks>
 public sealed class ClientMetadataResolver
 {
-    /// <summary>
-    /// The name of the HTTP client which fetches the documents.
-    /// </summary>
-    public const string HttpClientName = "OpenMU.OAuth.ClientMetadata";
-
-    /// <summary>
-    /// The maximum size of a client metadata document.
-    /// </summary>
-    public const int MaximumDocumentSize = 16 * 1024;
-
     private static readonly TimeSpan RefreshInterval = TimeSpan.FromHours(1);
 
     private readonly IHttpClientFactory _httpClientFactory;
@@ -60,6 +50,16 @@ public sealed class ClientMetadataResolver
         this._time = time;
         this._logger = logger;
     }
+
+    /// <summary>
+    /// Gets the name of the HTTP client which fetches the documents.
+    /// </summary>
+    public static string HttpClientName => "OpenMU.OAuth.ClientMetadata";
+
+    /// <summary>
+    /// Gets the maximum size of a client metadata document.
+    /// </summary>
+    public static int MaximumDocumentSize => 16 * 1024;
 
     /// <summary>
     /// Creates the primary handler of the HTTP client which fetches the documents.

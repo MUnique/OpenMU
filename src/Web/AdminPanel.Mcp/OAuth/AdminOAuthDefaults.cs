@@ -10,85 +10,85 @@ namespace MUnique.OpenMU.Web.AdminPanel.Mcp.OAuth;
 public static class AdminOAuthDefaults
 {
     /// <summary>
-    /// The name of the authentication scheme which accepts the access tokens at the MCP endpoint.
+    /// Gets the name of the authentication scheme which accepts the access tokens at the MCP endpoint.
     /// </summary>
-    public const string AuthenticationScheme = "OpenMU.OAuth";
+    public static string AuthenticationScheme => "OpenMU.OAuth";
 
     /// <summary>
-    /// The scope which allows the access to the MCP endpoint.
+    /// Gets the scope which allows the access to the MCP endpoint.
     /// </summary>
-    public const string McpScope = "mcp";
+    public static string McpScope => "mcp";
 
     /// <summary>
-    /// The audience of the access tokens.
+    /// Gets the audience of the access tokens.
     /// </summary>
-    public const string Audience = "openmu-mcp";
+    public static string Audience => "openmu-mcp";
 
     /// <summary>
-    /// The claim type of the role which the user granted to the agent.
+    /// Gets the claim type of the role which the user granted to the agent.
     /// </summary>
-    public const string GrantedRoleClaimType = "openmu:granted-role";
+    public static string GrantedRoleClaimType => "openmu:granted-role";
 
     /// <summary>
-    /// The claim type of the security stamp of the user, at the time of the grant.
+    /// Gets the claim type of the security stamp of the user, at the time of the grant.
     /// </summary>
     /// <remarks>
     /// When the user changes the password, the security stamp changes, too, which ends all connections.
     /// </remarks>
-    public const string SecurityStampClaimType = "openmu:security-stamp";
+    public static string SecurityStampClaimType => "openmu:security-stamp";
 
     /// <summary>
-    /// The claim type of the end of the connection, as unix time in seconds.
+    /// Gets the claim type of the end of the connection, as unix time in seconds.
     /// </summary>
-    public const string GrantExpiresClaimType = "openmu:grant-expires";
+    public static string GrantExpiresClaimType => "openmu:grant-expires";
 
     /// <summary>
-    /// The claim type of the display name of the agent.
+    /// Gets the claim type of the display name of the agent.
     /// </summary>
-    public const string ClientNameClaimType = "openmu:client-name";
+    public static string ClientNameClaimType => "openmu:client-name";
 
     /// <summary>
-    /// The prefix of the client id claim of an agent connection, followed by the authorization id.
+    /// Gets the prefix of the client id claim of an agent connection, followed by the authorization id.
     /// </summary>
-    public const string ClientIdPrefix = "oauth:";
+    public static string ClientIdPrefix => "oauth:";
 
     /// <summary>
-    /// The path of the MCP endpoint, relative to the base path of the admin panel.
+    /// Gets the path of the MCP endpoint, relative to the base path of the admin panel.
     /// </summary>
-    public const string McpPath = "mcp";
+    public static string McpPath => "mcp";
 
     /// <summary>
-    /// The path of the protected resource metadata of the MCP endpoint (RFC 9728).
+    /// Gets the path of the protected resource metadata of the MCP endpoint (RFC 9728).
     /// </summary>
-    public const string ProtectedResourceMetadataPath = ".well-known/oauth-protected-resource";
+    public static string ProtectedResourceMetadataPath => ".well-known/oauth-protected-resource";
 
     /// <summary>
-    /// The path of the token endpoint.
+    /// Gets the path of the token endpoint.
     /// </summary>
-    public const string TokenEndpointPath = "connect/token";
+    public static string TokenEndpointPath => "connect/token";
 
     /// <summary>
-    /// The path of the revocation endpoint.
+    /// Gets the path of the revocation endpoint.
     /// </summary>
-    public const string RevocationEndpointPath = "connect/revoke";
+    public static string RevocationEndpointPath => "connect/revoke";
 
     /// <summary>
-    /// The name of the property of an authorization which holds the granted role.
+    /// Gets the name of the property of an authorization which holds the granted role.
     /// </summary>
-    public const string RoleProperty = "openmu_role";
+    public static string RoleProperty => "openmu_role";
 
     /// <summary>
-    /// The name of the property of an authorization which holds the granted tool groups.
+    /// Gets the name of the property of an authorization which holds the granted tool groups.
     /// </summary>
-    public const string ToolGroupsProperty = "openmu_tool_groups";
+    public static string ToolGroupsProperty => "openmu_tool_groups";
 
     /// <summary>
-    /// The name of the property of an authorization which holds the end of the connection.
+    /// Gets the name of the property of an authorization which holds the end of the connection.
     /// </summary>
-    public const string ExpiresAtProperty = "openmu_expires_at";
+    public static string ExpiresAtProperty => "openmu_expires_at";
 
     /// <summary>
-    /// The name of the property of an authorization which holds the display name of the agent.
+    /// Gets the name of the property of an authorization which holds the display name of the agent.
     /// </summary>
-    public const string ClientNameProperty = "openmu_client_name";
+    public static string ClientNameProperty => "openmu_client_name";
 }

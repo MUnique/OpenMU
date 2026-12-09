@@ -30,44 +30,44 @@ public sealed record AgentConsentRequest(
     AgentConsentError? Error = null)
 {
     /// <summary>
-    /// The purpose of the data protector which protects the request on its way to the consent page.
+    /// Gets the purpose of the data protector which protects the request on its way to the consent page.
     /// </summary>
-    public const string ProtectorPurpose = "MUnique.OpenMU.AdminPanel.AgentConsentRequest";
+    public static string ProtectorPurpose => "MUnique.OpenMU.AdminPanel.AgentConsentRequest";
 
     /// <summary>
-    /// The path of the consent page, relative to the base address of the panel.
+    /// Gets the path of the consent page, relative to the base address of the panel.
     /// </summary>
-    public const string ConsentPagePath = "oauth/consent";
+    public static string ConsentPagePath => "oauth/consent";
 
     /// <summary>
-    /// The path of the authorization endpoint, relative to the base address of the panel.
+    /// Gets the path of the authorization endpoint, relative to the base address of the panel.
     /// </summary>
-    public const string AuthorizationEndpointPath = "connect/authorize";
+    public static string AuthorizationEndpointPath => "connect/authorize";
 
     /// <summary>
-    /// The name of the posted field which contains the decision.
+    /// Gets the name of the posted field which contains the decision.
     /// </summary>
-    public const string DecisionField = "openmu_consent";
+    public static string DecisionField => "openmu_consent";
 
     /// <summary>
-    /// The value of the <see cref="DecisionField"/> which allows the request.
+    /// Gets the value of the <see cref="DecisionField"/> which allows the request.
     /// </summary>
-    public const string AllowDecision = "allow";
+    public static string AllowDecision => "allow";
 
     /// <summary>
-    /// The value of the <see cref="DecisionField"/> which denies the request.
+    /// Gets the value of the <see cref="DecisionField"/> which denies the request.
     /// </summary>
-    public const string DenyDecision = "deny";
+    public static string DenyDecision => "deny";
 
     /// <summary>
-    /// The name of the posted field which contains the granted role.
+    /// Gets the name of the posted field which contains the granted role.
     /// </summary>
-    public const string RoleField = "openmu_role";
+    public static string RoleField => "openmu_role";
 
     /// <summary>
-    /// The name of the posted field which contains the allowed MCP tools.
+    /// Gets the name of the posted field which contains the allowed MCP tools.
     /// </summary>
-    public const string ToolGroupsField = "openmu_tool_groups";
+    public static string ToolGroupsField => "openmu_tool_groups";
 
     /// <summary>
     /// Gets the host of the client identifier, which is what the user should recognize.

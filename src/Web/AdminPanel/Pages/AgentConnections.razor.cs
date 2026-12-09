@@ -24,11 +24,14 @@ using MUnique.OpenMU.Web.Shared.Components.Toast;
 /// </remarks>
 public partial class AgentConnections
 {
-    private IReadOnlyList<AgentConnection> _connections = [];
-    private IReadOnlyDictionary<Guid, string> _userNames = new Dictionary<Guid, string>();
     private bool _showsAllUsers;
     private Guid? _userId;
-    private bool _isLoading = true;
+
+    private IReadOnlyList<AgentConnection> Connections { get; set; } = [];
+
+    private IReadOnlyDictionary<Guid, string> UserNames { get; set; } = new Dictionary<Guid, string>();
+
+    private bool IsLoading { get; set; } = true;
 
     [Inject]
     private IServiceProvider ServiceProvider { get; set; } = null!;
@@ -69,12 +72,12 @@ public partial class AgentConnections
         {
             if (this.ConnectionService is { } service && (this._showsAllUsers || this._userId is not null))
             {
-                this._connections = await service.GetConnectionsAsync(this._showsAllUsers ? null : this._userId).ConfigureAwait(true);
+                this.Connections = await service.GetConnectionsAsync(this._showsAllUsers ? null : this._userId).ConfigureAwait(true);
             }
 
             if (this._showsAllUsers)
             {
-                this._userNames = (await this.Users.GetAllAsync().ConfigureAwait(true)).ToDictionary(u => u.Id, u => u.LoginName);
+                this.UserNames = (await this.Users.GetAllAsync().ConfigureAwait(true)).ToDictionary(u => u.Id, u => u.LoginName);
             }
         }
         catch (Exception ex)
@@ -84,7 +87,7 @@ public partial class AgentConnections
         }
         finally
         {
-            this._isLoading = false;
+            this.IsLoading = false;
         }
     }
 

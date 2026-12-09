@@ -8,7 +8,7 @@
 
 @if (this._request is not { } request)
 {
-    @if (!this._isLoading)
+    @if (!this.IsLoading)
     {
         <div class="alert alert-danger" style="max-width: 40rem;" role="alert">@AgentConnectionResources.ConsentInvalid</div>
     }
@@ -59,7 +59,7 @@ else
                             {
                                 var id = "agent-role-" + role;
                                 <div class="form-check">
-                                    <input class="form-check-input" type="radio" name="@AgentConsentRequest.RoleField" id="@id" value="@role" checked="@(role == this._preselectedRole)" />
+                                    <input class="form-check-input" type="radio" name="@AgentConsentRequest.RoleField" id="@id" value="@role" checked="@(role == this.PreselectedRole)" />
                                     <label class="form-check-label" for="@id">@RoleCaption.Get(role)</label>
                                 </div>
                             }

@@ -46,7 +46,7 @@ using MUnique.OpenMU.Web.Tests.AdminAuth;
 [TestFixture]
 [Explicit("Requires an empty disposable PostgreSQL database and a separate test process.")]
 [NonParallelizable]
-public sealed class AgentOAuthPostgreSqlTests
+public sealed class AgentOAuthPostgreSqlTests : IDisposable
 {
     private const string ClientId = "https://agent.test/oauth/client.json";
     private const string RedirectUri = "https://agent.test/callback";
@@ -55,7 +55,6 @@ public sealed class AgentOAuthPostgreSqlTests
     private static bool _isDatabaseInitialized;
 
     private WebApplication _app = null!;
-    private CookieContainer _cookies = null!;
     private HttpClient _http = null!;
     private AdminUser _alice = null!;
 
@@ -65,11 +64,7 @@ public sealed class AgentOAuthPostgreSqlTests
     {
         var connection = Environment.GetEnvironmentVariable("OPENMU_TEST_MCP_POSTGRES");
         Assert.That(connection, Is.Not.Null.And.Not.Empty, "Set OPENMU_TEST_MCP_POSTGRES to an empty disposable database.");
-        if (!_isDatabaseInitialized)
-        {
-            ConnectionConfigurator.Initialize(new PostgreSqlTestDatabaseSettings(connection!));
-            _isDatabaseInitialized = true;
-        }
+        InitializeDatabaseConnection(connection!);
 
         await using (var context = new AdminPanelContext())
         {
@@ -124,8 +119,7 @@ public sealed class AgentOAuthPostgreSqlTests
         this._app.MapTestSignIn("/test-cookie", this._alice);
 
         await this._app.StartAsync().ConfigureAwait(false);
-        this._cookies = new CookieContainer();
-        this._http = new HttpClient(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false, CookieContainer = this._cookies })
+        this._http = new HttpClient(new HttpClientHandler { UseProxy = false, AllowAutoRedirect = false, CookieContainer = new CookieContainer() })
         {
             BaseAddress = new Uri(this._app.Urls.Single()),
         };
@@ -135,7 +129,7 @@ public sealed class AgentOAuthPostgreSqlTests
     [TearDown]
     public async Task TearDownAsync()
     {
-        this._http?.Dispose();
+        this.Dispose();
         if (this._app is { } app)
         {
             await app.DisposeAsync().ConfigureAwait(false);
@@ -288,6 +282,22 @@ public sealed class AgentOAuthPostgreSqlTests
         Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest).Or.EqualTo(HttpStatusCode.Unauthorized));
         Assert.That(response.Headers.Location, Is.Null, "Neither the login page nor the agent is involved.");
         Assert.That(await response.Content.ReadAsStringAsync().ConfigureAwait(false), Does.Contain("invalid_client"));
+    }
+
+    /// <summary>Disposes the HTTP client owned by this fixture.</summary>
+    public void Dispose()
+    {
+        this._http?.Dispose();
+    }
+
+    private static void InitializeDatabaseConnection(string connection)
+    {
+        // The connection configuration can only be initialized once per process.
+        if (!_isDatabaseInitialized)
+        {
+            ConnectionConfigurator.Initialize(new PostgreSqlTestDatabaseSettings(connection));
+            _isDatabaseInitialized = true;
+        }
     }
 
     private static string Base64Url(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');

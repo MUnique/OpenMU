@@ -152,16 +152,16 @@ public static class AdminMcpExtensions
 
         app.Use(async (context, next) =>
         {
-            if (options.OAuth.Enabled && AdminOAuthExtensions.EndpointPaths.Any(path => context.Request.Path.StartsWithSegments(path)))
+            if (options.OAuth.Enabled
+                && AdminOAuthExtensions.EndpointPaths.Any(path => context.Request.Path.StartsWithSegments(path))
+                && !IsSecureOrLocal(context))
             {
-                if (!IsSecureOrLocal(context))
-                {
-                    app.Logger.LogWarning("Rejected a non-local OAuth request over HTTP. Configure HTTPS or trusted forwarded headers.");
-                    context.Response.StatusCode = StatusCodes.Status403Forbidden;
-                    return;
-                }
+                app.Logger.LogWarning("Rejected a non-local OAuth request over HTTP. Configure HTTPS or trusted forwarded headers.");
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return;
             }
-            else if (options.OAuth.Enabled && context.Request.Path.StartsWithSegments("/" + AgentConsentRequest.ConsentPagePath))
+
+            if (options.OAuth.Enabled && context.Request.Path.StartsWithSegments("/" + AgentConsentRequest.ConsentPagePath))
             {
                 // The consent page must not be embedded by another site, which could trick the user into allowing an agent.
                 context.Response.Headers.XFrameOptions = "DENY";

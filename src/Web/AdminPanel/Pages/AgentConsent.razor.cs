@@ -24,14 +24,16 @@ using MUnique.OpenMU.Web.AdminPanel.Auth;
 public partial class AgentConsent
 {
     private AgentConsentRequest? _request;
-    private string? _preselectedRole;
-    private bool _isLoading = true;
 
     /// <summary>
     /// Gets or sets the protected consent request.
     /// </summary>
     [SupplyParameterFromQuery(Name = "request")]
     public string? ProtectedRequest { get; set; }
+
+    private string? PreselectedRole { get; set; }
+
+    private bool IsLoading { get; set; } = true;
 
     [Inject]
     private IDataProtectionProvider DataProtectionProvider { get; set; } = null!;
@@ -45,9 +47,9 @@ public partial class AgentConsent
         await base.OnParametersSetAsync().ConfigureAwait(true);
         var state = await this.AuthenticationStateProvider.GetAuthenticationStateAsync().ConfigureAwait(true);
         this._request = this.Unprotect(state.User);
-        this._preselectedRole = this._request?.GrantableRoles.FirstOrDefault(role => role == AdminRoles.Viewer)
+        this.PreselectedRole = this._request?.GrantableRoles.FirstOrDefault(role => role == AdminRoles.Viewer)
                                 ?? this._request?.GrantableRoles.FirstOrDefault();
-        this._isLoading = false;
+        this.IsLoading = false;
     }
 
     private AgentConsentRequest? Unprotect(ClaimsPrincipal user)

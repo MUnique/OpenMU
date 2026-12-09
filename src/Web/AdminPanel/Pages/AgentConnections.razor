@@ -9,7 +9,7 @@
 
 <p class="text-muted">@AgentConnectionResources.ConnectionsDescription</p>
 
-@if (this._isLoading)
+@if (this.IsLoading)
 {
     <p>@Resources.Loading</p>
 }
@@ -31,7 +31,7 @@ else
         </tr>
         </thead>
         <tbody>
-        @foreach (var connection in this._connections)
+        @foreach (var connection in this.Connections)
         {
             <tr>
                 <td>
@@ -40,7 +40,7 @@ else
                 </td>
                 @if (this._showsAllUsers)
                 {
-                    <td>@(this._userNames.TryGetValue(connection.UserId, out var userName) ? userName : connection.UserId.ToString())</td>
+                    <td>@(this.UserNames.TryGetValue(connection.UserId, out var userName) ? userName : connection.UserId.ToString())</td>
                 }
                 <td>@RoleCaption.Get(connection.Role)</td>
                 <td>
@@ -60,7 +60,7 @@ else
                 </td>
             </tr>
         }
-        @if (this._connections.Count == 0)
+        @if (this.Connections.Count == 0)
         {
             <tr>
                 <td colspan="7" class="text-muted">@AgentConnectionResources.NoConnections</td>

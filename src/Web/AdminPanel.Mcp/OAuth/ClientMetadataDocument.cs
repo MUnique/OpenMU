@@ -17,9 +17,9 @@ using System.Text.Json.Serialization;
 public sealed class ClientMetadataDocument
 {
     /// <summary>
-    /// The maximum length of a client name which is shown to the user.
+    /// Gets the maximum length of a client name which is shown to the user.
     /// </summary>
-    public const int MaximumClientNameLength = 100;
+    public static int MaximumClientNameLength => 100;
 
     /// <summary>
     /// Gets or sets the client id, which must equal the URL of the document.
