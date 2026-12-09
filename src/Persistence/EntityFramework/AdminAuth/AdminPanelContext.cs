@@ -89,5 +89,9 @@ public class AdminPanelContext : DbContext
             entity.Property(e => e.Outcome).IsRequired().HasMaxLength(32);
             entity.HasIndex(e => new { e.StartedAt, e.Id });
         });
+
+        // The applications, authorizations and tokens of the OAuth authorization server,
+        // which lets hosted AI agents connect to the MCP endpoint on behalf of an admin user.
+        modelBuilder.UseOpenIddict();
     }
 }

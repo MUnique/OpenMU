@@ -29,7 +29,7 @@ public sealed class ConfigurationPostgreSqlTests
     {
         var connection = Environment.GetEnvironmentVariable("OPENMU_TEST_MCP_POSTGRES");
         Assert.That(connection, Is.Not.Null.And.Not.Empty, "Set OPENMU_TEST_MCP_POSTGRES to an empty disposable database.");
-        ConnectionConfigurator.Initialize(new DatabaseSettings(connection!));
+        ConnectionConfigurator.Initialize(new PostgreSqlTestDatabaseSettings(connection!));
         await using (var schema = new EntityDataContext())
         {
             await schema.GetService<IRelationalDatabaseCreator>().CreateTablesAsync().ConfigureAwait(false);
@@ -89,28 +89,5 @@ public sealed class ConfigurationPostgreSqlTests
         b.ExperienceRate = 14;
         await first.SaveChangesAsync().ConfigureAwait(false);
         Assert.ThrowsAsync<PersistenceConflictException>(async () => await second.SaveChangesAsync().ConfigureAwait(false));
-    }
-
-    private sealed class DatabaseSettings(string connection) : IDatabaseConnectionSettingProvider
-    {
-        public Task? Initialization => null;
-
-        Task IDatabaseConnectionSettingProvider.InitializeAsync(CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return Task.CompletedTask;
-        }
-
-        ConnectionSetting IDatabaseConnectionSettingProvider.GetConnectionSetting<T>() => new() { DatabaseEngine = DatabaseEngine.Npgsql, ConnectionString = connection };
-
-        ConnectionSetting IDatabaseConnectionSettingProvider.GetConnectionSetting(Type contextType)
-        {
-            if (!typeof(DbContext).IsAssignableFrom(contextType))
-            {
-                throw new ArgumentException("Expected an EF context type.", nameof(contextType));
-            }
-
-            return new ConnectionSetting { DatabaseEngine = DatabaseEngine.Npgsql, ConnectionString = connection };
-        }
     }
 }
