@@ -58,7 +58,46 @@ public class BuffValueAtCastTimeTest
         Assert.That(target.Attributes[Stats.GreaterDamageBonus] - bonusBeforeCast, Is.EqualTo(BaseValue + (770 / EnergyDivisor)).Within(0.01f));
     }
 
-    private static SkillEntry CreateBuffSkillEntry()
+    /// <summary>
+    /// Tests that a recast with unchanged stats keeps the active elements, instead of replacing them by equal ones.
+    /// </summary>
+    [Test]
+    public async ValueTask RecastWithSameValueKeepsElementsAsync()
+    {
+        var caster = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var target = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        caster.Attributes![Stats.BaseEnergy] = 700;
+        var skillEntry = CreateBuffSkillEntry();
+        await target.ApplyMagicEffectAsync(caster, skillEntry).ConfigureAwait(false);
+        var elementsOfFirstCast = target.MagicEffectList.GetActiveEffectsSnapshot().Single().PowerUpElements.Select(e => e.Element).ToList();
+
+        await target.ApplyMagicEffectAsync(caster, skillEntry).ConfigureAwait(false);
+
+        Assert.That(target.MagicEffectList.GetActiveEffectsSnapshot().Single().PowerUpElements.Select(e => e.Element), Is.EqualTo(elementsOfFirstCast));
+    }
+
+    /// <summary>
+    /// Tests that a recast of a buff on the maximum health doesn't cut the current health,
+    /// which may only happen when the maximum drops for a moment while the elements are replaced.
+    /// </summary>
+    [Test]
+    public async ValueTask RecastDoesNotCutCurrentHealthAsync()
+    {
+        var caster = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var target = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        caster.Attributes![Stats.BaseEnergy] = 700;
+        var skillEntry = CreateBuffSkillEntry(Stats.MaximumHealth);
+        await target.ApplyMagicEffectAsync(caster, skillEntry).ConfigureAwait(false);
+        target.Attributes![Stats.CurrentHealth] = target.Attributes[Stats.MaximumHealth];
+        var healthBeforeRecast = target.Attributes[Stats.CurrentHealth];
+
+        caster.Attributes[Stats.BaseEnergy] = 770;
+        await target.ApplyMagicEffectAsync(caster, skillEntry).ConfigureAwait(false);
+
+        Assert.That(target.Attributes[Stats.CurrentHealth], Is.EqualTo(healthBeforeRecast).Within(0.01f));
+    }
+
+    private static SkillEntry CreateBuffSkillEntry(AttributeDefinition? targetAttribute = null)
     {
         var boost = new Persistence.BasicModel.PowerUpDefinitionValue();
         boost.ConstantValue.Value = BaseValue;
@@ -71,7 +110,7 @@ public class BuffValueAtCastTimeTest
         var duration = new Persistence.BasicModel.PowerUpDefinitionValue();
         duration.ConstantValue.Value = 60;
         var effect = new Persistence.BasicModel.MagicEffectDefinition { Number = 1 };
-        effect.PowerUpDefinitions.Add(new Persistence.BasicModel.PowerUpDefinition { TargetAttribute = Stats.GreaterDamageBonus, Boost = boost });
+        effect.PowerUpDefinitions.Add(new Persistence.BasicModel.PowerUpDefinition { TargetAttribute = targetAttribute ?? Stats.GreaterDamageBonus, Boost = boost });
         effect.Duration = duration;
         var skill = new Persistence.BasicModel.Skill { Number = 28, MagicEffectDef = effect };
         return new Persistence.BasicModel.SkillEntry { Skill = skill };

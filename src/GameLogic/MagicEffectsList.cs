@@ -480,24 +480,55 @@ public class MagicEffectsList : AsyncDisposable
         magicEffect.ResetTimer();
         updatedEffect = magicEffect;
 
-        if (magicEffect.PowerUpElements.Select(e => e.Element)
-            .SequenceEqual(effect.PowerUpElements.Select(e => e.Element)))
+        if (magicEffect.PowerUpElements.Select(e => (e.Element, e.Target))
+                .SequenceEqual(effect.PowerUpElements.Select(e => (e.Element, e.Target)), PowerUpComparer.Instance))
         {
-            // if the effect power ups are the same, we can leave it like that
+            // if the effect power ups are the same (e.g. a recast with unchanged values), we can leave it like that
             return false;
         }
 
-        foreach (var powerUp in magicEffect.PowerUpElements)
-        {
-            this._owner.Attributes.RemoveElement(powerUp.Element, powerUp.Target);
-        }
-
+        // The new elements are added before the old ones are removed, so that a maximum (e.g. of the health)
+        // doesn't drop in between and cut the current value (e.g. the current health) down to it.
+        var oldPowerUps = magicEffect.PowerUpElements.ToList();
+        var newPowerUps = effect.PowerUpElements.ToList();
         magicEffect.PowerUpElements = effect.PowerUpElements;
-        foreach (var powerUp in magicEffect.PowerUpElements)
+        foreach (var powerUp in newPowerUps.Where(p => !oldPowerUps.Any(o => ReferenceEquals(o.Element, p.Element))))
         {
             this._owner.Attributes.AddElement(powerUp.Element, powerUp.Target);
         }
 
+        foreach (var powerUp in oldPowerUps.Where(o => !newPowerUps.Any(p => ReferenceEquals(o.Element, p.Element))))
+        {
+            this._owner.Attributes.RemoveElement(powerUp.Element, powerUp.Target);
+        }
+
         return false;
+    }
+
+    /// <summary>
+    /// Compares power-ups by their target, aggregate type and value, because each cast creates new elements
+    /// with the values at cast time (see <see cref="AttackableExtensions"/>).
+    /// </summary>
+    private sealed class PowerUpComparer : IEqualityComparer<(IElement Element, AttributeDefinition Target)>
+    {
+        /// <summary>
+        /// Gets the instance.
+        /// </summary>
+        public static PowerUpComparer Instance { get; } = new();
+
+        /// <inheritdoc />
+        public bool Equals((IElement Element, AttributeDefinition Target) x, (IElement Element, AttributeDefinition Target) y)
+        {
+            return ReferenceEquals(x.Element, y.Element)
+                   || (x.Target == y.Target
+                       && x.Element.AggregateType == y.Element.AggregateType
+                       && x.Element.Value.Equals(y.Element.Value));
+        }
+
+        /// <inheritdoc />
+        public int GetHashCode((IElement Element, AttributeDefinition Target) obj)
+        {
+            return HashCode.Combine(obj.Target, obj.Element.AggregateType, obj.Element.Value);
+        }
     }
 }
