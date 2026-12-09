@@ -71,6 +71,15 @@ public class InitialItem
     [Display(Name = nameof(PlugInResources.InitialItem_ExcellentOptions_Name), Description = nameof(PlugInResources.InitialItem_ExcellentOptions_Description), ResourceType = typeof(PlugInResources))]
     public byte ExcellentOptions { get; set; }
 
+    /// <summary>
+    /// Creates a copy of this item, e.g. to edit it without changing the original until the changes are accepted.
+    /// </summary>
+    /// <returns>The copy, which references the same character class and item definition.</returns>
+    public InitialItem Clone()
+    {
+        return (InitialItem)this.MemberwiseClone();
+    }
+
     /// <inheritdoc />
     public override string ToString()
     {

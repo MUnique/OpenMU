@@ -2950,4 +2950,31 @@
   <data name="AgentToolGroups" xml:space="preserve">
     <value>Allowed MCP tools</value>
   </data>
+  <data name="InitialItemsPlugInNotFound" xml:space="preserve">
+    <value>The plug-in for the initial items is not part of the game configuration.</value>
+  </data>
+  <data name="InitialItemsAllClasses" xml:space="preserve">
+    <value>All classes</value>
+  </data>
+  <data name="InitialItemsFirstFreeSlot" xml:space="preserve">
+    <value>First free</value>
+  </data>
+  <data name="InitialItemsDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="InitialItemsInvalidItem" xml:space="preserve">
+    <value>The item has no definition or its options don't fit to it, so the plug-in skips it.</value>
+  </data>
+  <data name="InitialItemsMoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="InitialItemsMoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="InitialItemsDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="InitialItemsOrderHint" xml:space="preserve">
+    <value>The items are given in this order to newly created characters. An item without a slot is put into the first free place of the inventory. The changes apply after saving.</value>
+  </data>
 </root>

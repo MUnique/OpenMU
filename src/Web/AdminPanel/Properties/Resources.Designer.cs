@@ -8627,5 +8627,86 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
                 return ResourceManager.GetString("YesCreateTestAccounts", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The plug-in for the initial items is not part of the game configuration..
+        /// </summary>
+        public static string InitialItemsPlugInNotFound {
+            get {
+                return ResourceManager.GetString("InitialItemsPlugInNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All classes.
+        /// </summary>
+        public static string InitialItemsAllClasses {
+            get {
+                return ResourceManager.GetString("InitialItemsAllClasses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First free.
+        /// </summary>
+        public static string InitialItemsFirstFreeSlot {
+            get {
+                return ResourceManager.GetString("InitialItemsFirstFreeSlot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default.
+        /// </summary>
+        public static string InitialItemsDefault {
+            get {
+                return ResourceManager.GetString("InitialItemsDefault", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The item has no definition or its options don't fit to it, so the plug-in skips it..
+        /// </summary>
+        public static string InitialItemsInvalidItem {
+            get {
+                return ResourceManager.GetString("InitialItemsInvalidItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move up.
+        /// </summary>
+        public static string InitialItemsMoveUp {
+            get {
+                return ResourceManager.GetString("InitialItemsMoveUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move down.
+        /// </summary>
+        public static string InitialItemsMoveDown {
+            get {
+                return ResourceManager.GetString("InitialItemsMoveDown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Duplicate.
+        /// </summary>
+        public static string InitialItemsDuplicate {
+            get {
+                return ResourceManager.GetString("InitialItemsDuplicate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The items are given in this order to newly created characters. An item without a slot is put into the first free place of the inventory. The changes apply after saving..
+        /// </summary>
+        public static string InitialItemsOrderHint {
+            get {
+                return ResourceManager.GetString("InitialItemsOrderHint", resourceCulture);
+            }
+        }
     }
 }
