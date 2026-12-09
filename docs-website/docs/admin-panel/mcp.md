@@ -182,8 +182,111 @@ file:
 ```
 
 For clients which only support local stdio servers, a generic remote MCP bridge
-can connect to this HTTP endpoint. OAuth login and hosted connectors requiring
-OAuth are planned for a later phase; an API key is required today.
+can connect to this HTTP endpoint. Hosted agents, which can't keep an API key
+in a local configuration, connect [with OAuth](#hosted-agents-with-oauth).
+
+## Hosted agents with OAuth
+
+Hosted agents, like the connectors of claude.ai, only take the URL of the MCP
+endpoint. You log in to the admin panel and allow the agent to act on your
+behalf. The agent never sees your password, and everything it does appears in
+the audit history with the agent's and your name, e.g. `Claude (alice)`.
+
+OAuth is off by default. Enable it and name the hosts of the agents you trust:
+
+```json
+{
+  "AdminPanel": {
+    "Mcp": {
+      "Enabled": true,
+      "OAuth": {
+        "Enabled": true,
+        "TrustedClientHosts": [ "claude.ai" ],
+        "RequireTwoFactor": true,
+        "AccessTokenLifetime": "01:00:00",
+        "RefreshTokenLifetime": "14.00:00:00",
+        "MaximumGrantLifetime": "90.00:00:00"
+      }
+    }
+  }
+}
+```
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Enabled` | `false` | Turns the authorization server on. It needs `Mcp:Enabled`, too. |
+| `TrustedClientHosts` | empty | The hosts of the agents which may connect. An agent of another host is refused before anybody logs in. |
+| `RequireTwoFactor` | `true` | Only users with [two-factor authentication](authentication.md#two-factor-authentication) can connect an agent, and a connection stops working when the user turns it off. |
+| `AccessTokenLifetime` | 1 hour | How long an access token is valid. |
+| `RefreshTokenLifetime` | 14 days | How long an agent may be unused before you have to connect it again. Each refresh issues a new refresh token. |
+| `MaximumGrantLifetime` | 90 days | After this time, you have to connect the agent again, even if it was used all the time. |
+
+In a container deployment, the same settings are environment variables, e.g.
+`AdminPanel__Mcp__OAuth__Enabled=true` and
+`AdminPanel__Mcp__OAuth__TrustedClientHosts__0=claude.ai`.
+
+The endpoints of the authorization server follow the same transport rule as
+`/mcp`: HTTPS, or a local connection over HTTP. Configure the
+[forwarded headers](#https-behind-the-shipped-nginx-proxy) when the admin host
+is behind a TLS proxy, so it knows the public `https` address. The tokens are
+protected with the same key ring as the login cookies, so keep that key ring
+[persistent](authentication.md#keeping-the-sessions-alive-across-restarts) —
+otherwise every agent has to be connected again after a restart.
+
+### Connect an agent
+
+1. Add a custom connector in the agent, with the URL of the MCP endpoint, e.g.
+   `https://admin.example.com/mcp` (or `https://example.com/admin/mcp` in the
+   distributed deployment). Leave the client id and secret empty.
+2. The agent opens the login page of the admin panel. Log in, if you aren't yet.
+3. The admin panel shows which agent asks for access, by its name and the host
+   of its client id, and where it sends you back afterwards. Only allow it if
+   you just started the connection yourself.
+4. Choose the role of the agent. It can't be higher than your own, and
+   **Viewer** is preselected. Optionally, restrict it to some
+   [tools](#restrict-an-agent-to-selected-tools).
+5. Click **Allow**.
+
+The bootstrap user can't connect agents; use a user which is managed in the
+panel.
+
+### See and revoke connections
+
+**Agent connections** lists the agents which are connected with your account —
+in the navigation for administrators, and on the **Account security** page for
+everybody. Administrators see the connections of all users. **Revoke** stops
+the agent on its next request.
+
+A connection also ends when:
+
+* the user is disabled or deleted, or changes the password,
+* the user turns off two-factor authentication while `RequireTwoFactor` is on,
+* the user loses all roles of the grant. When the user gets a lower role, the
+  agent gets the lower role, too, on its next request,
+* the agent wasn't used for the `RefreshTokenLifetime`, or the
+  `MaximumGrantLifetime` is over,
+* the host of the agent is removed from `TrustedClientHosts` — it then can't
+  refresh its token anymore.
+
+### How it works
+
+The admin panel is an OAuth 2.1 authorization server for its own MCP endpoint,
+as the MCP authorization specification describes it:
+
+* An unauthenticated request to `/mcp` gets a `401` with the address of the
+  protected resource metadata (`/.well-known/oauth-protected-resource/mcp`),
+  which names the admin panel as the authorization server.
+* The server metadata is available at `/.well-known/oauth-authorization-server`
+  and `/.well-known/openid-configuration`, relative to the base path of the
+  admin panel.
+* Agents identify themselves with a
+  [client id metadata document](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/):
+  their client id is the https URL of a JSON document with their name and
+  redirect URIs. The admin panel fetches it only from trusted hosts, without
+  following redirects, and never from private or local IP addresses. There is no
+  dynamic client registration.
+* Only the authorization code flow with PKCE (`S256`) and refresh tokens are
+  supported. The tokens are only valid for the MCP endpoint of this admin panel.
 
 ## Available tools
 

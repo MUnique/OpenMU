@@ -62,6 +62,7 @@ public static class AdminPanelAuthExtensions
             options.BootstrapUser = authOptions.BootstrapUser;
         });
 
+        services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<ApiKeyRegistry>();
         services.AddScoped<ApiKeyManagementService>();
 

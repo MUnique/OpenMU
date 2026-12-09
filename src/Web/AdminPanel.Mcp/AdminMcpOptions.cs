@@ -15,4 +15,7 @@ public sealed class AdminMcpOptions : MUnique.OpenMU.Web.AdminPanel.Operations.A
 
     /// <summary>Gets or sets the maximum HTTP request body size in bytes.</summary>
     public long MaxRequestBodyBytes { get; set; } = 65536;
+
+    /// <summary>Gets or sets the settings of the OAuth authorization server for hosted agents.</summary>
+    public OAuth.AdminOAuthOptions OAuth { get; set; } = new();
 }

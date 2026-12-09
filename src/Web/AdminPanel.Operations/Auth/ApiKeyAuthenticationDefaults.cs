@@ -34,6 +34,12 @@ public static class ApiKeyAuthenticationDefaults
     public static string AuthorizationHeaderScheme => "Bearer";
 
     /// <summary>
+    /// Gets the prefix of every API key. It tells API keys apart from OAuth access tokens,
+    /// which are presented as bearer tokens, too.
+    /// </summary>
+    public static string KeyPrefix => "omu_";
+
+    /// <summary>
     /// Gets the claim type which holds the configured name of the API client.
     /// </summary>
     public static string ClientNameClaimType => "openmu:api-client";

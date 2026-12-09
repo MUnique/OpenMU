@@ -183,6 +183,24 @@ gets lost, delete the key and create a new one.
 The list shows each key by its name and its first characters, so you can tell
 them apart without knowing them.
 
+### Expiry and owner
+
+A new key is valid for **90 days** by default. Enter another number of days, or
+`0` for a key which never expires. Keys which expire within 14 days are marked
+on the **API keys** page, so you can replace them in time: create a new key, put
+it into the application, and delete the old one. Keys from earlier versions
+don't expire.
+
+A key can optionally belong to an admin user, e.g. the key of an agent which a
+user runs on the own computer. Enter the login name of the user as **Owner**:
+
+* the key can't have a higher role than the user — it's refused when created,
+  and capped at the current roles of the user on every request,
+* the key stops working when the user is disabled or deleted,
+* the audit history shows the key with its owner, e.g. `laptop agent (alice)`.
+
+A key without an owner belongs to the server, like the key of a status page.
+
 **Disable** stops a key from working without deleting it, which is the quickest
 reaction when you suspect a key has leaked and you don't want to touch the
 application's configuration yet. **Delete** removes it for good.
@@ -487,8 +505,12 @@ The location can be changed with `AdminPanel:Auth:DataProtectionKeyPath`.
 
 ## AI agents through MCP
 
-API keys with the Viewer role can also access the optional read-only
-[MCP endpoint](mcp.md). It is disabled by default and accepts API keys only.
+API keys with the Viewer role can also access the optional
+[MCP endpoint](mcp.md). It is disabled by default. Local agents use an API key,
+hosted agents like claude.ai connect
+[with OAuth](mcp.md#hosted-agents-with-oauth): you log in, choose the role of
+the agent — at most your own — and can revoke it any time on the
+**Agent connections** page.
 
 ### Phase two MCP and API upgrade notes
 
