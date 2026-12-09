@@ -1,0 +1,129 @@
+// <copyright file="MonsterRandomMoveLimitTest.cs" company="MUnique">
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+// </copyright>
+
+namespace MUnique.OpenMU.Tests;
+
+using Moq;
+using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.NPC;
+using MUnique.OpenMU.Pathfinding;
+using MonsterAttribute = MUnique.OpenMU.Persistence.BasicModel.MonsterAttribute;
+using MonsterDefinition = MUnique.OpenMU.Persistence.BasicModel.MonsterDefinition;
+
+/// <summary>
+/// Tests that the random moves of a <see cref="Monster"/> keep it near its spawn area.
+/// </summary>
+[TestFixture]
+public class MonsterRandomMoveLimitTest
+{
+    private const byte MoveRange = 3;
+
+    /// <summary>
+    /// Tests that a monster may wander anywhere within its move range around its spawn point.
+    /// </summary>
+    /// <param name="x">The x coordinate of the target.</param>
+    /// <param name="y">The y coordinate of the target.</param>
+    [TestCase(100, 100)]
+    [TestCase(103, 100)]
+    [TestCase(97, 103)]
+    public async Task TargetWithinMoveRangeOfSpawnPointIsAllowedAsync(byte x, byte y)
+    {
+        var monster = await CreateMonsterAsync(100, 100, 100, 100).ConfigureAwait(false);
+
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(x, y)), Is.True);
+    }
+
+    /// <summary>
+    /// Tests that a monster may not wander further than its move range away from its spawn point.
+    /// </summary>
+    /// <param name="x">The x coordinate of the target.</param>
+    /// <param name="y">The y coordinate of the target.</param>
+    [TestCase(104, 100)]
+    [TestCase(100, 96)]
+    [TestCase(110, 110)]
+    public async Task TargetBeyondMoveRangeOfSpawnPointIsNotAllowedAsync(byte x, byte y)
+    {
+        var monster = await CreateMonsterAsync(100, 100, 100, 100).ConfigureAwait(false);
+
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(x, y)), Is.False);
+    }
+
+    /// <summary>
+    /// Tests that the limit is measured from the whole spawn area, not just from a point of it.
+    /// </summary>
+    [Test]
+    public async Task TargetWithinMoveRangeOfSpawnAreaIsAllowedAsync()
+    {
+        var monster = await CreateMonsterAsync(100, 100, 120, 120).ConfigureAwait(false);
+
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(123, 110)), Is.True);
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(124, 110)), Is.False);
+    }
+
+    /// <summary>
+    /// Tests that a monster which is already far away from its spawn area,
+    /// e.g. after it chased a target, may wander back, but not further away.
+    /// </summary>
+    [Test]
+    public async Task MonsterFarAwayMayOnlyMoveCloserAsync()
+    {
+        var monster = await CreateMonsterAsync(100, 100, 100, 100).ConfigureAwait(false);
+        monster.Position = new Point(110, 100);
+
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(108, 100)), Is.True);
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(110, 102)), Is.False);
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(112, 100)), Is.False);
+    }
+
+    /// <summary>
+    /// Tests that a summoned monster isn't limited, because it follows its owner.
+    /// </summary>
+    [Test]
+    public async Task SummonedMonsterIsNotLimitedAsync()
+    {
+        var gameContext = GameContextTestHelper.CreateGameContext();
+        var owner = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var monster = await CreateMonsterAsync(100, 100, 100, 100, new SummonedMonsterIntelligence(owner), gameContext).ConfigureAwait(false);
+
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(120, 120)), Is.True);
+    }
+
+    private static async ValueTask<Monster> CreateMonsterAsync(byte x1, byte y1, byte x2, byte y2, INpcIntelligence? intelligence = null, IGameContext? gameContext = null)
+    {
+        gameContext ??= GameContextTestHelper.CreateGameContext();
+        var monsterDefinition = new MonsterDefinition
+        {
+            Id = Guid.NewGuid(),
+            ObjectKind = NpcObjectKind.Monster,
+            MoveRange = MoveRange,
+        };
+        monsterDefinition.Attributes.Add(new MonsterAttribute { AttributeDefinition = Stats.MaximumHealth, Value = 100 });
+        var map = await gameContext.GetMapAsync(0).ConfigureAwait(false);
+        var spawnArea = new MonsterSpawnArea
+        {
+            MonsterDefinition = monsterDefinition,
+            GameMap = map!.Definition,
+            SpawnTrigger = SpawnTrigger.Automatic,
+            X1 = x1,
+            Y1 = y1,
+            X2 = x2,
+            Y2 = y2,
+            Quantity = 1,
+        };
+
+        return new Monster(
+            spawnArea,
+            monsterDefinition,
+            map,
+            NullDropGenerator.Instance,
+            intelligence ?? new Mock<INpcIntelligence>().Object,
+            gameContext.PlugInManager,
+            gameContext.PathFinderPool)
+        {
+            Position = new Point(x1, y1),
+        };
+    }
+}
