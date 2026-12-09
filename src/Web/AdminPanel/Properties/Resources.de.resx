@@ -2722,4 +2722,34 @@
   <data name="Quests" xml:space="preserve">
     <value>Quests</value>
   </data>
+  <data name="ApiKeyValidForDays" xml:space="preserve">
+    <value>Gültig für (Tage, 0 = läuft nie ab)</value>
+  </data>
+  <data name="ApiKeyOwnerLoginName" xml:space="preserve">
+    <value>Besitzer (Anmeldename eines Admin-Benutzers, optional)</value>
+  </data>
+  <data name="ApiKeyOwnerNotFound" xml:space="preserve">
+    <value>Es gibt keinen Admin-Benutzer mit dem Anmeldenamen '{0}'.</value>
+  </data>
+  <data name="ApiKeyOwnerLacksRole" xml:space="preserve">
+    <value>Der Admin-Benutzer '{0}' hat die Rolle des Schlüssels nicht. Ein Schlüssel kann nicht mehr Rechte haben als sein Besitzer.</value>
+  </data>
+  <data name="ApiKeyOwner" xml:space="preserve">
+    <value>Besitzer</value>
+  </data>
+  <data name="ApiKeyExpiresAt" xml:space="preserve">
+    <value>Läuft ab</value>
+  </data>
+  <data name="ApiKeyNeverExpires" xml:space="preserve">
+    <value>Nie</value>
+  </data>
+  <data name="ApiKeyExpired" xml:space="preserve">
+    <value>Abgelaufen</value>
+  </data>
+  <data name="ApiKeyExpiresSoon" xml:space="preserve">
+    <value>Läuft bald ab</value>
+  </data>
+  <data name="ApiKeyExpiringKeysHint" xml:space="preserve">
+    <value>Einige Schlüssel sind abgelaufen oder laufen innerhalb von 14 Tagen ab. Erstelle rechtzeitig einen neuen Schlüssel für die Anwendung und lösche danach den alten.</value>
+  </data>
 </root>

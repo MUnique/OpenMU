@@ -20,6 +20,8 @@ using MUnique.OpenMU.Web.Shared.Components.Toast;
 public class ApiKeyManagementService
 {
     private readonly IApiKeyRepository _repository;
+    private readonly IAdminUserRepository _users;
+    private readonly TimeProvider _time;
     private readonly IModalService _modalService;
     private readonly IToastService _toastService;
     private readonly AdminPanelSetupMode _setupMode;
@@ -27,13 +29,17 @@ public class ApiKeyManagementService
     /// <summary>
     /// Initializes a new instance of the <see cref="ApiKeyManagementService"/> class.
     /// </summary>
-    /// <param name="repository">The repository of the stored keys.</param>
+    /// <param name="repository">The repository of the keys.</param>
+    /// <param name="users">The repository of the admin users, which may own keys.</param>
+    /// <param name="time">The time provider, which determines the expiration date of new keys.</param>
     /// <param name="modalService">The modal service.</param>
     /// <param name="toastService">The toast service.</param>
-    /// <param name="setupMode">The setup mode, which knows whether the admin panel has a user.</param>
-    public ApiKeyManagementService(IApiKeyRepository repository, IModalService modalService, IToastService toastService, AdminPanelSetupMode setupMode)
+    /// <param name="setupMode">The setup mode, in which no keys may be created.</param>
+    public ApiKeyManagementService(IApiKeyRepository repository, IAdminUserRepository users, TimeProvider time, IModalService modalService, IToastService toastService, AdminPanelSetupMode setupMode)
     {
         this._repository = repository;
+        this._users = users;
+        this._time = time;
         this._modalService = modalService;
         this._toastService = toastService;
         this._setupMode = setupMode;
@@ -98,6 +104,12 @@ public class ApiKeyManagementService
             }
         }
 
+        var owner = await this.FindOwnerAsync(input.OwnerLoginName, input.Role).ConfigureAwait(false);
+        if (!owner.IsValid)
+        {
+            return null;
+        }
+
         var generatedKey = ApiKeyGenerator.GenerateKey();
         var apiKey = new ApiKey
         {
@@ -107,6 +119,8 @@ public class ApiKeyManagementService
             KeyPrefix = ApiKeyGenerator.GetVisiblePrefix(generatedKey),
             Roles = input.Role.ToString(),
             AllowedToolGroups = allowedToolGroups,
+            ExpiresAt = input.ValidForDays > 0 ? this._time.GetUtcNow().UtcDateTime.AddDays(input.ValidForDays) : null,
+            OwnerUserId = owner.Owner?.Id,
         };
 
         try
@@ -208,6 +222,50 @@ public class ApiKeyManagementService
 
         this._toastService.ShowSuccess(Resources.ApiKeyDeleted);
         return true;
+    }
+
+    /// <summary>
+    /// Gets the owners of the keys, by the identifiers of the users.
+    /// </summary>
+    /// <returns>The login names of the users, by their identifiers.</returns>
+    public async Task<IReadOnlyDictionary<Guid, string>> GetOwnerNamesAsync()
+    {
+        try
+        {
+            var users = await this._users.GetAllAsync().ConfigureAwait(false);
+            return users.ToDictionary(u => u.Id, u => u.LoginName);
+        }
+        catch (Exception ex)
+        {
+            this._toastService.ShowError(ex.Message);
+            return new Dictionary<Guid, string>();
+        }
+    }
+
+    private async ValueTask<(bool IsValid, AdminUser? Owner)> FindOwnerAsync(string? ownerLoginName, ApiKeyRole role)
+    {
+        if (string.IsNullOrWhiteSpace(ownerLoginName))
+        {
+            return (true, null);
+        }
+
+        var loginName = ownerLoginName.Trim();
+        var owner = await this._users.GetByNormalizedLoginNameAsync(loginName.ToUpperInvariant()).ConfigureAwait(false);
+        if (owner is null)
+        {
+            this._toastService.ShowError(string.Format(ApiKeyOwnershipResources.OwnerNotFound, loginName));
+            return (false, null);
+        }
+
+        // A key which its owner couldn't use at all is a mistake, not a key with restricted rights.
+        var keyRoles = ApiKeyRegistry.GetEffectiveRoles(role.ToString());
+        if (ApiKeyRegistry.CapRoles(keyRoles, owner.Roles).Count < keyRoles.Count)
+        {
+            this._toastService.ShowError(string.Format(ApiKeyOwnershipResources.OwnerLacksRole, owner.LoginName));
+            return (false, null);
+        }
+
+        return (true, owner);
     }
 
     private async ValueTask<bool> SaveToolGroupsAsync(ApiKey apiKey, string allowedToolGroups)
@@ -358,5 +416,13 @@ public class ApiKeyManagementService
         [Display(ResourceType = typeof(Resources), Name = nameof(Resources.Role))]
         [Required]
         public ApiKeyRole Role { get; set; } = ApiKeyRole.Viewer;
+
+        [Display(ResourceType = typeof(ApiKeyOwnershipResources), Name = nameof(ApiKeyOwnershipResources.ValidForDays))]
+        [Range(0, 3650)]
+        public int ValidForDays { get; set; } = 90;
+
+        [Display(ResourceType = typeof(ApiKeyOwnershipResources), Name = nameof(ApiKeyOwnershipResources.OwnerLoginName))]
+        [MaxLength(100)]
+        public string OwnerLoginName { get; set; } = string.Empty;
     }
 }

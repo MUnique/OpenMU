@@ -73,6 +73,7 @@ public class AdminPanelContext : DbContext
             entity.Property(k => k.KeyPrefix).IsRequired().HasMaxLength(16);
             entity.Property(k => k.Roles).IsRequired().HasMaxLength(200);
             entity.Property(k => k.AllowedToolGroups).IsRequired().HasMaxLength(1000).HasDefaultValue(string.Empty);
+            entity.HasIndex(k => k.OwnerUserId);
         });
 
         modelBuilder.Entity<AdminAuditEntry>(entity =>

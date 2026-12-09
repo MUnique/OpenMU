@@ -191,7 +191,7 @@ public class ApiKeyAuthenticationTests
         return generatedKey;
     }
 
-    private ApiKeyRegistry CreateRegistry() => new(this._repository);
+    private ApiKeyRegistry CreateRegistry() => new(this._repository, new InMemoryAdminUserRepository(), TimeProvider.System);
 
     private async Task<AuthenticateResult> AuthenticateAsync(HttpContext context)
     {

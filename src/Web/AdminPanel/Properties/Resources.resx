@@ -2842,4 +2842,34 @@
   <data name="Quests" xml:space="preserve">
     <value>Quests</value>
   </data>
+  <data name="ApiKeyValidForDays" xml:space="preserve">
+    <value>Valid for (days, 0 = never expires)</value>
+  </data>
+  <data name="ApiKeyOwnerLoginName" xml:space="preserve">
+    <value>Owner (login name of an admin user, optional)</value>
+  </data>
+  <data name="ApiKeyOwnerNotFound" xml:space="preserve">
+    <value>There is no admin user with the login name '{0}'.</value>
+  </data>
+  <data name="ApiKeyOwnerLacksRole" xml:space="preserve">
+    <value>The admin user '{0}' doesn't have the role of the key. A key can't have more rights than its owner.</value>
+  </data>
+  <data name="ApiKeyOwner" xml:space="preserve">
+    <value>Owner</value>
+  </data>
+  <data name="ApiKeyExpiresAt" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="ApiKeyNeverExpires" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="ApiKeyExpired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="ApiKeyExpiresSoon" xml:space="preserve">
+    <value>Expires soon</value>
+  </data>
+  <data name="ApiKeyExpiringKeysHint" xml:space="preserve">
+    <value>Some keys are expired or expire within 14 days. Create a new key for the application in time and delete the old one afterwards.</value>
+  </data>
 </root>
