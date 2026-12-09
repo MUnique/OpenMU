@@ -57,6 +57,8 @@ public static class AdminMcpExtensions
             throw new ArgumentException("MCP request and size limits must be positive.", nameof(configuration));
         }
 
+        _ = ParseTrustedNetworks(options.TrustedNetworks);
+
         services.AddAuthorizationBuilder().AddPolicy(AdminPolicies.McpAccess, policy => policy
             .AddAuthenticationSchemes(ApiKeyAuthenticationDefaults.AuthenticationScheme)
             .RequireAuthenticatedUser()
@@ -141,15 +143,17 @@ public static class AdminMcpExtensions
             return app;
         }
 
+        var trustedNetworks = ParseTrustedNetworks(options.TrustedNetworks);
         app.Use(async (context, next) =>
         {
             if (context.Request.Path.StartsWithSegments("/mcp"))
             {
-                // A direct, non-TLS deployment must only accept local clients. Hosts behind a
-                // TLS proxy must configure ASP.NET Core's trusted forwarded headers as usual.
-                if (!context.Request.IsHttps && (context.Connection.RemoteIpAddress is not { } address || !IPAddress.IsLoopback(address)))
+                // A direct, non-TLS deployment must only accept local clients, or clients of explicitly trusted
+                // networks (e.g. the gateway of a container network). Hosts behind a TLS proxy must configure
+                // ASP.NET Core's trusted forwarded headers as usual.
+                if (!context.Request.IsHttps && !IsLocalOrTrusted(context.Connection.RemoteIpAddress, trustedNetworks))
                 {
-                    app.Logger.LogWarning("Rejected a non-local MCP request over HTTP. Configure HTTPS or trusted forwarded headers.");
+                    app.Logger.LogWarning("Rejected a non-local MCP request over HTTP. Configure HTTPS, trusted forwarded headers or AdminPanel:Mcp:TrustedNetworks.");
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
                     return;
                 }
@@ -184,5 +188,43 @@ public static class AdminMcpExtensions
         app.UseRateLimiter();
         app.MapMcp("/mcp").RequireAuthorization(AdminPolicies.McpAccess).RequireRateLimiting(RateLimitPolicy);
         return app;
+    }
+
+    /// <summary>Parses the configured trusted networks, so that a typo stops the start instead of silently rejecting requests.</summary>
+    /// <param name="networks">The networks in CIDR notation.</param>
+    /// <returns>The parsed networks.</returns>
+    private static IReadOnlyList<IPNetwork> ParseTrustedNetworks(IEnumerable<string> networks)
+    {
+        var result = new List<IPNetwork>();
+        foreach (var network in networks)
+        {
+            if (!IPNetwork.TryParse(network.Trim(), out var parsed))
+            {
+                throw new ArgumentException($"The MCP trusted network '{network}' is not in CIDR notation, e.g. 172.16.0.0/12.", nameof(networks));
+            }
+
+            result.Add(parsed);
+        }
+
+        return result;
+    }
+
+    /// <summary>Determines whether a remote address is loopback or within one of the trusted networks.</summary>
+    /// <param name="address">The remote address.</param>
+    /// <param name="trustedNetworks">The trusted networks.</param>
+    /// <returns><c>true</c>, if the address is loopback or trusted; otherwise, <c>false</c>.</returns>
+    private static bool IsLocalOrTrusted(IPAddress? address, IReadOnlyList<IPNetwork> trustedNetworks)
+    {
+        if (address is null)
+        {
+            return false;
+        }
+
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        return IPAddress.IsLoopback(address) || trustedNetworks.Any(network => network.Contains(address));
     }
 }
