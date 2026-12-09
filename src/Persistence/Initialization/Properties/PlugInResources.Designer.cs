@@ -3084,6 +3084,12 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         /// <summary>Gets the localized AddGatesOfTarkanAndIcarusPlugIn095d_Description text.</summary>
         public static string AddGatesOfTarkanAndIcarusPlugIn095d_Description => ResourceManager.GetString("AddGatesOfTarkanAndIcarusPlugIn095d_Description", resourceCulture)!;
 
+        /// <summary>Gets the localized FixMasterSkillDisplayValuesPlugInSeason6_Name text.</summary>
+        public static string FixMasterSkillDisplayValuesPlugInSeason6_Name => ResourceManager.GetString("FixMasterSkillDisplayValuesPlugInSeason6_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FixMasterSkillDisplayValuesPlugInSeason6_Description text.</summary>
+        public static string FixMasterSkillDisplayValuesPlugInSeason6_Description => ResourceManager.GetString("FixMasterSkillDisplayValuesPlugInSeason6_Description", resourceCulture)!;
+
         /// <summary>
         ///   Looks up a localized string similar to Updates elemental modifiers and movement settings for Rage Fighter skills and their master skills..
         /// </summary>

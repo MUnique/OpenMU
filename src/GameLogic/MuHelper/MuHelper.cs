@@ -32,6 +32,12 @@ public class MuHelper : AsyncDisposable
     /// </summary>
     private readonly MuHelperConfiguration _configuration;
 
+    /// <summary>
+    /// Is <c>true</c> within the asynchronous flow of <see cref="RunLoopAsync"/>.
+    /// <see cref="Task.CurrentId"/> can't be used for this, it's <c>null</c> after an await.
+    /// </summary>
+    private readonly AsyncLocal<bool> _isInRunLoop = new();
+
     private CancellationTokenSource? _stopCts;
     private Task? _runTask;
     private DateTime _startTimestamp;
@@ -108,7 +114,7 @@ public class MuHelper : AsyncDisposable
 
             // Skip awaiting the loop task if we are currently executing inside it
             // (i.e. CollectAsync triggered StopAsync), to avoid a self-deadlock.
-            if (runTask.Id != Task.CurrentId)
+            if (!this._isInRunLoop.Value)
             {
                 await runTask.ConfigureAwait(false);
             }
@@ -136,6 +142,7 @@ public class MuHelper : AsyncDisposable
 
     private async Task RunLoopAsync(CancellationToken cancellationToken)
     {
+        this._isInRunLoop.Value = true;
         try
         {
             if (this._configuration.PayInterval <= TimeSpan.Zero)

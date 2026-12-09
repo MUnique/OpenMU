@@ -196,6 +196,42 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         (this.Attributes as MonsterAttributeHolder)?.ApplyChanges();
     }
 
+    /// <summary>
+    /// Restores a current value of this NPC, e.g. by a regeneration skill. The health is restored
+    /// through its own atomic writer, so it can't revive a dead NPC or exceed its maximum.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    internal void RestoreAttribute(AttributeDefinition currentAttribute, double amount)
+    {
+        if (currentAttribute == Stats.CurrentHealth)
+        {
+            this.RestoreHealth((int)amount, (int)this.Attributes[Stats.MaximumHealth]);
+        }
+        else
+        {
+            this.Attributes[currentAttribute] += (float)amount;
+        }
+    }
+
+    /// <summary>
+    /// Scales a current value of this NPC. A living health is kept at least at one point, mirroring
+    /// the player path, because only a hit may own a death.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="factor">The factor to apply.</param>
+    internal void ScaleAttribute(AttributeDefinition currentAttribute, float factor)
+    {
+        if (currentAttribute == Stats.CurrentHealth)
+        {
+            this._health.Scale(factor, 1);
+        }
+        else
+        {
+            this.Attributes[currentAttribute] *= factor;
+        }
+    }
+
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
