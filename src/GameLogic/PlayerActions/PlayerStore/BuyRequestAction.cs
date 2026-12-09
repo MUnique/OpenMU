@@ -9,6 +9,7 @@ using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.Interfaces;
+using MUnique.OpenMU.Persistence;
 
 /// <summary>
 /// Action to buy an item from another player shop.
@@ -147,7 +148,10 @@ public class BuyRequestAction
                 return;
             }
 
-            itemContext.Attach(item);
+            // Taken over with its state: an item which the seller didn't save yet is inserted by the trade context,
+            // and changes which weren't saved yet are written. Attached as unchanged, they would get lost, or the
+            // trade context would update a row which doesn't exist yet.
+            itemContext.TakeOver(item, requestedPlayer.PersistenceContext);
             await requestedPlayer.ShopStorage.RemoveItemAsync(item).ConfigureAwait(false);
             await exchange.NotifySellerAsync(purchase).ConfigureAwait(false);
             await requestedPlayer.InvokeViewPlugInAsync<IItemSoldByPlayerShopPlugIn>(p => p.ItemSoldByPlayerShopAsync(slot, player)).ConfigureAwait(false);
@@ -155,17 +159,23 @@ public class BuyRequestAction
             item.ItemSlot = (byte)freeslot;
             item.SetStorePrice(null);
             await player.Inventory!.AddItemAsync(item).ConfigureAwait(false);
-            requestedPlayer.PersistenceContext.Detach(item);
-            foreach (var (paymentItem, _) in purchase.PaymentItems)
+            if (await TrySaveAsync(itemContext, player, requestedPlayer, item).ConfigureAwait(false))
             {
-                player.PersistenceContext.Detach(paymentItem);
+                player.PersistenceContext.Attach(item);
+                foreach (var (paymentItem, _) in purchase.PaymentItems)
+                {
+                    requestedPlayer.PersistenceContext.Attach(paymentItem);
+                }
             }
-
-            await itemContext.SaveChangesAsync().ConfigureAwait(false);
-            player.PersistenceContext.Attach(item);
-            foreach (var (paymentItem, _) in purchase.PaymentItems)
+            else
             {
-                requestedPlayer.PersistenceContext.Attach(paymentItem);
+                // The items have their new owners already. Their contexts take them over with the unsaved
+                // changes, so they are saved with the progress of the new owners instead of getting lost.
+                player.PersistenceContext.TakeOver(item, itemContext);
+                foreach (var (paymentItem, _) in purchase.PaymentItems)
+                {
+                    requestedPlayer.PersistenceContext.TakeOver(paymentItem, itemContext);
+                }
             }
 
             await player.InvokeViewPlugInAsync<IPlayerShopBuyRequestResultPlugIn>(p => p.ShowResultAsync(requestedPlayer, ItemBuyResult.Success, item)).ConfigureAwait(false);
@@ -187,6 +197,25 @@ public class BuyRequestAction
                 await this._closeStoreAction.CloseStoreAsync(requestedPlayer).ConfigureAwait(false);
             }
         }
+    }
+
+    private static async ValueTask<bool> TrySaveAsync(IContext itemContext, Player buyer, Player seller, Item item)
+    {
+        try
+        {
+            if (await itemContext.SaveChangesAsync().ConfigureAwait(false))
+            {
+                return true;
+            }
+
+            buyer.Logger.LogError("Couldn't save the purchase of {item} by {buyer} in the store of {seller}.", item, buyer, seller);
+        }
+        catch (Exception ex)
+        {
+            buyer.Logger.LogError(ex, "Couldn't save the purchase of {item} by {buyer} in the store of {seller}.", item, buyer, seller);
+        }
+
+        return false;
     }
 
     /// <summary>

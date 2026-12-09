@@ -324,6 +324,49 @@ public class TradeTest
         Assert.That(trader2.Money, Is.EqualTo(1000));
         Assert.That(trader1.TradingPartner, Is.Null);
         Assert.That(trader2.TradingPartner, Is.Null);
+
+        // The item stays with its owner, so its context takes it back with its unsaved changes.
+        Mock.Get(trader1.PersistenceContext).Verify(c => c.TakeOver(offered, tradeContext.Object), Times.Once);
+    }
+
+    /// <summary>
+    /// The trade context takes the offered items over from the context of their owner, with their states.
+    /// Attached as unchanged, an item which the owner didn't save yet would be updated instead of inserted,
+    /// which failed the trade and every later save of the owner.
+    /// </summary>
+    [Test]
+    public async ValueTask TradeTakesOverItemsFromTheirOwnerAsync()
+    {
+        var trader1 = this.CreateTrader(PlayerState.TradeOpened);
+        var trader2 = this.CreateTrader(PlayerState.TradeOpened);
+        trader1.TradingPartner = trader2;
+        trader2.TradingPartner = trader1;
+
+        var offered = this.GetItem();
+        offered.Definition = new ItemDefinition { Width = 1, Height = 1, IsTradable = true };
+        Mock.Get(trader1.TemporaryStorage!).Setup(s => s.Items).Returns(new List<Item> { offered });
+        Mock.Get(trader1.Inventory!).Setup(s => s.TryTakeAllAsync(It.IsAny<IStorage>())).Returns(new ValueTask<bool>(true));
+        Mock.Get(trader2.Inventory!).Setup(s => s.TryTakeAllAsync(It.IsAny<IStorage>())).Returns(new ValueTask<bool>(true));
+        var tradeContext = new Mock<IContext>();
+        tradeContext.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(new ValueTask<bool>(true));
+        var provider = new Mock<IPersistenceContextProvider>();
+        provider.Setup(p => p.CreateNewTradeContext()).Returns(tradeContext.Object);
+        var gameContext = new Mock<IGameContext>();
+        gameContext.Setup(c => c.PersistenceContextProvider).Returns(provider.Object);
+        gameContext.Setup(c => c.PlugInManager).Returns(new PlugInManager(null, new NullLoggerFactory(), null, null));
+        Mock.Get(trader1).Setup(t => t.GameContext).Returns(gameContext.Object);
+        Mock.Get(trader2).Setup(t => t.GameContext).Returns(gameContext.Object);
+
+        var action = new TradeButtonAction();
+        await action.TradeButtonChangedAsync(trader1, TradeButtonState.Checked).ConfigureAwait(false);
+        await action.TradeButtonChangedAsync(trader2, TradeButtonState.Checked).ConfigureAwait(false);
+
+        Mock.Get(trader1.ViewPlugIns.GetPlugIn<ITradeFinishedPlugIn>()!)
+            .Verify(v => v!.TradeFinishedAsync(TradeResult.Success), Times.Once);
+        tradeContext.Verify(c => c.TakeOver(offered, trader1.PersistenceContext), Times.Once);
+        tradeContext.Verify(c => c.Attach(It.IsAny<object>()), Times.Never);
+        Mock.Get(trader1.PersistenceContext).Verify(c => c.TakeOver(It.IsAny<object>(), It.IsAny<IContext>()), Times.Never);
+        Mock.Get(trader2.PersistenceContext).Verify(c => c.AttachWithoutParent(offered), Times.Once);
     }
 
     /// <summary>
