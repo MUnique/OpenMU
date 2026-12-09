@@ -29,6 +29,7 @@ public class FixSkillBehaviorUpdatePlugInSeason6 : FixSkillBehaviorUpdatePlugInB
         this.UpdateSkill(gameConfiguration, SkillNumber.ChainDrive);
         this.UpdateSkill(gameConfiguration, SkillNumber.PhoenixShot, movesToTarget: false);
         this.UpdateSkill(gameConfiguration, SkillNumber.DragonSlasher, movesTarget: false);
+        this.UpdateSkill(gameConfiguration, SkillNumber.Charge, movesTarget: false);
         this.UpdateSkill(gameConfiguration, SkillNumber.KillingBlowStrengthener);
         this.UpdateSkill(gameConfiguration, SkillNumber.KillingBlowMastery);
         this.UpdateSkill(gameConfiguration, SkillNumber.BeastUppercutStrengthener);
