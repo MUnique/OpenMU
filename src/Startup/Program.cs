@@ -34,6 +34,7 @@ using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework.Json;
+using MUnique.OpenMU.Persistence.Initialization;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.Persistence.Initialization.Version075;
 using MUnique.OpenMU.Persistence.InMemory;
@@ -741,6 +742,7 @@ internal sealed class Program : IDisposable
             var inMemoryProvider = new InMemoryPersistenceContextProvider();
             contextProvider = inMemoryProvider;
             await this.InitializeDataAsync(version, loggerFactory, contextProvider).ConfigureAwait(false);
+            await ApplyPortOffsetAsync(args, contextProvider).ConfigureAwait(false);
             inMemoryProvider.ChangePublisher = changePublisher;
         }
         else
@@ -751,6 +753,21 @@ internal sealed class Program : IDisposable
         await this.ReadSystemConfigurationAsync(contextProvider).ConfigureAwait(false);
 
         return contextProvider;
+    }
+
+    private static async ValueTask ApplyPortOffsetAsync(string[] args, IPersistenceContextProvider contextProvider)
+    {
+        // The offset (e.g. -portOffset:100) lets a demo server run beside another instance on the same machine.
+        // It's only applied to the freshly initialized in-memory data, because a database keeps the ports
+        // between starts; there, they are changed in the admin panel instead.
+        var offset = ServerPortOffset.Parse(args);
+        if (offset == 0)
+        {
+            return;
+        }
+
+        using var context = contextProvider.CreateNewConfigurationContext();
+        await ServerPortOffset.ApplyAsync(context, offset).ConfigureAwait(false);
     }
 
     private async Task<IMigratableDatabaseContextProvider> PrepareRepositoryProviderAsync(bool reinit, string version, ILoggerFactory loggerFactory, IConfigurationChangeListener changeListener)

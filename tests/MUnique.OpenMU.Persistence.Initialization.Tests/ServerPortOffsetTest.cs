@@ -1,0 +1,99 @@
+﻿// <copyright file="ServerPortOffsetTest.cs" company="MUnique">
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+// </copyright>
+
+namespace MUnique.OpenMU.Persistence.Initialization.Tests;
+
+using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.Persistence.InMemory;
+
+/// <summary>
+/// Tests for the <see cref="ServerPortOffset"/>.
+/// </summary>
+[TestFixture]
+internal class ServerPortOffsetTest
+{
+    /// <summary>
+    /// Tests that the offset is added to the ports of all connect, game and chat servers.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Test]
+    public async Task OffsetIsAddedToAllServerPortsAsync()
+    {
+        using var context = await CreateContextAsync().ConfigureAwait(false);
+
+        await ServerPortOffset.ApplyAsync(context, 100).ConfigureAwait(false);
+
+        var connectServer = (await context.GetAsync<ConnectServerDefinition>().ConfigureAwait(false)).Single();
+        var gameServerEndpoints = (await context.GetAsync<GameServerDefinition>().ConfigureAwait(false)).Single().Endpoints.OrderBy(e => e.NetworkPort).ToList();
+        var chatServerEndpoint = (await context.GetAsync<ChatServerDefinition>().ConfigureAwait(false)).Single().Endpoints.Single();
+        Assert.That(connectServer.ClientListenerPort, Is.EqualTo(44505));
+        Assert.That(gameServerEndpoints.Select(e => e.NetworkPort), Is.EqualTo(new[] { 46001, 46002 }));
+        Assert.That(gameServerEndpoints.Select(e => e.AlternativePublishedPort), Is.EqualTo(new[] { 0, 46100 }));
+        Assert.That(chatServerEndpoint.NetworkPort, Is.EqualTo(46080));
+    }
+
+    /// <summary>
+    /// Tests that an offset which would move a port outside the range of valid ports is rejected, without changing any port.
+    /// </summary>
+    /// <param name="offset">The offset.</param>
+    /// <returns>The task.</returns>
+    [TestCase(-45000)]
+    [TestCase(20000)]
+    public async Task OffsetOutsideOfThePortRangeIsRejectedAsync(int offset)
+    {
+        using var context = await CreateContextAsync().ConfigureAwait(false);
+
+        Assert.That(async () => await ServerPortOffset.ApplyAsync(context, offset).ConfigureAwait(false), Throws.TypeOf<ArgumentOutOfRangeException>());
+
+        var connectServer = (await context.GetAsync<ConnectServerDefinition>().ConfigureAwait(false)).Single();
+        Assert.That(connectServer.ClientListenerPort, Is.EqualTo(44405));
+    }
+
+    /// <summary>
+    /// Tests the parsing of the start parameter.
+    /// </summary>
+    /// <param name="parameter">The start parameter.</param>
+    /// <returns>The parsed offset.</returns>
+    [TestCase("-portOffset:100", ExpectedResult = 100)]
+    [TestCase("-PORTOFFSET:-5", ExpectedResult = -5)]
+    [TestCase("-demo", ExpectedResult = 0)]
+    public int StartParameterIsParsed(string parameter)
+    {
+        return ServerPortOffset.Parse(["-demo", parameter]);
+    }
+
+    /// <summary>
+    /// Tests that a start parameter which isn't a number is rejected instead of being ignored.
+    /// </summary>
+    [Test]
+    public void InvalidStartParameterIsRejected()
+    {
+        Assert.That(() => ServerPortOffset.Parse(["-portOffset:abc"]), Throws.ArgumentException);
+    }
+
+    private static async ValueTask<IContext> CreateContextAsync()
+    {
+        var context = new InMemoryPersistenceContextProvider().CreateNewConfigurationContext();
+
+        var connectServer = context.CreateNew<ConnectServerDefinition>();
+        connectServer.ClientListenerPort = 44405;
+
+        var gameServer = context.CreateNew<GameServerDefinition>();
+        var endpoint = context.CreateNew<GameServerEndpoint>();
+        endpoint.NetworkPort = 45901;
+        gameServer.Endpoints.Add(endpoint);
+        var proxiedEndpoint = context.CreateNew<GameServerEndpoint>();
+        proxiedEndpoint.NetworkPort = 45902;
+        proxiedEndpoint.AlternativePublishedPort = 46000;
+        gameServer.Endpoints.Add(proxiedEndpoint);
+
+        var chatServer = context.CreateNew<ChatServerDefinition>();
+        var chatEndpoint = context.CreateNew<ChatServerEndpoint>();
+        chatEndpoint.NetworkPort = 45980;
+        chatServer.Endpoints.Add(chatEndpoint);
+
+        await context.SaveChangesAsync().ConfigureAwait(false);
+        return context;
+    }
+}
