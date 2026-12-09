@@ -29,7 +29,7 @@ public class MonsterRandomMoveLimitTest
     [TestCase(100, 100)]
     [TestCase(103, 100)]
     [TestCase(97, 103)]
-    public async Task TargetWithinMoveRangeOfSpawnPointIsAllowedAsync(byte x, byte y)
+    public async ValueTask TargetWithinMoveRangeOfSpawnPointIsAllowedAsync(byte x, byte y)
     {
         var monster = await CreateMonsterAsync(100, 100, 100, 100).ConfigureAwait(false);
 
@@ -44,7 +44,7 @@ public class MonsterRandomMoveLimitTest
     [TestCase(104, 100)]
     [TestCase(100, 96)]
     [TestCase(110, 110)]
-    public async Task TargetBeyondMoveRangeOfSpawnPointIsNotAllowedAsync(byte x, byte y)
+    public async ValueTask TargetBeyondMoveRangeOfSpawnPointIsNotAllowedAsync(byte x, byte y)
     {
         var monster = await CreateMonsterAsync(100, 100, 100, 100).ConfigureAwait(false);
 
@@ -55,7 +55,7 @@ public class MonsterRandomMoveLimitTest
     /// Tests that the limit is measured from the whole spawn area, not just from a point of it.
     /// </summary>
     [Test]
-    public async Task TargetWithinMoveRangeOfSpawnAreaIsAllowedAsync()
+    public async ValueTask TargetWithinMoveRangeOfSpawnAreaIsAllowedAsync()
     {
         var monster = await CreateMonsterAsync(100, 100, 120, 120).ConfigureAwait(false);
 
@@ -65,24 +65,25 @@ public class MonsterRandomMoveLimitTest
 
     /// <summary>
     /// Tests that a monster which is already far away from its spawn area,
-    /// e.g. after it chased a target, may wander back, but not further away.
+    /// e.g. after it chased a target, may wander back or sideways (to get around obstacles), but not further away.
     /// </summary>
     [Test]
-    public async Task MonsterFarAwayMayOnlyMoveCloserAsync()
+    public async ValueTask MonsterFarAwayMayNotMoveFurtherAwayAsync()
     {
         var monster = await CreateMonsterAsync(100, 100, 100, 100).ConfigureAwait(false);
         monster.Position = new Point(110, 100);
 
         Assert.That(monster.IsAllowedRandomMoveTarget(new Point(108, 100)), Is.True);
-        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(110, 102)), Is.False);
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(110, 102)), Is.True);
         Assert.That(monster.IsAllowedRandomMoveTarget(new Point(112, 100)), Is.False);
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(111, 103)), Is.False);
     }
 
     /// <summary>
     /// Tests that a summoned monster isn't limited, because it follows its owner.
     /// </summary>
     [Test]
-    public async Task SummonedMonsterIsNotLimitedAsync()
+    public async ValueTask SummonedMonsterIsNotLimitedAsync()
     {
         var gameContext = GameContextTestHelper.CreateGameContext();
         var owner = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);

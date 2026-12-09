@@ -280,7 +280,8 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
     /// Without a limit, the random moves add up and the monster drifts away from its spawn area.
     /// Then, it may end up out of view of all players, so its intelligence is paused and it stays there.
     /// To prevent that, a monster stays within its <see cref="MonsterDefinition.MoveRange"/> around its spawn area.
-    /// A monster which is already further away (e.g. because it chased a target) may only move closer.
+    /// A monster which is already further away (e.g. because it chased a target) may not move further away.
+    /// It may move sideways, though, so that it can find its way around obstacles back to its spawn area.
     /// Summoned monsters follow their owner, so they are not limited.
     /// </remarks>
     internal bool IsAllowedRandomMoveTarget(Point target)
@@ -292,7 +293,7 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
 
         var targetDistance = this.GetDistanceToSpawnArea(target);
         return targetDistance <= this.Definition.MoveRange
-               || targetDistance < this.GetDistanceToSpawnArea(this.Position);
+               || targetDistance <= this.GetDistanceToSpawnArea(this.Position);
     }
 
     /// <inheritdoc/>
