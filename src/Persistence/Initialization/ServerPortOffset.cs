@@ -13,7 +13,7 @@ public static class ServerPortOffset
     /// <summary>
     /// The name of the start parameter, e.g. <c>-portOffset:100</c>.
     /// </summary>
-    public const string ParameterName = "portOffset";
+    private const string ParameterName = "portOffset";
 
     /// <summary>
     /// Adds the offset to the network ports of all connect, game and chat server definitions of the context.
