@@ -20,6 +20,7 @@ using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Mcp.OAuth;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
 
 /// <summary>Registers and maps the opt-in MCP endpoint in either admin host.</summary>
@@ -57,8 +58,16 @@ public static class AdminMcpExtensions
             throw new ArgumentException("MCP request and size limits must be positive.", nameof(configuration));
         }
 
+        if (options.OAuth.Enabled)
+        {
+            services.AddAdminOAuth(options.OAuth);
+        }
+
+        string[] schemes = options.OAuth.Enabled
+            ? [ApiKeyAuthenticationDefaults.AuthenticationScheme, AdminOAuthDefaults.AuthenticationScheme]
+            : [ApiKeyAuthenticationDefaults.AuthenticationScheme];
         services.AddAuthorizationBuilder().AddPolicy(AdminPolicies.McpAccess, policy => policy
-            .AddAuthenticationSchemes(ApiKeyAuthenticationDefaults.AuthenticationScheme)
+            .AddAuthenticationSchemes(schemes)
             .RequireAuthenticatedUser()
             .RequireAssertion(context => context.User.IsInRole(AdminRoles.Viewer) || context.User.IsInRole(AdminRoles.CashShop)));
         services.AddRateLimiter(rateLimiter =>
@@ -143,11 +152,27 @@ public static class AdminMcpExtensions
 
         app.Use(async (context, next) =>
         {
+            if (options.OAuth.Enabled
+                && AdminOAuthExtensions.EndpointPaths.Any(path => context.Request.Path.StartsWithSegments(path))
+                && !IsSecureOrLocal(context))
+            {
+                app.Logger.LogWarning("Rejected a non-local OAuth request over HTTP. Configure HTTPS or trusted forwarded headers.");
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return;
+            }
+
+            if (options.OAuth.Enabled && context.Request.Path.StartsWithSegments("/" + AgentConsentRequest.ConsentPagePath))
+            {
+                // The consent page must not be embedded by another site, which could trick the user into allowing an agent.
+                context.Response.Headers.XFrameOptions = "DENY";
+                context.Response.Headers.ContentSecurityPolicy = "frame-ancestors 'none'";
+            }
+
             if (context.Request.Path.StartsWithSegments("/mcp"))
             {
                 // A direct, non-TLS deployment must only accept local clients. Hosts behind a
                 // TLS proxy must configure ASP.NET Core's trusted forwarded headers as usual.
-                if (!context.Request.IsHttps && (context.Connection.RemoteIpAddress is not { } address || !IPAddress.IsLoopback(address)))
+                if (!IsSecureOrLocal(context))
                 {
                     app.Logger.LogWarning("Rejected a non-local MCP request over HTTP. Configure HTTPS or trusted forwarded headers.");
                     context.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -182,7 +207,15 @@ public static class AdminMcpExtensions
         }
 
         app.UseRateLimiter();
+        if (app.Services.GetRequiredService<AdminMcpOptions>().OAuth.Enabled)
+        {
+            app.MapAdminOAuth();
+        }
+
         app.MapMcp("/mcp").RequireAuthorization(AdminPolicies.McpAccess).RequireRateLimiting(RateLimitPolicy);
         return app;
     }
+
+    private static bool IsSecureOrLocal(HttpContext context)
+        => context.Request.IsHttps || (context.Connection.RemoteIpAddress is { } address && IPAddress.IsLoopback(address));
 }
