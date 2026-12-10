@@ -2722,4 +2722,112 @@
   <data name="Quests" xml:space="preserve">
     <value>Quests</value>
   </data>
+  <data name="ApiKeyValidForDays" xml:space="preserve">
+    <value>Gültig für (Tage, 0 = läuft nie ab)</value>
+  </data>
+  <data name="ApiKeyOwnerLoginName" xml:space="preserve">
+    <value>Besitzer (Anmeldename eines Admin-Benutzers, optional)</value>
+  </data>
+  <data name="ApiKeyOwnerNotFound" xml:space="preserve">
+    <value>Es gibt keinen Admin-Benutzer mit dem Anmeldenamen '{0}'.</value>
+  </data>
+  <data name="ApiKeyOwnerLacksRole" xml:space="preserve">
+    <value>Der Admin-Benutzer '{0}' hat die Rolle des Schlüssels nicht. Ein Schlüssel kann nicht mehr Rechte haben als sein Besitzer.</value>
+  </data>
+  <data name="ApiKeyOwner" xml:space="preserve">
+    <value>Besitzer</value>
+  </data>
+  <data name="ApiKeyExpiresAt" xml:space="preserve">
+    <value>Läuft ab</value>
+  </data>
+  <data name="ApiKeyNeverExpires" xml:space="preserve">
+    <value>Nie</value>
+  </data>
+  <data name="ApiKeyExpired" xml:space="preserve">
+    <value>Abgelaufen</value>
+  </data>
+  <data name="ApiKeyExpiresSoon" xml:space="preserve">
+    <value>Läuft bald ab</value>
+  </data>
+  <data name="ApiKeyExpiringKeysHint" xml:space="preserve">
+    <value>Einige Schlüssel sind abgelaufen oder laufen innerhalb von 14 Tagen ab. Erstelle rechtzeitig einen neuen Schlüssel für die Anwendung und lösche danach den alten.</value>
+  </data>
+  <data name="AgentConnections" xml:space="preserve">
+    <value>Agent-Verbindungen</value>
+  </data>
+  <data name="AgentConnectionsDescription" xml:space="preserve">
+    <value>KI-Agenten, die mit dem Konto eines Benutzers mit dem Admin Panel verbunden sind. Ein Agent kann die MCP-Tools mit der ihm erteilten Rolle nutzen, bis die Verbindung abläuft oder widerrufen wird.</value>
+  </data>
+  <data name="AgentConnectionsHint" xml:space="preserve">
+    <value>KI-Agenten wie Claude können mit deinem Konto mit dem Admin Panel verbunden werden. Hier siehst und widerrufst du sie.</value>
+  </data>
+  <data name="AgentNoConnections" xml:space="preserve">
+    <value>Es ist kein Agent verbunden.</value>
+  </data>
+  <data name="AgentClient" xml:space="preserve">
+    <value>Agent</value>
+  </data>
+  <data name="AgentUser" xml:space="preserve">
+    <value>Benutzer</value>
+  </data>
+  <data name="AgentRole" xml:space="preserve">
+    <value>Rolle</value>
+  </data>
+  <data name="AgentAllTools" xml:space="preserve">
+    <value>Alle Tools der Rolle</value>
+  </data>
+  <data name="AgentConnectedAt" xml:space="preserve">
+    <value>Verbunden</value>
+  </data>
+  <data name="AgentExpiresAt" xml:space="preserve">
+    <value>Läuft ab</value>
+  </data>
+  <data name="AgentRevoke" xml:space="preserve">
+    <value>Widerrufen</value>
+  </data>
+  <data name="AgentRevokeQuestion" xml:space="preserve">
+    <value>Die Verbindung von {0} widerrufen? Der Agent kann danach nicht mehr auf das Admin Panel zugreifen.</value>
+  </data>
+  <data name="AgentRevoked" xml:space="preserve">
+    <value>Die Verbindung wurde widerrufen.</value>
+  </data>
+  <data name="AgentConsentTitle" xml:space="preserve">
+    <value>KI-Agent verbinden</value>
+  </data>
+  <data name="AgentConsentQuestion" xml:space="preserve">
+    <value>{0} möchte in deinem Namen auf dieses Admin Panel zugreifen.</value>
+  </data>
+  <data name="AgentConsentClientId" xml:space="preserve">
+    <value>Client-ID</value>
+  </data>
+  <data name="AgentConsentRedirect" xml:space="preserve">
+    <value>Nach deiner Entscheidung wirst du weitergeleitet zu</value>
+  </data>
+  <data name="AgentConsentWarning" xml:space="preserve">
+    <value>Erlaube es nur, wenn du die Verbindung gerade selbst in diesem Agenten gestartet hast. Der Agent kann die erlaubten Tools mit der gewählten Rolle nutzen, bis die Verbindung abläuft oder du sie auf der Seite der Agent-Verbindungen widerrufst.</value>
+  </data>
+  <data name="AgentConsentRole" xml:space="preserve">
+    <value>Rolle des Agenten</value>
+  </data>
+  <data name="AgentConsentAllow" xml:space="preserve">
+    <value>Erlauben</value>
+  </data>
+  <data name="AgentConsentDeny" xml:space="preserve">
+    <value>Ablehnen</value>
+  </data>
+  <data name="AgentConsentInvalid" xml:space="preserve">
+    <value>Die Autorisierungsanfrage ist ungültig oder abgelaufen. Bitte starte die Verbindung in deinem Agenten erneut.</value>
+  </data>
+  <data name="AgentConsentTwoFactorRequired" xml:space="preserve">
+    <value>Du musst die Zwei-Faktor-Authentifizierung einrichten, bevor du einen Agenten verbinden kannst.</value>
+  </data>
+  <data name="AgentConsentNotAStoredUser" xml:space="preserve">
+    <value>Mit diesem Login können keine Agenten verbunden werden. Bitte melde dich mit einem Benutzer an, der im Admin Panel verwaltet wird.</value>
+  </data>
+  <data name="AgentConsentNoGrantableRole" xml:space="preserve">
+    <value>Dein Benutzer hat keine Rolle, die auf den MCP-Endpunkt zugreifen darf.</value>
+  </data>
+  <data name="AgentToolGroups" xml:space="preserve">
+    <value>Erlaubte MCP-Tools</value>
+  </data>
 </root>

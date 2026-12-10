@@ -25,4 +25,7 @@ public sealed class AdminMcpOptions : MUnique.OpenMU.Web.AdminPanel.Operations.A
     /// Only add networks whose traffic doesn't leave the host or a network you control, because the API key is sent unencrypted over HTTP.
     /// </remarks>
     public IList<string> TrustedNetworks { get; set; } = [];
+
+    /// <summary>Gets or sets the settings of the OAuth authorization server for hosted agents.</summary>
+    public OAuth.AdminOAuthOptions OAuth { get; set; } = new();
 }

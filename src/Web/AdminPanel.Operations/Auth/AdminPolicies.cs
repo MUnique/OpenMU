@@ -9,7 +9,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Auth;
 /// </summary>
 internal static class AdminPolicies
 {
-    /// <summary>The API-key-only policy of the MCP endpoint.</summary>
+    /// <summary>The policy of the MCP endpoint, which accepts API keys and OAuth access tokens.</summary>
     internal const string McpAccess = "OpenMU.McpAccess";
 
     /// <summary>
