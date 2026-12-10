@@ -332,6 +332,39 @@ public class MagicEffectsList : AsyncDisposable
         await base.DisposeAsyncCore().ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Tries to take the values of a recast into the elements of the active effect, one by one,
+    /// instead of replacing the elements.
+    /// </summary>
+    /// <remarks>
+    /// Replacing the elements would remove or add all of them at once, so that a maximum (e.g. of the health)
+    /// could drop for a moment, e.g. below both its old and its new value when the effect also has a penalty,
+    /// and the current value (e.g. the current health) would be cut down to it.
+    /// The effects of skills get <see cref="SimpleElement"/>s with the values at cast time, so they can be updated.
+    /// </remarks>
+    /// <param name="activeEffect">The active effect.</param>
+    /// <param name="recastEffect">The effect of the recast.</param>
+    /// <returns><c>true</c>, if the values were taken into the elements of the active effect.</returns>
+    private static bool TryUpdateValuesInPlace(MagicEffect activeEffect, MagicEffect recastEffect)
+    {
+        var activePowerUps = activeEffect.PowerUpElements.ToList();
+        var recastPowerUps = recastEffect.PowerUpElements.ToList();
+        if (activePowerUps.Count != recastPowerUps.Count
+            || activePowerUps.Zip(recastPowerUps).Any(pair => pair.First.Target != pair.Second.Target
+                                                             || pair.First.Element is not SimpleElement
+                                                             || pair.First.Element.AggregateType != pair.Second.Element.AggregateType))
+        {
+            return false;
+        }
+
+        foreach (var (active, recast) in activePowerUps.Zip(recastPowerUps))
+        {
+            ((SimpleElement)active.Element).Value = recast.Element.Value;
+        }
+
+        return true;
+    }
+
     private async ValueTask OnEffectTimeOutAsync(MagicEffect effect)
     {
         lock (this._sync)
@@ -480,55 +513,29 @@ public class MagicEffectsList : AsyncDisposable
         magicEffect.ResetTimer();
         updatedEffect = magicEffect;
 
-        if (magicEffect.PowerUpElements.Select(e => (e.Element, e.Target))
-                .SequenceEqual(effect.PowerUpElements.Select(e => (e.Element, e.Target)), PowerUpComparer.Instance))
+        if (magicEffect.PowerUpElements.Select(e => e.Element)
+            .SequenceEqual(effect.PowerUpElements.Select(e => e.Element)))
         {
-            // if the effect power ups are the same (e.g. a recast with unchanged values), we can leave it like that
+            // if the effect power ups are the same, we can leave it like that
             return false;
         }
 
-        // The new elements are added before the old ones are removed, so that a maximum (e.g. of the health)
-        // doesn't drop in between and cut the current value (e.g. the current health) down to it.
-        var oldPowerUps = magicEffect.PowerUpElements.ToList();
-        var newPowerUps = effect.PowerUpElements.ToList();
-        magicEffect.PowerUpElements = effect.PowerUpElements;
-        foreach (var powerUp in newPowerUps.Where(p => !oldPowerUps.Any(o => ReferenceEquals(o.Element, p.Element))))
+        if (TryUpdateValuesInPlace(magicEffect, effect))
         {
-            this._owner.Attributes.AddElement(powerUp.Element, powerUp.Target);
+            return false;
         }
 
-        foreach (var powerUp in oldPowerUps.Where(o => !newPowerUps.Any(p => ReferenceEquals(o.Element, p.Element))))
+        foreach (var powerUp in magicEffect.PowerUpElements)
         {
             this._owner.Attributes.RemoveElement(powerUp.Element, powerUp.Target);
         }
 
+        magicEffect.PowerUpElements = effect.PowerUpElements;
+        foreach (var powerUp in magicEffect.PowerUpElements)
+        {
+            this._owner.Attributes.AddElement(powerUp.Element, powerUp.Target);
+        }
+
         return false;
-    }
-
-    /// <summary>
-    /// Compares power-ups by their target, aggregate type and value, because each cast creates new elements
-    /// with the values at cast time (see <see cref="AttackableExtensions"/>).
-    /// </summary>
-    private sealed class PowerUpComparer : IEqualityComparer<(IElement Element, AttributeDefinition Target)>
-    {
-        /// <summary>
-        /// Gets the instance.
-        /// </summary>
-        public static PowerUpComparer Instance { get; } = new();
-
-        /// <inheritdoc />
-        public bool Equals((IElement Element, AttributeDefinition Target) x, (IElement Element, AttributeDefinition Target) y)
-        {
-            return ReferenceEquals(x.Element, y.Element)
-                   || (x.Target == y.Target
-                       && x.Element.AggregateType == y.Element.AggregateType
-                       && x.Element.Value.Equals(y.Element.Value));
-        }
-
-        /// <inheritdoc />
-        public int GetHashCode((IElement Element, AttributeDefinition Target) obj)
-        {
-            return HashCode.Combine(obj.Target, obj.Element.AggregateType, obj.Element.Value);
-        }
     }
 }

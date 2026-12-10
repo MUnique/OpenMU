@@ -1002,7 +1002,8 @@ public static class AttackableExtensions
 
         // The power-ups of the caster are bound to its attributes. The effect keeps the values of the cast instead,
         // like its duration, so that it doesn't change with the caster's stats until it ends or is cast again.
-        powerUps = [.. powerUps.Select(p => (p.Target, (IElement)new ConstantElement(p.Boost.Value, p.Boost.AggregateType)))];
+        // A recast updates these values (see MagicEffectsList).
+        powerUps = [.. powerUps.Select(p => (p.Target, (IElement)new SimpleElement(p.Boost.Value, p.Boost.AggregateType)))];
 
         if (magicEffectDefinition.DurationDependsOnTargetLevel)
         {

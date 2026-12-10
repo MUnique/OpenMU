@@ -97,14 +97,36 @@ public class BuffValueAtCastTimeTest
         Assert.That(target.Attributes[Stats.CurrentHealth], Is.EqualTo(healthBeforeRecast).Within(0.01f));
     }
 
-    private static SkillEntry CreateBuffSkillEntry(AttributeDefinition? targetAttribute = null)
+    /// <summary>
+    /// Tests that a recast of an effect with a penalty on the maximum health (like Berserker), which gets smaller
+    /// with the caster's energy, doesn't cut the current health: the old and the new penalty must never apply at once.
+    /// </summary>
+    [Test]
+    public async ValueTask RecastWithSmallerPenaltyDoesNotCutCurrentHealthAsync()
+    {
+        var caster = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var target = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        caster.Attributes![Stats.BaseEnergy] = 700;
+        var skillEntry = CreateBuffSkillEntry(Stats.MaximumHealth, -100, 10);
+        await target.ApplyMagicEffectAsync(caster, skillEntry).ConfigureAwait(false);
+        target.Attributes![Stats.CurrentHealth] = target.Attributes[Stats.MaximumHealth];
+        var healthBeforeRecast = target.Attributes[Stats.CurrentHealth];
+
+        caster.Attributes[Stats.BaseEnergy] = 770;
+        await target.ApplyMagicEffectAsync(caster, skillEntry).ConfigureAwait(false);
+
+        Assert.That(target.Attributes[Stats.CurrentHealth], Is.EqualTo(healthBeforeRecast).Within(0.01f));
+        Assert.That(target.Attributes[Stats.MaximumHealth], Is.EqualTo(healthBeforeRecast + 7).Within(0.01f));
+    }
+
+    private static SkillEntry CreateBuffSkillEntry(AttributeDefinition? targetAttribute = null, float baseValue = BaseValue, float energyDivisor = EnergyDivisor)
     {
         var boost = new Persistence.BasicModel.PowerUpDefinitionValue();
-        boost.ConstantValue.Value = BaseValue;
+        boost.ConstantValue.Value = baseValue;
         boost.RelatedValues.Add(new Persistence.BasicModel.AttributeRelationship
         {
             InputAttribute = Stats.BaseEnergy,
-            InputOperand = 1 / EnergyDivisor,
+            InputOperand = 1 / energyDivisor,
             InputOperator = InputOperator.Multiply,
         });
         var duration = new Persistence.BasicModel.PowerUpDefinitionValue();
