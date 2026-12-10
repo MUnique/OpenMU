@@ -753,6 +753,12 @@
   <data name="SkipMiniGameWaitChatCommandPlugIn_Description" xml:space="preserve">
     <value>Verarbeitet den Chatbefehl '/skipwait'. Überspringt die aktuelle Wartephase des Minispiel-Events (Betreten, Countdown, Bereitschaft); übersprungene Wartezeiten gelten als abgeschlossen.</value>
   </data>
+  <data name="TestEventChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Chatbefehl Test-Event</value>
+  </data>
+  <data name="TestEventChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Verarbeitet den Chatbefehl '/testevent &lt;event&gt; [delay] [level]'. Bringt den Game Master ohne Ticket in einen privaten Testlauf eines Minispiel-Events (ds, bc, cc, it, dg, ig). Das Event beginnt nach der Verzögerung (Standard 2 Minuten); ohne Stufe wird die zum Charakter passende Stufe genommen.</value>
+  </data>
   <data name="StartBloodCastleEventChatCommandPlugIn_Name" xml:space="preserve">
     <value>Chatbefehl Blutburg-Event starten</value>
   </data>
