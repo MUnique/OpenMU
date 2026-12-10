@@ -28,6 +28,7 @@ public partial class AccountSecurity : IAsyncDisposable
     private bool _isTwoFactorRequired;
     private int _remainingRecoveryCodes;
     private IJSObjectReference? _authModule;
+    private bool? _areAgentConnectionsAvailable;
 
     [Inject]
     private CurrentAdminUserService CurrentUserService { get; set; } = null!;
@@ -49,6 +50,14 @@ public partial class AccountSecurity : IAsyncDisposable
 
     [Inject]
     private IJSRuntime JsRuntime { get; set; } = null!;
+
+    [Inject]
+    private IServiceProvider ServiceProvider { get; set; } = null!;
+
+    /// <summary>
+    /// Gets a value indicating whether hosted agents can connect, which requires the MCP endpoint and OAuth.
+    /// </summary>
+    private bool AreAgentConnectionsAvailable => this._areAgentConnectionsAvailable ??= this.ServiceProvider.GetService(typeof(IAgentConnectionService)) is not null;
 
     [Inject]
     private ILogger<AccountSecurity> Logger { get; set; } = null!;
