@@ -116,6 +116,12 @@
                         <NavLink class="dropdown-item" href="api-keys" @onclick="() => NavigationHistory.Clear()">
                             <span class="oi oi-share-boxed" aria-hidden="true"></span> @Resources.ApiKeys
                         </NavLink>
+                        @if (this.AreAgentConnectionsAvailable)
+                        {
+                            <NavLink class="dropdown-item" href="agent-connections" @onclick="() => NavigationHistory.Clear()">
+                                <span class="oi oi-link-intact" aria-hidden="true"></span> @MUnique.OpenMU.Web.AdminPanel.Services.AgentConnectionResources.Connections
+                            </NavLink>
+                        }
                         @if (AdminPanelEnvironment.IsHostingEmbedded)
                         {
                             <NavLink class="dropdown-item" href="discord" @onclick="() => NavigationHistory.Clear()">
