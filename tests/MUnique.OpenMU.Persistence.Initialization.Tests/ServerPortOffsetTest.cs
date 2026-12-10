@@ -4,8 +4,10 @@
 
 namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 
+using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence.InMemory;
+using MUnique.OpenMU.PlugIns;
 
 /// <summary>
 /// Tests for the <see cref="ServerPortOffset"/>.
@@ -51,6 +53,29 @@ internal class ServerPortOffsetTest
     }
 
     /// <summary>
+    /// Tests that the offset is applied again when the data is created again through the setup service,
+    /// e.g. on the setup page of the admin panel.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Test]
+    public async ValueTask OffsetIsAppliedAgainAfterReinitializationAsync()
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        var setupService = new SetupService(contextProvider, new PlugInManager(null, NullLoggerFactory.Instance, null, null));
+        ServerPortOffset.ApplyAfterReinitialization(setupService, contextProvider, 100);
+
+        await setupService.CreateDatabaseAsync(async () =>
+        {
+            using var context = contextProvider.CreateNewConfigurationContext();
+            await FillContextAsync(context).ConfigureAwait(false);
+        }).ConfigureAwait(false);
+
+        using var resultContext = contextProvider.CreateNewConfigurationContext();
+        var connectServer = (await resultContext.GetAsync<ConnectServerDefinition>().ConfigureAwait(false)).Single();
+        Assert.That(connectServer.ClientListenerPort, Is.EqualTo(44505));
+    }
+
+    /// <summary>
     /// Tests the parsing of the start parameter.
     /// </summary>
     /// <param name="parameter">The start parameter.</param>
@@ -75,7 +100,12 @@ internal class ServerPortOffsetTest
     private static async ValueTask<IContext> CreateContextAsync()
     {
         var context = new InMemoryPersistenceContextProvider().CreateNewConfigurationContext();
+        await FillContextAsync(context).ConfigureAwait(false);
+        return context;
+    }
 
+    private static async ValueTask FillContextAsync(IContext context)
+    {
         var connectServer = context.CreateNew<ConnectServerDefinition>();
         connectServer.ClientListenerPort = 44405;
 
@@ -94,6 +124,5 @@ internal class ServerPortOffsetTest
         chatServer.Endpoints.Add(chatEndpoint);
 
         await context.SaveChangesAsync().ConfigureAwait(false);
-        return context;
     }
 }

@@ -56,6 +56,30 @@ public static class ServerPortOffset
     }
 
     /// <summary>
+    /// Applies the offset again whenever the data is created again through the <paramref name="setupService"/>,
+    /// e.g. on the setup page of the admin panel, so that the servers don't fall back to the default ports.
+    /// </summary>
+    /// <param name="setupService">The setup service which (re-)creates the data.</param>
+    /// <param name="contextProvider">The context provider of the (re-)created data.</param>
+    /// <param name="offset">The offset which is added to every port.</param>
+    /// <remarks>
+    /// Subscribe before the server containers, which restart the servers when the data got initialized.
+    /// </remarks>
+    public static void ApplyAfterReinitialization(SetupService setupService, IPersistenceContextProvider contextProvider, int offset)
+    {
+        if (offset == 0)
+        {
+            return;
+        }
+
+        setupService.DatabaseInitialized += async () =>
+        {
+            using var context = contextProvider.CreateNewConfigurationContext();
+            await ApplyAsync(context, offset).ConfigureAwait(false);
+        };
+    }
+
+    /// <summary>
     /// Determines the port offset of the start parameters, e.g. <c>-portOffset:100</c>.
     /// </summary>
     /// <param name="args">The start parameters.</param>

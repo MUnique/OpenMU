@@ -485,7 +485,15 @@ internal sealed class Program : IDisposable
         // load them afterwards. The subscribers are invoked one after another in the order of
         // their registration, so we subscribe before the host is started (and with it, the
         // server containers) to get the plugins ready before the servers are restarted.
-        host.Services.GetRequiredService<SetupService>().DatabaseInitialized += () => this.OnDatabaseInitializedAsync(host.Services);
+        var setupService = host.Services.GetRequiredService<SetupService>();
+        if (args.Contains("-demo"))
+        {
+            // When the demo data is created again on the setup page, it comes with the default ports.
+            // The offset has to be applied before the server containers restart the servers.
+            ServerPortOffset.ApplyAfterReinitialization(setupService, host.Services.GetRequiredService<IPersistenceContextProvider>(), ServerPortOffset.Parse(args));
+        }
+
+        setupService.DatabaseInitialized += () => this.OnDatabaseInitializedAsync(host.Services);
 
         this._logger.Information("Starting host...");
         var stopwatch = new Stopwatch();
