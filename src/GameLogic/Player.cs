@@ -354,9 +354,14 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     public MagicEffectsList MagicEffectList { get; }
 
     /// <summary>
-    /// Gets or sets the Monster of the current opened Monster dialog.
+    /// Gets the Monster of the current opened Monster dialog.
     /// </summary>
-    public NonPlayerCharacter? OpenedNpc { get; set; }
+    public NonPlayerCharacter? OpenedNpc { get; internal set; }
+
+    /// <summary>
+    /// Gets the active dialog session, if any.
+    /// </summary>
+    public DialogSession? DialogSession { get; internal set; }
 
     /// <inheritdoc/>
     public StateMachine PlayerState { get; } = new(GameLogic.PlayerState.Initial);
@@ -420,7 +425,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     public AsyncReaderWriterLock ObserverLock { get; } = new();
 
     /// <inheritdoc/>
-    public IPartyMember? LastPartyRequester { get; set; }
+    public IPartyMember? LastPartyRequester { get; private set; }
 
     /// <summary>
     /// Gets or sets the last guild requester.
@@ -672,6 +677,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// Gets the vitals of the character which is in the game, i.e. its current values.
     /// </summary>
     internal PlayerVitals Vitals => this._vitals ?? throw this.NotInGameException();
+
+    /// <summary>
+    /// Gets the active pending party invitation, if any.
+    /// </summary>
+    internal PartyInvitation? PendingPartyInvitation { get; private set; }
 
     /// <summary>
     /// Gets a value indicating whether opening the player store after entering the game is supported by this instance.
@@ -1376,13 +1386,32 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <summary>
+    /// Clears <see cref="OpenedNpc"/> and ends any active <see cref="DialogSession"/>.
+    /// </summary>
+    public void ClearOpenedNpc()
+    {
+        var npc = this.OpenedNpc;
+        this.DialogSession?.TryEnd();
+        this.DialogSession = null;
+        this.OpenedNpc = null;
+        this.Vault = null;
+
+        if (npc?.Definition.ItemCraftings?.Count > 0)
+        {
+            // The backup only guards an open crafting dialog. Kept beyond, a disconnect would roll the
+            // inventory back to the moment the dialog was opened.
+            this.BackupInventory = null;
+        }
+    }
+
+    /// <summary>
     /// Returns the items which are still in the temporary storage (the tray of a crafting NPC)
     /// to the inventory and tells the client about it. Without the update, the client keeps
     /// showing neither the tray nor the inventory slots until the next login.
     /// </summary>
     public async ValueTask ReturnTemporaryStorageItemsAsync()
     {
-        if (await this._storages.TryReturnTemporaryStorageItemsAsync().ConfigureAwait(false))
+        if (await this.TryReturnTemporaryStorageItemsAsync().ConfigureAwait(false))
         {
             await this.InvokeViewPlugInAsync<IUpdateInventoryListPlugIn>(p => p.UpdateInventoryListAsync()).ConfigureAwait(false);
         }
@@ -1409,7 +1438,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         await this._storages.RestoreTemporaryStorageItemsAsync().ConfigureAwait(false);
 
-        this.OpenedNpc = null;
+        this.ClearOpenedNpc();
+        this.ClearPartyInvitation();
 
         await this.SetSelectedCharacterAsync(null).ConfigureAwait(false);
 
@@ -1539,6 +1569,52 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         attributes = this.Attributes;
         return vitals is not null && attributes is not null;
     }
+
+    /// <summary>
+    /// Opens a new <see cref="DialogSession"/> for the specified NPC, ending any previous session.
+    /// </summary>
+    /// <param name="npc">The NPC.</param>
+    /// <param name="expectedState">The player state expected while the dialog is open.</param>
+    /// <returns>The newly created <see cref="DialogSession"/>.</returns>
+    internal DialogSession BeginDialog(NonPlayerCharacter npc, State expectedState)
+    {
+        this.DialogSession?.TryEnd();
+        var session = new DialogSession(this, npc, expectedState);
+        this.DialogSession = session;
+        this.OpenedNpc = npc;
+        return session;
+    }
+
+    /// <summary>
+    /// Starts a new <see cref="PartyInvitation"/> from the specified requester, ending any previous invitation.
+    /// </summary>
+    /// <param name="requester">The inviting player.</param>
+    /// <returns>The newly created <see cref="PartyInvitation"/>.</returns>
+    internal PartyInvitation BeginPartyInvitation(Player requester)
+    {
+        this.PendingPartyInvitation?.TryEnd();
+        var invitation = new PartyInvitation(this, requester);
+        this.PendingPartyInvitation = invitation;
+        this.LastPartyRequester = requester;
+        return invitation;
+    }
+
+    /// <summary>
+    /// Clears <see cref="LastPartyRequester"/> and ends any active <see cref="PendingPartyInvitation"/>.
+    /// </summary>
+    internal void ClearPartyInvitation()
+    {
+        this.PendingPartyInvitation?.TryEnd();
+        this.PendingPartyInvitation = null;
+        this.LastPartyRequester = null;
+    }
+
+    /// <summary>
+    /// Returns the items which are still in the temporary storage (the tray of a crafting NPC)
+    /// to the inventory without notifying the client.
+    /// </summary>
+    /// <returns><c>true</c>, if items have been moved; <c>false</c> otherwise.</returns>
+    internal ValueTask<bool> TryReturnTemporaryStorageItemsAsync() => this._storages.TryReturnTemporaryStorageItemsAsync();
 
     /// <summary>
     /// Is called after the player killed a <see cref="Player"/>.
@@ -2171,6 +2247,14 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.Dead).ConfigureAwait(false))
         {
             return false;
+        }
+
+        // The corpse keeps neither a dialog nor a pending party request. The trade is closed above.
+        // The lock keeps this in step with a session which is still being prepared.
+        using (await this.PlayerState.LockAsync().ConfigureAwait(false))
+        {
+            this.ClearOpenedNpc();
+            this.ClearPartyInvitation();
         }
 
         await this._movement.StopWalkingAsync().ConfigureAwait(false);
