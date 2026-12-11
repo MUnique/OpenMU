@@ -64,6 +64,10 @@ public class TalkNpcAction
         {
             await this.ShowDialogOfOpenedNpcAsync(session).ConfigureAwait(false);
         }
+        else
+        {
+            // The dialog ended while the items were returned, so there is no window left to open.
+        }
     }
 
     /// <summary>

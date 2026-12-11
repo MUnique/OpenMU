@@ -48,6 +48,10 @@ public class GuildMasterAnswerAction
             {
                 player.ClearOpenedNpc();
             }
+            else
+            {
+                // Another state change won the race, and it already cleaned up the dialog.
+            }
         }
         else
         {
