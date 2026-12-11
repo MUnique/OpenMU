@@ -1,0 +1,113 @@
+<Solution>
+  <Folder Name="/Common/">
+    <Project Path="Annotations/MUnique.OpenMU.Annotations.csproj" />
+    <Project Path="DataModel/MUnique.OpenMU.DataModel.csproj">
+      <BuildDependency Project="SourceGenerators/MUnique.OpenMU.SourceGenerators.csproj" />
+    </Project>
+    <Project Path="Interfaces/MUnique.OpenMU.Interfaces.csproj" />
+    <Project Path="Network/Analyzer/MUnique.OpenMU.Network.Analyzer.csproj" />
+    <Project Path="Network/MUnique.OpenMU.Network.csproj" />
+    <Project Path="Network/Packets/MUnique.OpenMU.Network.Packets.csproj" />
+    <Project Path="PlugIns.Generators/MUnique.OpenMU.PlugIns.Generators.csproj" />
+    <Project Path="PlugIns/MUnique.OpenMU.PlugIns.csproj" />
+    <Project Path="SourceGenerators/MUnique.OpenMU.SourceGenerators.csproj" />
+  </Folder>
+  <Folder Name="/Deployment/">
+    <File Path="../deploy/README.md" />
+  </Folder>
+  <Folder Name="/Deployment/All-In-One/">
+    <Project Path="../deploy/all-in-one-traefik/docker-compose-all-in-one-traefik.dcproj" />
+    <Project Path="../deploy/all-in-one/docker-compose-all-in-one.dcproj" />
+    <Project Path="Startup/MUnique.OpenMU.Startup.csproj">
+      <BuildDependency Project="Network/MUnique.OpenMU.Network.csproj" />
+    </Project>
+  </Folder>
+  <Folder Name="/Deployment/Distributed/">
+    <Project Path="../deploy/distributed/docker-compose.dcproj" />
+    <Project Path="Dapr/AdminPanel.Host/MUnique.OpenMU.AdminPanel.Host.csproj" />
+    <Project Path="Dapr/CentralServer.Host/MUnique.OpenMU.CentralServer.Host.csproj" />
+    <Project Path="Dapr/Common/MUnique.OpenMU.Dapr.Common.csproj" />
+    <Project Path="Dapr/Discord.Host/MUnique.OpenMU.Discord.Host.csproj" />
+    <Project Path="Dapr/GameServer.Host/MUnique.OpenMU.GameServer.Host.csproj" />
+    <Project Path="Dapr/ServerClients/MUnique.OpenMU.ServerClients.csproj" />
+  </Folder>
+  <Folder Name="/Logic/">
+    <Project Path="AttributeSystem/MUnique.OpenMU.AttributeSystem.csproj" />
+    <Project Path="GameLogic/MUnique.OpenMU.GameLogic.csproj" />
+    <Project Path="Pathfinding/MUnique.OpenMU.Pathfinding.csproj" />
+  </Folder>
+  <Folder Name="/Persistence/">
+    <Project Path="Persistence.Generators/MUnique.OpenMU.Persistence.Generators.csproj" />
+    <Project Path="Persistence/EntityFramework.DesignTime/MUnique.OpenMU.Persistence.EntityFramework.DesignTime.csproj" />
+    <Project Path="Persistence/EntityFramework/MUnique.OpenMU.Persistence.EntityFramework.csproj" />
+    <Project Path="Persistence/Initialization/MUnique.OpenMU.Persistence.Initialization.csproj" />
+    <Project Path="Persistence/InMemory/MUnique.OpenMU.Persistence.InMemory.csproj" />
+    <Project Path="Persistence/MUnique.OpenMU.Persistence.csproj">
+      <BuildDependency Project="Persistence/SourceGenerator/MUnique.OpenMU.Persistence.SourceGenerator.csproj" />
+    </Project>
+    <Project Path="Persistence/SourceGenerator/MUnique.OpenMU.Persistence.SourceGenerator.csproj">
+      <BuildDependency Project="AttributeSystem/MUnique.OpenMU.AttributeSystem.csproj" />
+      <BuildDependency Project="DataModel/MUnique.OpenMU.DataModel.csproj" />
+      <BuildDependency Project="Interfaces/MUnique.OpenMU.Interfaces.csproj" />
+      <BuildDependency Project="PlugIns/MUnique.OpenMU.PlugIns.csproj" />
+    </Project>
+  </Folder>
+  <Folder Name="/Servers/">
+    <Project Path="ChatServer/MUnique.OpenMU.ChatServer.csproj" />
+    <Project Path="ConnectServer/MUnique.OpenMU.ConnectServer.csproj" />
+    <Project Path="Discord/MUnique.OpenMU.Discord.csproj" />
+    <Project Path="FriendServer/MUnique.OpenMU.FriendServer.csproj" />
+    <Project Path="GameServer/MUnique.OpenMU.GameServer.csproj" />
+    <Project Path="GuildServer/MUnique.OpenMU.GuildServer.csproj" />
+    <Project Path="LoginServer/MUnique.OpenMU.LoginServer.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="../.github/workflows/docker.yml" />
+    <File Path="../.github/workflows/dotnetcore.yml" />
+    <File Path="../.github/workflows/publish.yml" />
+    <File Path="../.gitignore" />
+    <File Path="../docs/Skills-Progress.md" />
+    <File Path="../LICENSE" />
+    <File Path="../QuickStart.md" />
+    <File Path="../Readme.md" />
+    <File Path=".editorconfig" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="SharedAssemblyInfo.cs" />
+    <File Path="SharedGlobalUsings.cs" />
+    <File Path="stylecop.json" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="../tests/MUnique.OpenMU.AttributeSystem.Tests/MUnique.OpenMU.AttributeSystem.Tests.csproj" />
+    <Project Path="../tests/MUnique.OpenMU.ChatServer.Tests/MUnique.OpenMU.ChatServer.Tests.csproj" />
+    <Project Path="../tests/MUnique.OpenMU.ConnectServer.Tests/MUnique.OpenMU.ConnectServer.Tests.csproj" />
+    <Project Path="../tests/MUnique.OpenMU.Measurements/MUnique.OpenMU.Measurements.csproj" />
+    <Project Path="../tests/MUnique.OpenMU.Network.Benchmarks/MUnique.OpenMU.Network.Benchmarks.csproj" />
+    <Project Path="../tests/MUnique.OpenMU.Network.Packets.Tests/MUnique.OpenMU.Network.Packets.Tests.csproj" />
+    <Project Path="../tests/MUnique.OpenMU.Network.Tests/MUnique.OpenMU.Network.Tests.csproj" />
+    <Project Path="../tests/MUnique.OpenMU.Pathfinding.Tests/MUnique.OpenMU.Pathfinding.Tests.csproj" />
+    <Project Path="../tests/MUnique.OpenMU.Persistence.Initialization.Tests/MUnique.OpenMU.Persistence.Initialization.Tests.csproj">
+      <BuildDependency Project="Persistence/Initialization/MUnique.OpenMU.Persistence.Initialization.csproj" />
+    </Project>
+    <Project Path="../tests/MUnique.OpenMU.PlugIns.Tests/MUnique.OpenMU.PlugIns.Tests.csproj" />
+    <Project Path="../tests/MUnique.OpenMU.Tests/MUnique.OpenMU.Tests.csproj" />
+    <Project Path="../tests/MUnique.OpenMU.Web.Tests/MUnique.OpenMU.Web.Tests.csproj" />
+  </Folder>
+  <Folder Name="/Tools/">
+    <Project Path="ChatServer/ExDbConnector/MUnique.OpenMU.ChatServer.ExDbConnector.csproj" />
+    <Project Path="ClientErrorLogDecryptor/MUnique.OpenMU.ClientErrorLogDecryptor.csproj" />
+    <Project Path="ClientLauncher/MUnique.OpenMU.ClientLauncher.csproj" />
+    <Project Path="Network/Analyzer.WinForms/MUnique.OpenMU.Network.Analyzer.WinForms.csproj" />
+    <Project Path="Network/LoginProbe/MUnique.OpenMU.Network.LoginProbe.csproj" />
+    <Project Path="SimpleModulusKeyGenerator/MUnique.OpenMU.SimpleModulusKeyGenerator.csproj" />
+  </Folder>
+  <Folder Name="/Web/">
+    <Project Path="Web/AdminPanel.Mcp/MUnique.OpenMU.Web.AdminPanel.Mcp.csproj" />
+    <Project Path="Web/AdminPanel.Operations/MUnique.OpenMU.Web.AdminPanel.Operations.csproj" />
+    <Project Path="Web/AdminPanel/MUnique.OpenMU.Web.AdminPanel.csproj" />
+    <Project Path="Web/ItemEditor/MUnique.OpenMU.Web.ItemEditor.csproj" />
+    <Project Path="Web/Map/MUnique.OpenMU.Web.Map.csproj" />
+    <Project Path="Web/Shared/MUnique.OpenMU.Web.Shared.csproj" />
+  </Folder>
+  <Project Path="Telemetry/MUnique.OpenMU.Telemetry.csproj" />
+</Solution>

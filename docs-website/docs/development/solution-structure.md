@@ -6,7 +6,7 @@ description: What lives in which project of the OpenMU solution.
 
 # Solution structure
 
-The solution is at `src/MUnique.OpenMU.sln`. Each project has a `Readme.md` next
+The solution is at `src/MUnique.OpenMU.slnx`. Each project has a `Readme.md` next
 to its code with the details; this page is the map.
 
 ## Servers and game logic
@@ -77,7 +77,7 @@ dotnet test
 
 `dotnet test` builds before it runs the tests. If you run several test projects
 or filters without changing code, build once with
-`dotnet build src/MUnique.OpenMU.sln` and add `--no-build` to the later runs,
+`dotnet build src/MUnique.OpenMU.slnx` and add `--no-build` to the later runs,
 keeping the same `-c` configuration.
 
 See also
