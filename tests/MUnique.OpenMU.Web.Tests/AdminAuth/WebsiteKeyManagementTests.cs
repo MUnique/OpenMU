@@ -30,7 +30,7 @@ public sealed class WebsiteKeyManagementTests
         var modals = new ScriptedModalService(
             item => SetProperty(item, "Name", "website", "Role", ApiKeyRole.WebManager),
             item => SetProperty(item, "Status", true, "Register", true));
-        var service = new ApiKeyManagementService(keys, modals, Mock.Of<IToastService>(), AdminPanelSetupModeTests.CreateSetupMode(users, keys));
+        var service = new ApiKeyManagementService(keys, users, TimeProvider.System, modals, Mock.Of<IToastService>(), AdminPanelSetupModeTests.CreateSetupMode(users, keys));
 
         var createdKey = await service.CreateNewInModalDialogAsync().ConfigureAwait(false);
 
@@ -54,44 +54,17 @@ public sealed class WebsiteKeyManagementTests
             Assert.That(item.GetType().GetProperty("Register")!.GetValue(item), Is.EqualTo(true));
             SetProperty(item, "Status", true);
         });
-        var service = new ApiKeyManagementService(keys, modals, Mock.Of<IToastService>(), AdminPanelSetupModeTests.CreateSetupMode(new InMemoryAdminUserRepository(), keys));
+        var service = new ApiKeyManagementService(keys, new InMemoryAdminUserRepository(), TimeProvider.System, modals, Mock.Of<IToastService>(), AdminPanelSetupModeTests.CreateSetupMode(new InMemoryAdminUserRepository(), keys));
 
         Assert.That(await service.EditToolGroupsAsync(key).ConfigureAwait(false), Is.True);
         Assert.That(key.AllowedToolGroups, Is.EqualTo($"{WebsitePermissions.Status},{WebsitePermissions.Register}"));
     }
 
-    private static void SetProperty(object item, params object[] namesAndValues)
+    internal static void SetProperty(object item, params object[] namesAndValues)
     {
         for (var i = 0; i < namesAndValues.Length; i += 2)
         {
             item.GetType().GetProperty((string)namesAndValues[i])!.SetValue(item, namesAndValues[i + 1]);
-        }
-    }
-
-    /// <summary>
-    /// A <see cref="IModalService"/> which fills each dialog like a user would, and confirms it.
-    /// </summary>
-    private sealed class ScriptedModalService(params Action<object>[] fillers) : IModalService
-    {
-        private int _shown;
-
-        /// <summary>Gets the shown dialogs, with the arguments they were shown with.</summary>
-        public List<(Type ComponentType, string Title, ModalParameters? Parameters, ModalOptions? Options)> Shown { get; } = [];
-
-        /// <inheritdoc />
-        public IModalReference Show<TComponent>(string title, ModalParameters? parameters = null, ModalOptions? options = null)
-            where TComponent : class, IComponent
-            => this.Show(typeof(TComponent), title, parameters, options);
-
-        /// <inheritdoc />
-        public IModalReference Show(Type componentType, string title, ModalParameters? parameters = null, ModalOptions? options = null)
-        {
-            this.Shown.Add((componentType, title, parameters, options));
-            var item = parameters!.Single(p => p.Key == "Item").Value!;
-            fillers[this._shown++](item);
-            var reference = new Mock<IModalReference>();
-            reference.Setup(r => r.Result).Returns(Task.FromResult(ModalResult.Ok(true)));
-            return reference.Object;
         }
     }
 }

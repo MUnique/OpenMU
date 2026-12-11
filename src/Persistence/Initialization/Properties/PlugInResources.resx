@@ -550,4 +550,10 @@
   <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
     <value>Adds the gates between Atlans and Tarkan and between Lost Tower and Icarus, the spawn gate of Tarkan, and the warp entries to Devias 2 to 4, Atlans 1 to 3, Tarkan 1 and 2 and Icarus. Without them, Tarkan and Icarus couldn't be reached.</value>
   </data>
+  <data name="FixMasterSkillDisplayValuesPlugInSeason6_Name" xml:space="preserve">
+    <value>Fix the displayed values of master skills</value>
+  </data>
+  <data name="FixMasterSkillDisplayValuesPlugInSeason6_Description" xml:space="preserve">
+    <value>Shows the percentage in the tooltips of Defense Success Rate Increase, Mace, Spear and the three Tome Masteries, both Summoned Monster Strengtheners and Durability Reduction (1) and (2), instead of the fraction or multiplier. The effects of the skills do not change. The client has to read the value of Defense Success Rate Increase as a percentage.</value>
+  </data>
 </root>
