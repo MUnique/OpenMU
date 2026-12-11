@@ -591,4 +591,10 @@
   <data name="FixMasterSkillDisplayValuesPlugInSeason6_Description" xml:space="preserve">
     <value>在 Defense Success Rate Increase、Mace Mastery、Spear Mastery、三个 Tome Mastery、两个 Summoned Monster Strengthener 以及 Durability Reduction (1)、(2) 的提示中显示百分比，而不是小数或倍数。技能效果不变。客户端需要把 Defense Success Rate Increase 的数值按百分比读取。</value>
   </data>
+  <data name="FixSkillBehaviorUpdatePlugInBase_Name" xml:space="preserve">
+    <value>修正狂战士技能行为</value>
+  </data>
+  <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
+    <value>更新狂战士技能及其大师技能的元素修正和移动设置。</value>
+  </data>
 </root>

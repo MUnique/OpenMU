@@ -556,4 +556,10 @@
   <data name="FixMasterSkillDisplayValuesPlugInSeason6_Description" xml:space="preserve">
     <value>Shows the percentage in the tooltips of Defense Success Rate Increase, Mace, Spear and the three Tome Masteries, both Summoned Monster Strengtheners and Durability Reduction (1) and (2), instead of the fraction or multiplier. The effects of the skills do not change. The client has to read the value of Defense Success Rate Increase as a percentage.</value>
   </data>
+  <data name="FixSkillBehaviorUpdatePlugInBase_Name" xml:space="preserve">
+    <value>Fix Rage Fighter skill behavior</value>
+  </data>
+  <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
+    <value>Updates elemental modifiers and movement settings for Rage Fighter skills and their master skills.</value>
+  </data>
 </root>

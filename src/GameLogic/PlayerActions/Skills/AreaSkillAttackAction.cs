@@ -187,6 +187,12 @@ public class AreaSkillAttackAction
                     extraTarget = target;
                 }
 
+                if (skill.MovesTarget)
+                {
+                    // Phoenix shot
+                    await target.MoveRandomlyAsync().ConfigureAwait(false);
+                }
+
                 await this.ApplySkillAsync(player, skillEntry, target, targetAreaCenter, isCombo).ConfigureAwait(false);
             }
         }

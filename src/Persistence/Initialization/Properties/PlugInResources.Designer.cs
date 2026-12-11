@@ -3089,5 +3089,23 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized FixMasterSkillDisplayValuesPlugInSeason6_Description text.</summary>
         public static string FixMasterSkillDisplayValuesPlugInSeason6_Description => ResourceManager.GetString("FixMasterSkillDisplayValuesPlugInSeason6_Description", resourceCulture)!;
+
+        /// <summary>
+        ///   Looks up a localized string similar to Updates elemental modifiers and movement settings for Rage Fighter skills and their master skills..
+        /// </summary>
+        public static string FixSkillBehaviorUpdatePlugInBase_Description {
+            get {
+                return ResourceManager.GetString("FixSkillBehaviorUpdatePlugInBase_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fix Rage Fighter skill behavior.
+        /// </summary>
+        public static string FixSkillBehaviorUpdatePlugInBase_Name {
+            get {
+                return ResourceManager.GetString("FixSkillBehaviorUpdatePlugInBase_Name", resourceCulture);
+            }
+        }
     }
 }
