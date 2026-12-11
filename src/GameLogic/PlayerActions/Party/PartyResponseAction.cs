@@ -79,14 +79,13 @@ public class PartyResponseAction
 
         if (partyRequester.Party != null)
         {
-            // The Requester got a party already, so add him to his party
+            // The requester already has a party; add the accepting player to it.
             await partyRequester.Party.AddAsync(player).ConfigureAwait(false);
         }
         else
         {
-            var master = partyRequester;
             var party = player.GameContext.PartyManager.CreateParty();
-            await party.AddAsync(master).ConfigureAwait(false);
+            await party.AddAsync(partyRequester).ConfigureAwait(false);
             await party.AddAsync(player).ConfigureAwait(false);
         }
     }

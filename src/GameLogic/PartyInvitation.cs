@@ -35,12 +35,15 @@ internal sealed class PartyInvitation : InteractionSession
     /// Gets a value indicating whether this invitation is still the active pending invitation
     /// between living players in <see cref="PlayerState.PartyRequest"/>.
     /// </summary>
-    public bool IsCurrent => !this.HasEnded
+    public override bool IsCurrent => !this.HasEnded
         && ReferenceEquals(this.Recipient.PendingPartyInvitation, this)
         && ReferenceEquals(this.Recipient.LastPartyRequester, this.Requester)
         && this.Recipient.IsAlive
         && this.Requester.IsAlive
         && this.Recipient.PlayerState.CurrentState == PlayerState.PartyRequest;
+
+    /// <inheritdoc />
+    public override bool CanPresentOutput => this.IsCurrent;
 
     /// <summary>
     /// Clears this pending invitation and returns the recipient to <see cref="PlayerState.EnteredWorld"/>

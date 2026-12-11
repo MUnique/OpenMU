@@ -81,29 +81,9 @@ public static class PartyRequestHandler
             return false;
         }
 
-        bool success = false;
         try
         {
-            if (receiver.Party != null)
-            {
-                if (requester.Party == null)
-                {
-                    // Receiver is the offline party master; add the solo requester to the existing party.
-                    success = await receiver.Party.AddAsync(requester).ConfigureAwait(false);
-                }
-            }
-            else if (requester.Party != null)
-            {
-                // Requester already has a party; add the offline receiver to it.
-                success = await requester.Party.AddAsync(receiver).ConfigureAwait(false);
-            }
-            else
-            {
-                // Neither side has a party; create a new one.
-                var party = receiver.GameContext.PartyManager.CreateParty();
-                success = await party.AddAsync(requester).ConfigureAwait(false)
-                    && await party.AddAsync(receiver).ConfigureAwait(false);
-            }
+            return await AddToPartyAsync(receiver, requester).ConfigureAwait(false);
         }
         finally
         {
@@ -113,7 +93,25 @@ public static class PartyRequestHandler
                 await invitation.ClearIfCurrentAsync().ConfigureAwait(false);
             }
         }
+    }
 
-        return success;
+    private static async ValueTask<bool> AddToPartyAsync(Player receiver, Player requester)
+    {
+        if (receiver.Party != null)
+        {
+            // Receiver is the offline party master; add the solo requester to the existing party.
+            return requester.Party is null && await receiver.Party.AddAsync(requester).ConfigureAwait(false);
+        }
+
+        if (requester.Party != null)
+        {
+            // Requester already has a party; add the offline receiver to it.
+            return await requester.Party.AddAsync(receiver).ConfigureAwait(false);
+        }
+
+        // Neither side has a party; create a new one.
+        var party = receiver.GameContext.PartyManager.CreateParty();
+        return await party.AddAsync(requester).ConfigureAwait(false)
+            && await party.AddAsync(receiver).ConfigureAwait(false);
     }
 }

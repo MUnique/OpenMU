@@ -21,7 +21,6 @@ public class PartyRequestAction
     /// <param name="toRequest">The player which receives the request.</param>
     public async ValueTask HandlePartyRequestAsync(Player player, Player toRequest)
     {
-        var isPartyMember = player.Party != null && !Equals(player.Party.PartyMaster, player);
         if (player.CurrentMiniGame?.Definition.AllowParty is false)
         {
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.PartyNotPossibleDuringEvent)).ConfigureAwait(false);
@@ -35,24 +34,16 @@ public class PartyRequestAction
 
         if (toRequest.Party != null || toRequest.LastPartyRequester != null)
         {
-            // A server-side bot is asked as well when it is a plain member of its (bot) party: a living
-            // player takes precedence over the bot's own company, so it leaves that party and joins the
-            // inviter (see BotPartyHandler). Everyone else keeps the original rule - only the master of a
-            // party can answer an invitation.
-            var isBot = toRequest.Account?.IsBot == true;
-            if (toRequest.Party != null && (isBot || Equals(toRequest.Party.PartyMaster, toRequest)))
+            if (await TryAutoAcceptIntoExistingPartyAsync(player, toRequest).ConfigureAwait(false))
             {
-                if (await PartyRequestHandler.TryAutoAcceptPartyRequestAsync(toRequest, player).ConfigureAwait(false))
-                {
-                    return;
-                }
+                return;
             }
 
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.PlayerIsAlreadyInParty), toRequest.Name).ConfigureAwait(false);
             return;
         }
 
-        if (isPartyMember)
+        if (player.Party != null && !Equals(player.Party.PartyMaster, player))
         {
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.YouAreNotPartyMaster)).ConfigureAwait(false);
             return;
@@ -86,10 +77,7 @@ public class PartyRequestAction
             invitation = toRequest.BeginPartyInvitation(player);
         }
 
-        if (invitation.IsCurrent)
-        {
-            await this.SendPartyRequestAsync(invitation).ConfigureAwait(false);
-        }
+        await SendPartyRequestAsync(invitation).ConfigureAwait(false);
 
         if (!player.IsAlive || !toRequest.IsAlive)
         {
@@ -118,7 +106,7 @@ public class PartyRequestAction
         return eventArgs.Cancel;
     }
 
-    private async ValueTask SendPartyRequestAsync(PartyInvitation invitation)
+    private static async ValueTask SendPartyRequestAsync(PartyInvitation invitation)
     {
         if (!invitation.IsCurrent)
         {
@@ -130,11 +118,19 @@ public class PartyRequestAction
             return;
         }
 
-        if (!invitation.IsCurrent)
-        {
-            return;
-        }
+        await invitation.TryPresentAsync(() => invitation.Recipient.InvokeViewPlugInAsync<IShowPartyRequestPlugIn>(
+            p => p.ShowPartyRequestAsync(invitation.Requester))).ConfigureAwait(false);
+    }
 
-        await invitation.Recipient.InvokeViewPlugInAsync<IShowPartyRequestPlugIn>(p => p.ShowPartyRequestAsync(invitation.Requester)).ConfigureAwait(false);
+    /// <summary>
+    /// Tries to auto-accept a request to a player who is already in a party, e.g. a server-side bot
+    /// or an offline party master. A bot member leaves its party for a living player.
+    /// </summary>
+    private static async ValueTask<bool> TryAutoAcceptIntoExistingPartyAsync(Player requester, Player target)
+    {
+        var isBot = target.Account?.IsBot == true;
+        return target.Party != null
+            && (isBot || Equals(target.Party.PartyMaster, target))
+            && await PartyRequestHandler.TryAutoAcceptPartyRequestAsync(target, requester).ConfigureAwait(false);
     }
 }

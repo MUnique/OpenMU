@@ -37,25 +37,24 @@ public class GuildMasterAnswerAction
         if (player.PlayerState.CurrentState == PlayerState.EnteredWorld && answer == Answer.ShowDialog)
         {
             await player.InvokeViewPlugInAsync<IShowGuildCreationDialogPlugIn>(p => p.ShowGuildCreationDialogAsync()).ConfigureAwait(false);
+            return;
         }
-        else if (player.OpenedNpc?.Definition.NpcWindow == NpcWindow.GuildMaster)
+
+        if (player.OpenedNpc?.Definition.NpcWindow != NpcWindow.GuildMaster)
         {
-            if (player.DialogSession is { IsCurrent: true } session)
-            {
-                await session.CompleteAsync().ConfigureAwait(false);
-            }
-            else if (await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
-            {
-                player.ClearOpenedNpc();
-            }
-            else
-            {
-                // Another state change won the race, and it already cleaned up the dialog.
-            }
+            return;
         }
-        else
+
+        if (player.DialogSession is { IsCurrent: true } session)
         {
-            // nothing to do.
+            await session.CompleteAsync().ConfigureAwait(false);
+            return;
+        }
+
+        // Another state change may already own the dialog; then there is nothing left to clear.
+        if (await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
+        {
+            player.ClearOpenedNpc();
         }
     }
 }

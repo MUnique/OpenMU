@@ -43,37 +43,17 @@ public sealed class DialogSession : InteractionSession
     /// <summary>
     /// Gets a value indicating whether this session is still the player's current dialog.
     /// </summary>
-    public bool IsCurrent => !this.HasEnded
+    public override bool IsCurrent => !this.HasEnded
         && ReferenceEquals(this.Player.DialogSession, this)
         && ReferenceEquals(this.Player.OpenedNpc, this.Npc);
 
     /// <summary>
-    /// Returns whether this session is still the active dialog for a living player in the expected state.
-    /// </summary>
-    /// <returns><c>true</c> if deferred dialog UI output may still be presented; otherwise, <c>false</c>.</returns>
-    public bool CanPresentOutput()
-    {
-        return this.IsCurrent
-            && this.Player.IsAlive
-            && this.Player.PlayerState.CurrentState == this.ExpectedState;
-    }
-
-    /// <summary>
-    /// Presents deferred UI output only if this session is still active for a living player
+    /// Gets a value indicating whether this session is still the active dialog for a living player
     /// in the expected state.
     /// </summary>
-    /// <param name="output">The UI output action to invoke.</param>
-    /// <returns><c>true</c> if the output was invoked; <c>false</c> if the session is no longer active.</returns>
-    public async ValueTask<bool> TryPresentAsync(Func<ValueTask> output)
-    {
-        if (!this.CanPresentOutput())
-        {
-            return false;
-        }
-
-        await output().ConfigureAwait(false);
-        return true;
-    }
+    public override bool CanPresentOutput => this.IsCurrent
+        && this.Player.IsAlive
+        && this.Player.PlayerState.CurrentState == this.ExpectedState;
 
     /// <summary>
     /// Completes this dialog if it is still the current one, returning the player to
@@ -84,16 +64,22 @@ public sealed class DialogSession : InteractionSession
     {
         await using var context = await this.Player.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
         var state = this.Player.PlayerState.CurrentState;
-        var canComplete = this.IsCurrent
+        var isCurrent = this.IsCurrent
             && (state == PlayerState.NpcDialogOpened || state == PlayerState.EnteredWorld);
-
-        // A non-advancing dialog keeps the player in EnteredWorld, so there is no state change to allow.
-        context.Allowed &= canComplete && state == PlayerState.NpcDialogOpened;
-        if (!canComplete)
+        if (!isCurrent)
         {
+            // Never advance the state for a dialog which a newer one already replaced.
+            context.Allowed = false;
             return;
         }
 
+        // A non-advancing dialog keeps the player in EnteredWorld, so there is no state change to allow.
+        context.Allowed &= state == PlayerState.NpcDialogOpened;
+        this.End();
+    }
+
+    private void End()
+    {
         this.TryEnd();
         if (ReferenceEquals(this.Player.DialogSession, this))
         {
