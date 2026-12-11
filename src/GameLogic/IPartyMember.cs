@@ -15,9 +15,9 @@ public interface IPartyMember : IWorldObserver, IObservable, IIdentifiable, ILoc
     Party? Party { get; set; }
 
     /// <summary>
-    /// Gets or sets the last party requester.
+    /// Gets the last party requester.
     /// </summary>
-    IPartyMember? LastPartyRequester { get; set; }
+    IPartyMember? LastPartyRequester { get; }
 
     /// <summary>
     /// Gets the maximum health.

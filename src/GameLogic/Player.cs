@@ -354,9 +354,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     public MagicEffectsList MagicEffectList { get; }
 
     /// <summary>
-    /// Gets or sets the Monster of the current opened Monster dialog.
+    /// Gets the Monster of the current opened Monster dialog.
     /// </summary>
-    public NonPlayerCharacter? OpenedNpc { get; set; }
+    public NonPlayerCharacter? OpenedNpc { get; internal set; }
 
     /// <summary>
     /// Gets the active dialog session, if any.
@@ -425,7 +425,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     public AsyncReaderWriterLock ObserverLock { get; } = new();
 
     /// <inheritdoc/>
-    public IPartyMember? LastPartyRequester { get; set; }
+    public IPartyMember? LastPartyRequester { get; private set; }
 
     /// <summary>
     /// Gets or sets the last guild requester.
@@ -1390,9 +1390,18 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     public void ClearOpenedNpc()
     {
+        var npc = this.OpenedNpc;
         this.DialogSession?.TryEnd();
         this.DialogSession = null;
         this.OpenedNpc = null;
+        this.Vault = null;
+
+        if (npc?.Definition.ItemCraftings?.Count > 0)
+        {
+            // The backup only guards an open crafting dialog. Kept beyond, a disconnect would roll the
+            // inventory back to the moment the dialog was opened.
+            this.BackupInventory = null;
+        }
     }
 
     /// <summary>
@@ -1565,12 +1574,12 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// Opens a new <see cref="DialogSession"/> for the specified NPC, ending any previous session.
     /// </summary>
     /// <param name="npc">The NPC.</param>
-    /// <param name="advancesPlayerState">Whether opening this dialog advances the player state.</param>
+    /// <param name="expectedState">The player state expected while the dialog is open.</param>
     /// <returns>The newly created <see cref="DialogSession"/>.</returns>
-    internal DialogSession BeginDialog(NPC.NonPlayerCharacter npc, bool advancesPlayerState)
+    internal DialogSession BeginDialog(NonPlayerCharacter npc, State expectedState)
     {
         this.DialogSession?.TryEnd();
-        var session = new DialogSession(this, npc, advancesPlayerState);
+        var session = new DialogSession(this, npc, expectedState);
         this.DialogSession = session;
         this.OpenedNpc = npc;
         return session;
@@ -2238,6 +2247,14 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.Dead).ConfigureAwait(false))
         {
             return false;
+        }
+
+        // The corpse keeps neither a dialog nor a pending party request. The trade is closed above.
+        // The lock keeps this in step with a session which is still being prepared.
+        using (await this.PlayerState.LockAsync().ConfigureAwait(false))
+        {
+            this.ClearOpenedNpc();
+            this.ClearPartyInvitation();
         }
 
         await this._movement.StopWalkingAsync().ConfigureAwait(false);

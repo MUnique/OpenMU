@@ -70,13 +70,14 @@ public class PartyRequestAction
         }
 
         PartyInvitation invitation;
-        await using (var context = await toRequest.PlayerState.TryBeginAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false))
-        {
-            context.Allowed &= player.IsAlive
+        await using (var context = await toRequest.PlayerState.TryBeginAdvanceToAsync(
+            PlayerState.PartyRequest,
+            () => player.IsAlive
                 && toRequest.IsAlive
                 && !ReferenceEquals(player, toRequest)
                 && toRequest.Party is null
-                && toRequest.LastPartyRequester is null;
+                && toRequest.LastPartyRequester is null).ConfigureAwait(false))
+        {
             if (!context.Allowed)
             {
                 return;

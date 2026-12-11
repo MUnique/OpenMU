@@ -4,16 +4,12 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
-using System.Threading;
-
 /// <summary>
 /// Identifies a single pending party invitation so that delayed auto-accept checks or
 /// continuations from an earlier invitation cannot act on a newer invitation from the same requester.
 /// </summary>
-internal sealed class PartyInvitation
+internal sealed class PartyInvitation : InteractionSession
 {
-    private int _ended;
-
     /// <summary>
     /// Initializes a new instance of the <see cref="PartyInvitation"/> class.
     /// </summary>
@@ -36,11 +32,6 @@ internal sealed class PartyInvitation
     public Player Requester { get; }
 
     /// <summary>
-    /// Gets a value indicating whether this invitation has ended.
-    /// </summary>
-    public bool HasEnded => Volatile.Read(ref this._ended) != 0;
-
-    /// <summary>
     /// Gets a value indicating whether this invitation is still the active pending invitation
     /// between living players in <see cref="PlayerState.PartyRequest"/>.
     /// </summary>
@@ -50,15 +41,6 @@ internal sealed class PartyInvitation
         && this.Recipient.IsAlive
         && this.Requester.IsAlive
         && this.Recipient.PlayerState.CurrentState == PlayerState.PartyRequest;
-
-    /// <summary>
-    /// Marks this invitation as ended.
-    /// </summary>
-    /// <returns><c>true</c> if this call ended the invitation; <c>false</c> if it had already ended.</returns>
-    public bool TryEnd()
-    {
-        return Interlocked.Exchange(ref this._ended, 1) == 0;
-    }
 
     /// <summary>
     /// Clears this pending invitation and returns the recipient to <see cref="PlayerState.EnteredWorld"/>
@@ -72,10 +54,11 @@ internal sealed class PartyInvitation
             return;
         }
 
-        await using var context = await this.Recipient.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
-        context.Allowed &= !this.HasEnded
-            && ReferenceEquals(this.Recipient.PendingPartyInvitation, this)
-            && this.Recipient.PlayerState.CurrentState == PlayerState.PartyRequest;
+        await using var context = await this.Recipient.PlayerState.TryBeginAdvanceToAsync(
+            PlayerState.EnteredWorld,
+            () => !this.HasEnded
+                && ReferenceEquals(this.Recipient.PendingPartyInvitation, this)
+                && this.Recipient.PlayerState.CurrentState == PlayerState.PartyRequest).ConfigureAwait(false);
         if (context.Allowed)
         {
             this.Recipient.ClearPartyInvitation();

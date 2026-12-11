@@ -19,9 +19,10 @@ public class PartyResponseAction
     public async ValueTask HandleResponseAsync(Player player, bool accepted)
     {
         IPartyMember? partyRequester;
-        await using (var context = await player.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
+        await using (var context = await player.PlayerState.TryBeginAdvanceToAsync(
+            PlayerState.EnteredWorld,
+            () => player.PlayerState.CurrentState == PlayerState.PartyRequest).ConfigureAwait(false))
         {
-            context.Allowed &= player.PlayerState.CurrentState == PlayerState.PartyRequest;
             if (!context.Allowed)
             {
                 if (player.PlayerState.CurrentState != PlayerState.PartyRequest)
@@ -51,6 +52,11 @@ public class PartyResponseAction
             return;
         }
 
+        if (!partyRequester.IsConnected || partyRequester is Player { IsAlive: false })
+        {
+            return;
+        }
+
         if (player.CurrentMiniGame?.Definition.AllowParty is false)
         {
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.PartyNotPossibleDuringEvent)).ConfigureAwait(false);
@@ -60,6 +66,13 @@ public class PartyResponseAction
         // Checked again, because the players could have changed in the meantime, e.g. their gens.
         if (partyRequester is Player requester
             && await PartyRequestAction.IsPartyDeniedAsync(requester, player).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        // The invitation was cleared above, so a newer request may have arrived while the check awaited.
+        // This response belongs to the old request and must not complete the new one.
+        if (player.PendingPartyInvitation is not null || player.LastPartyRequester is not null)
         {
             return;
         }

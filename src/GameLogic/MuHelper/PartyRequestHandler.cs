@@ -17,7 +17,7 @@ public static class PartyRequestHandler
     /// </summary>
     /// <param name="receiver">The player receiving the party request.</param>
     /// <param name="requester">The player who sent the party request.</param>
-    /// <returns>True if the criteria matched (auto-accept was attempted, regardless of success); false if no criteria matched.</returns>
+    /// <returns><c>true</c> if the request was accepted or scheduled; <c>false</c> if no criteria matched or the request was refused.</returns>
     public static async ValueTask<bool> TryAutoAcceptPartyRequestAsync(Player receiver, Player requester)
     {
         var settings = receiver.MuHelperSettings;
@@ -28,14 +28,12 @@ public static class PartyRequestHandler
 
         if (settings.AutoAcceptGuild && AreGuildMembers(receiver, requester))
         {
-            await AcceptPartyRequestAsync(receiver, requester).ConfigureAwait(false);
-            return true;
+            return await AcceptPartyRequestAsync(receiver, requester).ConfigureAwait(false);
         }
 
         if (settings.AutoAcceptFriend && await AreFriendsAsync(receiver, requester).ConfigureAwait(false))
         {
-            await AcceptPartyRequestAsync(receiver, requester).ConfigureAwait(false);
-            return true;
+            return await AcceptPartyRequestAsync(receiver, requester).ConfigureAwait(false);
         }
 
         if (settings.AutoAcceptAnyone && await Bots.BotPartyHandler.TryScheduleAcceptAsync(receiver, requester).ConfigureAwait(false))
@@ -109,13 +107,10 @@ public static class PartyRequestHandler
         }
         finally
         {
-            var canClear = invitation is not null
-                ? ReferenceEquals(receiver.PendingPartyInvitation, invitation) && !invitation.HasEnded
-                : receiver.LastPartyRequester is null;
-            if (canClear)
+            // Re-checks the identity under the state lock, so that a newer invitation is never cleared.
+            if (invitation is not null)
             {
-                await receiver.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
-                receiver.ClearPartyInvitation();
+                await invitation.ClearIfCurrentAsync().ConfigureAwait(false);
             }
         }
 

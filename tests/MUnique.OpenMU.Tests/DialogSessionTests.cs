@@ -12,6 +12,7 @@ using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.PlayerActions;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views;
+using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.NPC;
 using MUnique.OpenMU.Interfaces;
 using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
@@ -255,11 +256,11 @@ public class DialogSessionTests
     }
 
     /// <summary>
-    /// Verifies that <see cref="DialogSession.CompleteAsync"/> with <c>clearNpc: false</c>
-    /// ends and clears the session and returns to <see cref="PlayerState.EnteredWorld"/> while keeping <see cref="Player.OpenedNpc"/>.
+    /// Verifies that a plain NPC which leaves nothing open ends the session, returns to
+    /// <see cref="PlayerState.EnteredWorld"/> and clears <see cref="Player.OpenedNpc"/>.
     /// </summary>
     [Test]
-    public async ValueTask CompleteWithClearNpcFalseEndsSessionAndKeepsOpenedNpcAsync()
+    public async ValueTask UnhandledPlainNpcEndsSessionAndClearsOpenedNpcAsync()
     {
         var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         var npc = CreatePlainNpc();
@@ -269,9 +270,106 @@ public class DialogSessionTests
         Assert.Multiple(() =>
         {
             Assert.That(player.DialogSession, Is.Null);
-            Assert.That(player.OpenedNpc, Is.SameAs(npc));
+            Assert.That(player.OpenedNpc, Is.Null);
             Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
         });
+    }
+
+    /// <summary>
+    /// Verifies that a player in a merchant dialog of the base action - not the 075 variant -
+    /// can die and leaves the dialog state.
+    /// </summary>
+    [Test]
+    public async ValueTask KilledPlayerInMerchantDialogDiesAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var npc = CreateMerchantNpc();
+
+        await new TalkNpcAction().TalkToNpcAsync(player, npc).ConfigureAwait(false);
+        Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.NpcDialogOpened));
+
+        await player.KillInstantlyAsync().ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.IsAlive, Is.False);
+            Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+            Assert.That(player.DialogSession, Is.Null);
+            Assert.That(player.OpenedNpc, Is.Null);
+        });
+    }
+
+    /// <summary>
+    /// Verifies that a player who dies while a dialog is open reaches <see cref="PlayerState.Dead"/>,
+    /// and that the death ends the dialog.
+    /// </summary>
+    [Test]
+    public async ValueTask KilledPlayerInNpcDialogDiesAndItsDialogEndsAsync()
+    {
+        var gameContext = GameContextTestHelper.CreateGameContext();
+        DelayedTalkPlugIn.Handler = (_, _, args) =>
+        {
+            args.HasBeenHandled = true;
+            args.LeavesDialogOpen = true;
+            return ValueTask.CompletedTask;
+        };
+
+        try
+        {
+            gameContext.PlugInManager.RegisterPlugIn<IPlayerTalkToNpcPlugIn, DelayedTalkPlugIn>();
+            var player = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+            var npc = CreatePlainNpc();
+
+            await new TalkNpcAction().TalkToNpcAsync(player, npc).ConfigureAwait(false);
+            Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.NpcDialogOpened));
+
+            await player.KillInstantlyAsync().ConfigureAwait(false);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(player.IsAlive, Is.False);
+                Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+                Assert.That(player.DialogSession, Is.Null);
+                Assert.That(player.OpenedNpc, Is.Null);
+            });
+        }
+        finally
+        {
+            DelayedTalkPlugIn.Handler = null;
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a crafting dialog returns the leftovers of an earlier one, takes a backup,
+    /// tells the client about the changed inventory, and clears the backup when it is closed.
+    /// </summary>
+    [Test]
+    public async ValueTask CraftingDialogReturnsLeftoversAndKeepsBackupUntilClosedAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var npc = CreateCraftingNpc();
+        var leftover = new BasicModel.Item
+        {
+            ItemSlot = 0,
+            Definition = new BasicModel.ItemDefinition { Width = 1, Height = 1 },
+        };
+        Assert.That(await player.TemporaryStorage!.AddItemAsync(leftover).ConfigureAwait(false), Is.True);
+
+        await new TalkNpcAction().TalkToNpcAsync(player, npc).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.TemporaryStorage!.Items, Is.Empty);
+            Assert.That(player.Inventory!.Items, Does.Contain(leftover));
+            Assert.That(player.BackupInventory, Is.Not.Null);
+        });
+
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IUpdateInventoryListPlugIn>()!)
+            .Verify(p => p.UpdateInventoryListAsync(), Times.AtLeastOnce);
+
+        await new CloseNpcDialogAction().CloseNpcDialogAsync(player).ConfigureAwait(false);
+
+        Assert.That(player.BackupInventory, Is.Null);
     }
 
     /// <summary>
@@ -352,6 +450,19 @@ public class DialogSessionTests
             Designation = "PlainNpc",
             NpcWindow = NpcWindow.Undefined,
         };
+        var map = new GameMap(new GameMapDefinition(), TimeSpan.FromSeconds(60), 8);
+        return new NonPlayerCharacter(new MonsterSpawnArea(), definition, map);
+    }
+
+    private static NonPlayerCharacter CreateCraftingNpc()
+    {
+        var definition = new BasicModel.MonsterDefinition
+        {
+            Number = 253,
+            Designation = "ChaosGoblin",
+            NpcWindow = NpcWindow.ChaosMachine,
+        };
+        definition.ItemCraftings.Add(new BasicModel.ItemCrafting { Number = 1 });
         var map = new GameMap(new GameMapDefinition(), TimeSpan.FromSeconds(60), 8);
         return new NonPlayerCharacter(new MonsterSpawnArea(), definition, map);
     }

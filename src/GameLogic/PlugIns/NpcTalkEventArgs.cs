@@ -14,6 +14,12 @@ using MUnique.OpenMU.GameLogic.PlayerActions;
 public class NpcTalkEventArgs : CancelEventArgs
 {
     /// <summary>
+    /// Gets the dialog session this talk belongs to. A plug-in which defers UI output can check
+    /// <see cref="DialogSession.CanPresentOutput"/> before it sends it.
+    /// </summary>
+    public DialogSession? Dialog { get; internal set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether talking to the NPC leaves a dialog open on the client.
     /// If that's the case, the clients needs to call a <see cref="CloseNpcDialogAction"/> later.
     /// </summary>

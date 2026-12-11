@@ -40,7 +40,7 @@ public class GuildMasterAnswerAction
         }
         else if (player.OpenedNpc?.Definition.NpcWindow == NpcWindow.GuildMaster)
         {
-            if (player.DialogSession is { } session && ReferenceEquals(session.Npc, player.OpenedNpc))
+            if (player.DialogSession is { IsCurrent: true } session)
             {
                 await session.CompleteAsync().ConfigureAwait(false);
             }

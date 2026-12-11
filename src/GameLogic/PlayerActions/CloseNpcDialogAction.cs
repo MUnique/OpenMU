@@ -23,24 +23,14 @@ public class CloseNpcDialogAction
         using var loggerScope = player.Logger.BeginScope(this.GetType());
         NonPlayerCharacter? closedNpc = null;
 
-        await using (var context = await player.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
+        await using (var context = await player.PlayerState.TryBeginAdvanceToAsync(
+            PlayerState.EnteredWorld,
+            () => player.OpenedNpc is not null && player.PlayerState.CurrentState == PlayerState.NpcDialogOpened).ConfigureAwait(false))
         {
-            var currentNpc = player.OpenedNpc;
-            context.Allowed &= currentNpc is not null
-                && player.PlayerState.CurrentState == PlayerState.NpcDialogOpened;
             if (context.Allowed)
             {
-                closedNpc = currentNpc;
+                closedNpc = player.OpenedNpc;
                 player.ClearOpenedNpc();
-                player.Vault = null;
-                if (closedNpc!.Definition.ItemCraftings?.Count > 0)
-                {
-                    // The backup which was taken when the crafting dialog opened only guards a disconnect while
-                    // it's open. Kept beyond, a disconnect would roll the inventory back to that moment, losing or
-                    // duplicating everything since. Items left in the machine are returned through the temporary
-                    // storage instead.
-                    player.BackupInventory = null;
-                }
             }
         }
 
@@ -54,7 +44,15 @@ public class CloseNpcDialogAction
                 await player.ReturnTemporaryStorageItemsAsync().ConfigureAwait(false);
             }
 
-            await player.InvokeViewPlugInAsync<INpcDialogClosedPlugIn>(p => p.DialogClosedAsync(closedNpc.Definition)).ConfigureAwait(false);
+            // The player may have reopened the same NPC while the leftovers were returned.
+            // Then this old close must not close the new window.
+            if (player.PlayerState.CurrentState == PlayerState.EnteredWorld
+                && player.DialogSession is null
+                && player.OpenedNpc is null)
+            {
+                await player.InvokeViewPlugInAsync<INpcDialogClosedPlugIn>(p => p.DialogClosedAsync(closedNpc.Definition)).ConfigureAwait(false);
+            }
+
             if (closedNpc.Definition.Number == ChaosGoblinNumber)
             {
                 try

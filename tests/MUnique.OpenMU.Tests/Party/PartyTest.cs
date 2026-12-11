@@ -291,7 +291,7 @@ public class PartyTest
         var handler = new PartyResponseAction();
         var player = await this.CreatePartyMemberAsync().ConfigureAwait(false);
         var requester = await this.CreatePartyMemberAsync().ConfigureAwait(false);
-        player.LastPartyRequester = requester;
+        player.BeginPartyInvitation(requester);
         await player.PlayerState.TryAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false);
 
         await handler.HandleResponseAsync(player, true).ConfigureAwait(false);
@@ -314,13 +314,13 @@ public class PartyTest
 
         // first put the player in a party with another player
         var player = await this.CreatePartyMemberAsync().ConfigureAwait(false);
-        player.LastPartyRequester = await this.CreatePartyMemberAsync().ConfigureAwait(false);
+        player.BeginPartyInvitation(await this.CreatePartyMemberAsync().ConfigureAwait(false));
         await player.PlayerState.TryAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false);
         await handler.HandleResponseAsync(player, true).ConfigureAwait(false);
 
         // now another player will try to request party from the player, which should fail
         var requester = await this.CreatePartyMemberAsync().ConfigureAwait(false);
-        player.LastPartyRequester = requester;
+        player.BeginPartyInvitation(requester);
         await handler.HandleResponseAsync(player, true).ConfigureAwait(false);
         Assert.That(player.Party!.PartyList, Is.Not.Contains(requester));
         Assert.That(player.LastPartyRequester, Is.Null);
@@ -592,7 +592,7 @@ public class PartyTest
             var secondRequester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
             var recipient = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
 
-            recipient.LastPartyRequester = firstRequester;
+            recipient.BeginPartyInvitation(firstRequester);
             await recipient.PlayerState.TryAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false);
 
             var firstResponse = new PartyResponseAction().HandleResponseAsync(recipient, accepted: true).AsTask();
@@ -605,6 +605,60 @@ public class PartyTest
 
             Assert.Multiple(() =>
             {
+                Assert.That(recipient.LastPartyRequester, Is.SameAs(secondRequester));
+                Assert.That(recipient.PlayerState.CurrentState, Is.EqualTo(PlayerState.PartyRequest));
+            });
+        }
+        finally
+        {
+            DelayedPartyRequestingPlugIn.Handler = null;
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a delayed response does not join the old requester when a newer invitation
+    /// arrives while the denial check awaits.
+    /// </summary>
+    [Test]
+    [NonParallelizable]
+    public async ValueTask DelayedPartyResponseDoesNotJoinTheOldRequesterAsync()
+    {
+        var gameContext = GameContextTestHelper.CreateGameContext();
+        var checkEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseCheck = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        DelayedPartyRequestingPlugIn.Handler = async (_, _, _) =>
+        {
+            if (!checkEntered.Task.IsCompleted)
+            {
+                checkEntered.TrySetResult();
+                await releaseCheck.Task.ConfigureAwait(false);
+            }
+        };
+
+        try
+        {
+            gameContext.PlugInManager.RegisterPlugIn<IPartyRequestingPlugIn, DelayedPartyRequestingPlugIn>();
+
+            var firstRequester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+            var secondRequester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+            var recipient = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+
+            recipient.BeginPartyInvitation(firstRequester);
+            await recipient.PlayerState.TryAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false);
+
+            var firstResponse = new PartyResponseAction().HandleResponseAsync(recipient, accepted: true).AsTask();
+            await checkEntered.Task.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+
+            // The response cleared the old invitation, so a new request can start while it awaits.
+            await new PartyRequestAction().HandlePartyRequestAsync(secondRequester, recipient).ConfigureAwait(false);
+
+            releaseCheck.SetResult();
+            await firstResponse.ConfigureAwait(false);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(recipient.Party, Is.Null);
                 Assert.That(recipient.LastPartyRequester, Is.SameAs(secondRequester));
                 Assert.That(recipient.PlayerState.CurrentState, Is.EqualTo(PlayerState.PartyRequest));
             });
@@ -671,11 +725,11 @@ public class PartyTest
     }
 
     /// <summary>
-    /// Verifies that auto-accept refuses and leaves a pending invitation intact when another
-    /// requester's invitation is already pending.
+    /// Verifies that auto-accept reports the request as not handled and leaves a pending invitation intact
+    /// when another requester's invitation is already pending.
     /// </summary>
     [Test]
-    public async ValueTask AutoAcceptDoesNotProceedOrClearWhenAnotherRequestIsPendingAsync()
+    public async ValueTask AutoAcceptIsNotHandledWhenAnotherRequestIsPendingAsync()
     {
         var gameContext = GameContextTestHelper.CreateGameContext();
         var firstRequester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
@@ -696,10 +750,79 @@ public class PartyTest
 
         Assert.Multiple(() =>
         {
-            Assert.That(handled, Is.True);
+            Assert.That(handled, Is.False);
             Assert.That(recipient.Party, Is.Null);
             Assert.That(recipient.LastPartyRequester, Is.SameAs(firstRequester));
             Assert.That(recipient.PlayerState.CurrentState, Is.EqualTo(PlayerState.PartyRequest));
+        });
+    }
+
+    /// <summary>
+    /// Verifies that a delayed party request is cleared when the requester dies while auto-accept evaluates.
+    /// </summary>
+    [Test]
+    public async ValueTask DelayedPartyRequestIsClearedWhenRequesterDiesAsync()
+    {
+        var checkEntered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseCheck = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var friendServer = new Mock<IFriendServer>();
+        friendServer.Setup(f => f.IsFriendAsync(It.IsAny<string>(), It.IsAny<string>()))
+            .Returns(async () =>
+            {
+                checkEntered.TrySetResult();
+                await releaseCheck.Task.ConfigureAwait(false);
+                return false;
+            });
+
+        var gameContext = PartyTest.CreateGameServerContext(friendServer.Object);
+        var requester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var recipient = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        requester.SelectedCharacter!.Name = "Requester";
+        recipient.SelectedCharacter!.Name = "Recipient";
+        requester.Observers.Add(recipient);
+
+        var settingsMock = new Mock<IMuHelperSettings>();
+        settingsMock.Setup(s => s.AutoAcceptFriend).Returns(true);
+        recipient.MuHelperSettings = settingsMock.Object;
+
+        var requestTask = new PartyRequestAction().HandlePartyRequestAsync(requester, recipient).AsTask();
+        await checkEntered.Task.WaitAsync(TimeSpan.FromSeconds(5)).ConfigureAwait(false);
+
+        await requester.KillInstantlyAsync().ConfigureAwait(false);
+        releaseCheck.SetResult();
+        await requestTask.ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(recipient.LastPartyRequester, Is.Null);
+            Assert.That(recipient.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+        });
+
+        Mock.Get(recipient.ViewPlugIns.GetPlugIn<IShowPartyRequestPlugIn>()!)
+            .Verify(v => v.ShowPartyRequestAsync(It.IsAny<IPartyMember>()), Times.Never);
+    }
+
+    /// <summary>
+    /// Verifies that a killed recipient of a pending party request dies and the request is cleared.
+    /// </summary>
+    [Test]
+    public async ValueTask KilledRecipientOfPendingPartyRequestDiesAndTheRequestIsClearedAsync()
+    {
+        var gameContext = GameContextTestHelper.CreateGameContext();
+        var requester = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var recipient = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+
+        await new PartyRequestAction().HandlePartyRequestAsync(requester, recipient).ConfigureAwait(false);
+        Assert.That(recipient.PlayerState.CurrentState, Is.EqualTo(PlayerState.PartyRequest));
+
+        await recipient.KillInstantlyAsync().ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(recipient.IsAlive, Is.False);
+            Assert.That(recipient.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+            Assert.That(recipient.PendingPartyInvitation, Is.Null);
+            Assert.That(recipient.LastPartyRequester, Is.Null);
         });
     }
 
