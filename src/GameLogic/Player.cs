@@ -2517,6 +2517,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
 
         await this.ClientReadyAfterMapChangeAsync().ConfigureAwait(false);
+        await this.ResendPartyStateAsync().ConfigureAwait(false);
         this.LimitHeroStateRemainingTime();
         this._lastRegenerate = DateTime.UtcNow;
         this._heroStateSecondsRemainder = 0;
@@ -2540,6 +2541,22 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         // Restore previously opened Store.
         var openStoreAction = new PlayerActions.PlayerStore.OpenStoreAction();
         await openStoreAction.RestoreAfterEnterWorldAsync(this, this.IsPlayerStoreOpeningAfterEnterSupported).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends the party state to the client again, now that the player is on the map.
+    /// </summary>
+    /// <remarks>
+    /// A rejoined member gets its party at the state change to <see cref="PlayerState.EnteredWorld"/>, which is
+    /// before the player is added to the map. A client which builds its party window together with its own
+    /// character ignores that first message, so the member stayed invisible in the party of its group.
+    /// </remarks>
+    private async ValueTask ResendPartyStateAsync()
+    {
+        if (this.Party is { } party)
+        {
+            await party.SendStateToAsync(this).ConfigureAwait(false);
+        }
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "Catching all Exceptions.")]
