@@ -68,6 +68,22 @@ This is where the values live which most server operators want to change:
   [item formulas](#item-stat-profiles)
 * **Misc** — info range, recovery interval, letter settings, durability
   consumption
+* **Monsters** — whether the random moves of monsters are limited to the area
+  around their spawn, see [Monster wandering](#monster-wandering)
+
+### Monster wandering
+
+By default, monsters wander freely like in the original game: their random
+moves add up, so they can drift away from their spawn area, and players can
+lure them away. Over a long time, e.g. during offline leveling, a spawn area can
+empty this way.
+
+With *Limit Monster Random Moves To Spawn Area*, a randomly moving monster stays
+within the *Move Range* of its monster definition around its spawn area. A
+monster which is already further away, e.g. because it chased a player, only
+moves back or sideways, so it finds its way around obstacles. Summoned monsters
+aren't limited. The setting applies to monsters which spawn after the
+configuration was loaded, so reload the configuration after changing it.
 
 ### Party experience bonus
 

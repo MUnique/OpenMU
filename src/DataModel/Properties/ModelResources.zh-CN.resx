@@ -1489,6 +1489,12 @@
   <data name="GameConfiguration_ClampMoneyOnPickup_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Caption" xml:space="preserve">
+    <value>将怪物随机移动限制在刷新区域附近</value>
+  </data>
+  <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Description" xml:space="preserve">
+    <value>启用后，随机移动的怪物会停留在其刷新区域周围的移动范围内。默认情况下，怪物可以像原版游戏一样自由游荡并被引走。</value>
+  </data>
   <data name="GameConfiguration_ExperienceFormula_Caption" xml:space="preserve">
     <value>经验公式</value>
   </data>

@@ -1287,6 +1287,7 @@ internal sealed class BasicModelConverter
         target.MinimumMonsterLevelForMasterExperience = source.MinimumMonsterLevelForMasterExperience;
         target.InfoRange = source.InfoRange;
         target.AreaSkillHitsPlayer = source.AreaSkillHitsPlayer;
+        target.LimitMonsterRandomMovesToSpawnArea = source.LimitMonsterRandomMovesToSpawnArea;
         target.MaximumInventoryMoney = source.MaximumInventoryMoney;
         target.MaximumVaultMoney = source.MaximumVaultMoney;
         target.ClampMoneyOnPickup = source.ClampMoneyOnPickup;

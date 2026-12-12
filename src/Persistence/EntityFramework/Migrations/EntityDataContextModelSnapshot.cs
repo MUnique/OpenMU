@@ -1847,6 +1847,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("LetterSendPrice")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("LimitMonsterRandomMovesToSpawnArea")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("MasterExperienceFormula")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("text")

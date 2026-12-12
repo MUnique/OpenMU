@@ -207,12 +207,18 @@ public class MapInitializer : IMapInitializer
         if (monsterDef.ObjectKind == NpcObjectKind.Monster)
         {
             this._logger.LogDebug("Creating monster {spawn}", spawnArea);
-            npc = new Monster(spawnArea, monsterDef, gameMap, dropGenerator ?? this._dropGenerator, intelligence ?? new BasicMonsterIntelligence(), this.PlugInManager, this.PathFinderPool, eventStateProvider);
+            npc = new Monster(spawnArea, monsterDef, gameMap, dropGenerator ?? this._dropGenerator, intelligence ?? new BasicMonsterIntelligence(), this.PlugInManager, this.PathFinderPool, eventStateProvider)
+            {
+                LimitRandomMovesToSpawnArea = this._configuration.LimitMonsterRandomMovesToSpawnArea,
+            };
         }
         else if (monsterDef.ObjectKind == NpcObjectKind.Guard)
         {
             this._logger.LogDebug("Creating guard {spawn}", spawnArea);
-            npc = new Monster(spawnArea, monsterDef, gameMap, NullDropGenerator.Instance, intelligence ?? new GuardIntelligence(), this.PlugInManager, this.PathFinderPool, eventStateProvider);
+            npc = new Monster(spawnArea, monsterDef, gameMap, NullDropGenerator.Instance, intelligence ?? new GuardIntelligence(), this.PlugInManager, this.PathFinderPool, eventStateProvider)
+            {
+                LimitRandomMovesToSpawnArea = this._configuration.LimitMonsterRandomMovesToSpawnArea,
+            };
         }
         else if (monsterDef.ObjectKind == NpcObjectKind.Trap)
         {
