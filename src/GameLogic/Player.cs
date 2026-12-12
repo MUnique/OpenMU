@@ -361,10 +361,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <inheritdoc/>
     public StateMachine PlayerState { get; } = new(GameLogic.PlayerState.Initial);
 
-    // TODO: TradeContext-object?
+    /// <inheritdoc/>
+    public TradeSession? TradeSession { get; set; }
 
     /// <inheritdoc/>
-    public ITrader? TradingPartner { get; set; }
+    public ITrader? TradingPartner => this.TradeSession?.GetPartner(this);
 
     /// <inheritdoc/>
     public int TradingMoney { get; set; }
@@ -2161,6 +2162,12 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private async ValueTask<bool> OnDeathAsync(IAttacker? killer)
     {
+        // A trade keeps the player in a state of its own, and its backup must be returned before the
+        // death is announced: the offer belongs back in the inventory of a corpse. It also has to
+        // happen first, because the cancellation moves the participants back into the world, which
+        // is the state this death advances from.
+        await this.CloseTradeIfNeededAsync().ConfigureAwait(false);
+
         if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.Dead).ConfigureAwait(false))
         {
             return false;
@@ -2517,6 +2524,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
 
         await this.ClientReadyAfterMapChangeAsync().ConfigureAwait(false);
+        await this.ResendPartyStateAsync().ConfigureAwait(false);
         this.LimitHeroStateRemainingTime();
         this._lastRegenerate = DateTime.UtcNow;
         this._heroStateSecondsRemainder = 0;
@@ -2540,6 +2548,22 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         // Restore previously opened Store.
         var openStoreAction = new PlayerActions.PlayerStore.OpenStoreAction();
         await openStoreAction.RestoreAfterEnterWorldAsync(this, this.IsPlayerStoreOpeningAfterEnterSupported).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends the party state to the client again, now that the player is on the map.
+    /// </summary>
+    /// <remarks>
+    /// A rejoined member gets its party at the state change to <see cref="PlayerState.EnteredWorld"/>, which is
+    /// before the player is added to the map. A client which builds its party window together with its own
+    /// character ignores that first message, so the member stayed invisible in the party of its group.
+    /// </remarks>
+    private async ValueTask ResendPartyStateAsync()
+    {
+        if (this.Party is { } party)
+        {
+            await party.SendStateToAsync(this).ConfigureAwait(false);
+        }
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "Catching all Exceptions.")]
@@ -2915,8 +2939,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private async ValueTask CloseTradeIfNeededAsync()
     {
-        if (this.PlayerState.CurrentState == GameLogic.PlayerState.TradeButtonPressed
-            || this.PlayerState.CurrentState == GameLogic.PlayerState.TradeOpened)
+        // A trade request which wasn't answered yet has a session, too, and would keep the partner stuck.
+        if (this.TradeSession is { HasEnded: false })
         {
             var cancelAction = new TradeCancelAction();
             await cancelAction.CancelTradeAsync(this).ConfigureAwait(false);

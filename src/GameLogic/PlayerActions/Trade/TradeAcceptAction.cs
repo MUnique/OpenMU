@@ -9,7 +9,7 @@ using MUnique.OpenMU.GameLogic.Views.Trade;
 /// <summary>
 /// Action to accept the trade.
 /// </summary>
-public class TradeAcceptAction : BaseTradeAction
+public class TradeAcceptAction
 {
     /// <summary>
     /// Handles the trade request answer.
@@ -18,80 +18,60 @@ public class TradeAcceptAction : BaseTradeAction
     /// <param name="accept">Indicates if the trader accepted the trade request.</param>
     public async ValueTask HandleTradeAcceptAsync(ITrader tradeAccepter, bool accept)
     {
-        var tradePartner = tradeAccepter.TradingPartner;
-        if (accept && (HasOpenStore(tradeAccepter) || (tradePartner is not null && HasOpenStore(tradePartner))))
+        if (tradeAccepter.TradeSession is not { } session || session.GetPartner(tradeAccepter) is not { } tradePartner)
+        {
+            await this.AnswerAsync(tradeAccepter, false).ConfigureAwait(false);
+            return;
+        }
+
+        if (ReferenceEquals(tradeAccepter, session.Requester))
+        {
+            // Only the requested participant may answer the request. A modified client could send the
+            // answer of its partner otherwise, and open a trade window nobody asked for.
+            tradeAccepter.Logger.LogWarning("Trader {0} tried to answer its own trade request.", tradeAccepter.Name);
+            return;
+        }
+
+        if (tradeAccepter.PlayerState.CurrentState != PlayerState.TradeRequested)
+        {
+            return;
+        }
+
+        if (accept && (tradeAccepter.HasOpenStore() || tradePartner.HasOpenStore()))
         {
             // The store may have been opened after the trade was requested.
-            // See PlayerState.AllowsPersonalStoreTransactions why a store and a trade exclude each other.
-            tradeAccepter.Logger.LogWarning("{0} or the trade partner {1} has an open store, cannot trade.", tradeAccepter.Name, tradePartner?.Name);
+            tradeAccepter.Logger.LogWarning("{0} or the trade partner {1} has an open store, cannot trade.", tradeAccepter.Name, tradePartner.Name);
             accept = false;
         }
 
-        if (accept && tradePartner != null)
+        if (accept)
         {
-            try
+            var openResult = await session.TryOpenAsync().ConfigureAwait(false);
+            if (openResult == TradeOpenResult.Opened)
             {
-                // The backups of both traders have to exist before the state allows to put zen or items
-                // into the trade. Otherwise, zen or items which are put into the trade in between would
-                // already be missing in the backup, and wouldn't come back when the trade is cancelled.
-                await this.PrepareTradeAsync(tradeAccepter).ConfigureAwait(false);
-                await this.PrepareTradeAsync(tradePartner).ConfigureAwait(false);
-
-                if (!await tradeAccepter.PlayerState.TryAdvanceToAsync(PlayerState.TradeOpened).ConfigureAwait(false) || !await tradePartner.PlayerState.TryAdvanceToAsync(PlayerState.TradeOpened).ConfigureAwait(false))
-                {
-                    // Failed to open the trade because a player could not enter the TradeOpened state.
-                    await this.CancelTradeAsync(tradeAccepter).ConfigureAwait(false);
-                    await this.CancelTradeAsync(tradePartner).ConfigureAwait(false);
-                    await tradePartner.InvokeViewPlugInAsync<IShowTradeRequestAnswerPlugIn>(p => p.ShowTradeRequestAnswerAsync(false)).ConfigureAwait(false);
-                    await tradeAccepter.InvokeViewPlugInAsync<IShowTradeRequestAnswerPlugIn>(p => p.ShowTradeRequestAnswerAsync(false)).ConfigureAwait(false);
-                    return;
-                }
-
-                await tradeAccepter.InvokeViewPlugInAsync<IShowTradeRequestAnswerPlugIn>(p => p.ShowTradeRequestAnswerAsync(true)).ConfigureAwait(false);
-                await tradePartner.InvokeViewPlugInAsync<IShowTradeRequestAnswerPlugIn>(p => p.ShowTradeRequestAnswerAsync(true)).ConfigureAwait(false);
+                await this.AnswerAsync(tradeAccepter, true).ConfigureAwait(false);
+                await this.AnswerAsync(tradePartner, true).ConfigureAwait(false);
+                return;
             }
-            catch (Exception ex)
+
+            if (openResult == TradeOpenResult.ClaimLost)
             {
-                tradeAccepter.Logger.LogError(ex, "Error while opening a trade between {tradeAccepter} and {tradePartner}", tradeAccepter, tradePartner);
-                await this.CancelTradeAsync(tradeAccepter).ConfigureAwait(false);
-                await this.CancelTradeAsync(tradePartner).ConfigureAwait(false);
+                // Another call opened or ended the trade; it announces the outcome to both participants.
+                return;
             }
         }
-        else
-        {
-            if (tradePartner != null)
-            {
-                await this.CancelTradeAsync(tradePartner).ConfigureAwait(false);
-                await tradePartner.InvokeViewPlugInAsync<IShowTradeRequestAnswerPlugIn>(p => p.ShowTradeRequestAnswerAsync(false)).ConfigureAwait(false);
-            }
 
-            await this.CancelTradeAsync(tradeAccepter).ConfigureAwait(false);
-            await tradeAccepter.InvokeViewPlugInAsync<IShowTradeRequestAnswerPlugIn>(p => p.ShowTradeRequestAnswerAsync(false)).ConfigureAwait(false);
+        if (!await session.TryCancelAsync().ConfigureAwait(false))
+        {
+            return;
         }
+
+        await this.AnswerAsync(tradeAccepter, false).ConfigureAwait(false);
+        await this.AnswerAsync(tradePartner, false).ConfigureAwait(false);
     }
 
-    /// <summary>
-    /// Prepares the trade of a trader: saves the progress and creates the backup of the inventory,
-    /// which is restored when the trade is cancelled. It has to be done before the trader is allowed
-    /// to add zen or items to the trade.
-    /// </summary>
-    /// <param name="trader">Trader for which the trade should be prepared.</param>
-    internal async ValueTask PrepareTradeAsync(ITrader trader)
+    private async ValueTask AnswerAsync(ITrader trader, bool accepted)
     {
-        // first make sure that all items which could be transferred are already present in the database
-        await trader.SaveProgressAsync().ConfigureAwait(false);
-
-        // Items which another window (e.g. the chaos machine) left in the temporary storage go back to
-        // the inventory first. The trade uses the same storage, so they would be offered in the trade,
-        // and lost when it is cancelled, because a cancel restores the inventory backup made below.
-        if (trader.TemporaryStorage is { } temporaryStorage
-            && temporaryStorage.Items.Any()
-            && !await trader.Inventory!.TryTakeAllAsync(temporaryStorage).ConfigureAwait(false))
-        {
-            trader.Logger.LogWarning("Could not return the items of the temporary storage of {trader} to the inventory before opening a trade.", trader);
-        }
-
-        trader.BackupInventory = new BackupItemStorage(trader.Inventory!.ItemStorage);
-        trader.TradingMoney = 0;
+        await trader.InvokeViewPlugInAsync<IShowTradeRequestAnswerPlugIn>(p => p.ShowTradeRequestAnswerAsync(accepted)).ConfigureAwait(false);
     }
 }

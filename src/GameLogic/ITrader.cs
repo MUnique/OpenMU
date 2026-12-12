@@ -24,9 +24,16 @@ public interface ITrader : IWorldObserver
     int Level { get; }
 
     /// <summary>
-    /// Gets or sets the current trading partner.
+    /// Gets the current trading partner, which is derived from the
+    /// <see cref="MUnique.OpenMU.GameLogic.TradeSession"/>.
     /// </summary>
-    ITrader? TradingPartner { get; set; }
+    ITrader? TradingPartner { get; }
+
+    /// <summary>
+    /// Gets or sets the trade this trader takes part in. It owns the identity of the trade, so that
+    /// a stale operation can't affect a successor trade.
+    /// </summary>
+    TradeSession? TradeSession { get; set; }
 
     /// <summary>
     /// Gets or sets the money which is currently in the trade.
@@ -49,7 +56,8 @@ public interface ITrader : IWorldObserver
     IStorage? TemporaryStorage { get; }
 
     /// <summary>
-    /// Gets or sets the backup inventory.
+    /// Gets or sets the backup inventory. It is created by the
+    /// <see cref="MUnique.OpenMU.GameLogic.TradeSession"/> which owns it, or by a crafting dialog.
     /// </summary>
     BackupItemStorage? BackupInventory { get; set; }
 
