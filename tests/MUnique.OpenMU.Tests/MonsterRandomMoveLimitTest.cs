@@ -14,12 +14,27 @@ using MonsterAttribute = MUnique.OpenMU.Persistence.BasicModel.MonsterAttribute;
 using MonsterDefinition = MUnique.OpenMU.Persistence.BasicModel.MonsterDefinition;
 
 /// <summary>
-/// Tests that the random moves of a <see cref="Monster"/> keep it near its spawn area.
+/// Tests that the random moves of a <see cref="Monster"/> keep it near its spawn area, when they are limited.
 /// </summary>
 [TestFixture]
 public class MonsterRandomMoveLimitTest
 {
     private const byte MoveRange = 3;
+
+    /// <summary>
+    /// Tests that the random moves aren't limited by default, so that monsters wander freely like in the original game.
+    /// </summary>
+    [Test]
+    public async ValueTask RandomMovesAreNotLimitedByDefaultAsync()
+    {
+        var monster = await CreateMonsterAsync(100, 100, 100, 100, limitRandomMoves: null).ConfigureAwait(false);
+        monster.Position = new Point(110, 100);
+
+        Assert.That(new GameConfiguration().LimitMonsterRandomMovesToSpawnArea, Is.False);
+        Assert.That(monster.LimitRandomMovesToSpawnArea, Is.False);
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(104, 100)), Is.True);
+        Assert.That(monster.IsAllowedRandomMoveTarget(new Point(112, 100)), Is.True);
+    }
 
     /// <summary>
     /// Tests that a monster may wander anywhere within its move range around its spawn point.
@@ -92,7 +107,7 @@ public class MonsterRandomMoveLimitTest
         Assert.That(monster.IsAllowedRandomMoveTarget(new Point(120, 120)), Is.True);
     }
 
-    private static async ValueTask<Monster> CreateMonsterAsync(byte x1, byte y1, byte x2, byte y2, INpcIntelligence? intelligence = null, IGameContext? gameContext = null)
+    private static async ValueTask<Monster> CreateMonsterAsync(byte x1, byte y1, byte x2, byte y2, INpcIntelligence? intelligence = null, IGameContext? gameContext = null, bool? limitRandomMoves = true)
     {
         gameContext ??= GameContextTestHelper.CreateGameContext();
         var monsterDefinition = new MonsterDefinition
@@ -115,16 +130,10 @@ public class MonsterRandomMoveLimitTest
             Quantity = 1,
         };
 
-        return new Monster(
-            spawnArea,
-            monsterDefinition,
-            map,
-            NullDropGenerator.Instance,
-            intelligence ?? new Mock<INpcIntelligence>().Object,
-            gameContext.PlugInManager,
-            gameContext.PathFinderPool)
-        {
-            Position = new Point(x1, y1),
-        };
+        var monster = limitRandomMoves is { } limit
+            ? new Monster(spawnArea, monsterDefinition, map, NullDropGenerator.Instance, intelligence ?? new Mock<INpcIntelligence>().Object, gameContext.PlugInManager, gameContext.PathFinderPool) { LimitRandomMovesToSpawnArea = limit }
+            : new Monster(spawnArea, monsterDefinition, map, NullDropGenerator.Instance, intelligence ?? new Mock<INpcIntelligence>().Object, gameContext.PlugInManager, gameContext.PathFinderPool);
+        monster.Position = new Point(x1, y1);
+        return monster;
     }
 }

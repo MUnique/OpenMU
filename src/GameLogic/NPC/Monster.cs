@@ -74,6 +74,12 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
     public bool CanWalkOnSafezone => this._intelligence.CanWalkOnSafezone;
 
     /// <summary>
+    /// Gets a value indicating whether the random moves of this monster are limited to the area around its spawn.
+    /// </summary>
+    /// <seealso cref="GameConfiguration.LimitMonsterRandomMovesToSpawnArea"/>
+    public bool LimitRandomMovesToSpawnArea { get; init; }
+
+    /// <summary>
     /// Gets the target by which this instance was summoned by.
     /// </summary>
     public Player? SummonedBy => (this._intelligence as SummonedMonsterIntelligence)?.Owner;
@@ -279,14 +285,15 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
     /// <remarks>
     /// Without a limit, the random moves add up and the monster drifts away from its spawn area.
     /// Then, it may end up out of view of all players, so its intelligence is paused and it stays there.
-    /// To prevent that, a monster stays within its <see cref="MonsterDefinition.MoveRange"/> around its spawn area.
+    /// That's the behaviour of the original game, so the limit is only applied when <see cref="LimitRandomMovesToSpawnArea"/> is set.
+    /// Then, a monster stays within its <see cref="MonsterDefinition.MoveRange"/> around its spawn area.
     /// A monster which is already further away (e.g. because it chased a target) may not move further away.
     /// It may move sideways, though, so that it can find its way around obstacles back to its spawn area.
     /// Summoned monsters follow their owner, so they are not limited.
     /// </remarks>
     internal bool IsAllowedRandomMoveTarget(Point target)
     {
-        if (this.SummonedBy is not null)
+        if (!this.LimitRandomMovesToSpawnArea || this.SummonedBy is not null)
         {
             return true;
         }
