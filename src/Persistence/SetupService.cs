@@ -44,6 +44,15 @@ public class SetupService
     public event AsyncEventHandler? DatabaseInitialized;
 
     /// <summary>
+    /// Gets a value indicating whether the data of the last (re-)initialization of the database
+    /// was restored from a backup or snapshot, instead of being created by a data initialization.
+    /// </summary>
+    /// <remarks>
+    /// Subscribers of <see cref="DatabaseInitialized"/> can use it to adapt only freshly created data.
+    /// </remarks>
+    public bool IsDataRestoredFromBackup { get; private set; }
+
+    /// <summary>
     /// Gets the versions.
     /// </summary>
     public ICollection<IDataInitializationPlugIn> Versions => this._availableInitializationPlugIns
@@ -139,7 +148,7 @@ public class SetupService
 
     /// <summary>
     /// Restores the database with the given action, which is responsible for creating the database
-    /// and filling it with data. In contrast to <see cref="CreateDatabaseAsync"/>, the database is
+    /// and filling it with data. In contrast to <see cref="CreateDatabaseAsync(Func{Task})"/>, the database is
     /// not created before - a snapshot brings its own schema.
     /// </summary>
     /// <param name="restore">The action which restores the database.</param>
@@ -152,6 +161,7 @@ public class SetupService
 
         await restore().ConfigureAwait(false);
         this._contextProvider.ResetCache();
+        this.IsDataRestoredFromBackup = true;
 
         if (this.DatabaseInitialized is { } eventHandler)
         {
@@ -163,7 +173,18 @@ public class SetupService
     /// Creates the database.
     /// </summary>
     /// <param name="dataInitialization">The data initialization action.</param>
-    public async Task CreateDatabaseAsync(Func<Task> dataInitialization)
+    public Task CreateDatabaseAsync(Func<Task> dataInitialization)
+    {
+        return this.CreateDatabaseAsync(dataInitialization, false);
+    }
+
+    /// <summary>
+    /// Creates the database.
+    /// </summary>
+    /// <param name="dataInitialization">The data initialization action.</param>
+    /// <param name="restoresBackup">If set to <c>true</c>, the <paramref name="dataInitialization"/> restores a backup
+    /// instead of creating new data, see <see cref="IsDataRestoredFromBackup"/>.</param>
+    public async Task CreateDatabaseAsync(Func<Task> dataInitialization, bool restoresBackup)
     {
         if (this.DatabaseInitializing is { } initializingHandler)
         {
@@ -172,6 +193,7 @@ public class SetupService
 
         using var update = await this._contextProvider.ReCreateDatabaseAsync().ConfigureAwait(false);
         await dataInitialization().ConfigureAwait(false);
+        this.IsDataRestoredFromBackup = restoresBackup;
         if (this.DatabaseInitialized is { } eventHandler)
         {
             // We have to invoke the subscribers one after another, because a multicast

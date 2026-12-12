@@ -193,7 +193,8 @@ public partial class Setup
             }
 
             await this.SetupService.CreateDatabaseAsync(
-                () => this.BackupService.RestoreBackupAsync(memoryStream)).ConfigureAwait(false);
+                () => this.BackupService.RestoreBackupAsync(memoryStream),
+                restoresBackup: true).ConfigureAwait(false);
             this._importMessage = Resources.BackupImportSucceeded;
             this._importMessageCssClass = "text-success";
         }
