@@ -4,11 +4,13 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
+using MUnique.OpenMU.GameLogic.PlugIns.InvasionEvents;
 using MUnique.OpenMU.Pathfinding;
 using MonsterAttribute = MUnique.OpenMU.Persistence.BasicModel.MonsterAttribute;
 using MonsterDefinition = MUnique.OpenMU.Persistence.BasicModel.MonsterDefinition;
@@ -107,6 +109,31 @@ public class MonsterRandomMoveLimitTest
         Assert.That(monster.IsAllowedRandomMoveTarget(new Point(120, 120)), Is.True);
     }
 
+    /// <summary>
+    /// Tests that the monsters of an invasion take the limit from the game configuration, like the monsters of the maps.
+    /// </summary>
+    /// <param name="limit">The configured value of <see cref="GameConfiguration.LimitMonsterRandomMovesToSpawnArea"/>.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async ValueTask InvasionMonstersFollowTheConfigurationAsync(bool limit)
+    {
+        var gameContext = GameContextTestHelper.CreateGameContext();
+        gameContext.Configuration.LimitMonsterRandomMovesToSpawnArea = limit;
+        var monsterDefinition = new MonsterDefinition
+        {
+            Id = Guid.NewGuid(),
+            ObjectKind = NpcObjectKind.Monster,
+            MoveRange = MoveRange,
+        };
+        monsterDefinition.Attributes.Add(new MonsterAttribute { AttributeDefinition = Stats.MaximumHealth, Value = 100 });
+        var map = await gameContext.GetMapAsync(0).ConfigureAwait(false);
+
+        await new TestInvasionPlugIn().CreateMonstersForTestAsync(gameContext, map!, monsterDefinition, new Point(100, 100)).ConfigureAwait(false);
+
+        var monster = map!.GetAttackablesInRange(new Point(100, 100), 0).OfType<Monster>().Single(m => m.Definition == monsterDefinition);
+        Assert.That(monster.LimitRandomMovesToSpawnArea, Is.EqualTo(limit));
+    }
+
     private static async ValueTask<Monster> CreateMonsterAsync(byte x1, byte y1, byte x2, byte y2, INpcIntelligence? intelligence = null, IGameContext? gameContext = null, bool? limitRandomMoves = true)
     {
         gameContext ??= GameContextTestHelper.CreateGameContext();
@@ -135,5 +162,14 @@ public class MonsterRandomMoveLimitTest
             : new Monster(spawnArea, monsterDefinition, map, NullDropGenerator.Instance, intelligence ?? new Mock<INpcIntelligence>().Object, gameContext.PlugInManager, gameContext.PathFinderPool);
         monster.Position = new Point(x1, y1);
         return monster;
+    }
+
+    /// <summary>
+    /// An invasion which exposes the creation of its monsters for the test.
+    /// </summary>
+    private sealed class TestInvasionPlugIn : BaseInvasionPlugIn<PeriodicInvasionConfiguration>
+    {
+        public ValueTask CreateMonstersForTestAsync(IGameContext gameContext, GameMap map, MonsterDefinition monsterDefinition, Point position)
+            => this.CreateMonstersAsync(gameContext, NullLogger.Instance, map, monsterDefinition, 1, false, position.X, position.Y);
     }
 }
