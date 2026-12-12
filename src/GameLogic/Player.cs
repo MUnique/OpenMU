@@ -1452,9 +1452,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     public async ValueTask RemoveFromGameAsync()
     {
-        // A trade can't continue without this character; the partner gets its items back as with a cancel.
-        await this.CloseTradeIfNeededAsync().ConfigureAwait(false);
-
         if (this.Party is { } party)
         {
             await party.LeaveTemporarilyAsync(this).ConfigureAwait(false);
@@ -1470,6 +1467,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         await this._observerToWorldViewAdapter.ClearObservingObjectsListAsync().ConfigureAwait(false);
 
         await this._storages.RestoreTemporaryStorageItemsAsync().ConfigureAwait(false);
+
+        // A trade can't continue without this character; cancel it for the partner and restore its
+        // items. This happens after the storage restore above, so an in-progress trade still counts
+        // as one while its backup is restored.
+        await this.CloseTradeIfNeededAsync().ConfigureAwait(false);
 
         this.ClearOpenedNpc();
         this.ClearPartyInvitation();
