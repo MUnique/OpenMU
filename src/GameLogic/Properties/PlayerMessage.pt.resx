@@ -504,6 +504,30 @@
   <data name="SkipWaitNothingToSkip" xml:space="preserve">
     <value>Não há tempo de espera para pular. O evento já está em andamento.</value>
   </data>
+  <data name="TestRunNotPossibleNow" xml:space="preserve">
+    <value>Você não pode entrar em um teste agora. Saia primeiro do seu evento atual ou da guerra de guildas.</value>
+  </data>
+  <data name="TestRunLevelNotFoundFormat" xml:space="preserve">
+    <value>{0} não tem um nível {1} disponível.</value>
+  </data>
+  <data name="TestRunNoMatchingLevelFormat" xml:space="preserve">
+    <value>Nenhum nível de {0} corresponde ao nível do seu personagem {1}. Adicione o nível do evento ao comando, por exemplo /testevent ds 2 1.</value>
+  </data>
+  <data name="TestRunStillRunningFormat" xml:space="preserve">
+    <value>Seu teste anterior de {0} ainda não terminou. Tente novamente quando acabar.</value>
+  </data>
+  <data name="TestRunEnteredFormat" xml:space="preserve">
+    <value>Teste de {0}: faixa de nível {1}-{2}. Começa em {3} min.</value>
+  </data>
+  <data name="TestRunEnteredMasterClassFormat" xml:space="preserve">
+    <value>Teste de {0}: faixa de nível {1}-{2}, somente classe mestre. Começa em {3} min.</value>
+  </data>
+  <data name="TestRunUnknownEventFormat" xml:space="preserve">
+    <value>Evento desconhecido '{0}'. Use um destes: {1}.</value>
+  </data>
+  <data name="TestRunInvalidDelayFormat" xml:space="preserve">
+    <value>Atraso inválido '{0}'. Use minutos (2 ou 2m) ou segundos (90s), no máximo {1} minutos.</value>
+  </data>
   <data name="MiniGameForceRestartFormat" xml:space="preserve">
     <value>O evento {0} em andamento foi interrompido. Uma nova rodada começará em breve.</value>
   </data>

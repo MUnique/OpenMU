@@ -225,7 +225,10 @@ public abstract class MiniGameStartBasePlugIn<TConfiguration, TGameState> : Peri
 
     private static bool IsActive(MiniGameContext game)
     {
-        return !game.IsDisposed && !game.IsDisposing
+        // A game master's private test run is no run of the event: it must neither hold
+        // back the scheduled start nor make a force start report a running event.
+        return game.Definition is not GameMasterTestRunDefinition
+            && !game.IsDisposed && !game.IsDisposing
             && game.State is MiniGameState.Open or MiniGameState.Closed or MiniGameState.Playing;
     }
 

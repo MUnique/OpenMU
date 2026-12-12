@@ -23,7 +23,7 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
     /// The duration of the countdown message phase, which also acts as the minimum
     /// duration of the entering, game, and exit phases.
     /// </summary>
-    private static readonly TimeSpan CountdownMessageDuration = TimeSpan.FromSeconds(30);
+    internal static readonly TimeSpan CountdownMessageDuration = TimeSpan.FromSeconds(30);
 
     private readonly IGameContext _gameContext;
     private readonly IMapInitializer _mapInitializer;
@@ -882,6 +882,13 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
     private ValueTask NotifyPlugInsAsync<TPlugIn>(Func<TPlugIn, ValueTask> notify)
         where TPlugIn : class
     {
+        // The notified plug-ins announce the event to the public (event publisher,
+        // chatting bots). A game master's private test run isn't announced.
+        if (this.Definition is GameMasterTestRunDefinition)
+        {
+            return ValueTask.CompletedTask;
+        }
+
         return this._gameContext.PlugInManager.NotifyPlugInsAsync(notify, this.Logger);
     }
 

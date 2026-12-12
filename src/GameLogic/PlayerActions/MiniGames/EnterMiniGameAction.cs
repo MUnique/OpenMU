@@ -121,48 +121,34 @@ public class EnterMiniGameAction
             }
         }
 
-        var entrance = miniGameDefinition.Entrance ?? throw new InvalidOperationException("mini game entrance not defined");
         var miniGame = await player.GameContext.MiniGames.GetOrCreateAsync(miniGameDefinition, player).ConfigureAwait(false);
-
-        // Snapshot before entering: an event which disallows parties (Chaos Castle) kicks the
-        // entering player out of its party below, losing the knowledge of who was going to follow.
-        var partyBots = Bots.BotMiniGameHandler.SnapshotPartyBots(player);
-
-        var enterResult = await miniGame.TryEnterAsync(player).ConfigureAwait(false);
-        if (enterResult == EnterResult.Success)
-        {
-            if (entranceFee > 0)
-            {
-                player.TryRemoveMoney(entranceFee);
-            }
-
-            await this.ConsumeTicketItemAsync(ticketItem, player).ConfigureAwait(false);
-
-            if (!miniGameDefinition.AllowParty && player.Party is { } party)
-            {
-                await party.KickMySelfAsync(player).ConfigureAwait(false);
-            }
-
-            await player.MagicEffectList.ClearEffectsAfterDeathAsync().ConfigureAwait(false);
-
-            if (player.ShopStorage?.StoreOpen ?? false)
-            {
-                var storeCloseAction = new CloseStoreAction();
-                await storeCloseAction.CloseStoreAsync(player).ConfigureAwait(false);
-            }
-
-            await player.RemoveSummonAsync().ConfigureAwait(false);
-            await player.MagicEffectList.ClearEffectsAfterDeathAsync().ConfigureAwait(false);
-            await player.WarpToAsync(entrance).ConfigureAwait(false);
-
-            // The bots of the entering party leader follow them in (each checked against the same
-            // entry restrictions, no ticket needed - the leader's own ticket legitimizes the visit).
-            Bots.BotMiniGameHandler.BringPartyBotsAlong(player, partyBots, miniGameDefinition, miniGame);
-        }
-        else
+        var enterResult = await this.EnterAndWarpAsync(player, miniGameDefinition, miniGame, ticketItem, entranceFee).ConfigureAwait(false);
+        if (enterResult != EnterResult.Success)
         {
             await player.InvokeViewPlugInAsync<IShowMiniGameEnterResultPlugIn>(p => p.ShowResultAsync(miniGameType, enterResult)).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Enters a game master into a game of the event without the entry requirements of a
+    /// player: no ticket, no entrance fee, no level bracket, no master class, no map entry
+    /// requirements, no player killer state and no open entrance time window. It's meant to
+    /// test an event with the own character at any time. A successful entry does the same
+    /// as for a player.
+    /// </summary>
+    /// <param name="player">The game master's player.</param>
+    /// <param name="miniGameDefinition">The definition of the event level to enter.</param>
+    /// <param name="miniGame">The game to enter, created for <paramref name="miniGameDefinition"/>.</param>
+    /// <returns>The result of the entry.</returns>
+    internal async ValueTask<EnterResult> EnterWithoutRequirementsAsync(Player player, MiniGameDefinition miniGameDefinition, MiniGameContext miniGame)
+    {
+        if (player.CurrentMiniGame is not null
+            || player.GuildWarContext is { State: GuildWarState.Started or GuildWarState.Requested })
+        {
+            return EnterResult.Failed;
+        }
+
+        return await this.EnterAndWarpAsync(player, miniGameDefinition, miniGame, null, 0).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -197,6 +183,50 @@ public class EnterMiniGameAction
     private static bool IsJoinableRunningGame(Player player, MiniGameDefinition miniGameDefinition)
     {
         return player.GameContext.MiniGames.TryGetRunningMiniGame(miniGameDefinition, null)?.IsJoinable is true;
+    }
+
+    private async ValueTask<EnterResult> EnterAndWarpAsync(Player player, MiniGameDefinition miniGameDefinition, MiniGameContext miniGame, Item? ticketItem, int entranceFee)
+    {
+        var entrance = miniGameDefinition.Entrance ?? throw new InvalidOperationException("mini game entrance not defined");
+
+        // Snapshot before entering: an event which disallows parties (Chaos Castle) kicks the
+        // entering player out of its party below, losing the knowledge of who was going to follow.
+        var partyBots = Bots.BotMiniGameHandler.SnapshotPartyBots(player);
+
+        var enterResult = await miniGame.TryEnterAsync(player).ConfigureAwait(false);
+        if (enterResult != EnterResult.Success)
+        {
+            return enterResult;
+        }
+
+        if (entranceFee > 0)
+        {
+            player.TryRemoveMoney(entranceFee);
+        }
+
+        await this.ConsumeTicketItemAsync(ticketItem, player).ConfigureAwait(false);
+
+        if (!miniGameDefinition.AllowParty && player.Party is { } party)
+        {
+            await party.KickMySelfAsync(player).ConfigureAwait(false);
+        }
+
+        await player.MagicEffectList.ClearEffectsAfterDeathAsync().ConfigureAwait(false);
+
+        if (player.ShopStorage?.StoreOpen ?? false)
+        {
+            var storeCloseAction = new CloseStoreAction();
+            await storeCloseAction.CloseStoreAsync(player).ConfigureAwait(false);
+        }
+
+        await player.RemoveSummonAsync().ConfigureAwait(false);
+        await player.MagicEffectList.ClearEffectsAfterDeathAsync().ConfigureAwait(false);
+        await player.WarpToAsync(entrance).ConfigureAwait(false);
+
+        // The bots of the entering party leader follow them in (each checked against the same
+        // entry restrictions, no ticket needed - the leader's own ticket legitimizes the visit).
+        Bots.BotMiniGameHandler.BringPartyBotsAlong(player, partyBots, miniGameDefinition, miniGame);
+        return EnterResult.Success;
     }
 
     private bool CheckPlayerKillState(MiniGameDefinition miniGameDefinition, Player player)
