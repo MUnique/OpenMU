@@ -76,6 +76,53 @@ internal class ServerPortOffsetTest
     }
 
     /// <summary>
+    /// Tests that the offset isn't applied again when a backup is restored through the setup service,
+    /// because a backup of an instance with an offset already contains the moved ports.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Test]
+    public async ValueTask OffsetIsNotAppliedAgainAfterBackupRestoreAsync()
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        var setupService = new SetupService(contextProvider, new PlugInManager(null, NullLoggerFactory.Instance, null, null));
+        ServerPortOffset.ApplyAfterReinitialization(setupService, contextProvider, 100);
+
+        await setupService.CreateDatabaseAsync(
+            async () =>
+            {
+                using var context = contextProvider.CreateNewConfigurationContext();
+                await FillContextAsync(context, 44505).ConfigureAwait(false);
+            },
+            restoresBackup: true).ConfigureAwait(false);
+
+        using var resultContext = contextProvider.CreateNewConfigurationContext();
+        var connectServer = (await resultContext.GetAsync<ConnectServerDefinition>().ConfigureAwait(false)).Single();
+        Assert.That(connectServer.ClientListenerPort, Is.EqualTo(44505));
+    }
+
+    /// <summary>
+    /// Tests that the offset isn't applied again when a snapshot is restored through the setup service.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Test]
+    public async ValueTask OffsetIsNotAppliedAgainAfterSnapshotRestoreAsync()
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        var setupService = new SetupService(contextProvider, new PlugInManager(null, NullLoggerFactory.Instance, null, null));
+        ServerPortOffset.ApplyAfterReinitialization(setupService, contextProvider, 100);
+
+        await setupService.RestoreDatabaseAsync(async () =>
+        {
+            using var context = contextProvider.CreateNewConfigurationContext();
+            await FillContextAsync(context, 44505).ConfigureAwait(false);
+        }).ConfigureAwait(false);
+
+        using var resultContext = contextProvider.CreateNewConfigurationContext();
+        var connectServer = (await resultContext.GetAsync<ConnectServerDefinition>().ConfigureAwait(false)).Single();
+        Assert.That(connectServer.ClientListenerPort, Is.EqualTo(44505));
+    }
+
+    /// <summary>
     /// Tests the parsing of the start parameter.
     /// </summary>
     /// <param name="parameter">The start parameter.</param>
@@ -104,10 +151,15 @@ internal class ServerPortOffsetTest
         return context;
     }
 
-    private static async ValueTask FillContextAsync(IContext context)
+    private static ValueTask FillContextAsync(IContext context)
+    {
+        return FillContextAsync(context, 44405);
+    }
+
+    private static async ValueTask FillContextAsync(IContext context, int connectServerPort)
     {
         var connectServer = context.CreateNew<ConnectServerDefinition>();
-        connectServer.ClientListenerPort = 44405;
+        connectServer.ClientListenerPort = connectServerPort;
 
         var gameServer = context.CreateNew<GameServerDefinition>();
         var endpoint = context.CreateNew<GameServerEndpoint>();

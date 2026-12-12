@@ -64,6 +64,8 @@ public static class ServerPortOffset
     /// <param name="offset">The offset which is added to every port.</param>
     /// <remarks>
     /// Subscribe before the server containers, which restart the servers when the data got initialized.
+    /// Restored backups and snapshots keep their ports: a backup of an instance with an offset
+    /// already contains the moved ports, so adding the offset again would move them twice.
     /// </remarks>
     public static void ApplyAfterReinitialization(SetupService setupService, IPersistenceContextProvider contextProvider, int offset)
     {
@@ -74,6 +76,11 @@ public static class ServerPortOffset
 
         setupService.DatabaseInitialized += async () =>
         {
+            if (setupService.IsDataRestoredFromBackup)
+            {
+                return;
+            }
+
             using var context = contextProvider.CreateNewConfigurationContext();
             await ApplyAsync(context, offset).ConfigureAwait(false);
         };
