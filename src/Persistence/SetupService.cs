@@ -175,7 +175,7 @@ public class SetupService
     /// <param name="dataInitialization">The data initialization action.</param>
     public Task CreateDatabaseAsync(Func<Task> dataInitialization)
     {
-        return this.CreateDatabaseAsync(dataInitialization, false);
+        return this.CreateDatabaseAsync(dataInitialization, false).AsTask();
     }
 
     /// <summary>
@@ -184,7 +184,7 @@ public class SetupService
     /// <param name="dataInitialization">The data initialization action.</param>
     /// <param name="restoresBackup">If set to <c>true</c>, the <paramref name="dataInitialization"/> restores a backup
     /// instead of creating new data, see <see cref="IsDataRestoredFromBackup"/>.</param>
-    public async Task CreateDatabaseAsync(Func<Task> dataInitialization, bool restoresBackup)
+    public async ValueTask CreateDatabaseAsync(Func<Task> dataInitialization, bool restoresBackup)
     {
         if (this.DatabaseInitializing is { } initializingHandler)
         {
