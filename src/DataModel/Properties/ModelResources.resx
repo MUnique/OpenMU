@@ -4681,6 +4681,12 @@
   <data name="MonsterSpawnArea_MaximumHealthOverride_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Caption" xml:space="preserve">
+    <value>Respawn Delay Override</value>
+  </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Description" xml:space="preserve">
+    <value>The respawn delay of the monsters of this spawn area. If empty, the respawn delay of the monster definition applies.</value>
+  </data>
   <data name="NpcObjectKind_TypeCaption" xml:space="preserve">
     <value>Npc Object Kind</value>
   </data>

@@ -2076,6 +2076,12 @@
   <data name="MonsterSpawnArea_MaximumHealthOverride_Caption" xml:space="preserve">
     <value>Überschreibung des maximalen Lebens</value>
   </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Caption" xml:space="preserve">
+    <value>Überschreibung der Respawn-Verzögerung</value>
+  </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Description" xml:space="preserve">
+    <value>Die Respawn-Verzögerung der Monster dieses Spawn-Bereichs. Wenn leer, gilt die Respawn-Verzögerung der Monster-Definition.</value>
+  </data>
   <data name="NpcObjectKind_TypeCaption" xml:space="preserve">
     <value>NPC-Objektart</value>
   </data>

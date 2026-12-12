@@ -4067,6 +4067,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<short>("Quantity")
                         .HasColumnType("smallint");
 
+                    b.Property<TimeSpan?>("RespawnDelayOverride")
+                        .HasColumnType("interval");
+
                     b.Property<int>("SpawnTrigger")
                         .HasColumnType("integer");
 
