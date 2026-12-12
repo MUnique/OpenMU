@@ -385,7 +385,7 @@ and the Visual Studio threading analyzers, configured in
 [`src/Directory.Build.props`](../src/Directory.Build.props) and
 [`src/.editorconfig`](../src/.editorconfig). **A change must not introduce any
 new build warnings — including analyzer warnings (SA, CA, CS, VSTHRD, etc.).**
-Build the solution (`dotnet build src/MUnique.OpenMU.sln`) after your change and
+Build the solution (`dotnet build src/MUnique.OpenMU.slnx`) after your change and
 verify the warning count did not increase. Fix every finding rather than
 suppressing it; if a suppression is genuinely right, explain why in a comment.
 Do not ignore, defer, or `#pragma warning disable` a warning without

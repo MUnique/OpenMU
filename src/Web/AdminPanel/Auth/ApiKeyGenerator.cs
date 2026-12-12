@@ -17,7 +17,7 @@ public static class ApiKeyGenerator
     /// Gets the prefix of every generated key, so it can be recognized as one, e.g. in a log or a
     /// secret scanner.
     /// </summary>
-    public static string KeyPrefix => "omu_";
+    public static string KeyPrefix => ApiKeyAuthenticationDefaults.KeyPrefix;
 
     /// <summary>
     /// Gets the number of leading characters of a key which are stored in plain text, so a key can be

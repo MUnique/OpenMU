@@ -68,6 +68,7 @@ public sealed class McpIntegrationTests : System.IDisposable
         {
             ["AdminPanel:Mcp:Enabled"] = "true",
             ["AdminPanel:Mcp:ReadOnly"] = this.EnableWrites ? "false" : "true",
+            ["AdminPanel:Mcp:TrustedNetworks:0"] = "198.51.100.0/24",
             ["AdminPanel:Auth:DataProtectionKeyPath"] = Path.Combine(Path.GetTempPath(), "openmu-mcp-test-keys"),
         });
         this._keys = new InMemoryApiKeyRepository();
@@ -409,6 +410,37 @@ public sealed class McpIntegrationTests : System.IDisposable
         anonymous.Headers.Add("X-Forwarded-Proto", scheme);
         using var anonymousResponse = await this._http.SendAsync(anonymous).ConfigureAwait(false);
         Assert.That(anonymousResponse.StatusCode, Is.EqualTo(expected == HttpStatusCode.OK ? HttpStatusCode.Unauthorized : HttpStatusCode.Forbidden));
+    }
+
+    /// <summary>
+    /// Plain HTTP is accepted from a configured trusted network (e.g. the gateway of a container network),
+    /// also as an IPv4-mapped IPv6 address, but not from other networks.
+    /// </summary>
+    [TestCase("198.51.100.1", HttpStatusCode.OK)]
+    [TestCase("::ffff:198.51.100.1", HttpStatusCode.OK)]
+    [TestCase("198.51.101.1", HttpStatusCode.Forbidden)]
+    public async ValueTask AcceptsPlainHttpFromTrustedNetworksAsync(string remoteAddress, HttpStatusCode expected)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/mcp");
+        request.Headers.Add("X-Test-Remote-IP", remoteAddress);
+        request.Headers.Add("X-Api-Key", ViewerKey);
+        request.Headers.Accept.ParseAdd("application/json, text/event-stream");
+        request.Content = JsonContent.Create(new { jsonrpc = "2.0", id = 1, method = "ping" });
+        using var response = await this._http.SendAsync(request).ConfigureAwait(false);
+        Assert.That(response.StatusCode, Is.EqualTo(expected));
+    }
+
+    /// <summary>A trusted network which isn't in CIDR notation stops the start instead of being ignored.</summary>
+    [Test]
+    public void RejectsInvalidTrustedNetwork()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["AdminPanel:Mcp:Enabled"] = "true",
+            ["AdminPanel:Mcp:TrustedNetworks:0"] = "172.16.0.0/40",
+        }).Build();
+
+        Assert.That(() => new ServiceCollection().AddAdminMcp(configuration), Throws.ArgumentException);
     }
 
     /// <summary>Configuration reads use the panel's current cached owner, including its identifiers.</summary>

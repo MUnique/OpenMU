@@ -4,8 +4,6 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
-using MUnique.OpenMU.GameLogic.Views.Party;
-
 /// <summary>
 /// Manages party creation and tracks character-to-party membership for member reconnection.
 /// </summary>
@@ -66,9 +64,8 @@ public sealed class PartyManager : IPartyManager
 
         await party.ReplaceMemberAsync(snapshot, member).ConfigureAwait(false);
 
-        // Send the full party state to the rejoined player since they missed updates while offline.
-        await member.InvokeViewPlugInAsync<IUpdatePartyListPlugIn>(p => p.UpdatePartyListAsync()).ConfigureAwait(false);
-        await member.InvokeViewPlugInAsync<IPartyHealthViewPlugIn>(p => p.UpdatePartyHealthAsync()).ConfigureAwait(false);
+        // The member missed the updates while it was offline.
+        await party.SendStateToAsync(member).ConfigureAwait(false);
     }
 
     /// <inheritdoc />

@@ -23,7 +23,8 @@ public sealed class PartyAutoRejoinPlugIn : IPlayerStateChangedPlugIn
     /// <inheritdoc />
     public async ValueTask PlayerStateChangedAsync(Player player, State previousState, State currentState)
     {
-        if (currentState != PlayerState.EnteredWorld)
+        // Only when entering the game.
+        if (previousState != PlayerState.CharacterSelection || currentState != PlayerState.EnteredWorld)
         {
             return;
         }

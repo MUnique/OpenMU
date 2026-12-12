@@ -2842,4 +2842,112 @@
   <data name="Quests" xml:space="preserve">
     <value>Quests</value>
   </data>
+  <data name="ApiKeyValidForDays" xml:space="preserve">
+    <value>Valid for (days, 0 = never expires)</value>
+  </data>
+  <data name="ApiKeyOwnerLoginName" xml:space="preserve">
+    <value>Owner (login name of an admin user, optional)</value>
+  </data>
+  <data name="ApiKeyOwnerNotFound" xml:space="preserve">
+    <value>There is no admin user with the login name '{0}'.</value>
+  </data>
+  <data name="ApiKeyOwnerLacksRole" xml:space="preserve">
+    <value>The admin user '{0}' doesn't have the role of the key. A key can't have more rights than its owner.</value>
+  </data>
+  <data name="ApiKeyOwner" xml:space="preserve">
+    <value>Owner</value>
+  </data>
+  <data name="ApiKeyExpiresAt" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="ApiKeyNeverExpires" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="ApiKeyExpired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="ApiKeyExpiresSoon" xml:space="preserve">
+    <value>Expires soon</value>
+  </data>
+  <data name="ApiKeyExpiringKeysHint" xml:space="preserve">
+    <value>Some keys are expired or expire within 14 days. Create a new key for the application in time and delete the old one afterwards.</value>
+  </data>
+  <data name="AgentConnections" xml:space="preserve">
+    <value>Agent connections</value>
+  </data>
+  <data name="AgentConnectionsDescription" xml:space="preserve">
+    <value>AI agents which are connected to the admin panel with the account of a user. An agent can use the MCP tools with the role it was granted, until the connection expires or is revoked.</value>
+  </data>
+  <data name="AgentConnectionsHint" xml:space="preserve">
+    <value>AI agents, like Claude, can be connected to the admin panel with your account. Here you see and revoke them.</value>
+  </data>
+  <data name="AgentNoConnections" xml:space="preserve">
+    <value>No agent is connected.</value>
+  </data>
+  <data name="AgentClient" xml:space="preserve">
+    <value>Agent</value>
+  </data>
+  <data name="AgentUser" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="AgentRole" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="AgentAllTools" xml:space="preserve">
+    <value>All tools of the role</value>
+  </data>
+  <data name="AgentConnectedAt" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="AgentExpiresAt" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="AgentRevoke" xml:space="preserve">
+    <value>Revoke</value>
+  </data>
+  <data name="AgentRevokeQuestion" xml:space="preserve">
+    <value>Revoke the connection of {0}? The agent can't access the admin panel anymore.</value>
+  </data>
+  <data name="AgentRevoked" xml:space="preserve">
+    <value>The connection was revoked.</value>
+  </data>
+  <data name="AgentConsentTitle" xml:space="preserve">
+    <value>Connect an AI agent</value>
+  </data>
+  <data name="AgentConsentQuestion" xml:space="preserve">
+    <value>{0} wants to access this admin panel on your behalf.</value>
+  </data>
+  <data name="AgentConsentClientId" xml:space="preserve">
+    <value>Client ID</value>
+  </data>
+  <data name="AgentConsentRedirect" xml:space="preserve">
+    <value>After your decision, you'll be redirected to</value>
+  </data>
+  <data name="AgentConsentWarning" xml:space="preserve">
+    <value>Only allow it if you just started the connection in this agent yourself. The agent can use the allowed tools with the selected role, until the connection expires or you revoke it on the agent connections page.</value>
+  </data>
+  <data name="AgentConsentRole" xml:space="preserve">
+    <value>Role of the agent</value>
+  </data>
+  <data name="AgentConsentAllow" xml:space="preserve">
+    <value>Allow</value>
+  </data>
+  <data name="AgentConsentDeny" xml:space="preserve">
+    <value>Deny</value>
+  </data>
+  <data name="AgentConsentInvalid" xml:space="preserve">
+    <value>The authorization request is invalid or expired. Please start the connection in your agent again.</value>
+  </data>
+  <data name="AgentConsentTwoFactorRequired" xml:space="preserve">
+    <value>You need to set up two-factor authentication before you can connect an agent.</value>
+  </data>
+  <data name="AgentConsentNotAStoredUser" xml:space="preserve">
+    <value>This login can't connect agents. Please log in with a user which is managed in the admin panel.</value>
+  </data>
+  <data name="AgentConsentNoGrantableRole" xml:space="preserve">
+    <value>Your user has no role which can access the MCP endpoint.</value>
+  </data>
+  <data name="AgentToolGroups" xml:space="preserve">
+    <value>Allowed MCP tools</value>
+  </data>
 </root>

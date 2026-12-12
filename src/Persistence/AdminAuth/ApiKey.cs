@@ -59,6 +59,20 @@ public class ApiKey
     /// </summary>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
+    /// <summary>
+    /// Gets or sets the date and time (UTC) after which this key is rejected, or <c>null</c> if it doesn't expire.
+    /// </summary>
+    public DateTime? ExpiresAt { get; set; }
+
+    /// <summary>
+    /// Gets or sets the identifier of the <see cref="AdminUser"/> which owns this key, or <c>null</c> if it belongs to no user.
+    /// </summary>
+    /// <remarks>
+    /// The roles of an owned key are capped at the current roles of its owner, and the key stops
+    /// working when the owner is disabled or deleted.
+    /// </remarks>
+    public Guid? OwnerUserId { get; set; }
+
     /// <inheritdoc />
     public override string ToString() => this.Name;
 }
