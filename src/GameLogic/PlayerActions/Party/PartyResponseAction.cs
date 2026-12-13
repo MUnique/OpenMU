@@ -18,59 +18,75 @@ public class PartyResponseAction
     /// <param name="accepted">if set to <c>true</c> the player accepted the party request of <see cref="IPartyMember.LastPartyRequester"/>.</param>
     public async ValueTask HandleResponseAsync(Player player, bool accepted)
     {
-        if (player.PlayerState.CurrentState != PlayerState.PartyRequest)
+        IPartyMember? partyRequester;
+        await using (var context = await player.PlayerState.TryBeginAdvanceToAsync(
+            PlayerState.EnteredWorld,
+            () => player.PlayerState.CurrentState == PlayerState.PartyRequest).ConfigureAwait(false))
         {
-            player.LastPartyRequester = null;
-            return;
+            if (!context.Allowed)
+            {
+                if (player.PlayerState.CurrentState != PlayerState.PartyRequest)
+                {
+                    player.ClearPartyInvitation();
+                }
+
+                return;
+            }
+
+            partyRequester = player.LastPartyRequester;
+            player.ClearPartyInvitation();
         }
 
-        if (player.LastPartyRequester is null)
+        if (!player.IsAlive || partyRequester is null)
         {
             return;
         }
-
-        await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
 
         if (!accepted)
         {
-            player.LastPartyRequester = null;
             return;
         }
 
         if (player.Party != null)
         {
-            player.LastPartyRequester = null;
+            return;
+        }
+
+        if (!partyRequester.IsConnected || partyRequester is Player { IsAlive: false })
+        {
             return;
         }
 
         if (player.CurrentMiniGame?.Definition.AllowParty is false)
         {
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.PartyNotPossibleDuringEvent)).ConfigureAwait(false);
-            player.LastPartyRequester = null;
             return;
         }
 
         // Checked again, because the players could have changed in the meantime, e.g. their gens.
-        if (player.LastPartyRequester is Player requester
+        if (partyRequester is Player requester
             && await PartyRequestAction.IsPartyDeniedAsync(requester, player).ConfigureAwait(false))
         {
-            player.LastPartyRequester = null;
             return;
         }
 
-        if (player.LastPartyRequester.Party != null)
+        // The invitation was cleared above, so a newer request may have arrived while the check awaited.
+        // This response belongs to the old request and must not complete the new one.
+        if (player.PendingPartyInvitation is not null || player.LastPartyRequester is not null)
         {
-            // The Requester got a party already, so add him to his party
-            await player.LastPartyRequester.Party.AddAsync(player).ConfigureAwait(false);
+            return;
+        }
+
+        if (partyRequester.Party != null)
+        {
+            // The requester already has a party; add the accepting player to it.
+            await partyRequester.Party.AddAsync(player).ConfigureAwait(false);
         }
         else
         {
-            var master = player.LastPartyRequester;
             var party = player.GameContext.PartyManager.CreateParty();
-            await party.AddAsync(master).ConfigureAwait(false);
+            await party.AddAsync(partyRequester).ConfigureAwait(false);
             await party.AddAsync(player).ConfigureAwait(false);
         }
-
-        player.LastPartyRequester = null;
     }
 }

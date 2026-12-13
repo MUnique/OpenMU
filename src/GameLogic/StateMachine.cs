@@ -62,6 +62,15 @@ public class StateMachine
     public bool Finished => this.CurrentState?.PossibleTransitions is null || this.CurrentState.PossibleTransitions.Count == 0;
 
     /// <summary>
+    /// Acquires the state-transition lock without starting a state transition.
+    /// </summary>
+    /// <returns>A disposable handle that releases the lock.</returns>
+    public async ValueTask<IDisposable> LockAsync()
+    {
+        return await this._asyncLock.LockAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Tries to advance the state to <paramref name="nextState"/>.
     /// </summary>
     /// <param name="nextState">The state to advance to.</param>
@@ -110,6 +119,30 @@ public class StateMachine
         };
 
         return context;
+    }
+
+    /// <summary>
+    /// Tries to start a "transaction" to advance the state to <paramref name="nextState"/>, additionally
+    /// requiring the <paramref name="guard"/> to be true.
+    /// </summary>
+    /// <param name="nextState">The state to advance to.</param>
+    /// <param name="guard">The additional condition, evaluated while the transition lock is held.</param>
+    /// <returns>The state change context. On disposal of this object, the state change is getting completed.</returns>
+    public async ValueTask<StateChangeContext> TryBeginAdvanceToAsync(State nextState, Func<bool> guard)
+    {
+        var context = await this.TryBeginAdvanceToAsync(nextState).ConfigureAwait(false);
+        try
+        {
+            context.Allowed &= guard();
+            return context;
+        }
+        catch
+        {
+            // The guard runs while the lock is held. Release it without performing the change.
+            context.Allowed = false;
+            await context.DisposeAsync().ConfigureAwait(false);
+            throw;
+        }
     }
 
     /// <summary>

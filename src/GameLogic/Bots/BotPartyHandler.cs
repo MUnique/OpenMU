@@ -68,7 +68,7 @@ internal static class BotPartyHandler
 
         // Blocks a second concurrent inviter (the request action treats a set requester like a busy
         // player) and is cleared again when the invitation is answered or dropped.
-        bot.LastPartyRequester = requester;
+        bot.BeginPartyInvitation(requester);
         bot.PendingPartyInvite = new PendingPartyInvite(requester, DateTime.UtcNow + delay);
 
         // The same feedback a human invitee's request flow gives, so the inviter knows it went out.
@@ -97,7 +97,7 @@ internal static class BotPartyHandler
             }
             finally
             {
-                bot.LastPartyRequester = null;
+                bot.ClearPartyInvitation();
             }
         }
 

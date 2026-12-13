@@ -55,7 +55,7 @@ public class EnterMarketPlaceAction
             return;
         }
 
-        player.OpenedNpc = null;
+        player.ClearOpenedNpc();
         await player.WarpToAsync(targetGate).ConfigureAwait(false);
     }
 }

@@ -51,7 +51,7 @@ public sealed class CastleSiegeHuntZoneEnterAction
             return false;
         }
 
-        player.OpenedNpc = null;
+        player.ClearOpenedNpc();
         await player.WarpToAsync(targetGate).ConfigureAwait(false);
         return true;
     }

@@ -47,7 +47,7 @@ internal class ImperialGuardianEnterRequestHandlerPlugIn : ISubPacketHandlerPlug
         if (player.CurrentMiniGame is not null)
         {
             // The client closes the window when it changes the map, so the player isn't at Jerint anymore.
-            player.OpenedNpc = null;
+            player.ClearOpenedNpc();
         }
     }
 }
