@@ -105,6 +105,12 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
         return (null, items, ApplyCraftingBonus(successRate, player.Attributes?[Stats.CraftingBonusPercentage] ?? 0), price);
     }
 
+    /// <inheritdoc/>
+    public (byte SuccessRate, int Price)? GetPreview(Player player)
+    {
+        return this.GetRequiredItemsAndPrice(player) is (null, _, var successRate, var price) ? (successRate, price) : null;
+    }
+
     /// <summary>
     /// Applies the <see cref="Stats.CraftingBonusPercentage"/> of the player to the success rate of a crafting.
     /// </summary>
