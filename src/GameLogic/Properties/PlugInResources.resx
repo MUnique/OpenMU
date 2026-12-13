@@ -2486,4 +2486,28 @@
   <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
     <value>Delay until the gate warps</value>
   </data>
+  <data name="TopDamageTrackingPlugIn_Name" xml:space="preserve">
+    <value>Top damage tracking</value>
+  </data>
+  <data name="TopDamageTrackingPlugIn_Description" xml:space="preserve">
+    <value>Remembers the damage which players deal to the configured monsters, and logs the player who dealt the most damage when one of them dies.</value>
+  </data>
+  <data name="TopDamageTrackingPlugInConfiguration_Settings_Caption" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="TopDamageTrackingPlugInConfiguration_MonsterNumbers_Caption" xml:space="preserve">
+    <value>Monster numbers</value>
+  </data>
+  <data name="TopDamageSettings_MaximumAttackers_Caption" xml:space="preserve">
+    <value>Maximum number of attackers</value>
+  </data>
+  <data name="TopDamageSettings_MaximumDistance_Caption" xml:space="preserve">
+    <value>Maximum distance</value>
+  </data>
+  <data name="TopDamageSettings_LastHitMaximumAge_Caption" xml:space="preserve">
+    <value>Maximum age of the last hit</value>
+  </data>
+  <data name="TopDamageSettings_IsPartyPooled_Caption" xml:space="preserve">
+    <value>Party damage is pooled</value>
+  </data>
 </root>
