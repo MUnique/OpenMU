@@ -720,6 +720,12 @@
   <data name="GameConfiguration_ClampMoneyOnPickup_Caption" xml:space="preserve">
     <value>Geld beim Aufheben begrenzen</value>
   </data>
+  <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Caption" xml:space="preserve">
+    <value>Zufällige Monsterbewegungen auf Spawn-Bereich begrenzen</value>
+  </data>
+  <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Description" xml:space="preserve">
+    <value>Wenn aktiviert, bleiben sich zufällig bewegende Monster innerhalb ihres Bewegungsbereichs um ihren Spawn-Bereich. Standardmäßig wandern sie frei umher und können weggelockt werden, wie im Originalspiel.</value>
+  </data>
   <data name="GameConfiguration_ExperienceFormula_Caption" xml:space="preserve">
     <value>Erfahrungsformel</value>
   </data>

@@ -1543,6 +1543,12 @@
   <data name="GameConfiguration_ClampMoneyOnPickup_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Caption" xml:space="preserve">
+    <value>Limit Monster Random Moves To Spawn Area</value>
+  </data>
+  <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Description" xml:space="preserve">
+    <value>When enabled, randomly moving monsters stay within their move range around their spawn area. By default, they wander freely and can be lured away, like in the original game.</value>
+  </data>
   <data name="GameConfiguration_ExperienceFormula_Caption" xml:space="preserve">
     <value>Experience Formula</value>
   </data>
