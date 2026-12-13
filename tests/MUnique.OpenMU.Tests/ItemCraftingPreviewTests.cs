@@ -77,6 +77,53 @@ public class ItemCraftingPreviewTests
             .Verify(p => p.ShowCraftingPreviewAsync(crafting, (byte)(SuccessRate + 5), Price), Times.Once);
     }
 
+    /// <summary>
+    /// Tests that a crafting whose handler isn't a <see cref="BaseItemCraftingHandler"/>, but has its own preview,
+    /// shows that preview.
+    /// </summary>
+    [Test]
+    public async ValueTask CustomHandlerShowsItsPreviewAsync()
+    {
+        var (player, crafting, ingredient) = await PrepareAsync(typeof(PreviewingCraftingHandler)).ConfigureAwait(false);
+
+        await new MoveItemAction().MoveItemAsync(player, ingredient.ItemSlot, Storages.Inventory, 0, Storages.ChaosMachine).ConfigureAwait(false);
+
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IShowItemCraftingPreviewPlugIn>()!)
+            .Verify(p => p.ShowCraftingPreviewAsync(crafting, SuccessRate, Price), Times.Once);
+    }
+
+    /// <summary>
+    /// Tests that a crafting whose handler has no preview is still shown when its required items are in the dialog,
+    /// with a success rate and price of 0, so that the client doesn't refuse a crafting which the server would do.
+    /// </summary>
+    [Test]
+    public async ValueTask HandlerWithoutPreviewShowsTheCraftingWithoutRateAndPriceAsync()
+    {
+        var (player, crafting, ingredient) = await PrepareAsync(typeof(NonPreviewingCraftingHandler)).ConfigureAwait(false);
+
+        await new MoveItemAction().MoveItemAsync(player, ingredient.ItemSlot, Storages.Inventory, 0, Storages.ChaosMachine).ConfigureAwait(false);
+
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IShowItemCraftingPreviewPlugIn>()!)
+            .Verify(p => p.ShowCraftingPreviewAsync(crafting, 0, 0), Times.Once);
+    }
+
+    /// <summary>
+    /// Tests that a crafting whose handler has no preview shows no crafting when its required items are missing.
+    /// </summary>
+    [Test]
+    public async ValueTask HandlerWithoutPreviewShowsNoCraftingWithoutItsItemsAsync()
+    {
+        var (player, _, ingredient) = await PrepareAsync(typeof(NonPreviewingCraftingHandler)).ConfigureAwait(false);
+        var moveAction = new MoveItemAction();
+        var inventorySlot = ingredient.ItemSlot;
+        await moveAction.MoveItemAsync(player, inventorySlot, Storages.Inventory, 0, Storages.ChaosMachine).ConfigureAwait(false);
+
+        await moveAction.MoveItemAsync(player, 0, Storages.ChaosMachine, inventorySlot, Storages.Inventory).ConfigureAwait(false);
+
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IShowItemCraftingPreviewPlugIn>()!)
+            .Verify(p => p.ShowCraftingPreviewAsync(null, 0, 0), Times.Once);
+    }
+
     private static NonPlayerCharacter CreateCraftingNpc(ItemCrafting crafting)
     {
         var definition = new Mock<MonsterDefinition>();
@@ -97,7 +144,7 @@ public class ItemCraftingPreviewTests
         return item.Object;
     }
 
-    private static async ValueTask<(Player Player, ItemCrafting Crafting, Item Ingredient)> PrepareAsync()
+    private static async ValueTask<(Player Player, ItemCrafting Crafting, Item Ingredient)> PrepareAsync(Type? handlerType = null)
     {
         var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         var ingredient = CreateItem();
@@ -105,7 +152,7 @@ public class ItemCraftingPreviewTests
         var crafting = new ItemCrafting
         {
             Number = CraftingNumber,
-            ItemCraftingHandlerClassName = typeof(OneItemCraftingHandler).AssemblyQualifiedName!,
+            ItemCraftingHandlerClassName = (handlerType ?? typeof(OneItemCraftingHandler)).AssemblyQualifiedName!,
         };
 
         await new TalkNpcAction().TalkToNpcAsync(player, CreateCraftingNpc(crafting)).ConfigureAwait(false);
@@ -140,6 +187,50 @@ public class ItemCraftingPreviewTests
         {
             Assert.Fail($"A preview must not craft, but {player.SelectedCharacter?.Name} crafted {requiredItems.Count} items into socket slot {socketSlot} with a success rate of {successRate} %.");
             return ValueTask.FromResult(new List<Item>());
+        }
+    }
+
+    /// <summary>
+    /// A crafting which isn't a <see cref="BaseItemCraftingHandler"/> and requires any item in the crafting dialog.
+    /// </summary>
+    private sealed class NonPreviewingCraftingHandler : IItemCraftingHandler
+    {
+        /// <inheritdoc />
+        public ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot)
+        {
+            Assert.Fail($"A preview must not craft, but {player.SelectedCharacter?.Name} crafted into socket slot {socketSlot}.");
+            return ValueTask.FromResult<(CraftingResult, Item?)>((CraftingResult.Failed, null));
+        }
+
+        /// <inheritdoc />
+        public CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
+        {
+            var itemsInDialog = player.TemporaryStorage?.Items.ToList() ?? [];
+            items = itemsInDialog.Count > 0
+                ? [new CraftingRequiredItemLink(itemsInDialog, new ItemCraftingRequiredItem())]
+                : [];
+            successRateByItems = SuccessRate;
+            return items.Count > 0 ? null : CraftingResult.IncorrectMixItems;
+        }
+    }
+
+    /// <summary>
+    /// A crafting which isn't a <see cref="BaseItemCraftingHandler"/>, but has its own preview.
+    /// </summary>
+    private sealed class PreviewingCraftingHandler : IItemCraftingHandler
+    {
+        private readonly NonPreviewingCraftingHandler _items = new();
+
+        /// <inheritdoc />
+        public ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot) => this._items.DoMixAsync(player, socketSlot);
+
+        /// <inheritdoc />
+        public CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems) => this._items.TryGetRequiredItems(player, out items, out successRateByItems);
+
+        /// <inheritdoc />
+        public (byte SuccessRate, int Price)? GetPreview(Player player)
+        {
+            return this.TryGetRequiredItems(player, out _, out _) is null ? (SuccessRate, Price) : null;
         }
     }
 }
