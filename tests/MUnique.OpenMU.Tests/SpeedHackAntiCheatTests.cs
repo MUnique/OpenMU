@@ -96,6 +96,32 @@ public class SpeedHackAntiCheatTests
     }
 
     /// <summary>
+    /// Tests that a walk which another validation plugin already rejected stays rejected,
+    /// even if the speed hack check itself finds no violation. The plugin point calls all
+    /// active plugins, in the order in which they were activated.
+    /// </summary>
+    [Test]
+    public async Task TestCleanWalkCheckKeepsRejectionOfAnotherPlugInAsync()
+    {
+        var player = await CreatePlayerWithSpeedAttributesAsync().ConfigureAwait(false);
+        player.Position = StartPoint;
+        var plugin = player.GameContext.FeaturePlugIns.GetPlugIn<SpeedHackDetectPlugIn>()!;
+        var targetPoint = new Point((byte)(StartPoint.X + 1), StartPoint.Y);
+        WalkingStep[] steps = [new() { From = StartPoint, To = targetPoint, Direction = Direction.East }];
+
+        var allowedArgs = new WalkRequestValidationArgs();
+        await plugin.ValidateWalkRequestAsync(player, steps, allowedArgs).ConfigureAwait(false);
+        var rejectedArgs = new WalkRequestValidationArgs { IsWalkAllowed = false };
+        await plugin.ValidateWalkRequestAsync(player, steps, rejectedArgs).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(allowedArgs.IsWalkAllowed, Is.True);
+            Assert.That(rejectedArgs.IsWalkAllowed, Is.False);
+        });
+    }
+
+    /// <summary>
     /// Tests that the tolerated distance of a position reported by a standing player follows the
     /// configured walk start offset, but is never smaller than the next tile.
     /// </summary>
