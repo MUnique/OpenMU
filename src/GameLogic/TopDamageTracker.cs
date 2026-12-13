@@ -99,7 +99,7 @@ public sealed class TopDamageTracker
                     }
                 }
 
-                entry = new Entry(player);
+                entry = new Entry(player, now);
                 entries.Add(entry);
             }
 
@@ -200,12 +200,12 @@ public sealed class TopDamageTracker
                && (int)player.Position.EuclideanDistanceTo(target.Position) <= this.Settings.MaximumDistance;
     }
 
-    private sealed class Entry(Player player)
+    private sealed class Entry(Player player, DateTime firstHit)
     {
         public Player Player { get; } = player;
 
         public long Damage { get; set; }
 
-        public DateTime LastHit { get; set; }
+        public DateTime LastHit { get; set; } = firstHit;
     }
 }
