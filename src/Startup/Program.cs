@@ -34,6 +34,7 @@ using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework.Json;
+using MUnique.OpenMU.Persistence.Initialization;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.Persistence.Initialization.Version075;
 using MUnique.OpenMU.Persistence.InMemory;
@@ -310,6 +311,21 @@ internal sealed class Program : IDisposable
         return plugInManager;
     }
 
+    private static async ValueTask ApplyPortOffsetAsync(string[] args, IPersistenceContextProvider contextProvider)
+    {
+        // The offset (e.g. -portOffset:100) lets a demo server run beside another instance on the same machine.
+        // It's only applied to the freshly initialized in-memory data, because a database keeps the ports
+        // between starts; there, they are changed in the admin panel instead.
+        var offset = ServerPortOffset.Parse(args);
+        if (offset == 0)
+        {
+            return;
+        }
+
+        using var context = contextProvider.CreateNewConfigurationContext();
+        await ServerPortOffset.ApplyAsync(context, offset).ConfigureAwait(false);
+    }
+
     private void OnUnhandledException(object sender, UnhandledExceptionEventArgs e)
     {
         if (e.IsTerminating)
@@ -484,7 +500,15 @@ internal sealed class Program : IDisposable
         // load them afterwards. The subscribers are invoked one after another in the order of
         // their registration, so we subscribe before the host is started (and with it, the
         // server containers) to get the plugins ready before the servers are restarted.
-        host.Services.GetRequiredService<SetupService>().DatabaseInitialized += () => this.OnDatabaseInitializedAsync(host.Services);
+        var setupService = host.Services.GetRequiredService<SetupService>();
+        if (args.Contains("-demo"))
+        {
+            // When the demo data is created again on the setup page, it comes with the default ports.
+            // The offset has to be applied before the server containers restart the servers.
+            ServerPortOffset.ApplyAfterReinitialization(setupService, host.Services.GetRequiredService<IPersistenceContextProvider>(), ServerPortOffset.Parse(args));
+        }
+
+        setupService.DatabaseInitialized += () => this.OnDatabaseInitializedAsync(host.Services);
 
         this._logger.Information("Starting host...");
         var stopwatch = new Stopwatch();
@@ -741,6 +765,7 @@ internal sealed class Program : IDisposable
             var inMemoryProvider = new InMemoryPersistenceContextProvider();
             contextProvider = inMemoryProvider;
             await this.InitializeDataAsync(version, loggerFactory, contextProvider).ConfigureAwait(false);
+            await ApplyPortOffsetAsync(args, contextProvider).ConfigureAwait(false);
             inMemoryProvider.ChangePublisher = changePublisher;
         }
         else
