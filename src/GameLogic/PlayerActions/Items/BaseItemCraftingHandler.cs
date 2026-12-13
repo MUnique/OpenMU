@@ -106,7 +106,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     }
 
     /// <inheritdoc/>
-    public (byte SuccessRate, int Price)? GetPreview(Player player)
+    public virtual (byte SuccessRate, int Price)? GetPreview(Player player)
     {
         return this.GetRequiredItemsAndPrice(player) is (null, _, var successRate, var price) ? (successRate, price) : null;
     }

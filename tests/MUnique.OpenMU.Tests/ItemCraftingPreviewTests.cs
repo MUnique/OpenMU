@@ -193,7 +193,7 @@ public class ItemCraftingPreviewTests
     /// <summary>
     /// A crafting which isn't a <see cref="BaseItemCraftingHandler"/> and requires any item in the crafting dialog.
     /// </summary>
-    private class NonPreviewingCraftingHandler : IItemCraftingHandler
+    private sealed class NonPreviewingCraftingHandler : IItemCraftingHandler
     {
         /// <inheritdoc />
         public ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot)
@@ -217,8 +217,16 @@ public class ItemCraftingPreviewTests
     /// <summary>
     /// A crafting which isn't a <see cref="BaseItemCraftingHandler"/>, but has its own preview.
     /// </summary>
-    private sealed class PreviewingCraftingHandler : NonPreviewingCraftingHandler, IItemCraftingHandler
+    private sealed class PreviewingCraftingHandler : IItemCraftingHandler
     {
+        private readonly NonPreviewingCraftingHandler _items = new();
+
+        /// <inheritdoc />
+        public ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot) => this._items.DoMixAsync(player, socketSlot);
+
+        /// <inheritdoc />
+        public CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems) => this._items.TryGetRequiredItems(player, out items, out successRateByItems);
+
         /// <inheritdoc />
         public (byte SuccessRate, int Price)? GetPreview(Player player)
         {
