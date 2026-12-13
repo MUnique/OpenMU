@@ -10,13 +10,14 @@ namespace MUnique.OpenMU.GameLogic;
 public class TopDamageSettings
 {
     /// <summary>
-    /// Gets or sets the number of attackers a monster remembers.
+    /// Gets or sets the number of attackers a monster remembers. When all entries are taken, the entries which don't count
+    /// at that moment are freed for good, to make room for a new attacker.
     /// </summary>
     public int MaximumAttackers { get; set; } = 40;
 
     /// <summary>
     /// Gets or sets the maximum distance in cells between an attacker and the monster, measured as the euclidean distance,
-    /// rounded down.
+    /// rounded down: a circle of <see cref="MaximumDistance"/> cells, unlike the square of <c>IsInRange</c>.
     /// </summary>
     public int MaximumDistance { get; set; } = 20;
 

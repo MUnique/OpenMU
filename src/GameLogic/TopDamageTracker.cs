@@ -4,21 +4,23 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
-using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.NPC;
 
 /// <summary>
-/// Remembers the damage which players deal to the monsters which opted in by <see cref="Track"/>, and finds the player who
-/// gets the credit by damage instead of by the killing hit. Feed it from <see cref="PlugIns.IAttackableGotHitPlugIn"/>,
-/// which runs before the kill is handled.
+/// Remembers the damage which players deal to the monsters which opted in by <see cref="Track"/> or <see cref="TryTrack"/>,
+/// and finds the player who dealt the most damage. Feed it from <see cref="PlugIns.IAttackableGotHitPlugIn"/>, which runs
+/// before the kill is handled, so the killing blow counts as well.
 /// </summary>
 /// <remarks>
 /// Each tracked monster keeps a list of attackers with their total damage and the time of their last hit.
-/// Monsters which aren't tracked aren't affected.
+/// Monsters which aren't tracked aren't affected. The lists are held weakly by their monster, so a monster which was removed
+/// isn't kept alive by the tracker, and neither are its attackers.
 /// </remarks>
 public sealed class TopDamageTracker
 {
-    private readonly ConcurrentDictionary<IAttackable, List<Entry>> _targets = new();
+    private readonly ConditionalWeakTable<IAttackable, List<Entry>> _targets = new();
     private readonly TimeProvider _timeProvider;
 
     /// <summary>
@@ -37,24 +39,27 @@ public sealed class TopDamageTracker
     /// </summary>
     public TopDamageSettings Settings { get; set; }
 
-    /// <summary>
-    /// Gets a value indicating whether no target is tracked.
-    /// </summary>
-    public bool IsEmpty => this._targets.IsEmpty;
-
     private DateTime UtcNow => this._timeProvider.GetUtcNow().UtcDateTime;
 
     /// <summary>
-    /// Starts to remember the damage dealt to the target.
+    /// Starts to remember the damage dealt to the target. A target which is already tracked starts fresh, without attackers,
+    /// e.g. a monster which respawned, which is the same instance as before.
     /// </summary>
     /// <param name="target">The target.</param>
-    public void Track(IAttackable target) => this._targets.TryAdd(target, []);
+    public void Track(IAttackable target) => this._targets.AddOrUpdate(target, []);
+
+    /// <summary>
+    /// Starts to remember the damage dealt to the target, unless it's already tracked.
+    /// </summary>
+    /// <param name="target">The target.</param>
+    /// <returns><c>true</c> if the target wasn't tracked before.</returns>
+    public bool TryTrack(IAttackable target) => this._targets.TryAdd(target, []);
 
     /// <summary>
     /// Forgets the target and its attackers.
     /// </summary>
     /// <param name="target">The target.</param>
-    public void Untrack(IAttackable target) => this._targets.TryRemove(target, out _);
+    public void Untrack(IAttackable target) => this._targets.Remove(target);
 
     /// <summary>
     /// Forgets all targets.
@@ -62,16 +67,18 @@ public sealed class TopDamageTracker
     public void Clear() => this._targets.Clear();
 
     /// <summary>
-    /// Adds the damage of a hit to the attacker's entry, if the target is tracked. A new attacker takes a free entry; when all
-    /// are taken, the entries which no longer count are freed first, and without one the attacker isn't remembered.
-    /// The total of an entry is capped at the maximum health of the target.
+    /// Adds the damage of a hit to the entry of the player who gets the credit for the attacker, if the target is tracked.
+    /// The damage of a pet or another player surrogate is credited to its owner, the damage of a summoned monster to its summoner.
+    /// A new attacker takes a free entry; when all are taken, the entries which don't count at that moment are freed for good,
+    /// even if they would count again later, and without a free entry the attacker isn't remembered.
+    /// The total of an entry is capped at the maximum health of the target; the killing blow counts in full up to that cap.
     /// </summary>
     /// <param name="target">The target.</param>
-    /// <param name="attacker">The attacker; only players are remembered.</param>
+    /// <param name="attacker">The attacker.</param>
     /// <param name="damage">The damage.</param>
     public void AddHit(IAttackable target, IAttacker attacker, uint damage)
     {
-        if (attacker is not Player player || !this._targets.TryGetValue(target, out var entries))
+        if (GetCreditedPlayer(attacker) is not { } player || !this._targets.TryGetValue(target, out var entries))
         {
             return;
         }
@@ -102,9 +109,28 @@ public sealed class TopDamageTracker
     }
 
     /// <summary>
+    /// Gets the total damage of the player's entry, whether it counts or not.
+    /// </summary>
+    /// <param name="target">The target.</param>
+    /// <param name="player">The player.</param>
+    /// <returns>The total damage; 0 when the player or the target isn't remembered.</returns>
+    public long GetDamage(IAttackable target, Player player)
+    {
+        if (!this._targets.TryGetValue(target, out var entries))
+        {
+            return 0;
+        }
+
+        lock (entries)
+        {
+            return entries.Find(e => e.Player == player)?.Damage ?? 0;
+        }
+    }
+
+    /// <summary>
     /// Gets the player who dealt the most damage to the target: of the entries which still count, the highest total wins, the
-    /// first one on a tie. A party counts by the sum of its members' entries and is represented by its member with the highest
-    /// own damage.
+    /// first one on a tie. A party counts by the sum of its counting members' entries and is represented by its member with the
+    /// highest own damage.
     /// </summary>
     /// <param name="target">The target.</param>
     /// <returns>The player; <c>null</c> when no attacker counts.</returns>
@@ -137,6 +163,11 @@ public sealed class TopDamageTracker
         }
     }
 
+    private static Player? GetCreditedPlayer(IAttacker attacker)
+    {
+        return attacker as Player ?? (attacker as IPlayerSurrogate)?.Owner ?? (attacker as ISummonable)?.SummonedBy;
+    }
+
     private static (long Damage, Player? Representative) GetPartyDamage(List<Entry> counting, Party party)
     {
         long sum = 0;
@@ -156,8 +187,9 @@ public sealed class TopDamageTracker
     }
 
     /// <summary>
-    /// An entry counts while its player is online, on the map of the target, at most <see cref="TopDamageSettings.MaximumDistance"/>
-    /// cells away and hit it at most <see cref="TopDamageSettings.LastHitMaximumAge"/> ago.
+    /// An entry counts while its player is online, on the map of the target, within a circle of
+    /// <see cref="TopDamageSettings.MaximumDistance"/> cells around it, and hit it at most
+    /// <see cref="TopDamageSettings.LastHitMaximumAge"/> ago.
     /// </summary>
     private bool Counts(Entry entry, IAttackable target, DateTime now)
     {
