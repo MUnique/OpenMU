@@ -134,6 +134,48 @@ public class MonsterRandomMoveLimitTest
         Assert.That(monster.LimitRandomMovesToSpawnArea, Is.EqualTo(limit));
     }
 
+    /// <summary>
+    /// Tests that the map initializer limits the monsters of the maps, but not the ones of mini games and other events.
+    /// </summary>
+    /// <param name="isEventSpawn">If set to <c>true</c>, the monster is spawned for an event.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async ValueTask MapInitializerLimitsOnlyMonstersOutsideOfEventsAsync(bool isEventSpawn)
+    {
+        var gameContext = GameContextTestHelper.CreateGameContext();
+        gameContext.Configuration.LimitMonsterRandomMovesToSpawnArea = true;
+        var monsterDefinition = new MonsterDefinition
+        {
+            Id = Guid.NewGuid(),
+            ObjectKind = NpcObjectKind.Monster,
+            MoveRange = MoveRange,
+        };
+        monsterDefinition.Attributes.Add(new MonsterAttribute { AttributeDefinition = Stats.MaximumHealth, Value = 100 });
+        var map = await gameContext.GetMapAsync(0).ConfigureAwait(false);
+        var spawnArea = new MonsterSpawnArea
+        {
+            MonsterDefinition = monsterDefinition,
+            GameMap = map!.Definition,
+            SpawnTrigger = isEventSpawn ? SpawnTrigger.OnceAtEventStart : SpawnTrigger.Automatic,
+            X1 = 100,
+            Y1 = 100,
+            X2 = 100,
+            Y2 = 100,
+            Quantity = 1,
+        };
+        var mapInitializer = new MapInitializer(gameContext.Configuration, NullLogger<MapInitializer>.Instance, NullDropGenerator.Instance, null)
+        {
+            PlugInManager = gameContext.PlugInManager,
+            PathFinderPool = gameContext.PathFinderPool,
+        };
+        var eventStateProvider = isEventSpawn ? new Mock<IEventStateProvider>().Object : null;
+
+        var npc = await mapInitializer.InitializeSpawnAsync(0, map, spawnArea, eventStateProvider).ConfigureAwait(false);
+
+        Assert.That(npc, Is.InstanceOf<Monster>());
+        Assert.That(((Monster)npc!).LimitRandomMovesToSpawnArea, Is.EqualTo(!isEventSpawn));
+    }
+
     private static async ValueTask<Monster> CreateMonsterAsync(byte x1, byte y1, byte x2, byte y2, INpcIntelligence? intelligence = null, IGameContext? gameContext = null, bool? limitRandomMoves = true)
     {
         gameContext ??= GameContextTestHelper.CreateGameContext();
