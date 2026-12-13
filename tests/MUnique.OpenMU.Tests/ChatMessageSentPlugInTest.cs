@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Tests;
 
 using System.ComponentModel;
 using System.Runtime.InteropServices;
+using Moq;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Gens;
@@ -75,6 +76,25 @@ public class ChatMessageSentPlugInTest
         await new ChatMessageAction().ChatMessageAsync(sender, sender.Name, "$Hello", false).ConfigureAwait(false);
 
         Assert.That(plugIn.Messages, Is.Empty);
+    }
+
+    /// <summary>
+    /// Tests that a normal chat message which got cancelled by an <see cref="IChatMessageReceivedPlugIn"/> isn't delivered.
+    /// </summary>
+    [Test]
+    public async Task CancelledNormalMessageIsNotDeliveredAsync()
+    {
+        var (sender, plugIn) = await CreateSenderAsync().ConfigureAwait(false);
+        var gameContext = (GameContext)sender.GameContext;
+        var received = new List<string>();
+        gameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IChatMessageReceivedPlugIn>(new CancellingPlugIn(received));
+
+        await new ChatMessageAction().ChatMessageAsync(sender, sender.Name, "Hello", false).ConfigureAwait(false);
+
+        Assert.That(received, Is.EqualTo(new[] { "Hello" }));
+        Assert.That(plugIn.Messages, Is.Empty);
+        Mock.Get(sender.ViewPlugIns.GetPlugIn<IChatViewPlugIn>()!)
+            .Verify(v => v.ChatMessageAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<ChatMessageType>()), Times.Never());
     }
 
     /// <summary>
@@ -153,8 +173,16 @@ public class ChatMessageSentPlugInTest
     [Guid("C83D380E-FAEF-496D-A240-01EB975752E8")]
     private sealed class CancellingPlugIn : IChatMessageReceivedPlugIn
     {
+        private readonly List<string>? _received;
+
+        public CancellingPlugIn(List<string>? received = null)
+        {
+            this._received = received;
+        }
+
         public void ChatMessageReceived(Player sender, string message, CancelEventArgs cancelEventArgs)
         {
+            this._received?.Add(message);
             cancelEventArgs.Cancel = true;
         }
     }
