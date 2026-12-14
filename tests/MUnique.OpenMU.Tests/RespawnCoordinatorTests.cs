@@ -6,10 +6,12 @@ namespace MUnique.OpenMU.Tests;
 
 using System.Threading;
 using Moq;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.PlayerActions;
 using MUnique.OpenMU.GameLogic.PlayerActions.Character;
@@ -233,11 +235,16 @@ public class RespawnCoordinatorTests
     {
         var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         await player.PlayerState.TryAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false);
-        player.RegisterInteractionParticipant(new NoOpParticipant());
+        var participant = new NoOpParticipant();
+        player.RegisterInteractionParticipant(participant);
 
         await player.KillInstantlyAsync().ConfigureAwait(false);
 
-        Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+            Assert.That(participant.ReceivedReason, Is.EqualTo(InteractionInterruption.Death), "The participant has to know why it was interrupted.");
+        });
     }
 
     /// <summary>
@@ -336,6 +343,56 @@ public class RespawnCoordinatorTests
             Assert.That(player.SelectedCharacter!.PositionX, Is.EqualTo(10));
             Assert.That(player.SelectedCharacter.PositionY, Is.EqualTo(10));
         });
+    }
+
+    /// <summary>
+    /// Verifies that the life which a respawn starts accepts a normal hit again: the death of the
+    /// previous life does not block it.
+    /// </summary>
+    [Test]
+    public async ValueTask HitAfterRespawnIsAcceptedAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var map = player.CurrentMap!;
+        map.Definition.BattleZone = new BattleZoneDefinition();
+        var gate = new ExitGate
+        {
+            Map = map.Definition,
+            X1 = 10,
+            X2 = 10,
+            Y1 = 10,
+            Y2 = 10,
+        };
+
+        await player.KillInstantlyAsync().ConfigureAwait(false);
+        Assert.That(await player.RespawnAtAsync(gate).ConfigureAwait(false), Is.True);
+
+        // The respawn refills the shield; it's emptied here so that the hit reaches the health.
+        player.Attributes![Stats.CurrentShield] = 0;
+        var healthAfterRespawn = player.Attributes[Stats.CurrentHealth];
+
+        var attacker = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        attacker.Attributes!.AddElement(new SimpleElement(1000, AggregateType.AddRaw), Stats.AttackRatePvp);
+        attacker.Attributes.AddElement(new SimpleElement(50, AggregateType.AddRaw), Stats.MinimumPhysBaseDmg);
+        attacker.Attributes.AddElement(new SimpleElement(50, AggregateType.AddRaw), Stats.MaximumPhysBaseDmg);
+
+        try
+        {
+            var hit = await player.AttackByAsync(attacker, null, false).ConfigureAwait(false);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(hit, Is.Not.Null, "The hit of the respawned player has to be applied.");
+                Assert.That(hit!.Value.HealthDamage, Is.GreaterThan(0));
+                Assert.That(player.Attributes[Stats.CurrentHealth], Is.EqualTo(healthAfterRespawn - hit.Value.HealthDamage));
+                Assert.That(player.Vitals.IsDeathOwned, Is.False);
+                Assert.That(player.IsAlive, Is.True);
+            });
+        }
+        finally
+        {
+            await attacker.DisposeAsync().ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -555,8 +612,11 @@ public class RespawnCoordinatorTests
 
     private sealed class NoOpParticipant : IInteractionParticipant
     {
+        public InteractionInterruption? ReceivedReason { get; private set; }
+
         public ValueTask OnInteractionInterruptedAsync(InteractionInterruption reason)
         {
+            this.ReceivedReason = reason;
             return ValueTask.CompletedTask;
         }
     }
