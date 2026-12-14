@@ -110,11 +110,11 @@ public class ItemCraftingNumberTests
     private sealed class SucceedingCraftingHandler : IItemCraftingHandler
     {
         /// <inheritdoc />
-        public ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot)
+        ValueTask<(CraftingResult Result, Item? Item)> IItemCraftingHandler.DoMixAsync(Player player, byte socketSlot)
             => ValueTask.FromResult<(CraftingResult, Item?)>((CraftingResult.Success, null));
 
         /// <inheritdoc />
-        public CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
+        CraftingResult? IItemCraftingHandler.TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
         {
             items = [];
             successRateByItems = 100;
