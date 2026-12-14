@@ -472,7 +472,7 @@ public class RespawnCoordinatorTests
     {
         public ValueTask OnInteractionInterruptedAsync(InteractionInterruption reason)
         {
-            throw new InvalidOperationException("Expected failure in test.");
+            throw new InvalidOperationException($"Expected failure in test. Interruption reason: {reason}.");
         }
     }
 

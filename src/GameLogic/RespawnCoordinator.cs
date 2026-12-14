@@ -910,6 +910,10 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
         {
             this._player.LastGuildRequester = null;
         }
+        else
+        {
+            // Every interaction state is handled above; any other state has no player-side state to release.
+        }
     }
 
     /// <summary>
