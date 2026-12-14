@@ -70,6 +70,21 @@ This is where the values live which most server operators want to change:
   consumption
 * **Monsters** — whether the random moves of monsters are limited to the area
   around their spawn, see [Monster wandering](#monster-wandering)
+* **Items** — whether the level requirement of items counts the master level,
+  see [Level requirement of items](#level-requirement-of-items)
+
+### Level requirement of items
+
+With *Item Level Requirement Counts Master Level* (on by default), the level
+requirement of an item is held against the total level, the level plus the
+master level. A character with master levels may use items which ask for more
+than the maximum level. On servers with resets, a character keeps its master
+level after a reset, so with this setting it may use items above its level after
+the reset, too. Turn the setting off to hold the level requirement against the
+level alone. The game client always counts the master level, so with the setting
+off it may show an item as usable which the server refuses. The setting covers
+items only: the level requirements of skills, e.g. when learning a skill from a
+scroll, still compare the plain level.
 
 ### Monster wandering
 

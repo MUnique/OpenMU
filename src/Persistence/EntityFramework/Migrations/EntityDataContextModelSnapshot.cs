@@ -1844,6 +1844,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasColumnType("interval")
                         .HasDefaultValue(new TimeSpan(0, 0, 1, 0, 0));
 
+                    b.Property<bool>("ItemLevelRequirementCountsMasterLevel")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("LetterSendPrice")
                         .HasColumnType("integer");
 

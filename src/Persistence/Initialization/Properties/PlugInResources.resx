@@ -406,6 +406,8 @@
   <data name="AddItemStatProfilesUpdatePlugIn_Description" xml:space="preserve">
     <value>Adds the item stat profiles, which hold the item formulas (how requirements grow, what excellent and ancient items get more) as data, and gives each item the profile of its kind. The values the game computes stay the same; profiles which exist and items which have a profile are kept.</value>
   </data>
+  <data name="AddTotalLevelRelationshipsPlugInBase_Name" xml:space="preserve"><value>Add total level relationships</value></data>
+  <data name="AddTotalLevelRelationshipsPlugInBase_Description" xml:space="preserve"><value>Adds the total level attribute, the level plus the master level, and its relationships to every character class where they are missing. The level requirements of items are held against the total level.</value></data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Name" xml:space="preserve"><value>Add crafting bonus percentage attribute</value></data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Description" xml:space="preserve"><value>Adds the attribute which defines the percentage points which are added to the success rate of item craftings.</value></data>
   <data name="AddPartyExperienceBonusAttributesPlugInBase_Name" xml:space="preserve"><value>Add party experience bonus attributes</value></data>

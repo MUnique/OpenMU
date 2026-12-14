@@ -1543,6 +1543,12 @@
   <data name="GameConfiguration_ClampMoneyOnPickup_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Caption" xml:space="preserve">
+    <value>Item Level Requirement Counts Master Level</value>
+  </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Description" xml:space="preserve">
+    <value>When enabled, the level requirement of an item is held against the level plus the master level, so characters with master levels may use items above the maximum level, and on servers with resets a character keeps counting its master level after a reset. When disabled, only the level counts.</value>
+  </data>
   <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Caption" xml:space="preserve">
     <value>Limit Monster Random Moves To Spawn Area</value>
   </data>
