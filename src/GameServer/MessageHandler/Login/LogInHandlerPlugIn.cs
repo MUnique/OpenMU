@@ -40,25 +40,50 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
     /// <inheritdoc/>
     public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
     {
+        if (!ClientSerialCheckFeaturePlugIn.IsAccepted(player.GameContext, GetClientSerial(packet)))
+        {
+            player.Logger.LogInformation("Login refused, because the client serial isn't the required one.");
+            await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.WrongVersion)).ConfigureAwait(false);
+            return;
+        }
+
         if (packet.Length < 42)
         {
             if (packet.Length > 28 + 3)
             {
                 LoginShortPassword message = packet;
-                await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion), message.ClientSerial.ToArray()).ConfigureAwait(false);
+                await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
             }
             else
             {
                 // we have some version like 0.75 which just uses three bytes as version identifier
                 Login075 message = packet;
-                await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion), message.ClientSerial.ToArray()).ConfigureAwait(false);
+                await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
             }
         }
         else
         {
             LoginLongPassword message = packet;
-            await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion), message.ClientSerial.ToArray()).ConfigureAwait(false);
+            await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Gets the client serial of the login packet, or an empty span if the packet is too short to contain one.
+    /// </summary>
+    private static Span<byte> GetClientSerial(Memory<byte> packet)
+    {
+        if (packet.Length >= 42)
+        {
+            return packet.Length >= LoginLongPassword.Length ? ((LoginLongPassword)packet).ClientSerial : default;
+        }
+
+        if (packet.Length > 28 + 3)
+        {
+            return packet.Length >= LoginShortPassword.Length ? ((LoginShortPassword)packet).ClientSerial : default;
+        }
+
+        return packet.Length >= Login075.Length ? ((Login075)packet).ClientSerial : default;
     }
 
     private string Decrypt(Span<byte> stringSpan)
@@ -67,18 +92,11 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
         return stringSpan.ExtractString(0, stringSpan.Length, Encoding.UTF8);
     }
 
-    private async ValueTask HandleLoginAsync(Player player, string username, string password, uint tickCount, ClientVersion version, byte[] clientSerial)
+    private async ValueTask HandleLoginAsync(Player player, string username, string password, uint tickCount, ClientVersion version)
     {
         if (player.Logger.IsEnabled(LogLevel.Debug))
         {
             player.Logger.LogDebug($"User tries to log in. username:{username}, version:{version}, tickCount:{tickCount} ");
-        }
-
-        if (!ClientSerialCheckFeaturePlugIn.IsAccepted(player.GameContext, clientSerial))
-        {
-            player.Logger.LogInformation("Login of {Username} refused, because the client serial isn't the required one.", username);
-            await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.WrongVersion)).ConfigureAwait(false);
-            return;
         }
 
         await this._loginAction.LoginAsync(player, username, password).ConfigureAwait(false);

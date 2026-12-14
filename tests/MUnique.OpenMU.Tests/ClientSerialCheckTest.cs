@@ -112,6 +112,23 @@ public class ClientSerialCheckTest
     }
 
     /// <summary>
+    /// A login packet which is too short to contain a serial is refused, without failing on the missing field.
+    /// </summary>
+    [Test]
+    public async ValueTask LoginWithoutSerialIsRefusedAsync()
+    {
+        var gameServer = this.CreateGameServer(activateCheck: true);
+        var player = new LoginTestPlayer(gameServer);
+        await player.PlayerState.TryAdvanceToAsync(PlayerState.LoginScreen).ConfigureAwait(false);
+        var packet = new byte[31];
+
+        await new LogInHandlerPlugIn().HandlePacketAsync(player, packet).ConfigureAwait(false);
+
+        Assert.That(player.Account, Is.Null);
+        VerifyLoginResult(player, LoginResult.WrongVersion);
+    }
+
+    /// <summary>
     /// A login with a ticket from a client with another serial gets the result for a wrong version,
     /// while the current client gets past the check to the ticket.
     /// </summary>

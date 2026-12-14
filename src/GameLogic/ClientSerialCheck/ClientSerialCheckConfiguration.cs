@@ -4,8 +4,6 @@
 
 namespace MUnique.OpenMU.GameLogic.ClientSerialCheck;
 
-using System.Text;
-
 /// <summary>
 /// The configuration of the <see cref="ClientSerialCheckFeaturePlugIn"/>.
 /// </summary>
@@ -19,6 +17,7 @@ public class ClientSerialCheckConfiguration
     /// The serial is built into the client. To make players update their client, build each
     /// client release with a new serial and set it here when the release is published.
     /// </remarks>
+    [RegularExpression("^([A-Za-z0-9]{16})?$")]
     public string RequiredSerial { get; set; } = string.Empty;
 
     /// <summary>
@@ -28,11 +27,25 @@ public class ClientSerialCheckConfiguration
     /// <returns><c>true</c>, if no serial is required or the client sent the required one.</returns>
     public bool Accepts(ReadOnlySpan<byte> clientSerial)
     {
-        if (string.IsNullOrEmpty(this.RequiredSerial))
+        var requiredSerial = this.RequiredSerial;
+        if (string.IsNullOrEmpty(requiredSerial))
         {
             return true;
         }
 
-        return clientSerial.SequenceEqual(Encoding.ASCII.GetBytes(this.RequiredSerial));
+        if (clientSerial.Length != requiredSerial.Length)
+        {
+            return false;
+        }
+
+        for (var i = 0; i < clientSerial.Length; i++)
+        {
+            if (clientSerial[i] != requiredSerial[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
