@@ -7,7 +7,9 @@ namespace MUnique.OpenMU.GameServer.MessageHandler.Login;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.ClientSerialCheck;
 using MUnique.OpenMU.GameLogic.PlayerActions;
+using MUnique.OpenMU.GameLogic.Views.Login;
 using MUnique.OpenMU.GameServer.RemoteView;
 using MUnique.OpenMU.Network;
 using MUnique.OpenMU.Network.Packets;
@@ -43,19 +45,19 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
             if (packet.Length > 28 + 3)
             {
                 LoginShortPassword message = packet;
-                await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
+                await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion), message.ClientSerial.ToArray()).ConfigureAwait(false);
             }
             else
             {
                 // we have some version like 0.75 which just uses three bytes as version identifier
                 Login075 message = packet;
-                await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
+                await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion), message.ClientSerial.ToArray()).ConfigureAwait(false);
             }
         }
         else
         {
             LoginLongPassword message = packet;
-            await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
+            await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion), message.ClientSerial.ToArray()).ConfigureAwait(false);
         }
     }
 
@@ -65,11 +67,18 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
         return stringSpan.ExtractString(0, stringSpan.Length, Encoding.UTF8);
     }
 
-    private async ValueTask HandleLoginAsync(Player player, string username, string password, uint tickCount, ClientVersion version)
+    private async ValueTask HandleLoginAsync(Player player, string username, string password, uint tickCount, ClientVersion version, byte[] clientSerial)
     {
         if (player.Logger.IsEnabled(LogLevel.Debug))
         {
             player.Logger.LogDebug($"User tries to log in. username:{username}, version:{version}, tickCount:{tickCount} ");
+        }
+
+        if (!ClientSerialCheckFeaturePlugIn.IsAccepted(player.GameContext, clientSerial))
+        {
+            player.Logger.LogInformation("Login of {Username} refused, because the client serial isn't the required one.", username);
+            await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.WrongVersion)).ConfigureAwait(false);
+            return;
         }
 
         await this._loginAction.LoginAsync(player, username, password).ConfigureAwait(false);
