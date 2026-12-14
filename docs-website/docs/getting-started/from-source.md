@@ -86,7 +86,7 @@ are shown.
 4. Build the solution, in your IDE or from the repository root with:
 
    ```bash
-   dotnet build src/MUnique.OpenMU.sln
+   dotnet build src/MUnique.OpenMU.slnx
    ```
 
 5. Start `MUnique.OpenMU.Startup`. The environment variables from step 3 must
@@ -154,6 +154,6 @@ dotnet publish src/Startup/MUnique.OpenMU.Startup.csproj --configuration Release
 
 The tests are run with `dotnet test`. This builds before testing, so if you run
 them several times without changing code, build once with
-`dotnet build src/MUnique.OpenMU.sln` and add `--no-build` to the later runs,
+`dotnet build src/MUnique.OpenMU.slnx` and add `--no-build` to the later runs,
 keeping the same `-c` configuration. Build again after any code change; see
 [Building and running tests](https://github.com/MUnique/OpenMU/blob/master/AGENTS.md#building-and-running-tests).

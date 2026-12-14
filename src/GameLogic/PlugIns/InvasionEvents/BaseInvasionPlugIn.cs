@@ -103,7 +103,10 @@ public abstract class BaseInvasionPlugIn<TConfiguration> : PeriodicTaskBasePlugI
                 gameContext.DropGenerator,
                 intelligence,
                 gameContext.PlugInManager,
-                gameContext.PathFinderPool);
+                gameContext.PathFinderPool)
+            {
+                LimitRandomMovesToSpawnArea = gameContext.Configuration.LimitMonsterRandomMovesToSpawnArea,
+            };
 
             monster.Initialize();
             await gameMap.AddAsync(monster).ConfigureAwait(false);
