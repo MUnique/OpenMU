@@ -591,4 +591,6 @@
   <data name="FixMasterSkillDisplayValuesPlugInSeason6_Description" xml:space="preserve">
     <value>在 Defense Success Rate Increase、Mace Mastery、Spear Mastery、三个 Tome Mastery、两个 Summoned Monster Strengthener 以及 Durability Reduction (1)、(2) 的提示中显示百分比，而不是小数或倍数。技能效果不变。客户端需要把 Defense Success Rate Increase 的数值按百分比读取。</value>
   </data>
+  <data name="LimitBaseStatsUpdatePlugIn_Name" xml:space="preserve"><value>将基础属性限制为 65000</value></data>
+  <data name="LimitBaseStatsUpdatePlugIn_Description" xml:space="preserve"><value>将基础力量、敏捷、体力、智力和统率的最大值设为 65000，因为客户端以无符号 16 位整数显示这些属性，更高的值会溢出。已配置的更低最大值保持不变。</value></data>
 </root>

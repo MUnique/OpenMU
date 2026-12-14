@@ -152,6 +152,16 @@ Route `edit-config-grid/…CharacterClass/`
 Stat attributes and their growth per level, level requirements, the evolution
 path from one class to the next, the home map, and the stat point gain per level.
 
+### Maximum of the base stats
+
+A player can't add points to a stat above the *Maximum Value* of its attribute
+(game configuration, *Attributes*). The base strength, agility, vitality, energy
+and leadership have a maximum of 65000, because the clients keep them as
+unsigned 16-bit numbers: above 65535 they wrap around and the client shows and
+calculates with a small value. The mandatory update *Limit the base stats to
+65000* sets it in existing databases and keeps a lower maximum. A stat which
+is already above its maximum keeps its value, but takes no more points.
+
 ## Skills
 
 Route `edit-config-grid/…Skill/`
