@@ -33,6 +33,17 @@ public partial class ItemCrafting
     public string ItemCraftingHandlerClassName { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets how many times the crafting can be executed at once, with the items of all runs in the dialog.
+    /// </summary>
+    /// <remarks>
+    /// Only clients which send a run count can execute more than one run.
+    /// More than one run also needs the plain simple crafting handler (no <see cref="ItemCraftingHandlerClassName"/>),
+    /// <see cref="SimpleCraftingSettings"/> whose results don't modify referenced items and aren't one randomly selected
+    /// out of more than one, and every required item to disappear on success and on failure. Otherwise, the crafting runs once.
+    /// </remarks>
+    public byte MaximumRunCount { get; set; } = 1;
+
+    /// <summary>
     /// Gets or sets the simple crafting settings.
     /// </summary>
     [MemberOfAggregate]
