@@ -24,6 +24,8 @@ public class ItemCraftingNumberTests
 {
     private const short WideNumber = 300;
 
+    private const byte SocketSlot = 2;
+
     /// <summary>
     /// Tests that the extended mix request executes the crafting with a number above 255.
     /// </summary>
@@ -32,7 +34,7 @@ public class ItemCraftingNumberTests
     {
         var player = await PrepareAsync(WideNumber).ConfigureAwait(false);
 
-        await new ChaosMixHandlerPlugIn().HandlePacketAsync(player, new byte[] { 0xC1, 0x07, 0x86, 0x2C, 0x01, 0x00, 0x01 }).ConfigureAwait(false);
+        await new ChaosMixHandlerPlugIn().HandlePacketAsync(player, new byte[] { 0xC1, 0x07, 0x86, 0x2C, 0x01, SocketSlot, 0x01 }).ConfigureAwait(false);
 
         VerifyResult(player, CraftingResult.Success);
     }
@@ -45,7 +47,7 @@ public class ItemCraftingNumberTests
     {
         var player = await PrepareAsync(WideNumber & 0xFF).ConfigureAwait(false);
 
-        await new ChaosMixHandlerPlugIn().HandlePacketAsync(player, new byte[] { 0xC1, 0x07, 0x86, 0x2C, 0x01, 0x00, 0x01 }).ConfigureAwait(false);
+        await new ChaosMixHandlerPlugIn().HandlePacketAsync(player, new byte[] { 0xC1, 0x07, 0x86, 0x2C, 0x01, SocketSlot, 0x01 }).ConfigureAwait(false);
 
         VerifyResult(player, CraftingResult.IncorrectMixItems);
     }
@@ -58,7 +60,7 @@ public class ItemCraftingNumberTests
     {
         var player = await PrepareAsync(42).ConfigureAwait(false);
 
-        await new ChaosMixHandlerPlugIn().HandlePacketAsync(player, new byte[] { 0xC1, 0x05, 0x86, 42, 0x00 }).ConfigureAwait(false);
+        await new ChaosMixHandlerPlugIn().HandlePacketAsync(player, new byte[] { 0xC1, 0x05, 0x86, 42, SocketSlot }).ConfigureAwait(false);
 
         VerifyResult(player, CraftingResult.Success);
     }
@@ -105,13 +107,13 @@ public class ItemCraftingNumberTests
     }
 
     /// <summary>
-    /// A crafting which succeeds without any items, as long as the crafting window is open.
+    /// A crafting which succeeds without any items, as long as the crafting window is open and the request names the expected socket slot.
     /// </summary>
     private sealed class SucceedingCraftingHandler : IItemCraftingHandler
     {
         /// <inheritdoc />
         public ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot)
-            => ValueTask.FromResult<(CraftingResult, Item?)>((player.TemporaryStorage is null ? CraftingResult.Failed : CraftingResult.Success, null));
+            => ValueTask.FromResult<(CraftingResult, Item?)>((player.TemporaryStorage is not null && socketSlot == SocketSlot ? CraftingResult.Success : CraftingResult.Failed, null));
 
         /// <inheritdoc />
         public CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
