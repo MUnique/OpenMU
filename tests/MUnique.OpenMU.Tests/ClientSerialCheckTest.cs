@@ -112,6 +112,27 @@ public class ClientSerialCheckTest
     }
 
     /// <summary>
+    /// A long password login packet which ends right after the serial is still checked by its serial,
+    /// so the current client gets past the check to the account login.
+    /// </summary>
+    [Test]
+    public async ValueTask LoginPacketEndingAfterSerialIsAcceptedAsync()
+    {
+        var gameServer = this.CreateGameServer(activateCheck: true);
+        var player = new LoginTestPlayer(gameServer);
+        await player.PlayerState.TryAdvanceToAsync(PlayerState.LoginScreen).ConfigureAwait(false);
+        var fullPacket = new byte[LoginLongPassword.Length];
+        Encoding.ASCII.GetBytes(RequiredSerial).CopyTo(new LoginLongPassword(fullPacket).ClientSerial);
+        var packet = fullPacket.AsMemory(0, LoginLongPassword.Length - 1);
+
+        await new LogInHandlerPlugIn().HandlePacketAsync(player, packet).ConfigureAwait(false);
+
+        var loginResultPlugIn = Mock.Get(player.ViewPlugIns.GetPlugIn<IShowLoginResultPlugIn>()!);
+        loginResultPlugIn.Verify(p => p.ShowLoginResultAsync(LoginResult.WrongVersion), Times.Never);
+        loginResultPlugIn.Verify(p => p.ShowLoginResultAsync(It.IsAny<LoginResult>()), Times.Once);
+    }
+
+    /// <summary>
     /// A login packet which is too short to contain a serial is refused, without failing on the missing field.
     /// </summary>
     [Test]

@@ -27,6 +27,11 @@ using MUnique.OpenMU.PlugIns;
 [BelongsToGroup(LogInOutGroup.GroupKey)]
 public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
 {
+    private const int ClientSerialLength = 16;
+    private const int LongPasswordSerialOffset = 43;
+    private const int ShortPasswordSerialOffset = 33;
+    private const int Login075SerialOffset = 31;
+
     private readonly ISpanDecryptor _decryptor = new Xor3Decryptor(0);
 
     private readonly LoginAction _loginAction = new();
@@ -71,19 +76,27 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
     /// <summary>
     /// Gets the client serial of the login packet, or an empty span if the packet is too short to contain one.
     /// </summary>
+    /// <remarks>
+    /// Only the bytes up to the end of the serial are required, because some clients send the packets without the trailing bytes.
+    /// </remarks>
     private static Span<byte> GetClientSerial(Memory<byte> packet)
     {
         if (packet.Length >= 42)
         {
-            return packet.Length >= LoginLongPassword.Length ? ((LoginLongPassword)packet).ClientSerial : default;
+            return GetSerialAt(packet, LongPasswordSerialOffset);
         }
 
         if (packet.Length > 28 + 3)
         {
-            return packet.Length >= LoginShortPassword.Length ? ((LoginShortPassword)packet).ClientSerial : default;
+            return GetSerialAt(packet, ShortPasswordSerialOffset);
         }
 
-        return packet.Length >= Login075.Length ? ((Login075)packet).ClientSerial : default;
+        return GetSerialAt(packet, Login075SerialOffset);
+    }
+
+    private static Span<byte> GetSerialAt(Memory<byte> packet, int offset)
+    {
+        return packet.Length >= offset + ClientSerialLength ? packet.Span.Slice(offset, ClientSerialLength) : default;
     }
 
     private string Decrypt(Span<byte> stringSpan)

@@ -182,6 +182,24 @@ The announcements are shown in their order; after the last one, it starts over
 with the first one. Each game server has its own rotation. The text can be translated:
 players see the translation for their language, if there is one.
 
+## Client serial check
+
+The feature plugin *Client serial check* refuses the login of game clients
+which don't send the serial of your current client release. Players with an
+outdated client then see that a new version of the game is required (login
+result *wrong version*), so they have to update before they can play. It's
+disabled by default.
+
+Its configuration has the *Required serial*:
+
+* empty (the default) accepts every client, so activating the plugin alone
+  locks nobody out,
+* otherwise it must be exactly 16 letters or digits, the serial which your
+  client release sends at login.
+
+Set it to the serial of your new client release when you publish that release.
+The check applies to the login with a password and to the login with a ticket.
+
 ## Jewels and refine stones
 
 The handlers which upgrade an item option — the *Jewel of Life*, the *Jewel of
