@@ -9688,7 +9688,7 @@ public readonly ref struct ItemConsumptionFailedExtendedRef
 
 
 /// <summary>
-/// Is sent by the server when: Setting the base stats of a character, e.g. set stats command or after a reset.
+/// Is sent by the server when: Setting the base stats of a character, e.g. set stats command or after a reset. Also right after the character information (F3 03), when a base stat is above 65535, which doesn't fit into its 16-bit field there.
 /// Causes reaction on client side: The values are updated on the game client user interface.
 /// </summary>
 public readonly ref struct BaseStatsExtendedRef
