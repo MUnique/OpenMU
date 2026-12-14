@@ -405,13 +405,17 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
 
             try
             {
-                if (context.GetRespawnGate(context.GetPlayerJoinSide(player)) is { } gate
-                    && await player.RespawnAtAsync(gate).ConfigureAwait(false))
+                if (context.GetRespawnGate(context.GetPlayerJoinSide(player)) is { } gate)
                 {
-                    continue;
+                    // A false result is no failed placement: the respawn is deferred to its scheduled
+                    // retry, which keeps this gate. Warping to the safezone would take the player out of
+                    // the side of the siege it belongs to.
+                    await player.RespawnAtAsync(gate).ConfigureAwait(false);
                 }
-
-                await player.WarpToSafezoneAsync().ConfigureAwait(false);
+                else
+                {
+                    await player.WarpToSafezoneAsync().ConfigureAwait(false);
+                }
             }
             catch (Exception ex)
             {

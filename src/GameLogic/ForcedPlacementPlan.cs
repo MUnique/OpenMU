@@ -9,7 +9,7 @@ namespace MUnique.OpenMU.GameLogic;
 /// to the target gate. The callbacks belong together, so they are passed as one object instead of a
 /// handful of independent delegates.
 /// </summary>
-internal sealed class ForcedPlacementPlan
+internal sealed record ForcedPlacementPlan
 {
     /// <summary>
     /// Gets a plan for a plain forced placement, e.g. a castle siege reposition. It doesn't prepare a
@@ -52,15 +52,5 @@ internal sealed class ForcedPlacementPlan
     /// </summary>
     /// <param name="isCurrent">The current-check which additionally validates the caller's placement context.</param>
     /// <returns>The composed plan.</returns>
-    public ForcedPlacementPlan WithCurrent(Func<bool> isCurrent)
-    {
-        return new ForcedPlacementPlan
-        {
-            IsCurrent = isCurrent,
-            TryPrepare = this.TryPrepare,
-            PublishPreparedAttributes = this.PublishPreparedAttributes,
-            Complete = this.Complete,
-            ClearsRespawnToken = this.ClearsRespawnToken,
-        };
-    }
+    public ForcedPlacementPlan WithCurrent(Func<bool> isCurrent) => this with { IsCurrent = isCurrent };
 }

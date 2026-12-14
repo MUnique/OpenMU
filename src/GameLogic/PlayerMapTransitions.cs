@@ -321,20 +321,27 @@ internal sealed class PlayerMapTransitions
         }
 
         var attributes = player.Attributes;
-        bool IsPlacementStillActive() => !player.IsDisposed
+        bool IsSameCharacterStillOnTheMap() => !player.IsDisposed
             && !player.IsDisposing
             && ReferenceEquals(player.SelectedCharacter, character)
-            && ReferenceEquals(player.Attributes, attributes)
-            && (plan.IsCurrent?.Invoke() ?? true);
+            && ReferenceEquals(player.Attributes, attributes);
 
-        var placementPlan = plan.WithCurrent(IsPlacementStillActive);
+        bool IsPlacementStillCurrent() => IsSameCharacterStillOnTheMap() && (plan.IsCurrent?.Invoke() ?? true);
+
+        var placementPlan = plan.WithCurrent(IsPlacementStillCurrent);
 
         if (!await player.PrepareForForcedPlacementAsync(placementPlan).ConfigureAwait(false))
         {
             return false;
         }
 
-        if (!IsPlacementStillActive() || player.PlayerState.CurrentState != GameLogic.PlayerState.ChangingMap)
+        // The next life started with the preparation, so only a player which left the map change may stop
+        // it now. The context of the plan, e.g. a duel which ended meanwhile, must not leave the player in
+        // PlayerState.ChangingMap without the map change packet it waits for.
+        bool MayFinishTheMapChange() => IsSameCharacterStillOnTheMap()
+            && player.PlayerState.CurrentState == GameLogic.PlayerState.ChangingMap;
+
+        if (!MayFinishTheMapChange())
         {
             return false;
         }
@@ -342,14 +349,15 @@ internal sealed class PlayerMapTransitions
         if (plan.PublishPreparedAttributes is not null)
         {
             await plan.PublishPreparedAttributes().ConfigureAwait(false);
-            if (!IsPlacementStillActive())
+            if (!MayFinishTheMapChange())
             {
                 return false;
             }
         }
 
         var isRespawnOnSameMap = object.Equals(player.CurrentMap?.Definition, gate.Map);
-        if (!await this.TryRemoveFromCurrentMapAsync(isRespawnOnSameMap, IsPlacementStillActive).ConfigureAwait(false) || !IsPlacementStillActive())
+        if (!await this.TryRemoveFromCurrentMapAsync(isRespawnOnSameMap, MayFinishTheMapChange).ConfigureAwait(false)
+            || !MayFinishTheMapChange())
         {
             return false;
         }
@@ -357,7 +365,7 @@ internal sealed class PlayerMapTransitions
         character.ThrowNotInitializedProperty(character.CurrentMap is null, nameof(character.CurrentMap));
         using (await player.PlayerState.LockAsync().ConfigureAwait(false))
         {
-            if (player.PlayerState.CurrentState != GameLogic.PlayerState.ChangingMap || !IsPlacementStillActive())
+            if (!MayFinishTheMapChange())
             {
                 return false;
             }

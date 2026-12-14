@@ -339,6 +339,83 @@ public class RespawnCoordinatorTests
     }
 
     /// <summary>
+    /// Verifies that a placement whose context ended after its preparation still finishes the map change.
+    /// That's the duel case: the duel ends while the surviving duelist is placed, so the placement which
+    /// started the next life must not leave the player in <see cref="PlayerState.ChangingMap"/>.
+    /// </summary>
+    [Test]
+    public async ValueTask PlacementWhichLostItsContextAfterPreparationFinishesTheMapChangeAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var map = player.CurrentMap!;
+        var gate = new ExitGate
+        {
+            Map = map.Definition,
+            X1 = 10,
+            X2 = 10,
+            Y1 = 10,
+            Y2 = 10,
+        };
+
+        await player.KillInstantlyAsync().ConfigureAwait(false);
+
+        var prepared = false;
+        var plan = new ForcedPlacementPlan
+        {
+            // The context the placement belonged to is gone once the preparation ran.
+            IsCurrent = () => !prepared,
+            TryPrepare = () =>
+            {
+                player.Vitals.Revive();
+                prepared = true;
+                return true;
+            },
+            ClearsRespawnToken = false,
+        };
+
+        var placed = await player.RespawnWithPreparationAsync(gate, plan).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(placed, Is.True, "The map change has to finish even if the placement context ended.");
+            Assert.That(player.SelectedCharacter!.PositionX, Is.EqualTo(10));
+            Assert.That(player.SelectedCharacter.PositionY, Is.EqualTo(10));
+        });
+    }
+
+    /// <summary>
+    /// Verifies that a trade which no participant registered still tells both players that it was
+    /// cancelled, e.g. when the notification was lost to a registration which ran during the death.
+    /// </summary>
+    [Test]
+    public async ValueTask TradeWithoutRegisteredParticipantStillAnnouncesTheCancellationAsync()
+    {
+        var gameContext = GameContextTestHelper.CreateGameContext();
+        var dyingPlayer = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var partner = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+
+        Assert.That(await new TradeRequestAction().RequestTradeAsync(dyingPlayer, partner).ConfigureAwait(false), Is.True);
+        await new TradeAcceptAction().HandleTradeAcceptAsync(partner, true).ConfigureAwait(false);
+
+        // The state is left to close the trade, so the participant must not be notified about the death.
+        dyingPlayer.UnregisterInteractionParticipant(dyingPlayer.TradeSession!);
+
+        await dyingPlayer.KillInstantlyAsync().ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(dyingPlayer.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+            Assert.That(dyingPlayer.TradeSession, Is.Null);
+            Assert.That(partner.TradeSession, Is.Null);
+        });
+
+        Mock.Get(dyingPlayer.ViewPlugIns.GetPlugIn<ITradeFinishedPlugIn>()!)
+            .Verify(p => p.TradeFinishedAsync(TradeResult.Cancelled), Times.Once);
+        Mock.Get(partner.ViewPlugIns.GetPlugIn<ITradeFinishedPlugIn>()!)
+            .Verify(p => p.TradeFinishedAsync(TradeResult.Cancelled), Times.Once);
+    }
+
+    /// <summary>
     /// Verifies that a respawn request which is deferred because the player is changing map reports
     /// that it did not place the player, and keeps the requested gate for the deferred respawn.
     /// </summary>
