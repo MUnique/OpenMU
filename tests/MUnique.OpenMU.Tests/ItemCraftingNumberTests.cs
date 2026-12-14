@@ -105,20 +105,20 @@ public class ItemCraftingNumberTests
     }
 
     /// <summary>
-    /// A crafting which succeeds without any items.
+    /// A crafting which succeeds without any items, as long as the crafting window is open.
     /// </summary>
     private sealed class SucceedingCraftingHandler : IItemCraftingHandler
     {
         /// <inheritdoc />
-        ValueTask<(CraftingResult Result, Item? Item)> IItemCraftingHandler.DoMixAsync(Player player, byte socketSlot)
-            => ValueTask.FromResult<(CraftingResult, Item?)>((CraftingResult.Success, null));
+        public ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot)
+            => ValueTask.FromResult<(CraftingResult, Item?)>((player.TemporaryStorage is null ? CraftingResult.Failed : CraftingResult.Success, null));
 
         /// <inheritdoc />
-        CraftingResult? IItemCraftingHandler.TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
+        public CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
         {
             items = [];
             successRateByItems = 100;
-            return null;
+            return player.TemporaryStorage is null ? CraftingResult.Failed : null;
         }
     }
 }
