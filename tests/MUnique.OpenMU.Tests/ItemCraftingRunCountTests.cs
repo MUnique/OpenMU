@@ -493,7 +493,7 @@ public class ItemCraftingRunCountTests
     }
 
     /// <summary>
-    /// A handler whose successful mix creates no result.
+    /// A handler whose successful mix creates no result, after checking what the mix hands over.
     /// </summary>
     private sealed class NoResultCraftingHandler : SimpleItemCraftingHandler
     {
@@ -509,12 +509,16 @@ public class ItemCraftingRunCountTests
         /// <inheritdoc />
         protected override ValueTask<List<Item>> CreateOrModifyResultItemsAsync(IList<CraftingRequiredItemLink> requiredItems, Player player, byte socketSlot, byte successRate)
         {
+            Assert.That(requiredItems, Is.Not.Empty);
+            Assert.That(player.TemporaryStorage, Is.Not.Null);
+            Assert.That(socketSlot, Is.Zero);
+            Assert.That(successRate, Is.GreaterThan(0));
             return ValueTask.FromResult(new List<Item>());
         }
     }
 
     /// <summary>
-    /// A handler whose preconditions refuse every player.
+    /// A handler whose preconditions refuse every player with an open crafting dialog.
     /// </summary>
     private sealed class RefusingCraftingHandler : SimpleItemCraftingHandler
     {
@@ -530,12 +534,13 @@ public class ItemCraftingRunCountTests
         /// <inheritdoc />
         protected override ValueTask<CraftingResult?> CheckPreconditionsAsync(Player player)
         {
-            return ValueTask.FromResult<CraftingResult?>(CraftingResult.CharacterLevelTooLow);
+            return ValueTask.FromResult<CraftingResult?>(player.TemporaryStorage is null ? CraftingResult.Failed : CraftingResult.CharacterLevelTooLow);
         }
     }
 
     /// <summary>
     /// A handler which doesn't check the space for its results, so that the last resort for a result which doesn't fit is reached.
+    /// It only asks for an open dialog with items for at least one run.
     /// </summary>
     private sealed class SpaceUncheckedCraftingHandler : SimpleItemCraftingHandler
     {
@@ -551,7 +556,7 @@ public class ItemCraftingRunCountTests
         /// <inheritdoc />
         protected override bool ResultItemsFit(Player player, IList<CraftingRequiredItemLink> requiredItems, byte runCount)
         {
-            return true;
+            return player.TemporaryStorage is not null && requiredItems.Count > 0 && runCount > 0;
         }
     }
 }
