@@ -557,5 +557,5 @@
     <value>Shows the percentage in the tooltips of Defense Success Rate Increase, Mace, Spear and the three Tome Masteries, both Summoned Monster Strengtheners and Durability Reduction (1) and (2), instead of the fraction or multiplier. The effects of the skills do not change. The client has to read the value of Defense Success Rate Increase as a percentage.</value>
   </data>
   <data name="LimitBaseStatsUpdatePlugIn_Name" xml:space="preserve"><value>Limit the base stats to 65000</value></data>
-  <data name="LimitBaseStatsUpdatePlugIn_Description" xml:space="preserve"><value>Sets the maximum value of the base strength, agility, vitality, energy and leadership to 65000, because the clients show them as unsigned 16-bit integers and a higher value wraps around. A lower configured maximum is kept.</value></data>
+  <data name="LimitBaseStatsUpdatePlugIn_Description" xml:space="preserve"><value>Sets the maximum value of the base strength, agility, vitality, energy and leadership to 65000, because the clients show them as unsigned 16-bit integers and a higher value wraps around. A lower configured maximum is kept. Points which characters invested above 65000 are given back as level up points.</value></data>
 </root>

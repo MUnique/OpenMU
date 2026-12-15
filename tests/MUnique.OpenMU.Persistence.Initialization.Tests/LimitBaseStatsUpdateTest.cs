@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.Persistence.InMemory;
@@ -89,6 +90,37 @@ internal class LimitBaseStatsUpdateTest
 
         Assert.That(strength.MaximumValue, Is.EqualTo(32767));
         Assert.That(agility.MaximumValue, Is.EqualTo(ExpectedMaximum));
+    }
+
+    /// <summary>
+    /// Tests that the update gives the points of a character's stat above the limit back as level up points,
+    /// so a later reset or fruit doesn't lose them, and leaves a stat below the limit as it is.
+    /// </summary>
+    /// <returns>The async task.</returns>
+    [Test]
+    public async ValueTask UpdateRefundsPointsAboveTheLimitAsync()
+    {
+        var (context, gameConfiguration) = await CreateConfigurationAsync("Season6").ConfigureAwait(false);
+        using var _ = context;
+        foreach (var attribute in GetBaseStats(gameConfiguration))
+        {
+            attribute.MaximumValue = null;
+        }
+
+        var character = (await context.GetAsync<Character>().ConfigureAwait(false)).First();
+        var strength = character.Attributes.Single(a => a.Definition == Stats.BaseStrength);
+        var agility = character.Attributes.Single(a => a.Definition == Stats.BaseAgility);
+        strength.Value = 65500;
+        agility.Value = 1000;
+        character.LevelUpPoints = 10;
+
+        var update = new LimitBaseStatsUpdatePlugInSeasonSix();
+        await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+        await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+
+        Assert.That(strength.Value, Is.EqualTo(ExpectedMaximum));
+        Assert.That(agility.Value, Is.EqualTo(1000));
+        Assert.That(character.LevelUpPoints, Is.EqualTo(510));
     }
 
     private static IEnumerable<AttributeDefinition> GetBaseStats(GameConfiguration gameConfiguration)

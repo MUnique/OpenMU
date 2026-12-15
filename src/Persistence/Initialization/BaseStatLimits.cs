@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Persistence.Initialization;
 
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.Attributes;
 
 /// <summary>
@@ -47,6 +48,32 @@ internal static class BaseStatLimits
             if (attribute.MaximumValue is not { } maximumValue || maximumValue > MaximumValue)
             {
                 attribute.MaximumValue = MaximumValue;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Lowers every base stat of the characters which is above <see cref="MaximumValue"/> to it,
+    /// and gives the difference back to the character as <see cref="Character.LevelUpPoints"/>.
+    /// </summary>
+    /// <param name="context">The persistence context.</param>
+    /// <returns>The async task.</returns>
+    /// <remarks>
+    /// Call it before <see cref="Apply"/>, because a stat is read through its maximum.
+    /// </remarks>
+    internal static async ValueTask RefundExcessAsync(IContext context)
+    {
+        var limitedIds = Attributes.Select(attribute => attribute.Id).ToHashSet();
+        foreach (var character in await context.GetAsync<Character>().ConfigureAwait(false))
+        {
+            foreach (var stat in character.Attributes.Where(stat => stat.Definition is { } definition && limitedIds.Contains(definition.Id)))
+            {
+                var excess = (int)(stat.Value - MaximumValue);
+                if (excess > 0)
+                {
+                    stat.Value = MaximumValue;
+                    character.LevelUpPoints += excess;
+                }
             }
         }
     }

@@ -159,8 +159,11 @@ A player can't add points to a stat above the *Maximum Value* of its attribute
 and leadership have a maximum of 65000, because the clients keep them as
 unsigned 16-bit numbers: above 65535 they wrap around and the client shows and
 calculates with a small value. The mandatory update *Limit the base stats to
-65000* sets it in existing databases and keeps a lower maximum. A stat which
-is already above its maximum keeps its value, but takes no more points.
+65000* sets it in existing databases and keeps a lower maximum. It lowers a
+character's stat which is above 65000 to 65000 and gives the difference back
+as level up points, so no invested point is lost. A stat which is above a
+lower maximum of your own keeps its value, but takes no more points. A fruit
+isn't used up on a stat at its maximum, and adds at most the points up to it.
 
 ## Skills
 
