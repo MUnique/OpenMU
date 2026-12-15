@@ -3544,7 +3544,7 @@
       <Name>BaseStatsExtended</Name>
       <Length>24</Length>
       <Direction>ServerToClient</Direction>
-      <SentWhen>Setting the base stats of a character, e.g. set stats command or after a reset.</SentWhen>
+      <SentWhen>Setting the base stats of a character, e.g. set stats command or after a reset. Also right after the character information (F3 03), when a base stat is above 65535, which doesn't fit into its 16-bit field there.</SentWhen>
       <CausedReaction>The values are updated on the game client user interface.</CausedReaction>
       <Fields>
         <Field>
