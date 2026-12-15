@@ -13,8 +13,9 @@ The game client shows the success rate and the price of the crafting which match
 | Index | Length | Data Type | Value | Description |
 |-------|--------|-----------|-------|-------------|
 | 0 | 1 |   Byte   | 0xC1  | [Packet type](PacketTypes.md) |
-| 1 | 1 |    Byte   |   12   | Packet header - length of the packet |
+| 1 | 1 |    Byte   |   14   | Packet header - length of the packet |
 | 2 | 1 |    Byte   | 0x88  | Packet header - packet type identifier |
-| 3 | 1 | Byte |  | MixType; The number of the crafting which matches the items, which is also sent by the client to execute it. 0, if the items don't match any crafting. |
+| 3 | 1 | Byte |  | MixType; The number of the crafting which matches the items, which is also sent by the client to execute it. 0, if the items don't match any crafting, or if its number is above 255 (see MixNumber). |
 | 4 | 1 | Byte |  | SuccessRate; The success rate in percent, including the crafting bonus of the character. |
 | 8 | 4 | IntegerLittleEndian |  | Price; The price in zen, without the tax of the chaos machine. |
+| 12 | 2 | ShortLittleEndian |  | MixNumber; The 16-bit number of the crafting which matches the items. 0, if the items don't match any crafting. |

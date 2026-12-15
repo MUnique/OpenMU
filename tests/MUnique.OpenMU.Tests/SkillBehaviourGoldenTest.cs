@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
@@ -37,7 +38,7 @@ internal class SkillBehaviourGoldenTest
     private const int MonsterHealth = 10_000_000;
     private const short DarkSide = 263;
     private const short FireScream = 78;
-    private static readonly string[] IgnoredViews = ["IObjectsOutOfScopePlugIn", "INewNpcsInScopePlugIn", "IObjectMovedPlugIn"];
+    private static readonly string[] IgnoredViews = ["IObjectsOutOfScopePlugIn", "INewNpcsInScopePlugIn"];
     private static readonly Point PlayerPosition = new(100, 100);
     private static readonly Point[] MonsterPositions =
     [
@@ -153,10 +154,27 @@ internal class SkillBehaviourGoldenTest
         SetStat(character, Stats.BaseEnergy, 30000);
         SetStat(character, Stats.BaseLeadership, 1000);
         SetStat(character, Stats.Level, 400);
+        if (skill.MovesToTarget)
+        {
+            // The original client requires an equipped weapon for skills that move the attacker to the target.
+            var characterClass = character.CharacterClass!;
+            var weaponDefinition = configuration.Items.First(i =>
+                i.BasePowerUpAttributes.Any(a => a.TargetAttribute == Stats.EquippedWeaponCount)
+                && i.QualifiedCharacters.Contains(characterClass)
+                && i.ItemSlot?.ItemSlots.Contains(InventoryConstants.LeftHandSlot) == true);
+            character.Inventory!.Items.Add(new Persistence.BasicModel.Item
+            {
+                Definition = weaponDefinition,
+                ItemSlot = InventoryConstants.LeftHandSlot,
+                Durability = weaponDefinition.Durability,
+            });
+        }
+
         await PlayerTestHelper.EnterWorldAsync(player, character).ConfigureAwait(false);
         player.Position = PlayerPosition;
         player.Attributes![Stats.CurrentMana] = player.Attributes[Stats.MaximumMana];
         player.Attributes[Stats.CurrentAbility] = player.Attributes[Stats.MaximumAbility];
+
         await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
 
         var monsters = new List<Monster>();
@@ -293,7 +311,7 @@ internal class SkillBehaviourGoldenTest
 
         public void Add(string method, object?[]? args)
         {
-            // Damage over time ticks on its own timer, not the skill's; moves and scope changes come from the monsters.
+            // Damage over time ticks on its own timer, not the skill's; scope changes come from the monsters.
             if (!this._stopwatch.IsRunning || IgnoredViews.Contains(method[..method.IndexOf('.')]))
             {
                 return;

@@ -46,7 +46,14 @@ public class GuildRequestAction
             return;
         }
 
-        if (guildMaster.LastGuildRequester != null || player.PlayerState.CurrentState != PlayerState.EnteredWorld)
+        // A requester which died or was forcibly moved can no longer answer, so it must not block
+        // the guild master from receiving a new request.
+        if ((guildMaster.LastGuildRequester is { } pendingRequester
+                && pendingRequester.IsAlive
+                && !pendingRequester.IsInteractionBlocked)
+            || player.PlayerState.CurrentState != PlayerState.EnteredWorld
+            || player.IsInteractionBlocked
+            || guildMaster.IsInteractionBlocked)
         {
             await player.InvokeViewPlugInAsync<IGuildJoinResponsePlugIn>(p => p.ShowGuildJoinResponseAsync(GuildRequestAnswerResult.GuildMasterOrRequesterIsBusy)).ConfigureAwait(false);
             return;

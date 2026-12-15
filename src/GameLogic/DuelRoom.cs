@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic;
 
 using System.Threading;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Views.Duel;
 using Nito.AsyncEx;
 
@@ -413,6 +414,80 @@ public sealed class DuelRoom : AsyncDisposable
         await this.DisposeAsyncCore().ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Respawns the other duelist at its side of the duel area after <paramref name="deadDuelist"/>
+    /// died, so that the next round starts with a clean state.
+    /// </summary>
+    /// <param name="deadDuelist">The duelist which died.</param>
+    /// <returns>A <see cref="ValueTask"/> representing the asynchronous operation.</returns>
+    internal async ValueTask RespawnSurvivingDuelistAsync(Player deadDuelist)
+    {
+        if (this.State != DuelState.DuelStarted
+            || !this.IsDuelist(deadDuelist)
+            || !ReferenceEquals(deadDuelist.DuelRoom, this))
+        {
+            return;
+        }
+
+        var survivingDuelist = this.GetOtherDuelist(deadDuelist);
+        if (survivingDuelist is not { IsAlive: true, CurrentMap: not null }
+            || this.GetSpawnGate(survivingDuelist) is not { } spawnGate)
+        {
+            return;
+        }
+
+        var deadCharacter = deadDuelist.SelectedCharacter;
+        var survivingCharacter = survivingDuelist.SelectedCharacter;
+        var survivingAttributes = survivingDuelist.Attributes;
+        if (deadCharacter is null || survivingCharacter is null || survivingAttributes is null)
+        {
+            return;
+        }
+
+        // The preparation clears the liveness of the surviving duelist on purpose, so the check
+        // for it must only apply until the plan has been prepared.
+        var prepared = false;
+        IReadOnlyList<IAttribute> changes = Array.Empty<IAttribute>();
+        bool IsPlacementCurrent() => this.State == DuelState.DuelStarted
+            && ReferenceEquals(deadDuelist.DuelRoom, this)
+            && ReferenceEquals(survivingDuelist.DuelRoom, this)
+            && this.IsDuelist(deadDuelist)
+            && this.IsDuelist(survivingDuelist)
+            && ReferenceEquals(deadDuelist.SelectedCharacter, deadCharacter)
+            && ReferenceEquals(survivingDuelist.SelectedCharacter, survivingCharacter)
+            && ReferenceEquals(survivingDuelist.Attributes, survivingAttributes)
+            && !deadDuelist.IsDisposed
+            && !deadDuelist.IsDisposing
+            && (prepared || (survivingDuelist.IsAlive && !survivingDuelist.Vitals.IsDeathOwned));
+
+        var plan = new ForcedPlacementPlan
+        {
+            IsCurrent = IsPlacementCurrent,
+            TryPrepare = () =>
+            {
+                if (!IsPlacementCurrent())
+                {
+                    return false;
+                }
+
+                if (!survivingDuelist.Vitals.TryReviveIfNotDeathOwned(out changes))
+                {
+                    // A lethal hit claimed the surviving duelist between the liveness check and here.
+                    // Leave the death to the normal death path instead of erasing it.
+                    return false;
+                }
+
+                survivingDuelist.IsAlive = false; // Avoid ending the duel...
+                prepared = true;
+                return true;
+            },
+            PublishPreparedAttributes = () => survivingDuelist.PublishStatChangesAsync(changes),
+            ClearsRespawnToken = false,
+        };
+
+        await survivingDuelist.RespawnWithPreparationAsync(spawnGate, plan).ConfigureAwait(false);
+    }
+
     /// <inheritdoc />
     protected override async ValueTask DisposeAsyncCore()
     {
@@ -434,6 +509,11 @@ public sealed class DuelRoom : AsyncDisposable
         cts.Dispose();
 
         await base.DisposeAsyncCore().ConfigureAwait(false);
+    }
+
+    private Player GetOtherDuelist(Player duelist)
+    {
+        return this.Requester == duelist ? this.Opponent : this.Requester;
     }
 
     private async ValueTask MovePlayersToExitAsync()

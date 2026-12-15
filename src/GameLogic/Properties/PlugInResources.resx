@@ -753,6 +753,12 @@
   <data name="SkipMiniGameWaitChatCommandPlugIn_Description" xml:space="preserve">
     <value>Handles the chat command '/skipwait'. Skips the current waiting phase of the mini game event (entering, countdown, standby); skipped waits count as completed.</value>
   </data>
+  <data name="TestEventChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Test event chat command</value>
+  </data>
+  <data name="TestEventChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Handles the chat command '/testevent &lt;event&gt; [delay] [level]'. Moves the game master into a private test run of a mini game event (ds, bc, cc, it, dg, ig) without a ticket. The event starts after the delay (default 2 minutes); without a level, the level which matches the character is taken.</value>
+  </data>
   <data name="StartBloodCastleEventChatCommandPlugIn_Name" xml:space="preserve">
     <value>Start Blood Castle Event Chat Command</value>
   </data>
@@ -2485,5 +2491,29 @@
   </data>
   <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
     <value>Delay until the gate warps</value>
+  </data>
+  <data name="TopDamageTrackingPlugIn_Name" xml:space="preserve">
+    <value>Top damage tracking</value>
+  </data>
+  <data name="TopDamageTrackingPlugIn_Description" xml:space="preserve">
+    <value>Remembers the damage which players deal to the configured monsters, and logs the player who dealt the most damage when one of them dies.</value>
+  </data>
+  <data name="TopDamageTrackingPlugInConfiguration_Settings_Caption" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="TopDamageTrackingPlugInConfiguration_MonsterNumbers_Caption" xml:space="preserve">
+    <value>Monster numbers</value>
+  </data>
+  <data name="TopDamageSettings_MaximumAttackers_Caption" xml:space="preserve">
+    <value>Maximum number of attackers</value>
+  </data>
+  <data name="TopDamageSettings_MaximumDistance_Caption" xml:space="preserve">
+    <value>Maximum distance</value>
+  </data>
+  <data name="TopDamageSettings_LastHitMaximumAge_Caption" xml:space="preserve">
+    <value>Maximum age of the last hit</value>
+  </data>
+  <data name="TopDamageSettings_IsPartyPooled_Caption" xml:space="preserve">
+    <value>Party damage is pooled</value>
   </data>
 </root>
