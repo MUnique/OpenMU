@@ -253,6 +253,32 @@ public static class PlayerState
     public static State GuildRequest { get; }
 
     /// <summary>
+    /// Determines whether the state belongs to an interaction which has to be closed before the player
+    /// can die or be forcibly placed.
+    /// </summary>
+    /// <param name="state">The state.</param>
+    /// <returns><c>true</c> if the state is an interaction state; otherwise, <c>false</c>.</returns>
+    public static bool IsInteractionState(this State state)
+    {
+        return state == TradeRequested
+            || state == TradeOpened
+            || state == TradeButtonPressed
+            || state == NpcDialogOpened
+            || state == PartyRequest
+            || state == GuildRequest;
+    }
+
+    /// <summary>
+    /// Determines whether the state belongs to an open or requested trade.
+    /// </summary>
+    /// <param name="state">The state.</param>
+    /// <returns><c>true</c> if the state is a trade state; otherwise, <c>false</c>.</returns>
+    public static bool IsTradeState(this State state)
+    {
+        return state == TradeRequested || state == TradeOpened || state == TradeButtonPressed;
+    }
+
+    /// <summary>
     /// Determines whether the state is <see cref="Disconnected"/> or <see cref="Finished"/>.
     /// </summary>
     /// <param name="state">The state.</param>

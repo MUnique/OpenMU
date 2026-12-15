@@ -249,5 +249,4 @@ public sealed class CastleSiegeLifeStone : AttackableNpcBase, IObserverDependent
 
         base.Dispose(disposing);
     }
-
 }
