@@ -8,7 +8,7 @@ namespace MUnique.OpenMU.GameLogic;
 /// Identifies a single pending party invitation so that delayed auto-accept checks or
 /// continuations from an earlier invitation cannot act on a newer invitation from the same requester.
 /// </summary>
-internal sealed class PartyInvitation : InteractionSession
+internal sealed class PartyInvitation : InteractionSession, IInteractionParticipant
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="PartyInvitation"/> class.
@@ -45,6 +45,12 @@ internal sealed class PartyInvitation : InteractionSession
     /// <inheritdoc />
     public override bool CanPresentOutput => this.IsCurrent;
 
+    /// <inheritdoc />
+    public ValueTask OnInteractionInterruptedAsync(InteractionInterruption reason)
+    {
+        return this.ClearIfCurrentAsync();
+    }
+
     /// <summary>
     /// Clears this pending invitation and returns the recipient to <see cref="PlayerState.EnteredWorld"/>
     /// if this invitation is still the active one.
@@ -66,5 +72,21 @@ internal sealed class PartyInvitation : InteractionSession
         {
             this.Recipient.ClearPartyInvitation();
         }
+    }
+
+    /// <summary>
+    /// Marks this invitation as ended and unregisters it from both players' interactions.
+    /// </summary>
+    /// <returns><c>true</c> if this call ended the invitation; <c>false</c> if it had already ended.</returns>
+    internal override bool TryEnd()
+    {
+        if (!base.TryEnd())
+        {
+            return false;
+        }
+
+        this.Recipient.UnregisterInteractionParticipant(this);
+        this.Requester.UnregisterInteractionParticipant(this);
+        return true;
     }
 }

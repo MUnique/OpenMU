@@ -65,6 +65,8 @@ public class PartyRequestAction
             PlayerState.PartyRequest,
             () => player.IsAlive
                 && toRequest.IsAlive
+                && !player.IsInteractionBlocked
+                && !toRequest.IsInteractionBlocked
                 && !ReferenceEquals(player, toRequest)
                 && toRequest.Party is null
                 && toRequest.LastPartyRequester is null).ConfigureAwait(false))

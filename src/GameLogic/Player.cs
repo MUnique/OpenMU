@@ -91,7 +91,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private readonly AccountAttributeGrantPowerUps _accountAttributeGrantPowerUps = new();
 
-    private CancellationTokenSource? _respawnAfterDeathCts;
+    private readonly RespawnCoordinator _respawnCoordinator;
 
     private Character? _selectedCharacter;
 
@@ -144,6 +144,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         this._summon = new PlayerSummon(this);
         this._storages = new PlayerStorages(this);
         this._mapTransitions = new PlayerMapTransitions(this, this._movement, this._summon);
+        this._respawnCoordinator = new RespawnCoordinator(this);
 
         this.MagicEffectList = new MagicEffectsList(this);
         this._appearanceData = new PlayerAppearanceData(this);
@@ -684,6 +685,21 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     internal PartyInvitation? PendingPartyInvitation { get; private set; }
 
     /// <summary>
+    /// Gets a value indicating whether a death, respawn, or forced placement already owns this life
+    /// and is closing or blocking new interactions. A player without vitals is blocked too, because
+    /// it is not in the game and must not start an interaction.
+    /// </summary>
+    internal bool IsInteractionBlocked => this._vitals is not { } vitals
+        || this._respawnCoordinator.IsForcedPlacementInProgress
+        || vitals.IsDeathOwned
+        || !this.IsAlive;
+
+    /// <summary>
+    /// Gets the phase of the current life, as owned by the respawn coordinator.
+    /// </summary>
+    internal LifeState CurrentLifeState => this._respawnCoordinator.CurrentLifeState;
+
+    /// <summary>
     /// Gets a value indicating whether opening the player store after entering the game is supported by this instance.
     /// </summary>
     protected virtual bool IsPlayerStoreOpeningAfterEnterSupported => true;
@@ -979,7 +995,22 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// Respawns the player to the specified gate.
     /// </summary>
     /// <param name="gate">The gate at which the player should be respawned.</param>
-    public virtual ValueTask RespawnAtAsync(ExitGate gate) => this._mapTransitions.RespawnAtAsync(gate);
+    /// <returns><c>true</c> if the player was placed at the gate; otherwise, <c>false</c>.</returns>
+    public virtual async ValueTask<bool> RespawnAtAsync(ExitGate gate)
+    {
+        if (this._vitals is { IsDeathOwned: true })
+        {
+            // A dead player which is moved by a feature like Castle Siege still has to start its next
+            // life. A plain placement would clear the pending respawn token without reviving it.
+            // Only a completed respawn means that the player is at the requested gate; a deferred
+            // attempt is retried with the same gate by the coordinator.
+            return await this._respawnCoordinator
+                .RespawnAfterDeathAsync(this._mapTransitions, gate)
+                .ConfigureAwait(false) == RespawnResult.Completed;
+        }
+
+        return await this._mapTransitions.RespawnAtAsync(gate).ConfigureAwait(false);
+    }
 
     /// <summary>
     /// Signals that the game client of the player is ready after a map change (data has been loaded etc.).
@@ -1438,6 +1469,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         await this._storages.RestoreTemporaryStorageItemsAsync().ConfigureAwait(false);
 
+        // A trade can't continue without this character; cancel it for the partner and restore its
+        // items. This happens after the storage restore above, so an in-progress trade still counts
+        // as one while its backup is restored.
+        await this.CloseTradeIfNeededAsync().ConfigureAwait(false);
+
         this.ClearOpenedNpc();
         this.ClearPartyInvitation();
 
@@ -1582,6 +1618,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         var session = new DialogSession(this, npc, expectedState);
         this.DialogSession = session;
         this.OpenedNpc = npc;
+        this.RegisterInteractionParticipant(session);
         return session;
     }
 
@@ -1596,6 +1633,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         var invitation = new PartyInvitation(this, requester);
         this.PendingPartyInvitation = invitation;
         this.LastPartyRequester = requester;
+        this.RegisterInteractionParticipant(invitation);
+        requester.RegisterInteractionParticipant(invitation);
         return invitation;
     }
 
@@ -1803,8 +1842,94 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     internal void ClearRespawnAfterDeathToken()
     {
-        this._respawnAfterDeathCts?.Dispose();
-        this._respawnAfterDeathCts = null;
+        this._respawnCoordinator.ClearCurrentLifeToken();
+    }
+
+    /// <summary>
+    /// Registers an interaction participant to be cleaned up when this player dies or is forcibly placed.
+    /// </summary>
+    /// <param name="participant">The participant.</param>
+    internal void RegisterInteractionParticipant(IInteractionParticipant participant)
+    {
+        this._respawnCoordinator.RegisterParticipant(participant);
+    }
+
+    /// <summary>
+    /// Unregisters an interaction participant.
+    /// </summary>
+    /// <param name="participant">The participant.</param>
+    internal void UnregisterInteractionParticipant(IInteractionParticipant participant)
+    {
+        this._respawnCoordinator.UnregisterParticipant(participant);
+    }
+
+    /// <summary>
+    /// Places the player at the specified gate as part of a forced placement which owns resources that
+    /// have to be committed under the player state transition lock.
+    /// </summary>
+    /// <param name="gate">The target gate.</param>
+    /// <param name="plan">The placement plan with its callbacks.</param>
+    /// <returns><c>true</c> if the player was placed at the gate; otherwise, <c>false</c>.</returns>
+    internal ValueTask<bool> RespawnWithPreparationAsync(ExitGate gate, ForcedPlacementPlan plan)
+        => this._mapTransitions.RespawnWithPreparationAsync(gate, plan);
+
+    /// <summary>
+    /// Closes any active interactions and prepares the player for forced placement.
+    /// </summary>
+    /// <param name="plan">The placement plan, including the callbacks which have to run under the state transition lock.</param>
+    /// <returns><c>true</c> if the player entered <see cref="PlayerState.ChangingMap"/>; otherwise, <c>false</c>.</returns>
+    internal ValueTask<bool> PrepareForForcedPlacementAsync(ForcedPlacementPlan plan)
+        => this._respawnCoordinator.PrepareForForcedPlacementAsync(plan);
+
+    /// <summary>
+    /// Advances the player from <see cref="PlayerState.ChangingMap"/> to <see cref="PlayerState.EnteredWorld"/>
+    /// and restores liveness if no death owns this life.
+    /// </summary>
+    /// <returns><c>true</c> if the player entered the world; otherwise, <c>false</c>.</returns>
+    internal async ValueTask<bool> EnterWorldAfterMapChangeAsync()
+    {
+        if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.EnteredWorld).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        if (!this.Vitals.IsDeathOwned)
+        {
+            this.IsAlive = true;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Completes any pending death or deferred respawn after a map change finishes.
+    /// </summary>
+    internal ValueTask CompleteMapChangeDeathAsync() => this._respawnCoordinator.CompleteMapChangeDeathAsync(this._mapTransitions);
+
+    /// <summary>
+    /// Completes a lethal hit that was deferred while changing map.
+    /// </summary>
+    /// <param name="killer">The killer, if any.</param>
+    /// <param name="death">The death information.</param>
+    internal async ValueTask CompletePendingDeathAsync(IAttacker? killer, DeathInformation? death)
+    {
+        if (death is not null)
+        {
+            this.LastDeath = death;
+        }
+
+        if (await this.OnDeathAsync(killer).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        // The deferred death could not be announced either. Without this rollback the vitals stay
+        // death-owned without a life token, so no respawn is scheduled and potions and regeneration stay
+        // blocked. A later hit can retry the death instead.
+        if (this.TryGetVitals(out var vitals))
+        {
+            this.RollbackUnannouncedDeath(vitals);
+        }
     }
 
     /// <summary>
@@ -1858,7 +1983,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         await this.MagicEffectList.DisposeAsync().ConfigureAwait(false);
         this.ReleaseSkillList();
         this.ReleaseAttributeSystem();
-        this._respawnAfterDeathCts?.Dispose();
+        await this._respawnCoordinator.DisposeAsync().ConfigureAwait(false);
         (this._viewPlugIns as IDisposable)?.Dispose();
 
         this.PlayerDisconnected = null;
@@ -1893,9 +2018,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     {
         bool moveToNextSafezone = false;
 
-        if (this._respawnAfterDeathCts is { IsCancellationRequested: false })
+        if (await this._respawnCoordinator.CancelPendingRespawnAsync().ConfigureAwait(false))
         {
-            await this._respawnAfterDeathCts.CancelAsync().ConfigureAwait(false);
             moveToNextSafezone = true;
         }
 
@@ -2129,9 +2253,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             {
                 // Only the state advance can fail here; roll back the committed death so that a
                 // later hit can retry it.
-                vitals.RollbackDeath();
-                this.LastDeath = null;
-                this.Logger.LogWarning("Rolled back the death of {Player}, because it could not be announced.", this);
+                this.RollbackUnannouncedDeath(vitals);
             }
         }
         catch (Exception ex)
@@ -2142,6 +2264,18 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             this.Logger.LogError(ex, "Announcing the death of {Player} failed.", this);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Gives up a death which was already committed to the vitals but could not be announced, so that
+    /// the vitals don't stay death-owned without a respawn. A later hit can then retry the death.
+    /// </summary>
+    /// <param name="vitals">The vitals which committed the death.</param>
+    private void RollbackUnannouncedDeath(PlayerVitals vitals)
+    {
+        vitals.RollbackDeath();
+        this.LastDeath = null;
+        this.Logger.LogWarning("Rolled back the death of {Player}, because it could not be announced.", this);
     }
 
     /// <summary>
@@ -2244,8 +2378,18 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         // is the state this death advances from.
         await this.CloseTradeIfNeededAsync().ConfigureAwait(false);
 
-        if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.Dead).ConfigureAwait(false))
+        if (!await this._respawnCoordinator.TryEnterDeadStateAsync(killer).ConfigureAwait(false))
         {
+            // A death which happens during a map change is recorded and completed when the client
+            // arrives. It keeps the ownership of the life, so the caller must not roll it back.
+            return this.CurrentLifeState == LifeState.DeathPending;
+        }
+
+        // Claim the life before the first await: a logout in this window cancels the pending respawn and
+        // keeps the safezone relocation, see HandleMoveToNextSafezoneAsync.
+        if (await this._respawnCoordinator.BeginDeathAsync().ConfigureAwait(false) is not { } life)
+        {
+            await this._respawnCoordinator.RecoverFromUnrespawnableDeathAsync().ConfigureAwait(false);
             return false;
         }
 
@@ -2259,8 +2403,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         await this._movement.StopWalkingAsync().ConfigureAwait(false);
         await this.ResetPetBehaviorAsync().ConfigureAwait(false);
-        this.IsAlive = false;
-        this._respawnAfterDeathCts = new CancellationTokenSource();
+
+        // Schedule before the kill notifications: a throwing plug-in must not leave the player dead
+        // without a respawn.
+        _ = this._respawnCoordinator.ScheduleRespawnAfterDeathAsync(this._mapTransitions, life);
+
         await this.ForEachWorldObserverAsync<IObjectGotKilledPlugIn>(p => p.ObjectGotKilledAsync(this, killer), true).ConfigureAwait(false);
 
         if (killer is Player killerAfterKilled
@@ -2271,66 +2418,17 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
 
         // TODO: Drop items
-        async Task RespawnAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                await Task.Delay(3000, cancellationToken).ConfigureAwait(false);
-
-                if (cancellationToken.IsCancellationRequested || this.CurrentMap is null || !this.TryGetVitals(out var vitals))
-                {
-                    return;
-                }
-
-                await this._summon.RemoveAsync().ConfigureAwait(false);
-
-                await this.MagicEffectList.ClearEffectsAfterDeathAsync().ConfigureAwait(false);
-                var changes = vitals.Revive();
-                await this.PublishStatChangesAsync(changes).ConfigureAwait(false);
-                await this.RespawnAtAsync(await this._mapTransitions.GetSpawnGateOfCurrentMapAsync().ConfigureAwait(false)).ConfigureAwait(false);
-                await this.RespawnOfDuelPartnerIfInDuelAsync().ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                // Intended exception, so no need to handle that.
-            }
-            catch (Exception ex)
-            {
-                this.Logger.LogError(ex, "Unexpected error during respawning the character {this}: {ex}", this, ex);
-            }
-        }
-
-        _ = RespawnAsync(this._respawnAfterDeathCts.Token);
-
         if (this.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotKilledPlugIn>() is { } plugInPoint)
         {
             await plugInPoint.AttackableGotKilledAsync(this, killer).ConfigureAwait(false);
         }
 
-        if (this.LastDeath is { } deathInformation)
+        if (life.Death is { } deathInformation)
         {
             this.Died?.Invoke(this, deathInformation);
         }
 
         return true;
-    }
-
-    /// <summary>
-    /// Called when this player is in a duel and was killed.
-    /// Sets the player back to its starting position and reclaims the attributes
-    /// so that they're ready for the next round.
-    /// </summary>
-    private async ValueTask RespawnOfDuelPartnerIfInDuelAsync()
-    {
-        if (this.DuelRoom is { State: DuelState.DuelStarted } duelRoom
-            && duelRoom.IsDuelist(this)
-            && (duelRoom.Requester == this ? duelRoom.Opponent : duelRoom.Requester) is { IsAlive: true, CurrentMap: not null } duelPartner
-            && duelRoom.GetSpawnGate(duelPartner) is { } partnerSpawnGate)
-        {
-            duelPartner.IsAlive = false; // Avoid ending the duel...
-            await duelPartner.SetReclaimableAttributesToMaximumAsync().ConfigureAwait(false);
-            await duelPartner.RespawnAtAsync(partnerSpawnGate).ConfigureAwait(false);
-        }
     }
 
     private SkillComboDefinition? DetermineComboDefinition()

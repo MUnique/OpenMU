@@ -17,7 +17,7 @@ using MUnique.OpenMU.GameLogic.Views.Trade;
 /// which already ended refuses every later caller. That way a stale continuation can neither move the items of
 /// a successor trade nor announce an end which never happened.
 /// </remarks>
-public sealed class TradeSession
+public sealed class TradeSession : IInteractionParticipant
 {
     private readonly HashSet<ITrader> _backedUpParticipants = new();
 
@@ -104,6 +104,16 @@ public sealed class TradeSession
         var session = new TradeSession(requester, responder);
         requester.TradeSession = session;
         responder.TradeSession = session;
+        if (requester is Player requesterPlayer)
+        {
+            requesterPlayer.RegisterInteractionParticipant(session);
+        }
+
+        if (responder is Player responderPlayer)
+        {
+            responderPlayer.RegisterInteractionParticipant(session);
+        }
+
         return session;
     }
 
@@ -165,6 +175,14 @@ public sealed class TradeSession
                 Abort(firstScope, secondScope);
                 cancelRequired = true;
             }
+            else if ((first is Player { IsInteractionBlocked: true })
+                || (second is Player { IsInteractionBlocked: true }))
+            {
+                // A death or forced placement is already reserved for one of the participants, so the
+                // offer must not be exchanged.
+                Abort(firstScope, secondScope);
+                cancelRequired = true;
+            }
             else if (!IsConfirmed(first) || !IsConfirmed(second) || !this.TryEnd())
             {
                 // Either a confirmation was taken back after the caller checked it (trade stays open),
@@ -201,6 +219,18 @@ public sealed class TradeSession
         }
 
         return result;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask OnInteractionInterruptedAsync(InteractionInterruption reason)
+    {
+        if (!await this.TryCancelAsync().ConfigureAwait(false))
+        {
+            return;
+        }
+
+        await this.Requester.InvokeViewPlugInAsync<ITradeFinishedPlugIn>(p => p.TradeFinishedAsync(TradeResult.Cancelled)).ConfigureAwait(false);
+        await this.Responder.InvokeViewPlugInAsync<ITradeFinishedPlugIn>(p => p.TradeFinishedAsync(TradeResult.Cancelled)).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -484,7 +514,22 @@ public sealed class TradeSession
             }
 
             this._phase = Phase.Ended;
-            return true;
+        }
+
+        this.UnregisterParticipants();
+        return true;
+    }
+
+    private void UnregisterParticipants()
+    {
+        if (this.Requester is Player requester)
+        {
+            requester.UnregisterInteractionParticipant(this);
+        }
+
+        if (this.Responder is Player responder)
+        {
+            responder.UnregisterInteractionParticipant(this);
         }
     }
 

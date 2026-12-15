@@ -83,6 +83,30 @@ public class GuildActionTest : GuildTestBase
     }
 
     /// <summary>
+    /// Tests that a requester which died does not block the guild master from receiving a new request.
+    /// </summary>
+    [Test]
+    public async ValueTask DeadRequesterDoesNotBlockNewGuildRequestAsync()
+    {
+        var guildRequestAction = new GuildRequestAction();
+        await guildRequestAction.RequestGuildAsync(this._player, this._guildMasterPlayer.Id).ConfigureAwait(false);
+        Assert.That(this._guildMasterPlayer.LastGuildRequester, Is.SameAs(this._player));
+
+        this._player.IsAlive = false;
+
+        var otherPlayer = await PlayerTestHelper.CreatePlayerAsync(this._player.GameContext).ConfigureAwait(false);
+        otherPlayer.SelectedCharacter!.Name = "Other";
+        otherPlayer.SelectedCharacter.Id = Guid.NewGuid();
+        otherPlayer.Attributes![Stats.Level] = 20;
+
+        await guildRequestAction.RequestGuildAsync(otherPlayer, this._guildMasterPlayer.Id).ConfigureAwait(false);
+
+        Assert.That(this._guildMasterPlayer.LastGuildRequester, Is.SameAs(otherPlayer));
+        Mock.Get(this._guildMasterPlayer.ViewPlugIns.GetPlugIn<IShowGuildJoinRequestPlugIn>()!)
+            .Verify(g => g!.ShowGuildJoinRequestAsync(otherPlayer), Times.Once);
+    }
+
+    /// <summary>
     /// Tests if the guild member object gets created when the guild master accepts the request.
     /// </summary>
     [Test]
