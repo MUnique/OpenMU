@@ -48,7 +48,7 @@ public abstract class InteractionSession
     /// Marks this interaction session as ended.
     /// </summary>
     /// <returns><c>true</c> if this call ended the session; <c>false</c> if it had already ended.</returns>
-    internal bool TryEnd()
+    internal virtual bool TryEnd()
     {
         return Interlocked.Exchange(ref this._ended, 1) == 0;
     }
