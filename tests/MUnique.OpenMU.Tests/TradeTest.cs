@@ -11,8 +11,11 @@ using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.PlayerActions;
+using MUnique.OpenMU.GameLogic.PlayerActions.Character;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
 using MUnique.OpenMU.GameLogic.PlayerActions.Trade;
+using MUnique.OpenMU.GameLogic.Views.Login;
 using MUnique.OpenMU.GameLogic.Views.Trade;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.InMemory;
@@ -535,6 +538,60 @@ public class TradeTest
         Assert.That(requester.TradeSession, Is.Null);
         Assert.That(accepter.TradeSession, Is.Null);
         Assert.That(accepter.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+    }
+
+    /// <summary>
+    /// Tests that a logout cancels the trade, so that the partner gets its items back and both players
+    /// can trade again with the same session.
+    /// </summary>
+    /// <param name="phase">The trade state at the moment of the logout.</param>
+    [TestCase("requested")]
+    [TestCase("opened")]
+    [TestCase("pressed")]
+    public async ValueTask LogoutCancelsTradeAndAllowsTradingAgainAsync(string phase)
+    {
+        var owner = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var peer = await PlayerTestHelper.CreatePlayerAsync(owner.GameContext).ConfigureAwait(false);
+        var character = owner.SelectedCharacter!;
+        character.Name = "LogoutA";
+        Mock.Get(owner.Account!).Setup(a => a.Characters).Returns(new List<Character> { character });
+
+        var inventory = owner.Inventory!;
+        var item = this.GetItem();
+        item.Definition = new ItemDefinition { Width = 1, Height = 1, IsTradable = true };
+        Assert.That(await inventory.AddItemAsync(20, item).ConfigureAwait(false), Is.True);
+
+        Assert.That(await new TradeRequestAction().RequestTradeAsync(owner, peer).ConfigureAwait(false), Is.True);
+        if (phase != "requested")
+        {
+            await new TradeAcceptAction().HandleTradeAcceptAsync(peer, true).ConfigureAwait(false);
+            await new MoveItemAction().MoveItemAsync(owner, 20, Storages.Inventory, 0, Storages.Trade).ConfigureAwait(false);
+            if (phase == "pressed")
+            {
+                await new TradeButtonAction().TradeButtonChangedAsync(owner, TradeButtonState.Checked).ConfigureAwait(false);
+            }
+        }
+
+        await new LogoutAction().LogoutAsync(owner, LogoutType.BackToCharacterSelection).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(owner.PlayerState.CurrentState, Is.EqualTo(PlayerState.Authenticated));
+            Assert.That(owner.SelectedCharacter, Is.Null);
+            Assert.That(owner.TradeSession, Is.Null);
+            Assert.That(owner.BackupInventory, Is.Null);
+            Assert.That(owner.TradingMoney, Is.Zero);
+            Assert.That(peer.TradeSession, Is.Null);
+            Assert.That(peer.BackupInventory, Is.Null);
+            Assert.That(peer.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+            Assert.That(inventory.Items.Count(i => ReferenceEquals(i, item)), Is.EqualTo(1));
+        });
+
+        await new RequestCharacterListAction().RequestCharacterListAsync(owner).ConfigureAwait(false);
+        await new SelectCharacterAction().SelectCharacterAsync(owner, character.Name).ConfigureAwait(false);
+
+        Assert.That(owner.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+        Assert.That(await new TradeRequestAction().RequestTradeAsync(owner, peer).ConfigureAwait(false), Is.True);
     }
 
     private async ValueTask<(Player Requester, Player Accepter)> OpenTradeWithMoneyAsync()

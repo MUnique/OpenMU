@@ -5,12 +5,13 @@
 namespace MUnique.OpenMU.GameLogic;
 
 using MUnique.OpenMU.GameLogic.NPC;
+using MUnique.OpenMU.GameLogic.PlayerActions;
 
 /// <summary>
 /// Identifies a single opened NPC dialog so that deferred UI output or completions
 /// from an earlier dialog cannot affect a closed, dead, or reopened dialog.
 /// </summary>
-public sealed class DialogSession : InteractionSession
+public sealed class DialogSession : InteractionSession, IInteractionParticipant
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="DialogSession"/> class.
@@ -55,6 +56,19 @@ public sealed class DialogSession : InteractionSession
         && this.Player.IsAlive
         && this.Player.PlayerState.CurrentState == this.ExpectedState;
 
+    /// <inheritdoc />
+    public async ValueTask OnInteractionInterruptedAsync(InteractionInterruption reason)
+    {
+        if (this.Player.PlayerState.CurrentState == PlayerState.NpcDialogOpened)
+        {
+            await new CloseNpcDialogAction().CloseNpcDialogAsync(this.Player).ConfigureAwait(false);
+        }
+        else
+        {
+            await this.CompleteAsync().ConfigureAwait(false);
+        }
+    }
+
     /// <summary>
     /// Completes this dialog if it is still the current one, returning the player to
     /// <see cref="PlayerState.EnteredWorld"/> when appropriate. The opened NPC is always cleared.
@@ -76,6 +90,21 @@ public sealed class DialogSession : InteractionSession
         // A non-advancing dialog keeps the player in EnteredWorld, so there is no state change to allow.
         context.Allowed &= state == PlayerState.NpcDialogOpened;
         this.End();
+    }
+
+    /// <summary>
+    /// Marks this dialog session as ended and unregisters it from the player's interactions.
+    /// </summary>
+    /// <returns><c>true</c> if this call ended the session; <c>false</c> if it had already ended.</returns>
+    internal override bool TryEnd()
+    {
+        if (!base.TryEnd())
+        {
+            return false;
+        }
+
+        this.Player.UnregisterInteractionParticipant(this);
+        return true;
     }
 
     private void End()

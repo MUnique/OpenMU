@@ -1460,7 +1460,7 @@ internal sealed partial class GameConfigurationLoader
             entity.IntroducedIn = (global::MUnique.OpenMU.DataModel.Configuration.GameVersion)reader.GetInt32(1);
             entity.ItemCraftingHandlerClassName = reader.GetString(2);
             entity.Name = reader.IsDBNull(4) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(4));
-            entity.Number = (global::System.Byte)reader.GetInt16(5);
+            entity.Number = reader.GetInt16(5);
             if (!reader.IsDBNull(6)) { entity.SimpleCraftingSettingsId = reader.GetGuid(6); }
             this._ItemCrafting[entity.Id] = entity;
             this._ItemCraftingRows.Add((entity, reader.IsDBNull(6) ? null : reader.GetGuid(6), reader.IsDBNull(3) ? null : reader.GetGuid(3)));

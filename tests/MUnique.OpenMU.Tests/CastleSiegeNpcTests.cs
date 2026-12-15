@@ -1490,7 +1490,7 @@ public class CastleSiegeNpcTests
                 }).AsTask();
                 var completed = await Task.WhenAny(respawn, Task.Delay(TimeSpan.FromSeconds(5))).ConfigureAwait(false);
                 Assert.That(completed, Is.SameAs(respawn));
-                await respawn.ConfigureAwait(false);
+                Assert.That(await respawn.ConfigureAwait(false), Is.True);
             }
             finally
             {

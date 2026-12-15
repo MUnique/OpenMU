@@ -4103,6 +4103,38 @@ public static class ConnectionExtensions
     }
 
     /// <summary>
+    /// Sends a <see cref="ChaosMachineMixRequestExtended" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="mixNumber">The number of the crafting which should be executed.</param>
+    /// <param name="socketSlot">The 0-based slot index of the socket at which a seed sphere should be mounted or removed. May only be available for the corresponding mixes.</param>
+    /// <param name="runCount">How many times the crafting should be executed with the items of the dialog.</param>
+    /// <remarks>
+    /// Is sent by the client when: The player has the dialog of the chaos machine open and decided to mix (craft) the items which he put into the chaos machine dialog. It's sent instead of ChaosMachineMixRequest by clients which know crafting numbers above 255.
+    /// Causes reaction on server side: Based on the type of mix and it's corresponding success rate, the mix succeeds or fails. The client gets a corresponding response with the created, changed or lost items.
+    /// </remarks>
+    public static async ValueTask SendChaosMachineMixRequestExtendedAsync(this IConnection? connection, ushort @mixNumber, byte @socketSlot, byte @runCount = 1)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ChaosMachineMixRequestExtendedRef.Length;
+            var packet = new ChaosMachineMixRequestExtendedRef(connection.Output.GetSpan(length)[..length]);
+            packet.MixNumber = @mixNumber;
+            packet.SocketSlot = @socketSlot;
+            packet.RunCount = @runCount;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Sends a <see cref="CraftingDialogCloseRequest" /> to this connection.
     /// </summary>
     /// <param name="connection">The connection.</param>

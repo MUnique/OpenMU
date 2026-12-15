@@ -17,9 +17,10 @@ public partial class ItemCrafting
     /// Gets or sets the number.
     /// </summary>
     /// <remarks>
-    /// Referenced by the client with this number.
+    /// Referenced by the client with this number. Numbers above 255 can only be sent by
+    /// clients which send it as a 16-bit value.
     /// </remarks>
-    public byte Number { get; set; }
+    public short Number { get; set; }
 
     /// <summary>
     /// Gets or sets the name.
