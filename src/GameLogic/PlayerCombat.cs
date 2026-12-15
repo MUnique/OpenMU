@@ -104,15 +104,16 @@ internal sealed class PlayerCombat
             return null;
         }
 
+        var effectiveSkill = skill;
         if (Rand.NextRandomBool(attacker.Attributes[Stats.CrystalSwordIceChance])
             && this._player.GameContext.Configuration.Skills.FirstOrDefault(s => s.Number == SkillConstants.Ice) is { } ice)
         {
-            skill = new SkillEntry { Skill = ice };
+            effectiveSkill = new SkillEntry { Skill = ice };
         }
 
-        var hitInfo = await attacker.CalculateDamageAsync(this._player, skill, isCombo, damageFactor).ConfigureAwait(false);
+        var hitInfo = await attacker.CalculateDamageAsync(this._player, effectiveSkill, isCombo, damageFactor).ConfigureAwait(false);
 
-        if (skill?.Skill is not { } attackSkill || attackSkill.DamageType != DamageType.Fenrir)
+        if (effectiveSkill?.Skill is not { } attackSkill || attackSkill.DamageType != DamageType.Fenrir)
         {
             attacker.ApplyAmmunitionConsumption(hitInfo);
         }
@@ -131,7 +132,7 @@ internal sealed class PlayerCombat
         var healthToll = attributes[Stats.HealthLossAfterHit];
         var fullyRecoverHealthAfterHit = Rand.NextRandomBool(attributes[Stats.FullyRecoverHealthAfterHitChance]);
 
-        var hit = new HitContext(hitInfo, attacker, skill, isFinalStreakHit, healthToll, fullyRecoverHealthAfterHit);
+        var hit = new HitContext(hitInfo, attacker, effectiveSkill, isFinalStreakHit, healthToll, fullyRecoverHealthAfterHit);
         var commit = await this.HitAsync(hit).ConfigureAwait(false);
         if (commit.IsRejected)
         {
@@ -443,6 +444,18 @@ internal sealed class PlayerCombat
         }
 
         return true;
+    }
+
+    /// <summary>
+    /// Reads the item duration increase attribute and falls back to <c>1</c> when it is not set.
+    /// </summary>
+    /// <param name="attributes">The attributes of the player.</param>
+    /// <param name="stat">The duration increase attribute.</param>
+    /// <returns>The configured increase, or <c>1</c> when the attribute is <c>0</c>.</returns>
+    private static float GetItemDurationIncrease(IAttributeSystem attributes, AttributeDefinition stat)
+    {
+        var increase = attributes[stat];
+        return increase > 0 ? increase : 1;
     }
 
     /// <summary>
@@ -792,12 +805,7 @@ internal sealed class PlayerCombat
             return;
         }
 
-        float itemDurationIncrease = attributes[Stats.WeaponAndArmorDurationIncrease];
-        if (itemDurationIncrease == 0)
-        {
-            itemDurationIncrease = 1;
-        }
-
+        var itemDurationIncrease = GetItemDurationIncrease(attributes, Stats.WeaponAndArmorDurationIncrease);
         var damageToDefenseRatio = damage / (wear.Defense * wear.Factor);
         var decrement = damageToDefenseRatio / (this._player.GameContext.Configuration.DamagePerOneItemDurability * itemDurationIncrease);
         await this.DecreaseItemDurabilityAsync(targetItem, decrement).ConfigureAwait(false);
@@ -816,14 +824,14 @@ internal sealed class PlayerCombat
         {
             itemDurationIncrease = attributes[Stats.TrainablePetDurationIncrease];
         }
+        else if (identifier.Number >= ItemConstants.Demon.Number)
+        {
+            // Excludes cash shop pets: demon, spirit of guardian, rudolf, panda, unicorn, skeleton
+            itemDurationIncrease = 1;
+        }
         else
         {
-            itemDurationIncrease = attributes[Stats.PetDurationIncrease];
-            if (itemDurationIncrease == 0 || identifier.Number >= ItemConstants.Demon.Number)
-            {
-                // Excludes cash shop pets: demon, spirit of guardian, rudolf, panda, unicorn, skeleton
-                itemDurationIncrease = 1;
-            }
+            itemDurationIncrease = GetItemDurationIncrease(attributes, Stats.PetDurationIncrease);
         }
 
         // The damage factor of a pet is how strongly a hit wears it. The values are those of the original
@@ -924,11 +932,7 @@ internal sealed class PlayerCombat
             return;
         }
 
-        float itemDurationIncrease = attributes[Stats.WeaponAndArmorDurationIncrease];
-        if (itemDurationIncrease == 0)
-        {
-            itemDurationIncrease = 1;
-        }
+        var itemDurationIncrease = GetItemDurationIncrease(attributes, Stats.WeaponAndArmorDurationIncrease);
 
         if (!attributes.ItemPowerUps.TryGetValue(weapon, out var itemPowerUps))
         {

@@ -302,7 +302,8 @@ consistency sweep is wanted, it belongs in its own PR.
 New plugin implementations created by the moves above (all in
 `src/GameLogic/PlugIns/`, all active by default):
 
-* ✔ `PlayerKillerStatePlugIn` — PK state increase, self-defense/rival-guild/duel exemptions.
+* ✔ `PlayerKillerStatePlugIn` — PK state increase, self-defense/rival-guild/duel
+  exemptions.
 * `RespawnAfterDeathPlugIn` — 3 s delay, effect clearing, attribute restore, respawn at gate.
 * `DuelPartnerRespawnPlugIn` — the duel-specific half of the above.
 * `DamageReflectionPlugIn` — `DamageReflection` and `FullyReflectDamageAfterHitChance`.
