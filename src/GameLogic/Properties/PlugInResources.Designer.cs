@@ -9266,5 +9266,29 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized MossRewardItem_Overrides_Description text.</summary>
         public static string MossRewardItem_Overrides_Description => ResourceManager.GetString("MossRewardItem_Overrides_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized TopDamageTrackingPlugIn_Name text.</summary>
+        public static string TopDamageTrackingPlugIn_Name => ResourceManager.GetString("TopDamageTrackingPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized TopDamageTrackingPlugIn_Description text.</summary>
+        public static string TopDamageTrackingPlugIn_Description => ResourceManager.GetString("TopDamageTrackingPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized TopDamageTrackingPlugInConfiguration_Settings_Caption text.</summary>
+        public static string TopDamageTrackingPlugInConfiguration_Settings_Caption => ResourceManager.GetString("TopDamageTrackingPlugInConfiguration_Settings_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized TopDamageTrackingPlugInConfiguration_MonsterNumbers_Caption text.</summary>
+        public static string TopDamageTrackingPlugInConfiguration_MonsterNumbers_Caption => ResourceManager.GetString("TopDamageTrackingPlugInConfiguration_MonsterNumbers_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized TopDamageSettings_MaximumAttackers_Caption text.</summary>
+        public static string TopDamageSettings_MaximumAttackers_Caption => ResourceManager.GetString("TopDamageSettings_MaximumAttackers_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized TopDamageSettings_MaximumDistance_Caption text.</summary>
+        public static string TopDamageSettings_MaximumDistance_Caption => ResourceManager.GetString("TopDamageSettings_MaximumDistance_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized TopDamageSettings_LastHitMaximumAge_Caption text.</summary>
+        public static string TopDamageSettings_LastHitMaximumAge_Caption => ResourceManager.GetString("TopDamageSettings_LastHitMaximumAge_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized TopDamageSettings_IsPartyPooled_Caption text.</summary>
+        public static string TopDamageSettings_IsPartyPooled_Caption => ResourceManager.GetString("TopDamageSettings_IsPartyPooled_Caption", resourceCulture)!;
     }
 }
