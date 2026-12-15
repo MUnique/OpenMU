@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using System.ComponentModel.DataAnnotations;
 using System.Text;
 using Moq;
 using MUnique.OpenMU.GameLogic;
@@ -24,6 +25,8 @@ public class ClientSerialCheckTest
     private const string RequiredSerial = "R2026121400000AB";
 
     private const string OldSerial = "k1Pk2jcET48mxL3b";
+
+    private const string Serial075 = "sudv(*40ds7lkN2n";
 
     private readonly List<GameServerContext> _contexts = new();
 
@@ -80,6 +83,27 @@ public class ClientSerialCheckTest
     }
 
     /// <summary>
+    /// The required serial may be empty or 16 printable ASCII characters, including the punctuation
+    /// of the 0.75 client's serial, so the admin panel can save it.
+    /// </summary>
+    /// <param name="requiredSerial">The required serial.</param>
+    /// <param name="expected">Whether the configuration is expected to be valid.</param>
+    [TestCase("", true)]
+    [TestCase(RequiredSerial, true)]
+    [TestCase(Serial075, true)]
+    [TestCase("R2026121400000A", false)]
+    [TestCase("R2026121400000ABC", false)]
+    [TestCase("R2026121400000\tA", false)]
+    public void RequiredSerialIsValidated(string requiredSerial, bool expected)
+    {
+        var configuration = new ClientSerialCheckConfiguration { RequiredSerial = requiredSerial };
+
+        var isValid = Validator.TryValidateObject(configuration, new ValidationContext(configuration), new List<ValidationResult>(), validateAllProperties: true);
+
+        Assert.That(isValid, Is.EqualTo(expected));
+    }
+
+    /// <summary>
     /// The deactivated plugin accepts every serial, so existing servers behave as before.
     /// </summary>
     [Test]
@@ -133,6 +157,31 @@ public class ClientSerialCheckTest
     }
 
     /// <summary>
+    /// The serial of a short password and of a 0.75 login packet is read from its own layout,
+    /// so a matching serial gets past the check and another one gets the result for a wrong version.
+    /// </summary>
+    /// <param name="layout">The login packet layout.</param>
+    /// <param name="clientSerial">The serial which the client sends.</param>
+    /// <param name="refused">Whether the login is expected to be refused as a wrong version.</param>
+    /// <returns>The task.</returns>
+    [TestCase(nameof(LoginShortPassword), RequiredSerial, false)]
+    [TestCase(nameof(LoginShortPassword), OldSerial, true)]
+    [TestCase(nameof(Login075), RequiredSerial, false)]
+    [TestCase(nameof(Login075), OldSerial, true)]
+    public async ValueTask SerialOfShortLoginLayoutsIsCheckedAsync(string layout, string clientSerial, bool refused)
+    {
+        var gameServer = this.CreateGameServer(activateCheck: true);
+        var player = new LoginTestPlayer(gameServer);
+        await player.PlayerState.TryAdvanceToAsync(PlayerState.LoginScreen).ConfigureAwait(false);
+        var packet = CreateLoginPacket(layout, clientSerial);
+
+        await new LogInHandlerPlugIn().HandlePacketAsync(player, packet).ConfigureAwait(false);
+
+        var loginResultPlugIn = Mock.Get(player.ViewPlugIns.GetPlugIn<IShowLoginResultPlugIn>()!);
+        loginResultPlugIn.Verify(p => p.ShowLoginResultAsync(LoginResult.WrongVersion), refused ? Times.Once() : Times.Never());
+    }
+
+    /// <summary>
     /// A login packet which is too short to contain a serial is refused, without failing on the missing field.
     /// </summary>
     [Test]
@@ -170,6 +219,21 @@ public class ClientSerialCheckTest
 
         Assert.That(player.Account, Is.Null);
         VerifyLoginResult(player, expectedResult);
+    }
+
+    private static byte[] CreateLoginPacket(string layout, string clientSerial)
+    {
+        var serial = Encoding.ASCII.GetBytes(clientSerial);
+        if (layout == nameof(LoginShortPassword))
+        {
+            var shortPacket = new byte[LoginShortPassword.Length];
+            serial.CopyTo(new LoginShortPassword(shortPacket).ClientSerial);
+            return shortPacket;
+        }
+
+        var packet075 = new byte[Login075.Length];
+        serial.CopyTo(new Login075(packet075).ClientSerial);
+        return packet075;
     }
 
     private static void VerifyLoginResult(Player player, LoginResult result)

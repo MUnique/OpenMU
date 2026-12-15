@@ -32,6 +32,11 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
     private const int ShortPasswordSerialOffset = 33;
     private const int Login075SerialOffset = 31;
 
+    /// <summary>
+    /// The serial offsets of the login packets, from the longest layout to the shortest.
+    /// </summary>
+    private static readonly int[] SerialOffsets = [LongPasswordSerialOffset, ShortPasswordSerialOffset, Login075SerialOffset];
+
     private readonly ISpanDecryptor _decryptor = new Xor3Decryptor(0);
 
     private readonly LoginAction _loginAction = new();
@@ -77,26 +82,21 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
     /// Gets the client serial of the login packet, or an empty span if the packet is too short to contain one.
     /// </summary>
     /// <remarks>
+    /// The layout is chosen by the end of its serial field: a <see cref="LoginLongPassword"/> (60 bytes) has its serial up to byte 59,
+    /// a <see cref="LoginShortPassword"/> (50 bytes) up to byte 49 and a <see cref="Login075"/> (48 bytes) up to byte 47.
     /// Only the bytes up to the end of the serial are required, because some clients send the packets without the trailing bytes.
     /// </remarks>
     private static Span<byte> GetClientSerial(Memory<byte> packet)
     {
-        if (packet.Length >= 42)
+        foreach (var serialOffset in SerialOffsets)
         {
-            return GetSerialAt(packet, LongPasswordSerialOffset);
+            if (packet.Length >= serialOffset + ClientSerialLength)
+            {
+                return packet.Span.Slice(serialOffset, ClientSerialLength);
+            }
         }
 
-        if (packet.Length > 28 + 3)
-        {
-            return GetSerialAt(packet, ShortPasswordSerialOffset);
-        }
-
-        return GetSerialAt(packet, Login075SerialOffset);
-    }
-
-    private static Span<byte> GetSerialAt(Memory<byte> packet, int offset)
-    {
-        return packet.Length >= offset + ClientSerialLength ? packet.Span.Slice(offset, ClientSerialLength) : default;
+        return default;
     }
 
     private string Decrypt(Span<byte> stringSpan)

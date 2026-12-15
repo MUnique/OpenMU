@@ -16,8 +16,9 @@ public class ClientSerialCheckConfiguration
     /// <remarks>
     /// The serial is built into the client. To make players update their client, build each
     /// client release with a new serial and set it here when the release is published.
+    /// Any printable ASCII character is allowed, e.g. the 0.75 client sends <c>sudv(*40ds7lkN2n</c>.
     /// </remarks>
-    [RegularExpression("^([A-Za-z0-9]{16})?$")]
+    [RegularExpression("^([\\x20-\\x7E]{16})?$")]
     public string RequiredSerial { get; set; } = string.Empty;
 
     /// <summary>

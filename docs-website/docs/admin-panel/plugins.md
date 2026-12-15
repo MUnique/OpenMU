@@ -194,8 +194,9 @@ Its configuration has the *Required serial*:
 
 * empty (the default) accepts every client, so activating the plugin alone
   locks nobody out,
-* otherwise it must be exactly 16 letters or digits, the serial which your
-  client release sends at login.
+* otherwise it must be exactly 16 printable ASCII characters (letters, digits
+  and punctuation like `sudv(*40ds7lkN2n` of the 0.75 client), the serial
+  which your client release sends at login.
 
 Set it to the serial of your new client release when you publish that release.
 The check applies to the login with a password and to the login with a ticket.
