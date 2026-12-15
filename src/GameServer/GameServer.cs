@@ -362,6 +362,18 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
         if (player != null)
         {
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.DisconnectedByAdmin)).ConfigureAwait(false);
+
+            // Send the client back to the server selection first. A client which just loses its
+            // connection while in game may reconnect automatically (e.g. MuMain), and would log in again.
+            try
+            {
+                await player.InvokeViewPlugInAsync<ILogoutPlugIn>(p => p.LogoutAsync(LogoutType.BackToServerSelection)).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogDebug(ex, "Couldn't send {Player} back to the server selection before disconnecting.", player);
+            }
+
             await player.DisconnectAsync().ConfigureAwait(false);
             return true;
         }
