@@ -162,6 +162,12 @@
   <data name="GuildWarKillScorePlugIn_Description" xml:space="preserve">
     <value>Dieses Plugin erhöht die Punktzahl des Soccer-Ergebnisses, wenn ein Kill erfolgt ist.</value>
   </data>
+  <data name="PlayerKillerStatePlugIn_Name" xml:space="preserve">
+    <value>Spieler-Killer-Status</value>
+  </data>
+  <data name="PlayerKillerStatePlugIn_Description" xml:space="preserve">
+    <value>Erhöht den Spieler-Killer-Status eines Spielers, der einen anderen Spieler getötet hat, sofern der Kill erlaubt ist.</value>
+  </data>
   <data name="PeriodicSaveProgressPlugIn_Name" xml:space="preserve">
     <value>Fortschritt periodisch speichern</value>
   </data>

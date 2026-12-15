@@ -4552,6 +4552,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Increases the player killer state of a player who killed another player, unless the kill is allowed..
+        /// </summary>
+        public static string PlayerKillerStatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("PlayerKillerStatePlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Player killer state.
+        /// </summary>
+        public static string PlayerKillerStatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("PlayerKillerStatePlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Experience multiplier.
         /// </summary>
         public static string HappyHourConfiguration_ExperienceMultiplier_Name {

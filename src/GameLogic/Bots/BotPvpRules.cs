@@ -11,7 +11,7 @@ namespace MUnique.OpenMU.GameLogic.Bots;
 /// Invariant: a bot must never escalate its own <see cref="HeroState"/>. A bot which turns outlaw
 /// is a broken toy - it can be killed penalty-free forever, loses the warp command, and visibly
 /// marks itself as a misbehaving AI. The game escalates the killer's hero state (see
-/// <c>Player.AfterKilledPlayerAsync</c>) unless the victim is already an outlaw or the kill happened
+/// <c>PlayerKillerStatePlugIn</c>) unless the victim is already an outlaw or the kill happened
 /// in active self-defense (duels and rival-guild wars are exempt as well, but bots have neither),
 /// so those two cases are exactly what this rule allows.
 /// The bot's grudge memory (<see cref="Offline.OfflinePlayer.RecentAggressor"/>, ~5 minutes, and the
