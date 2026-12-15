@@ -753,6 +753,12 @@
   <data name="SkipMiniGameWaitChatCommandPlugIn_Description" xml:space="preserve">
     <value>Handles the chat command '/skipwait'. Skips the current waiting phase of the mini game event (entering, countdown, standby); skipped waits count as completed.</value>
   </data>
+  <data name="TestEventChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Test event chat command</value>
+  </data>
+  <data name="TestEventChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Handles the chat command '/testevent &lt;event&gt; [delay] [level]'. Moves the game master into a private test run of a mini game event (ds, bc, cc, it, dg, ig) without a ticket. The event starts after the delay (default 2 minutes); without a level, the level which matches the character is taken.</value>
+  </data>
   <data name="StartBloodCastleEventChatCommandPlugIn_Name" xml:space="preserve">
     <value>Start Blood Castle Event Chat Command</value>
   </data>

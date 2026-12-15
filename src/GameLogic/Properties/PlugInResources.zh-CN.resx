@@ -703,6 +703,12 @@
   <data name="SkipMiniGameWaitChatCommandPlugIn_Description" xml:space="preserve">
     <value>处理 /skipwait，跳过副本当前的等待阶段（入场、倒计时、待机）；被跳过的等待按已完成处理。</value>
   </data>
+  <data name="TestEventChatCommandPlugIn_Name" xml:space="preserve">
+    <value>测试活动聊天命令</value>
+  </data>
+  <data name="TestEventChatCommandPlugIn_Description" xml:space="preserve">
+    <value>处理聊天命令 '/testevent &lt;event&gt; [delay] [level]'。无需门票，将游戏管理员带入小游戏活动（ds, bc, cc, it, dg, ig）的私人测试。活动在延迟后开始（默认 2 分钟）；未指定等级时，使用与角色匹配的等级。</value>
+  </data>
   <data name="StartBloodCastleEventChatCommandPlugIn_Name" xml:space="preserve">
     <value>开启血色城堡命令</value>
   </data>

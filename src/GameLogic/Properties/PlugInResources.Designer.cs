@@ -7675,6 +7675,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Test event chat command.
+        /// </summary>
+        public static string TestEventChatCommandPlugIn_Name {
+            get {
+                return ResourceManager.GetString("TestEventChatCommandPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the chat command &apos;/testevent &lt;event&gt; [delay] [level]&apos;. Moves the game master into a private test run of a mini game event (ds, bc, cc, it, dg, ig) without a ticket. The event starts after the delay (default 2 minutes); without a level, the level which matches the character is taken..
+        /// </summary>
+        public static string TestEventChatCommandPlugIn_Description {
+            get {
+                return ResourceManager.GetString("TestEventChatCommandPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Handles the chat command &apos;/slidenotice message&apos;. Sends a global notice to all players of the game which scrolls across the top of their screen..
         /// </summary>
         public static string SlideNoticeChatCommandPlugIn_Description {
