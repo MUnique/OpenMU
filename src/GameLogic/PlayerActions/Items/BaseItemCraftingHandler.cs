@@ -171,7 +171,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     }
 
     /// <summary>
-    /// Tries to get the required items of all runs, and the success rate by the items if there is one run.
+    /// Gets the required items of all runs, and the success rate by the items if there is one run.
     /// </summary>
     /// <remarks>
     /// A handler which supports more than one run overrides this method. The rate of each run of more than one run comes
@@ -183,19 +183,19 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     /// </remarks>
     /// <param name="player">The player.</param>
     /// <param name="runCount">The number of runs.</param>
-    /// <param name="items">The required items of all runs.</param>
-    /// <param name="successRateByItems">The success rate by the items of one run; the default of <see cref="GetSuccessRateOfRun"/> for more runs.</param>
-    /// <returns><c>null</c>, if the required items could be get; Otherwise, the corresponding error is returned.</returns>
-    protected virtual CraftingResult? TryGetRequiredItems(Player player, byte runCount, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
+    /// <returns>
+    /// The error, if the required items couldn't be get; Otherwise, <c>null</c> with the required items of all runs and the
+    /// success rate by the items of one run, which is the default of <see cref="GetSuccessRateOfRun"/> for more runs.
+    /// </returns>
+    protected virtual (CraftingResult? Error, IList<CraftingRequiredItemLink> Items, byte SuccessRateByItems) GetRequiredItemsOfRuns(Player player, byte runCount)
     {
         if (runCount == 1)
         {
-            return this.TryGetRequiredItems(player, out items, out successRateByItems);
+            var error = this.TryGetRequiredItems(player, out var items, out var successRateByItems);
+            return (error, items, successRateByItems);
         }
 
-        items = [];
-        successRateByItems = 0;
-        return CraftingResult.IncorrectMixItems;
+        return (CraftingResult.IncorrectMixItems, [], 0);
     }
 
     /// <summary>
@@ -207,7 +207,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     /// adds own rate logic; otherwise its runs get the rate of the base handler.
     /// </remarks>
     /// <param name="itemsOfRun">The required items of the run.</param>
-    /// <param name="successRateOfAllRuns">The success rate which <see cref="TryGetRequiredItems(Player, byte, out IList{CraftingRequiredItemLink}, out byte)"/> returned for all runs.</param>
+    /// <param name="successRateOfAllRuns">The success rate which <see cref="GetRequiredItemsOfRuns"/> returned for all runs.</param>
     /// <returns>The success rate of the run by its items.</returns>
     protected virtual byte GetSuccessRateOfRun(IList<CraftingRequiredItemLink> itemsOfRun, byte successRateOfAllRuns)
     {
@@ -346,7 +346,8 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     /// </returns>
     private (CraftingResult? Error, IList<CraftingRequiredItemLink> Items, IList<CraftingRequiredItemLink>[] ItemsOfRuns, byte[] SuccessRates, int Price) GetRuns(Player player, byte runCount)
     {
-        if (this.TryGetRequiredItems(player, runCount, out var items, out var successRate) is { } error)
+        var (runsError, items, successRate) = this.GetRequiredItemsOfRuns(player, runCount);
+        if (runsError is { } error)
         {
             return (error, items, [], [], 0);
         }

@@ -39,16 +39,17 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
     /// to fit (<see cref="ResultItemsFit"/>). A randomly selected result out of more than one also runs only once, because
     /// runs select their results independently, and only the candidates of one run are checked exactly. Any other crafting runs only once.
     /// </remarks>
-    protected override CraftingResult? TryGetRequiredItems(Player player, byte runCount, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
+    protected override (CraftingResult? Error, IList<CraftingRequiredItemLink> Items, byte SuccessRateByItems) GetRequiredItemsOfRuns(Player player, byte runCount)
     {
         // Derived handlers may check more in TryGetRequiredItems or modify referenced items, which can't be
         // done for more than one run here.
         if (runCount == 1 || this.GetType() != typeof(SimpleItemCraftingHandler) || this._settings.ResultItems.Any(r => r.Reference > 0) || !this.RunRemovesItsItems() || this.SelectsOneOfMoreResults())
         {
-            return base.TryGetRequiredItems(player, runCount, out items, out successRateByItems);
+            return base.GetRequiredItemsOfRuns(player, runCount);
         }
 
-        return this.TryGetRequiredItemsOfRuns(player, runCount, out items, out successRateByItems);
+        var error = this.TryGetRequiredItemsOfRuns(player, runCount, out var items, out var successRateByItems);
+        return (error, items, successRateByItems);
     }
 
     /// <inheritdoc />
