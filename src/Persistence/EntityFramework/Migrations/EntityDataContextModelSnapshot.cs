@@ -2470,6 +2470,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("FailResult")
                         .HasColumnType("integer");
 
+                    b.Property<byte>("LevelAfterFail")
+                        .HasColumnType("smallint");
+
                     b.Property<byte>("MaximumAmount")
                         .HasColumnType("smallint");
 

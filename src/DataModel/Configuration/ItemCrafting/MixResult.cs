@@ -38,4 +38,14 @@ public enum MixResult
     /// Used by the Talisman of Chaos Assembly, which keeps the item of a +10 to +15 item upgrade.
     /// </remarks>
     DisappearAndProtectReferencedItems = 4,
+
+    /// <summary>
+    /// The item stays, but its level is lowered to <see cref="ItemCraftingRequiredItem.LevelAfterFail"/>.
+    /// A higher <see cref="ItemCraftingRequiredItem.LevelAfterFail"/> doesn't raise the level.
+    /// </summary>
+    /// <remarks>
+    /// Used as <see cref="ItemCraftingRequiredItem.FailResult"/> of a crafting which raises the level of an item,
+    /// and which keeps the item at a lower level when it fails.
+    /// </remarks>
+    LevelLowered = 5,
 }

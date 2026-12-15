@@ -2593,6 +2593,12 @@
   <data name="ItemCraftingRequiredItem_FailResult_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Caption" xml:space="preserve">
+    <value>Level After Fail</value>
+  </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Description" xml:space="preserve">
+    <value>The item level after a failed crafting, when the fail result is "Level Lowered".</value>
+  </data>
   <data name="ItemCraftingRequiredItem_NpcPriceDivisor_Caption" xml:space="preserve">
     <value>Npc Price Divisor</value>
   </data>
@@ -4428,6 +4434,12 @@
   </data>
   <data name="MixResult_DisappearAndProtectReferencedItems_Description" xml:space="preserve">
     <value>The item disappears. When the crafting fails, the referenced items (e.g. the item of an item upgrade) stay as they are.</value>
+  </data>
+  <data name="MixResult_LevelLowered_Caption" xml:space="preserve">
+    <value>Level Lowered</value>
+  </data>
+  <data name="MixResult_LevelLowered_Description" xml:space="preserve">
+    <value>The item stays, but its level is lowered to the "Level After Fail" of the required item.</value>
   </data>
   <data name="ModelResourceProvider_TypeCaption" xml:space="preserve">
     <value>Model Resource Provider</value>
