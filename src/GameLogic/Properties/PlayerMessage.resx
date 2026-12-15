@@ -504,6 +504,30 @@
   <data name="SkipWaitNothingToSkip" xml:space="preserve">
     <value>There is currently no waiting time to skip. The event is already running.</value>
   </data>
+  <data name="TestRunNotPossibleNow" xml:space="preserve">
+    <value>You can't enter a test run now. Leave your current event or guild war first.</value>
+  </data>
+  <data name="TestRunLevelNotFoundFormat" xml:space="preserve">
+    <value>{0} has no available level {1}.</value>
+  </data>
+  <data name="TestRunNoMatchingLevelFormat" xml:space="preserve">
+    <value>No level of {0} matches your character level {1}. Add the event level to the command, e.g. /testevent ds 2 1.</value>
+  </data>
+  <data name="TestRunStillRunningFormat" xml:space="preserve">
+    <value>Your previous test run of {0} hasn't ended yet. Try again when it's over.</value>
+  </data>
+  <data name="TestRunEnteredFormat" xml:space="preserve">
+    <value>Test run of {0}: level range {1}-{2}. It starts in {3} min.</value>
+  </data>
+  <data name="TestRunEnteredMasterClassFormat" xml:space="preserve">
+    <value>Test run of {0}: level range {1}-{2}, master class only. It starts in {3} min.</value>
+  </data>
+  <data name="TestRunUnknownEventFormat" xml:space="preserve">
+    <value>Unknown event '{0}'. Use one of: {1}.</value>
+  </data>
+  <data name="TestRunInvalidDelayFormat" xml:space="preserve">
+    <value>Invalid delay '{0}'. Use minutes (2 or 2m) or seconds (90s), at most {1} minutes.</value>
+  </data>
   <data name="MiniGameForceRestartFormat" xml:space="preserve">
     <value>The running {0} event was stopped. A new run will start soon.</value>
   </data>

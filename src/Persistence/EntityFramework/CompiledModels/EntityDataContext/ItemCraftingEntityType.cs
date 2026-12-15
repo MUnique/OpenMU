@@ -68,10 +68,10 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
 
             var number = runtimeEntityType.AddProperty(
                 "Number",
-                typeof(byte),
+                typeof(short),
                 propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.ItemCrafting.ItemCrafting).GetProperty("Number", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.ItemCrafting.ItemCrafting).GetField("<Number>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
-                sentinel: (byte)0);
+                sentinel: (short)0);
             number.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
             var simpleCraftingSettingsId = runtimeEntityType.AddProperty(

@@ -276,4 +276,10 @@
   <data name="Plugins which describe how the game client counts the animations of specific skills." xml:space="preserve">
     <value>用于定义游戏客户端如何计算特定技能动画次数的插件。</value>
   </data>
+  <data name="Trade ended" xml:space="preserve">
+    <value>交易结束</value>
+  </data>
+  <data name="Is called when a trade ended, whether it was completed, cancelled or failed." xml:space="preserve">
+    <value>在交易结束时调用，无论交易是完成、取消还是失败。</value>
+  </data>
 </root>

@@ -6,10 +6,12 @@ namespace MUnique.OpenMU.Tests;
 
 using System.Threading;
 using Moq;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.PlayerActions;
 using MUnique.OpenMU.GameLogic.PlayerActions.Character;
@@ -233,11 +235,16 @@ public class RespawnCoordinatorTests
     {
         var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         await player.PlayerState.TryAdvanceToAsync(PlayerState.PartyRequest).ConfigureAwait(false);
-        player.RegisterInteractionParticipant(new NoOpParticipant());
+        var participant = new NoOpParticipant();
+        player.RegisterInteractionParticipant(participant);
 
         await player.KillInstantlyAsync().ConfigureAwait(false);
 
-        Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+            Assert.That(participant.ReceivedReason, Is.EqualTo(InteractionInterruption.Death), "The participant has to know why it was interrupted.");
+        });
     }
 
     /// <summary>
@@ -336,6 +343,133 @@ public class RespawnCoordinatorTests
             Assert.That(player.SelectedCharacter!.PositionX, Is.EqualTo(10));
             Assert.That(player.SelectedCharacter.PositionY, Is.EqualTo(10));
         });
+    }
+
+    /// <summary>
+    /// Verifies that the life which a respawn starts accepts a normal hit again: the death of the
+    /// previous life does not block it.
+    /// </summary>
+    [Test]
+    public async ValueTask HitAfterRespawnIsAcceptedAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var map = player.CurrentMap!;
+        map.Definition.BattleZone = new BattleZoneDefinition();
+        var gate = new ExitGate
+        {
+            Map = map.Definition,
+            X1 = 10,
+            X2 = 10,
+            Y1 = 10,
+            Y2 = 10,
+        };
+
+        await player.KillInstantlyAsync().ConfigureAwait(false);
+        Assert.That(await player.RespawnAtAsync(gate).ConfigureAwait(false), Is.True);
+
+        // The respawn refills the shield; it's emptied here so that the hit reaches the health.
+        player.Attributes![Stats.CurrentShield] = 0;
+        var healthAfterRespawn = player.Attributes[Stats.CurrentHealth];
+
+        var attacker = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        attacker.Attributes!.AddElement(new SimpleElement(1000, AggregateType.AddRaw), Stats.AttackRatePvp);
+        attacker.Attributes.AddElement(new SimpleElement(50, AggregateType.AddRaw), Stats.MinimumPhysBaseDmg);
+        attacker.Attributes.AddElement(new SimpleElement(50, AggregateType.AddRaw), Stats.MaximumPhysBaseDmg);
+
+        try
+        {
+            var hit = await player.AttackByAsync(attacker, null, false).ConfigureAwait(false);
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(hit, Is.Not.Null, "The hit of the respawned player has to be applied.");
+                Assert.That(hit!.Value.HealthDamage, Is.GreaterThan(0));
+                Assert.That(player.Attributes[Stats.CurrentHealth], Is.EqualTo(healthAfterRespawn - hit.Value.HealthDamage));
+                Assert.That(player.Vitals.IsDeathOwned, Is.False);
+                Assert.That(player.IsAlive, Is.True);
+            });
+        }
+        finally
+        {
+            await attacker.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a placement whose context ended after its preparation still finishes the map change.
+    /// That's the duel case: the duel ends while the surviving duelist is placed, so the placement which
+    /// started the next life must not leave the player in <see cref="PlayerState.ChangingMap"/>.
+    /// </summary>
+    [Test]
+    public async ValueTask PlacementWhichLostItsContextAfterPreparationFinishesTheMapChangeAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var map = player.CurrentMap!;
+        var gate = new ExitGate
+        {
+            Map = map.Definition,
+            X1 = 10,
+            X2 = 10,
+            Y1 = 10,
+            Y2 = 10,
+        };
+
+        await player.KillInstantlyAsync().ConfigureAwait(false);
+
+        var prepared = false;
+        var plan = new ForcedPlacementPlan
+        {
+            // The context the placement belonged to is gone once the preparation ran.
+            IsCurrent = () => !prepared,
+            TryPrepare = () =>
+            {
+                player.Vitals.Revive();
+                prepared = true;
+                return true;
+            },
+            ClearsRespawnToken = false,
+        };
+
+        var placed = await player.RespawnWithPreparationAsync(gate, plan).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(placed, Is.True, "The map change has to finish even if the placement context ended.");
+            Assert.That(player.SelectedCharacter!.PositionX, Is.EqualTo(10));
+            Assert.That(player.SelectedCharacter.PositionY, Is.EqualTo(10));
+        });
+    }
+
+    /// <summary>
+    /// Verifies that a trade which no participant registered still tells both players that it was
+    /// cancelled, e.g. when the notification was lost to a registration which ran during the death.
+    /// </summary>
+    [Test]
+    public async ValueTask TradeWithoutRegisteredParticipantStillAnnouncesTheCancellationAsync()
+    {
+        var gameContext = GameContextTestHelper.CreateGameContext();
+        var dyingPlayer = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var partner = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+
+        Assert.That(await new TradeRequestAction().RequestTradeAsync(dyingPlayer, partner).ConfigureAwait(false), Is.True);
+        await new TradeAcceptAction().HandleTradeAcceptAsync(partner, true).ConfigureAwait(false);
+
+        // The state is left to close the trade, so the participant must not be notified about the death.
+        dyingPlayer.UnregisterInteractionParticipant(dyingPlayer.TradeSession!);
+
+        await dyingPlayer.KillInstantlyAsync().ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(dyingPlayer.PlayerState.CurrentState, Is.EqualTo(PlayerState.Dead));
+            Assert.That(dyingPlayer.TradeSession, Is.Null);
+            Assert.That(partner.TradeSession, Is.Null);
+        });
+
+        Mock.Get(dyingPlayer.ViewPlugIns.GetPlugIn<ITradeFinishedPlugIn>()!)
+            .Verify(p => p.TradeFinishedAsync(TradeResult.Cancelled), Times.Once);
+        Mock.Get(partner.ViewPlugIns.GetPlugIn<ITradeFinishedPlugIn>()!)
+            .Verify(p => p.TradeFinishedAsync(TradeResult.Cancelled), Times.Once);
     }
 
     /// <summary>
@@ -472,14 +606,17 @@ public class RespawnCoordinatorTests
     {
         public ValueTask OnInteractionInterruptedAsync(InteractionInterruption reason)
         {
-            throw new InvalidOperationException("Expected failure in test.");
+            throw new InvalidOperationException($"Expected failure in test. Interruption reason: {reason}.");
         }
     }
 
     private sealed class NoOpParticipant : IInteractionParticipant
     {
+        public InteractionInterruption? ReceivedReason { get; private set; }
+
         public ValueTask OnInteractionInterruptedAsync(InteractionInterruption reason)
         {
+            this.ReceivedReason = reason;
             return ValueTask.CompletedTask;
         }
     }

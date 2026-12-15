@@ -8909,7 +8909,7 @@
       <HeaderType>C1Header</HeaderType>
       <Code>88</Code>
       <Name>ItemCraftingPreviewExtended</Name>
-      <Length>12</Length>
+      <Length>14</Length>
       <Direction>ServerToClient</Direction>
       <SentWhen>After the items of the crafting dialog changed, e.g. at the chaos machine.</SentWhen>
       <CausedReaction>The game client shows the success rate and the price of the crafting which matches the items, as they are calculated by the server, instead of calculating them by itself.</CausedReaction>
@@ -8918,7 +8918,7 @@
           <Index>3</Index>
           <Type>Byte</Type>
           <Name>MixType</Name>
-          <Description>The number of the crafting which matches the items, which is also sent by the client to execute it. 0, if the items don't match any crafting.</Description>
+          <Description>The number of the crafting which matches the items, which is also sent by the client to execute it. 0, if the items don't match any crafting, or if its number is above 255 (see MixNumber).</Description>
         </Field>
         <Field>
           <Index>4</Index>
@@ -8931,6 +8931,12 @@
           <Type>IntegerLittleEndian</Type>
           <Name>Price</Name>
           <Description>The price in zen, without the tax of the chaos machine.</Description>
+        </Field>
+        <Field>
+          <Index>12</Index>
+          <Type>ShortLittleEndian</Type>
+          <Name>MixNumber</Name>
+          <Description>The 16-bit number of the crafting which matches the items. 0, if the items don't match any crafting.</Description>
         </Field>
       </Fields>
     </Packet>

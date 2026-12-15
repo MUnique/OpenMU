@@ -15,7 +15,8 @@ public enum InteractionInterruption
     Death,
 
     /// <summary>
-    /// The owning player is being moved by a forced placement, e.g. a respawn, a duel reset or a warp.
+    /// The owning player is being moved by a forced placement, e.g. a respawn or a duel reset. A plain
+    /// warp is no forced placement: no other placement can take over while it runs.
     /// </summary>
     ForcedPlacement,
 }

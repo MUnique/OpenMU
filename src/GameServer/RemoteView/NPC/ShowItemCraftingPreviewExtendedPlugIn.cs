@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameServer.RemoteView.NPC;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
 using MUnique.OpenMU.GameLogic.Views.NPC;
+using MUnique.OpenMU.Network;
 using MUnique.OpenMU.Network.Packets.ServerToClient;
 using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.PlugIns;
@@ -31,6 +32,32 @@ public class ShowItemCraftingPreviewExtendedPlugIn : IShowItemCraftingPreviewPlu
     /// <inheritdoc />
     public async ValueTask ShowCraftingPreviewAsync(ItemCrafting? crafting, byte successRate, int price)
     {
-        await this._player.Connection.SendItemCraftingPreviewExtendedAsync(crafting?.Number ?? 0, successRate, (uint)Math.Max(price, 0)).ConfigureAwait(false);
+        var number = crafting?.Number ?? 0;
+
+        // Clients which only read the byte must not get the truncated number of another crafting.
+        var mixType = number is >= 0 and <= byte.MaxValue ? (byte)number : (byte)0;
+        if (this._player.Connection is not { } connection)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ItemCraftingPreviewExtendedRef.Length;
+            var span = connection.Output.GetSpan(length)[..length];
+
+            // Bytes 5 to 7 are unused. Every byte is written, so that a client never reads leftovers of the buffer.
+            span.Clear();
+            var packet = new ItemCraftingPreviewExtendedRef(span)
+            {
+                MixType = mixType,
+                SuccessRate = successRate,
+                Price = (uint)Math.Max(price, 0),
+                MixNumber = (ushort)number,
+            };
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
     }
 }

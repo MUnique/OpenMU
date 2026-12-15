@@ -75,6 +75,18 @@ public partial class GameConfiguration
     public bool AreaSkillHitsPlayer { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the random moves of monsters are limited to the area around their spawn.
+    /// </summary>
+    /// <remarks>
+    /// When <c>true</c>, a monster which moves randomly stays within its <see cref="MonsterDefinition.MoveRange"/>
+    /// around its spawn area, so it doesn't drift away, e.g. during long offline leveling sessions.
+    /// A monster which is already further away (e.g. because it was lured away) only moves back or sideways.
+    /// When <c>false</c>, monsters wander freely and can be lured away, like in the original game.
+    /// Default value is <c>false</c>.
+    /// </remarks>
+    public bool LimitMonsterRandomMovesToSpawnArea { get; set; }
+
+    /// <summary>
     /// Gets or sets the maximum inventory money value.
     /// </summary>
     /// <remarks>Default value is 2147483647.</remarks>

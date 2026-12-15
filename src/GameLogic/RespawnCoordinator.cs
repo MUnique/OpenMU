@@ -141,7 +141,7 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
         {
             if (currentState.IsInteractionState())
             {
-                if (!await this.TryCloseInteractionStateAsync(currentState).ConfigureAwait(false))
+                if (!await this.TryCloseInteractionStateAsync(currentState, InteractionInterruption.Death).ConfigureAwait(false))
                 {
                     this._player.Logger.LogError(
                         "Could not leave interaction state {State} of player {Player} even after forcing the transition.",
@@ -646,7 +646,7 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
                 }
             }
 
-            if (!await this.TryCloseInteractionStateAsync(state).ConfigureAwait(false))
+            if (!await this.TryCloseInteractionStateAsync(state, InteractionInterruption.ForcedPlacement).ConfigureAwait(false))
             {
                 this._player.Logger.LogError(
                     "Could not leave interaction state {State} of player {Player} for a forced placement.",
@@ -868,14 +868,14 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
         return false;
     }
 
-    private async ValueTask<bool> TryCloseInteractionStateAsync(State expectedState)
+    private async ValueTask<bool> TryCloseInteractionStateAsync(State expectedState, InteractionInterruption reason)
     {
         if (this._player.PlayerState.CurrentState != expectedState)
         {
             return true;
         }
 
-        await this.CloseInteractionStateAsync(expectedState).ConfigureAwait(false);
+        await this.CloseInteractionStateAsync(expectedState, reason).ConfigureAwait(false);
         if (this._player.PlayerState.CurrentState != expectedState)
         {
             return true;
@@ -889,13 +889,15 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
         return this._player.PlayerState.CurrentState != expectedState;
     }
 
-    private async ValueTask CloseInteractionStateAsync(State expectedState)
+    private async ValueTask CloseInteractionStateAsync(State expectedState, InteractionInterruption reason)
     {
         if (expectedState.IsTradeState())
         {
             if (this._player.TradeSession is { } tradeSession)
             {
-                await tradeSession.TryCancelAsync().ConfigureAwait(false);
+                // The session ends the trade and tells both clients about it; a bare cancel would leave the
+                // window of the partner open. It's the same hook the participants are notified through.
+                await tradeSession.OnInteractionInterruptedAsync(reason).ConfigureAwait(false);
             }
         }
         else if (expectedState == PlayerState.NpcDialogOpened)
@@ -909,6 +911,10 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
         else if (expectedState == PlayerState.GuildRequest)
         {
             this._player.LastGuildRequester = null;
+        }
+        else
+        {
+            // Every interaction state is handled above; any other state has no player-side state to release.
         }
     }
 

@@ -686,12 +686,13 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     /// <summary>
     /// Gets a value indicating whether a death, respawn, or forced placement already owns this life
-    /// and is closing or blocking new interactions.
+    /// and is closing or blocking new interactions. A player without vitals is blocked too, because
+    /// it is not in the game and must not start an interaction.
     /// </summary>
-    internal bool IsInteractionBlocked => this._vitals is { } vitals
-        && (this._respawnCoordinator.IsForcedPlacementInProgress
-            || vitals.IsDeathOwned
-            || !this.IsAlive);
+    internal bool IsInteractionBlocked => this._vitals is not { } vitals
+        || this._respawnCoordinator.IsForcedPlacementInProgress
+        || vitals.IsDeathOwned
+        || !this.IsAlive;
 
     /// <summary>
     /// Gets the phase of the current life, as owned by the respawn coordinator.
@@ -1452,9 +1453,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     public async ValueTask RemoveFromGameAsync()
     {
-        // A trade can't continue without this character; the partner gets its items back as with a cancel.
-        await this.CloseTradeIfNeededAsync().ConfigureAwait(false);
-
         if (this.Party is { } party)
         {
             await party.LeaveTemporarilyAsync(this).ConfigureAwait(false);
@@ -1470,6 +1468,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         await this._observerToWorldViewAdapter.ClearObservingObjectsListAsync().ConfigureAwait(false);
 
         await this._storages.RestoreTemporaryStorageItemsAsync().ConfigureAwait(false);
+
+        // A trade can't continue without this character; cancel it for the partner and restore its
+        // items. This happens after the storage restore above, so an in-progress trade still counts
+        // as one while its backup is restored.
+        await this.CloseTradeIfNeededAsync().ConfigureAwait(false);
 
         this.ClearOpenedNpc();
         this.ClearPartyInvitation();
@@ -1915,7 +1918,18 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             this.LastDeath = death;
         }
 
-        await this.OnDeathAsync(killer).ConfigureAwait(false);
+        if (await this.OnDeathAsync(killer).ConfigureAwait(false))
+        {
+            return;
+        }
+
+        // The deferred death could not be announced either. Without this rollback the vitals stay
+        // death-owned without a life token, so no respawn is scheduled and potions and regeneration stay
+        // blocked. A later hit can retry the death instead.
+        if (this.TryGetVitals(out var vitals))
+        {
+            this.RollbackUnannouncedDeath(vitals);
+        }
     }
 
     /// <summary>
@@ -2239,9 +2253,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             {
                 // Only the state advance can fail here; roll back the committed death so that a
                 // later hit can retry it.
-                vitals.RollbackDeath();
-                this.LastDeath = null;
-                this.Logger.LogWarning("Rolled back the death of {Player}, because it could not be announced.", this);
+                this.RollbackUnannouncedDeath(vitals);
             }
         }
         catch (Exception ex)
@@ -2252,6 +2264,18 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             this.Logger.LogError(ex, "Announcing the death of {Player} failed.", this);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Gives up a death which was already committed to the vitals but could not be announced, so that
+    /// the vitals don't stay death-owned without a respawn. A later hit can then retry the death.
+    /// </summary>
+    /// <param name="vitals">The vitals which committed the death.</param>
+    private void RollbackUnannouncedDeath(PlayerVitals vitals)
+    {
+        vitals.RollbackDeath();
+        this.LastDeath = null;
+        this.Logger.LogWarning("Rolled back the death of {Player}, because it could not be announced.", this);
     }
 
     /// <summary>
@@ -2361,6 +2385,14 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             return this.CurrentLifeState == LifeState.DeathPending;
         }
 
+        // Claim the life before the first await: a logout in this window cancels the pending respawn and
+        // keeps the safezone relocation, see HandleMoveToNextSafezoneAsync.
+        if (await this._respawnCoordinator.BeginDeathAsync().ConfigureAwait(false) is not { } life)
+        {
+            await this._respawnCoordinator.RecoverFromUnrespawnableDeathAsync().ConfigureAwait(false);
+            return false;
+        }
+
         // The corpse keeps neither a dialog nor a pending party request. The trade is closed above.
         // The lock keeps this in step with a session which is still being prepared.
         using (await this.PlayerState.LockAsync().ConfigureAwait(false))
@@ -2371,11 +2403,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         await this._movement.StopWalkingAsync().ConfigureAwait(false);
         await this.ResetPetBehaviorAsync().ConfigureAwait(false);
-        if (await this._respawnCoordinator.BeginDeathAsync().ConfigureAwait(false) is not { } life)
-        {
-            await this._respawnCoordinator.RecoverFromUnrespawnableDeathAsync().ConfigureAwait(false);
-            return false;
-        }
 
         // Schedule before the kill notifications: a throwing plug-in must not leave the player dead
         // without a respawn.

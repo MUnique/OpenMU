@@ -79,6 +79,12 @@ public class DragonRoarSkillPlugIn : IAreaSkillPlugIn
             if (i <= 3 || Rand.NextRandomBool())
             {
                 // first three 100% chance, others 50% chance
+                if (skill.MovesTarget)
+                {
+                    // Phoenix Shot derives from Dragon Roar.
+                    await extraTarget.MoveRandomlyAsync().ConfigureAwait(false);
+                }
+
                 var extraHitInfo = await extraTarget.AttackByAsync(attacker, skillEntry, false, 1, false).ConfigureAwait(false);
                 await extraTarget.TryApplyElementalEffectsAsync(attacker, skillEntry, extraHitInfo).ConfigureAwait(false);
 

@@ -57,7 +57,7 @@ running, so several calls in a row repeat the same build. Don't do that:
   changed since that build:
 
   ```bash
-  dotnet build src/MUnique.OpenMU.sln
+  dotnet build src/MUnique.OpenMU.slnx
   dotnet test tests/MUnique.OpenMU.Tests --no-build
   dotnet test tests/MUnique.OpenMU.Network.Tests --no-build
   dotnet test tests/MUnique.OpenMU.Network.Tests --no-build --filter "FullyQualifiedName~Foo"
@@ -69,7 +69,7 @@ running, so several calls in a row repeat the same build. Don't do that:
   package change, including changes to files that feed code generators.
   `--no-build` against a stale build tests the old code.
 * Prefer one `dotnet test` call over several where possible, e.g.
-  `dotnet test src/MUnique.OpenMU.sln --no-build` for the whole solution, or
+  `dotnet test src/MUnique.OpenMU.slnx --no-build` for the whole solution, or
   `--filter` to narrow a run instead of rebuilding for each test class.
 
 ## Branch and pull request conventions

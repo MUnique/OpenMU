@@ -74,6 +74,12 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
     public bool CanWalkOnSafezone => this._intelligence.CanWalkOnSafezone;
 
     /// <summary>
+    /// Gets a value indicating whether the random moves of this monster are limited to the area around its spawn.
+    /// </summary>
+    /// <seealso cref="GameConfiguration.LimitMonsterRandomMovesToSpawnArea"/>
+    public bool LimitRandomMovesToSpawnArea { get; init; }
+
+    /// <summary>
     /// Gets the target by which this instance was summoned by.
     /// </summary>
     public Player? SummonedBy => (this._intelligence as SummonedMonsterIntelligence)?.Owner;
@@ -265,10 +271,36 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
         byte randy = (byte)Math.Min(0xFF, Math.Max(0, newY));
 
         var target = new Point(randx, randy);
-        if (this._intelligence.CanWalkOn(target))
+        if (this.IsAllowedRandomMoveTarget(target) && this._intelligence.CanWalkOn(target))
         {
             await this.WalkToAsync(target).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Determines whether the monster may wander randomly to the specified target.
+    /// </summary>
+    /// <param name="target">The target of the random move.</param>
+    /// <returns><c>true</c>, if the monster may wander to the target; otherwise, <c>false</c>.</returns>
+    /// <remarks>
+    /// Without a limit, the random moves add up and the monster drifts away from its spawn area.
+    /// Then, it may end up out of view of all players, so its intelligence is paused and it stays there.
+    /// That's the behaviour of the original game, so the limit is only applied when <see cref="LimitRandomMovesToSpawnArea"/> is set.
+    /// Then, a monster stays within its <see cref="MonsterDefinition.MoveRange"/> around its spawn area.
+    /// A monster which is already further away (e.g. because it chased a target) may not move further away.
+    /// It may move sideways, though, so that it can find its way around obstacles back to its spawn area.
+    /// Summoned monsters follow their owner, so they are not limited.
+    /// </remarks>
+    internal bool IsAllowedRandomMoveTarget(Point target)
+    {
+        if (!this.LimitRandomMovesToSpawnArea || this.SummonedBy is not null)
+        {
+            return true;
+        }
+
+        var targetDistance = this.GetDistanceToSpawnArea(target);
+        return targetDistance <= this.Definition.MoveRange
+               || targetDistance <= this.GetDistanceToSpawnArea(this.Position);
     }
 
     /// <inheritdoc/>
@@ -408,5 +440,13 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
                 Debugger.Break();
             }
         }
+    }
+
+    private int GetDistanceToSpawnArea(Point point)
+    {
+        var area = this.SpawnArea;
+        var distanceX = Math.Max(0, Math.Max(Math.Min(area.X1, area.X2) - point.X, point.X - Math.Max(area.X1, area.X2)));
+        var distanceY = Math.Max(0, Math.Max(Math.Min(area.Y1, area.Y2) - point.Y, point.Y - Math.Max(area.Y1, area.Y2)));
+        return Math.Max(distanceX, distanceY);
     }
 }

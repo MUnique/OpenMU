@@ -19,13 +19,13 @@ public class ItemCraftAction
     /// Mixes the items at the currently opened crafting NPC.
     /// </summary>
     /// <param name="player">The player.</param>
-    /// <param name="mixTypeId">The mix type identifier.</param>
+    /// <param name="craftingNumber">The <see cref="ItemCrafting.Number"/> which the client sent.</param>
     /// <param name="socketSlot">The socket slot.</param>
-    public async ValueTask MixItemsAsync(Player player, byte mixTypeId, byte socketSlot)
+    public async ValueTask MixItemsAsync(Player player, short craftingNumber, byte socketSlot)
     {
         var npcStats = player.OpenedNpc?.Definition;
 
-        var crafting = this.FindCrafting(player, npcStats, mixTypeId);
+        var crafting = this.FindCrafting(player, npcStats, craftingNumber);
         if (crafting is null)
         {
             await player.InvokeViewPlugInAsync<IShowItemCraftingResultPlugIn>(p => p.ShowResultAsync(CraftingResult.IncorrectMixItems, null)).ConfigureAwait(false);
@@ -96,8 +96,7 @@ public class ItemCraftAction
         }
 
         if (this.FindAppropriateCraftingByItems(player) is { } crafting
-            && this.GetCraftingHandler(crafting) is BaseItemCraftingHandler craftingHandler
-            && craftingHandler.GetRequiredItemsAndPrice(player) is (null, _, var successRate, var price))
+            && this.GetCraftingHandler(crafting).GetPreview(player) is var (successRate, price))
         {
             await previewPlugIn.ShowCraftingPreviewAsync(crafting, successRate, price).ConfigureAwait(false);
             return;
@@ -113,9 +112,9 @@ public class ItemCraftAction
     /// The client sends the same identifier for some different combinations, e.g. for creating
     /// the Golden Box and the Silver Box. Then, the crafting whose required items are in the dialog is taken.
     /// </remarks>
-    private ItemCrafting? FindCrafting(Player player, MonsterDefinition? npc, byte mixTypeId)
+    private ItemCrafting? FindCrafting(Player player, MonsterDefinition? npc, short craftingNumber)
     {
-        var craftings = npc?.ItemCraftings.Where(c => c.Number == mixTypeId).ToList();
+        var craftings = npc?.ItemCraftings.Where(c => c.Number == craftingNumber).ToList();
         if (craftings is not { Count: > 0 })
         {
             return null;

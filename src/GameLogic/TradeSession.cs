@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic;
 
 using MUnique.OpenMU.GameLogic.PlayerActions.Trade;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.Trade;
 
@@ -23,6 +24,8 @@ public sealed class TradeSession : IInteractionParticipant
     private readonly object _phaseLock = new();
 
     private Phase _phase;
+
+    private bool _wasOpened;
 
     private TradeSession(ITrader requester, ITrader responder)
     {
@@ -140,7 +143,9 @@ public sealed class TradeSession : IInteractionParticipant
             return false;
         }
 
+        var offers = this.CaptureOffers();
         await this.ReleaseParticipantsAsync().ConfigureAwait(false);
+        await this.NotifyEndedAsync(TradeResult.Cancelled, offers).ConfigureAwait(false);
         return true;
     }
 
@@ -160,6 +165,7 @@ public sealed class TradeSession : IInteractionParticipant
 
         var (first, second) = this.OrderedParticipants();
         TradeResult? result = null;
+        (TradeOffer Requester, TradeOffer Responder)? offers = null;
         var cancelRequired = false;
         await using (var firstScope = await first.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
         await using (var secondScope = await second.PlayerState.TryBeginAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false))
@@ -185,6 +191,8 @@ public sealed class TradeSession : IInteractionParticipant
             }
             else
             {
+                // The exchange empties the temporary storages, so the offers are captured before it.
+                offers = this.CaptureOffers();
                 result = await TradeExchange.ExecuteAsync(this).ConfigureAwait(false);
                 if (result != TradeResult.Success)
                 {
@@ -203,6 +211,11 @@ public sealed class TradeSession : IInteractionParticipant
         if (result is { } tradeResult && tradeResult != TradeResult.Success)
         {
             await this.ReleaseParticipantsAsync().ConfigureAwait(false);
+        }
+
+        if (result is { } endResult && offers is { } endOffers)
+        {
+            await this.NotifyEndedAsync(endResult, endOffers).ConfigureAwait(false);
         }
 
         return result;
@@ -279,6 +292,11 @@ public sealed class TradeSession : IInteractionParticipant
         second.Allowed = false;
     }
 
+    private static TradeOffer CaptureOffer(ITrader trader)
+    {
+        return new TradeOffer(trader, trader.TradingMoney, trader.TemporaryStorage?.Items.ToList() ?? []);
+    }
+
     private static bool IsConfirmed(ITrader trader)
     {
         return trader.PlayerState.CurrentState == PlayerState.TradeButtonPressed;
@@ -312,6 +330,35 @@ public sealed class TradeSession : IInteractionParticipant
             TradeMetrics.CancelledTrades.Add(1);
             await this.ReleaseParticipantAsync(participant).ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Takes what both participants offered, before the end of the trade changes or empties it.
+    /// </summary>
+    /// <returns>The offers of the requester and of the responder.</returns>
+    private (TradeOffer Requester, TradeOffer Responder) CaptureOffers()
+    {
+        return (CaptureOffer(this.Requester), CaptureOffer(this.Responder));
+    }
+
+    /// <summary>
+    /// Tells the plugins that the trade ended. Trades which never got opened aren't reported.
+    /// </summary>
+    private async ValueTask NotifyEndedAsync(TradeResult result, (TradeOffer Requester, TradeOffer Responder) offers)
+    {
+        bool wasOpened;
+        lock (this._phaseLock)
+        {
+            wasOpened = this._wasOpened;
+        }
+
+        if (!wasOpened || this.Requester.GameContext?.PlugInManager is not { } plugInManager)
+        {
+            return;
+        }
+
+        var args = new TradeEndedArgs(result, offers.Requester, offers.Responder);
+        await plugInManager.NotifyPlugInsAsync<ITradeEndedPlugIn>(p => p.TradeEndedAsync(args), this.Requester.Logger).ConfigureAwait(false);
     }
 
     private async ValueTask<bool> TryPrepareParticipantAsync(ITrader trader)
@@ -496,6 +543,7 @@ public sealed class TradeSession : IInteractionParticipant
             }
 
             this._phase = next;
+            this._wasOpened |= next == Phase.Open;
             return true;
         }
     }

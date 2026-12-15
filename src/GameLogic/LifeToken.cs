@@ -11,7 +11,7 @@ using System.Threading;
 /// Respawn timers, map-change handoffs, and interaction cleanups bind to this token so
 /// a stale continuation cannot complete a newer death.
 /// </summary>
-public sealed class LifeToken
+internal sealed class LifeToken
 {
     /// <summary>
     /// Initializes a new instance of the <see cref="LifeToken"/> class.
