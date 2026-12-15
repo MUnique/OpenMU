@@ -2530,6 +2530,12 @@
   <data name="ItemCrafting_ItemCraftingHandlerClassName_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="ItemCrafting_IntroducedIn_Caption" xml:space="preserve">
+    <value>Introduced In</value>
+  </data>
+  <data name="ItemCrafting_IntroducedIn_Description" xml:space="preserve">
+    <value>The version of the original game which introduced this crafting. It is informational.</value>
+  </data>
   <data name="ItemCrafting_SimpleCraftingSettings_Caption" xml:space="preserve">
     <value>Simple Crafting Settings</value>
   </data>

@@ -2431,6 +2431,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("IntroducedIn")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ItemCraftingHandlerClassName")
                         .IsRequired()
                         .HasColumnType("text");
