@@ -357,7 +357,10 @@ public class PlugInManager
             }
 
             plugInList.Add(typeof(TPlugInClass));
-            this.PlugInActivated?.Invoke(this, new PlugInEventArgs(typeof(TPlugInClass)));
+            if (this.IsPlugInActive(typeof(TPlugInClass)))
+            {
+                this.PlugInActivated?.Invoke(this, new PlugInEventArgs(typeof(TPlugInClass)));
+            }
         }
         else
         {
@@ -379,22 +382,22 @@ public class PlugInManager
             throw new ArgumentException($"Plugin Type {instance.GetType()} is missing a {typeof(GuidAttribute)}. It's required to identify the plugin in the configuration. Otherwise, the plugin would get a different Guid every time it gets compiled.", nameof(instance));
         }
 
+        this.RegisterPlugInType(instance.GetType());
+        var isActive = this.IsPlugInActive(instance.GetType());
         if (!this._plugInPoints.TryGetValue(typeof(TPlugInInterface), out var point))
         {
             var proxy = this.CreateProxy<TPlugInInterface>();
-            proxy.AddPlugIn(instance, true);
+            proxy.AddPlugIn(instance, isActive);
             this._plugInPoints.Add(typeof(TPlugInInterface), proxy);
         }
         else if (point is IPlugInContainer<TPlugInInterface> proxy)
         {
-            proxy.AddPlugIn(instance, true);
+            proxy.AddPlugIn(instance, isActive);
         }
         else
         {
             throw new InvalidPlugInProxyException(point.GetType(), typeof(IPlugInContainer<TPlugInInterface>));
         }
-
-        this.RegisterPlugInType(instance.GetType());
     }
 
     /// <summary>
@@ -479,7 +482,11 @@ public class PlugInManager
         if (!this._knownPlugIns.ContainsKey(plugInTypeId))
         {
             this._knownPlugIns.Add(plugInTypeId, plugInType);
-            this._activePlugIns.TryAdd(plugInTypeId, plugInType); // registered plugins are by default active
+            if (!plugInType.IsAssignableTo(typeof(IExplicitActivationPlugIn)))
+            {
+                this._activePlugIns.TryAdd(plugInTypeId, plugInType);
+            }
+
             this._logger.LogDebug("Added known plugin {0}, {1}", plugInTypeId, plugInType);
         }
     }

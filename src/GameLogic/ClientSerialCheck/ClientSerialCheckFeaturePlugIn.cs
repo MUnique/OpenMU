@@ -20,7 +20,7 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.ClientSerialCheckFeaturePlugIn_Name), Description = nameof(PlugInResources.ClientSerialCheckFeaturePlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("1A693968-2905-4853-ABF1-0FC62F795F43")]
-public class ClientSerialCheckFeaturePlugIn : IFeaturePlugIn, IDisabledByDefault
+public class ClientSerialCheckFeaturePlugIn : IFeaturePlugIn, IDisabledByDefault, IExplicitActivationPlugIn
 {
     /// <summary>
     /// Determines whether the endpoint accepts the login of a client with the given serial.

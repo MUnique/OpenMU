@@ -78,7 +78,7 @@ public class ClientSerialCheckTest
     /// The deactivated plugin accepts every serial, so existing servers behave as before.
     /// </summary>
     [Test]
-    public void DeactivatedCheckAcceptsEverySerial()
+    public void CheckWithoutConfigurationAcceptsEverySerial()
     {
         var gameServer = this.CreateGameServer(activateCheck: false);
 
@@ -220,11 +220,6 @@ public class ClientSerialCheckTest
         if (activateCheck)
         {
             gameServer.PlugInManager.ActivatePlugIn<ClientSerialCheckFeaturePlugIn>();
-        }
-        else
-        {
-            // The test context doesn't apply Startup's defaults for newly discovered plug-ins.
-            gameServer.PlugInManager.DeactivatePlugIn<ClientSerialCheckFeaturePlugIn>();
         }
 
         return gameServer;
