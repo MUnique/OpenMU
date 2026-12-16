@@ -9920,7 +9920,7 @@ public readonly struct ItemConsumptionFailedExtended
 
 
 /// <summary>
-/// Is sent by the server when: Setting the base stats of a character, e.g. set stats command or after a reset.
+/// Is sent by the server when: Setting the base stats of a character, e.g. set stats command or after a reset. Also right after the character information (F3 03), when a base stat is above 65535, which doesn't fit into its 16-bit field there.
 /// Causes reaction on client side: The values are updated on the game client user interface.
 /// </summary>
 public readonly struct BaseStatsExtended
@@ -24064,7 +24064,7 @@ public readonly struct ItemCraftingPreviewExtended
     /// <summary>
     /// Gets the initial length of this data packet. When the size is dynamic, this value may be bigger than actually needed.
     /// </summary>
-    public static int Length => 12;
+    public static int Length => 14;
 
     /// <summary>
     /// Gets the header of this packet.
@@ -24072,7 +24072,7 @@ public readonly struct ItemCraftingPreviewExtended
     public C1Header Header => new (this._data);
 
     /// <summary>
-    /// Gets or sets the number of the crafting which matches the items, which is also sent by the client to execute it. 0, if the items don't match any crafting.
+    /// Gets or sets the number of the crafting which matches the items, which is also sent by the client to execute it. 0, if the items don't match any crafting, or if its number is above 255 (see MixNumber).
     /// </summary>
     public byte MixType
     {
@@ -24096,6 +24096,15 @@ public readonly struct ItemCraftingPreviewExtended
     {
         get => ReadUInt32LittleEndian(this._data.Span[8..]);
         set => WriteUInt32LittleEndian(this._data.Span[8..], value);
+    }
+
+    /// <summary>
+    /// Gets or sets the 16-bit number of the crafting which matches the items. 0, if the items don't match any crafting.
+    /// </summary>
+    public ushort MixNumber
+    {
+        get => ReadUInt16LittleEndian(this._data.Span[12..]);
+        set => WriteUInt16LittleEndian(this._data.Span[12..], value);
     }
 
     /// <summary>

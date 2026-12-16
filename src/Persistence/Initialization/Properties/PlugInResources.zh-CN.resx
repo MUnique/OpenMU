@@ -593,4 +593,11 @@
   </data>
   <data name="LimitBaseStatsUpdatePlugIn_Name" xml:space="preserve"><value>将基础属性限制为 65000</value></data>
   <data name="LimitBaseStatsUpdatePlugIn_Description" xml:space="preserve"><value>将基础力量、敏捷、体力、智力和统率的最大值设为 65000，因为客户端以无符号 16 位整数显示这些属性，更高的值会溢出。已配置的更低最大值保持不变。角色在 65000 以上投入的点数将作为升级点数返还。</value></data>
+
+  <data name="FixSkillBehaviorUpdatePlugInBase_Name" xml:space="preserve">
+    <value>修正狂战士技能行为</value>
+  </data>
+  <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
+    <value>更新狂战士技能及其大师技能的元素修正和移动设置。</value>
+  </data>
 </root>

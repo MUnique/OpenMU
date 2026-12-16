@@ -1112,4 +1112,11 @@
   </data>
   <data name="LimitBaseStatsUpdatePlugIn_Name" xml:space="preserve"><value>Basiswerte auf 65000 begrenzen</value></data>
   <data name="LimitBaseStatsUpdatePlugIn_Description" xml:space="preserve"><value>Setzt den Maximalwert der Basis-Stärke, -Beweglichkeit, -Vitalität, -Energie und -Führung auf 65000, weil die Clients sie als vorzeichenlose 16-Bit-Zahlen anzeigen und ein höherer Wert überläuft. Ein niedrigeres konfiguriertes Maximum bleibt erhalten. Punkte, die Charaktere über 65000 investiert haben, werden als Level-Up-Punkte zurückgegeben.</value></data>
+
+  <data name="FixSkillBehaviorUpdatePlugInBase_Name" xml:space="preserve">
+    <value>Verhalten von Rage-Fighter-Fähigkeiten korrigieren</value>
+  </data>
+  <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
+    <value>Aktualisiert Elementarmodifikatoren und Bewegungsoptionen für Rage-Fighter-Fähigkeiten und ihre Meisterfähigkeiten.</value>
+  </data>
 </root>
