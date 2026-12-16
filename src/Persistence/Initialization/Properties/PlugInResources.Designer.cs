@@ -187,6 +187,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Adds the total level attribute, the level plus the master level, and its relationships to every character class where they are missing. The level requirements of items are held against the total level..
+        /// </summary>
+        public static string AddTotalLevelRelationshipsPlugInBase_Description {
+            get {
+                return ResourceManager.GetString("AddTotalLevelRelationshipsPlugInBase_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add total level relationships.
+        /// </summary>
+        public static string AddTotalLevelRelationshipsPlugInBase_Name {
+            get {
+                return ResourceManager.GetString("AddTotalLevelRelationshipsPlugInBase_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Adds the attribute which defines the percentage points which are added to the success rate of item craftings..
         /// </summary>
         public static string AddCraftingBonusPercentageAttributePlugInBase_Description {

@@ -106,6 +106,16 @@ public class BotSkillProgressionPlugIn : ICharacterLevelUpPlugIn
             player.Level);
     }
 
+    /// <summary>
+    /// Gets the level the bot's gear requirements are held against, as the equip rule holds them.
+    /// </summary>
+    /// <param name="player">The bot's player.</param>
+    /// <returns>The total level, or the plain level when the configuration doesn't count the master level.</returns>
+    internal static int GetGearRequirementLevel(Player player)
+    {
+        return (int)(player.Attributes?[player.GameContext.Configuration.GetLevelRequirementAttribute()] ?? 0);
+    }
+
     private async ValueTask SpendStatPointsAsync(Player player)
     {
         var character = player.SelectedCharacter!;
@@ -159,7 +169,7 @@ public class BotSkillProgressionPlugIn : ICharacterLevelUpPlugIn
             player.GameContext.Configuration,
             characterClass,
             character.Name,
-            player.Level,
+            GetGearRequirementLevel(player),
             equippedItems,
             BotProgression.GetTotalPoints(points, characterClass, InvestedOf));
 

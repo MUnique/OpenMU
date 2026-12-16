@@ -720,6 +720,12 @@
   <data name="GameConfiguration_ClampMoneyOnPickup_Caption" xml:space="preserve">
     <value>Geld beim Aufheben begrenzen</value>
   </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Caption" xml:space="preserve">
+    <value>Stufenanforderung von Gegenständen zählt die Meisterstufe</value>
+  </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Description" xml:space="preserve">
+    <value>Wenn aktiviert, wird die Stufenanforderung eines Gegenstands mit der Stufe plus der Meisterstufe verglichen, sodass Charaktere mit Meisterstufen Gegenstände über der maximalen Stufe benutzen können; auf Servern mit Resets zählt die Meisterstufe nach einem Reset weiter. Wenn deaktiviert, zählt nur die Stufe.</value>
+  </data>
   <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Caption" xml:space="preserve">
     <value>Zufällige Monsterbewegungen auf Spawn-Bereich begrenzen</value>
   </data>

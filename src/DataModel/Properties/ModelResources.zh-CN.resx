@@ -1489,6 +1489,12 @@
   <data name="GameConfiguration_ClampMoneyOnPickup_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Caption" xml:space="preserve">
+    <value>物品等级需求计入大师等级</value>
+  </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Description" xml:space="preserve">
+    <value>启用后，物品的等级需求与等级加大师等级进行比较，因此拥有大师等级的角色可以使用超过最高等级的物品；在有转生的服务器上，角色转生后大师等级仍然计入。禁用时，只计算等级。</value>
+  </data>
   <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Caption" xml:space="preserve">
     <value>将怪物随机移动限制在刷新区域附近</value>
   </data>
