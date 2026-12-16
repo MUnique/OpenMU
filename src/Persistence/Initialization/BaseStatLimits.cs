@@ -64,7 +64,10 @@ internal static class BaseStatLimits
     internal static async ValueTask RefundExcessAsync(IContext context)
     {
         var limitedIds = Attributes.Select(attribute => attribute.Id).ToHashSet();
-        foreach (var character in await context.GetAsync<Character>().ConfigureAwait(false))
+        var characters = context is ICharacterStatUpdateContext statUpdateContext
+            ? await statUpdateContext.GetCharactersWithStatsAboveAsync(limitedIds, MaximumValue).ConfigureAwait(false)
+            : await context.GetAsync<Character>().ConfigureAwait(false);
+        foreach (var character in characters)
         {
             foreach (var stat in character.Attributes.Where(stat => stat.Definition is { } definition && limitedIds.Contains(definition.Id)))
             {

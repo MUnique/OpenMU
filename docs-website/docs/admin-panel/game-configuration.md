@@ -164,6 +164,8 @@ character's stat which is above 65000 to 65000 and gives the difference back
 as level up points, so no invested point is lost. A stat which is above a
 lower maximum of your own keeps its value, but takes no more points. A fruit
 isn't used up on a stat at its maximum, and adds at most the points up to it.
+The full unspent balance stays on the server. Clients using a 16-bit point
+balance field display at most 65535 on character and level updates.
 
 ## Skills
 

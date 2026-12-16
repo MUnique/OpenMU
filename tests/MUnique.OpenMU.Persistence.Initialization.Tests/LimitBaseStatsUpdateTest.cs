@@ -4,11 +4,13 @@
 
 namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.Persistence.InMemory;
 
@@ -28,6 +30,18 @@ internal class LimitBaseStatsUpdateTest
         Stats.BaseEnergy,
         Stats.BaseLeadership,
     ];
+
+    /// <summary>
+    /// Tests that the EF update query filters both owners and stats in SQL without loading inventories.
+    /// </summary>
+    [Test]
+    public void EntityFrameworkRefundQueryOnlyLoadsAffectedCharactersAndStats()
+    {
+        using var context = new EntityDataContext();
+        var sql = EntityFrameworkContext.CreateCharacterStatUpdateQuery(context, [Stats.BaseStrength.Id], ExpectedMaximum).ToQueryString();
+        Assert.That(sql, Does.Contain("EXISTS").And.Contain("DefinitionId").And.Contain("Value"));
+        Assert.That(sql, Does.Not.Contain("CharacterQuestState").And.Not.Contain("InventoryItem"));
+    }
 
     /// <summary>
     /// Tests that a new database limits the base stats.
@@ -97,8 +111,11 @@ internal class LimitBaseStatsUpdateTest
     /// so a later reset or fruit doesn't lose them, and leaves a stat below the limit as it is.
     /// </summary>
     /// <returns>The async task.</returns>
-    [Test]
-    public async ValueTask UpdateRefundsPointsAboveTheLimitAsync()
+    /// <param name="originalStrength">The old unbounded base strength.</param>
+    /// <param name="expectedBalance">The expected full server-side point balance.</param>
+    [TestCase(65500, 510)]
+    [TestCase(130536, 65546)]
+    public async ValueTask UpdateRefundsPointsAboveTheLimitAsync(int originalStrength, int expectedBalance)
     {
         var (context, gameConfiguration) = await CreateConfigurationAsync("Season6").ConfigureAwait(false);
         using var _ = context;
@@ -110,7 +127,7 @@ internal class LimitBaseStatsUpdateTest
         var character = (await context.GetAsync<Character>().ConfigureAwait(false)).First();
         var strength = character.Attributes.Single(a => a.Definition == Stats.BaseStrength);
         var agility = character.Attributes.Single(a => a.Definition == Stats.BaseAgility);
-        strength.Value = 65500;
+        strength.Value = originalStrength;
         agility.Value = 1000;
         character.LevelUpPoints = 10;
 
@@ -120,7 +137,7 @@ internal class LimitBaseStatsUpdateTest
 
         Assert.That(strength.Value, Is.EqualTo(ExpectedMaximum));
         Assert.That(agility.Value, Is.EqualTo(1000));
-        Assert.That(character.LevelUpPoints, Is.EqualTo(510));
+        Assert.That(character.LevelUpPoints, Is.EqualTo(expectedBalance));
     }
 
     private static IEnumerable<AttributeDefinition> GetBaseStats(GameConfiguration gameConfiguration)
