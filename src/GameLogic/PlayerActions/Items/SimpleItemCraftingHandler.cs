@@ -355,9 +355,8 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
             // Create new Item
             var resultItem = player.PersistenceContext.CreateNew<Item>();
             resultItem.Definition = craftingResultItem.ItemDefinition ?? throw Error.NotInitializedProperty(craftingResultItem, nameof(craftingResultItem.ItemDefinition));
-            resultItem.Level = resultItem.Definition.Group == ItemConstants.Fruits.Group && resultItem.Definition.Number == ItemConstants.Fruits.Number
-                ? (byte)new List<int> { 0, 1, 2, 3, 4 }.SelectWeightedRandom([30, 25, 20, 20, 5])
-                : (byte)Rand.NextInt(craftingResultItem.RandomMinimumLevel, craftingResultItem.RandomMaximumLevel + 1);
+            resultItem.Level = (byte)(this._settings.ResultItemLevelTable?.SelectRandomValue(Rand.GetRandomizer(), craftingResultItem.RandomMinimumLevel, craftingResultItem.RandomMaximumLevel)
+                ?? Rand.NextInt(craftingResultItem.RandomMinimumLevel, craftingResultItem.RandomMaximumLevel + 1));
 
             this.AddRandomLuckOption(resultItem, player, successRate);
             this.AddRandomItemOption(resultItem, player, successRate);

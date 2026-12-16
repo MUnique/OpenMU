@@ -30,4 +30,10 @@
   <data name="LordsMixExcellentOptionCountDescription" xml:space="preserve">
     <value>The number of excellent options of an excellent result item of the Lord's Mix: two, three or four, equally likely.</value>
   </data>
+  <data name="FruitLevel" xml:space="preserve">
+    <value>Fruit Level</value>
+  </data>
+  <data name="FruitLevelDescription" xml:space="preserve">
+    <value>The level of the fruits which the fruit crafting creates, from 0 to 4: the higher levels are less likely.</value>
+  </data>
 </root>

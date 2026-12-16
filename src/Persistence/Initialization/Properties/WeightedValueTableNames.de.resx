@@ -30,4 +30,10 @@
   <data name="LordsMixExcellentOptionCountDescription" xml:space="preserve">
     <value>Die Anzahl exzellenter Optionen eines exzellenten Ergebnisgegenstands des Lord's Mix: zwei, drei oder vier, gleich wahrscheinlich.</value>
   </data>
+  <data name="FruitLevel" xml:space="preserve">
+    <value>Stufe der Früchte</value>
+  </data>
+  <data name="FruitLevelDescription" xml:space="preserve">
+    <value>Die Stufe der Früchte, welche das Kombinieren von Früchten erzeugt, von 0 bis 4: höhere Stufen sind seltener.</value>
+  </data>
 </root>
