@@ -152,6 +152,21 @@ Route `edit-config-grid/…CharacterClass/`
 Stat attributes and their growth per level, level requirements, the evolution
 path from one class to the next, the home map, and the stat point gain per level.
 
+### Maximum of the base stats
+
+A player can't add points to a stat above the *Maximum Value* of its attribute
+(game configuration, *Attributes*). The base strength, agility, vitality, energy
+and leadership have a maximum of 65000, because the clients keep them as
+unsigned 16-bit numbers: above 65535 they wrap around and the client shows and
+calculates with a small value. The mandatory update *Limit the base stats to
+65000* sets it in existing databases and keeps a lower maximum. It lowers a
+character's stat which is above 65000 to 65000 and gives the difference back
+as level up points, so no invested point is lost. A stat which is above a
+lower maximum of your own keeps its value, but takes no more points. A fruit
+isn't used up on a stat at its maximum, and adds at most the points up to it.
+The full unspent balance stays on the server. Clients using a 16-bit point
+balance field display at most 65535 on character and level updates.
+
 ## Skills
 
 Route `edit-config-grid/…Skill/`

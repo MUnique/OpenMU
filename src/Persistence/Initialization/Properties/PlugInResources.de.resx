@@ -1110,6 +1110,9 @@
   <data name="FixMasterSkillDisplayValuesPlugInSeason6_Description" xml:space="preserve">
     <value>Zeigt in den Tooltips von Defense Success Rate Increase, Mace Mastery, Spear Mastery, den drei Tome Masteries, beiden Summoned Monster Strengtheners und Durability Reduction (1) und (2) den Prozentwert statt des Bruchteils oder Multiplikators an. Die Wirkung der Fertigkeiten ändert sich nicht. Der Client muss den Wert von Defense Success Rate Increase als Prozentwert lesen.</value>
   </data>
+  <data name="LimitBaseStatsUpdatePlugIn_Name" xml:space="preserve"><value>Basiswerte auf 65000 begrenzen</value></data>
+  <data name="LimitBaseStatsUpdatePlugIn_Description" xml:space="preserve"><value>Setzt den Maximalwert der Basis-Stärke, -Beweglichkeit, -Vitalität, -Energie und -Führung auf 65000, weil die Clients sie als vorzeichenlose 16-Bit-Zahlen anzeigen und ein höherer Wert überläuft. Ein niedrigeres konfiguriertes Maximum bleibt erhalten. Punkte, die Charaktere über 65000 investiert haben, werden als Level-Up-Punkte zurückgegeben.</value></data>
+
   <data name="FixSkillBehaviorUpdatePlugInBase_Name" xml:space="preserve">
     <value>Verhalten von Rage-Fighter-Fähigkeiten korrigieren</value>
   </data>
