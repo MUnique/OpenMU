@@ -2849,4 +2849,22 @@
   <data name="InventoryItemUseChangedPlugIn_Description" xml:space="preserve">
     <value>The default implementation of the IInventoryItemUseChangedPlugIn which is forwarding everything to the game client with specific data packets.</value>
   </data>
+  <data name="UpdateLevelPlugIn097_Name" xml:space="preserve">
+    <value>Update Level (097)</value>
+  </data>
+  <data name="UpdateLevelPlugIn097_Description" xml:space="preserve">
+    <value>Sends the level up of a character to the game client of version 0.97, which doesn't know the shield.</value>
+  </data>
+  <data name="StatIncreaseResultPlugIn097_Name" xml:space="preserve">
+    <value>Stat Increase Result (097)</value>
+  </data>
+  <data name="StatIncreaseResultPlugIn097_Description" xml:space="preserve">
+    <value>Sends the result of a stat increase to the game client of version 0.97, which doesn't know the shield.</value>
+  </data>
+  <data name="AppearanceSerializer097_Name" xml:space="preserve">
+    <value>AppearanceSerializer097</value>
+  </data>
+  <data name="AppearanceSerializer097_Description" xml:space="preserve">
+    <value>Serializer for the appearance of a player, compatible with the client of version 0.97</value>
+  </data>
 </root>
