@@ -1071,6 +1071,12 @@
   <data name="ItemCrafting_ItemCraftingHandlerClassName_Caption" xml:space="preserve">
     <value>Klassenname des Herstellungs-Handlers</value>
   </data>
+  <data name="ItemCrafting_IntroducedIn_Caption" xml:space="preserve">
+    <value>Eingeführt in</value>
+  </data>
+  <data name="ItemCrafting_IntroducedIn_Description" xml:space="preserve">
+    <value>Die Version des Originalspiels, in der diese Herstellung eingeführt wurde. Sie dient der Information.</value>
+  </data>
   <data name="ItemCrafting_SimpleCraftingSettings_Caption" xml:space="preserve">
     <value>Einfache Herstellungseinstellungen</value>
   </data>

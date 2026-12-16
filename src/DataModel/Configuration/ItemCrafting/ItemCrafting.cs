@@ -33,6 +33,14 @@ public partial class ItemCrafting
     public string ItemCraftingHandlerClassName { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets the version of the original game which introduced this crafting.
+    /// </summary>
+    /// <remarks>
+    /// It's informational, like the version of items, skills and other content.
+    /// </remarks>
+    public GameVersion IntroducedIn { get; set; }
+
+    /// <summary>
     /// Gets or sets the simple crafting settings.
     /// </summary>
     [MemberOfAggregate]
