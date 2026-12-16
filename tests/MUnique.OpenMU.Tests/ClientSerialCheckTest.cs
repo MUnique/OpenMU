@@ -4,7 +4,6 @@
 
 namespace MUnique.OpenMU.Tests;
 
-using System.ComponentModel.DataAnnotations;
 using System.Text;
 using Moq;
 using MUnique.OpenMU.GameLogic;
@@ -57,50 +56,22 @@ public class ClientSerialCheckTest
     }
 
     /// <summary>
-    /// Without a required serial, every serial is accepted, so activating the plugin alone locks nobody out.
+    /// Different endpoints in the same game context use their own configured serial.
     /// </summary>
     [Test]
-    public void EmptyRequiredSerialAcceptsEverySerial()
+    public void UsesEachEndpointSerial()
     {
-        var configuration = new ClientSerialCheckConfiguration();
+        var gameServer = this.CreateGameServer(activateCheck: true);
+        var firstSerial = Encoding.ASCII.GetBytes(RequiredSerial);
+        var secondSerial = Encoding.ASCII.GetBytes(Serial075);
+        var firstPlayer = new LoginTestPlayer(gameServer) { ExpectedClientSerial = firstSerial };
+        var secondPlayer = new LoginTestPlayer(gameServer) { ExpectedClientSerial = secondSerial };
+        var missingSerial = new LoginTestPlayer(gameServer);
 
-        Assert.That(configuration.Accepts(Encoding.ASCII.GetBytes(OldSerial)), Is.True);
-    }
-
-    /// <summary>
-    /// Only the exact required serial is accepted.
-    /// </summary>
-    /// <param name="clientSerial">The serial which the client sends.</param>
-    /// <param name="expected">The expected result.</param>
-    [TestCase(RequiredSerial, true)]
-    [TestCase(OldSerial, false)]
-    [TestCase("R2026121400000A", false)]
-    public void RequiredSerialIsCompared(string clientSerial, bool expected)
-    {
-        var configuration = new ClientSerialCheckConfiguration { RequiredSerial = RequiredSerial };
-
-        Assert.That(configuration.Accepts(Encoding.ASCII.GetBytes(clientSerial)), Is.EqualTo(expected));
-    }
-
-    /// <summary>
-    /// The required serial may be empty or 16 printable ASCII characters, including the punctuation
-    /// of the 0.75 client's serial, so the admin panel can save it.
-    /// </summary>
-    /// <param name="requiredSerial">The required serial.</param>
-    /// <param name="expected">Whether the configuration is expected to be valid.</param>
-    [TestCase("", true)]
-    [TestCase(RequiredSerial, true)]
-    [TestCase(Serial075, true)]
-    [TestCase("R2026121400000A", false)]
-    [TestCase("R2026121400000ABC", false)]
-    [TestCase("R2026121400000\tA", false)]
-    public void RequiredSerialIsValidated(string requiredSerial, bool expected)
-    {
-        var configuration = new ClientSerialCheckConfiguration { RequiredSerial = requiredSerial };
-
-        var isValid = Validator.TryValidateObject(configuration, new ValidationContext(configuration), new List<ValidationResult>(), validateAllProperties: true);
-
-        Assert.That(isValid, Is.EqualTo(expected));
+        Assert.That(ClientSerialCheckFeaturePlugIn.IsAccepted(firstPlayer, firstSerial), Is.True);
+        Assert.That(ClientSerialCheckFeaturePlugIn.IsAccepted(secondPlayer, secondSerial), Is.True);
+        Assert.That(ClientSerialCheckFeaturePlugIn.IsAccepted(secondPlayer, firstSerial), Is.False);
+        Assert.That(ClientSerialCheckFeaturePlugIn.IsAccepted(missingSerial, firstSerial), Is.False);
     }
 
     /// <summary>
@@ -111,7 +82,7 @@ public class ClientSerialCheckTest
     {
         var gameServer = this.CreateGameServer(activateCheck: false);
 
-        Assert.That(ClientSerialCheckFeaturePlugIn.IsAccepted(gameServer, Encoding.ASCII.GetBytes(OldSerial)), Is.True);
+        Assert.That(ClientSerialCheckFeaturePlugIn.IsAccepted(new LoginTestPlayer(gameServer), Encoding.ASCII.GetBytes(OldSerial)), Is.True);
     }
 
     /// <summary>
@@ -122,7 +93,7 @@ public class ClientSerialCheckTest
     public async ValueTask LoginOfOutdatedClientIsRefusedAsync()
     {
         var gameServer = this.CreateGameServer(activateCheck: true);
-        var player = new LoginTestPlayer(gameServer);
+        var player = new LoginTestPlayer(gameServer) { ExpectedClientSerial = Encoding.ASCII.GetBytes(RequiredSerial) };
         await player.PlayerState.TryAdvanceToAsync(PlayerState.LoginScreen).ConfigureAwait(false);
         var packet = new byte[LoginLongPassword.Length];
         _ = new LoginLongPassword(packet);
@@ -143,7 +114,7 @@ public class ClientSerialCheckTest
     public async ValueTask LoginPacketEndingAfterSerialIsAcceptedAsync()
     {
         var gameServer = this.CreateGameServer(activateCheck: true);
-        var player = new LoginTestPlayer(gameServer);
+        var player = new LoginTestPlayer(gameServer) { ExpectedClientSerial = Encoding.ASCII.GetBytes(RequiredSerial) };
         await player.PlayerState.TryAdvanceToAsync(PlayerState.LoginScreen).ConfigureAwait(false);
         var fullPacket = new byte[LoginLongPassword.Length];
         Encoding.ASCII.GetBytes(RequiredSerial).CopyTo(new LoginLongPassword(fullPacket).ClientSerial);
@@ -171,7 +142,7 @@ public class ClientSerialCheckTest
     public async ValueTask SerialOfShortLoginLayoutsIsCheckedAsync(string layout, string clientSerial, bool refused)
     {
         var gameServer = this.CreateGameServer(activateCheck: true);
-        var player = new LoginTestPlayer(gameServer);
+        var player = new LoginTestPlayer(gameServer) { ExpectedClientSerial = Encoding.ASCII.GetBytes(RequiredSerial) };
         await player.PlayerState.TryAdvanceToAsync(PlayerState.LoginScreen).ConfigureAwait(false);
         var packet = CreateLoginPacket(layout, clientSerial);
 
@@ -188,7 +159,7 @@ public class ClientSerialCheckTest
     public async ValueTask LoginWithoutSerialIsRefusedAsync()
     {
         var gameServer = this.CreateGameServer(activateCheck: true);
-        var player = new LoginTestPlayer(gameServer);
+        var player = new LoginTestPlayer(gameServer) { ExpectedClientSerial = Encoding.ASCII.GetBytes(RequiredSerial) };
         await player.PlayerState.TryAdvanceToAsync(PlayerState.LoginScreen).ConfigureAwait(false);
         var packet = new byte[31];
 
@@ -209,7 +180,7 @@ public class ClientSerialCheckTest
     public async ValueTask LoginWithTicketChecksSerialAsync(string clientSerial, LoginResult expectedResult)
     {
         var gameServer = this.CreateGameServer(activateCheck: true);
-        var player = new LoginTestPlayer(gameServer);
+        var player = new LoginTestPlayer(gameServer) { ExpectedClientSerial = Encoding.ASCII.GetBytes(RequiredSerial) };
         await player.PlayerState.TryAdvanceToAsync(PlayerState.LoginScreen).ConfigureAwait(false);
         var packet = new byte[LoginWithTicket.Length];
         var message = new LoginWithTicket(packet) { Token = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" };
@@ -249,7 +220,6 @@ public class ClientSerialCheckTest
         if (activateCheck)
         {
             gameServer.PlugInManager.ActivatePlugIn<ClientSerialCheckFeaturePlugIn>();
-            gameServer.FeaturePlugIns.GetPlugIn<ClientSerialCheckFeaturePlugIn>()!.Configuration = new ClientSerialCheckConfiguration { RequiredSerial = RequiredSerial };
         }
 
         return gameServer;

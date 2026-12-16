@@ -42,7 +42,7 @@ public class LoginWithTicketHandlerPlugIn : ISubPacketHandlerPlugIn
         }
 
         LoginWithTicket message = packet;
-        if (!ClientSerialCheckFeaturePlugIn.IsAccepted(player.GameContext, message.ClientSerial))
+        if (!ClientSerialCheckFeaturePlugIn.IsAccepted(player, message.ClientSerial))
         {
             player.Logger.LogInformation("Login with a ticket refused, because the client serial isn't the required one.");
             await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.WrongVersion)).ConfigureAwait(false);

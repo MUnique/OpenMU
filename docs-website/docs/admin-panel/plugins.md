@@ -190,16 +190,15 @@ outdated client then see that a new version of the game is required (login
 result *wrong version*), so they have to update before they can play. It's
 disabled by default.
 
-Its configuration has the *Required serial*:
+When enabled, the plug-in compares the serial sent at login against the
+serial of the game client definition configured for that endpoint. Endpoints
+for different client versions can therefore accept different serials on the
+same game server. Verify that every supported endpoint has a valid client
+serial before enabling the check.
 
-* empty (the default) accepts every client, so activating the plugin alone
-  locks nobody out,
-* otherwise it must be exactly 16 printable ASCII characters (letters, digits
-  and punctuation like `sudv(*40ds7lkN2n` of the 0.75 client), the serial
-  which your client release sends at login.
-
-Set it to the serial of your new client release when you publish that release.
-The check applies to the login with a password and to the login with a ticket.
+To require an update, set the serial on the corresponding client definition
+when publishing the new client release. The check applies to both password
+and ticket login.
 
 ## Jewels and refine stones
 

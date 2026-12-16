@@ -50,7 +50,7 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
     /// <inheritdoc/>
     public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
     {
-        if (!ClientSerialCheckFeaturePlugIn.IsAccepted(player.GameContext, GetClientSerial(packet)))
+        if (!ClientSerialCheckFeaturePlugIn.IsAccepted(player, GetClientSerial(packet)))
         {
             player.Logger.LogInformation("Login refused, because the client serial isn't the required one.");
             await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.WrongVersion)).ConfigureAwait(false);

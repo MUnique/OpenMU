@@ -20,26 +20,19 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.ClientSerialCheckFeaturePlugIn_Name), Description = nameof(PlugInResources.ClientSerialCheckFeaturePlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("1A693968-2905-4853-ABF1-0FC62F795F43")]
-public class ClientSerialCheckFeaturePlugIn : IFeaturePlugIn, ISupportCustomConfiguration<ClientSerialCheckConfiguration>, ISupportDefaultCustomConfiguration, IDisabledByDefault
+public class ClientSerialCheckFeaturePlugIn : IFeaturePlugIn, IDisabledByDefault
 {
-    /// <inheritdoc />
-    public ClientSerialCheckConfiguration? Configuration { get; set; }
-
     /// <summary>
-    /// Determines whether the game context accepts the login of a client with the given serial.
+    /// Determines whether the endpoint accepts the login of a client with the given serial.
     /// </summary>
-    /// <param name="gameContext">The game context.</param>
+    /// <param name="player">The connected player, with serial configuration from the endpoint.</param>
     /// <param name="clientSerial">The serial which the client sent at the login.</param>
-    /// <returns><c>true</c>, if the check is deactivated or the serial is accepted.</returns>
-    public static bool IsAccepted(IGameContext gameContext, ReadOnlySpan<byte> clientSerial)
+    /// <returns><c>true</c>, if the check is deactivated or the endpoint serial matches.</returns>
+    public static bool IsAccepted(Player player, ReadOnlySpan<byte> clientSerial)
     {
-        return gameContext.FeaturePlugIns.GetPlugIn<ClientSerialCheckFeaturePlugIn>() is not { } plugIn
-               || (plugIn.Configuration ?? new ClientSerialCheckConfiguration()).Accepts(clientSerial);
-    }
-
-    /// <inheritdoc />
-    public object CreateDefaultConfig()
-    {
-        return new ClientSerialCheckConfiguration();
+        const int SerialLength = 16;
+        var expectedSerial = player.ExpectedClientSerial.Span;
+        return player.GameContext.FeaturePlugIns.GetPlugIn<ClientSerialCheckFeaturePlugIn>() is null
+               || (expectedSerial.Length == SerialLength && clientSerial.SequenceEqual(expectedSerial));
     }
 }

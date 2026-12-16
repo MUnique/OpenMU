@@ -579,6 +579,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     public IGameContext GameContext { get; }
 
+    /// <summary>
+    /// Gets the expected client serial configured for the endpoint accepting this connection.
+    /// </summary>
+    public ReadOnlyMemory<byte> ExpectedClientSerial { get; init; }
+
     /// <inheritdoc/>
     public IList<Bucket<ILocateable>> ObservingBuckets => this._observerToWorldViewAdapter.ObservingBuckets;
 
