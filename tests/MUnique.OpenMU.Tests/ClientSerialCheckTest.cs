@@ -221,6 +221,11 @@ public class ClientSerialCheckTest
         {
             gameServer.PlugInManager.ActivatePlugIn<ClientSerialCheckFeaturePlugIn>();
         }
+        else
+        {
+            // The test context doesn't apply Startup's defaults for newly discovered plug-ins.
+            gameServer.PlugInManager.DeactivatePlugIn<ClientSerialCheckFeaturePlugIn>();
+        }
 
         return gameServer;
     }
