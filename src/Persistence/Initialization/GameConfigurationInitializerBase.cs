@@ -70,6 +70,7 @@ public abstract class GameConfigurationInitializerBase : InitializerBase
         this.AddItemDropGroups();
 
         this.CreateStatAttributes();
+        BaseStatLimits.Apply(this.GameConfiguration);
         this.AddGlobalBaseAttributeValues();
 
         new SlotTypesInitializer(this.Context, this.GameConfiguration).Initialize();

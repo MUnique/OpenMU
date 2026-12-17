@@ -45,7 +45,7 @@ public class UpdateCharacterStatsPlugIn097 : IUpdateCharacterStatsPlugIn
             this._player.Rotation.ToPacketByte(),
             (uint)this._player.SelectedCharacter.Experience,
             (uint)this._player.GameServerContext.ExperienceTable[(int)this._player.Attributes![Stats.Level] + 1],
-            (ushort)Math.Max(this._player.SelectedCharacter.LevelUpPoints, 0),
+            this._player.SelectedCharacter.LevelUpPoints.ToUInt16Clamped(),
             (ushort)this._player.Attributes[Stats.BaseStrength],
             (ushort)this._player.Attributes[Stats.BaseAgility],
             (ushort)this._player.Attributes[Stats.BaseVitality],

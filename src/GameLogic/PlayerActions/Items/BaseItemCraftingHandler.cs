@@ -497,6 +497,17 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
                 }
 
                 break;
+            case MixResult.LevelLowered:
+                foreach (var item in itemLink.Items.Where(i => i.Level > itemLink.ItemRequirement.LevelAfterFail))
+                {
+                    var previousLevel = item.Level;
+                    var previousMaxDurability = item.GetMaximumDurabilityOfOnePiece();
+                    item.Level = itemLink.ItemRequirement.LevelAfterFail;
+                    item.Durability = item.GetMaximumDurabilityOfOnePiece() * item.Durability / previousMaxDurability;
+                    player.Logger.LogDebug("Item {Item} was lowered from level {PreviousLevel} to {Level}.", item, previousLevel, item.Level);
+                }
+
+                break;
             default:
                 if (player.Logger.IsEnabled(LogLevel.Debug))
                 {

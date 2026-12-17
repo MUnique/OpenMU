@@ -87,6 +87,18 @@ public partial class GameConfiguration
     public bool LimitMonsterRandomMovesToSpawnArea { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the level requirement of an item is held against the total level, the
+    /// level plus the master level, instead of the level alone.
+    /// </summary>
+    /// <remarks>
+    /// When <c>true</c>, a character with master levels may use items which ask for more than the maximum level.
+    /// On servers with resets, a character keeps its master level after a reset, so it may then use items above its
+    /// level. When <c>false</c>, the level requirement is held against the level alone.
+    /// Default value is <c>true</c>.
+    /// </remarks>
+    public bool ItemLevelRequirementCountsMasterLevel { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets the maximum inventory money value.
     /// </summary>
     /// <remarks>Default value is 2147483647.</remarks>

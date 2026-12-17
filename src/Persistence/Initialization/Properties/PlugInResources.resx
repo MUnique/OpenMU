@@ -406,6 +406,8 @@
   <data name="AddItemStatProfilesUpdatePlugIn_Description" xml:space="preserve">
     <value>Adds the item stat profiles, which hold the item formulas (how requirements grow, what excellent and ancient items get more) as data, and gives each item the profile of its kind. The values the game computes stay the same; profiles which exist and items which have a profile are kept.</value>
   </data>
+  <data name="AddTotalLevelRelationshipsPlugInBase_Name" xml:space="preserve"><value>Add total level relationships</value></data>
+  <data name="AddTotalLevelRelationshipsPlugInBase_Description" xml:space="preserve"><value>Adds the total level attribute, the level plus the master level, and its relationships to every character class where they are missing. The level requirements of items are held against the total level.</value></data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Name" xml:space="preserve"><value>Add crafting bonus percentage attribute</value></data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Description" xml:space="preserve"><value>Adds the attribute which defines the percentage points which are added to the success rate of item craftings.</value></data>
   <data name="AddPartyExperienceBonusAttributesPlugInBase_Name" xml:space="preserve"><value>Add party experience bonus attributes</value></data>
@@ -556,6 +558,9 @@
   <data name="FixMasterSkillDisplayValuesPlugInSeason6_Description" xml:space="preserve">
     <value>Shows the percentage in the tooltips of Defense Success Rate Increase, Mace, Spear and the three Tome Masteries, both Summoned Monster Strengtheners and Durability Reduction (1) and (2), instead of the fraction or multiplier. The effects of the skills do not change. The client has to read the value of Defense Success Rate Increase as a percentage.</value>
   </data>
+  <data name="LimitBaseStatsUpdatePlugIn_Name" xml:space="preserve"><value>Limit the base stats to 65000</value></data>
+  <data name="LimitBaseStatsUpdatePlugIn_Description" xml:space="preserve"><value>Sets the maximum value of the base strength, agility, vitality, energy and leadership to 65000, because the clients show them as unsigned 16-bit integers and a higher value wraps around. A lower configured maximum is kept. Points which characters invested above 65000 are given back as level up points.</value></data>
+
   <data name="FixSkillBehaviorUpdatePlugInBase_Name" xml:space="preserve">
     <value>Fix Rage Fighter skill behavior</value>
   </data>

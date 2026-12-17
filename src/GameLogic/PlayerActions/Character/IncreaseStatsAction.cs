@@ -45,7 +45,8 @@ public class IncreaseStatsAction
                 && player.Attributes![attributeDef.Attribute] is { } current
                 && current + amount > maximumValue)
             {
-                amount = (ushort)(maximumValue - current);
+                // A stat can already be above a maximum which was lowered later, e.g. by a configuration update.
+                amount = (ushort)Math.Max(0, maximumValue - current);
                 if (amount == 0)
                 {
                     await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.MaximumAttributeValueReachedFormat), attributeDef.Attribute?.MaximumValue, new LocalizedString(attributeDef.Attribute?.Designation).GetTranslation(player.Culture)).ConfigureAwait(false);
