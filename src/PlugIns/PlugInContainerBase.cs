@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.PlugIns;
 
+using System.Collections.Concurrent;
 using System.Reflection;
 using Nito.AsyncEx;
 
@@ -21,6 +22,8 @@ using Nito.AsyncEx;
 public class PlugInContainerBase<TPlugIn> : IPlugInContainer<TPlugIn>, IDisposable
     where TPlugIn : class
 {
+    private static readonly ConcurrentDictionary<Type, int> _orderCache = new();
+
     private readonly IList<TPlugIn> _knownPlugIns = new List<TPlugIn>();
 
     /// <summary>
@@ -184,7 +187,9 @@ public class PlugInContainerBase<TPlugIn> : IPlugInContainer<TPlugIn>, IDisposab
     }
 
     private static int GetOrder(TPlugIn plugIn)
-        => plugIn.GetType().GetCustomAttribute<PlugInOrderAttribute>()?.Order ?? PlugInOrderAttribute.DefaultOrder;
+        => _orderCache.GetOrAdd(
+            plugIn.GetType(),
+            static type => type.GetCustomAttribute<PlugInOrderAttribute>()?.Order ?? PlugInOrderAttribute.DefaultOrder);
 
     private TPlugIn? FindActivePlugin(Type plugInType)
     {

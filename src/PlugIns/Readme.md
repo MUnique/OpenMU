@@ -70,6 +70,9 @@ Lower values run first; plugins with the same value keep their registration
 order. The value is relative to the other plugins of the same point, so it's
 enough to leave some room between the values.
 
+The order applies only to regular plugin points. A strategy plugin or a custom
+plugin container picks one plugin, so the order has no effect there.
+
 ### Regular Plugins, managed by custom plugin containers
 
 In this case, there is a custom plugin container which collects all plugins of
