@@ -128,6 +128,12 @@ public partial class MonsterSpawnArea : IMapArea
     /// </summary>
     public int? MaximumHealthOverride { get; set; }
 
+    /// <summary>
+    /// Gets or sets the respawn delay (override) just for this spawn area.
+    /// If <c>null</c>, the <see cref="Configuration.MonsterDefinition.RespawnDelay"/> applies.
+    /// </summary>
+    public TimeSpan? RespawnDelayOverride { get; set; }
+
     /// <inheritdoc/>
     public override string ToString()
     {

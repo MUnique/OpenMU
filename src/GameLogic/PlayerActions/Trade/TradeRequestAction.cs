@@ -26,6 +26,12 @@ public class TradeRequestAction
             return false;
         }
 
+        if ((player is Player { IsInteractionBlocked: true })
+            || (partner is Player { IsInteractionBlocked: true }))
+        {
+            return false;
+        }
+
         if (player.TradeSession is not null || partner.TradeSession is not null)
         {
             player.Logger.LogWarning("The player or the requested player is already in a trade.");

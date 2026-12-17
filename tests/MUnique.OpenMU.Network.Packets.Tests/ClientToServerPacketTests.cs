@@ -2963,6 +2963,32 @@ public class PacketStructureTests
     }
 
     /// <summary>
+    /// Tests the packet size calculation for ChaosMachineMixRequestExtended.
+    /// </summary>
+    [Test]
+    public void ChaosMachineMixRequestExtended_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 7;
+        var actualLength = ChaosMachineMixRequestExtendedRef.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+        
+        // Validate field 'MixNumber' boundary
+        Assert.That(3 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'MixNumber' exceeds packet boundary");
+        
+        // Validate field 'SocketSlot' boundary
+        Assert.That(5 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'SocketSlot' exceeds packet boundary");
+        
+        // Validate field 'RunCount' boundary
+        Assert.That(6 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'RunCount' exceeds packet boundary");
+    }
+
+    /// <summary>
     /// Tests the packet size calculation for CraftingDialogCloseRequest.
     /// </summary>
     [Test]

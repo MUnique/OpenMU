@@ -1543,6 +1543,12 @@
   <data name="GameConfiguration_ClampMoneyOnPickup_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Caption" xml:space="preserve">
+    <value>Item Level Requirement Counts Master Level</value>
+  </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Description" xml:space="preserve">
+    <value>When enabled, the level requirement of an item is held against the level plus the master level, so characters with master levels may use items above the maximum level, and on servers with resets a character keeps counting its master level after a reset. When disabled, only the level counts.</value>
+  </data>
   <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Caption" xml:space="preserve">
     <value>Limit Monster Random Moves To Spawn Area</value>
   </data>
@@ -2530,6 +2536,12 @@
   <data name="ItemCrafting_ItemCraftingHandlerClassName_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="ItemCrafting_IntroducedIn_Caption" xml:space="preserve">
+    <value>Introduced In</value>
+  </data>
+  <data name="ItemCrafting_IntroducedIn_Description" xml:space="preserve">
+    <value>The version of the original game which introduced this crafting. It is informational.</value>
+  </data>
   <data name="ItemCrafting_SimpleCraftingSettings_Caption" xml:space="preserve">
     <value>Simple Crafting Settings</value>
   </data>
@@ -2592,6 +2604,12 @@
   </data>
   <data name="ItemCraftingRequiredItem_FailResult_Description" xml:space="preserve">
     <value></value>
+  </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Caption" xml:space="preserve">
+    <value>Level After Fail</value>
+  </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Description" xml:space="preserve">
+    <value>The item level after a failed crafting, when the fail result is "Level Lowered".</value>
   </data>
   <data name="ItemCraftingRequiredItem_NpcPriceDivisor_Caption" xml:space="preserve">
     <value>Npc Price Divisor</value>
@@ -4429,6 +4447,12 @@
   <data name="MixResult_DisappearAndProtectReferencedItems_Description" xml:space="preserve">
     <value>The item disappears. When the crafting fails, the referenced items (e.g. the item of an item upgrade) stay as they are.</value>
   </data>
+  <data name="MixResult_LevelLowered_Caption" xml:space="preserve">
+    <value>Level Lowered</value>
+  </data>
+  <data name="MixResult_LevelLowered_Description" xml:space="preserve">
+    <value>The item stays, but its level is lowered to the "Level After Fail" of the required item.</value>
+  </data>
   <data name="ModelResourceProvider_TypeCaption" xml:space="preserve">
     <value>Model Resource Provider</value>
   </data>
@@ -4680,6 +4704,12 @@
   </data>
   <data name="MonsterSpawnArea_MaximumHealthOverride_Description" xml:space="preserve">
     <value></value>
+  </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Caption" xml:space="preserve">
+    <value>Respawn Delay Override</value>
+  </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Description" xml:space="preserve">
+    <value>The respawn delay of the monsters of this spawn area. If empty, the respawn delay of the monster definition applies.</value>
   </data>
   <data name="NpcObjectKind_TypeCaption" xml:space="preserve">
     <value>Npc Object Kind</value>

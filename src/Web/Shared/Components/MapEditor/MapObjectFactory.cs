@@ -129,6 +129,7 @@ public sealed class MapObjectFactory
         spawn.SpawnTrigger = original.SpawnTrigger;
         spawn.WaveNumber = original.WaveNumber;
         spawn.MaximumHealthOverride = original.MaximumHealthOverride;
+        spawn.RespawnDelayOverride = original.RespawnDelayOverride;
         map.MonsterSpawns.Add(spawn);
         return spawn;
     }

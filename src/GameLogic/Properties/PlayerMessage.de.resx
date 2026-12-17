@@ -504,6 +504,30 @@
   <data name="SkipWaitNothingToSkip" xml:space="preserve">
     <value>Derzeit gibt es keine Wartezeit zum Überspringen. Das Event läuft bereits.</value>
   </data>
+  <data name="TestRunNotPossibleNow" xml:space="preserve">
+    <value>Du kannst jetzt keinen Testlauf betreten. Verlasse zuerst dein aktuelles Event oder den Gildenkrieg.</value>
+  </data>
+  <data name="TestRunLevelNotFoundFormat" xml:space="preserve">
+    <value>{0} hat keine verfügbare Stufe {1}.</value>
+  </data>
+  <data name="TestRunNoMatchingLevelFormat" xml:space="preserve">
+    <value>Keine Stufe von {0} passt zu deinem Charakterlevel {1}. Gib die Event-Stufe im Befehl an, z. B. /testevent ds 2 1.</value>
+  </data>
+  <data name="TestRunStillRunningFormat" xml:space="preserve">
+    <value>Dein vorheriger Testlauf von {0} ist noch nicht beendet. Versuche es erneut, wenn er vorbei ist.</value>
+  </data>
+  <data name="TestRunEnteredFormat" xml:space="preserve">
+    <value>Testlauf von {0}: Levelbereich {1}-{2}. Er beginnt in {3} Min.</value>
+  </data>
+  <data name="TestRunEnteredMasterClassFormat" xml:space="preserve">
+    <value>Testlauf von {0}: Levelbereich {1}-{2}, nur Meisterklasse. Er beginnt in {3} Min.</value>
+  </data>
+  <data name="TestRunUnknownEventFormat" xml:space="preserve">
+    <value>Unbekanntes Event '{0}'. Verwende eines von: {1}.</value>
+  </data>
+  <data name="TestRunInvalidDelayFormat" xml:space="preserve">
+    <value>Ungültige Verzögerung '{0}'. Verwende Minuten (2 oder 2m) oder Sekunden (90s), höchstens {1} Minuten.</value>
+  </data>
   <data name="MiniGameForceRestartFormat" xml:space="preserve">
     <value>Das laufende Event {0} wurde gestoppt. Ein neuer Durchlauf beginnt in Kürze.</value>
   </data>

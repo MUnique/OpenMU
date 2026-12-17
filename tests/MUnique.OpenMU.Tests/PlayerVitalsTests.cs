@@ -35,6 +35,37 @@ public class PlayerVitalsTests
     }
 
     /// <summary>
+    /// Simultaneous hits split their damage between shield and health exactly: every hit takes its
+    /// shield part, and only the part which the shield can't absorb reaches the health of that hit.
+    /// </summary>
+    [Test]
+    public async Task SimultaneousShieldHitsAreAppliedExactlyAsync()
+    {
+        const int initialShield = 100;
+        const int hitCount = 120;
+        const uint damagePerPart = 1;
+
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.Attributes![Stats.CurrentHealth] = 10_000;
+        player.Attributes[Stats.CurrentShield] = initialShield;
+
+        await Task.WhenAll(
+            Enumerable.Range(0, hitCount)
+                .Select(_ => Task.Run(() => player.Vitals.TakeHit(new HitInfo(damagePerPart, damagePerPart, DamageAttributes.Undefined), 0, false))))
+            .ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.Attributes[Stats.CurrentShield], Is.Zero, "The hits have to consume the shield exactly.");
+
+            // The first 100 hits are absorbed by the shield, but each of them still deals its one point
+            // of health damage. The last 20 hits find no shield, so their shield part falls through to
+            // the health as well: 100 * 1 + 20 * (1 + 1).
+            Assert.That(player.Attributes[Stats.CurrentHealth], Is.EqualTo(10_000 - 140));
+        });
+    }
+
+    /// <summary>
     /// A heal which lands while hits are applied is kept, instead of being overwritten by them.
     /// </summary>
     [Test]
@@ -252,6 +283,60 @@ public class PlayerVitalsTests
     }
 
     /// <summary>
+    /// Simultaneous lethal hits record their death only once: <see cref="Player.LastDeath"/> names the
+    /// attacker whose hit owned the death.
+    /// </summary>
+    [Test]
+    public async Task ConcurrentLethalHitsRecordTheWinningAttackerAsync()
+    {
+        const int attackerCount = 8;
+
+        var target = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        target.GameContext.Configuration.Maps.Single().BattleZone = new BattleZoneDefinition();
+        target.IsAlive = true;
+        target.Attributes![Stats.CurrentHealth] = 10;
+        target.Attributes[Stats.CurrentShield] = 0;
+
+        var attackers = new Player[attackerCount];
+        for (var i = 0; i < attackerCount; i++)
+        {
+            var attacker = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+            attacker.Attributes!.AddElement(new SimpleElement(1000, AggregateType.AddRaw), Stats.AttackRatePvp);
+            attacker.Attributes.AddElement(new SimpleElement(50, AggregateType.AddRaw), Stats.MinimumPhysBaseDmg);
+            attacker.Attributes.AddElement(new SimpleElement(50, AggregateType.AddRaw), Stats.MaximumPhysBaseDmg);
+            attackers[i] = attacker;
+        }
+
+        try
+        {
+            using var barrier = new Barrier(attackerCount);
+            var results = await Task.WhenAll(
+                attackers.Select(attacker => Task.Run(async () =>
+                {
+                    barrier.SignalAndWait();
+                    return (Attacker: attacker, Hit: await target.AttackByAsync(attacker, null, false).ConfigureAwait(false));
+                }))).ConfigureAwait(false);
+
+            var winners = results.Where(result => result.Hit is not null).ToList();
+            Assert.That(winners, Has.Count.EqualTo(1), "Only the hit which owns the death may be reported as a hit.");
+
+            Assert.Multiple(() =>
+            {
+                Assert.That(target.LastDeath, Is.Not.Null);
+                Assert.That(target.LastDeath!.KillerId, Is.EqualTo(winners[0].Attacker.Id), "The death has to name the attacker of the lethal hit.");
+                Assert.That(target.Attributes[Stats.CurrentHealth], Is.Zero);
+            });
+        }
+        finally
+        {
+            foreach (var attacker in attackers)
+            {
+                await attacker.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+    }
+
+    /// <summary>
     /// Entering the game starts shield and mana at their maximum and limits the restored health by
     /// its maximum.
     /// </summary>
@@ -455,6 +540,39 @@ public class PlayerVitalsTests
         player.Vitals.ApplyManaAfterHit(20, fullyRecover: true);
 
         Assert.That(player.Attributes[Stats.CurrentMana], Is.EqualTo(Math.Max(0, maximumMana - 20)));
+    }
+
+    /// <summary>
+    /// A conditional revive starts the next life only while the current one is still alive; a lethal
+    /// hit which already owns the life is not erased.
+    /// </summary>
+    [Test]
+    public async Task TryReviveIfNotDeathOwnedDoesNotEraseALethalHitAsync()
+    {
+        await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var attributes = player.Attributes!;
+        attributes[Stats.CurrentHealth] = 10;
+        attributes[Stats.CurrentShield] = 0;
+
+        var revived = player.Vitals.TryReviveIfNotDeathOwned(out var reviveChanges);
+        Assert.Multiple(() =>
+        {
+            Assert.That(revived, Is.True);
+            Assert.That(reviveChanges, Is.Not.Empty);
+            Assert.That(attributes[Stats.CurrentHealth], Is.EqualTo(attributes[Stats.MaximumHealth]));
+        });
+
+        attributes[Stats.CurrentHealth] = 10;
+        player.Vitals.TakeHit(new HitInfo(10, 0, DamageAttributes.Undefined), 0, false);
+        var revivedAfterHit = player.Vitals.TryReviveIfNotDeathOwned(out var changesAfterHit);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(revivedAfterHit, Is.False);
+            Assert.That(changesAfterHit, Is.Empty);
+            Assert.That(attributes[Stats.CurrentHealth], Is.Zero);
+            Assert.That(player.Vitals.IsDeathOwned, Is.True);
+        });
     }
 
     private static HitInfo OneHealthDamage => new(1, 0, DamageAttributes.Undefined);
