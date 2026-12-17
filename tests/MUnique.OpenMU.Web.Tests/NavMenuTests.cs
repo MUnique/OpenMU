@@ -31,8 +31,9 @@ public class NavMenuTests
     /// The menu renders again when its background loading completes, which can happen after
     /// the browser tab was closed; it threw an <see cref="ObjectDisposedException"/> then.
     /// </summary>
+    /// <returns>The async task.</returns>
     [Test]
-    public void RendersAfterServicesAreDisposed()
+    public async Task RendersAfterServicesAreDisposed()
     {
         using var context = CreateContext(AdminPolicies.Administrator);
         var menu = context.Render<NavMenu>();
@@ -41,15 +42,17 @@ public class NavMenuTests
         context.Services.Dispose();
 
         // Toggling the menu renders it again, without resolving services in the test itself.
-        Assert.DoesNotThrow(() => menu.Find("button.navbar-toggler").Click());
+        Assert.DoesNotThrowAsync(() => menu.Find("button.navbar-toggler")
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs()));
     }
 
     /// <summary>
     /// Tests that the system and inspect pages are grouped into collapsible groups,
     /// which are collapsed at first and expand with a click on their header.
     /// </summary>
+    /// <returns>The async task.</returns>
     [Test]
-    public void SystemAndInspectPagesAreGrouped()
+    public async Task SystemAndInspectPagesAreGrouped()
     {
         using var context = CreateContext(AdminPolicies.Administrator);
         var menu = context.Render<NavMenu>();
@@ -63,12 +66,16 @@ public class NavMenuTests
         Assert.That(inspect.QuerySelectorAll("a[href='network-analyzer']"), Has.Length.EqualTo(1));
         Assert.That(menu.FindAll("li.dropdown > div.show"), Is.Empty);
 
-        menu.FindAll("li.dropdown > a.dropdown-toggle")[0].Click();
+        await menu.FindAll("li.dropdown > a.dropdown-toggle")[0]
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs())
+            .ConfigureAwait(false);
 
         Assert.That(menu.FindAll("li.dropdown")[0].ClassList, Does.Contain("expanded"));
         Assert.That(menu.FindAll("li.dropdown > div.show"), Has.Count.EqualTo(1));
 
-        menu.FindAll("li.dropdown > a.dropdown-toggle")[1].Click();
+        await menu.FindAll("li.dropdown > a.dropdown-toggle")[1]
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs())
+            .ConfigureAwait(false);
 
         Assert.That(menu.FindAll("li.dropdown > div.show"), Has.Count.EqualTo(2));
     }
