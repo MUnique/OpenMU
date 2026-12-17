@@ -4,6 +4,8 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using System.IO.Pipelines;
+using System.Threading;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
@@ -76,10 +78,14 @@ public class ItemCraftingNumberTests
     {
         var (player, output) = PlayerTestHelper.CreateRemotePlayer();
 
-        await new ShowItemCraftingPreviewExtendedPlugIn(player).ShowCraftingPreviewAsync(new ItemCrafting { Number = number }, 40, 1000).ConfigureAwait(false);
+        // A buffer of the pipe may hold the bytes of an earlier packet, so every byte has to be written.
+        var dirtyOutput = new DirtyBufferWriter(player.Connection!.Output);
+        Mock.Get(player.Connection).SetupGet(c => c.Output).Returns(dirtyOutput);
 
-        // Bytes 0 to 11 keep the layout which deployed servers send; the number follows behind them.
-        var expected = new byte[] { 0xC1, 0x0E, 0x88, expectedMixType, 40, 0, 0, 0, 0xE8, 0x03, 0, 0, (byte)number, (byte)(number >> 8) };
+        await new ShowItemCraftingPreviewExtendedPlugIn(player).ShowCraftingPreviewAsync(new ItemCrafting { Number = number }, 40, 1000, 3).ConfigureAwait(false);
+
+        // Bytes 0 to 11 keep the layout which deployed servers send; the number and the run count follow behind them.
+        var expected = new byte[] { 0xC1, 0x0F, 0x88, expectedMixType, 40, 0, 0, 0, 0xE8, 0x03, 0, 0, (byte)number, (byte)(number >> 8), 3 };
         Assert.That(output.ToArray(), Is.EqualTo(expected));
     }
 
@@ -104,6 +110,46 @@ public class ItemCraftingNumberTests
         definition.Object.NpcWindow = NpcWindow.ChaosMachine;
         await new TalkNpcAction().TalkToNpcAsync(player, new NonPlayerCharacter(null!, definition.Object, null!)).ConfigureAwait(false);
         return player;
+    }
+
+    /// <summary>
+    /// A writer whose buffers are filled with 0xFF, like ones which held an earlier packet.
+    /// </summary>
+    private sealed class DirtyBufferWriter : PipeWriter
+    {
+        private readonly PipeWriter _inner;
+
+        /// <summary>
+        /// Initializes a new instance of the <see cref="DirtyBufferWriter"/> class.
+        /// </summary>
+        /// <param name="inner">The writer which gets the written bytes.</param>
+        public DirtyBufferWriter(PipeWriter inner)
+        {
+            this._inner = inner;
+        }
+
+        /// <inheritdoc />
+        public override Memory<byte> GetMemory(int sizeHint = 0)
+        {
+            var memory = this._inner.GetMemory(sizeHint);
+            memory.Span.Fill(0xFF);
+            return memory;
+        }
+
+        /// <inheritdoc />
+        public override Span<byte> GetSpan(int sizeHint = 0) => this.GetMemory(sizeHint).Span;
+
+        /// <inheritdoc />
+        public override void Advance(int bytes) => this._inner.Advance(bytes);
+
+        /// <inheritdoc />
+        public override void CancelPendingFlush() => this._inner.CancelPendingFlush();
+
+        /// <inheritdoc />
+        public override void Complete(Exception? exception = null) => this._inner.Complete(exception);
+
+        /// <inheritdoc />
+        public override ValueTask<FlushResult> FlushAsync(CancellationToken cancellationToken = default) => this._inner.FlushAsync(cancellationToken);
     }
 
     /// <summary>

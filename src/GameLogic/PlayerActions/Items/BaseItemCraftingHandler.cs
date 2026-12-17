@@ -20,7 +20,13 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     private readonly CastleSiegeTaxProvider _castleSiegeTaxProvider = new();
 
     /// <inheritdoc/>
-    public async ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot)
+    public ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot)
+    {
+        return this.DoMixAsync(player, socketSlot, 1);
+    }
+
+    /// <inheritdoc/>
+    public async ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot, byte runCount)
     {
         using var loggerScope = player.Logger.BeginScope(this.GetType());
         if (player.TemporaryStorage is null)
@@ -28,17 +34,35 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
             return (CraftingResult.Failed, null);
         }
 
+        if (runCount == 0)
+        {
+            return (CraftingResult.IncorrectMixItems, null);
+        }
+
         if (await this.CheckPreconditionsAsync(player).ConfigureAwait(false) is { } preconditionError)
         {
             return (preconditionError, null);
         }
 
-        var (error, items, successRate, price) = this.GetRequiredItemsAndPrice(player);
+        var (error, items, itemsOfRuns, successRates, price) = this.GetRuns(player, runCount);
         if (error is not null)
         {
+            if (error is CraftingResult.LackingMixItems or CraftingResult.TooManyItems)
+            {
+                // Only here: previews and other probes match the items too, but only a mix request with wrong items is suspicious.
+                player.Logger.LogWarning("{Error}: Suspicious action for player with name: {Name}, could be hack attempt.", error, player.Name);
+            }
+
             return (error.Value, null);
         }
 
+        if (!this.ResultItemsFit(player, items, runCount))
+        {
+            // Before anything is paid or consumed. A result which still doesn't fit is dropped (SimpleItemCraftingHandler).
+            return (CraftingResult.TooManyItems, null);
+        }
+
+        var successRate = string.Join(", ", successRates);
         player.Logger.LogInformation("Crafting success chance: {successRate} %", successRate);
 
         if (!await this._castleSiegeTaxProvider.TryPayChaosCostAsync(player, price).ConfigureAwait(false))
@@ -48,37 +72,29 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
 
         await player.InvokeViewPlugInAsync<IUpdateMoneyPlugIn>(p => p.UpdateMoneyAsync()).ConfigureAwait(false);
 
-        var success = Rand.NextRandomBool(successRate);
-        if (success)
+        var successfulRuns = Enumerable.Range(0, runCount).Where(run => Rand.NextRandomBool(successRates[run])).ToList();
+
+        // From here on, the outcome changes the items: the backup would restore consumed items after a sudden disconnect,
+        // next to created or dropped results which it doesn't know. The restore mechanism of the temporary storage
+        // returns what stays in the crafting dialog.
+        player.BackupInventory = null;
+        var (item, hasResults) = await this.DoTheMixAsync(itemsOfRuns, player, socketSlot, successRates, successfulRuns).ConfigureAwait(false);
+        if (successfulRuns.Count == 0)
         {
-            player.Logger.LogInformation("Crafting succeeded with success chance: {successRate} %", successRate);
-            if (await this.DoTheMixAsync(items, player, socketSlot, successRate).ConfigureAwait(false) is { } item)
-            {
-                player.Logger.LogInformation("Crafted item: {item}", item);
+            player.Logger.LogInformation("Crafting failed with success chance: {SuccessRate} %", successRate);
+            return (CraftingResult.Failed, null);
+        }
 
-                // Reset backup inventory to avoid old items are restored after success and sudden disconnect of the client.
-                // Newly created items are not in the backup inventory, so they won't be restored in case of a disconnect.
-                // So the best solution is to just clear it and rely on the restore mechanism for the temporary storage.
-                player.BackupInventory = null;
-
-                return (CraftingResult.Success, item);
-            }
-
+        player.Logger.LogInformation("Crafting succeeded in {SuccessfulRuns} of {RunCount} runs with success chance: {SuccessRate} %", successfulRuns.Count, runCount, successRate);
+        if (!hasResults)
+        {
             player.Logger.LogInformation("Crafting handler failed to mix the items.");
             return (CraftingResult.Failed, null);
         }
 
-        player.Logger.LogInformation("Crafting failed with success chance: {successRate} %", successRate);
-
-        // Reset backup inventory to avoid items are restored after failure and sudden disconnect of the client.
-        player.BackupInventory = null;
-        var referencedItemsProtected = items.Any(link => link.ItemRequirement.FailResult == MixResult.DisappearAndProtectReferencedItems && link.Items.Any());
-        foreach (var i in items)
-        {
-            await this.RequiredItemChangeAsync(player, i, false, referencedItemsProtected).ConfigureAwait(false);
-        }
-
-        return (CraftingResult.Failed, null);
+        // Without an item, when the results were dropped because they didn't fit, the mix still succeeded.
+        player.Logger.LogInformation("Crafted item: {Item}", item);
+        return (CraftingResult.Success, item);
     }
 
     /// <inheritdoc/>
@@ -95,21 +111,43 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     /// </returns>
     public (CraftingResult? Error, IList<CraftingRequiredItemLink> Items, byte SuccessRate, int Price) GetRequiredItemsAndPrice(Player player)
     {
-        if (this.TryGetRequiredItems(player, out var items, out var successRate) is { } error)
-        {
-            return (error, items, successRate, 0);
-        }
+        return this.GetRequiredItemsAndPrice(player, 1);
+    }
 
-        // The price is based on the success rate of the items, so a bonus doesn't make the crafting more expensive.
-        var price = this.GetPrice(successRate, items);
-        return (null, items, ApplyCraftingBonus(successRate, player.Attributes?[Stats.CraftingBonusPercentage] ?? 0), price);
+    /// <summary>
+    /// Gets the required items of all runs, the lowest success rate of the runs including the <see cref="Stats.CraftingBonusPercentage"/>
+    /// of the player, and the price of all runs, without changing anything.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="runCount">The number of runs.</param>
+    /// <returns>
+    /// The error, if the required items couldn't be get; Otherwise, <c>null</c> with the required items,
+    /// the lowest success rate of the runs including the crafting bonus of the player and the price without taxes.
+    /// </returns>
+    public (CraftingResult? Error, IList<CraftingRequiredItemLink> Items, byte SuccessRate, int Price) GetRequiredItemsAndPrice(Player player, byte runCount)
+    {
+        var (error, items, _, successRates, price) = this.GetRuns(player, runCount);
+        return (error, items, successRates.Length > 0 ? successRates.Min() : (byte)0, price);
     }
 
     /// <inheritdoc/>
     public virtual (byte SuccessRate, int Price)? GetPreview(Player player)
     {
-        return this.GetRequiredItemsAndPrice(player) is (null, _, var successRate, var price) ? (successRate, price) : null;
+        return this.GetPreview(player, 1);
     }
+
+    /// <inheritdoc/>
+    public virtual (byte SuccessRate, int Price)? GetPreview(Player player, byte runCount)
+    {
+        return this.GetRequiredItemsAndPrice(player, runCount) is (null, _, var successRate, var price) ? (successRate, price) : null;
+    }
+
+    /// <summary>
+    /// Determines whether a <see cref="MixResult"/> removes the required items.
+    /// </summary>
+    /// <param name="result">The result.</param>
+    /// <returns><c>true</c>, if the result removes the items.</returns>
+    internal static bool RemovesItems(MixResult result) => result is MixResult.Disappear or MixResult.DisappearAndProtectReferencedItems;
 
     /// <summary>
     /// Applies the <see cref="Stats.CraftingBonusPercentage"/> of the player to the success rate of a crafting.
@@ -130,6 +168,65 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
         }
 
         return (byte)Math.Clamp(successRate + bonus, 1, 100);
+    }
+
+    /// <summary>
+    /// Gets the required items of all runs, and the success rate by the items if there is one run.
+    /// </summary>
+    /// <remarks>
+    /// A handler which supports more than one run overrides this method. The rate of each run of more than one run comes
+    /// from <see cref="GetSuccessRateOfRun"/>.
+    /// An override may allow more than one run only when a failed run removes its required items as well
+    /// (<see cref="RemovesItems"/> of the success and the fail result of every required item): the check of the space before
+    /// a mix (ItemCraftAction.ResultItemsFit) counts the items which a success removes and the results of all runs succeeding,
+    /// which is the most a mix can leave in the dialog only then.
+    /// </remarks>
+    /// <param name="player">The player.</param>
+    /// <param name="runCount">The number of runs.</param>
+    /// <returns>
+    /// The error, if the required items couldn't be get; Otherwise, <c>null</c> with the required items of all runs and the
+    /// success rate by the items of one run, which is the default of <see cref="GetSuccessRateOfRun"/> for more runs.
+    /// </returns>
+    protected virtual (CraftingResult? Error, IList<CraftingRequiredItemLink> Items, byte SuccessRateByItems) GetRequiredItemsOfRuns(Player player, byte runCount)
+    {
+        if (runCount == 1)
+        {
+            var error = this.TryGetRequiredItems(player, out var items, out var successRateByItems);
+            return (error, items, successRateByItems);
+        }
+
+        return (CraftingResult.IncorrectMixItems, [], 0);
+    }
+
+    /// <summary>
+    /// Gets the success rate of one run by its own items, when a crafting runs more than once.
+    /// </summary>
+    /// <remarks>
+    /// A handler which supports more than one run overrides this method, so that each run is rolled with its own rate.
+    /// A derived handler which enables more than one run must override it, if its <see cref="TryGetRequiredItems(Player, out IList{CraftingRequiredItemLink}, out byte)"/>
+    /// adds own rate logic; otherwise its runs get the rate of the base handler.
+    /// </remarks>
+    /// <param name="itemsOfRun">The required items of the run.</param>
+    /// <param name="successRateOfAllRuns">The success rate which <see cref="GetRequiredItemsOfRuns"/> returned for all runs.</param>
+    /// <returns>The success rate of the run by its items.</returns>
+    protected virtual byte GetSuccessRateOfRun(IList<CraftingRequiredItemLink> itemsOfRun, byte successRateOfAllRuns)
+    {
+        return successRateOfAllRuns;
+    }
+
+    /// <summary>
+    /// Determines whether the results of all runs would fit into the crafting dialog, before anything is paid or consumed.
+    /// </summary>
+    /// <remarks>
+    /// Only the handler knows its results in advance; by default, they aren't checked.
+    /// </remarks>
+    /// <param name="player">The player.</param>
+    /// <param name="requiredItems">The required items of all runs.</param>
+    /// <param name="runCount">The number of runs.</param>
+    /// <returns><c>true</c>, if the results would fit.</returns>
+    protected virtual bool ResultItemsFit(Player player, IList<CraftingRequiredItemLink> requiredItems, byte runCount)
+    {
+        return true;
     }
 
     /// <summary>
@@ -178,24 +275,132 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     }
 
     /// <summary>
-    /// Performs the crafting with the specified items.
+    /// Splits the required items of all runs into the ones of each run, so that a run changes and creates its results
+    /// only from its own items. The pieces of each requirement are split: run r gets total / n of them, plus one if
+    /// r &lt; total % n, so a stack may be shared by consecutive runs.
     /// </summary>
-    /// <param name="requiredItems">The required items.</param>
-    /// <param name="player">The player.</param>
-    /// <param name="socketSlot">The slot of the socket.</param>
-    /// <param name="successRate">The success rate of the combination.</param>
-    /// <returns>
-    /// The created or modified item. If there are multiple, only the last one is returned.
-    /// </returns>
-    private async ValueTask<Item?> DoTheMixAsync(IList<CraftingRequiredItemLink> requiredItems, Player player, byte socketSlot, byte successRate)
+    /// <param name="requiredItems">The required items of all runs.</param>
+    /// <param name="runCount">The number of runs.</param>
+    /// <returns>The required items of each run.</returns>
+    private static IList<CraftingRequiredItemLink>[] SplitIntoRuns(IList<CraftingRequiredItemLink> requiredItems, byte runCount)
     {
-        foreach (var requiredItemLink in requiredItems)
+        var itemsOfRuns = Enumerable.Range(0, runCount).Select(_ => new List<CraftingRequiredItemLink>(requiredItems.Count)).ToArray();
+        foreach (var link in requiredItems)
         {
-            await this.RequiredItemChangeAsync(player, requiredItemLink, true, false).ConfigureAwait(false);
+            var total = link.PieceCount;
+            var extra = total % runCount;
+            var remaining = link.Items.Select(item => (Item: item, Pieces: link.GetPieces(item))).ToList();
+            var index = 0;
+            for (var run = 0; run < runCount; run++)
+            {
+                var share = (total / runCount) + (run < extra ? 1 : 0);
+                itemsOfRuns[run].Add(TakeShare(link.ItemRequirement, remaining, ref index, share));
+            }
         }
 
-        var resultItems = await this.CreateOrModifyResultItemsAsync(requiredItems, player, socketSlot, successRate).ConfigureAwait(false);
-        return resultItems.LastOrDefault();
+        return itemsOfRuns.Select(links => (IList<CraftingRequiredItemLink>)links).ToArray();
+    }
+
+    /// <summary>
+    /// Takes the <paramref name="share"/> of pieces of one run from the <paramref name="remaining"/> items, beginning at
+    /// <paramref name="index"/>. An item without pieces goes along with the run that reaches it, so that it isn't left over.
+    /// </summary>
+    /// <param name="requirement">The item requirement.</param>
+    /// <param name="remaining">The items with their remaining pieces; a partly taken item keeps its rest.</param>
+    /// <param name="index">The index of the first item which has remaining pieces; advanced over the taken items.</param>
+    /// <param name="share">The number of pieces of the run.</param>
+    /// <returns>The link of the run's items and their pieces.</returns>
+    private static CraftingRequiredItemLink TakeShare(ItemCraftingRequiredItem requirement, List<(Item Item, int Pieces)> remaining, ref int index, int share)
+    {
+        var items = new List<Item>();
+        var pieces = new Dictionary<Item, int>(ReferenceEqualityComparer.Instance);
+        while (index < remaining.Count && (share > 0 || remaining[index].Pieces == 0))
+        {
+            var (item, left) = remaining[index];
+            var taken = Math.Min(share, left);
+            items.Add(item);
+            pieces[item] = taken;
+            share -= taken;
+            if (taken == left)
+            {
+                index++;
+            }
+            else
+            {
+                remaining[index] = (item, left - taken);
+            }
+        }
+
+        return new CraftingRequiredItemLink(items, requirement, pieces);
+    }
+
+    /// <summary>
+    /// Gets the required items of all runs and of each run, the success rate of each run including the
+    /// <see cref="Stats.CraftingBonusPercentage"/> of the player, and the price of all runs, without changing anything.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="runCount">The number of runs.</param>
+    /// <returns>
+    /// The error, if the required items couldn't be get; Otherwise, <c>null</c> with the required items of all runs and of each run,
+    /// the success rate of each run including the crafting bonus of the player and the price of all runs without taxes.
+    /// </returns>
+    private (CraftingResult? Error, IList<CraftingRequiredItemLink> Items, IList<CraftingRequiredItemLink>[] ItemsOfRuns, byte[] SuccessRates, int Price) GetRuns(Player player, byte runCount)
+    {
+        var (runsError, items, successRate) = this.GetRequiredItemsOfRuns(player, runCount);
+        if (runsError is { } error)
+        {
+            return (error, items, [], [], 0);
+        }
+
+        IList<CraftingRequiredItemLink>[] itemsOfRuns = runCount == 1 ? [items] : SplitIntoRuns(items, runCount);
+        byte[] successRates = runCount == 1 ? [successRate] : itemsOfRuns.Select(run => this.GetSuccessRateOfRun(run, successRate)).ToArray();
+
+        // The price is based on the success rate of the items, so a bonus doesn't make the crafting more expensive.
+        var price = itemsOfRuns.Select((run, index) => (long)this.GetPrice(successRates[index], run)).Sum();
+        if (price > int.MaxValue)
+        {
+            return (CraftingResult.NotEnoughMoney, items, [], [], 0);
+        }
+
+        var bonus = player.Attributes?[Stats.CraftingBonusPercentage] ?? 0;
+        return (null, items, itemsOfRuns, successRates.Select(rate => ApplyCraftingBonus(rate, bonus)).ToArray(), (int)price);
+    }
+
+    /// <summary>
+    /// Performs the crafting with the specified items: each run changes its own items by its success or failure,
+    /// and each successful run creates its result items.
+    /// </summary>
+    /// <param name="itemsOfRuns">The required items of each run.</param>
+    /// <param name="player">The player.</param>
+    /// <param name="socketSlot">The slot of the socket.</param>
+    /// <param name="successRates">The success rate of each run.</param>
+    /// <param name="successfulRuns">The indexes of the successful runs, which create their result items.</param>
+    /// <returns>
+    /// The created or modified item which is in the crafting dialog; if there are multiple, only the last one.
+    /// And whether a run created or modified any item, including ones which were dropped.
+    /// </returns>
+    private async ValueTask<(Item? Item, bool HasResults)> DoTheMixAsync(IList<CraftingRequiredItemLink>[] itemsOfRuns, Player player, byte socketSlot, byte[] successRates, IList<int> successfulRuns)
+    {
+        for (var run = 0; run < itemsOfRuns.Length; run++)
+        {
+            var success = successfulRuns.Contains(run);
+            var referencedItemsProtected = !success && itemsOfRuns[run].Any(link => link.ItemRequirement.FailResult == MixResult.DisappearAndProtectReferencedItems && link.Items.Any());
+            foreach (var requiredItemLink in itemsOfRuns[run])
+            {
+                await this.RequiredItemChangeAsync(player, requiredItemLink, success, referencedItemsProtected).ConfigureAwait(false);
+            }
+        }
+
+        Item? lastItem = null;
+        var hasResults = false;
+        foreach (var run in successfulRuns)
+        {
+            var resultItems = await this.CreateOrModifyResultItemsAsync(itemsOfRuns[run], player, socketSlot, successRates[run]).ConfigureAwait(false);
+            hasResults |= resultItems.Count > 0;
+            lastItem = resultItems.LastOrDefault(item => player.TemporaryStorage!.Items.Any(stored => ReferenceEquals(stored, item))) ?? lastItem;
+        }
+
+        return (lastItem, hasResults);
     }
 
     /// <summary>
@@ -223,6 +428,15 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
                 var point = player.GameContext.PlugInManager.GetPlugInPoint<IItemDestroyedPlugIn>();
                 foreach (var item in itemLink.Items)
                 {
+                    var pieces = itemLink.GetPieces(item);
+                    if (pieces < CraftingRequiredItemLink.GetAllPieces(item))
+                    {
+                        // The other pieces of the stack belong to another run.
+                        player.Logger.LogDebug("{0} pieces of item {1} are getting destroyed.", pieces, item);
+                        item.Durability -= pieces;
+                        continue;
+                    }
+
                     player.Logger.LogDebug("Item {0} is getting destroyed.", item);
                     await player.TemporaryStorage!.RemoveItemAsync(item).ConfigureAwait(false);
                     await player.PersistenceContext.DeleteAsync(item).ConfigureAwait(false);

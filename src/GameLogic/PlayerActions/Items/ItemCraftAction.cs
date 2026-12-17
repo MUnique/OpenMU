@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.Items;
 
 using System.Collections.Concurrent;
 using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Views.NPC;
 
 /// <summary>
@@ -21,12 +22,13 @@ public class ItemCraftAction
     /// <param name="player">The player.</param>
     /// <param name="craftingNumber">The <see cref="ItemCrafting.Number"/> which the client sent.</param>
     /// <param name="socketSlot">The socket slot.</param>
-    public async ValueTask MixItemsAsync(Player player, short craftingNumber, byte socketSlot)
+    /// <param name="runCount">How many times the crafting should be executed, up to <see cref="ItemCrafting.MaximumRunCount"/>.</param>
+    public async ValueTask MixItemsAsync(Player player, short craftingNumber, byte socketSlot, byte runCount = 1)
     {
         var npcStats = player.OpenedNpc?.Definition;
 
         var crafting = this.FindCrafting(player, npcStats, craftingNumber);
-        if (crafting is null)
+        if (crafting is null || runCount < 1 || runCount > GetMaximumRunCount(crafting))
         {
             await player.InvokeViewPlugInAsync<IShowItemCraftingResultPlugIn>(p => p.ShowResultAsync(CraftingResult.IncorrectMixItems, null)).ConfigureAwait(false);
             return;
@@ -37,7 +39,9 @@ public class ItemCraftAction
         (CraftingResult, Item?) result;
         try
         {
-            result = await craftingHandler.DoMixAsync(player, socketSlot).ConfigureAwait(false);
+            result = runCount == 1
+                ? await craftingHandler.DoMixAsync(player, socketSlot).ConfigureAwait(false)
+                : await craftingHandler.DoMixAsync(player, socketSlot, runCount).ConfigureAwait(false);
         }
         catch
         {
@@ -95,15 +99,37 @@ public class ItemCraftAction
             return;
         }
 
-        if (this.FindAppropriateCraftingByItems(player) is { } crafting
-            && this.GetCraftingHandler(crafting).GetPreview(player) is var (successRate, price))
+        // Same order as in FindAppropriateCraftingByItems, but the items may also be the ones of more than one run.
+        foreach (var crafting in player.OpenedNpc?.Definition?.ItemCraftings.OrderByDescending(c => c.Number) ?? Enumerable.Empty<ItemCrafting>())
         {
-            await previewPlugIn.ShowCraftingPreviewAsync(crafting, successRate, price).ConfigureAwait(false);
-            return;
+            var handler = this.GetCraftingHandler(crafting);
+            if (handler.TryGetRequiredItems(player, out _, out _) is null)
+            {
+                if (handler.GetPreview(player) is var (successRate, price))
+                {
+                    await previewPlugIn.ShowCraftingPreviewAsync(crafting, successRate, price, 1).ConfigureAwait(false);
+                    return;
+                }
+
+                break;
+            }
+
+            // More than one run only when the items don't match one run, e.g. 4 jewels of a crafting
+            // which takes any number of them are one run for 4 results, not 4 runs.
+            for (var runCount = GetMaximumRunCount(crafting); runCount > 1; runCount--)
+            {
+                if (handler.GetPreview(player, runCount) is var (successRateOfRuns, priceOfRuns))
+                {
+                    await previewPlugIn.ShowCraftingPreviewAsync(crafting, successRateOfRuns, priceOfRuns, runCount).ConfigureAwait(false);
+                    return;
+                }
+            }
         }
 
-        await previewPlugIn.ShowCraftingPreviewAsync(null, 0, 0).ConfigureAwait(false);
+        await previewPlugIn.ShowCraftingPreviewAsync(null, 0, 0, 0).ConfigureAwait(false);
     }
+
+    private static byte GetMaximumRunCount(ItemCrafting crafting) => Math.Max((byte)1, crafting.MaximumRunCount);
 
     /// <summary>
     /// Finds the crafting of the npc with the mix type identifier which the client sent.

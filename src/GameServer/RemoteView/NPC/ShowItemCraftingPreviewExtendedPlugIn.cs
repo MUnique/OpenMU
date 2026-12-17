@@ -30,7 +30,7 @@ public class ShowItemCraftingPreviewExtendedPlugIn : IShowItemCraftingPreviewPlu
     public ShowItemCraftingPreviewExtendedPlugIn(RemotePlayer player) => this._player = player;
 
     /// <inheritdoc />
-    public async ValueTask ShowCraftingPreviewAsync(ItemCrafting? crafting, byte successRate, int price)
+    public async ValueTask ShowCraftingPreviewAsync(ItemCrafting? crafting, byte successRate, int price, byte runCount)
     {
         var number = crafting?.Number ?? 0;
 
@@ -54,6 +54,7 @@ public class ShowItemCraftingPreviewExtendedPlugIn : IShowItemCraftingPreviewPlu
                 SuccessRate = successRate,
                 Price = (uint)Math.Max(price, 0),
                 MixNumber = (ushort)number,
+                RunCount = runCount,
             };
             return packet.Header.Length;
         }
