@@ -4,6 +4,8 @@
 
 namespace MUnique.OpenMU.PlugIns;
 
+using System.Collections.Concurrent;
+using System.Reflection;
 using Nito.AsyncEx;
 
 /// <summary>
@@ -20,6 +22,8 @@ using Nito.AsyncEx;
 public class PlugInContainerBase<TPlugIn> : IPlugInContainer<TPlugIn>, IDisposable
     where TPlugIn : class
 {
+    private static readonly ConcurrentDictionary<Type, int> _orderCache = new();
+
     private readonly IList<TPlugIn> _knownPlugIns = new List<TPlugIn>();
 
     /// <summary>
@@ -106,9 +110,22 @@ public class PlugInContainerBase<TPlugIn> : IPlugInContainer<TPlugIn>, IDisposab
     /// Activates the plug in.
     /// </summary>
     /// <param name="plugIn">The plug in.</param>
+    /// <remarks>
+    /// The proxy executes the active plugins in the order of <see cref="ActivePlugIns"/>. They are
+    /// kept sorted by <see cref="PlugInOrderAttribute.Order"/>, so that a plugin which depends on the
+    /// state another plugin of the same point prepares can ask to run after it. Plugins with the same
+    /// order keep the order in which they were registered.
+    /// </remarks>
     protected virtual void ActivatePlugIn(TPlugIn plugIn)
     {
-        this.ActivePlugIns.Add(plugIn);
+        var order = GetOrder(plugIn);
+        var index = this.ActivePlugIns.Count;
+        while (index > 0 && GetOrder(this.ActivePlugIns[index - 1]) > order)
+        {
+            index--;
+        }
+
+        this.ActivePlugIns.Insert(index, plugIn);
     }
 
     /// <summary>
@@ -168,6 +185,11 @@ public class PlugInContainerBase<TPlugIn> : IPlugInContainer<TPlugIn>, IDisposab
         using var l = this.Lock.ReaderLock();
         return this._knownPlugIns.FirstOrDefault(p => p.GetType() == plugInType);
     }
+
+    private static int GetOrder(TPlugIn plugIn)
+        => _orderCache.GetOrAdd(
+            plugIn.GetType(),
+            static type => type.GetCustomAttribute<PlugInOrderAttribute>()?.Order ?? PlugInOrderAttribute.DefaultOrder);
 
     private TPlugIn? FindActivePlugin(Type plugInType)
     {

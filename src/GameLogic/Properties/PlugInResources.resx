@@ -165,6 +165,12 @@
   <data name="GuildWarKillScorePlugIn_Description" xml:space="preserve">
     <value>This plugin increases the score of the soccer result, if a kill occurred.</value>
   </data>
+  <data name="PlayerKillerStatePlugIn_Name" xml:space="preserve">
+    <value>Player killer state</value>
+  </data>
+  <data name="PlayerKillerStatePlugIn_Description" xml:space="preserve">
+    <value>Increases the player killer state of a player who killed another player, unless the kill is allowed.</value>
+  </data>
   <data name="PeriodicSaveProgressPlugIn_Name" xml:space="preserve">
     <value>Periodic Save Progress</value>
   </data>

@@ -49,6 +49,30 @@ Example:
 Note, that I use the ?. operator here, because if no plugin is defined, we might
 get null.
 
+#### Plugin order
+
+A proxy executes the plugins in the order of its active plugin list. By default,
+that's the order in which they were registered, which depends on the order in
+which the assemblies were searched for plugins. A plugin which depends on the
+state that another plugin of the same point prepares can ask for a position with
+`[PlugInOrder(int)]`:
+
+```csharp
+[PlugIn]
+[PlugInOrder(-100)] // runs before the plugins without an order
+internal class ExampleFirstPlugIn : IExamplePlugIn
+{
+    // ...
+}
+```
+
+Lower values run first; plugins with the same value keep their registration
+order. The value is relative to the other plugins of the same point, so it's
+enough to leave some room between the values.
+
+The order applies only to regular plugin points. A strategy plugin or a custom
+plugin container picks one plugin, so the order has no effect there.
+
 ### Regular Plugins, managed by custom plugin containers
 
 In this case, there is a custom plugin container which collects all plugins of

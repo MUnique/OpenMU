@@ -20,7 +20,6 @@ using MUnique.OpenMU.PlugIns;
 public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 {
     private const byte MaximumDropDistance = 2;
-    private const short IceSkillNumber = 7;
 
     private readonly IEventStateProvider? _eventStateProvider;
     private readonly IDropGenerator _dropGenerator;
@@ -132,7 +131,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 
         if (attacker is Player player_
             && Rand.NextRandomBool(attacker.Attributes[Stats.CrystalSwordIceChance])
-            && player_.GameContext.Configuration.Skills.FirstOrDefault(s => s.Number == IceSkillNumber) is { } ice)
+            && player_.GameContext.Configuration.Skills.FirstOrDefault(s => s.Number == SkillConstants.Ice) is { } ice)
         {
             skill = new SkillEntry { Skill = ice };
         }

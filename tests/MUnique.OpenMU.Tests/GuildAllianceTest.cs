@@ -730,7 +730,7 @@ public class RivalGuildCombatTest
         this._gameServerContext.UpdateGuildHostility(KillerGuildId, [KillerGuildId], VictimGuildId, [VictimGuildId], true);
 
         var initialState = this._killer.SelectedCharacter!.State;
-        await InvokeAfterKilledPlayerAsync(this._killer, this._victim).ConfigureAwait(false);
+        await ApplyPlayerKillAsync(this._killer, this._victim).ConfigureAwait(false);
 
         Assert.That(this._killer.SelectedCharacter.State, Is.EqualTo(initialState),
             "Hero state should not change when killing a rival guild member.");
@@ -746,7 +746,7 @@ public class RivalGuildCombatTest
     {
         // guilds are NOT rivals — no UpdateGuildHostility call
         var initialState = this._killer.SelectedCharacter!.State;
-        await InvokeAfterKilledPlayerAsync(this._killer, this._victim).ConfigureAwait(false);
+        await ApplyPlayerKillAsync(this._killer, this._victim).ConfigureAwait(false);
 
         Assert.That(this._killer.SelectedCharacter.State, Is.GreaterThan(initialState),
             "Hero state should increase when killing a non-rival player.");
@@ -786,11 +786,11 @@ public class RivalGuildCombatTest
     }
 
     /// <summary>
-    /// Invokes <c>AfterKilledPlayerAsync</c> on <paramref name="killer"/>
-    /// passing <paramref name="killedPlayer"/> as the argument.
+    /// Invokes the <see cref="PlayerKillerStatePlugIn"/> for the kill of <paramref name="killedPlayer"/>
+    /// by <paramref name="killer"/>.
     /// </summary>
-    private static async ValueTask InvokeAfterKilledPlayerAsync(Player killer, Player killedPlayer)
+    private static async ValueTask ApplyPlayerKillAsync(Player killer, Player killedPlayer)
     {
-        await killer.AfterKilledPlayerAsync(killedPlayer).ConfigureAwait(false);
+        await new PlayerKillerStatePlugIn().AttackableGotKilledAsync(killedPlayer, killer).ConfigureAwait(false);
     }
 }

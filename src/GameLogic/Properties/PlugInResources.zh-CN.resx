@@ -106,6 +106,12 @@
   <data name="GuildWarKillScorePlugIn_Description" xml:space="preserve">
     <value>发生击杀时增加战盟足球比赛的得分。</value>
   </data>
+  <data name="PlayerKillerStatePlugIn_Name" xml:space="preserve">
+    <value>玩家杀手状态</value>
+  </data>
+  <data name="PlayerKillerStatePlugIn_Description" xml:space="preserve">
+    <value>增加击杀其他玩家的玩家的杀手状态，除非该击杀是允许的。</value>
+  </data>
   <data name="PeriodicSaveProgressPlugIn_Name" xml:space="preserve">
     <value>定时保存游戏进度</value>
   </data>
