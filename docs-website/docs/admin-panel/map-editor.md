@@ -35,6 +35,12 @@ Click an object on the map to focus it. The properties of the focused object are
 shown next to the map, so you can adjust the details — the monster and its
 quantity for a spawn area, the target gate and the direction for an exit gate.
 
+A spawn area can also override two values of its monster, just for the monsters
+of this area: the *Maximum Health Override* and the *Respawn Delay Override* (in
+milliseconds). Leave them empty to use the values of the monster definition. For
+example, a training spot can respawn its monsters faster than the same monsters
+respawn on their original map.
+
 With an object focused you can also:
 
 * **Duplicate** it, which is the quickest way to add a second, similar spawn area
