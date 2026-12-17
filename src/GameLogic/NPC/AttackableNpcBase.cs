@@ -109,6 +109,12 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         set => this._health.Assign(value);
     }
 
+    /// <summary>
+    /// Gets the delay after which this NPC respawns when it died.
+    /// The <see cref="MonsterSpawnArea.RespawnDelayOverride"/> of the spawn area takes precedence over the <see cref="MonsterDefinition.RespawnDelay"/>.
+    /// </summary>
+    public TimeSpan RespawnDelay => this.SpawnArea.RespawnDelayOverride ?? this.Definition.RespawnDelay;
+
     private bool ShouldRespawn => this.SpawnArea.SpawnTrigger == SpawnTrigger.Automatic
                                   || (this.SpawnArea.SpawnTrigger == SpawnTrigger.AutomaticDuringEvent && (this._eventStateProvider?.IsEventRunning ?? false))
                                   || (this.SpawnArea.SpawnTrigger == SpawnTrigger.AutomaticDuringWave && (this._eventStateProvider?.IsSpawnWaveActive(this.SpawnArea.WaveNumber) ?? false));
@@ -353,7 +359,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
             {
                 try
                 {
-                    await Task.Delay(this.Definition.RespawnDelay).ConfigureAwait(false);
+                    await Task.Delay(this.RespawnDelay).ConfigureAwait(false);
                     await this.RespawnAsync().ConfigureAwait(false);
                 }
                 catch (Exception ex)

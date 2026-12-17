@@ -4339,6 +4339,12 @@
   <data name="MonsterSpawnArea_MaximumHealthOverride_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Caption" xml:space="preserve">
+    <value>覆盖重生间隔</value>
+  </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Description" xml:space="preserve">
+    <value>此刷怪区域中怪物的重生间隔。如果为空，则使用怪物定义的重生间隔。</value>
+  </data>
   <data name="NpcObjectKind_TypeCaption" xml:space="preserve">
     <value>NPC 对象类型</value>
   </data>
