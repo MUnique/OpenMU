@@ -193,11 +193,11 @@ disabled by default.
 When enabled, the plug-in compares the serial sent at login against the
 serial of the game client definition configured for that endpoint. Endpoints
 for different client versions can therefore accept different serials on the
-same game server. Each supported endpoint must have exactly 16 serial bytes
-in its client definition. The serial is compared byte for byte; punctuation
-is allowed. If the check is enabled but the endpoint is missing a client
-definition or its serial is not exactly 16 bytes, login is refused with
-*wrong version*. Verify every supported endpoint before enabling the check.
+same game server. An endpoint without a configured serial does not enforce
+a serial check. If a serial is configured, it must be exactly 16 bytes and
+is compared byte for byte; punctuation is allowed. A nonempty invalid serial
+or a mismatch results in *wrong version*. Verify the endpoints that should
+enforce the check before enabling it.
 
 To require an update, set the serial on the corresponding client definition
 when publishing the new client release. The check applies to both password

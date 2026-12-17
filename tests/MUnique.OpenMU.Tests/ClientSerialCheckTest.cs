@@ -66,19 +66,30 @@ public class ClientSerialCheckTest
         var secondSerial = Encoding.ASCII.GetBytes(Serial075);
         var firstPlayer = new LoginTestPlayer(gameServer) { ExpectedClientSerial = firstSerial };
         var secondPlayer = new LoginTestPlayer(gameServer) { ExpectedClientSerial = secondSerial };
-        var missingSerial = new LoginTestPlayer(gameServer);
 
         Assert.That(ClientSerialCheckFeaturePlugIn.IsAccepted(firstPlayer, firstSerial), Is.True);
         Assert.That(ClientSerialCheckFeaturePlugIn.IsAccepted(secondPlayer, secondSerial), Is.True);
         Assert.That(ClientSerialCheckFeaturePlugIn.IsAccepted(secondPlayer, firstSerial), Is.False);
-        Assert.That(ClientSerialCheckFeaturePlugIn.IsAccepted(missingSerial, firstSerial), Is.False);
+    }
+
+    /// <summary>
+    /// An endpoint without a configured serial does not impose a serial requirement.
+    /// </summary>
+    [Test]
+    public void EndpointWithoutConfiguredSerialDoesNotRequireSerial()
+    {
+        var gameServer = this.CreateGameServer(activateCheck: true);
+        var player = new LoginTestPlayer(gameServer);
+        var serial = Encoding.ASCII.GetBytes(RequiredSerial);
+
+        Assert.That(ClientSerialCheckFeaturePlugIn.IsAccepted(player, serial), Is.True);
     }
 
     /// <summary>
     /// The deactivated plugin accepts every serial, so existing servers behave as before.
     /// </summary>
     [Test]
-    public void CheckWithoutConfigurationAcceptsEverySerial()
+    public void DeactivatedCheckAcceptsEverySerial()
     {
         var gameServer = this.CreateGameServer(activateCheck: false);
 
@@ -220,6 +231,11 @@ public class ClientSerialCheckTest
         if (activateCheck)
         {
             gameServer.PlugInManager.ActivatePlugIn<ClientSerialCheckFeaturePlugIn>();
+        }
+        else
+        {
+            // The test context doesn't apply Startup's defaults for newly discovered plug-ins.
+            gameServer.PlugInManager.DeactivatePlugIn<ClientSerialCheckFeaturePlugIn>();
         }
 
         return gameServer;

@@ -20,19 +20,20 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.ClientSerialCheckFeaturePlugIn_Name), Description = nameof(PlugInResources.ClientSerialCheckFeaturePlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("1A693968-2905-4853-ABF1-0FC62F795F43")]
-public class ClientSerialCheckFeaturePlugIn : IFeaturePlugIn, IDisabledByDefault, IExplicitActivationPlugIn
+public class ClientSerialCheckFeaturePlugIn : IFeaturePlugIn, IDisabledByDefault
 {
     /// <summary>
     /// Determines whether the endpoint accepts the login of a client with the given serial.
     /// </summary>
     /// <param name="player">The connected player, with serial configuration from the endpoint.</param>
     /// <param name="clientSerial">The serial which the client sent at the login.</param>
-    /// <returns><c>true</c>, if the check is deactivated or the endpoint serial matches.</returns>
+    /// <returns><c>true</c>, if the check is deactivated, no serial is configured, or the serial matches.</returns>
     public static bool IsAccepted(Player player, ReadOnlySpan<byte> clientSerial)
     {
         const int SerialLength = 16;
         var expectedSerial = player.ExpectedClientSerial.Span;
         return player.GameContext.FeaturePlugIns.GetPlugIn<ClientSerialCheckFeaturePlugIn>() is null
+               || expectedSerial.IsEmpty
                || (expectedSerial.Length == SerialLength && clientSerial.SequenceEqual(expectedSerial));
     }
 }
