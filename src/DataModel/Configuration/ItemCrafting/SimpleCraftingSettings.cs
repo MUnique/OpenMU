@@ -124,4 +124,14 @@ public partial class SimpleCraftingSettings
     /// If <c>null</c>, the number is selected uniformly between 1 and the maximum sockets of the item, like for a drop.
     /// </remarks>
     public virtual WeightedValueTable? ResultItemSocketCountTable { get; set; }
+
+    /// <summary>
+    /// Gets or sets the table from which the level of a result item is selected.
+    /// </summary>
+    /// <remarks>
+    /// Only the levels between <see cref="ItemCraftingResultItem.RandomMinimumLevel"/> and
+    /// <see cref="ItemCraftingResultItem.RandomMaximumLevel"/> of the result item are selected.
+    /// If <c>null</c>, the level is selected uniformly within that range.
+    /// </remarks>
+    public virtual WeightedValueTable? ResultItemLevelTable { get; set; }
 }

@@ -6619,6 +6619,9 @@
   <data name="SimpleCraftingSettings_ResultItemSocketCountTable_Caption" xml:space="preserve">
     <value>结果物品镶嵌孔数量表</value>
   </data>
+  <data name="SimpleCraftingSettings_ResultItemLevelTable_Caption" xml:space="preserve">
+    <value>结果物品等级表</value>
+  </data>
   <data name="CastleSiegeConfiguration_LordsMixLimit_Caption" xml:space="preserve">
     <value>领主合成次数上限</value>
   </data>

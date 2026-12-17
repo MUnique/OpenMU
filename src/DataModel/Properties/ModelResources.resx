@@ -6748,6 +6748,12 @@
   <data name="SimpleCraftingSettings_ResultItemSocketCountTable_Description" xml:space="preserve">
     <value>The table from which the number of sockets of a socket result item is selected. Such a socket result item gets no excellent options. If empty, result items get no sockets.</value>
   </data>
+  <data name="SimpleCraftingSettings_ResultItemLevelTable_Caption" xml:space="preserve">
+    <value>Result Item Level Table</value>
+  </data>
+  <data name="SimpleCraftingSettings_ResultItemLevelTable_Description" xml:space="preserve">
+    <value>The table from which the level of a result item is selected, within the random minimum and maximum level of the result item. If empty, the level is selected uniformly within that range.</value>
+  </data>
   <data name="CastleSiegeConfiguration_LordsMixLimit_Caption" xml:space="preserve">
     <value>Lord's Mix Limit</value>
   </data>

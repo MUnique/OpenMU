@@ -266,6 +266,11 @@ its results as excellent items and others as normal items. The Lord's Mix of the
 castle siege uses the excellent option count table and the chance per result
 item, see [Castle Siege](../server-features/castle-siege.md#lords-mix).
 
+The **result item level table** decides the level of a result item, within the
+random minimum and maximum level of that result item; without the table, every
+level of that range is equally likely. The Season 6 fruit crafting uses it for
+fruits of level 0 to 4, where the higher levels are less likely.
+
 ### Item prices
 
 The price of an item is used by the NPC merchants (buying, selling, repairing)

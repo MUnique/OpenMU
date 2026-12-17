@@ -73,7 +73,7 @@ internal sealed partial class GameConfigurationLoader
         "select \"Id\", \"AttributeDefinitionId\", \"MonsterDefinitionId\", \"Value\" from config.\"MonsterAttribute\"",
         "select \"Id\", \"MagicEffectDefinitionId\", \"MaximumLevel\", \"MinimumLevel\", \"MonsterDefinitionId\" from config.\"Buff\"",
         "select \"Id\", \"IntroducedIn\", \"ItemCraftingHandlerClassName\", \"MonsterDefinitionId\", \"Name\", \"Number\", \"SimpleCraftingSettingsId\" from config.\"ItemCrafting\"",
-        "select \"Id\", \"MaximumSuccessPercent\", \"Money\", \"MoneyPerFinalSuccessPercentage\", \"MultipleAllowed\", \"NpcPriceDivisor\", \"ResultItemExcellentOptionChance\", \"ResultItemExcellentOptionCountTableId\", \"ResultItemLuckOptionChance\", \"ResultItemMaxExcOptionCount\", \"ResultItemSelect\", \"ResultItemSkillChance\", \"ResultItemSocketCountTableId\", \"SuccessPercent\", \"SuccessPercentageAdditionForAncientItem\", \"SuccessPercentageAdditionForExcellentItem\", \"SuccessPercentageAdditionForGuardianItem\", \"SuccessPercentageAdditionForLuck\", \"SuccessPercentageAdditionForSocketItem\" from config.\"SimpleCraftingSettings\"",
+        "select \"Id\", \"MaximumSuccessPercent\", \"Money\", \"MoneyPerFinalSuccessPercentage\", \"MultipleAllowed\", \"NpcPriceDivisor\", \"ResultItemExcellentOptionChance\", \"ResultItemExcellentOptionCountTableId\", \"ResultItemLevelTableId\", \"ResultItemLuckOptionChance\", \"ResultItemMaxExcOptionCount\", \"ResultItemSelect\", \"ResultItemSkillChance\", \"ResultItemSocketCountTableId\", \"SuccessPercent\", \"SuccessPercentageAdditionForAncientItem\", \"SuccessPercentageAdditionForExcellentItem\", \"SuccessPercentageAdditionForGuardianItem\", \"SuccessPercentageAdditionForLuck\", \"SuccessPercentageAdditionForSocketItem\" from config.\"SimpleCraftingSettings\"",
         "select \"Id\", \"AddPercentage\", \"FailResult\", \"LevelAfterFail\", \"MaximumAmount\", \"MaximumItemLevel\", \"MinimumAmount\", \"MinimumItemLevel\", \"NpcPriceDivisor\", \"Reference\", \"SimpleCraftingSettingsId\", \"SuccessResult\" from config.\"ItemCraftingRequiredItem\"",
         "select \"Id\", \"AddLevel\", \"Durability\", \"ExcellentOptionChance\", \"ItemDefinitionId\", \"RandomMaximumLevel\", \"RandomMinimumLevel\", \"Reference\", \"SimpleCraftingSettingsId\" from config.\"ItemCraftingResultItem\"",
         "select \"Id\", \"Money\" from data.\"ItemStorage\" where (\"Id\" in (select \"MerchantStoreId\" from config.\"MonsterDefinition\"))",
@@ -227,7 +227,7 @@ internal sealed partial class GameConfigurationLoader
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemCrafting> _ItemCrafting = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemCrafting Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _ItemCraftingRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.SimpleCraftingSettings> _SimpleCraftingSettings = new();
-    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.SimpleCraftingSettings Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _SimpleCraftingSettingsRows = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.SimpleCraftingSettings Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2)> _SimpleCraftingSettingsRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemCraftingRequiredItem> _ItemCraftingRequiredItem = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemCraftingRequiredItem Entity, global::System.Guid? Key0)> _ItemCraftingRequiredItemRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.ItemCraftingResultItem> _ItemCraftingResultItem = new();
@@ -1482,19 +1482,20 @@ internal sealed partial class GameConfigurationLoader
             entity.NpcPriceDivisor = reader.GetInt32(5);
             entity.ResultItemExcellentOptionChance = (global::System.Byte)reader.GetInt16(6);
             if (!reader.IsDBNull(7)) { entity.ResultItemExcellentOptionCountTableId = reader.GetGuid(7); }
-            entity.ResultItemLuckOptionChance = (global::System.Byte)reader.GetInt16(8);
-            entity.ResultItemMaxExcOptionCount = (global::System.Byte)reader.GetInt16(9);
-            entity.ResultItemSelect = (global::MUnique.OpenMU.DataModel.Configuration.ItemCrafting.ResultItemSelection)reader.GetInt32(10);
-            entity.ResultItemSkillChance = (global::System.Byte)reader.GetInt16(11);
-            if (!reader.IsDBNull(12)) { entity.ResultItemSocketCountTableId = reader.GetGuid(12); }
-            entity.SuccessPercent = (global::System.Byte)reader.GetInt16(13);
-            entity.SuccessPercentageAdditionForAncientItem = reader.GetInt32(14);
-            entity.SuccessPercentageAdditionForExcellentItem = reader.GetInt32(15);
-            entity.SuccessPercentageAdditionForGuardianItem = reader.GetInt32(16);
-            entity.SuccessPercentageAdditionForLuck = reader.GetInt32(17);
-            entity.SuccessPercentageAdditionForSocketItem = reader.GetInt32(18);
+            if (!reader.IsDBNull(8)) { entity.ResultItemLevelTableId = reader.GetGuid(8); }
+            entity.ResultItemLuckOptionChance = (global::System.Byte)reader.GetInt16(9);
+            entity.ResultItemMaxExcOptionCount = (global::System.Byte)reader.GetInt16(10);
+            entity.ResultItemSelect = (global::MUnique.OpenMU.DataModel.Configuration.ItemCrafting.ResultItemSelection)reader.GetInt32(11);
+            entity.ResultItemSkillChance = (global::System.Byte)reader.GetInt16(12);
+            if (!reader.IsDBNull(13)) { entity.ResultItemSocketCountTableId = reader.GetGuid(13); }
+            entity.SuccessPercent = (global::System.Byte)reader.GetInt16(14);
+            entity.SuccessPercentageAdditionForAncientItem = reader.GetInt32(15);
+            entity.SuccessPercentageAdditionForExcellentItem = reader.GetInt32(16);
+            entity.SuccessPercentageAdditionForGuardianItem = reader.GetInt32(17);
+            entity.SuccessPercentageAdditionForLuck = reader.GetInt32(18);
+            entity.SuccessPercentageAdditionForSocketItem = reader.GetInt32(19);
             this._SimpleCraftingSettings[entity.Id] = entity;
-            this._SimpleCraftingSettingsRows.Add((entity, reader.IsDBNull(7) ? null : reader.GetGuid(7), reader.IsDBNull(12) ? null : reader.GetGuid(12)));
+            this._SimpleCraftingSettingsRows.Add((entity, reader.IsDBNull(7) ? null : reader.GetGuid(7), reader.IsDBNull(8) ? null : reader.GetGuid(8), reader.IsDBNull(13) ? null : reader.GetGuid(13)));
         }
     }
 
@@ -2457,6 +2458,14 @@ internal sealed partial class GameConfigurationLoader
             }
         }
 
+        foreach (var row in this._SimpleCraftingSettingsRows)
+        {
+            if (row.Key1 is { } id)
+            {
+                row.Entity.RawResultItemLevelTable = this.GetWeightedValueTable(id);
+            }
+        }
+
         foreach (var row in this._ItemCraftingResultItemRows)
         {
             if (row.Key0 is { } id)
@@ -2467,7 +2476,7 @@ internal sealed partial class GameConfigurationLoader
 
         foreach (var row in this._SimpleCraftingSettingsRows)
         {
-            if (row.Key1 is { } id)
+            if (row.Key2 is { } id)
             {
                 row.Entity.RawResultItemSocketCountTable = this.GetWeightedValueTable(id);
             }

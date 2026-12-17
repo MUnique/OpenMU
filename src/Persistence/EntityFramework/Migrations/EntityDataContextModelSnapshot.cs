@@ -10,7 +10,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 {
-    [DbContext(typeof(MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext))]
+    [DbContext(typeof(EntityDataContext))]
     partial class EntityDataContextModelSnapshot : ModelSnapshot
     {
         protected override void BuildModel(ModelBuilder modelBuilder)
@@ -4447,6 +4447,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<Guid?>("ResultItemExcellentOptionCountTableId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ResultItemLevelTableId")
+                        .HasColumnType("uuid");
+
                     b.Property<byte>("ResultItemLuckOptionChance")
                         .HasColumnType("smallint");
 
@@ -4483,6 +4486,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ResultItemExcellentOptionCountTableId");
+
+                    b.HasIndex("ResultItemLevelTableId");
 
                     b.HasIndex("ResultItemSocketCountTableId");
 
@@ -6724,11 +6729,17 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .WithMany()
                         .HasForeignKey("ResultItemExcellentOptionCountTableId");
 
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable", "RawResultItemLevelTable")
+                        .WithMany()
+                        .HasForeignKey("ResultItemLevelTableId");
+
                     b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable", "RawResultItemSocketCountTable")
                         .WithMany()
                         .HasForeignKey("ResultItemSocketCountTableId");
 
                     b.Navigation("RawResultItemExcellentOptionCountTable");
+
+                    b.Navigation("RawResultItemLevelTable");
 
                     b.Navigation("RawResultItemSocketCountTable");
                 });
