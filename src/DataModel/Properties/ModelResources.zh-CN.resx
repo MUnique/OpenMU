@@ -2299,6 +2299,12 @@
   <data name="ItemCraftingRequiredItem_FailResult_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Caption" xml:space="preserve">
+    <value>失败后等级</value>
+  </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Description" xml:space="preserve">
+    <value>当失败结果为“等级降低”时，合成失败后物品的等级。</value>
+  </data>
   <data name="ItemCraftingRequiredItem_NpcPriceDivisor_Caption" xml:space="preserve">
     <value>NPC 价格除数</value>
   </data>
@@ -4098,6 +4104,12 @@
   </data>
   <data name="MixResult_DisappearAndProtectReferencedItems_Description" xml:space="preserve">
     <value>该物品消失。合成失败时，引用的物品（例如强化的物品）保持不变。</value>
+  </data>
+  <data name="MixResult_LevelLowered_Caption" xml:space="preserve">
+    <value>等级降低</value>
+  </data>
+  <data name="MixResult_LevelLowered_Description" xml:space="preserve">
+    <value>物品保留，但其等级降低到所需物品的“失败后等级”。</value>
   </data>
   <data name="ModelResourceProvider_TypeCaption" xml:space="preserve">
     <value>模型资源提供器</value>

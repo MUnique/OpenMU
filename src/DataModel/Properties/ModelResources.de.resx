@@ -1116,6 +1116,12 @@
   <data name="ItemCraftingRequiredItem_FailResult_Caption" xml:space="preserve">
     <value>Ergebnis bei Fehlschlag</value>
   </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Caption" xml:space="preserve">
+    <value>Stufe nach Fehlschlag</value>
+  </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Description" xml:space="preserve">
+    <value>Die Stufe des Gegenstands nach einer fehlgeschlagenen Kombination, wenn das Ergebnis bei Fehlschlag "Stufe gesenkt" ist.</value>
+  </data>
   <data name="ItemCraftingRequiredItem_NpcPriceDivisor_Caption" xml:space="preserve">
     <value>NPC-Preisdivisor</value>
   </data>
@@ -1979,6 +1985,12 @@
   </data>
   <data name="MixResult_DisappearAndProtectReferencedItems_Description" xml:space="preserve">
     <value>Der Gegenstand verschwindet. Schlägt die Kombination fehl, bleiben die referenzierten Gegenstände (z.B. der Gegenstand einer Verbesserung) unverändert.</value>
+  </data>
+  <data name="MixResult_LevelLowered_Caption" xml:space="preserve">
+    <value>Stufe gesenkt</value>
+  </data>
+  <data name="MixResult_LevelLowered_Description" xml:space="preserve">
+    <value>Der Gegenstand bleibt, aber seine Stufe wird auf die "Stufe nach Fehlschlag" des benötigten Gegenstands gesenkt.</value>
   </data>
   <data name="ModelResourceProvider_TypeCaption" xml:space="preserve">
     <value>Modell-Ressourcenanbieter</value>

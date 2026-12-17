@@ -74,7 +74,7 @@ internal sealed partial class GameConfigurationLoader
         "select \"Id\", \"MagicEffectDefinitionId\", \"MaximumLevel\", \"MinimumLevel\", \"MonsterDefinitionId\" from config.\"Buff\"",
         "select \"Id\", \"IntroducedIn\", \"ItemCraftingHandlerClassName\", \"MonsterDefinitionId\", \"Name\", \"Number\", \"SimpleCraftingSettingsId\" from config.\"ItemCrafting\"",
         "select \"Id\", \"MaximumSuccessPercent\", \"Money\", \"MoneyPerFinalSuccessPercentage\", \"MultipleAllowed\", \"NpcPriceDivisor\", \"ResultItemExcellentOptionChance\", \"ResultItemExcellentOptionCountTableId\", \"ResultItemLuckOptionChance\", \"ResultItemMaxExcOptionCount\", \"ResultItemSelect\", \"ResultItemSkillChance\", \"ResultItemSocketCountTableId\", \"SuccessPercent\", \"SuccessPercentageAdditionForAncientItem\", \"SuccessPercentageAdditionForExcellentItem\", \"SuccessPercentageAdditionForGuardianItem\", \"SuccessPercentageAdditionForLuck\", \"SuccessPercentageAdditionForSocketItem\" from config.\"SimpleCraftingSettings\"",
-        "select \"Id\", \"AddPercentage\", \"FailResult\", \"MaximumAmount\", \"MaximumItemLevel\", \"MinimumAmount\", \"MinimumItemLevel\", \"NpcPriceDivisor\", \"Reference\", \"SimpleCraftingSettingsId\", \"SuccessResult\" from config.\"ItemCraftingRequiredItem\"",
+        "select \"Id\", \"AddPercentage\", \"FailResult\", \"LevelAfterFail\", \"MaximumAmount\", \"MaximumItemLevel\", \"MinimumAmount\", \"MinimumItemLevel\", \"NpcPriceDivisor\", \"Reference\", \"SimpleCraftingSettingsId\", \"SuccessResult\" from config.\"ItemCraftingRequiredItem\"",
         "select \"Id\", \"AddLevel\", \"Durability\", \"ExcellentOptionChance\", \"ItemDefinitionId\", \"RandomMaximumLevel\", \"RandomMinimumLevel\", \"Reference\", \"SimpleCraftingSettingsId\" from config.\"ItemCraftingResultItem\"",
         "select \"Id\", \"Money\" from data.\"ItemStorage\" where (\"Id\" in (select \"MerchantStoreId\" from config.\"MonsterDefinition\"))",
         "select \"Id\", \"DefinitionId\", \"Durability\", \"ExpiresAt\", \"HasSkill\", \"ItemSlot\", \"ItemStorageId\", \"Level\", \"PetExperience\", \"SocketCount\", \"StorePrice\", \"StorePriceCoinType\", \"StorePriceItemDefinitionId\" from data.\"Item\" where (\"ItemStorageId\" in (select \"Id\" from (select * from data.\"ItemStorage\" where (\"Id\" in (select \"MerchantStoreId\" from config.\"MonsterDefinition\"))) \"ItemStorage\") or \"Id\" in (select \"ItemRewardId\" from config.\"QuestReward\"))",
@@ -1506,15 +1506,16 @@ internal sealed partial class GameConfigurationLoader
             entity.Id = reader.GetGuid(0);
             entity.AddPercentage = (global::System.Byte)reader.GetInt16(1);
             entity.FailResult = (global::MUnique.OpenMU.DataModel.Configuration.ItemCrafting.MixResult)reader.GetInt32(2);
-            entity.MaximumAmount = (global::System.Byte)reader.GetInt16(3);
-            entity.MaximumItemLevel = (global::System.Byte)reader.GetInt16(4);
-            entity.MinimumAmount = (global::System.Byte)reader.GetInt16(5);
-            entity.MinimumItemLevel = (global::System.Byte)reader.GetInt16(6);
-            entity.NpcPriceDivisor = reader.GetInt32(7);
-            entity.Reference = (global::System.Byte)reader.GetInt16(8);
-            entity.SuccessResult = (global::MUnique.OpenMU.DataModel.Configuration.ItemCrafting.MixResult)reader.GetInt32(10);
+            entity.LevelAfterFail = (global::System.Byte)reader.GetInt16(3);
+            entity.MaximumAmount = (global::System.Byte)reader.GetInt16(4);
+            entity.MaximumItemLevel = (global::System.Byte)reader.GetInt16(5);
+            entity.MinimumAmount = (global::System.Byte)reader.GetInt16(6);
+            entity.MinimumItemLevel = (global::System.Byte)reader.GetInt16(7);
+            entity.NpcPriceDivisor = reader.GetInt32(8);
+            entity.Reference = (global::System.Byte)reader.GetInt16(9);
+            entity.SuccessResult = (global::MUnique.OpenMU.DataModel.Configuration.ItemCrafting.MixResult)reader.GetInt32(11);
             this._ItemCraftingRequiredItem[entity.Id] = entity;
-            this._ItemCraftingRequiredItemRows.Add((entity, reader.IsDBNull(9) ? null : reader.GetGuid(9)));
+            this._ItemCraftingRequiredItemRows.Add((entity, reader.IsDBNull(10) ? null : reader.GetGuid(10)));
         }
     }
 

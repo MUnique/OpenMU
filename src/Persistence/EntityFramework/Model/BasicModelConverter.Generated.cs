@@ -1951,6 +1951,7 @@ internal sealed class BasicModelConverter
         target.MaximumAmount = source.MaximumAmount;
         target.SuccessResult = source.SuccessResult;
         target.FailResult = source.FailResult;
+        target.LevelAfterFail = source.LevelAfterFail;
         target.NpcPriceDivisor = source.NpcPriceDivisor;
         target.AddPercentage = source.AddPercentage;
         target.Reference = source.Reference;
