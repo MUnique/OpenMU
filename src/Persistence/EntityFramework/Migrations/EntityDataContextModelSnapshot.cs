@@ -1844,6 +1844,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasColumnType("interval")
                         .HasDefaultValue(new TimeSpan(0, 0, 1, 0, 0));
 
+                    b.Property<bool>("ItemLevelRequirementCountsMasterLevel")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("LetterSendPrice")
                         .HasColumnType("integer");
 
@@ -2472,6 +2475,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<int>("FailResult")
                         .HasColumnType("integer");
+
+                    b.Property<byte>("LevelAfterFail")
+                        .HasColumnType("smallint");
 
                     b.Property<byte>("MaximumAmount")
                         .HasColumnType("smallint");
@@ -4069,6 +4075,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<short>("Quantity")
                         .HasColumnType("smallint");
+
+                    b.Property<TimeSpan?>("RespawnDelayOverride")
+                        .HasColumnType("interval");
 
                     b.Property<int>("SpawnTrigger")
                         .HasColumnType("integer");

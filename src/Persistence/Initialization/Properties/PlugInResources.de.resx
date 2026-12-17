@@ -840,6 +840,8 @@
   <data name="AddItemStatProfilesUpdatePlugIn_Description" xml:space="preserve">
     <value>Fügt die Gegenstands-Werteprofile hinzu, die die Gegenstandsformeln (wie Anforderungen wachsen, was exzellente und antike Gegenstände mehr bekommen) als Daten enthalten, und gibt jedem Gegenstand das Profil seiner Art. Die Werte, die das Spiel berechnet, bleiben gleich; vorhandene Profile und Gegenstände mit einem Profil bleiben erhalten.</value>
   </data>
+  <data name="AddTotalLevelRelationshipsPlugInBase_Name" xml:space="preserve"><value>Beziehungen der Gesamtstufe hinzufügen</value></data>
+  <data name="AddTotalLevelRelationshipsPlugInBase_Description" xml:space="preserve"><value>Fügt das Attribut der Gesamtstufe, der Stufe plus der Meisterstufe, und seine Beziehungen jeder Charakterklasse hinzu, der sie fehlen. Die Stufenanforderungen von Gegenständen werden mit der Gesamtstufe verglichen.</value></data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Name" xml:space="preserve"><value>Attribut für den Bonus der Erfolgsrate beim Kombinieren hinzufügen</value></data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Description" xml:space="preserve"><value>Fügt das Attribut hinzu, das die Prozentpunkte festlegt, die zur Erfolgsrate beim Kombinieren von Gegenständen addiert werden.</value></data>
   <data name="AddPartyExperienceBonusAttributesPlugInBase_Name" xml:space="preserve"><value>Attribute für den Erfahrungsbonus von Gruppen hinzufügen</value></data>

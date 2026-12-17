@@ -393,6 +393,8 @@
   <data name="AddItemStatProfilesUpdatePlugIn_Description" xml:space="preserve">
     <value>添加以数据形式保存物品公式（需求如何增长、卓越和远古物品额外获得的值）的物品属性配置，并为每个物品指定其类型的配置。游戏计算的数值保持不变；已有的配置和已有配置的物品保持不变。</value>
   </data>
+  <data name="AddTotalLevelRelationshipsPlugInBase_Name" xml:space="preserve"><value>添加总等级关系</value></data>
+  <data name="AddTotalLevelRelationshipsPlugInBase_Description" xml:space="preserve"><value>为缺少的角色职业添加总等级（等级加大师等级）属性及其关系。物品的等级需求与总等级比较。</value></data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Name" xml:space="preserve"><value>添加合成成功率加成属性</value></data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Description" xml:space="preserve"><value>添加用于定义物品合成成功率额外增加的百分点的属性。</value></data>
   <data name="AddPartyExperienceBonusAttributesPlugInBase_Name" xml:space="preserve"><value>添加组队经验加成属性</value></data>
