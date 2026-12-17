@@ -269,7 +269,10 @@ public class DefaultTcpGameServerListener : IGameServerListener
         this.Log(l => l.LogDebug($"Game Client connected, Address {remoteEndPoint}"));
 
         // The remote player disconnects itself when the connection gets disconnected.
-        var remotePlayer = new RemotePlayer(this._gameContext, connection, this.ClientVersion);
+        var remotePlayer = new RemotePlayer(this._gameContext, connection, this.ClientVersion)
+        {
+            ExpectedClientSerial = this._endPoint.Client?.Serial ?? [],
+        };
         await this.OnPlayerConnectedAsync(remotePlayer).ConfigureAwait(false);
 
         // we don't want to await the call.

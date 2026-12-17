@@ -1668,6 +1668,12 @@
   <data name="GoblinPointsForPlayTimePlugIn_Description" xml:space="preserve">
     <value>Gives players Goblin Points of the cash shop for their play time.</value>
   </data>
+  <data name="ClientSerialCheckFeaturePlugIn_Name" xml:space="preserve">
+    <value>Client serial check</value>
+  </data>
+  <data name="ClientSerialCheckFeaturePlugIn_Description" xml:space="preserve">
+    <value>Refuses the login of clients which don't send the configured serial, so players have to update to the current client release. Their client then shows that a new version of the game is required. The check is deactivated by default.</value>
+  </data>
   <data name="GuildMasterInactivityPlugIn_Name" xml:space="preserve">
     <value>Guild master inactivity</value>
   </data>
