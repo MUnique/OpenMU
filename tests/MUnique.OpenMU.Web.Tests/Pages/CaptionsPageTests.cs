@@ -178,16 +178,20 @@ public class CaptionsPageTests
         await this.CreateConfigurationAsync(designation).ConfigureAwait(false);
         var cut = this._context.Render<Captions>();
         cut.WaitForAssertion(() => Assert.That(cut.Markup, Does.Contain(Resources.CaptionsReviewTitle)));
-        cut.FindAll("button").Single(b => b.TextContent.Trim() == Resources.SelectNone).Click();
+        await cut.FindAll("button").Single(b => b.TextContent.Trim() == Resources.SelectNone)
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs())
+            .ConfigureAwait(false);
 
-        cut.FindAll("select")[0].Change("zh-CN");
-        cut.FindAll("select")[1].Change(nameof(CaptionChangeKind.Customized));
+        await cut.FindAll("select")[0].ChangeAsync("zh-CN").ConfigureAwait(false);
+        await cut.FindAll("select")[1].ChangeAsync(nameof(CaptionChangeKind.Customized)).ConfigureAwait(false);
         Assert.That(cut.FindAll("tbody tr"), Has.Count.EqualTo(1));
-        cut.FindAll("button").Single(b => b.TextContent.Trim() == Resources.SelectAll).Click();
+        await cut.FindAll("button").Single(b => b.TextContent.Trim() == Resources.SelectAll)
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs())
+            .ConfigureAwait(false);
         Assert.That(cut.Find("tbody input").HasAttribute("checked"), Is.True);
 
-        cut.FindAll("select")[0].Change(string.Empty);
-        cut.FindAll("select")[1].Change(string.Empty);
+        await cut.FindAll("select")[0].ChangeAsync(string.Empty).ConfigureAwait(false);
+        await cut.FindAll("select")[1].ChangeAsync(string.Empty).ConfigureAwait(false);
         Assert.That(cut.FindAll("tbody input[checked]"), Has.Count.EqualTo(1));
         using (var context = this._persistenceContextProvider.CreateNewContext())
         {
@@ -195,7 +199,9 @@ public class CaptionsPageTests
             Assert.That(monster.Designation.GetOwnTranslation(CultureInfo.GetCultureInfo("zh-CN")), Is.EqualTo("Custom Chinese"));
         }
 
-        cut.FindAll("button").Single(b => b.TextContent.Trim() == Resources.ApplySelectedChanges).Click();
+        await cut.FindAll("button").Single(b => b.TextContent.Trim() == Resources.ApplySelectedChanges)
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs())
+            .ConfigureAwait(false);
         cut.WaitForAssertion(() => Assert.That(cut.Markup, Does.Contain(string.Format(Resources.AppliedCaptionChanges, 1))));
         using var savedContext = this._persistenceContextProvider.CreateNewContext();
         var savedMonster = (await savedContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single().Monsters.Single();
