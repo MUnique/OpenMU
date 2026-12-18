@@ -1300,7 +1300,15 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     {
         if (this.Party is { } party)
         {
-            await party.LeaveTemporarilyAsync(this).ConfigureAwait(false);
+            // Only reserve the slot for a reconnection when the auto-rejoin feature is enabled.
+            if (this.GameContext.PlugInManager.IsPlugInActive(typeof(PartyAutoRejoinPlugIn)))
+            {
+                await party.LeaveTemporarilyAsync(this).ConfigureAwait(false);
+            }
+            else
+            {
+                await party.KickMySelfAsync(this).ConfigureAwait(false);
+            }
         }
 
         await this.HandleMoveToNextSafezoneAsync().ConfigureAwait(false);
