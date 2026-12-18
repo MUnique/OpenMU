@@ -25,6 +25,7 @@ public enum LevelType
     /// </summary>
     /// <remarks>
     /// As far as I know, this is only required for wing options, e.g. 'Increase max HP +50~125'. That's why <see cref="OptionLevel"/> is the default, too.
+    /// An option of an item set with this level type applies once per equipped item of the set, by the level of that item.
     /// </remarks>
     ItemLevel,
 }

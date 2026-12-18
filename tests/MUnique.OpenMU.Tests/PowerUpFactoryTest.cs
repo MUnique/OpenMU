@@ -290,6 +290,39 @@ public class PowerUpFactoryTest
     }
 
     /// <summary>
+    /// Tests that a set option with <see cref="LevelType.ItemLevel"/> applies once per equipped item of the set, with the level
+    /// dependent option of the item's level.
+    /// </summary>
+    [Test]
+    public void SetOptionByItemLevelAppliesPerItem()
+    {
+        var factory = this.GetPowerUpFactory();
+        var items = this.GetAncientSet(1, 4).ToList();
+        var option = new MUnique.OpenMU.Persistence.BasicModel.IncreasableItemOption { Number = 1, LevelType = LevelType.ItemLevel };
+        for (byte level = 0; level <= 15; level++)
+        {
+            option.LevelDependentOptions.Add(new MUnique.OpenMU.Persistence.BasicModel.ItemOptionOfLevel
+            {
+                Level = level,
+                PowerUpDefinition = new PowerUpDefinition
+                {
+                    TargetAttribute = Stats.DefenseBase,
+                    Boost = new TestPowerUpDefinitionValue(new SimpleElement { Value = level * 10 }),
+                },
+            });
+        }
+
+        var setOptions = items[0].ItemSetGroups.First().ItemSetGroup!.Options!.PossibleOptions;
+        setOptions.Clear();
+        setOptions.Add(option);
+        items[0].Level = 3;
+        items[1].Level = 7;
+
+        var result = factory.GetSetPowerUps(items.Take(2), this.GetAttributeSystem(), new GameConfiguration()).ToList();
+        Assert.That(result.Select(p => p.Value), Is.EquivalentTo(new[] { 30.0f, 70.0f }));
+    }
+
+    /// <summary>
     /// Tests that an expired time-limited item has no power-ups, and that a valid one has them.
     /// </summary>
     [Test]
