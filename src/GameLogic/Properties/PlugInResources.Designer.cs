@@ -4588,6 +4588,132 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Attacker hit toll.
+        /// </summary>
+        public static string AttackerHitTollPlugIn_Name {
+            get {
+                return ResourceManager.GetString("AttackerHitTollPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Applies the health toll which an attacker pays when it hit a target..
+        /// </summary>
+        public static string AttackerHitTollPlugIn_Description {
+            get {
+                return ResourceManager.GetString("AttackerHitTollPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Weapon durability.
+        /// </summary>
+        public static string WeaponDurabilityPlugIn_Name {
+            get {
+                return ResourceManager.GetString("WeaponDurabilityPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Decreases the durability of the weapon which a player attacked with..
+        /// </summary>
+        public static string WeaponDurabilityPlugIn_Description {
+            get {
+                return ResourceManager.GetString("WeaponDurabilityPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mace mastery stun.
+        /// </summary>
+        public static string MaceMasteryStunPlugIn_Name {
+            get {
+                return ResourceManager.GetString("MaceMasteryStunPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stuns the target of a hit with the chance of the mace mastery..
+        /// </summary>
+        public static string MaceMasteryStunPlugIn_Description {
+            get {
+                return ResourceManager.GetString("MaceMasteryStunPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Damage reflection.
+        /// </summary>
+        public static string DamageReflectionPlugIn_Name {
+            get {
+                return ResourceManager.GetString("DamageReflectionPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reflects the damage of a hit to the attacker, as the reflection attributes of the hit player define it..
+        /// </summary>
+        public static string DamageReflectionPlugIn_Description {
+            get {
+                return ResourceManager.GetString("DamageReflectionPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Defensive item durability.
+        /// </summary>
+        public static string DefensiveItemDurabilityPlugIn_Name {
+            get {
+                return ResourceManager.GetString("DefensiveItemDurabilityPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Decreases the durability of the defensive items of a player who got hit..
+        /// </summary>
+        public static string DefensiveItemDurabilityPlugIn_Description {
+            get {
+                return ResourceManager.GetString("DefensiveItemDurabilityPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Pet durability.
+        /// </summary>
+        public static string PetDurabilityPlugIn_Name {
+            get {
+                return ResourceManager.GetString("PetDurabilityPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Decreases the durability of the pet of a player who got hit and applies its consequences..
+        /// </summary>
+        public static string PetDurabilityPlugIn_Description {
+            get {
+                return ResourceManager.GetString("PetDurabilityPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Respawn after death.
+        /// </summary>
+        public static string RespawnAfterDeathPlugIn_Name {
+            get {
+                return ResourceManager.GetString("RespawnAfterDeathPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Schedules the respawn of a player which died..
+        /// </summary>
+        public static string RespawnAfterDeathPlugIn_Description {
+            get {
+                return ResourceManager.GetString("RespawnAfterDeathPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Experience multiplier.
         /// </summary>
         public static string HappyHourConfiguration_ExperienceMultiplier_Name {

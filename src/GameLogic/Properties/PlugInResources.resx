@@ -171,6 +171,48 @@
   <data name="PlayerKillerStatePlugIn_Description" xml:space="preserve">
     <value>Increases the player killer state of a player who killed another player, unless the kill is allowed.</value>
   </data>
+  <data name="AttackerHitTollPlugIn_Name" xml:space="preserve">
+    <value>Attacker hit toll</value>
+  </data>
+  <data name="AttackerHitTollPlugIn_Description" xml:space="preserve">
+    <value>Applies the health toll which an attacker pays when it hit a target.</value>
+  </data>
+  <data name="WeaponDurabilityPlugIn_Name" xml:space="preserve">
+    <value>Weapon durability</value>
+  </data>
+  <data name="WeaponDurabilityPlugIn_Description" xml:space="preserve">
+    <value>Decreases the durability of the weapon which a player attacked with.</value>
+  </data>
+  <data name="MaceMasteryStunPlugIn_Name" xml:space="preserve">
+    <value>Mace mastery stun</value>
+  </data>
+  <data name="MaceMasteryStunPlugIn_Description" xml:space="preserve">
+    <value>Stuns the target of a hit with the chance of the mace mastery.</value>
+  </data>
+  <data name="DamageReflectionPlugIn_Name" xml:space="preserve">
+    <value>Damage reflection</value>
+  </data>
+  <data name="DamageReflectionPlugIn_Description" xml:space="preserve">
+    <value>Reflects the damage of a hit to the attacker, as the reflection attributes of the hit player define it.</value>
+  </data>
+  <data name="DefensiveItemDurabilityPlugIn_Name" xml:space="preserve">
+    <value>Defensive item durability</value>
+  </data>
+  <data name="DefensiveItemDurabilityPlugIn_Description" xml:space="preserve">
+    <value>Decreases the durability of the defensive items of a player who got hit.</value>
+  </data>
+  <data name="PetDurabilityPlugIn_Name" xml:space="preserve">
+    <value>Pet durability</value>
+  </data>
+  <data name="PetDurabilityPlugIn_Description" xml:space="preserve">
+    <value>Decreases the durability of the pet of a player who got hit and applies its consequences.</value>
+  </data>
+  <data name="RespawnAfterDeathPlugIn_Name" xml:space="preserve">
+    <value>Respawn after death</value>
+  </data>
+  <data name="RespawnAfterDeathPlugIn_Description" xml:space="preserve">
+    <value>Schedules the respawn of a player which died.</value>
+  </data>
   <data name="PeriodicSaveProgressPlugIn_Name" xml:space="preserve">
     <value>Periodic Save Progress</value>
   </data>

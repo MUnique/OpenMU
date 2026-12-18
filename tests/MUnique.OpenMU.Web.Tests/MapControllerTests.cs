@@ -127,7 +127,7 @@ public class MapControllerTests
         var browser = new RecordingBrowser();
         var controller = this.CreateController(browser.Object, new Mock<IObservableGameServer>().Object, new CircuitConnectionState(), map.Id);
 
-        new MapHitNotificationPlugIn().AttackableGotHit(CreateAttackable(7, map), CreateAttacker(42), new HitInfo(12, 3, DamageAttributes.Critical));
+        await new MapHitNotificationPlugIn().AttackableGotHitAsync(CreateAttackable(7, map), CreateAttacker(42), new HitInfo(12, 3, DamageAttributes.Critical)).ConfigureAwait(false);
 
         var callIdentifier = $"{MapIdentifier}.world.showDamage";
         Assert.That(SpinWait.SpinUntil(() => browser.Calls.Any(c => c.Identifier == callIdentifier), Timeout), Is.True);
@@ -150,8 +150,8 @@ public class MapControllerTests
         var controller = this.CreateController(browser.Object, new Mock<IObservableGameServer>().Object, new CircuitConnectionState(), map.Id);
         var plugIn = new MapHitNotificationPlugIn();
 
-        plugIn.AttackableGotHit(CreateAttackable(8, otherMap), CreateAttacker(42), new HitInfo(5, 0, DamageAttributes.Undefined));
-        plugIn.AttackableGotHit(CreateAttackable(7, map), CreateAttacker(42), new HitInfo(12, 3, DamageAttributes.Undefined));
+        await plugIn.AttackableGotHitAsync(CreateAttackable(8, otherMap), CreateAttacker(42), new HitInfo(5, 0, DamageAttributes.Undefined)).ConfigureAwait(false);
+        await plugIn.AttackableGotHitAsync(CreateAttackable(7, map), CreateAttacker(42), new HitInfo(12, 3, DamageAttributes.Undefined)).ConfigureAwait(false);
 
         // The calls are delivered in order, so the first hit would be recorded before the second one.
         var callIdentifier = $"{MapIdentifier}.world.showDamage";
@@ -177,7 +177,7 @@ public class MapControllerTests
         var controller = this.CreateController(new RecordingBrowser().Object, new Mock<IObservableGameServer>().Object, new CircuitConnectionState(), map.Id);
 
         await controller.DisposeAsync().ConfigureAwait(false);
-        plugIn.AttackableGotHit(CreateAttackable(7, map), CreateAttacker(42), new HitInfo(12, 3, DamageAttributes.Undefined));
+        await plugIn.AttackableGotHitAsync(CreateAttackable(7, map), CreateAttacker(42), new HitInfo(12, 3, DamageAttributes.Undefined)).ConfigureAwait(false);
 
         Assert.That(handled, Is.EqualTo(1), "only the remaining subscription should have been called");
     }

@@ -13,6 +13,7 @@ using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Pet;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Pathfinding;
 
@@ -538,6 +539,78 @@ public static class AttackableExtensions
         }
 
         return applied;
+    }
+
+    /// <summary>
+    /// Replaces the used skill with the ice skill when the crystal sword ice effect triggers.
+    /// </summary>
+    /// <param name="attacker">The attacker.</param>
+    /// <param name="skill">The skill which the attacker used.</param>
+    /// <param name="gameContext">The game context, or <c>null</c> when the attacker can't trigger the effect.</param>
+    /// <returns>The skill which is effectively used.</returns>
+    public static SkillEntry? OverrideSkillWithCrystalSwordIce(this IAttacker attacker, SkillEntry? skill, IGameContext? gameContext)
+    {
+        if (gameContext is null || !Rand.NextRandomBool(attacker.Attributes[Stats.CrystalSwordIceChance]))
+        {
+            return skill;
+        }
+
+        return gameContext.Configuration.Skills.FirstOrDefault(s => s.Number == SkillConstants.Ice) is { } ice
+            ? new SkillEntry { Skill = ice }
+            : skill;
+    }
+
+    /// <summary>
+    /// Applies the ammunition consumption of a hit, except for the fenrir skill.
+    /// </summary>
+    /// <param name="attacker">The attacker.</param>
+    /// <param name="skill">The skill which was used.</param>
+    /// <param name="hitInfo">The hit information.</param>
+    public static void ApplyAmmunitionConsumptionForHit(this IAttacker attacker, SkillEntry? skill, HitInfo hitInfo)
+    {
+        if (skill?.Skill is not { } attackSkill || attackSkill.DamageType != DamageType.Fenrir)
+        {
+            attacker.ApplyAmmunitionConsumption(hitInfo);
+        }
+    }
+
+    /// <summary>
+    /// Shortens the frozen effect and clears the asleep effect of an accepted hit.
+    /// </summary>
+    /// <param name="attackable">The hit target.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    public static async ValueTask ShortenFrozenAndClearAsleepAsync(this IAttackable attackable)
+    {
+        if (attackable.Attributes[Stats.IsFrozen] > 0)
+        {
+            await attackable.MagicEffectList.ShortenEffectsProducingSpecificStatAsync(Stats.IsFrozen, 1).ConfigureAwait(false);
+        }
+
+        if (attackable.Attributes[Stats.IsAsleep] > 0)
+        {
+            await attackable.MagicEffectList.ClearAllEffectsProducingSpecificStatAsync(Stats.IsAsleep).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Notifies the plugins which run when a player successfully hit a target.
+    /// </summary>
+    /// <param name="attacker">The attacker.</param>
+    /// <param name="target">The target which was hit.</param>
+    /// <param name="hitInfo">The hit information.</param>
+    /// <param name="skill">The skill which was used.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    public static async ValueTask ApplyAttackerHitTargetEffectsAsync(this IAttacker attacker, IAttackable target, HitInfo hitInfo, SkillEntry? skill)
+    {
+        if (attacker is not Player player)
+        {
+            return;
+        }
+
+        if (player.GameContext.PlugInManager.GetPlugInPoint<IAttackerHitTargetPlugIn>() is { } plugInPoint)
+        {
+            await plugInPoint.AttackerHitTargetAsync(player, target, hitInfo, skill).ConfigureAwait(false);
+        }
     }
 
     /// <summary>

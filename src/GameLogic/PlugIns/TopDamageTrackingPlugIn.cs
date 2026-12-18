@@ -26,15 +26,16 @@ public class TopDamageTrackingPlugIn : IAttackableGotHitPlugIn, IAttackableGotKi
     internal TopDamageTracker Tracker { get; } = new(new TopDamageSettings());
 
     /// <inheritdoc />
-    public void AttackableGotHit(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
+    public ValueTask AttackableGotHitAsync(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
     {
         if (!this.IsConfigured(attackable))
         {
-            return;
+            return ValueTask.CompletedTask;
         }
 
         this.Tracker.TryTrack(attackable);
         this.Tracker.AddHit(attackable, attacker, hitInfo.TotalDamage);
+        return ValueTask.CompletedTask;
     }
 
     /// <inheritdoc />

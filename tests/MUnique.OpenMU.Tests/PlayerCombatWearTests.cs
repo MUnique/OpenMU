@@ -28,7 +28,7 @@ public class PlayerCombatWearTests
         await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         var staff = CreateWeapon(Stats.StaffRise);
 
-        var wear = PlayerCombat.DetermineWeaponWear(staff, player.Attributes!);
+        var wear = ItemWear.DetermineWeaponWear(staff, player.Attributes!);
 
         Assert.That(wear.DamageAttribute, Is.EqualTo(Stats.StaffRise));
         Assert.That(wear.DefenseFactor, Is.EqualTo(1));
@@ -45,7 +45,7 @@ public class PlayerCombatWearTests
         await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         var book = CreateWeapon(Stats.BookRise);
 
-        var wear = PlayerCombat.DetermineWeaponWear(book, player.Attributes!);
+        var wear = ItemWear.DetermineWeaponWear(book, player.Attributes!);
 
         Assert.That(wear.DamageAttribute, Is.EqualTo(Stats.BookRise));
         Assert.That(wear.DefenseFactor, Is.EqualTo(1));
@@ -61,7 +61,7 @@ public class PlayerCombatWearTests
         await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         var sword = CreateWeapon();
 
-        var wear = PlayerCombat.DetermineWeaponWear(sword, player.Attributes!);
+        var wear = ItemWear.DetermineWeaponWear(sword, player.Attributes!);
 
         Assert.That(wear.DamageAttribute, Is.EqualTo(Stats.MinimumPhysBaseDmgByWeapon));
         Assert.That(wear.DefenseFactor, Is.EqualTo(2));
@@ -79,7 +79,7 @@ public class PlayerCombatWearTests
         player.Attributes!.AddElement(new SimpleElement(1, AggregateType.AddRaw), Stats.ArcheryAttackMode);
         var bow = CreateWeapon();
 
-        var wear = PlayerCombat.DetermineWeaponWear(bow, player.Attributes);
+        var wear = ItemWear.DetermineWeaponWear(bow, player.Attributes);
 
         Assert.That(wear.HitsFactor, Is.EqualTo(780f / 564).Within(0.0001f));
     }
@@ -96,7 +96,7 @@ public class PlayerCombatWearTests
         var rightHand = CreateWeapon();
         rightHand.ItemSlot = InventoryConstants.RightHandSlot;
 
-        var wear = PlayerCombat.DetermineWeaponWear(rightHand, player.Attributes);
+        var wear = ItemWear.DetermineWeaponWear(rightHand, player.Attributes);
 
         Assert.That(wear.DamageAttribute, Is.EqualTo(Stats.MinPhysBaseDmgByRightWeapon));
     }
@@ -111,7 +111,7 @@ public class PlayerCombatWearTests
         await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         var shield = new BasicModel.Item { Definition = new BasicModel.ItemDefinition { Group = 6 }, ItemSlot = InventoryConstants.LeftHandSlot };
 
-        var wear = PlayerCombat.DetermineDefenseItemWear(shield, player.Attributes!);
+        var wear = ItemWear.DetermineDefenseItemWear(shield, player.Attributes!);
 
         Assert.That(wear, Is.Not.Null);
         Assert.That(wear!.Value.Defense, Is.EqualTo(player.Attributes![Stats.DefenseShield]));
