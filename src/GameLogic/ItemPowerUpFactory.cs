@@ -158,9 +158,9 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
 
             if (itemCount >= group.MinimumItemCount)
             {
-                // Take the first n-1 options
-                result = result.Concat(options.PossibleOptions.OrderBy(o => o.Number)
-                    .Take(itemCount - 1)
+                // An option applies from (its number + 1) items on, so options which share a number unlock together.
+                result = result.Concat(options.PossibleOptions
+                    .Where(o => o.Number < itemCount)
                     .Select(o => o.PowerUpDefinition ?? throw Error.NotInitializedProperty(o, nameof(o.PowerUpDefinition))));
             }
         }

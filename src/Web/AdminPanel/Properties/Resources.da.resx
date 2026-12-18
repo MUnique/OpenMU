@@ -1,0 +1,606 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Create" xml:space="preserve">
+    <value>Opret</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Genindlæs</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Indlæser …</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Rediger</value>
+  </data>
+  <data name="MapEditor" xml:space="preserve">
+    <value>Korteditor</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Søg</value>
+  </data>
+  <data name="UnexpectedErrorCheckLogs" xml:space="preserve">
+    <value>Der opstod en uventet fejl: {0}. Se loggen for flere oplysninger.</value>
+  </data>
+  <data name="UnhandledErrorOccurred" xml:space="preserve">
+    <value>Der opstod en fejl, som ikke kunne håndteres.</value>
+  </data>
+  <data name="WelcomeMessage" xml:space="preserve">
+    <value>Velkommen til OpenMUs administrationspanel.</value>
+  </data>
+  <data name="OpenMUAdminPanel" xml:space="preserve">
+    <value>OpenMU-administration</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>Om</value>
+  </data>
+  <data name="LogFiles" xml:space="preserve">
+    <value>Logfiler</value>
+  </data>
+  <data name="Logs" xml:space="preserve">
+    <value>Logge</value>
+  </data>
+  <data name="Metrics" xml:space="preserve">
+    <value>Målinger</value>
+  </data>
+  <data name="Tracing" xml:space="preserve">
+    <value>Sporing</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Tilbage</value>
+  </data>
+  <data name="Plugins" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Servers" xml:space="preserve">
+    <value>Servere</value>
+  </data>
+  <data name="DatabaseStatus" xml:space="preserve">
+    <value>Databasestatus</value>
+  </data>
+  <data name="CantConnectToTheDatabaseProbablyNotCreatedYet" xml:space="preserve">
+    <value>Kan ikke oprette forbindelse til databasen. Den er sandsynligvis ikke oprettet endnu.</value>
+  </data>
+  <data name="InitializedGameVersion" xml:space="preserve">
+    <value>Installeret spilversion</value>
+  </data>
+  <data name="NoInitializedDataFound" xml:space="preserve">
+    <value>Der blev ikke fundet installationsdata.</value>
+  </data>
+  <data name="ReInstall" xml:space="preserve">
+    <value>Geninstaller</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Opdater</value>
+  </data>
+  <data name="UpToDate" xml:space="preserve">
+    <value>Opdateret</value>
+  </data>
+  <data name="NotCreated" xml:space="preserve">
+    <value>Ikke oprettet</value>
+  </data>
+  <data name="UpdateRequired" xml:space="preserve">
+    <value>Opdatering påkrævet</value>
+  </data>
+  <data name="Setup" xml:space="preserve">
+    <value>Opsætning</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Forside</value>
+  </data>
+  <data name="Accounts" xml:space="preserve">
+    <value>Konti</value>
+  </data>
+  <data name="OnlineAccounts" xml:space="preserve">
+    <value>Konti online</value>
+  </data>
+  <data name="Updates" xml:space="preserve">
+    <value>Opdateringer</value>
+  </data>
+  <data name="AvailableUpdates" xml:space="preserve">
+    <value>tilgængelige opdateringer</value>
+  </data>
+  <data name="Users" xml:space="preserve">
+    <value>Brugere</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="GameClients" xml:space="preserve">
+    <value>Spilklienter</value>
+  </data>
+  <data name="Monsters" xml:space="preserve">
+    <value>Monstre</value>
+  </data>
+  <data name="MerchantStores" xml:space="preserve">
+    <value>Købmandsbutikker</value>
+  </data>
+  <data name="CharacterClasses" xml:space="preserve">
+    <value>Karakterklasser</value>
+  </data>
+  <data name="Skills" xml:space="preserve">
+    <value>Færdigheder</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Genstande</value>
+  </data>
+  <data name="DropItemGroups" xml:space="preserve">
+    <value>Byttegrupper</value>
+  </data>
+  <data name="GameMaps" xml:space="preserve">
+    <value>Spilkort</value>
+  </data>
+  <data name="MiniGames" xml:space="preserve">
+    <value>Minispil</value>
+  </data>
+  <data name="WarpList" xml:space="preserve">
+    <value>Liste over teleporteringer</value>
+  </data>
+  <data name="JewelMixes" xml:space="preserve">
+    <value>Juvelblandinger</value>
+  </data>
+  <data name="General" xml:space="preserve">
+    <value>Generelt</value>
+  </data>
+  <data name="FullConfiguration" xml:space="preserve">
+    <value>Fuld konfiguration</value>
+  </data>
+  <data name="GameConfiguration" xml:space="preserve">
+    <value>Spilkonfiguration</value>
+  </data>
+  <data name="ReinstallConfirmation" xml:space="preserve">
+    <value>Er du sikker? Alle nuværende data bliver slettet, og installationen starter forfra.</value>
+  </data>
+  <data name="InstallingPleaseWait" xml:space="preserve">
+    <value>Installerer. Vent venligst …</value>
+  </data>
+  <data name="PleaseRestartTheConnectAndGameServerContainers" xml:space="preserve">
+    <value>Genstart containerne til den centrale server og spilserverne.</value>
+  </data>
+  <data name="FinishedHaveFun" xml:space="preserve">
+    <value>Færdig! God fornøjelse :)</value>
+  </data>
+  <data name="FirstCloseAllConnectionsToTheServer" xml:space="preserve">
+    <value>Luk først alle forbindelser til serveren.</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="SelectTheGameVersion" xml:space="preserve">
+    <value>Vælg spilversion</value>
+  </data>
+  <data name="HowManyGameServersQuestion" xml:space="preserve">
+    <value>Hvor mange spilservere vil du have?</value>
+  </data>
+  <data name="TestAccountsQuestion" xml:space="preserve">
+    <value>Vil du oprette testkonti?</value>
+  </data>
+  <data name="YesCreateTestAccounts" xml:space="preserve">
+    <value>Ja, opret testkonti</value>
+  </data>
+  <data name="StartInstall" xml:space="preserve">
+    <value>Start installation</value>
+  </data>
+  <data name="GameServerCount" xml:space="preserve">
+    <value>Antal spilservere</value>
+  </data>
+  <data name="JsonBackup" xml:space="preserve">
+    <value>JSON-sikkerhedskopi (langsom!)</value>
+  </data>
+  <data name="ExportJsonBackup" xml:space="preserve">
+    <value>Eksportér JSON-sikkerhedskopi</value>
+  </data>
+  <data name="ImportJsonBackup" xml:space="preserve">
+    <value>Importér JSON-sikkerhedskopi</value>
+  </data>
+  <data name="ImportingBackupPleaseWait" xml:space="preserve">
+    <value>Importerer sikkerhedskopi. Vent venligst …</value>
+  </data>
+  <data name="BackupImportSucceeded" xml:space="preserve">
+    <value>Sikkerhedskopien blev importeret. Genstart serverprocessen for at anvende ændringerne.</value>
+  </data>
+  <data name="BackupImportFailed" xml:space="preserve">
+    <value>Sikkerhedskopien kunne ikke importeres.</value>
+  </data>
+  <data name="SelectZipFileToRestore" xml:space="preserve">
+    <value>Vælg en sikkerhedskopi i .zip-format til gendannelse</value>
+  </data>
+  <data name="SelectedFileIsNoBackup" xml:space="preserve">
+    <value>Den valgte fil er ikke en sikkerhedskopi. Databasen er ikke ændret.</value>
+  </data>
+  <data name="DatabaseSnapshot" xml:space="preserve">
+    <value>Øjebliksbillede af databasen</value>
+  </data>
+  <data name="DatabaseSnapshotDescription" xml:space="preserve">
+    <value>Et øjebliksbillede indeholder alle data fra databasen og kan oprettes og gendannes langt hurtigere. Det kan gendannes med denne eller en nyere serverversion. Serveren anvender sine databaseopdateringer på de gendannede data. Brug sikkerhedskopien ovenfor, hvis du vil overføre data til en ældre version.</value>
+  </data>
+  <data name="ExportSnapshot" xml:space="preserve">
+    <value>Eksportér øjebliksbillede</value>
+  </data>
+  <data name="SelectZipFileToRestoreSnapshot" xml:space="preserve">
+    <value>Vælg et øjebliksbillede i .zip-format til gendannelse</value>
+  </data>
+  <data name="IncludeAccounts" xml:space="preserve">
+    <value>Medtag konti (tager længere tid)</value>
+  </data>
+  <data name="ShowEntryForm" xml:space="preserve">
+    <value>Vis indtastningsformular</value>
+  </data>
+  <data name="HideEntryForm" xml:space="preserve">
+    <value>Skjul indtastningsformular</value>
+  </data>
+  <data name="ChatCommands" xml:space="preserve">
+    <value>Chatkommandoer</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Log ind</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Log ud</value>
+  </data>
+  <data name="LoginName" xml:space="preserve">
+    <value>Brugernavn</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Adgangskode</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Log ind</value>
+  </data>
+  <data name="RememberMe" xml:space="preserve">
+    <value>Forbliv logget ind</value>
+  </data>
+  <data name="InvalidCredentials" xml:space="preserve">
+    <value>Brugernavnet eller adgangskoden er forkert.</value>
+  </data>
+  <data name="AccountLockedOut" xml:space="preserve">
+    <value>For mange mislykkede forsøg. Prøv igen senere.</value>
+  </data>
+  <data name="TwoFactorTitle" xml:space="preserve">
+    <value>Totrinsbekræftelse</value>
+  </data>
+  <data name="TwoFactorPrompt" xml:space="preserve">
+    <value>Indtast koden fra din godkendelsesapp.</value>
+  </data>
+  <data name="AuthenticatorCode" xml:space="preserve">
+    <value>Kode fra godkendelsesappen</value>
+  </data>
+  <data name="RecoveryCode" xml:space="preserve">
+    <value>Gendannelseskode</value>
+  </data>
+  <data name="UseRecoveryCode" xml:space="preserve">
+    <value>Brug en gendannelseskode i stedet</value>
+  </data>
+  <data name="UseAuthenticatorCode" xml:space="preserve">
+    <value>Brug en kode fra godkendelsesappen i stedet</value>
+  </data>
+  <data name="InvalidTwoFactorCode" xml:space="preserve">
+    <value>Koden er ikke gyldig.</value>
+  </data>
+  <data name="Verify" xml:space="preserve">
+    <value>Bekræft</value>
+  </data>
+  <data name="AccountSecurity" xml:space="preserve">
+    <value>Kontosikkerhed</value>
+  </data>
+  <data name="SetUpAuthenticator" xml:space="preserve">
+    <value>Konfigurér godkendelsesapp</value>
+  </data>
+  <data name="TwoFactorRequiredTitle" xml:space="preserve">
+    <value>Totrinsbekræftelse er påkrævet</value>
+  </data>
+  <data name="TwoFactorRequiredDescription" xml:space="preserve">
+    <value>Serveren kræver totrinsbekræftelse for alle brugere af administrationspanelet. Konfigurér en godkendelsesapp for at fortsætte.</value>
+  </data>
+  <data name="NoAdminUserWarning" xml:space="preserve">
+    <value>Der er endnu ingen bruger af administrationspanelet, så panelet kan i øjeblikket åbnes uden login. Opret den første bruger, så snart databasen er sat op, eller konfigurér en startbruger.</value>
+  </data>
+  <data name="CreateFirstUser" xml:space="preserve">
+    <value>Opret den første bruger</value>
+  </data>
+  <data name="ApiKeys" xml:space="preserve">
+    <value>API-nøgler</value>
+  </data>
+  <data name="NetworkAnalyzer" xml:space="preserve">
+    <value>Netværksanalyse</value>
+  </data>
+  <data name="CastleSiege" xml:space="preserve">
+    <value>Castle Siege</value>
+  </data>
+  <data name="CastleSiegeState" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="CastleSiegeEndsUtc" xml:space="preserve">
+    <value>Slutter (UTC)</value>
+  </data>
+  <data name="CastleSiegeOwner" xml:space="preserve">
+    <value>Ejer</value>
+  </data>
+  <data name="CastleSiegeUnoccupied" xml:space="preserve">
+    <value>Ingen ejer</value>
+  </data>
+  <data name="CastleSiegeRegistrations" xml:space="preserve">
+    <value>Tilmeldinger</value>
+  </data>
+  <data name="CouldNotSaveEntry" xml:space="preserve">
+    <value>Den nye post kunne ikke gemmes: {0}</value>
+  </data>
+  <data name="ReconnectJoining" xml:space="preserve">
+    <value>Opretter forbindelse til serveren igen …</value>
+  </data>
+  <data name="ReconnectRetryBefore" xml:space="preserve">
+    <value>Forbindelsen kunne ikke genoprettes. Prøver igen om </value>
+  </data>
+  <data name="ReconnectRetryAfter" xml:space="preserve">
+    <value> sekunder.</value>
+  </data>
+  <data name="ReconnectFailed" xml:space="preserve">
+    <value>Forbindelsen kunne ikke genoprettes. Prøv igen, eller genindlæs siden.</value>
+  </data>
+  <data name="ReconnectRetry" xml:space="preserve">
+    <value>Prøv igen</value>
+  </data>
+  <data name="ReconnectPaused" xml:space="preserve">
+    <value>Serveren har sat sessionen på pause.</value>
+  </data>
+  <data name="ReconnectResume" xml:space="preserve">
+    <value>Genoptag</value>
+  </data>
+  <data name="ReconnectResumeFailed" xml:space="preserve">
+    <value>Sessionen kunne ikke genoptages. Genindlæs siden.</value>
+  </data>
+  <data name="Guilds" xml:space="preserve">
+    <value>Laug</value>
+  </data>
+  <data name="ItemDrops" xml:space="preserve">
+    <value>Bytte</value>
+  </data>
+  <data name="ContentActivation" xml:space="preserve">
+    <value>Aktivering af indhold</value>
+  </data>
+  <data name="Captions" xml:space="preserve">
+    <value>Visningsnavne</value>
+  </data>
+  <data name="CashShopCatalog" xml:space="preserve">
+    <value>Cash Shop</value>
+  </data>
+  <data name="TerrainEditor" xml:space="preserve">
+    <value>Terræneditor</value>
+  </data>
+  <data name="LoggingConfiguration" xml:space="preserve">
+    <value>Indstillinger for logning</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Overblik</value>
+  </data>
+  <data name="DashboardPlayersOnline" xml:space="preserve">
+    <value>Spillere online</value>
+  </data>
+  <data name="DashboardPlayerCapacity" xml:space="preserve">
+    <value>af {0} pladser på de aktive spilservere</value>
+  </data>
+  <data name="DashboardServersRunning" xml:space="preserve">
+    <value>Servere i drift</value>
+  </data>
+  <data name="DashboardServersNotRunning" xml:space="preserve">
+    <value>{0} ikke i drift</value>
+  </data>
+  <data name="DashboardAllServersRunning" xml:space="preserve">
+    <value>Alle servere er i drift</value>
+  </data>
+  <data name="DashboardNewAccounts" xml:space="preserve">
+    <value>+{0} oprettet de seneste 7 dage</value>
+  </data>
+  <data name="DashboardBannedAccounts" xml:space="preserve">
+    <value>{0} blokeret</value>
+  </data>
+  <data name="DashboardNotAvailable" xml:space="preserve">
+    <value>Ikke tilgængelig</value>
+  </data>
+  <data name="DashboardOnlineHistory" xml:space="preserve">
+    <value>Spillere online de seneste 24 timer</value>
+  </data>
+  <data name="DashboardOnlineHistoryDescription" xml:space="preserve">
+    <value>Antal spillere online de seneste 24 timer. Lige nu {0}, højeste {1}, laveste {2}.</value>
+  </data>
+  <data name="DashboardSampleInterval" xml:space="preserve">
+    <value>måles hvert {0}. minut</value>
+  </data>
+  <data name="DashboardCollectingData" xml:space="preserve">
+    <value>Indsamler data. Historikken starter, når administrationspanelet åbnes.</value>
+  </data>
+  <data name="DashboardHoursAgo" xml:space="preserve">
+    <value>for {0} t. siden</value>
+  </data>
+  <data name="DashboardNow" xml:space="preserve">
+    <value>nu</value>
+  </data>
+  <data name="DashboardCurrent" xml:space="preserve">
+    <value>Nu</value>
+  </data>
+  <data name="DashboardPeak" xml:space="preserve">
+    <value>Højeste</value>
+  </data>
+  <data name="DashboardLow" xml:space="preserve">
+    <value>Laveste</value>
+  </data>
+  <data name="DashboardManageServers" xml:space="preserve">
+    <value>Administrér servere</value>
+  </data>
+  <data name="DashboardAdministratorsOnly" xml:space="preserve">
+    <value>Kun for administratorer</value>
+  </data>
+  <data name="DashboardUptime" xml:space="preserve">
+    <value>Oppetid</value>
+  </data>
+  <data name="DashboardUptimeValue" xml:space="preserve">
+    <value>{0} d. {1} t. {2} min.</value>
+  </data>
+  <data name="DashboardMemory" xml:space="preserve">
+    <value>Hukommelse</value>
+  </data>
+  <data name="DashboardMemoryValue" xml:space="preserve">
+    <value>{0:N0} MB i brug</value>
+  </data>
+  <data name="DashboardVersion" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="DashboardDatabase" xml:space="preserve">
+    <value>Database</value>
+  </data>
+  <data name="DashboardDatabaseConnected" xml:space="preserve">
+    <value>Forbundet</value>
+  </data>
+  <data name="DashboardDatabaseNotReachable" xml:space="preserve">
+    <value>Kan ikke nås</value>
+  </data>
+  <data name="DashboardConfigurationUpdates" xml:space="preserve">
+    <value>Opdateringer til konfigurationen</value>
+  </data>
+  <data name="DashboardUpdatesAvailable" xml:space="preserve">
+    <value>opdateringer er tilgængelige til din spilkonfiguration.</value>
+  </data>
+  <data name="DashboardNoUpdates" xml:space="preserve">
+    <value>Din spilkonfiguration er opdateret.</value>
+  </data>
+  <data name="DashboardReviewUpdates" xml:space="preserve">
+    <value>Se opdateringer</value>
+  </data>
+  <data name="DashboardQuickActions" xml:space="preserve">
+    <value>Genveje</value>
+  </data>
+  <data name="DashboardOpen" xml:space="preserve">
+    <value>Åbn</value>
+  </data>
+  <data name="Discord" xml:space="preserve">
+    <value>Discord</value>
+  </data>
+  <data name="AuditHistory" xml:space="preserve">
+    <value>Ændringshistorik</value>
+  </data>
+  <data name="Leaderboards" xml:space="preserve">
+    <value>Ranglister</value>
+  </data>
+  <data name="Inspect" xml:space="preserve">
+    <value>Undersøg</value>
+  </data>
+  <data name="EffectTimes" xml:space="preserve">
+    <value>Effekttider</value>
+  </data>
+</root>
