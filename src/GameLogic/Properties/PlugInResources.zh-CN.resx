@@ -713,7 +713,7 @@
     <value>测试活动聊天命令</value>
   </data>
   <data name="TestEventChatCommandPlugIn_Description" xml:space="preserve">
-    <value>处理聊天命令 '/testevent &lt;event&gt; [delay] [level]'。无需门票，将游戏管理员带入小游戏活动（ds, bc, cc, it, dg, ig）的私人测试。活动在延迟后开始（默认 2 分钟）；未指定等级时，使用与角色匹配的等级。</value>
+    <value>处理 '/testevent &lt;event&gt; [delay] [level]'。无需门票，将游戏管理员带入小游戏活动（ds, bc, cc, it, dg, ig）的私人测试。活动在延迟后开始（默认 2 分钟）；未指定等级时使用匹配的等级。</value>
   </data>
   <data name="StartBloodCastleEventChatCommandPlugIn_Name" xml:space="preserve">
     <value>开启血色城堡命令</value>
