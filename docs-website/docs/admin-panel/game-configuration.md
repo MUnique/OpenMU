@@ -70,6 +70,21 @@ This is where the values live which most server operators want to change:
   consumption
 * **Monsters** — whether the random moves of monsters are limited to the area
   around their spawn, see [Monster wandering](#monster-wandering)
+* **Items** — whether the level requirement of items counts the master level,
+  see [Level requirement of items](#level-requirement-of-items)
+
+### Level requirement of items
+
+With *Item Level Requirement Counts Master Level* (on by default), the level
+requirement of an item is held against the total level, the level plus the
+master level. A character with master levels may use items which ask for more
+than the maximum level. On servers with resets, a character keeps its master
+level after a reset, so with this setting it may use items above its level after
+the reset, too. Turn the setting off to hold the level requirement against the
+level alone. The game client always counts the master level, so with the setting
+off it may show an item as usable which the server refuses. The setting covers
+items only: the level requirements of skills, e.g. when learning a skill from a
+scroll, still compare the plain level.
 
 ### Monster wandering
 
@@ -151,6 +166,21 @@ Route `edit-config-grid/…CharacterClass/`
 
 Stat attributes and their growth per level, level requirements, the evolution
 path from one class to the next, the home map, and the stat point gain per level.
+
+### Maximum of the base stats
+
+A player can't add points to a stat above the *Maximum Value* of its attribute
+(game configuration, *Attributes*). The base strength, agility, vitality, energy
+and leadership have a maximum of 65000, because the clients keep them as
+unsigned 16-bit numbers: above 65535 they wrap around and the client shows and
+calculates with a small value. The mandatory update *Limit the base stats to
+65000* sets it in existing databases and keeps a lower maximum. It lowers a
+character's stat which is above 65000 to 65000 and gives the difference back
+as level up points, so no invested point is lost. A stat which is above a
+lower maximum of your own keeps its value, but takes no more points. A fruit
+isn't used up on a stat at its maximum, and adds at most the points up to it.
+The full unspent balance stays on the server. Clients using a 16-bit point
+balance field display at most 65535 on character and level updates.
 
 ## Skills
 
@@ -235,6 +265,11 @@ chance**, instead of the one of the crafting, so that a crafting gives some of
 its results as excellent items and others as normal items. The Lord's Mix of the
 castle siege uses the excellent option count table and the chance per result
 item, see [Castle Siege](../server-features/castle-siege.md#lords-mix).
+
+The **result item level table** decides the level of a result item, within the
+random minimum and maximum level of that result item; without the table, every
+level of that range is equally likely. The Season 6 fruit crafting uses it for
+fruits of level 0 to 4, where the higher levels are less likely.
 
 ### Item prices
 

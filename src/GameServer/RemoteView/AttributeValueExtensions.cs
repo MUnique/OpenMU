@@ -22,4 +22,14 @@ public static class AttributeValueExtensions
     {
         return (ushort)Math.Clamp(value, ushort.MinValue, ushort.MaxValue);
     }
+
+    /// <summary>
+    /// Converts an exact integer balance for a packet with an unsigned 16-bit field.
+    /// </summary>
+    /// <param name="value">The server-side amount.</param>
+    /// <returns>The largest amount the packet can represent, without altering the stored balance.</returns>
+    public static ushort ToUInt16Clamped(this int value)
+    {
+        return (ushort)Math.Clamp(value, ushort.MinValue, ushort.MaxValue);
+    }
 }

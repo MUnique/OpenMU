@@ -30,4 +30,10 @@
   <data name="LordsMixExcellentOptionCountDescription" xml:space="preserve">
     <value>领主合成的卓越结果物品的卓越属性数量：两个、三个或四个，概率相同。</value>
   </data>
+  <data name="FruitLevel" xml:space="preserve">
+    <value>果实等级</value>
+  </data>
+  <data name="FruitLevelDescription" xml:space="preserve">
+    <value>果实合成生成的果实等级，从0到4：等级越高越少见。</value>
+  </data>
 </root>

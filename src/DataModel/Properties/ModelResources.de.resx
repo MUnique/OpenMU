@@ -720,6 +720,12 @@
   <data name="GameConfiguration_ClampMoneyOnPickup_Caption" xml:space="preserve">
     <value>Geld beim Aufheben begrenzen</value>
   </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Caption" xml:space="preserve">
+    <value>Stufenanforderung von Gegenständen zählt die Meisterstufe</value>
+  </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Description" xml:space="preserve">
+    <value>Wenn aktiviert, wird die Stufenanforderung eines Gegenstands mit der Stufe plus der Meisterstufe verglichen, sodass Charaktere mit Meisterstufen Gegenstände über der maximalen Stufe benutzen können; auf Servern mit Resets zählt die Meisterstufe nach einem Reset weiter. Wenn deaktiviert, zählt nur die Stufe.</value>
+  </data>
   <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Caption" xml:space="preserve">
     <value>Zufällige Monsterbewegungen auf Spawn-Bereich begrenzen</value>
   </data>
@@ -1071,6 +1077,12 @@
   <data name="ItemCrafting_ItemCraftingHandlerClassName_Caption" xml:space="preserve">
     <value>Klassenname des Herstellungs-Handlers</value>
   </data>
+  <data name="ItemCrafting_IntroducedIn_Caption" xml:space="preserve">
+    <value>Eingeführt in</value>
+  </data>
+  <data name="ItemCrafting_IntroducedIn_Description" xml:space="preserve">
+    <value>Die Version des Originalspiels, in der diese Herstellung eingeführt wurde. Sie dient der Information.</value>
+  </data>
   <data name="ItemCrafting_SimpleCraftingSettings_Caption" xml:space="preserve">
     <value>Einfache Herstellungseinstellungen</value>
   </data>
@@ -1103,6 +1115,12 @@
   </data>
   <data name="ItemCraftingRequiredItem_FailResult_Caption" xml:space="preserve">
     <value>Ergebnis bei Fehlschlag</value>
+  </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Caption" xml:space="preserve">
+    <value>Stufe nach Fehlschlag</value>
+  </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Description" xml:space="preserve">
+    <value>Die Stufe des Gegenstands nach einer fehlgeschlagenen Kombination, wenn das Ergebnis bei Fehlschlag "Stufe gesenkt" ist.</value>
   </data>
   <data name="ItemCraftingRequiredItem_NpcPriceDivisor_Caption" xml:space="preserve">
     <value>NPC-Preisdivisor</value>
@@ -1968,6 +1986,12 @@
   <data name="MixResult_DisappearAndProtectReferencedItems_Description" xml:space="preserve">
     <value>Der Gegenstand verschwindet. Schlägt die Kombination fehl, bleiben die referenzierten Gegenstände (z.B. der Gegenstand einer Verbesserung) unverändert.</value>
   </data>
+  <data name="MixResult_LevelLowered_Caption" xml:space="preserve">
+    <value>Stufe gesenkt</value>
+  </data>
+  <data name="MixResult_LevelLowered_Description" xml:space="preserve">
+    <value>Der Gegenstand bleibt, aber seine Stufe wird auf die "Stufe nach Fehlschlag" des benötigten Gegenstands gesenkt.</value>
+  </data>
   <data name="ModelResourceProvider_TypeCaption" xml:space="preserve">
     <value>Modell-Ressourcenanbieter</value>
   </data>
@@ -2075,6 +2099,12 @@
   </data>
   <data name="MonsterSpawnArea_MaximumHealthOverride_Caption" xml:space="preserve">
     <value>Überschreibung des maximalen Lebens</value>
+  </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Caption" xml:space="preserve">
+    <value>Überschreibung der Respawn-Verzögerung</value>
+  </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Description" xml:space="preserve">
+    <value>Die Respawn-Verzögerung der Monster dieses Spawn-Bereichs. Wenn leer, gilt die Respawn-Verzögerung der Monster-Definition.</value>
   </data>
   <data name="NpcObjectKind_TypeCaption" xml:space="preserve">
     <value>NPC-Objektart</value>
@@ -3764,6 +3794,9 @@
   </data>
   <data name="SimpleCraftingSettings_ResultItemSocketCountTable_Caption" xml:space="preserve">
     <value>Tabelle der Sockelanzahl des Ergebnisses</value>
+  </data>
+  <data name="SimpleCraftingSettings_ResultItemLevelTable_Caption" xml:space="preserve">
+    <value>Tabelle der Stufe des Ergebnisses</value>
   </data>
   <data name="CastleSiegeConfiguration_LordsMixLimit_Caption" xml:space="preserve">
     <value>Lord's-Mix-Limit</value>

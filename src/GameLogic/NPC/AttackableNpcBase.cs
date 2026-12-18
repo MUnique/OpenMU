@@ -20,7 +20,6 @@ using MUnique.OpenMU.PlugIns;
 public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 {
     private const byte MaximumDropDistance = 2;
-    private const short IceSkillNumber = 7;
 
     private readonly IEventStateProvider? _eventStateProvider;
     private readonly IDropGenerator _dropGenerator;
@@ -109,6 +108,12 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         set => this._health.Assign(value);
     }
 
+    /// <summary>
+    /// Gets the delay after which this NPC respawns when it died.
+    /// The <see cref="MonsterSpawnArea.RespawnDelayOverride"/> of the spawn area takes precedence over the <see cref="MonsterDefinition.RespawnDelay"/>.
+    /// </summary>
+    public TimeSpan RespawnDelay => this.SpawnArea.RespawnDelayOverride ?? this.Definition.RespawnDelay;
+
     private bool ShouldRespawn => this.SpawnArea.SpawnTrigger == SpawnTrigger.Automatic
                                   || (this.SpawnArea.SpawnTrigger == SpawnTrigger.AutomaticDuringEvent && (this._eventStateProvider?.IsEventRunning ?? false))
                                   || (this.SpawnArea.SpawnTrigger == SpawnTrigger.AutomaticDuringWave && (this._eventStateProvider?.IsSpawnWaveActive(this.SpawnArea.WaveNumber) ?? false));
@@ -126,7 +131,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 
         if (attacker is Player player_
             && Rand.NextRandomBool(attacker.Attributes[Stats.CrystalSwordIceChance])
-            && player_.GameContext.Configuration.Skills.FirstOrDefault(s => s.Number == IceSkillNumber) is { } ice)
+            && player_.GameContext.Configuration.Skills.FirstOrDefault(s => s.Number == SkillConstants.Ice) is { } ice)
         {
             skill = new SkillEntry { Skill = ice };
         }
@@ -353,7 +358,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
             {
                 try
                 {
-                    await Task.Delay(this.Definition.RespawnDelay).ConfigureAwait(false);
+                    await Task.Delay(this.RespawnDelay).ConfigureAwait(false);
                     await this.RespawnAsync().ConfigureAwait(false);
                 }
                 catch (Exception ex)

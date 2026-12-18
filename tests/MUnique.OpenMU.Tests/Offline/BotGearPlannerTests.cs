@@ -304,5 +304,5 @@ public class BotGearPlannerTests
         => item.GetRequirements(this._configuration).Where(r => r.Attr == Stats.TotalStrength).Select(r => r.Value).DefaultIfEmpty(0).Max();
 
     private int LevelRequirement(ItemDefinition definition)
-        => Wear(definition, 0).GetRequirements(this._configuration).Where(r => r.Attr == Stats.Level).Select(r => r.Value).DefaultIfEmpty(0).Max();
+        => Wear(definition, 0).GetRequirements(this._configuration).Where(r => r.Attr == this._configuration.GetLevelRequirementAttribute()).Select(r => r.Value).DefaultIfEmpty(0).Max();
 }

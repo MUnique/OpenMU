@@ -4399,6 +4399,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Refuses the login of clients which don&apos;t send the configured serial, so players have to update to the current client release. Their client then shows that a new version of the game is required. The check is deactivated by default..
+        /// </summary>
+        public static string ClientSerialCheckFeaturePlugIn_Description {
+            get {
+                return ResourceManager.GetString("ClientSerialCheckFeaturePlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Client serial check.
+        /// </summary>
+        public static string ClientSerialCheckFeaturePlugIn_Name {
+            get {
+                return ResourceManager.GetString("ClientSerialCheckFeaturePlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Takes the guild master position from guild masters which weren&apos;t seen in the game for the configured days. It goes to the most senior active member; a guild without active members is dissolved. The check is deactivated by default..
         /// </summary>
         public static string GuildMasterInactivityPlugIn_Description {
@@ -4551,6 +4569,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
             }
         }
         
+        /// <summary>
+        ///   Looks up a localized string similar to Increases the player killer state of a player who killed another player, unless the kill is allowed..
+        /// </summary>
+        public static string PlayerKillerStatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("PlayerKillerStatePlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Player killer state.
+        /// </summary>
+        public static string PlayerKillerStatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("PlayerKillerStatePlugIn_Name", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Experience multiplier.
         /// </summary>

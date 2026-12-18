@@ -1288,6 +1288,7 @@ internal sealed class BasicModelConverter
         target.InfoRange = source.InfoRange;
         target.AreaSkillHitsPlayer = source.AreaSkillHitsPlayer;
         target.LimitMonsterRandomMovesToSpawnArea = source.LimitMonsterRandomMovesToSpawnArea;
+        target.ItemLevelRequirementCountsMasterLevel = source.ItemLevelRequirementCountsMasterLevel;
         target.MaximumInventoryMoney = source.MaximumInventoryMoney;
         target.MaximumVaultMoney = source.MaximumVaultMoney;
         target.ClampMoneyOnPickup = source.ClampMoneyOnPickup;
@@ -1913,6 +1914,7 @@ internal sealed class BasicModelConverter
         target.Number = source.Number;
         target.Name = source.Name;
         target.ItemCraftingHandlerClassName = source.ItemCraftingHandlerClassName;
+        target.IntroducedIn = source.IntroducedIn;
         target.SimpleCraftingSettings = (MUnique.OpenMU.DataModel.Configuration.ItemCrafting.SimpleCraftingSettings)this.ConvertObject(source.SimpleCraftingSettings)!;
         return target;
     }
@@ -1949,6 +1951,7 @@ internal sealed class BasicModelConverter
         target.MaximumAmount = source.MaximumAmount;
         target.SuccessResult = source.SuccessResult;
         target.FailResult = source.FailResult;
+        target.LevelAfterFail = source.LevelAfterFail;
         target.NpcPriceDivisor = source.NpcPriceDivisor;
         target.AddPercentage = source.AddPercentage;
         target.Reference = source.Reference;
@@ -2929,6 +2932,7 @@ internal sealed class BasicModelConverter
         target.SpawnTrigger = source.SpawnTrigger;
         target.WaveNumber = source.WaveNumber;
         target.MaximumHealthOverride = source.MaximumHealthOverride;
+        target.RespawnDelayOverride = source.RespawnDelayOverride;
         return target;
     }
 
@@ -3181,6 +3185,7 @@ internal sealed class BasicModelConverter
         target.ResultItemMaxExcOptionCount = source.ResultItemMaxExcOptionCount;
         target.ResultItemExcellentOptionCountTable = (MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(source.ResultItemExcellentOptionCountTable)!;
         target.ResultItemSocketCountTable = (MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(source.ResultItemSocketCountTable)!;
+        target.ResultItemLevelTable = (MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(source.ResultItemLevelTable)!;
         return target;
     }
 

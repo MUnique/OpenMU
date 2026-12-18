@@ -60,7 +60,7 @@ public class UpdateCharacterStatsExtendedPlugIn : IUpdateCharacterStatsPlugIn
                 MapId = ShortExtensions.ToUnsigned(map.Number),
                 CurrentExperience = (ulong)character.Experience,
                 ExperienceForNextLevel = (ulong)experienceForNextLevel,
-                LevelUpPoints = (ushort)Math.Max(0, character.LevelUpPoints),
+                LevelUpPoints = character.LevelUpPoints.ToUInt16Clamped(),
                 Strength = ClampTo16Bit(attributes[Stats.BaseStrength]),
                 Agility = ClampTo16Bit(attributes[Stats.BaseAgility]),
                 Vitality = ClampTo16Bit(attributes[Stats.BaseVitality]),

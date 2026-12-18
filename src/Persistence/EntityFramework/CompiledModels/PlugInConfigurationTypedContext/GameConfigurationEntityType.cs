@@ -21,7 +21,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForPlugInCon
                 "MUnique.OpenMU.Persistence.EntityFramework.Model.GameConfiguration",
                 typeof(MUnique.OpenMU.Persistence.EntityFramework.Model.GameConfiguration),
                 baseEntityType,
-                propertyCount: 34,
+                propertyCount: 35,
                 navigationCount: 1,
                 keyCount: 1);
 
@@ -169,6 +169,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForPlugInCon
                 sentinel: new TimeSpan(0, 0, 0, 0, 0));
             itemDropDuration.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
             itemDropDuration.AddAnnotation("Relational:DefaultValue", new TimeSpan(0, 0, 1, 0, 0));
+
+            var itemLevelRequirementCountsMasterLevel = runtimeEntityType.AddProperty(
+                "ItemLevelRequirementCountsMasterLevel",
+                typeof(bool),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("ItemLevelRequirementCountsMasterLevel", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<ItemLevelRequirementCountsMasterLevel>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: false);
+            itemLevelRequirementCountsMasterLevel.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
             var letterSendPrice = runtimeEntityType.AddProperty(
                 "LetterSendPrice",

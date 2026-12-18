@@ -300,7 +300,8 @@ internal static class LegacyItemExtensions
             return (totalAttribute, value);
         }
 
-        return (requirement.Attribute, minimumValue);
+        // Changed after commit 90a571100: the level requirement is held against the level plus the master level.
+        return (requirement.Attribute == Stats.Level ? Stats.TotalLevel : requirement.Attribute, minimumValue);
     }
 
     /// <summary>
