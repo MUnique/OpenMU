@@ -17,6 +17,7 @@ using MUnique.OpenMU.GameLogic.PlayerActions;
 using MUnique.OpenMU.GameLogic.PlayerActions.Character;
 using MUnique.OpenMU.GameLogic.PlayerActions.Party;
 using MUnique.OpenMU.GameLogic.PlayerActions.Trade;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Login;
 using MUnique.OpenMU.GameLogic.Views.NPC;
 using MUnique.OpenMU.GameLogic.Views.Trade;
@@ -290,6 +291,7 @@ public class RespawnCoordinatorTests
             Y2 = 10,
         });
 
+        player.GameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IAttackableGotKilledPlugIn>(new RespawnAfterDeathPlugIn());
         await player.KillInstantlyAsync().ConfigureAwait(false);
         Assert.Multiple(() =>
         {

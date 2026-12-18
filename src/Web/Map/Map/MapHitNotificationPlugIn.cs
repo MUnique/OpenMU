@@ -68,11 +68,11 @@ public class MapHitNotificationPlugIn : IAttackableGotHitPlugIn
     }
 
     /// <inheritdoc />
-    public void AttackableGotHit(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
+    public ValueTask AttackableGotHitAsync(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
     {
         if (Subscriptions.IsEmpty || attackable.CurrentMap?.Id is not { } mapId)
         {
-            return;
+            return ValueTask.CompletedTask;
         }
 
         foreach (var (subscription, _) in Subscriptions)
@@ -82,6 +82,8 @@ public class MapHitNotificationPlugIn : IAttackableGotHitPlugIn
                 subscription.Handler(attackable, attacker, hitInfo);
             }
         }
+
+        return ValueTask.CompletedTask;
     }
 
     private sealed class Subscription : IDisposable

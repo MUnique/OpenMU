@@ -29,7 +29,7 @@ using MUnique.OpenMU.GameLogic.PlugIns;
 public class ActorHitRecorderPlugIn : IAttackableGotHitPlugIn
 {
     /// <inheritdoc />
-    public void AttackableGotHit(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
+    public ValueTask AttackableGotHitAsync(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
     {
         if (attacker is ScriptedPlayer dealingActor && !ReferenceEquals(attacker, attackable))
         {
@@ -56,5 +56,7 @@ public class ActorHitRecorderPlugIn : IAttackableGotHitPlugIn
                 new ActorEventField("shield_damage", hitInfo.ShieldDamage),
                 new ActorEventField("attributes", hitInfo.Attributes.ToString()));
         }
+
+        return ValueTask.CompletedTask;
     }
 }

@@ -66,6 +66,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private readonly PlayerCombat _combat;
 
+    private readonly PlayerItemDurability _itemDurability;
+
     private readonly PlayerAppearanceData _appearanceData;
 
     private readonly ObserverToWorldViewAdapter _observerToWorldViewAdapter;
@@ -129,8 +131,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         this._summon = new PlayerSummon(this);
         this._storages = new PlayerStorages(this);
         this._mapTransitions = new PlayerMapTransitions(this, this._movement, this._summon);
-        this._respawnCoordinator = new RespawnCoordinator(this);
+        this._respawnCoordinator = new RespawnCoordinator(this, this._mapTransitions);
         this._combat = new PlayerCombat(this, this._summon, this._respawnCoordinator, this._mapTransitions);
+        this._itemDurability = new PlayerItemDurability(this);
 
         this.MagicEffectList = new MagicEffectsList(this);
         this._appearanceData = new PlayerAppearanceData(this);
@@ -828,15 +831,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     public ValueTask<HitInfo?> AttackByAsync(IAttacker attacker, SkillEntry? skill, bool isCombo, double damageFactor = 1.0, bool? isFinalStreakHit = null)
         => this._combat.AttackByAsync(attacker, skill, isCombo, damageFactor, isFinalStreakHit);
 
-    /// <summary>
-    /// Is called after the player successfully hit a target.
-    /// </summary>
-    /// <param name="targetDefense">The target's defense.</param>
-    /// <param name="skill">The attacking skill.</param>
-    /// <param name="target">The target player.</param>
-    public ValueTask AfterHitTargetAsync(float targetDefense, SkillEntry? skill, Player? target = null)
-        => this._combat.AfterHitTargetAsync(targetDefense, skill, target);
-
     /// <inheritdoc/>
     public ValueTask ApplyPoisonDamageAsync(IAttacker initialAttacker, uint damage)
         => this._combat.ApplyPoisonDamageAsync(initialAttacker, damage);
@@ -895,7 +889,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             // Only a completed respawn means that the player is at the requested gate; a deferred
             // attempt is retried with the same gate by the coordinator.
             return await this._respawnCoordinator
-                .RespawnAfterDeathAsync(this._mapTransitions, gate)
+                .RespawnAfterDeathAsync(gate)
                 .ConfigureAwait(false) == RespawnResult.Completed;
         }
 
@@ -1258,14 +1252,14 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// In other words, it's more like a weapon than a pet.
     /// </remarks>
     /// <param name="damage">The damage dealt.</param>
-    public ValueTask DecreaseRavenDurabilityAfterHitAsync(float damage) => this._combat.DecreaseRavenDurabilityAfterHitAsync(damage);
+    public ValueTask DecreaseRavenDurabilityAfterHitAsync(float damage) => this._itemDurability.DecreaseRavenDurabilityAfterHitAsync(damage);
 
     /// <summary>
     /// Decreases an item's durability and raises the <see cref="InventoryStorage.EquippedItemsChanged"/> event, if justified.
     /// </summary>
     /// <param name="item">The item.</param>
     /// <param name="decrement">The decrement.</param>
-    public ValueTask DecreaseItemDurabilityAsync(Item item, double decrement) => this._combat.DecreaseItemDurabilityAsync(item, decrement);
+    public ValueTask DecreaseItemDurabilityAsync(Item item, double decrement) => this._itemDurability.DecreaseItemDurabilityAsync(item, decrement);
 
     /// <summary>
     /// Clears <see cref="OpenedNpc"/> and ends any active <see cref="DialogSession"/>.
@@ -1651,6 +1645,12 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         => this._mapTransitions.RespawnWithPreparationAsync(gate, plan);
 
     /// <summary>
+    /// Schedules the respawn of the current life after a death. It doesn't wait for the respawn.
+    /// </summary>
+    internal void ScheduleRespawnAfterDeath()
+        => this._respawnCoordinator.ScheduleRespawnAfterDeath();
+
+    /// <summary>
     /// Closes any active interactions and prepares the player for forced placement.
     /// </summary>
     /// <param name="plan">The placement plan, including the callbacks which have to run under the state transition lock.</param>
@@ -1681,7 +1681,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <summary>
     /// Completes any pending death or deferred respawn after a map change finishes.
     /// </summary>
-    internal ValueTask CompleteMapChangeDeathAsync() => this._respawnCoordinator.CompleteMapChangeDeathAsync(this._mapTransitions);
+    internal ValueTask CompleteMapChangeDeathAsync() => this._respawnCoordinator.CompleteMapChangeDeathAsync();
 
     /// <summary>
     /// Completes a lethal hit that was deferred while changing map.
