@@ -130,7 +130,7 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
             var itemsOfGroup = activeItems.Where(i =>
                 ((group.AlwaysApplies && i.Definition!.PossibleItemSetGroups.Contains(group))
                  || i.ItemSetGroups.Any(ios => ios.ItemSetGroup == group))
-                && (group.SetLevel == 0 || i.Level >= group.SetLevel));
+                && (group.SetLevel == 0 || i.Level >= group.SetLevel)).ToList();
             var setMustBeComplete = group.MinimumItemCount == group.Items.Count;
             if (group.SetLevel > 0 && setMustBeComplete && itemsOfGroup.All(i => i.Level > group.SetLevel))
             {
@@ -150,9 +150,7 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
             if (setIsComplete)
             {
                 // Take all options when the set is complete
-                result = result.Concat(
-                    options.PossibleOptions
-                        .Select(o => o.PowerUpDefinition ?? throw Error.NotInitializedProperty(o, nameof(o.PowerUpDefinition))));
+                result = result.Concat(options.PossibleOptions.SelectMany(o => GetSetOptionPowerUps(o, itemsOfGroup)));
                 continue;
             }
 
@@ -161,13 +159,31 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
                 // Take the first n-1 options
                 result = result.Concat(options.PossibleOptions.OrderBy(o => o.Number)
                     .Take(itemCount - 1)
-                    .Select(o => o.PowerUpDefinition ?? throw Error.NotInitializedProperty(o, nameof(o.PowerUpDefinition))));
+                    .SelectMany(o => GetSetOptionPowerUps(o, itemsOfGroup)));
             }
         }
 
         result = result.Concat(this.GetOptionCombinationBonus(activeItems, gameConfiguration));
 
         return result.SelectMany(p => PowerUpWrapper.CreateByPowerUpDefinition(p, attributeSystem));
+    }
+
+    /// <summary>
+    /// Gets the power-ups of an option of an item set. An option with <see cref="LevelType.ItemLevel"/> applies once per item of the
+    /// set, with its level dependent option of the item's level, like the item level dependent options of an item. This lets a set
+    /// option grow with the levels of the equipped items of the set.
+    /// </summary>
+    private static IEnumerable<PowerUpDefinition> GetSetOptionPowerUps(IncreasableItemOption option, IReadOnlyCollection<Item> itemsOfGroup)
+    {
+        if (option.LevelType != LevelType.ItemLevel)
+        {
+            return [option.PowerUpDefinition ?? throw Error.NotInitializedProperty(option, nameof(option.PowerUpDefinition))];
+        }
+
+        return itemsOfGroup
+            .Select(item => option.LevelDependentOptions?.FirstOrDefault(o => o.Level == item.Level)?.PowerUpDefinition ?? option.PowerUpDefinition)
+            .Where(powerUp => powerUp?.Boost is not null)
+            .OfType<PowerUpDefinition>();
     }
 
     /// <summary>
