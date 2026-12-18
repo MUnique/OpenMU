@@ -72,7 +72,7 @@ public class PetDurabilityPlugIn : IAttackableGotHitPlugIn
 
         if (pet.Durability == 0.0)
         {
-            await this.HandleBrokenPetAsync(player, pet, definition, identifier, attributes).ConfigureAwait(false);
+            await this.HandleBrokenPetAsync(player, pet, identifier, attributes).ConfigureAwait(false);
         }
     }
 
@@ -81,14 +81,12 @@ public class PetDurabilityPlugIn : IAttackableGotHitPlugIn
     /// </summary>
     /// <param name="player">The player who owns the pet.</param>
     /// <param name="pet">The pet.</param>
-    /// <param name="definition">The definition of the pet.</param>
     /// <param name="identifier">The identifier of the pet.</param>
     /// <param name="attributes">The attributes of the player.</param>
     /// <returns>A task representing the asynchronous operation.</returns>
     private async ValueTask HandleBrokenPetAsync(
         Player player,
         Item pet,
-        ItemDefinition definition,
         ItemIdentifier identifier,
         ItemAwareAttributeSystem attributes)
     {
