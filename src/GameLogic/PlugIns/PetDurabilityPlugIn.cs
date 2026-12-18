@@ -99,7 +99,9 @@ public class PetDurabilityPlugIn : IAttackableGotHitPlugIn
             await player.DestroyInventoryItemAsync(pet).ConfigureAwait(false);
         }
 
-        if (CanLoseFlyingAbility(identifier, player, attributes))
+        // The death is announced after the hit plugins, so a lethal hit has already claimed the life.
+        // A dead player must not start a map change before the death is handled.
+        if (CanLoseFlyingAbility(identifier, player, attributes) && !player.Vitals.IsDeathOwned)
         {
             await this.HandleLostFlyingAbilityAsync(player).ConfigureAwait(false);
         }

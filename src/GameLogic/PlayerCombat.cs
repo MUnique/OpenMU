@@ -288,15 +288,14 @@ internal sealed class PlayerCombat
     /// <returns>A task representing the asynchronous operation.</returns>
     private async ValueTask NotifyDeathAsync(IAttacker? killer, LifeToken life)
     {
-        // The kill point is notified before the world observers: the RespawnAfterDeathPlugIn schedules
-        // the respawn there, so a failing observer or another plug-in can't leave the player dead
-        // without a respawn.
+        await this._player.ForEachWorldObserverAsync<IObjectGotKilledPlugIn>(p => p.ObjectGotKilledAsync(this._player, killer), true).ConfigureAwait(false);
+
+        // The kill point is notified after the world observers, as before: the death animation reaches
+        // the clients before the messages of plugins like PlayerKillerStatePlugIn.
         if (this._player.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotKilledPlugIn>() is { } plugInPoint)
         {
             await plugInPoint.AttackableGotKilledAsync(this._player, killer).ConfigureAwait(false);
         }
-
-        await this._player.ForEachWorldObserverAsync<IObjectGotKilledPlugIn>(p => p.ObjectGotKilledAsync(this._player, killer), true).ConfigureAwait(false);
 
         // TODO: Drop items
         if (life.Death is { } deathInformation)
