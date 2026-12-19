@@ -83,6 +83,43 @@ public class PartyServerSelectionReconnectTest
         });
     }
 
+    /// <summary>
+    /// When the plugin is disabled, leaving the game removes the member instead of keeping
+    /// an offline slot which could never be restored.
+    /// </summary>
+    [Test]
+    public async ValueTask DisabledPlugInRemovesMemberInsteadOfKeepingOfflineSlotAsync()
+    {
+        var gameContext = this.CreateGameContextWithAutoRejoinDisabled();
+        var master = await this.EnterWorldAsync(gameContext, PlayerTestHelper.CreateCharacter(gameContext)).ConfigureAwait(false);
+        master.SelectedCharacter!.Name = "Master";
+        var member = await this.EnterWorldAsync(gameContext, PlayerTestHelper.CreateCharacter(gameContext)).ConfigureAwait(false);
+        member.SelectedCharacter!.Name = "Member";
+        var other = await this.EnterWorldAsync(gameContext, PlayerTestHelper.CreateCharacter(gameContext)).ConfigureAwait(false);
+        other.SelectedCharacter!.Name = "Other";
+        var character = member.SelectedCharacter;
+
+        var party = gameContext.PartyManager.CreateParty();
+        await party.AddAsync(master).ConfigureAwait(false);
+        await party.AddAsync(member).ConfigureAwait(false);
+        await party.AddAsync(other).ConfigureAwait(false);
+
+        await new LogoutAction().LogoutAsync(member, LogoutType.BackToServerSelection).ConfigureAwait(false);
+        Assert.That(party.PartyList, Is.Not.Contains(member), "The member is removed on logout.");
+
+        await member.DisconnectAsync().ConfigureAwait(false);
+        var reconnected = await this.EnterWorldAsync(gameContext, character).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(party.PartyList, Has.Count.EqualTo(2));
+            Assert.That(party.PartyList, Is.Not.Contains(member));
+            Assert.That(party.PartyList, Is.Not.Contains(reconnected));
+            Assert.That(party.PartyList.Any(m => m is OfflinePartyMember), Is.False);
+            Assert.That(reconnected.Party, Is.Null);
+        });
+    }
+
     private async ValueTask<TestPlayer> EnterWorldAsync(IGameContext gameContext, Character character)
     {
         var player = new TestPlayer(gameContext);
@@ -95,6 +132,18 @@ public class PartyServerSelectionReconnectTest
         var gameContext = GameContextTestHelper.CreateGameContext();
         gameContext.PlugInManager.RegisterPlugInAtPlugInPoint<IPlayerStateChangedPlugIn>(new PartyAutoRejoinPlugIn());
         return gameContext;
+    }
+
+    private IGameContext CreateGameContextWithAutoRejoinDisabled()
+    {
+        return GameContextTestHelper.CreateGameContext(
+            [
+                new PlugInConfiguration
+                {
+                    TypeId = typeof(PartyAutoRejoinPlugIn).GUID,
+                    IsActive = false,
+                },
+            ]);
     }
 
     /// <summary>
