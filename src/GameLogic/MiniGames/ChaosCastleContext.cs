@@ -44,11 +44,13 @@ public sealed class ChaosCastleContext : MiniGameContext
     private const int MonsterKillPoints = 2;
     private const int PlayerKillPoints = 1;
 
+    private const int MonsterExplosionChancePercent = 25;
+
     private static readonly (int Min, int Max)[] BlowOutDistance =
     {
-        (3, 4),
-        (3, 4),
-        (2, 3),
+        (1, 2),
+        (1, 2),
+        (1, 1),
         (0, 1),
     };
 
@@ -283,8 +285,8 @@ public sealed class ChaosCastleContext : MiniGameContext
                 playerState.AddMonsterKill(MonsterKillPoints);
             }
 
-            // There is a 50 % chance, that a died monster explodes and moves players nearby(range 3) by one coordinate.
-            if (Rand.NextRandomBool(50))
+            // A died monster may explode, which pushes the players nearby (range 3) away by a few coordinates.
+            if (!Rand.NextRandomBool(MonsterExplosionChancePercent))
             {
                 return;
             }
