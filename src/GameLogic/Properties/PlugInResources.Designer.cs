@@ -3247,6 +3247,114 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Explosion chance (%).
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_ExplosionChancePercent_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_ExplosionChancePercent_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The chance in percent, that a died monster explodes and pushes the players nearby away. The default is 50. 0 turns the explosions off..
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_ExplosionChancePercent_Description {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_ExplosionChancePercent_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum push next to the monster.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push0Min_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push0Min_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maximum push next to the monster.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push0Max_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push0Max_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum push at distance 1.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push1Min_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push1Min_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maximum push at distance 1.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push1Max_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push1Max_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum push at distance 2.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push2Min_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push2Min_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maximum push at distance 2.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push2Max_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push2Max_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum push at distance 3.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push3Min_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push3Min_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maximum push at distance 3.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push3Max_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push3Max_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The chance of the explosions of died monsters in the Chaos Castle, and how far they push the players. The defaults are the values of the original game..
+        /// </summary>
+        public static string ChaosCastleExplosionFeaturePlugIn_Description {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionFeaturePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chaos Castle Explosions.
+        /// </summary>
+        public static string ChaosCastleExplosionFeaturePlugIn_Name {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionFeaturePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Chaos Castle event.
         /// </summary>
         public static string ChaosCastleStartPlugIn_Description {
