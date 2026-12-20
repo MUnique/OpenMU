@@ -10589,4 +10589,32 @@ public static class ConnectionExtensions
         }
 
         await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="FreePointsExtended" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="levelUpPoints">The level up points.</param>
+    /// <remarks>
+    /// Is sent by the server when: The available level up points are updated.
+    /// Causes reaction on client side: The full point balance is displayed by the client.
+    /// </remarks>
+    public static async ValueTask SendFreePointsExtendedAsync(this IConnection? connection, uint @levelUpPoints)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = FreePointsExtendedRef.Length;
+            var packet = new FreePointsExtendedRef(connection.Output.GetSpan(length)[..length]);
+            packet.LevelUpPoints = @levelUpPoints;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
     }}

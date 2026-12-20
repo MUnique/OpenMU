@@ -54,6 +54,10 @@ public class UpdateLevelExtendedPlugIn : IUpdateLevelPlugIn
             (ushort)selectedCharacter.UsedNegFruitPoints,
             selectedCharacter.GetMaximumFruitPoints()).ConfigureAwait(false);
 
+        await connection.SendFreePointsExtendedAsync(
+            (uint)Math.Max(0, selectedCharacter.LevelUpPoints))
+            .ConfigureAwait(false);
+
         await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.LevelUpCongrats), charStats[Stats.Level]).ConfigureAwait(false);
     }
 
