@@ -13,6 +13,30 @@ using MUnique.OpenMU.Web.Shared.Services;
 /// </summary>
 public partial class Plugins
 {
+    private bool _isDataLoading = true;
+    private Tab _activeTab = Tab.PlugIns;
+
+    /// <summary>
+    /// The tabs of the page.
+    /// </summary>
+    internal enum Tab
+    {
+        /// <summary>
+        /// The list of plug-ins.
+        /// </summary>
+        PlugIns,
+
+        /// <summary>
+        /// The data installed by plug-ins.
+        /// </summary>
+        InstalledData,
+
+        /// <summary>
+        /// The data and configurations whose plug-in is gone.
+        /// </summary>
+        Orphaned,
+    }
+
     /// <summary>
     /// Gets or sets the plug-in identifier.
     /// </summary>
@@ -21,6 +45,24 @@ public partial class Plugins
 
     [Inject]
     private PlugInController PlugInController { get; set; } = null!;
+
+    [Inject]
+    private PlugInDataController PlugInDataController { get; set; } = null!;
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync().ConfigureAwait(true);
+
+        try
+        {
+            await this.PlugInDataController.LoadDataAsync().ConfigureAwait(true);
+        }
+        finally
+        {
+            this._isDataLoading = false;
+        }
+    }
 
     /// <inheritdoc />
     protected override async Task OnParametersSetAsync()
@@ -37,6 +79,7 @@ public partial class Plugins
                 this.PlugInController.TypeFilter = string.Empty;
                 this.PlugInController.PointFilter = Guid.Empty;
                 this.PlugInController.ActiveFilter = PlugInActiveFilter.All;
+                this._activeTab = Tab.PlugIns;
 
                 if (plugin.ConfigurationType is { })
                 {

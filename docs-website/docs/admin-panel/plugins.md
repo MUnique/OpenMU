@@ -13,9 +13,13 @@ chat commands, periodic tasks, item crafting, quest logic, and much more. Each
 plugin implements an **extension point** (a plugin interface), and the server
 picks the plugins which are active for the client version it is serving.
 
-This page lists every plugin the server knows and lets you turn it on and off.
+This page has three tabs: **Plugins** for the list, **Plug-in data** for
+installed data sources, and **Orphaned** for data and rows whose plugin is no
+longer present. The Plugins tab is shown first.
 
-## The list
+## Plugins tab
+
+### The list
 
 | Column | Meaning |
 |---|---|
@@ -51,15 +55,14 @@ the same plugin can behave differently for different clients.
 The custom plugin configuration can also contain a *custom plugin source*, which
 is how a plugin can be adapted without rebuilding the server.
 
-## Plug-in data
+## Plug-in data tab
 
 Some feature plugins own configuration data, for example a merchant with its
 shop items and spawn. Their plugins declare a data source which creates missing
 rows, adopts rows of existing databases by their natural key, and never
 overwrites values on install.
 
-Below the plugin list, the **Plug-in data** table shows each installed data
-source with its data version and the number of owned rows by entity type.
+The **Plug-in data** tab shows each installed data source with its data version and the number of owned rows by entity type.
 **Reset to defaults** applies the defaults to the owned rows, keeps their
 identifiers, and resets the settings of the plugin to their defaults. It also
 removes extra rows from collections which belong to a row owned by the plugin,
@@ -75,9 +78,9 @@ the data. After activating a plugin or resetting or deleting plug-in data, the
 page shows a restart hint; restart the game servers to apply the changes to
 running servers.
 
-### Orphaned
+## Orphaned tab
 
-The **Orphaned** section lists data and rows whose plugin is no longer present:
+The **Orphaned** tab lists data and rows whose plugin is no longer present:
 
 * registry entries of removed plug-ins with their row counts, which can be
 deleted (blocked when another installed plugin depends on the data, with the

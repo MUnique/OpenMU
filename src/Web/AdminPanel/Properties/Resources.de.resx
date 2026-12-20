@@ -3054,6 +3054,9 @@
   <data name="Help" xml:space="preserve">
     <value>Hilfe</value>
   </data>
+  <data name="Plugins" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
   <data name="PlugInData" xml:space="preserve">
     <value>Plugin-Daten</value>
   </data>
