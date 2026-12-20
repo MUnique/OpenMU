@@ -40,7 +40,7 @@ public static class PlugInDataSourceDiscovery
                 if (type.IsAbstract
                     || type.IsInterface
                     || !typeof(IPlugInDataSource).IsAssignableFrom(type)
-                    || type.GetConstructor(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null) is null)
+                    || type.GetConstructor(Type.EmptyTypes) is null)
                 {
                     continue;
                 }

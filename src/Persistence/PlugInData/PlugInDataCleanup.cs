@@ -4,7 +4,6 @@
 
 namespace MUnique.OpenMU.Persistence;
 
-using System.Reflection;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 using MUnique.OpenMU.DataModel.Configuration;
@@ -89,17 +88,12 @@ internal sealed class PlugInDataCleanup(
         return removedEntries;
     }
 
-    private static ValueTask DeleteEntityAsync(IContext context, object entity)
+    private static async ValueTask DeleteEntityAsync(IContext context, object entity)
     {
-        var method = typeof(PlugInDataCleanup)
-            .GetMethod(nameof(DeleteTypedEntityAsync), BindingFlags.Static | BindingFlags.NonPublic)!
+        var method = typeof(IContext)
+            .GetMethod(nameof(IContext.DeleteAsync))!
             .MakeGenericMethod(entity.GetType());
-        return (ValueTask)method.Invoke(null, [context, entity])!;
-    }
-
-    private static async ValueTask DeleteTypedEntityAsync<T>(IContext context, T entity)
-        where T : class
-    {
-        await context.DeleteAsync(entity).ConfigureAwait(false);
+        var result = (ValueTask<bool>)method.Invoke(context, [entity])!;
+        await result.ConfigureAwait(false);
     }
 }

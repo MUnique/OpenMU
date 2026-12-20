@@ -20,9 +20,9 @@ using MUnique.OpenMU.PlugIns;
 public sealed class PlugInTypeCatalog
 {
     private readonly object _lock = new();
+    private readonly Dictionary<string, Type?> _entityTypes = new(StringComparer.Ordinal);
     private Dictionary<Guid, Type> _plugInTypes = [];
     private Dictionary<Guid, Type> _updateTypes = [];
-    private Dictionary<string, Type?> _entityTypes = new(StringComparer.Ordinal);
     private int _assemblyCount = -1;
 
     /// <summary>

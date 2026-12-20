@@ -4,7 +4,6 @@
 
 namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 
-using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.DataModel.Configuration;
@@ -569,12 +568,22 @@ internal class PlugInDataServiceTest
         public List<string> Messages { get; } = [];
 
         public IDisposable? BeginScope<TState>(TState state)
-            where TState : notnull => null;
+            where TState : notnull
+        {
+            _ = state;
+            return null;
+        }
 
-        public bool IsEnabled(LogLevel logLevel) => true;
+        public bool IsEnabled(LogLevel logLevel)
+        {
+            _ = logLevel;
+            return true;
+        }
 
         public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
         {
+            _ = logLevel;
+            _ = eventId;
             this.Messages.Add(formatter(state, exception));
         }
     }
@@ -585,7 +594,11 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration) => true;
+        public bool IsApplicable(GameConfiguration configuration)
+        {
+            _ = configuration;
+            return true;
+        }
 
         public ValueTask DefineAsync(IPlugInDataScope scope)
         {
@@ -628,7 +641,11 @@ internal class PlugInDataServiceTest
 
         public bool Applicable { get; set; }
 
-        public bool IsApplicable(GameConfiguration configuration) => this.Applicable;
+        public bool IsApplicable(GameConfiguration configuration)
+        {
+            _ = configuration;
+            return this.Applicable;
+        }
 
         public ValueTask DefineAsync(IPlugInDataScope scope)
         {
@@ -662,7 +679,11 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration) => true;
+        public bool IsApplicable(GameConfiguration configuration)
+        {
+            _ = configuration;
+            return true;
+        }
 
         public ValueTask DefineAsync(IPlugInDataScope scope)
         {
@@ -703,8 +724,16 @@ internal class PlugInDataServiceTest
 
         public IEnumerable<Guid> DependsOn => [TestPlugInId];
 
-        public bool IsApplicable(GameConfiguration configuration) => true;
+        public bool IsApplicable(GameConfiguration configuration)
+        {
+            _ = configuration;
+            return true;
+        }
 
-        public ValueTask DefineAsync(IPlugInDataScope scope) => default;
+        public ValueTask DefineAsync(IPlugInDataScope scope)
+        {
+            _ = scope;
+            return default;
+        }
     }
 }

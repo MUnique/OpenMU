@@ -61,7 +61,7 @@ internal static class ConfigurationGraphReferences
             .Where(id => id != Guid.Empty)
             .ToHashSet();
         var visited = new HashSet<object>(ReferenceEqualityComparer.Instance);
-        Visit(configuration, targetObjects, targetIds, visited, isRoot: true);
+        Visit(configuration, targetObjects, targetIds, visited);
     }
 
     private static bool IsTarget(object candidate, IReadOnlySet<object> targets, IReadOnlySet<Guid> targetIds)
@@ -74,8 +74,7 @@ internal static class ConfigurationGraphReferences
         object current,
         IReadOnlySet<object> targets,
         IReadOnlySet<Guid> targetIds,
-        HashSet<object> visited,
-        bool isRoot)
+        HashSet<object> visited)
     {
         if (!visited.Add(current))
         {
@@ -107,7 +106,7 @@ internal static class ConfigurationGraphReferences
                 {
                     if (item is not null && !IsTarget(item, targets, targetIds))
                     {
-                        Visit(item, targets, targetIds, visited, isRoot: false);
+                        Visit(item, targets, targetIds, visited);
                     }
                 }
             }
@@ -120,7 +119,11 @@ internal static class ConfigurationGraphReferences
             }
             else if (!IsScalar(property.PropertyType))
             {
-                Visit(value, targets, targetIds, visited, isRoot: false);
+                Visit(value, targets, targetIds, visited);
+            }
+            else
+            {
+                // Scalar values cannot reference the deleted rows.
             }
         }
     }

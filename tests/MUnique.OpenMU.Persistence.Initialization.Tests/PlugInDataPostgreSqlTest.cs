@@ -251,7 +251,11 @@ internal class PlugInDataPostgreSqlTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration) => true;
+        public bool IsApplicable(GameConfiguration configuration)
+        {
+            _ = configuration;
+            return true;
+        }
 
         public ValueTask DefineAsync(IPlugInDataScope scope)
         {

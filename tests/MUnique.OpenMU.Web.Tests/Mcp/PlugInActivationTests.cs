@@ -20,7 +20,7 @@ using MUnique.OpenMU.Web.AdminPanel.Operations;
 [TestFixture]
 public sealed class PlugInActivationTests
 {
-    private static readonly Guid PlugInId = typeof(ActivationPlugin).GUID;
+    private static readonly Guid TestPlugInId = typeof(ActivationPlugin).GUID;
 
     /// <summary>Activating a plugin installs its data and records the ownership in the same save.</summary>
     [Test]
@@ -33,7 +33,7 @@ public sealed class PlugInActivationTests
         var confirmations = new AdminChangeConfirmation(TimeProvider.System);
         var writes = CreateWrites(provider, source.Object, new ActivationDataSource(fail: false), audit, confirmations);
 
-        var preview = await writes.SetActiveAsync(PlugInId, true, false, null, default).ConfigureAwait(false);
+        var preview = await writes.SetActiveAsync(TestPlugInId, true, false, null, default).ConfigureAwait(false);
         Assert.That(preview["restartRequired"]!.GetValue<bool>(), Is.True);
 
         using (var context = provider.CreateNewContext())
@@ -42,17 +42,17 @@ public sealed class PlugInActivationTests
             Assert.That(beforeApply.Items.Any(item => item.Group == ActivationDataSource.Group && item.Number == ActivationDataSource.Number), Is.False);
         }
 
-        await writes.SetActiveAsync(PlugInId, true, true, preview["confirmationToken"]!.GetValue<string>(), default).ConfigureAwait(false);
+        await writes.SetActiveAsync(TestPlugInId, true, true, preview["confirmationToken"]!.GetValue<string>(), default).ConfigureAwait(false);
 
         using (var context = provider.CreateNewContext())
         {
             var installedConfiguration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
             var ownership = (await context.GetAsync<PlugInDataOwnership>().ConfigureAwait(false)).Single();
             var installation = (await context.GetAsync<PlugInDataInstallation>().ConfigureAwait(false)).Single();
-            Assert.That(installedConfiguration.PlugInConfigurations.Single(entry => entry.TypeId == PlugInId).IsActive, Is.True);
+            Assert.That(installedConfiguration.PlugInConfigurations.Single(entry => entry.TypeId == TestPlugInId).IsActive, Is.True);
             Assert.That(installedConfiguration.Items.Single(item => item.Group == ActivationDataSource.Group).Number, Is.EqualTo(ActivationDataSource.Number));
-            Assert.That(ownership.PlugInId, Is.EqualTo(PlugInId));
-            Assert.That(installation.PlugInId, Is.EqualTo(PlugInId));
+            Assert.That(ownership.PlugInId, Is.EqualTo(TestPlugInId));
+            Assert.That(installation.PlugInId, Is.EqualTo(TestPlugInId));
         }
 
         source.Verify(s => s.InvalidateAsync(), Times.Once);
@@ -70,9 +70,9 @@ public sealed class PlugInActivationTests
         var confirmations = new AdminChangeConfirmation(TimeProvider.System);
         var writes = CreateWrites(provider, source.Object, new ActivationDataSource(fail: true), audit, confirmations);
 
-        var preview = await writes.SetActiveAsync(PlugInId, true, false, null, default).ConfigureAwait(false);
+        var preview = await writes.SetActiveAsync(TestPlugInId, true, false, null, default).ConfigureAwait(false);
         Assert.ThrowsAsync<InvalidOperationException>(async () =>
-            await writes.SetActiveAsync(PlugInId, true, true, preview["confirmationToken"]!.GetValue<string>(), default).ConfigureAwait(false));
+            await writes.SetActiveAsync(TestPlugInId, true, true, preview["confirmationToken"]!.GetValue<string>(), default).ConfigureAwait(false));
 
         using var context = provider.CreateNewContext();
         Assert.That(await context.GetAsync<PlugInDataInstallation>().ConfigureAwait(false), Is.Empty);
@@ -111,7 +111,7 @@ public sealed class PlugInActivationTests
         using var context = provider.CreateNewContext();
         var configuration = context.CreateNew<GameConfiguration>();
         var plugInConfiguration = context.CreateNew<PlugInConfiguration>();
-        plugInConfiguration.TypeId = PlugInId;
+        plugInConfiguration.TypeId = TestPlugInId;
         plugInConfiguration.IsActive = false;
         configuration.PlugInConfigurations.Add(plugInConfiguration);
         await context.SaveChangesAsync().ConfigureAwait(false);
@@ -138,11 +138,15 @@ public sealed class PlugInActivationTests
 
         public const short Number = 902;
 
-        public Guid PlugInId => PlugInActivationTests.PlugInId;
+        public Guid PlugInId => TestPlugInId;
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration) => true;
+        public bool IsApplicable(GameConfiguration configuration)
+        {
+            _ = configuration;
+            return true;
+        }
 
         public ValueTask DefineAsync(IPlugInDataScope scope)
         {
