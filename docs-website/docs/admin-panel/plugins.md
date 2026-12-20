@@ -62,7 +62,8 @@ shop items and spawn. Their plugins declare a data source which creates missing
 rows, adopts rows of existing databases by their natural key, and never
 overwrites values on install.
 
-The **Plug-in data** tab shows each installed data source with its data version and the number of owned rows by entity type.
+The **Plug-in data** tab shows each installed data source with its data
+version and the number of owned rows by entity type.
 **Reset to defaults** applies the defaults to the owned rows, keeps their
 identifiers, and resets the settings of the plugin to their defaults. It also
 removes extra rows from collections which belong to a row owned by the plugin,
