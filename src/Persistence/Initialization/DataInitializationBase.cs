@@ -14,7 +14,6 @@ using MUnique.OpenMU.GameLogic.MiniGames.Kanturu;
 using MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
 using MUnique.OpenMU.GameLogic.PlayerShopCurrencies;
 using MUnique.OpenMU.GameLogic.PlugIns;
-using MUnique.OpenMU.GameLogic.PlugIns.InitialItems;
 using MUnique.OpenMU.GameLogic.PlugIns.PeriodicTasks;
 using MUnique.OpenMU.GameLogic.Resets;
 using MUnique.OpenMU.GameServer.MessageHandler;
@@ -30,8 +29,8 @@ using MUnique.OpenMU.PlugIns;
 public abstract class DataInitializationBase : IDataInitializationPlugIn
 {
     private readonly IPersistenceContextProvider _persistenceContextProvider;
-
     private readonly ILoggerFactory _loggerFactory;
+    private readonly IPlugInConfigurationDefaults _plugInConfigurationDefaults = new PlugInConfigurationDefaults();
     private GameConfiguration? _gameConfiguration;
     private IContext? _context;
 
@@ -147,64 +146,7 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
             plugInConfiguration.IsActive = !plugInType.IsAssignableTo(typeof(IDisabledByDefault));
             this.GameConfiguration.PlugInConfigurations.Add(plugInConfiguration);
 
-            if (plugInType.GetInterfaces().Contains(typeof(ISupportDefaultCustomConfiguration)))
-            {
-                this.CreateDefaultPlugInConfiguration(plugInType, plugInConfiguration, referenceHandler);
-            }
-
-            if (plugInType == typeof(BlessJewelConsumeHandlerPlugIn))
-            {
-                var config = new BlessJewelConsumeHandlerPlugInConfiguration
-                {
-                    MaximumLevel = 5,
-                    MinimumLevel = 0,
-                    SuccessRatePercentage = 100,
-                    SuccessRateBonusWithLuckPercentage = 0,
-                    ResetToLevel0WhenFailMinLevel = 0,
-                };
-
-                if (this.GameConfiguration.Items.FirstOrDefault(item => item is { Group: 13, Number: 37 }) is { } fenrir)
-                {
-                    config.RepairTargetItems.Add(fenrir);
-                }
-
-                plugInConfiguration.SetConfiguration(config, referenceHandler);
-            }
-
-            if (plugInType == typeof(PlayerShopCurrenciesFeaturePlugIn))
-            {
-                // The default configuration of the plug-in can't reference the items, because it's created without a game configuration.
-                plugInConfiguration.SetConfiguration(this.CreatePlayerShopCurrenciesConfiguration(), referenceHandler);
-            }
-
-            if (plugInType == typeof(InitialItemsPlugIn))
-            {
-                // The default configuration of the plug-in can't reference the items, because it's created without a game configuration.
-                plugInConfiguration.SetConfiguration(DefaultInitialItems.Create(this.GameConfiguration), referenceHandler);
-            }
-
-            if (plugInType.IsAssignableTo(typeof(NpcTalkPlugInBase)))
-            {
-                // The default configuration of the plug-in can't reference the NPC, because it's created without a game configuration.
-                var npcTalkPlugIn = (NpcTalkPlugInBase)Activator.CreateInstance(plugInType)!;
-                plugInConfiguration.SetConfiguration(npcTalkPlugIn.CreateDefaultConfig(this.GameConfiguration), referenceHandler);
-            }
-
-            if (plugInType == typeof(DoppelgangerFeaturePlugIn))
-            {
-                // The default configuration of the plug-in can't reference the monsters of the
-                // event, because it's created without a game configuration.
-                plugInConfiguration.SetConfiguration(DoppelgangerEventDefinition.CreateDefault(this.GameConfiguration), referenceHandler);
-            }
-
-            if (plugInType == typeof(KanturuStartPlugIn))
-            {
-                // The default configuration of the plug-in can't reference the monsters of the
-                // event, because it's created without a game configuration.
-                var config = KanturuStartConfiguration.Default;
-                config.EventDefinition = KanturuEventDefinition.CreateDefault(this.GameConfiguration);
-                plugInConfiguration.SetConfiguration(config, referenceHandler);
-            }
+            this.CreateDefaultPlugInConfiguration(plugInType, plugInConfiguration, referenceHandler);
 
             // We don't move the player anymore by his request. This was usually requested after a player performed a skill.
             // However, it adds way for cheaters to move through the map.
@@ -224,6 +166,17 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
         await this.AddAllUpdateEntriesAsync(plugInManager).ConfigureAwait(false);
 
         await this.Context.SaveChangesAsync().ConfigureAwait(false);
+        var dataLogger = this._loggerFactory.CreateLogger<PlugInDataService>();
+        var dataSources = PlugInDataSourceDiscovery.Discover(
+            this.GameConfiguration.PlugInConfigurations,
+            (exception, assemblyName) => dataLogger.LogWarning(exception, "Could not load external plug-in assembly {AssemblyName}.", assemblyName));
+        await new PlugInDataService(
+                this._persistenceContextProvider,
+                dataSources,
+                dataLogger,
+                this._plugInConfigurationDefaults)
+            .InstallActiveAsync()
+            .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -231,36 +184,14 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
     /// </summary>
     protected abstract void CreateGameClientDefinition();
 
-    private PlayerShopCurrenciesConfiguration CreatePlayerShopCurrenciesConfiguration()
-    {
-        var configuration = new PlayerShopCurrenciesConfiguration();
-        ItemIdentifier[] jewels =
-        [
-            ItemConstants.JewelOfBless,
-            ItemConstants.JewelOfSoul,
-            ItemConstants.JewelOfChaos,
-            ItemConstants.JewelOfCreation,
-            ItemConstants.JewelOfLife,
-        ];
-
-        foreach (var jewel in jewels)
-        {
-            if (this.GameConfiguration.Items.FirstOrDefault(item => item.Group == jewel.Group && item.Number == jewel.Number) is { } definition)
-            {
-                configuration.PriceItems.Add(definition);
-            }
-        }
-
-        return configuration;
-    }
-
     private void CreateDefaultPlugInConfiguration(Type plugInType, PlugInConfiguration plugInConfiguration, ReferenceHandler referenceHandler)
     {
         try
         {
-            var plugin = (ISupportDefaultCustomConfiguration)Activator.CreateInstance(plugInType)!;
-            var defaultConfig = plugin.CreateDefaultConfig();
-            plugInConfiguration.SetConfiguration(defaultConfig, referenceHandler);
+            if (this._plugInConfigurationDefaults.CreateDefaultConfiguration(plugInType, this.GameConfiguration) is { } defaultConfig)
+            {
+                plugInConfiguration.SetConfiguration(defaultConfig, referenceHandler);
+            }
         }
         catch (Exception ex)
         {
@@ -281,7 +212,7 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
             return;
         }
 
-        await NewDatabaseUpdates.InstallAsync(this.Context, this.GameConfiguration, updates).ConfigureAwait(false);
+        await NewDatabaseUpdates.InstallAsync(this.Context, updates).ConfigureAwait(false);
 
         var updateState = this.Context.CreateNew<ConfigurationUpdateState>();
         updateState.InitializationKey = this.Key;

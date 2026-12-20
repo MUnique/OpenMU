@@ -691,4 +691,28 @@ Nível: {2} - {3}</value>
   <data name="DeactivatePlugInQuestion" xml:space="preserve">
     <value>Deseja desativar o plugin "{0}"?</value>
   </data>
+  <data name="ResetPlugInDataTitle" xml:space="preserve">
+    <value>Redefinir para os padrões</value>
+  </data>
+  <data name="ResetPlugInDataQuestion" xml:space="preserve">
+    <value>Redefinir os dados de {0}? As personalizações das linhas pertencentes serão perdidas.</value>
+  </data>
+  <data name="DeleteOrphanedPlugInDataTitle" xml:space="preserve">
+    <value>Excluir dados órfãos</value>
+  </data>
+  <data name="DeleteOrphanedPlugInDataQuestion" xml:space="preserve">
+    <value>Excluir os dados órfãos de {0}?</value>
+  </data>
+  <data name="DeleteOrphanedPlugInConfigurationsTitle" xml:space="preserve">
+    <value>Excluir configurações órfãs de plugins</value>
+  </data>
+  <data name="DeleteOrphanedPlugInConfigurationsQuestion" xml:space="preserve">
+    <value>Excluir todas as linhas de configuração órfãs de plugins?</value>
+  </data>
+  <data name="DeleteOrphanedConfigurationUpdatesTitle" xml:space="preserve">
+    <value>Excluir atualizações de configuração órfãs</value>
+  </data>
+  <data name="DeleteOrphanedConfigurationUpdatesQuestion" xml:space="preserve">
+    <value>Excluir todas as linhas de atualização de configuração órfãs?</value>
+  </data>
 </root>

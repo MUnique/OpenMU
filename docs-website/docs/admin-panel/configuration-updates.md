@@ -86,17 +86,14 @@ A new database already contains the changes of OpenMU's own updates, because the
 initialization creates the current configuration. It therefore marks them as
 applied, and this page starts empty.
 
-Plugins can bring configuration updates too, for example one which adds the
-plugin's own item. Their changes are not part of OpenMU's initialization, so such
-an update declares `RunsOnNewDatabase`, and a new database applies it right away,
-after the updates it depends on. On an existing database it is listed here like
-any other update.
+Plugins with their own configuration data do not use configuration updates.
+Instead, they implement a plug-in data source (`IPlugInDataSource`). A new
+database, and an existing database at startup, installs the data of active
+data sources right away, in dependency order. You can reset that data
+on the [Plugins page](plugins.md#plug-in-data).
 
-An optional update of that kind is not applied on a new database: it is listed
-here as pending, as on an existing database, so you decide whether to apply it.
-The same goes for the updates which would be applied and depend on it. Their
-dependencies are checked when you apply them, so an optional plugin update with a
-missing dependency doesn't stop the creation of a new database.
+Configuration updates stay the place for corrections of core data, and for
+extending already released updates with a new version.
 
 ## Preconditions
 

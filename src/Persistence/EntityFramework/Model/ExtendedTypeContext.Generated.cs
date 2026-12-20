@@ -97,6 +97,8 @@ public class ExtendedTypeContext : Microsoft.EntityFrameworkCore.DbContext
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.MonsterAttribute>();
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.MonsterDefinition>();
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.MonsterSpawnArea>();
+        modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.PlugInDataInstallation>();
+        modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.PlugInDataOwnership>();
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.RageSkillSettings>();
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.Rectangle>();
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.Skill>();

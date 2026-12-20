@@ -51,7 +51,7 @@ public sealed class ConfigurationPostgreSqlTests
         var executor = AdminOperationTestServices.CreateExecutor(audit: audit);
         var confirmations = new AdminChangeConfirmation(TimeProvider.System);
         var settings = new AdminWriteSettings { ReadOnly = false };
-        var plugins = new PluginWriteOperations(provider, source, new PlugInManager([], NullLoggerFactory.Instance, null, null), executor, confirmations, settings);
+        var plugins = new PluginWriteOperations(provider, source, new PlugInManager([], NullLoggerFactory.Instance, null, null), new PlugInDataService(provider, []), executor, confirmations, settings);
         var writes = new ConfigurationWriteOperations(provider, source, executor, confirmations, settings, audit, plugins);
         var reads = new ConfigurationReadOperations(source, Mock.Of<IAdminReadModel>(), provider);
         var tasks = new ConfigurationTaskOperations(source, writes, executor, provider);

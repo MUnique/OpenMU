@@ -3223,4 +3223,49 @@
   <data name="InitialItemsCantExpire" xml:space="preserve">
     <value>This item can't expire, so it's given without expiration: like in the cash shop, only an item which is equipped, isn't consumed, and can be dropped or sold to an NPC once it expired can be time-limited.</value>
   </data>
+  <data name="Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="PlugInData" xml:space="preserve">
+    <value>Plug-in data</value>
+  </data>
+  <data name="DataVersion" xml:space="preserve">
+    <value>Data version</value>
+  </data>
+  <data name="InstalledAt" xml:space="preserve">
+    <value>Installed at</value>
+  </data>
+  <data name="OwnedRows" xml:space="preserve">
+    <value>Owned rows</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="Orphaned" xml:space="preserve">
+    <value>Orphaned</value>
+  </data>
+  <data name="OrphanedPlugInData" xml:space="preserve">
+    <value>Orphaned plug-in data</value>
+  </data>
+  <data name="RemovedPlugIn" xml:space="preserve">
+    <value>Removed plug-in</value>
+  </data>
+  <data name="OrphanedPlugInConfigurations" xml:space="preserve">
+    <value>Orphaned plug-in configurations</value>
+  </data>
+  <data name="DeleteAll" xml:space="preserve">
+    <value>Delete all</value>
+  </data>
+  <data name="PlugInTypeId" xml:space="preserve">
+    <value>Plug-in type ID</value>
+  </data>
+  <data name="UpdateKey" xml:space="preserve">
+    <value>Update key</value>
+  </data>
+  <data name="PlugInDataRestartHint" xml:space="preserve">
+    <value>Restart the game servers to apply the plug-in data changes to running servers.</value>
+  </data>
+  <data name="OrphanedConfigurationUpdates" xml:space="preserve">
+    <value>Orphaned configuration updates</value>
+  </data>
 </root>

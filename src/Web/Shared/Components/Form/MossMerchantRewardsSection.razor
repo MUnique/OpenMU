@@ -17,7 +17,7 @@
                          @bind-Value="this.Configuration.Price" min="0" max="@int.MaxValue" />
         </div>
 
-        <div class="card mb-3" @key="this._resetCount">
+        <div class="card mb-3" @key="this.DefaultsKey">
             <h5 class="card-header">@PlugInResources.MossMerchantConfiguration_Defaults_Caption</h5>
             <div class="card-body">
                 <div class="form-text mb-2">@PlugInResources.MossMerchantConfiguration_Defaults_Description</div>
@@ -28,7 +28,7 @@
             </div>
         </div>
 
-        <MossRewardGroupTable @key="this._resetCount" @bind-Value="this.Configuration.RewardGroups"
+        <MossRewardGroupTable @key="this.RewardGroupsKey" @bind-Value="this.Configuration.RewardGroups"
                               Label="@PlugInResources.MossMerchantConfiguration_RewardGroups_Caption" />
 
         <button type="button" class="btn btn-outline-danger" @onclick="this.OnResetToDefaultsAsync">

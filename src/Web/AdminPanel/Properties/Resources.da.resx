@@ -603,4 +603,49 @@
   <data name="EffectTimes" xml:space="preserve">
     <value>Effekttider</value>
   </data>
+  <data name="Help" xml:space="preserve">
+    <value>Hjælp</value>
+  </data>
+  <data name="PlugInData" xml:space="preserve">
+    <value>Plugin-data</value>
+  </data>
+  <data name="DataVersion" xml:space="preserve">
+    <value>Dataversion</value>
+  </data>
+  <data name="InstalledAt" xml:space="preserve">
+    <value>Installeret</value>
+  </data>
+  <data name="OwnedRows" xml:space="preserve">
+    <value>Ejede rækker</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>Nulstil til standard</value>
+  </data>
+  <data name="Orphaned" xml:space="preserve">
+    <value>Forældreløs</value>
+  </data>
+  <data name="OrphanedPlugInData" xml:space="preserve">
+    <value>Forældreløse plugin-data</value>
+  </data>
+  <data name="RemovedPlugIn" xml:space="preserve">
+    <value>Fjernet plugin</value>
+  </data>
+  <data name="OrphanedPlugInConfigurations" xml:space="preserve">
+    <value>Forældreløse plugin-konfigurationer</value>
+  </data>
+  <data name="DeleteAll" xml:space="preserve">
+    <value>Slet alle</value>
+  </data>
+  <data name="PlugInTypeId" xml:space="preserve">
+    <value>Plugin-type-ID</value>
+  </data>
+  <data name="UpdateKey" xml:space="preserve">
+    <value>Opdateringsnøgle</value>
+  </data>
+  <data name="PlugInDataRestartHint" xml:space="preserve">
+    <value>Genstart spilleserverne for at anvende ændringerne af plugin-data på kørende servere.</value>
+  </data>
+  <data name="OrphanedConfigurationUpdates" xml:space="preserve">
+    <value>Forældreløse konfigurationsopdateringer</value>
+  </data>
 </root>

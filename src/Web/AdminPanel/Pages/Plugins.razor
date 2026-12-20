@@ -34,7 +34,7 @@
                 @if (!string.IsNullOrWhiteSpace(item.PlugInDescription))
                 {
                     <details class="small mt-1">
-                        <summary class="text-primary" style="cursor: pointer">Help</summary>
+                        <summary class="text-primary" style="cursor: pointer">@Resources.Help</summary>
                         <MarkedText Marked=@this.PlugInController.NameFilter Text=@item.PlugInDescription />
                     </details>
                 }
@@ -66,3 +66,10 @@
         </TableFooter>
     </DataTable>
 </div>
+
+@if (this.PlugInController.RequiresRestart)
+{
+    <div class="alert alert-warning" role="alert">@Resources.PlugInDataRestartHint</div>
+}
+
+<PlugInDataSection />

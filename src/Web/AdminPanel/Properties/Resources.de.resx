@@ -3051,5 +3051,49 @@
   </data>
   <data name="InvalidNumber" xml:space="preserve">
     <value>Gib gültige Zahlen ein.</value>
+  <data name="Help" xml:space="preserve">
+    <value>Hilfe</value>
+  </data>
+  <data name="PlugInData" xml:space="preserve">
+    <value>Plugin-Daten</value>
+  </data>
+  <data name="DataVersion" xml:space="preserve">
+    <value>Datenversion</value>
+  </data>
+  <data name="InstalledAt" xml:space="preserve">
+    <value>Installiert am</value>
+  </data>
+  <data name="OwnedRows" xml:space="preserve">
+    <value>Eigene Zeilen</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>Auf Standard zurücksetzen</value>
+  </data>
+  <data name="Orphaned" xml:space="preserve">
+    <value>Verwaist</value>
+  </data>
+  <data name="OrphanedPlugInData" xml:space="preserve">
+    <value>Verwaiste Plugin-Daten</value>
+  </data>
+  <data name="RemovedPlugIn" xml:space="preserve">
+    <value>Entferntes Plugin</value>
+  </data>
+  <data name="OrphanedPlugInConfigurations" xml:space="preserve">
+    <value>Verwaiste Plugin-Konfigurationen</value>
+  </data>
+  <data name="DeleteAll" xml:space="preserve">
+    <value>Alle löschen</value>
+  </data>
+  <data name="PlugInTypeId" xml:space="preserve">
+    <value>Plugin-Typ-ID</value>
+  </data>
+  <data name="UpdateKey" xml:space="preserve">
+    <value>Aktualisierungsschlüssel</value>
+  </data>
+  <data name="PlugInDataRestartHint" xml:space="preserve">
+    <value>Starte die Spielserver neu, um die Änderungen an den Plugin-Daten auf laufenden Servern anzuwenden.</value>
+  </data>
+  <data name="OrphanedConfigurationUpdates" xml:space="preserve">
+    <value>Verwaiste Konfigurationsaktualisierungen</value>
   </data>
 </root>

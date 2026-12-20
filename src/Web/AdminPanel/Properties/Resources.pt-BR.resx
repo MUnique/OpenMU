@@ -2803,4 +2803,49 @@
   <data name="Quests" xml:space="preserve">
     <value>Missões</value>
   </data>
+  <data name="Help" xml:space="preserve">
+    <value>Ajuda</value>
+  </data>
+  <data name="PlugInData" xml:space="preserve">
+    <value>Dados do plugin</value>
+  </data>
+  <data name="DataVersion" xml:space="preserve">
+    <value>Versão dos dados</value>
+  </data>
+  <data name="InstalledAt" xml:space="preserve">
+    <value>Instalado em</value>
+  </data>
+  <data name="OwnedRows" xml:space="preserve">
+    <value>Linhas pertencentes</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>Redefinir para os padrões</value>
+  </data>
+  <data name="Orphaned" xml:space="preserve">
+    <value>Órfãos</value>
+  </data>
+  <data name="OrphanedPlugInData" xml:space="preserve">
+    <value>Dados órfãos de plugins</value>
+  </data>
+  <data name="RemovedPlugIn" xml:space="preserve">
+    <value>Plugin removido</value>
+  </data>
+  <data name="OrphanedPlugInConfigurations" xml:space="preserve">
+    <value>Configurações órfãs de plugins</value>
+  </data>
+  <data name="DeleteAll" xml:space="preserve">
+    <value>Excluir todos</value>
+  </data>
+  <data name="PlugInTypeId" xml:space="preserve">
+    <value>ID do tipo de plugin</value>
+  </data>
+  <data name="UpdateKey" xml:space="preserve">
+    <value>Chave de atualização</value>
+  </data>
+  <data name="PlugInDataRestartHint" xml:space="preserve">
+    <value>Reinicie os servidores de jogo para aplicar as alterações dos dados do plugin nos servidores em execução.</value>
+  </data>
+  <data name="OrphanedConfigurationUpdates" xml:space="preserve">
+    <value>Atualizações de configuração órfãs</value>
+  </data>
 </root>

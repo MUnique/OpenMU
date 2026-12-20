@@ -29,6 +29,7 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     private readonly PluginWriteOperations _operations;
     private readonly IToastService _toast;
     private readonly NavigationManager _navigationManager;
+    private readonly LoadingOverlayService _loadingService;
 
     private Guid _pointFilter;
     private string _nameFilter = string.Empty;
@@ -44,9 +45,11 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     /// <param name="operations">The shared authorized plugin operations.</param>
     /// <param name="toast">The error presentation service.</param>
     /// <param name="navigationManager">The navigation manager.</param>
-    public PlugInController(IDataSource<GameConfiguration> dataSource, IModalService modalService, IPersistenceContextProvider persistenceContextProvider, PluginWriteOperations operations, IToastService toast, NavigationManager navigationManager)
+    /// <param name="loadingService">The loading overlay service.</param>
+    public PlugInController(IDataSource<GameConfiguration> dataSource, IModalService modalService, IPersistenceContextProvider persistenceContextProvider, PluginWriteOperations operations, IToastService toast, NavigationManager navigationManager, LoadingOverlayService loadingService)
     {
         this._navigationManager = navigationManager;
+        this._loadingService = loadingService;
         this._dataSource = dataSource;
         this._modalService = modalService;
         this._persistenceContextProvider = persistenceContextProvider;
@@ -56,6 +59,11 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
 
     /// <inheritdoc />
     public event EventHandler? DataChanged;
+
+    /// <summary>
+    /// Gets a value indicating whether a restart is required to apply the activation change to running game servers.
+    /// </summary>
+    public bool RequiresRestart { get; private set; }
 
     /// <summary>
     /// Gets or sets the name filter.
@@ -328,6 +336,7 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     {
         try
         {
+            using var loading = this._loadingService.ShowLoadingIndicator();
             var referenceResolver = new ByDataSourceReferenceHandler(this._dataSource);
             var serialized = new PlugInConfiguration();
             serialized.SetConfiguration(configuration, referenceResolver);

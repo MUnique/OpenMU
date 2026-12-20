@@ -9446,5 +9446,141 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
                 return ResourceManager.GetString("InitialItemsCantExpire", resourceCulture);
             }
         }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Help.
+        /// </summary>
+        public static string Help {
+            get {
+                return ResourceManager.GetString("Help", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plug-in data.
+        /// </summary>
+        public static string PlugInData {
+            get {
+                return ResourceManager.GetString("PlugInData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Data version.
+        /// </summary>
+        public static string DataVersion {
+            get {
+                return ResourceManager.GetString("DataVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Installed at.
+        /// </summary>
+        public static string InstalledAt {
+            get {
+                return ResourceManager.GetString("InstalledAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Owned rows.
+        /// </summary>
+        public static string OwnedRows {
+            get {
+                return ResourceManager.GetString("OwnedRows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset to defaults.
+        /// </summary>
+        public static string ResetToDefaults {
+            get {
+                return ResourceManager.GetString("ResetToDefaults", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Orphaned.
+        /// </summary>
+        public static string Orphaned {
+            get {
+                return ResourceManager.GetString("Orphaned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Orphaned plug-in data.
+        /// </summary>
+        public static string OrphanedPlugInData {
+            get {
+                return ResourceManager.GetString("OrphanedPlugInData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Removed plug-in.
+        /// </summary>
+        public static string RemovedPlugIn {
+            get {
+                return ResourceManager.GetString("RemovedPlugIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Orphaned plug-in configurations.
+        /// </summary>
+        public static string OrphanedPlugInConfigurations {
+            get {
+                return ResourceManager.GetString("OrphanedPlugInConfigurations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete all.
+        /// </summary>
+        public static string DeleteAll {
+            get {
+                return ResourceManager.GetString("DeleteAll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plug-in type ID.
+        /// </summary>
+        public static string PlugInTypeId {
+            get {
+                return ResourceManager.GetString("PlugInTypeId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Update key.
+        /// </summary>
+        public static string UpdateKey {
+            get {
+                return ResourceManager.GetString("UpdateKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restart the game servers to apply the plug-in data changes to running servers..
+        /// </summary>
+        public static string PlugInDataRestartHint {
+            get {
+                return ResourceManager.GetString("PlugInDataRestartHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Orphaned configuration updates.
+        /// </summary>
+        public static string OrphanedConfigurationUpdates {
+            get {
+                return ResourceManager.GetString("OrphanedConfigurationUpdates", resourceCulture);
+            }
+        }
     }
 }

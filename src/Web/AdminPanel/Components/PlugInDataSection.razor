@@ -1,0 +1,135 @@
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+@if (this._isLoading)
+{
+    <p><em>@Resources.Loading</em></p>
+}
+else
+{
+    @if (this.Controller.RequiresRestart)
+    {
+        <div class="alert alert-warning" role="alert">@Resources.PlugInDataRestartHint</div>
+    }
+
+    @if (this.Controller.InstalledData.Count > 0)
+    {
+        <h2>@Resources.PlugInData</h2>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th class="col-3">@Resources.PluginName</th>
+                        <th class="col-1">@Resources.DataVersion</th>
+                        <th class="col-2">@Resources.InstalledAt</th>
+                        <th class="col-3">@Resources.OwnedRows</th>
+                        <th class="col-3">@Resources.Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var status in this.Controller.InstalledData)
+                    {
+                        <tr>
+                            <td>@status.Name</td>
+                            <td>@status.DataVersion</td>
+                            <td class="text-nowrap">@FormatTimestamp(status.InstalledAt)</td>
+                            <td>@FormatRowCounts(status.RowCounts)</td>
+                            <td class="text-nowrap">
+                                <button type="button" class="btn btn-warning" @onclick="async () => { await this.Controller.ResetDataAsync(status); this.StateHasChanged(); }">@Resources.ResetToDefaults</button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    @if (this.Controller.OrphanedData.Count > 0 || this.Controller.OrphanedPlugInConfigurations.Count > 0 || this.Controller.OrphanedConfigurationUpdates.Count > 0)
+    {
+        <h2>@Resources.Orphaned</h2>
+        @if (this.Controller.OrphanedData.Count > 0)
+        {
+            <h3>@Resources.OrphanedPlugInData</h3>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th class="col-3">@Resources.RemovedPlugIn</th>
+                            <th class="col-1">@Resources.DataVersion</th>
+                            <th class="col-2">@Resources.InstalledAt</th>
+                            <th class="col-3">@Resources.OwnedRows</th>
+                            <th class="col-3">@Resources.Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var orphan in this.Controller.OrphanedData)
+                        {
+                            <tr>
+                                <td title="@orphan.PlugInId">@orphan.Name</td>
+                                <td>@orphan.DataVersion</td>
+                                <td class="text-nowrap">@FormatTimestamp(orphan.InstalledAt)</td>
+                                <td>@FormatRowCounts(orphan.RowCounts)</td>
+                                <td class="text-nowrap">
+                                    <button type="button" class="btn btn-danger" @onclick="async () => { await this.Controller.DeleteOrphanDataAsync(orphan); this.StateHasChanged(); }">@Resources.Delete</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (this.Controller.OrphanedPlugInConfigurations.Count > 0)
+        {
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0">@Resources.OrphanedPlugInConfigurations</h3>
+                <button type="button" class="btn btn-danger" @onclick="async () => { await this.Controller.DeleteOrphanedPlugInConfigurationsAsync(); this.StateHasChanged(); }">@Resources.DeleteAll</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th class="col-4">@Resources.PlugInTypeId</th>
+                            <th>@Resources.Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in this.Controller.OrphanedPlugInConfigurations)
+                        {
+                            <tr>
+                                <td><code>@row.Id</code></td>
+                                <td>@row.Name</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (this.Controller.OrphanedConfigurationUpdates.Count > 0)
+        {
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <h3 class="mb-0">@Resources.OrphanedConfigurationUpdates</h3>
+                <button type="button" class="btn btn-danger" @onclick="async () => { await this.Controller.DeleteOrphanedConfigurationUpdatesAsync(); this.StateHasChanged(); }">@Resources.DeleteAll</button>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th class="col-4">@Resources.UpdateKey</th>
+                            <th>@Resources.Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in this.Controller.OrphanedConfigurationUpdates)
+                        {
+                            <tr>
+                                <td><code>@row.Id</code></td>
+                                <td>@row.Name</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    }
+}

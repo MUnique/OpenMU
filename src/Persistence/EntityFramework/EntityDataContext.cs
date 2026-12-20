@@ -130,6 +130,8 @@ public class EntityDataContext : ExtendedTypeContext
         });
         modelBuilder.Entity<ConfigurationUpdate>().Apply();
         modelBuilder.Entity<ConfigurationUpdateState>();
+        modelBuilder.Entity<PlugInDataInstallation>().Apply();
+        modelBuilder.Entity<PlugInDataOwnership>().Apply();
         modelBuilder.Entity<SystemConfiguration>();
 
         modelBuilder.Entity<PowerUpDefinitionValue>().Apply();

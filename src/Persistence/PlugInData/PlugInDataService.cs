@@ -1,0 +1,559 @@
+// <copyright file="PlugInDataService.cs" company="MUnique">
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+// </copyright>
+
+namespace MUnique.OpenMU.Persistence;
+
+using System.Threading;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using MUnique.OpenMU.DataModel.Configuration;
+
+/// <summary>
+/// Installs, resets and deletes the configuration data of plug-ins, and lists orphaned data.
+/// </summary>
+public sealed class PlugInDataService
+{
+    private readonly IPersistenceContextProvider _contextProvider;
+    private readonly IReadOnlyDictionary<Guid, IPlugInDataSource> _dataSources;
+    private readonly ILogger<PlugInDataService> _logger;
+    private readonly PlugInTypeCatalog _typeCatalog;
+    private readonly PlugInDataRegistry _registry;
+    private readonly PlugInDataCleanup _cleanup;
+    private readonly PlugInConfigurationReset _configurationReset;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PlugInDataService"/> class.
+    /// </summary>
+    /// <param name="contextProvider">The persistence context provider.</param>
+    /// <param name="dataSources">The known data sources.</param>
+    /// <param name="logger">The logger.</param>
+    /// <param name="configurationDefaults">Creates the default custom configurations of plug-ins.</param>
+    /// <param name="typeCatalog">The catalog used to resolve plug-in types.</param>
+    public PlugInDataService(
+        IPersistenceContextProvider contextProvider,
+        IEnumerable<IPlugInDataSource> dataSources,
+        ILogger<PlugInDataService>? logger = null,
+        IPlugInConfigurationDefaults? configurationDefaults = null,
+        PlugInTypeCatalog? typeCatalog = null)
+    {
+        this._contextProvider = contextProvider;
+        this._dataSources = dataSources.GroupBy(dataSource => dataSource.PlugInId).ToDictionary(group => group.Key, group => group.First());
+        this._logger = logger ?? NullLogger<PlugInDataService>.Instance;
+        this._typeCatalog = typeCatalog ?? new PlugInTypeCatalog();
+        this._registry = new PlugInDataRegistry();
+        this._cleanup = new PlugInDataCleanup(this._typeCatalog, this._logger);
+        this._configurationReset = new PlugInConfigurationReset(
+            this._typeCatalog,
+            configurationDefaults ?? DefaultPlugInConfigurationDefaults.Instance);
+    }
+
+    /// <summary>
+    /// Determines whether a data source is registered for the specified plug-in.
+    /// </summary>
+    /// <param name="plugInId">The plug-in identifier.</param>
+    /// <returns><c>true</c> if a data source is registered; otherwise, <c>false</c>.</returns>
+    public bool HasDataSource(Guid plugInId) => this._dataSources.ContainsKey(plugInId);
+
+    /// <summary>
+    /// Installs the data of all active, applicable plug-ins which are not installed in the current data version.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The plug-ins whose data was installed.</returns>
+    public async ValueTask<IReadOnlyList<Guid>> InstallActiveAsync(CancellationToken cancellationToken = default)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        var configuration = (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        if (configuration is null)
+        {
+            return [];
+        }
+
+        var activePlugInIds = configuration.PlugInConfigurations
+            .Where(plugInConfiguration => plugInConfiguration.IsActive)
+            .Select(plugInConfiguration => plugInConfiguration.TypeId)
+            .ToHashSet();
+        var roots = this._dataSources.Values
+            .Where(dataSource => activePlugInIds.Contains(dataSource.PlugInId) && dataSource.IsApplicable(configuration))
+            .ToList();
+        if (roots.Count == 0)
+        {
+            return [];
+        }
+
+        var ordered = this.OrderWithDependencies(roots, configuration);
+        var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
+        var result = new List<Guid>();
+        foreach (var dataSource in ordered)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (session.Installations.TryGetValue(dataSource.PlugInId, out var installation)
+                && installation.DataVersion >= dataSource.DataVersion)
+            {
+                continue;
+            }
+
+            await this.InstallInSessionAsync(context, configuration, dataSource, session, cancellationToken).ConfigureAwait(false);
+            result.Add(dataSource.PlugInId);
+        }
+
+        if (result.Count > 0)
+        {
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Installs the data of the specified plug-in, or updates it to the current data version.
+    /// </summary>
+    /// <param name="plugInId">The identifier of the plug-in.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    public async ValueTask InstallAsync(Guid plugInId, CancellationToken cancellationToken = default)
+    {
+        if (!this._dataSources.TryGetValue(plugInId, out var dataSource))
+        {
+            throw new InvalidOperationException($"No data source is registered for plug-in {plugInId}.");
+        }
+
+        using var context = this._contextProvider.CreateNewContext();
+        var configuration = await GetConfigurationAsync(context, cancellationToken).ConfigureAwait(false);
+        if (!dataSource.IsApplicable(configuration))
+        {
+            return;
+        }
+
+        var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
+        var ordered = this.OrderWithDependencies([dataSource], configuration);
+        foreach (var dependency in ordered)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var isTarget = dependency.PlugInId == plugInId;
+            if (!isTarget
+                && session.Installations.TryGetValue(dependency.PlugInId, out var installation)
+                && installation.DataVersion >= dependency.DataVersion)
+            {
+                continue;
+            }
+
+            await this.InstallInSessionAsync(context, configuration, dependency, session, cancellationToken).ConfigureAwait(false);
+        }
+
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Installs the data of the specified plug-in and its dependencies in the given context, without saving it.
+    /// </summary>
+    /// <remarks>
+    /// The caller owns the context and its transaction. This allows activating a plug-in and installing its data
+    /// in one unit of work.
+    /// </remarks>
+    /// <param name="context">The persistence context.</param>
+    /// <param name="configuration">The game configuration of the context.</param>
+    /// <param name="plugInId">The identifier of the plug-in.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The plug-ins whose data was installed.</returns>
+    public async ValueTask<IReadOnlyList<Guid>> InstallInContextAsync(
+        IContext context,
+        GameConfiguration configuration,
+        Guid plugInId,
+        CancellationToken cancellationToken = default)
+    {
+        if (!this._dataSources.TryGetValue(plugInId, out var dataSource))
+        {
+            throw new InvalidOperationException($"No data source is registered for plug-in {plugInId}.");
+        }
+
+        if (!dataSource.IsApplicable(configuration))
+        {
+            return [];
+        }
+
+        var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
+        var ordered = this.OrderWithDependencies([dataSource], configuration);
+        var result = new List<Guid>();
+        foreach (var dependency in ordered)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var isTarget = dependency.PlugInId == plugInId;
+            if (!isTarget
+                && session.Installations.TryGetValue(dependency.PlugInId, out var installation)
+                && installation.DataVersion >= dependency.DataVersion)
+            {
+                continue;
+            }
+
+            await this.InstallInSessionAsync(context, configuration, dependency, session, cancellationToken).ConfigureAwait(false);
+            result.Add(dependency.PlugInId);
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Resets the data and custom configuration of the specified plug-in to their defaults, keeping the identifiers of
+    /// owned rows.
+    /// </summary>
+    /// <remarks>
+    /// Rows of collections owned by the plug-in which are not part of the defaults are removed. Rows in collections
+    /// of core rows, for example the spawns of a core map, are left untouched because those collections may also
+    /// contain rows of other plug-ins or of the server owner.
+    /// </remarks>
+    /// <param name="plugInId">The identifier of the plug-in.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The task.</returns>
+    public async ValueTask ResetAsync(Guid plugInId, CancellationToken cancellationToken = default)
+    {
+        if (!this._dataSources.TryGetValue(plugInId, out var dataSource))
+        {
+            throw new InvalidOperationException($"No data source is registered for plug-in {plugInId}.");
+        }
+
+        using var context = this._contextProvider.CreateNewContext();
+        var configuration = await GetConfigurationAsync(context, cancellationToken).ConfigureAwait(false);
+        if (!dataSource.IsApplicable(configuration))
+        {
+            return;
+        }
+
+        var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
+        var ownership = session.Ownership.Where(entry => entry.PlugInId == plugInId).ToList();
+        var scope = new PlugInDataScope(context, configuration, plugInId, ownership, reset: true, allOwnershipEntries: session.Ownership);
+        await dataSource.DefineAsync(scope).ConfigureAwait(false);
+        session.AddOwnership(scope.NewOwnershipEntries);
+        var staleCount = await this.CleanupStaleAsync(context, configuration, scope, session, cancellationToken).ConfigureAwait(false);
+        await scope.RemoveUnownedRowsAsync(cancellationToken).ConfigureAwait(false);
+
+        if (configuration.PlugInConfigurations.FirstOrDefault(configurationEntry => configurationEntry.TypeId == plugInId) is { } plugInConfiguration)
+        {
+            this._configurationReset.Reset(plugInConfiguration, plugInId, configuration);
+        }
+
+        this._registry.UpsertInstallation(context, session.Installations, dataSource, this._typeCatalog);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        this.LogReport(plugInId, "reset", scope, staleCount);
+    }
+
+    /// <summary>
+    /// Deletes all rows owned by the specified plug-in, in reverse creation order.
+    /// </summary>
+    /// <param name="plugInId">The identifier of the plug-in.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <exception cref="PlugInDataDependencyException">An installed plug-in depends on the data of the specified plug-in.</exception>
+    public async ValueTask DeleteAsync(Guid plugInId, CancellationToken cancellationToken = default)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
+        var installations = (await context.GetAsync<PlugInDataInstallation>(cancellationToken).ConfigureAwait(false)).ToList();
+        var dependents = this._dataSources.Values
+            .Where(dataSource => dataSource.DependsOn.Contains(plugInId))
+            .Where(dataSource => installations.Any(installation => installation.PlugInId == dataSource.PlugInId))
+            .Select(dataSource => dataSource.PlugInId)
+            .ToList();
+        if (dependents.Count > 0)
+        {
+            throw new PlugInDataDependencyException(plugInId, dependents);
+        }
+
+        var configuration = (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        var ownership = session.Ownership.Where(entry => entry.PlugInId == plugInId).ToList();
+        var removedEntries = await this._cleanup.DeleteOwnedRowsAsync(context, configuration, ownership, cancellationToken).ConfigureAwait(false);
+        if (removedEntries.Count == ownership.Count)
+        {
+            foreach (var installation in installations.Where(entry => entry.PlugInId == plugInId))
+            {
+                await context.DeleteAsync(installation).ConfigureAwait(false);
+            }
+        }
+
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Gets the installed data of the registered, applicable data sources with the counts of their owned rows.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The installed data statuses.</returns>
+    public async ValueTask<IReadOnlyList<PlugInDataStatus>> GetInstalledAsync(CancellationToken cancellationToken = default)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        var configuration = (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        if (configuration is null)
+        {
+            return [];
+        }
+
+        var snapshot = await this._registry.LoadAsync(context, cancellationToken).ConfigureAwait(false);
+        return snapshot.Installations
+            .Where(installation => this._dataSources.TryGetValue(installation.PlugInId, out var dataSource)
+                                   && dataSource.IsApplicable(configuration))
+            .GroupBy(installation => installation.PlugInId)
+            .Select(group => group.OrderByDescending(installation => installation.InstalledAt).First())
+            .OrderBy(installation => installation.Name)
+            .Select(installation => new PlugInDataStatus(
+                installation.PlugInId,
+                installation.Name,
+                installation.DataVersion,
+                installation.InstalledAt,
+                PlugInDataRegistry.CountByEntityType(snapshot.Ownership, installation.PlugInId)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Gets the orphaned data of plug-ins whose data source is not registered anymore.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The orphaned installations with the counts of their owned rows.</returns>
+    public async ValueTask<IReadOnlyList<PlugInDataOrphan>> GetOrphanedAsync(CancellationToken cancellationToken = default)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        var snapshot = await this._registry.LoadAsync(context, cancellationToken).ConfigureAwait(false);
+        return snapshot.Installations
+            .Where(installation => !this._dataSources.ContainsKey(installation.PlugInId))
+            .GroupBy(installation => installation.PlugInId)
+            .Select(group => group.OrderByDescending(installation => installation.InstalledAt).First())
+            .OrderBy(installation => installation.Name)
+            .Select(installation => new PlugInDataOrphan(
+                installation.PlugInId,
+                installation.Name,
+                installation.DataVersion,
+                installation.InstalledAt,
+                PlugInDataRegistry.CountByEntityType(snapshot.Ownership, installation.PlugInId)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Gets the plug-in configurations whose plug-in type is not registered.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The orphaned plug-in configurations.</returns>
+    public async ValueTask<IReadOnlyList<PlugInOrphanedRow>> GetOrphanedPlugInConfigurationsAsync(CancellationToken cancellationToken = default)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        var configuration = (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        if (configuration is null)
+        {
+            return [];
+        }
+
+        var knownIds = this._typeCatalog.GetKnownPlugInIds();
+        return configuration.PlugInConfigurations
+            .Where(plugInConfiguration => !knownIds.Contains(plugInConfiguration.TypeId))
+            .Select(plugInConfiguration => new PlugInOrphanedRow(plugInConfiguration.TypeId, plugInConfiguration.TypeId.ToString()))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Gets the configuration updates whose update plug-in type is not registered.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The orphaned configuration updates.</returns>
+    public async ValueTask<IReadOnlyList<PlugInOrphanedRow>> GetOrphanedConfigurationUpdatesAsync(CancellationToken cancellationToken = default)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        var updates = await context.GetAsync<ConfigurationUpdate>(cancellationToken).ConfigureAwait(false);
+        var knownIds = this._typeCatalog.GetKnownUpdateIds();
+        return updates
+            .Where(update => !knownIds.Contains(update.Key))
+            .Select(update => new PlugInOrphanedRow(update.Key, GetUpdateName(update)))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Deletes all orphaned plug-in configuration rows in one context.
+    /// </summary>
+    /// <param name="typeId">An optional plug-in type identifier to limit the deletion to.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The task.</returns>
+    public async ValueTask DeleteOrphanedPlugInConfigurationsAsync(Guid? typeId = null, CancellationToken cancellationToken = default)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        var configuration = (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+        if (configuration is null)
+        {
+            return;
+        }
+
+        var knownIds = this._typeCatalog.GetKnownPlugInIds();
+        var rows = configuration.PlugInConfigurations
+            .Where(row => !knownIds.Contains(row.TypeId) && (typeId is null || row.TypeId == typeId))
+            .ToList();
+        if (rows.Count > 0)
+        {
+            ConfigurationGraphReferences.RemoveRange(configuration, rows);
+            foreach (var row in rows)
+            {
+                await context.DeleteAsync(row).ConfigureAwait(false);
+            }
+
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Deletes all orphaned configuration update rows in one context.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The task.</returns>
+    public async ValueTask DeleteOrphanedConfigurationUpdatesAsync(CancellationToken cancellationToken = default)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        var knownIds = this._typeCatalog.GetKnownUpdateIds();
+        var rows = (await context.GetAsync<ConfigurationUpdate>(cancellationToken).ConfigureAwait(false))
+            .Where(row => !knownIds.Contains(row.Key))
+            .ToList();
+        foreach (var row in rows)
+        {
+            await context.DeleteAsync(row).ConfigureAwait(false);
+        }
+
+        if (rows.Count > 0)
+        {
+            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
+    private static string GetUpdateName(ConfigurationUpdate update)
+    {
+        var name = update.Name.Value;
+        return string.IsNullOrWhiteSpace(name) ? update.Key.ToString() : name;
+    }
+
+    private static async ValueTask<GameConfiguration> GetConfigurationAsync(IContext context, CancellationToken cancellationToken)
+    {
+        return (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault()
+            ?? throw new InvalidOperationException("No game configuration exists.");
+    }
+
+    private async ValueTask<InstallSession> LoadSessionAsync(IContext context, CancellationToken cancellationToken)
+    {
+        var snapshot = await this._registry.LoadAsync(context, cancellationToken).ConfigureAwait(false);
+        return new InstallSession(snapshot.Installations, snapshot.Ownership);
+    }
+
+    private async ValueTask<int> CleanupStaleAsync(
+        IContext context,
+        GameConfiguration configuration,
+        PlugInDataScope scope,
+        InstallSession session,
+        CancellationToken cancellationToken)
+    {
+        var staleEntries = scope.StaleOwnershipEntries;
+        if (staleEntries.Count == 0)
+        {
+            return 0;
+        }
+
+        var removedEntries = await this._cleanup.DeleteOwnedRowsAsync(context, configuration, staleEntries, cancellationToken).ConfigureAwait(false);
+        session.RemoveOwnership(removedEntries);
+        return removedEntries.Count;
+    }
+
+    private async ValueTask InstallInSessionAsync(
+        IContext context,
+        GameConfiguration configuration,
+        IPlugInDataSource dataSource,
+        InstallSession session,
+        CancellationToken cancellationToken)
+    {
+        var ownership = session.Ownership.Where(entry => entry.PlugInId == dataSource.PlugInId).ToList();
+        var scope = new PlugInDataScope(
+            context,
+            configuration,
+            dataSource.PlugInId,
+            ownership,
+            reset: false,
+            allOwnershipEntries: session.Ownership);
+        await dataSource.DefineAsync(scope).ConfigureAwait(false);
+        session.AddOwnership(scope.NewOwnershipEntries);
+        var staleCount = await this.CleanupStaleAsync(context, configuration, scope, session, cancellationToken).ConfigureAwait(false);
+        this._registry.UpsertInstallation(context, session.Installations, dataSource, this._typeCatalog);
+        this.LogReport(dataSource.PlugInId, "installed", scope, staleCount);
+    }
+
+    private void LogReport(Guid plugInId, string operation, PlugInDataScope scope, int staleCount)
+    {
+        this._logger.LogInformation(
+            "Plug-in data of {PlugInId} {Operation}: {CreatedCount} created [{CreatedKeys}], {AdoptedCount} adopted [{AdoptedKeys}], {StaleCount} stale removed.",
+            plugInId,
+            operation,
+            scope.CreatedCount,
+            string.Join(", ", scope.CreatedLogicalKeys),
+            scope.AdoptedCount,
+            string.Join(", ", scope.AdoptedLogicalKeys),
+            staleCount);
+    }
+
+    private IReadOnlyList<IPlugInDataSource> OrderWithDependencies(
+        IReadOnlyCollection<IPlugInDataSource> roots,
+        GameConfiguration configuration)
+    {
+        var byId = this._dataSources;
+        var result = new List<IPlugInDataSource>();
+        var visited = new HashSet<Guid>();
+        var visiting = new HashSet<Guid>();
+
+        void Visit(IPlugInDataSource dataSource)
+        {
+            if (visited.Contains(dataSource.PlugInId))
+            {
+                return;
+            }
+
+            if (!visiting.Add(dataSource.PlugInId))
+            {
+                throw new InvalidOperationException($"The data sources depend on each other in a circle at plug-in {dataSource.PlugInId}.");
+            }
+
+            foreach (var dependency in dataSource.DependsOn)
+            {
+                if (byId.TryGetValue(dependency, out var dependencyDataSource)
+                    && dependencyDataSource.IsApplicable(configuration))
+                {
+                    Visit(dependencyDataSource);
+                }
+            }
+
+            visiting.Remove(dataSource.PlugInId);
+            visited.Add(dataSource.PlugInId);
+            result.Add(dataSource);
+        }
+
+        foreach (var dataSource in roots.OrderBy(dataSource => dataSource.PlugInId))
+        {
+            Visit(dataSource);
+        }
+
+        return result;
+    }
+
+    private sealed class InstallSession
+    {
+        public InstallSession(IReadOnlyList<PlugInDataInstallation> installations, IReadOnlyList<PlugInDataOwnership> ownership)
+        {
+            this.Installations = installations
+                .GroupBy(installation => installation.PlugInId)
+                .ToDictionary(group => group.Key, group => group.OrderByDescending(installation => installation.InstalledAt).First());
+            this.Ownership = ownership.ToList();
+        }
+
+        public Dictionary<Guid, PlugInDataInstallation> Installations { get; }
+
+        public List<PlugInDataOwnership> Ownership { get; }
+
+        public void AddOwnership(IEnumerable<PlugInDataOwnership> entries)
+        {
+            this.Ownership.AddRange(entries);
+        }
+
+        public void RemoveOwnership(IEnumerable<PlugInDataOwnership> entries)
+        {
+            foreach (var entry in entries)
+            {
+                this.Ownership.Remove(entry);
+            }
+        }
+    }
+}

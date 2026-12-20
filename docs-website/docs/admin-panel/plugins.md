@@ -51,6 +51,40 @@ the same plugin can behave differently for different clients.
 The custom plugin configuration can also contain a *custom plugin source*, which
 is how a plugin can be adapted without rebuilding the server.
 
+## Plug-in data
+
+Some feature plugins own configuration data, for example a merchant with its
+shop items and spawn. Their plugins declare a data source which creates missing
+rows, adopts rows of existing databases by their natural key, and never
+overwrites values on install.
+
+Below the plugin list, the **Plug-in data** table shows each installed data
+source with its data version and the number of owned rows by entity type.
+**Reset to defaults** applies the defaults to the owned rows, keeps their
+identifiers, and resets the settings of the plugin to their defaults. It also
+removes extra rows from collections which belong to a row owned by the plugin,
+for example an extra item in its merchant shop. Extra rows in collections of
+core rows, such as the spawns of a map, are kept because those collections may
+also contain data of other plugins or of the server owner. There is no delete
+button for installed plug-in data, because a later install creates new rows
+with new identifiers and gives the old rows no way back.
+
+Activating a plugin installs its missing data in the same save as the
+activation, including the data of plugins it depends on. Deactivating it keeps
+the data. After activating a plugin or resetting or deleting plug-in data, the
+page shows a restart hint; restart the game servers to apply the changes to
+running servers.
+
+### Orphaned
+
+The **Orphaned** section lists data and rows whose plugin is no longer present:
+
+* registry entries of removed plug-ins with their row counts, which can be
+deleted (blocked when another installed plugin depends on the data, with the
+dependent named),
+* plug-in configurations which belong to no loaded plugin type,
+* configuration updates of removed update plugins.
+
 ## Periodic event server scope
 
 Periodic tasks — invasions, Happy Hour, Blood Castle, Devil Square and the

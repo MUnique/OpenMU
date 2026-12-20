@@ -114,7 +114,7 @@ public sealed class ConfigurationReviewTests
         manager.RegisterPlugIn<MUnique.OpenMU.GameLogic.PlugIns.IPeriodicTaskPlugIn, ReviewPlugin>();
         var audit = new InMemoryAdminAuditRepository();
         var confirmations = new AdminChangeConfirmation(TimeProvider.System);
-        var writes = new PluginWriteOperations(provider, source.Object, manager, AdminOperationTestServices.CreateExecutor(audit: audit), confirmations, new AdminWriteSettings { ReadOnly = false });
+        var writes = new PluginWriteOperations(provider, source.Object, manager, new PlugInDataService(provider, []), AdminOperationTestServices.CreateExecutor(audit: audit), confirmations, new AdminWriteSettings { ReadOnly = false });
         const string patch = "{\"Endpoint\":\"new-private-value\",\"MaxAttackTokens\":7}";
         using (await confirmations.Gate.LockAsync().ConfigureAwait(false))
         {
@@ -156,7 +156,7 @@ public sealed class ConfigurationReviewTests
         var manager = new PlugInManager([], NullLoggerFactory.Instance, null, null);
         manager.RegisterPlugIn<MUnique.OpenMU.GameLogic.PlugIns.IPeriodicTaskPlugIn, ReviewPlugin>();
         var settings = new AdminWriteSettings { ReadOnly = false, MaxPanelPluginConfigurationLength = limit };
-        var writes = new PluginWriteOperations(provider, source.Object, manager, AdminOperationTestServices.CreateExecutor(), new AdminChangeConfirmation(TimeProvider.System), settings);
+        var writes = new PluginWriteOperations(provider, source.Object, manager, new PlugInDataService(provider, []), AdminOperationTestServices.CreateExecutor(), new AdminChangeConfirmation(TimeProvider.System), settings);
 
         // Larger than the former fixed limit of 65536 characters, like a plugin with long text lists.
         var editorModel = new ReviewSettings { Endpoint = new string('x', 80000) };
