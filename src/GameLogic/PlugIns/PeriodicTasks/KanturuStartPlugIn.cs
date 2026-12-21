@@ -5,8 +5,10 @@
 namespace MUnique.OpenMU.GameLogic.PlugIns.PeriodicTasks;
 
 using System.Runtime.InteropServices;
+using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.MiniGames;
 using MUnique.OpenMU.GameLogic.MiniGames.Kanturu;
+using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
@@ -15,7 +17,7 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.KanturuStartPlugIn_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.KanturuStartPlugIn_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
 [Guid("A8F3C2D1-9E74-4ECB-8963-08A3697278C4")]
-public sealed class KanturuStartPlugIn : MiniGameStartBasePlugIn<KanturuStartConfiguration, KanturuGameServerState>
+public sealed class KanturuStartPlugIn : MiniGameStartBasePlugIn<KanturuStartConfiguration, KanturuGameServerState>, IPlugInConfigurationDefaultsProvider
 {
     /// <inheritdoc />
     public override MiniGameType Key => MiniGameType.Kanturu;
@@ -24,6 +26,14 @@ public sealed class KanturuStartPlugIn : MiniGameStartBasePlugIn<KanturuStartCon
     public override object CreateDefaultConfig()
     {
         return KanturuStartConfiguration.Default;
+    }
+
+    /// <inheritdoc />
+    public object CreateDefaultConfiguration(GameConfiguration configuration)
+    {
+        var defaultConfiguration = KanturuStartConfiguration.Default;
+        defaultConfiguration.EventDefinition = KanturuEventDefinition.CreateDefault(configuration);
+        return defaultConfiguration;
     }
 
     /// <inheritdoc />

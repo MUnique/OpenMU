@@ -235,6 +235,38 @@ internal class PlugInDataPostgreSqlTest
         }
     }
 
+    /// <summary>
+    /// A PostgreSQL test does not bypass the shared cleanup checks: a reset preview reports an extra row without
+    /// removing it.
+    /// </summary>
+    [Test]
+    public async Task ResetPreviewDoesNotRemoveRowsAsync()
+    {
+        var service = new PlugInDataService(this._contextProvider, PlugInDataSourceDiscovery.Discover());
+        Guid extraItemId;
+        using (var context = this._contextProvider.CreateNewContext())
+        {
+            var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            var merchant = configuration.Monsters.Single(monster => monster.Number == 492);
+            var extraItem = context.CreateNew<Item>();
+            extraItem.ItemSlot = 63;
+            merchant.MerchantStore!.Items.Add(extraItem);
+            extraItemId = extraItem.GetId();
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var preview = await service.GetResetPreviewAsync(MossMerchantPlugInId).ConfigureAwait(false);
+
+        Assert.That(preview.Select(row => row.Id), Does.Contain(extraItemId));
+        using (var context = this._contextProvider.CreateNewContext())
+        {
+            Assert.That(await context.GetByIdAsync<Item>(extraItemId).ConfigureAwait(false), Is.Not.Null);
+        }
+
+        await service.ResetAsync(MossMerchantPlugInId).ConfigureAwait(false);
+        await service.InstallAsync(MossMerchantPlugInId).ConfigureAwait(false);
+    }
+
     private static async Task AssertUniqueViolationAsync(IContext context)
     {
         var exception = Assert.ThrowsAsync<PersistenceConflictException>(async () => await context.SaveChangesAsync().ConfigureAwait(false));

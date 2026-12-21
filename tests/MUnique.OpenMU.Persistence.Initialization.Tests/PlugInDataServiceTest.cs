@@ -588,6 +588,102 @@ internal class PlugInDataServiceTest
         Assert.That(exception!.Message, Does.Contain("applyDefaults"));
     }
 
+    /// <summary>
+    /// The reset preview lists extra rows of an owned collection without removing them.
+    /// </summary>
+    [Test]
+    public async Task MossMerchantResetPreviewListsExtraOwnedRowAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var initialization = new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory());
+        await initialization.CreateInitialDataAsync(1, true).ConfigureAwait(false);
+        var service = new PlugInDataService(provider, PlugInDataSourceDiscovery.Discover());
+        var plugInId = typeof(MossMerchantPlugIn).GUID;
+        Guid extraItemId;
+        using (var context = provider.CreateNewContext())
+        {
+            var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            var merchant = configuration.Monsters.Single(monster => monster.Number == 492);
+            var extraItem = context.CreateNew<Item>();
+            extraItem.ItemSlot = 63;
+            merchant.MerchantStore!.Items.Add(extraItem);
+            extraItemId = extraItem.GetId();
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var preview = await service.GetResetPreviewAsync(plugInId).ConfigureAwait(false);
+
+        Assert.That(preview.Select(row => row.Id), Is.EquivalentTo(new[] { extraItemId }));
+        using var verifyContext = provider.CreateNewContext();
+        var verifyConfiguration = (await verifyContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+        var verifyMerchant = verifyConfiguration.Monsters.Single(monster => monster.Number == 492);
+        Assert.That(verifyMerchant.MerchantStore!.Items.Select(item => item.GetId()), Does.Contain(extraItemId));
+    }
+
+    /// <summary>
+    /// Orphan deletion is blocked while an external plug-in assembly failed to load.
+    /// </summary>
+    [Test]
+    public async Task OrphanDeletionIsBlockedAfterExternalAssemblyLoadFailureAsync()
+    {
+        var (provider, service) = await CreateAsync().ConfigureAwait(false);
+        await service.InstallAsync(TestPlugInId).ConfigureAwait(false);
+        var withoutDataSource = new PlugInDataService(provider, [], failedExternalAssemblies: ["External.PlugIn.dll"]);
+
+        Assert.ThrowsAsync<PlugInDataOrphanDeletionBlockedException>(async () => await withoutDataSource.DeleteAsync(TestPlugInId).ConfigureAwait(false));
+        Assert.ThrowsAsync<PlugInDataOrphanDeletionBlockedException>(async () => await withoutDataSource.DeleteOrphanedPlugInConfigurationsAsync().ConfigureAwait(false));
+        Assert.ThrowsAsync<PlugInDataOrphanDeletionBlockedException>(async () => await withoutDataSource.DeleteOrphanedConfigurationUpdatesAsync().ConfigureAwait(false));
+    }
+
+    /// <summary>
+    /// A failing data source does not stop the startup installation of independent data sources or remove its data.
+    /// </summary>
+    [Test]
+    public async Task FailingActiveDataSourceDoesNotStopIndependentDataSourcesAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        Setup(provider);
+        using (var context = provider.CreateNewContext())
+        {
+            var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            var independent = context.CreateNew<PlugInConfiguration>();
+            independent.TypeId = IndependentDataSource.Id;
+            independent.IsActive = true;
+            configuration.PlugInConfigurations.Add(independent);
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var service = new PlugInDataService(provider, [new NestedEnsureDataSource(), new IndependentDataSource()]);
+
+        var installed = await service.InstallActiveAsync().ConfigureAwait(false);
+
+        Assert.That(installed, Is.EquivalentTo(new[] { IndependentDataSource.Id }));
+        using var verifyContext = provider.CreateNewContext();
+        var verifyConfiguration = (await verifyContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+        Assert.That(verifyConfiguration.Items.Any(item => item.Group == IndependentDataSource.Group && item.Number == IndependentDataSource.Number), Is.True);
+        Assert.That(verifyConfiguration.Monsters, Is.Empty);
+        Assert.That((await verifyContext.GetAsync<PlugInDataInstallation>().ConfigureAwait(false)).Select(entry => entry.PlugInId), Is.EquivalentTo(new[] { IndependentDataSource.Id }));
+    }
+
+    /// <summary>
+    /// Player items which reference an owned item definition block the deletion.
+    /// </summary>
+    [Test]
+    public async Task DeleteIsBlockedWhenPlayerItemReferencesOwnedDefinitionAsync()
+    {
+        var (provider, service) = await CreateAsync().ConfigureAwait(false);
+        await service.InstallAsync(TestPlugInId).ConfigureAwait(false);
+        using (var context = provider.CreateNewContext())
+        {
+            var definition = (await context.GetAsync<ItemDefinition>().ConfigureAwait(false)).Single(item => item.Group == TestDataSource.Group && item.Number == TestDataSource.Number);
+            var playerItem = context.CreateNew<Item>();
+            playerItem.Definition = definition;
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        Assert.ThrowsAsync<PlugInDataInUseException>(async () => await service.DeleteAsync(TestPlugInId).ConfigureAwait(false));
+    }
+
     private static void Setup(InMemoryPersistenceContextProvider provider)
     {
         using var context = provider.CreateNewContext();
@@ -754,6 +850,40 @@ internal class PlugInDataServiceTest
                 {
                     created.Number = Number;
                     created.Designation = "Test monster";
+                });
+            return default;
+        }
+    }
+
+    private sealed class IndependentDataSource : IPlugInDataSource
+    {
+        public const byte Group = 15;
+
+        public const short Number = 502;
+
+        public static readonly Guid Id = Guid.Parse("B8E4C6D2-5F37-4A91-8C26-9D3E7F1A4B58");
+
+        public Guid PlugInId => Id;
+
+        public int DataVersion => 1;
+
+        public bool IsApplicable(GameConfiguration configuration)
+        {
+            _ = configuration;
+            return true;
+        }
+
+        public ValueTask DefineAsync(IPlugInDataScope scope)
+        {
+            scope.EnsureIn(
+                scope.Configuration.Items,
+                "independent-item",
+                existing => existing.Group == Group && existing.Number == Number,
+                created =>
+                {
+                    created.Group = Group;
+                    created.Number = Number;
+                    created.Name = "Independent item";
                 });
             return default;
         }

@@ -5,6 +5,9 @@
 namespace MUnique.OpenMU.GameLogic.PlayerShopCurrencies;
 
 using System.Runtime.InteropServices;
+using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
+using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
@@ -20,7 +23,7 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.PlayerShopCurrenciesFeaturePlugIn_Name), Description = nameof(PlugInResources.PlayerShopCurrenciesFeaturePlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("FF970BE2-DF92-4371-9FE0-C16E9DCA7AB9")]
-public class PlayerShopCurrenciesFeaturePlugIn : IFeaturePlugIn, IDisabledByDefault, ISupportCustomConfiguration<PlayerShopCurrenciesConfiguration>, ISupportDefaultCustomConfiguration
+public class PlayerShopCurrenciesFeaturePlugIn : IFeaturePlugIn, IDisabledByDefault, ISupportCustomConfiguration<PlayerShopCurrenciesConfiguration>, ISupportDefaultCustomConfiguration, IPlugInConfigurationDefaultsProvider
 {
     /// <inheritdoc />
     public PlayerShopCurrenciesConfiguration? Configuration { get; set; }
@@ -41,5 +44,29 @@ public class PlayerShopCurrenciesFeaturePlugIn : IFeaturePlugIn, IDisabledByDefa
     public object CreateDefaultConfig()
     {
         return new PlayerShopCurrenciesConfiguration();
+    }
+
+    /// <inheritdoc />
+    public object CreateDefaultConfiguration(GameConfiguration configuration)
+    {
+        var result = new PlayerShopCurrenciesConfiguration();
+        ItemIdentifier[] jewels =
+        [
+            ItemConstants.JewelOfBless,
+            ItemConstants.JewelOfSoul,
+            ItemConstants.JewelOfChaos,
+            ItemConstants.JewelOfCreation,
+            ItemConstants.JewelOfLife,
+        ];
+
+        foreach (var jewel in jewels)
+        {
+            if (configuration.Items.FirstOrDefault(item => item.Group == jewel.Group && item.Number == jewel.Number) is { } definition)
+            {
+                result.PriceItems.Add(definition);
+            }
+        }
+
+        return result;
     }
 }

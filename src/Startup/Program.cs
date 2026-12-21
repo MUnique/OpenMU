@@ -901,10 +901,15 @@ internal sealed class Program : IDisposable
         using var context = dataContextProvider.CreateNewContext();
         var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).FirstOrDefault();
         var serviceLogger = loggerFactory.CreateLogger<PlugInDataService>();
-        var dataSources = PlugInDataSourceDiscovery.Discover(
+        var discovery = PlugInDataSourceDiscovery.DiscoverWithReport(
             configuration?.PlugInConfigurations,
             (exception, assemblyName) => serviceLogger.LogWarning(exception, "Could not load external plug-in assembly {AssemblyName}.", assemblyName));
-        var service = new PlugInDataService(dataContextProvider, dataSources, serviceLogger, this._plugInConfigurationDefaults);
+        var service = new PlugInDataService(
+            dataContextProvider,
+            discovery.DataSources,
+            serviceLogger,
+            this._plugInConfigurationDefaults,
+            failedExternalAssemblies: discovery.FailedExternalAssemblies);
         var installed = await service.InstallActiveAsync().ConfigureAwait(false);
         foreach (var plugInId in installed)
         {

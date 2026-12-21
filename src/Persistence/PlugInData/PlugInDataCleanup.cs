@@ -7,6 +7,8 @@ namespace MUnique.OpenMU.Persistence;
 using System.Threading;
 using Microsoft.Extensions.Logging;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
+using MUnique.OpenMU.DataModel.Entities;
 
 /// <summary>
 /// Deletes the rows owned by a plug-in and removes their ownership entries in reverse creation order.
@@ -71,6 +73,7 @@ internal sealed class PlugInDataCleanup(
 
         if (configuration is not null && resolvedRows.Count > 0)
         {
+            await this.EnsureNotReferencedByPlayerDataAsync(context, configuration, resolvedRows, cancellationToken).ConfigureAwait(false);
             ConfigurationGraphReferences.RemoveRange(configuration, resolvedRows.Select(row => row.Entity));
         }
 
@@ -88,6 +91,17 @@ internal sealed class PlugInDataCleanup(
         return removedEntries;
     }
 
+    private static Guid GetId(object entity)
+    {
+        return entity is IIdentifiable identifiable ? identifiable.Id : Guid.Empty;
+    }
+
+    private static bool ReferencesDefinition(Item item, IReadOnlySet<Guid> definitionIds)
+    {
+        return (item.Definition is { } definition && definitionIds.Contains(GetId(definition)))
+            || (item.StorePriceItemDefinition is { } priceDefinition && definitionIds.Contains(GetId(priceDefinition)));
+    }
+
     private static async ValueTask DeleteEntityAsync(IContext context, object entity)
     {
         var method = typeof(IContext)
@@ -95,5 +109,37 @@ internal sealed class PlugInDataCleanup(
             .MakeGenericMethod(entity.GetType());
         var result = (ValueTask<bool>)method.Invoke(context, [entity])!;
         await result.ConfigureAwait(false);
+    }
+
+    private async ValueTask EnsureNotReferencedByPlayerDataAsync(
+        IContext context,
+        GameConfiguration configuration,
+        IEnumerable<(PlugInDataOwnership Entry, object Entity)> resolvedRows,
+        CancellationToken cancellationToken)
+    {
+        var ownedDefinitionIds = resolvedRows
+            .Select(row => row.Entity)
+            .OfType<ItemDefinition>()
+            .Select(GetId)
+            .Where(id => id != Guid.Empty)
+            .ToHashSet();
+        if (ownedDefinitionIds.Count == 0)
+        {
+            return;
+        }
+
+        var configurationItemIds = ConfigurationGraphReferences.Collect<Item>(configuration)
+            .Select(GetId)
+            .Where(id => id != Guid.Empty)
+            .ToHashSet();
+        var playerItems = (await context.GetAsync<Item>(cancellationToken).ConfigureAwait(false))
+            .Where(item => !configurationItemIds.Contains(GetId(item)))
+            .Where(item => ReferencesDefinition(item, ownedDefinitionIds))
+            .ToList();
+        if (playerItems.Count > 0)
+        {
+            var plugInId = resolvedRows.First().Entry.PlugInId;
+            throw new PlugInDataInUseException(plugInId, playerItems.Count);
+        }
     }
 }

@@ -47,10 +47,15 @@ public static class AdminOperationsExtensions
                 }
             }
 
-            var dataSources = PlugInDataSourceDiscovery.Discover(
+            var discovery = PlugInDataSourceDiscovery.DiscoverWithReport(
                 configurations,
                 (exception, assemblyName) => logger?.LogWarning(exception, "Could not load external plug-in assembly {AssemblyName}.", assemblyName));
-            return new PlugInDataService(contextProvider, dataSources, logger, new PlugInConfigurationDefaults());
+            return new PlugInDataService(
+                contextProvider,
+                discovery.DataSources,
+                logger,
+                new PlugInConfigurationDefaults(),
+                failedExternalAssemblies: discovery.FailedExternalAssemblies);
         });
         services.AddScoped<PlugInDataOperations>();
         services.AddScoped<ContentActivationOperations>();

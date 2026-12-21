@@ -183,14 +183,37 @@ internal sealed class PlugInDataScope : IPlugInDataScope
             return;
         }
 
-        foreach (var (parent, tracked) in this._trackedCollections)
+        foreach (var tracked in this.GetOwnedTrackedCollections())
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (this.IsOwnedAggregateCollection(parent))
-            {
-                await tracked.RemoveUnownedAsync().ConfigureAwait(false);
-            }
+            await tracked.RemoveUnownedAsync().ConfigureAwait(false);
         }
+    }
+
+    /// <summary>
+    /// Gets the rows which are not owned by this plug-in in collections whose parent row is owned by it.
+    /// </summary>
+    /// <remarks>
+    /// This is the read-only counterpart of <see cref="RemoveUnownedRowsAsync"/>: it reports the rows which a reset
+    /// removes, without changing the configuration.
+    /// </remarks>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The rows which a reset would remove from owned collections.</returns>
+    public IReadOnlyList<object> GetUnownedRows(CancellationToken cancellationToken = default)
+    {
+        if (!this._reset)
+        {
+            return [];
+        }
+
+        var result = new List<object>();
+        foreach (var tracked in this.GetOwnedTrackedCollections())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            result.AddRange(tracked.GetUnowned());
+        }
+
+        return result;
     }
 
     private static Guid GetId(object entity)
@@ -208,6 +231,15 @@ internal sealed class PlugInDataScope : IPlugInDataScope
                                    && typeof(IEnumerable).IsAssignableFrom(property.PropertyType)
                                    && property.GetMethod is not null)
                 .ToArray());
+    }
+
+    private static IReadOnlyList<object> GetUnownedItems<T>(IEnumerable<T> collection, IReadOnlySet<Guid> ensuredIds)
+        where T : class
+    {
+        return collection
+            .Where(item => item is IIdentifiable identifiable && !ensuredIds.Contains(identifiable.Id))
+            .Cast<object>()
+            .ToList();
     }
 
     private async ValueTask<T?> GetEnsuredEntityAsync<T>(string logicalKey, PlugInDataOwnership entry)
@@ -405,7 +437,10 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         if (!this._trackedCollections.TryGetValue(parent, out var tracked))
         {
             var ensuredIds = new HashSet<Guid>();
-            tracked = new TrackedCollection(ensuredIds, () => this.RemoveUnownedRowsAsync(parent, ensuredIds));
+            tracked = new TrackedCollection(
+                ensuredIds,
+                () => GetUnownedItems(parent, ensuredIds),
+                () => this.RemoveUnownedRowsAsync(parent, ensuredIds));
             this._trackedCollections.Add(parent, tracked);
         }
 
@@ -414,6 +449,13 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         {
             tracked.EnsuredIds.Add(id);
         }
+    }
+
+    private IEnumerable<TrackedCollection> GetOwnedTrackedCollections()
+    {
+        return this._trackedCollections
+            .Where(entry => this.IsOwnedAggregateCollection(entry.Key))
+            .Select(entry => entry.Value);
     }
 
     private bool IsOwnedAggregateCollection(object collection)
@@ -455,10 +497,15 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         }
     }
 
-    private sealed class TrackedCollection(HashSet<Guid> ensuredIds, Func<ValueTask> removeUnowned)
+    private sealed class TrackedCollection(
+        HashSet<Guid> ensuredIds,
+        Func<IReadOnlyList<object>> getUnowned,
+        Func<ValueTask> removeUnowned)
     {
         public HashSet<Guid> EnsuredIds { get; } = ensuredIds;
 
         public ValueTask RemoveUnownedAsync() => removeUnowned();
+
+        public IReadOnlyList<object> GetUnowned() => getUnowned();
     }
 }

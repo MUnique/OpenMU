@@ -27,6 +27,8 @@ adoption, reset and the admin panel.
 
 * Use a stable logical key per row.
 * Use natural keys in the `adopt` predicate (numbers, names), never IDs.
+* Orphan deletion is blocked while an external plug-in assembly failed to
+  load. The reset preview lists extra rows which a reset removes.
 * Apply defaults only through the supplied callback. The scope calls it for
   new rows and on reset, but never for an adopted row on install.
 * Do not change the ID of a row in the defaults (for example with

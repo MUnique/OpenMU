@@ -167,14 +167,15 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
 
         await this.Context.SaveChangesAsync().ConfigureAwait(false);
         var dataLogger = this._loggerFactory.CreateLogger<PlugInDataService>();
-        var dataSources = PlugInDataSourceDiscovery.Discover(
+        var discovery = PlugInDataSourceDiscovery.DiscoverWithReport(
             this.GameConfiguration.PlugInConfigurations,
             (exception, assemblyName) => dataLogger.LogWarning(exception, "Could not load external plug-in assembly {AssemblyName}.", assemblyName));
         await new PlugInDataService(
                 this._persistenceContextProvider,
-                dataSources,
+                discovery.DataSources,
                 dataLogger,
-                this._plugInConfigurationDefaults)
+                this._plugInConfigurationDefaults,
+                failedExternalAssemblies: discovery.FailedExternalAssemblies)
             .InstallActiveAsync()
             .ConfigureAwait(false);
     }

@@ -16,6 +16,7 @@ public sealed class PlugInDataService
 {
     private readonly IPersistenceContextProvider _contextProvider;
     private readonly IReadOnlyDictionary<Guid, IPlugInDataSource> _dataSources;
+    private readonly IReadOnlyCollection<string> _failedExternalAssemblies;
     private readonly ILogger<PlugInDataService> _logger;
     private readonly PlugInTypeCatalog _typeCatalog;
     private readonly PlugInDataRegistry _registry;
@@ -30,15 +31,21 @@ public sealed class PlugInDataService
     /// <param name="logger">The logger.</param>
     /// <param name="configurationDefaults">Creates the default custom configurations of plug-ins.</param>
     /// <param name="typeCatalog">The catalog used to resolve plug-in types.</param>
+    /// <param name="failedExternalAssemblies">
+    /// The external plug-in assemblies which could not be loaded during discovery. Orphan deletion is blocked while any
+    /// assembly failed, because the data of its plug-in would look orphaned.
+    /// </param>
     public PlugInDataService(
         IPersistenceContextProvider contextProvider,
         IEnumerable<IPlugInDataSource> dataSources,
         ILogger<PlugInDataService>? logger = null,
         IPlugInConfigurationDefaults? configurationDefaults = null,
-        PlugInTypeCatalog? typeCatalog = null)
+        PlugInTypeCatalog? typeCatalog = null,
+        IReadOnlyCollection<string>? failedExternalAssemblies = null)
     {
         this._contextProvider = contextProvider;
         this._dataSources = dataSources.GroupBy(dataSource => dataSource.PlugInId).ToDictionary(group => group.Key, group => group.First());
+        this._failedExternalAssemblies = failedExternalAssemblies ?? [];
         this._logger = logger ?? NullLogger<PlugInDataService>.Instance;
         this._typeCatalog = typeCatalog ?? new PlugInTypeCatalog();
         this._registry = new PlugInDataRegistry();
@@ -47,6 +54,11 @@ public sealed class PlugInDataService
             this._typeCatalog,
             configurationDefaults ?? DefaultPlugInConfigurationDefaults.Instance);
     }
+
+    /// <summary>
+    /// Gets the external plug-in assemblies which could not be loaded during discovery.
+    /// </summary>
+    public IReadOnlyCollection<string> FailedExternalAssemblies => this._failedExternalAssemblies;
 
     /// <summary>
     /// Determines whether a data source is registered for the specified plug-in.
@@ -62,44 +74,67 @@ public sealed class PlugInDataService
     /// <returns>The plug-ins whose data was installed.</returns>
     public async ValueTask<IReadOnlyList<Guid>> InstallActiveAsync(CancellationToken cancellationToken = default)
     {
-        using var context = this._contextProvider.CreateNewContext();
-        var configuration = (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault();
-        if (configuration is null)
+        IReadOnlyList<IPlugInDataSource> ordered;
+        using (var context = this._contextProvider.CreateNewContext())
         {
-            return [];
+            var configuration = (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault();
+            if (configuration is null)
+            {
+                return [];
+            }
+
+            var activePlugInIds = configuration.PlugInConfigurations
+                .Where(plugInConfiguration => plugInConfiguration.IsActive)
+                .Select(plugInConfiguration => plugInConfiguration.TypeId)
+                .ToHashSet();
+            var roots = this._dataSources.Values
+                .Where(dataSource => activePlugInIds.Contains(dataSource.PlugInId) && dataSource.IsApplicable(configuration))
+                .ToList();
+            if (roots.Count == 0)
+            {
+                return [];
+            }
+
+            try
+            {
+                ordered = this.OrderWithDependencies(roots, configuration);
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Could not order the active plug-in data sources. Their data is not installed.");
+                return [];
+            }
         }
 
-        var activePlugInIds = configuration.PlugInConfigurations
-            .Where(plugInConfiguration => plugInConfiguration.IsActive)
-            .Select(plugInConfiguration => plugInConfiguration.TypeId)
-            .ToHashSet();
-        var roots = this._dataSources.Values
-            .Where(dataSource => activePlugInIds.Contains(dataSource.PlugInId) && dataSource.IsApplicable(configuration))
-            .ToList();
-        if (roots.Count == 0)
-        {
-            return [];
-        }
-
-        var ordered = this.OrderWithDependencies(roots, configuration);
-        var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
         var result = new List<Guid>();
+        var failedPlugInIds = new HashSet<Guid>();
         foreach (var dataSource in ordered)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (session.Installations.TryGetValue(dataSource.PlugInId, out var installation)
-                && installation.DataVersion >= dataSource.DataVersion)
+            if (dataSource.DependsOn.Any(failedPlugInIds.Contains))
             {
+                failedPlugInIds.Add(dataSource.PlugInId);
+                this._logger.LogWarning(
+                    "Skipped installing the data of plug-in {PlugInId} because a data source it depends on failed.",
+                    dataSource.PlugInId);
                 continue;
             }
 
-            await this.InstallInSessionAsync(context, configuration, dataSource, session, cancellationToken).ConfigureAwait(false);
-            result.Add(dataSource.PlugInId);
-        }
-
-        if (result.Count > 0)
-        {
-            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                if (await this.InstallIfOutdatedAsync(dataSource, cancellationToken).ConfigureAwait(false))
+                {
+                    result.Add(dataSource.PlugInId);
+                }
+            }
+            catch (Exception ex)
+            {
+                failedPlugInIds.Add(dataSource.PlugInId);
+                this._logger.LogError(
+                    ex,
+                    "Could not install the data of plug-in {PlugInId}. The server continues without it and the data sources which depend on it.",
+                    dataSource.PlugInId);
+            }
         }
 
         return result;
@@ -244,6 +279,11 @@ public sealed class PlugInDataService
     /// <exception cref="PlugInDataDependencyException">An installed plug-in depends on the data of the specified plug-in.</exception>
     public async ValueTask DeleteAsync(Guid plugInId, CancellationToken cancellationToken = default)
     {
+        if (!this._dataSources.ContainsKey(plugInId))
+        {
+            this.ThrowIfExternalAssemblyLoadFailed();
+        }
+
         using var context = this._contextProvider.CreateNewContext();
         var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
         var installations = (await context.GetAsync<PlugInDataInstallation>(cancellationToken).ConfigureAwait(false)).ToList();
@@ -325,6 +365,59 @@ public sealed class PlugInDataService
     }
 
     /// <summary>
+    /// Gets the rows owned by the specified plug-in, for example to list what its deletion removes.
+    /// </summary>
+    /// <param name="plugInId">The plug-in identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The owned rows.</returns>
+    public async ValueTask<IReadOnlyList<PlugInDataRow>> GetOwnedRowsAsync(Guid plugInId, CancellationToken cancellationToken = default)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        var ownership = await context.GetAsync<PlugInDataOwnership>(cancellationToken).ConfigureAwait(false);
+        return ownership
+            .Where(entry => entry.PlugInId == plugInId)
+            .OrderBy(entry => entry.CreationSequence)
+            .Select(entry => new PlugInDataRow(entry.EntityId, entry.EntityType))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Gets the rows which a reset of the specified plug-in removes, without changing the configuration.
+    /// </summary>
+    /// <remarks>
+    /// This includes extra rows in collections owned by the plug-in and owned rows whose logical key is no longer
+    /// defined by the data source.
+    /// </remarks>
+    /// <param name="plugInId">The plug-in identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The rows which the reset removes.</returns>
+    public async ValueTask<IReadOnlyList<PlugInDataRow>> GetResetPreviewAsync(Guid plugInId, CancellationToken cancellationToken = default)
+    {
+        if (!this._dataSources.TryGetValue(plugInId, out var dataSource))
+        {
+            throw new InvalidOperationException($"No data source is registered for plug-in {plugInId}.");
+        }
+
+        using var context = this._contextProvider.CreateNewContext();
+        var configuration = await GetConfigurationAsync(context, cancellationToken).ConfigureAwait(false);
+        if (!dataSource.IsApplicable(configuration))
+        {
+            return [];
+        }
+
+        var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
+        var ownership = session.Ownership.Where(entry => entry.PlugInId == plugInId).ToList();
+        var scope = new PlugInDataScope(context, configuration, plugInId, ownership, reset: true, allOwnershipEntries: session.Ownership);
+        await dataSource.DefineAsync(scope).ConfigureAwait(false);
+        var removedRows = scope.GetUnownedRows(cancellationToken)
+            .Select(entity => new PlugInDataRow(GetRowId(entity), entity.GetType().FullName ?? entity.GetType().Name))
+            .ToList();
+        removedRows.AddRange(scope.StaleOwnershipEntries
+            .Select(entry => new PlugInDataRow(entry.EntityId, entry.EntityType)));
+        return removedRows;
+    }
+
+    /// <summary>
     /// Gets the plug-in configurations whose plug-in type is not registered.
     /// </summary>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -369,6 +462,7 @@ public sealed class PlugInDataService
     /// <returns>The task.</returns>
     public async ValueTask DeleteOrphanedPlugInConfigurationsAsync(Guid? typeId = null, CancellationToken cancellationToken = default)
     {
+        this.ThrowIfExternalAssemblyLoadFailed();
         using var context = this._contextProvider.CreateNewContext();
         var configuration = (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault();
         if (configuration is null)
@@ -399,6 +493,7 @@ public sealed class PlugInDataService
     /// <returns>The task.</returns>
     public async ValueTask DeleteOrphanedConfigurationUpdatesAsync(CancellationToken cancellationToken = default)
     {
+        this.ThrowIfExternalAssemblyLoadFailed();
         using var context = this._contextProvider.CreateNewContext();
         var knownIds = this._typeCatalog.GetKnownUpdateIds();
         var rows = (await context.GetAsync<ConfigurationUpdate>(cancellationToken).ConfigureAwait(false))
@@ -415,6 +510,11 @@ public sealed class PlugInDataService
         }
     }
 
+    private static Guid GetRowId(object entity)
+    {
+        return entity is IIdentifiable identifiable ? identifiable.Id : Guid.Empty;
+    }
+
     private static string GetUpdateName(ConfigurationUpdate update)
     {
         var name = update.Name.Value;
@@ -425,6 +525,44 @@ public sealed class PlugInDataService
     {
         return (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault()
             ?? throw new InvalidOperationException("No game configuration exists.");
+    }
+
+    private void ThrowIfExternalAssemblyLoadFailed()
+    {
+        if (this._failedExternalAssemblies.Count > 0)
+        {
+            throw new PlugInDataOrphanDeletionBlockedException(this._failedExternalAssemblies);
+        }
+    }
+
+    /// <summary>
+    /// Installs the data of the specified plug-in and its dependencies, without overwriting existing values.
+    /// </summary>
+    /// <remarks>
+    /// Used by the startup installation, which isolates failures of one data source from the other data sources.
+    /// </remarks>
+    /// <param name="dataSource">The data source to install.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><c>true</c> if the data was installed; <c>false</c> if it was up to date.</returns>
+    private async ValueTask<bool> InstallIfOutdatedAsync(IPlugInDataSource dataSource, CancellationToken cancellationToken)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        var configuration = await GetConfigurationAsync(context, cancellationToken).ConfigureAwait(false);
+        if (!dataSource.IsApplicable(configuration))
+        {
+            return false;
+        }
+
+        var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
+        if (session.Installations.TryGetValue(dataSource.PlugInId, out var installation)
+            && installation.DataVersion >= dataSource.DataVersion)
+        {
+            return false;
+        }
+
+        await this.InstallInSessionAsync(context, configuration, dataSource, session, cancellationToken).ConfigureAwait(false);
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return true;
     }
 
     private async ValueTask<InstallSession> LoadSessionAsync(IContext context, CancellationToken cancellationToken)

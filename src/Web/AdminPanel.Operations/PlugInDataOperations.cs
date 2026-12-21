@@ -54,6 +54,7 @@ public sealed class PlugInDataOperations(
             }),
             orphanedPlugInConfigurations = orphanedConfigurations.Select(row => new { id = row.Id, name = row.Name }),
             orphanedConfigurationUpdates = orphanedUpdates.Select(row => new { id = row.Id, name = row.Name }),
+            failedExternalAssemblies = dataService.FailedExternalAssemblies,
         });
     }
 
@@ -83,14 +84,23 @@ public sealed class PlugInDataOperations(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The preview or applied result.</returns>
     [AdminOperation(AdminRole.Administrator, ReadOnly = false)]
-    public ValueTask<JsonObject> DeleteOrphanedPlugInConfigurationsAsync(bool apply, string? confirmationToken, CancellationToken cancellationToken)
-        => this.ChangeGlobalAsync(
-            new JsonObject { ["kind"] = "pluginData", ["action"] = "deleteOrphanedPlugInConfigurations" },
+    public async ValueTask<JsonObject> DeleteOrphanedPlugInConfigurationsAsync(bool apply, string? confirmationToken, CancellationToken cancellationToken)
+    {
+        var rows = await dataService.GetOrphanedPlugInConfigurationsAsync(cancellationToken).ConfigureAwait(false);
+        var change = new JsonObject
+        {
+            ["kind"] = "pluginData",
+            ["action"] = "deleteOrphanedPlugInConfigurations",
+            ["rows"] = JsonSerializer.SerializeToNode(rows.Select(row => new { id = row.Id, name = row.Name })),
+        };
+        return await this.ChangeGlobalAsync(
+            change,
             "plugins_data_delete_orphaned_configurations",
             token => dataService.DeleteOrphanedPlugInConfigurationsAsync(cancellationToken: token),
             apply,
             confirmationToken,
-            cancellationToken);
+            cancellationToken).ConfigureAwait(false);
+    }
 
     /// <summary>Previews or applies the deletion of all orphaned configuration update rows.</summary>
     /// <param name="apply">Whether to apply the confirmed preview.</param>
@@ -98,20 +108,30 @@ public sealed class PlugInDataOperations(
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The preview or applied result.</returns>
     [AdminOperation(AdminRole.Administrator, ReadOnly = false)]
-    public ValueTask<JsonObject> DeleteOrphanedConfigurationUpdatesAsync(bool apply, string? confirmationToken, CancellationToken cancellationToken)
-        => this.ChangeGlobalAsync(
-            new JsonObject { ["kind"] = "pluginData", ["action"] = "deleteOrphanedConfigurationUpdates" },
+    public async ValueTask<JsonObject> DeleteOrphanedConfigurationUpdatesAsync(bool apply, string? confirmationToken, CancellationToken cancellationToken)
+    {
+        var rows = await dataService.GetOrphanedConfigurationUpdatesAsync(cancellationToken).ConfigureAwait(false);
+        var change = new JsonObject
+        {
+            ["kind"] = "pluginData",
+            ["action"] = "deleteOrphanedConfigurationUpdates",
+            ["rows"] = JsonSerializer.SerializeToNode(rows.Select(row => new { id = row.Id, name = row.Name })),
+        };
+        return await this.ChangeGlobalAsync(
+            change,
             "plugins_data_delete_orphaned_configuration_updates",
             token => dataService.DeleteOrphanedConfigurationUpdatesAsync(token),
             apply,
             confirmationToken,
-            cancellationToken);
+            cancellationToken).ConfigureAwait(false);
+    }
 
     private async ValueTask<JsonObject> ChangeAsync(Guid pluginId, bool apply, string? token, CancellationToken cancellationToken)
     {
         var actor = await AdminChangeExecution.RequireAsync(executor, settings, AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
         var status = (await dataService.GetInstalledAsync(cancellationToken).ConfigureAwait(false)).FirstOrDefault(s => s.PlugInId == pluginId)
             ?? throw new AdminOperationException("Plug-in data not found.", AdminOperationErrorKind.InvalidInput);
+        var removedRows = await dataService.GetResetPreviewAsync(pluginId, cancellationToken).ConfigureAwait(false);
         var change = new JsonObject
         {
             ["kind"] = "pluginData",
@@ -119,6 +139,7 @@ public sealed class PlugInDataOperations(
             ["pluginId"] = pluginId.ToString(),
             ["name"] = status.Name,
             ["rowCounts"] = JsonSerializer.SerializeToNode(status.RowCounts),
+            ["removedRows"] = JsonSerializer.SerializeToNode(removedRows.Select(row => new { id = row.Id, entityType = row.EntityType })),
         };
         return await AdminChangeExecution.RunAsync(
             executor,
@@ -143,6 +164,7 @@ public sealed class PlugInDataOperations(
         var actor = await AdminChangeExecution.RequireAsync(executor, settings, AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
         var orphan = (await dataService.GetOrphanedAsync(cancellationToken).ConfigureAwait(false)).FirstOrDefault(o => o.PlugInId == pluginId)
             ?? throw new AdminOperationException("Plug-in data not found.", AdminOperationErrorKind.InvalidInput);
+        var rows = await dataService.GetOwnedRowsAsync(pluginId, cancellationToken).ConfigureAwait(false);
         var change = new JsonObject
         {
             ["kind"] = "pluginData",
@@ -150,6 +172,7 @@ public sealed class PlugInDataOperations(
             ["pluginId"] = pluginId.ToString(),
             ["name"] = orphan.Name,
             ["rowCounts"] = JsonSerializer.SerializeToNode(orphan.RowCounts),
+            ["rows"] = JsonSerializer.SerializeToNode(rows.Select(row => new { id = row.Id, entityType = row.EntityType })),
         };
         return await AdminChangeExecution.RunAsync(
             executor,
@@ -167,7 +190,7 @@ public sealed class PlugInDataOperations(
                 {
                     await dataService.DeleteAsync(pluginId, cancellationToken).ConfigureAwait(false);
                 }
-                catch (PlugInDataDependencyException exception)
+                catch (Exception exception) when (exception is PlugInDataDependencyException or PlugInDataOrphanDeletionBlockedException or PlugInDataInUseException)
                 {
                     throw new AdminOperationException(exception.Message, AdminOperationErrorKind.InvalidInput, exception);
                 }
@@ -198,7 +221,15 @@ public sealed class PlugInDataOperations(
             token,
             async () =>
             {
-                await deleteAsync(cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    await deleteAsync(cancellationToken).ConfigureAwait(false);
+                }
+                catch (PlugInDataOrphanDeletionBlockedException exception)
+                {
+                    throw new AdminOperationException(exception.Message, AdminOperationErrorKind.InvalidInput, exception);
+                }
+
                 await configurations.InvalidateAsync().ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);

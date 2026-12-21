@@ -64,6 +64,65 @@ internal static class ConfigurationGraphReferences
         Visit(configuration, targetObjects, targetIds, visited);
     }
 
+    /// <summary>
+    /// Collects the objects of the specified type which are reachable in the configuration graph.
+    /// </summary>
+    /// <remarks>
+    /// The traversal follows the same properties and aggregate rules as <see cref="RemoveRange"/>.
+    /// </remarks>
+    /// <typeparam name="T">The type to collect.</typeparam>
+    /// <param name="configuration">The game configuration.</param>
+    /// <returns>The reachable objects of the specified type.</returns>
+    public static IReadOnlyCollection<T> Collect<T>(GameConfiguration configuration)
+        where T : class
+    {
+        var result = new List<T>();
+        var visited = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        Collect(configuration, result, visited);
+        return result;
+    }
+
+    private static void Collect<T>(object current, List<T> result, HashSet<object> visited)
+        where T : class
+    {
+        if (!visited.Add(current))
+        {
+            return;
+        }
+
+        if (current is T match)
+        {
+            result.Add(match);
+        }
+
+        var properties = IsRoot(current.GetType())
+            ? RootPropertiesByType.GetOrAdd(current.GetType(), static t => t.GetProperties(BindingFlags.Public | BindingFlags.Instance))
+            : GetAggregateProperties(current.GetType());
+        foreach (var property in properties)
+        {
+            var value = property.GetMethod?.Invoke(current, null);
+            if (value is null)
+            {
+                continue;
+            }
+
+            if (value is IEnumerable enumerable and not string)
+            {
+                foreach (var item in enumerable.Cast<object?>().ToList())
+                {
+                    if (item is not null)
+                    {
+                        Collect(item, result, visited);
+                    }
+                }
+            }
+            else if (!IsScalar(property.PropertyType))
+            {
+                Collect(value, result, visited);
+            }
+        }
+    }
+
     private static bool IsTarget(object candidate, IReadOnlySet<object> targets, IReadOnlySet<Guid> targetIds)
     {
         return targets.Contains(candidate)
