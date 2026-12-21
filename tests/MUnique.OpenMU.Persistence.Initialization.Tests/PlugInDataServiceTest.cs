@@ -539,6 +539,55 @@ internal class PlugInDataServiceTest
         Assert.That(await verifyContext.GetAsync<PlugInDataInstallation>().ConfigureAwait(false), Is.Empty);
     }
 
+    /// <summary>
+    /// Installing Moss Merchant again keeps its store items and their customizations.
+    /// </summary>
+    [Test]
+    public async Task MossMerchantReinstallKeepsStoreItemsAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var initialization = new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory());
+        await initialization.CreateInitialDataAsync(1, true).ConfigureAwait(false);
+        var service = new PlugInDataService(provider, PlugInDataSourceDiscovery.Discover());
+        var plugInId = typeof(MossMerchantPlugIn).GUID;
+        Guid itemId;
+        using (var context = provider.CreateNewContext())
+        {
+            var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            var merchant = configuration.Monsters.Single(monster => monster.Number == 492);
+            var storeItem = merchant.MerchantStore!.Items.OrderBy(item => item.ItemSlot).First();
+            storeItem.Level = 3;
+            itemId = storeItem.GetId();
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        await service.InstallAsync(plugInId).ConfigureAwait(false);
+        await service.InstallAsync(plugInId).ConfigureAwait(false);
+
+        using var verifyContext = provider.CreateNewContext();
+        var verifyConfiguration = (await verifyContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+        var verifyMerchant = verifyConfiguration.Monsters.Single(monster => monster.Number == 492);
+        Assert.That(verifyMerchant.MerchantStore!.Items, Has.Count.EqualTo(5));
+        var verifyItem = verifyMerchant.MerchantStore.Items.Single(item => item.GetId() == itemId);
+        Assert.That(verifyItem.Level, Is.EqualTo(3));
+        Assert.That(verifyItem.Definition, Is.Not.Null);
+    }
+
+    /// <summary>
+    /// A data source cannot ensure child rows inside the applyDefaults callback.
+    /// </summary>
+    [Test]
+    public void EnsuringChildRowInsideApplyDefaultsIsRejected()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        Setup(provider);
+        var service = new PlugInDataService(provider, [new NestedEnsureDataSource()]);
+
+        var exception = Assert.ThrowsAsync<InvalidOperationException>(async () => await service.InstallAsync(TestPlugInId).ConfigureAwait(false));
+
+        Assert.That(exception!.Message, Does.Contain("applyDefaults"));
+    }
+
     private static void Setup(InMemoryPersistenceContextProvider provider)
     {
         using var context = provider.CreateNewContext();
@@ -705,6 +754,37 @@ internal class PlugInDataServiceTest
                 {
                     created.Number = Number;
                     created.Designation = "Test monster";
+                });
+            return default;
+        }
+    }
+
+    private sealed class NestedEnsureDataSource : IPlugInDataSource
+    {
+        public Guid PlugInId => TestPlugInId;
+
+        public int DataVersion => 1;
+
+        public bool IsApplicable(GameConfiguration configuration)
+        {
+            _ = configuration;
+            return true;
+        }
+
+        public ValueTask DefineAsync(IPlugInDataScope scope)
+        {
+            scope.EnsureIn(
+                scope.Configuration.Items,
+                "item",
+                null,
+                created =>
+                {
+                    created.Name = "Default name";
+                    scope.EnsureIn(
+                        scope.Configuration.Monsters,
+                        "child",
+                        null,
+                        child => child.Number = TestDataSource.Number);
                 });
             return default;
         }

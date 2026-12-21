@@ -86,8 +86,9 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
             existingConfiguration => existingConfiguration.Monsters
                 .FirstOrDefault(monster => monster.Number == MossMerchantConfiguration.DefaultMerchantNumber)
                 ?.MerchantStore,
-            storage => ApplyStoreDefaults(scope, storage, items)).ConfigureAwait(false);
+            _ => { }).ConfigureAwait(false);
         merchant.MerchantStore = store;
+        EnsureStoreItems(scope, store, items);
 
         var map = configuration.Maps.FirstOrDefault(m => m.Number == ElvenlandMapNumber && m.Discriminator == 0);
         if (map is not null)
@@ -129,18 +130,17 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
         merchant.IntroducedIn = GameVersion.Season4Episode2;
     }
 
-    private static void ApplyStoreDefaults(IPlugInDataScope scope, ItemStorage store, IReadOnlyList<ItemDefinition> items)
+    private static void EnsureStoreItems(IPlugInDataScope scope, ItemStorage store, IReadOnlyList<ItemDefinition> items)
     {
         for (var i = 0; i < items.Count; i++)
         {
             var definition = items[i];
             var slot = GetStoreSlot(i);
-            var item = scope.EnsureIn(
+            scope.EnsureIn(
                 store.Items,
                 $"store-item:{slot}",
                 existing => existing.ItemSlot == slot,
                 created => ApplyStoreItemDefaults(created, definition, slot));
-            item.Definition = definition;
         }
     }
 

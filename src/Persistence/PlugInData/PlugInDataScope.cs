@@ -28,6 +28,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     private readonly Dictionary<object, TrackedCollection> _trackedCollections = new(ReferenceEqualityComparer.Instance);
     private readonly bool _reset;
     private int _nextSequence;
+    private bool _isApplyingDefaults;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PlugInDataScope"/> class.
@@ -118,6 +119,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         ArgumentNullException.ThrowIfNull(parent);
         ArgumentException.ThrowIfNullOrWhiteSpace(logicalKey);
         ArgumentNullException.ThrowIfNull(applyDefaults);
+        this.EnsureNotApplyingDefaults();
 
         this._ensuredLogicalKeys.Add(logicalKey);
         var entry = this.GetEntry(logicalKey);
@@ -149,6 +151,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(logicalKey);
         ArgumentNullException.ThrowIfNull(applyDefaults);
+        this.EnsureNotApplyingDefaults();
 
         this._ensuredLogicalKeys.Add(logicalKey);
         var entry = this.GetEntry(logicalKey);
@@ -286,7 +289,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         // A new row always gets its defaults, independent of whether this is an install or a reset. Install must
         // not overwrite existing rows, but it has to initialize the rows which it creates.
         this._defaultsApplied.Add(logicalKey);
-        applyDefaults(entity);
+        this.ApplyDefaults(entity, applyDefaults);
         this.RememberEnsured(logicalKey, entity);
         return entity;
     }
@@ -364,7 +367,30 @@ internal sealed class PlugInDataScope : IPlugInDataScope
             return;
         }
 
-        applyDefaults(entity);
+        this.ApplyDefaults(entity, applyDefaults);
+    }
+
+    private void ApplyDefaults<T>(T entity, Action<T> applyDefaults)
+        where T : class
+    {
+        this._isApplyingDefaults = true;
+        try
+        {
+            applyDefaults(entity);
+        }
+        finally
+        {
+            this._isApplyingDefaults = false;
+        }
+    }
+
+    private void EnsureNotApplyingDefaults()
+    {
+        if (this._isApplyingDefaults)
+        {
+            throw new InvalidOperationException(
+                "A data source must not ensure rows inside the applyDefaults callback. Ensure child rows directly in DefineAsync, so that they are declared on every install and reset.");
+        }
     }
 
     private void TrackEnsured<T>(ICollection<T> parent, string logicalKey, T entity)

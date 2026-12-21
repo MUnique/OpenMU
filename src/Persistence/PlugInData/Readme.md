@@ -18,6 +18,10 @@ adoption, reset and the admin panel.
 * `DefineAsync` uses the scope to ensure each owned row. Every owned row
   must go through the scope, otherwise its ownership is not recorded and
   delete/reset miss it.
+* Ensure child rows directly in `DefineAsync`, not inside an
+  `applyDefaults` callback. The callback does not run for an owned row on
+  install, so its child rows would be missing from the declaration and be
+  treated as stale. The scope rejects Ensure calls inside the callback.
 
 ## Scope rules
 

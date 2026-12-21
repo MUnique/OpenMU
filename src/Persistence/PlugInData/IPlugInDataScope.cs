@@ -32,6 +32,8 @@ public interface IPlugInDataScope
     /// <paramref name="adopt"/> predicate over the collection, or a new row.
     /// <paramref name="applyDefaults"/> is called for a new row, for an adopted row when the scope resets the data,
     /// and for an owned row when the scope resets the data. It is never called for an adopted row on install.
+    /// Ensure child rows directly in <see cref="IPlugInDataSource.DefineAsync"/>; calling an Ensure method inside
+    /// <paramref name="applyDefaults"/> throws because the callback is skipped for owned rows on install.
     /// </remarks>
     /// <typeparam name="T">The type of the row.</typeparam>
     /// <param name="parent">The collection to which the row belongs.</param>
