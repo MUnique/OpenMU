@@ -3099,4 +3099,7 @@
   <data name="OrphanedConfigurationUpdates" xml:space="preserve">
     <value>Verwaiste Konfigurationsaktualisierungen</value>
   </data>
+  <data name="NoOrphanedPlugInData" xml:space="preserve">
+    <value>Keine verwaisten Plugin-Daten oder Konfigurationen vorhanden.</value>
+  </data>
 </root>

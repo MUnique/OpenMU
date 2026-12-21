@@ -3268,4 +3268,7 @@
   <data name="OrphanedConfigurationUpdates" xml:space="preserve">
     <value>Orphaned configuration updates</value>
   </data>
+  <data name="NoOrphanedPlugInData" xml:space="preserve">
+    <value>No orphaned plug-in data or configurations.</value>
+  </data>
 </root>

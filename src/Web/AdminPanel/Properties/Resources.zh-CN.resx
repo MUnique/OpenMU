@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -2902,5 +2902,8 @@
   </data>
   <data name="OrphanedConfigurationUpdates" xml:space="preserve">
     <value>孤立的配置更新</value>
+  </data>
+  <data name="NoOrphanedPlugInData" xml:space="preserve">
+    <value>没有孤立的插件数据或配置。</value>
   </data>
 </root>

@@ -5,6 +5,13 @@
     <div class="alert alert-warning" role="alert">@Resources.PlugInDataRestartHint</div>
 }
 
+@if (this.Controller.OrphanedData.Count == 0
+    && this.Controller.OrphanedPlugInConfigurations.Count == 0
+    && this.Controller.OrphanedConfigurationUpdates.Count == 0)
+{
+    <p class="text-muted">@Resources.NoOrphanedPlugInData</p>
+}
+
 @if (this.Controller.OrphanedData.Count > 0)
 {
     <h3>@Resources.OrphanedPlugInData</h3>

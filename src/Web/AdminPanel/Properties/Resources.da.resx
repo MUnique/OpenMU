@@ -648,4 +648,7 @@
   <data name="OrphanedConfigurationUpdates" xml:space="preserve">
     <value>Forældreløse konfigurationsopdateringer</value>
   </data>
+  <data name="NoOrphanedPlugInData" xml:space="preserve">
+    <value>Ingen forældreløse plugin-data eller konfigurationer.</value>
+  </data>
 </root>
