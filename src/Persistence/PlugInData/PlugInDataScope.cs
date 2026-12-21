@@ -402,13 +402,13 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         this.ApplyDefaults(entity, applyDefaults);
     }
 
-    private void ApplyDefaults<T>(T entity, Action<T> applyDefaults)
+    private void ApplyDefaults<T>(T entity, Action<T> setDefaults)
         where T : class
     {
         this._isApplyingDefaults = true;
         try
         {
-            applyDefaults(entity);
+            setDefaults(entity);
         }
         finally
         {

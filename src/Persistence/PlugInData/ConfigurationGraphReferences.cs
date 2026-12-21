@@ -120,6 +120,10 @@ internal static class ConfigurationGraphReferences
             {
                 Collect(value, result, visited);
             }
+            else
+            {
+                // Scalar values cannot contain collected objects.
+            }
         }
     }
 
