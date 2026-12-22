@@ -13,6 +13,15 @@ using MUnique.OpenMU.GameLogic.Views.NPC;
 public interface IItemCraftingHandler
 {
     /// <summary>
+    /// Gets the most runs this handler can check and execute at once. A crafting runs up to the smaller of this and
+    /// its <see cref="DataModel.Configuration.ItemCrafting.ItemCrafting.MaximumRunCount"/>.
+    /// </summary>
+    /// <remarks>
+    /// A handler which doesn't support more than one run keeps this default implementation.
+    /// </remarks>
+    byte MaximumRunCount => 1;
+
+    /// <summary>
     /// Mixes the items of the <see cref="Player.TemporaryStorage"/> with this crafting handler.
     /// </summary>
     /// <param name="player">The mixing player.</param>

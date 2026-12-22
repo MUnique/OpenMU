@@ -430,6 +430,41 @@ public class ItemCraftingRunCountTests
         Assert.That(result, Is.EqualTo(CraftingResult.Failed));
     }
 
+    /// <summary>
+    /// Tests that a derived handler which checks only its settings runs as often as the crafting allows.
+    /// </summary>
+    [Test]
+    public async ValueTask DerivedHandlerWhichChecksOnlyItsSettingsExecutesAllRunsAsync()
+    {
+        var (player, crafting, resultDefinition) = await PrepareAsync(maximumRunCount: 3, ingredientCount: 3).ConfigureAwait(false);
+        crafting.ItemCraftingHandlerClassName = typeof(SettingsOnlyCraftingHandler).AssemblyQualifiedName!;
+
+        await new ItemCraftAction().MixItemsAsync(player, CraftingNumber, 0, 3).ConfigureAwait(false);
+
+        Assert.That(player.TemporaryStorage!.Items.Select(i => i.Definition), Is.EqualTo(Enumerable.Repeat(resultDefinition, 3)));
+    }
+
+    /// <summary>
+    /// Tests that a derived handler which checks more than its settings runs once, even when the crafting allows more:
+    /// a request for more runs is refused and changes nothing.
+    /// </summary>
+    [Test]
+    public async ValueTask DerivedHandlerWhichChecksMoreRunsOnlyOnceAsync()
+    {
+        var (player, crafting, _) = await PrepareAsync(maximumRunCount: 3, ingredientCount: 3).ConfigureAwait(false);
+        crafting.ItemCraftingHandlerClassName = typeof(SingleRunCraftingHandler).AssemblyQualifiedName!;
+
+        await new ItemCraftAction().MixItemsAsync(player, CraftingNumber, 0, 3).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.TemporaryStorage!.Items.Count(), Is.EqualTo(3));
+            Assert.That(player.Money, Is.EqualTo(InitialMoney));
+        });
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IShowItemCraftingResultPlugIn>()!)
+            .Verify(p => p.ShowResultAsync(CraftingResult.IncorrectMixItems, null), Times.Once);
+    }
+
     private static async ValueTask<(Player Player, ItemCrafting Crafting, ItemDefinition ResultDefinition)> PrepareStackAsync(byte maximumRunCount, byte pieces)
     {
         var (player, crafting, resultDefinition) = await PrepareAsync(maximumRunCount, ingredientCount: 1).ConfigureAwait(false);
@@ -558,5 +593,38 @@ public class ItemCraftingRunCountTests
         {
             return player.TemporaryStorage is not null && requiredItems.Count > 0 && runCount > 0;
         }
+    }
+
+    /// <summary>
+    /// A derived handler which adds nothing to the checks of its settings.
+    /// </summary>
+    private sealed class SettingsOnlyCraftingHandler : SimpleItemCraftingHandler
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SettingsOnlyCraftingHandler"/> class.
+        /// </summary>
+        /// <param name="settings">The settings.</param>
+        public SettingsOnlyCraftingHandler(SimpleCraftingSettings settings)
+            : base(settings)
+        {
+        }
+    }
+
+    /// <summary>
+    /// A derived handler which declares that it checks more than its settings.
+    /// </summary>
+    private sealed class SingleRunCraftingHandler : SimpleItemCraftingHandler
+    {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="SingleRunCraftingHandler"/> class.
+        /// </summary>
+        /// <param name="settings">The settings.</param>
+        public SingleRunCraftingHandler(SimpleCraftingSettings settings)
+            : base(settings)
+        {
+        }
+
+        /// <inheritdoc />
+        protected override bool ChecksOnlyItsSettings => false;
     }
 }

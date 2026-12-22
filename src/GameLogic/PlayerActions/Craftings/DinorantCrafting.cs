@@ -25,6 +25,12 @@ public class DinorantCrafting : SimpleItemCraftingHandler
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// It wasn't written for more than one run, so it runs once.
+    /// </remarks>
+    protected override bool ChecksOnlyItsSettings => false;
+
+    /// <inheritdoc />
     public override CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
     {
         var craftingResult = base.TryGetRequiredItems(player, out items, out successRateByItems);

@@ -27,6 +27,30 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
     }
 
     /// <inheritdoc />
+    /// <remarks>
+    /// More than one run is supported only when a run removes its required items whether it succeeds or fails: then a
+    /// failed run leaves nothing in the dialog and creates nothing, so the results of all runs succeeding are the most
+    /// which have to fit (<see cref="ResultItemsFit"/>). A randomly selected result out of more than one runs only once,
+    /// because runs select their results independently and only the candidates of one run are checked exactly. A
+    /// result which references a required item runs only once, too, and so does a handler which checks more than its
+    /// settings (<see cref="ChecksOnlyItsSettings"/>).
+    /// </remarks>
+    public override byte MaximumRunCount =>
+        this.ChecksOnlyItsSettings && !this._settings.ResultItems.Any(r => r.Reference > 0) && this.RunRemovesItsItems() && !this.SelectsOneOfMoreResults()
+            ? byte.MaxValue
+            : (byte)1;
+
+    /// <summary>
+    /// Gets a value indicating whether this handler checks and modifies only what its <see cref="SimpleCraftingSettings"/>
+    /// describe, so that the required items of several runs can be checked together.
+    /// </summary>
+    /// <remarks>
+    /// A derived handler which checks more in <see cref="TryGetRequiredItems"/>, or modifies the referenced items,
+    /// returns <c>false</c>; it then runs once.
+    /// </remarks>
+    protected virtual bool ChecksOnlyItsSettings => true;
+
+    /// <inheritdoc />
     public override CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
     {
         return this.TryGetRequiredItemsOfRuns(player, 1, out items, out successRateByItems);
@@ -34,16 +58,11 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
 
     /// <inheritdoc />
     /// <remarks>
-    /// More than one run is allowed only when a run removes its required items whether it succeeds or fails: then a failed
-    /// run leaves nothing in the dialog and creates nothing, so the results of all runs succeeding are the most which have
-    /// to fit (<see cref="ResultItemsFit"/>). A randomly selected result out of more than one also runs only once, because
-    /// runs select their results independently, and only the candidates of one run are checked exactly. Any other crafting runs only once.
+    /// More than one run is checked here up to <see cref="MaximumRunCount"/>; any other count is left to the base handler.
     /// </remarks>
     protected override (CraftingResult? Error, IList<CraftingRequiredItemLink> Items, byte SuccessRateByItems) GetRequiredItemsOfRuns(Player player, byte runCount)
     {
-        // Derived handlers may check more in TryGetRequiredItems or modify referenced items, which can't be
-        // done for more than one run here.
-        if (runCount == 1 || this.GetType() != typeof(SimpleItemCraftingHandler) || this._settings.ResultItems.Any(r => r.Reference > 0) || !this.RunRemovesItsItems() || this.SelectsOneOfMoreResults())
+        if (runCount == 1 || runCount > this.MaximumRunCount)
         {
             return base.GetRequiredItemsOfRuns(player, runCount);
         }

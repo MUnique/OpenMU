@@ -20,6 +20,9 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     private readonly CastleSiegeTaxProvider _castleSiegeTaxProvider = new();
 
     /// <inheritdoc/>
+    public virtual byte MaximumRunCount => 1;
+
+    /// <inheritdoc/>
     public ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot)
     {
         return this.DoMixAsync(player, socketSlot, 1);

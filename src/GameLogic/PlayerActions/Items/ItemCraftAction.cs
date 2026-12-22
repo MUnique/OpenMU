@@ -28,13 +28,12 @@ public class ItemCraftAction
         var npcStats = player.OpenedNpc?.Definition;
 
         var crafting = this.FindCrafting(player, npcStats, craftingNumber);
-        if (crafting is null || runCount < 1 || runCount > GetMaximumRunCount(crafting))
+        var craftingHandler = crafting is null ? null : this.GetCraftingHandler(crafting);
+        if (crafting is null || craftingHandler is null || runCount < 1 || runCount > GetMaximumRunCount(crafting, craftingHandler))
         {
             await player.InvokeViewPlugInAsync<IShowItemCraftingResultPlugIn>(p => p.ShowResultAsync(CraftingResult.IncorrectMixItems, null)).ConfigureAwait(false);
             return;
         }
-
-        var craftingHandler = this.GetCraftingHandler(crafting);
 
         (CraftingResult, Item?) result;
         try
@@ -116,7 +115,7 @@ public class ItemCraftAction
 
             // More than one run only when the items don't match one run, e.g. 4 jewels of a crafting
             // which takes any number of them are one run for 4 results, not 4 runs.
-            for (var runCount = GetMaximumRunCount(crafting); runCount > 1; runCount--)
+            for (var runCount = GetMaximumRunCount(crafting, handler); runCount > 1; runCount--)
             {
                 if (handler.GetPreview(player, runCount) is var (successRateOfRuns, priceOfRuns))
                 {
@@ -129,7 +128,11 @@ public class ItemCraftAction
         await previewPlugIn.ShowCraftingPreviewAsync(null, 0, 0, 0).ConfigureAwait(false);
     }
 
-    private static byte GetMaximumRunCount(ItemCrafting crafting) => Math.Max((byte)1, crafting.MaximumRunCount);
+    /// <summary>
+    /// Gets the most runs of a crafting: what its data allows (at least one), capped by what its handler supports.
+    /// </summary>
+    private static byte GetMaximumRunCount(ItemCrafting crafting, IItemCraftingHandler handler) =>
+        Math.Min(Math.Max((byte)1, crafting.MaximumRunCount), Math.Max((byte)1, handler.MaximumRunCount));
 
     /// <summary>
     /// Finds the crafting of the npc with the mix type identifier which the client sent.
