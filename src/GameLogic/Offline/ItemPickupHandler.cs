@@ -4,7 +4,6 @@
 
 namespace MUnique.OpenMU.GameLogic.Offline;
 
-using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.MuHelper;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
@@ -192,8 +191,8 @@ public sealed class ItemPickupHandler
                    || Bots.BotJewelHandler.WantsMoreOf(this._player, item);
         }
 
-        var isAncient = item.ItemSetGroups.Any(s => s.AncientSetDiscriminator != 0);
-        var isExcellent = item.ItemOptions.Any(o => o.ItemOption?.OptionType == ItemOptionTypes.Excellent);
+        var isAncient = item.IsAncient();
+        var isExcellent = item.IsExcellent();
         if ((this._config.PickAncient && isAncient) || (this._config.PickExcellent && isExcellent))
         {
             // A human's helper hoards every excellent/ancient piece - its owner sorts the treasure
