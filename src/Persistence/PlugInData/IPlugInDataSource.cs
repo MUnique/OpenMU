@@ -12,6 +12,10 @@ using MUnique.OpenMU.DataModel.Configuration;
 /// <remarks>
 /// A data source is the single place where the default data of its plug-in is defined. The same definition is used to
 /// install missing data, to adopt rows of existing databases and to reset the data to its defaults.
+/// It owns all default values of the rows it creates, including references to shared core configuration, because the
+/// core initialization rules run before the data source and do not visit rows created later. For example, an item
+/// definition gets its shared <see cref="MUnique.OpenMU.DataModel.Configuration.Items.ItemDefinition.PriceDefinition"/>
+/// from the pricing rules when it is created.
 /// The <see cref="PlugInId"/> is the <see cref="Type.GUID"/> of the plug-in which owns the data.
 /// </remarks>
 public interface IPlugInDataSource

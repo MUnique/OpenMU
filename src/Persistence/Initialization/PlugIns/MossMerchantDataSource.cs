@@ -10,6 +10,7 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlugIns.MossMerchant;
 using MUnique.OpenMU.Interfaces;
+using MUnique.OpenMU.Persistence.Initialization.Items;
 using MUnique.OpenMU.Persistence.Initialization.Properties;
 using MUnique.OpenMU.PlugIns;
 
@@ -119,6 +120,7 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
         item.Width = ItemWidth;
         item.Height = ItemHeight;
         item.StatProfile = configuration.ItemStatProfiles.FirstOrDefault(profile => profile.Name == ItemStatProfile.DefaultName);
+        ItemPriceDefinitions.AssignPriceDefinition(configuration, item);
     }
 
     private static void ApplyMerchantDefaults(MonsterDefinition merchant)

@@ -18,6 +18,13 @@ adoption, reset and the admin panel.
 * `DefineAsync` uses the scope to ensure each owned row. Every owned row
   must go through the scope, otherwise its ownership is not recorded and
   delete/reset miss it.
+* A data source owns all default values of the rows it creates, including
+  references to shared core configuration. The core initialization rules
+  run before the data source and do not visit rows created later, for
+  example on install or reset. An item definition created by a data source
+  must therefore get its `PriceDefinition` through
+  `ItemPriceDefinitions.AssignPriceDefinition`, so the plug-in uses the
+  shared pricing rules and does not copy them.
 * Ensure child rows directly in `DefineAsync`, not inside an
   `applyDefaults` callback. The callback does not run for an owned row on
   install, so its child rows would be missing from the declaration and be

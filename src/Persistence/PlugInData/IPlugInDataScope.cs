@@ -39,7 +39,7 @@ public interface IPlugInDataScope
     /// <param name="parent">The collection to which the row belongs.</param>
     /// <param name="logicalKey">The stable logical key of the row within the plug-in.</param>
     /// <param name="adopt">An optional predicate which finds an existing row by its natural key.</param>
-    /// <param name="applyDefaults">Sets the default values of the row.</param>
+    /// <param name="applyDefaults">Sets all default values of the row, including references to shared core configuration.</param>
     /// <returns>The existing, adopted or created row.</returns>
     T EnsureIn<T>(
         ICollection<T> parent,
@@ -60,7 +60,7 @@ public interface IPlugInDataScope
     /// <typeparam name="T">The type of the row.</typeparam>
     /// <param name="logicalKey">The stable logical key of the row within the plug-in.</param>
     /// <param name="adopt">An optional function which finds an existing row by its natural key.</param>
-    /// <param name="applyDefaults">Sets the default values of the row.</param>
+    /// <param name="applyDefaults">Sets all default values of the row, including references to shared core configuration.</param>
     /// <returns>The existing, adopted or created row.</returns>
     ValueTask<T> EnsureAsync<T>(
         string logicalKey,

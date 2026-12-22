@@ -270,6 +270,9 @@ internal class PlugInDataServiceTest
             var merchant = configuration.Monsters.Single(monster => monster.Number == 492);
             Assert.That(merchant.MerchantStore, Is.Not.Null);
             Assert.That(merchant.MerchantStore!.Items, Has.Count.EqualTo(5));
+            Assert.That(
+                configuration.Items.Where(item => item.Group == 13 && item.Number is >= 71 and <= 75),
+                Has.All.Matches<ItemDefinition>(item => item.PriceDefinition?.Name.ValueInNeutralLanguage == "Accessories"));
         }
     }
 
