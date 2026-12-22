@@ -219,7 +219,13 @@ public sealed class ChaosCastleContext : MiniGameContext
         int rank = 0;
         foreach (var state in sortedFinishers)
         {
-            this._winner ??= state.Player;
+            // Only a survivor can win. When all players died (e.g. a single player fell down
+            // at the last shrinking stage), nobody won, although the dead players are still ranked.
+            if (state.Player.IsAlive)
+            {
+                this._winner ??= state.Player;
+            }
+
             rank++;
             state.Rank = rank;
             var (bonusScore, givenMoney) = await this.GiveRewardsAndGetBonusScoreAsync(state.Player, rank, sortedFinishers.Count).ConfigureAwait(false);
