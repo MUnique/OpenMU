@@ -304,7 +304,7 @@ public static class AttackableExtensions
 
             if (attackerPlayer!.CurrentMiniGame?.Definition.Type == MiniGameType.ChaosCastle)
             {
-                // In Chaos Castle PvP damage is halved (except for raven)
+                // In Chaos Castle PvP damage is halved
                 dmg /= 2;
             }
         }

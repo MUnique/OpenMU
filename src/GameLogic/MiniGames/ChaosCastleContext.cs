@@ -43,7 +43,6 @@ public sealed class ChaosCastleContext : MiniGameContext
     private const int MonsterKillPoints = 2;
     private const int PlayerKillPoints = 1;
 
-    private const int FireBreathSkillNumber = 49;
     private const int EarthshakeSkillNumber = 62;
 
     private static readonly (int Min, int Max)[] BlowOutDistance =
@@ -130,12 +129,6 @@ public sealed class ChaosCastleContext : MiniGameContext
         if (skill.SkillType == SkillType.Buff && target != attacker)
         {
             // It's only allowed to buff the own player.
-            return false;
-        }
-
-        if (skill.Number == FireBreathSkillNumber)
-        {
-            // FireBreath skill isn't allowed.
             return false;
         }
 
