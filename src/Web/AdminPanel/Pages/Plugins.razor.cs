@@ -22,23 +22,23 @@ public partial class Plugins
     internal enum Tab
     {
         /// <summary>
-        /// The list of plug-ins.
+        /// The list of plugins.
         /// </summary>
         PlugIns,
 
         /// <summary>
-        /// The data installed by plug-ins.
+        /// The data installed by plugins.
         /// </summary>
         InstalledData,
 
         /// <summary>
-        /// The data and configurations whose plug-in is gone.
+        /// The data and configurations whose plugin is gone.
         /// </summary>
         Orphaned,
     }
 
     /// <summary>
-    /// Gets or sets the plug-in identifier.
+    /// Gets or sets the plugin identifier.
     /// </summary>
     [SupplyParameterFromQuery(Name = "id")]
     public string? PlugInId { get; set; }

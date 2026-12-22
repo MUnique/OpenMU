@@ -13,7 +13,7 @@ chat commands, periodic tasks, item crafting, quest logic, and much more. Each
 plugin implements an **extension point** (a plugin interface), and the server
 picks the plugins which are active for the client version it is serving.
 
-This page has three tabs: **Plugins** for the list, **Plug-in data** for
+This page has three tabs: **Plugins** for the list, **Plugin data** for
 installed data sources, and **Orphaned** for data and rows whose plugin is no
 longer present. The Plugins tab is shown first.
 
@@ -55,14 +55,14 @@ the same plugin can behave differently for different clients.
 The custom plugin configuration can also contain a *custom plugin source*, which
 is how a plugin can be adapted without rebuilding the server.
 
-## Plug-in data tab
+## Plugin data tab
 
 Some feature plugins own configuration data, for example a merchant with its
 shop items and spawn. Their plugins declare a data source which creates missing
 rows, adopts rows of existing databases by their natural key, and never
 overwrites values on install.
 
-The **Plug-in data** tab shows each installed data source with its data
+The **Plugin data** tab shows each installed data source with its data
 version and the number of owned rows by entity type.
 **Reset to defaults** applies the defaults to the owned rows, keeps their
 identifiers, and resets the settings of the plugin to their defaults. It also
@@ -70,12 +70,12 @@ removes extra rows from collections which belong to a row owned by the plugin,
 for example an extra item in its merchant shop. Extra rows in collections of
 core rows, such as the spawns of a map, are kept because those collections may
 also contain data of other plugins or of the server owner. There is no delete
-button for installed plug-in data, because a later install creates new rows
+button for installed plugin data, because a later install creates new rows
 with new identifiers and gives the old rows no way back.
 
 Activating a plugin installs its missing data in the same save as the
 activation, including the data of plugins it depends on. Deactivating it keeps
-the data. After activating a plugin or resetting or deleting plug-in data, the
+the data. After activating a plugin or resetting or deleting plugin data, the
 page shows a restart hint; restart the game servers to apply the changes to
 running servers.
 
@@ -83,10 +83,10 @@ running servers.
 
 The **Orphaned** tab lists data and rows whose plugin is no longer present:
 
-* registry entries of removed plug-ins with their row counts, which can be
+* registry entries of removed plugins with their row counts, which can be
 deleted (blocked when another installed plugin depends on the data, with the
 dependent named),
-* plug-in configurations which belong to no loaded plugin type,
+* plugin configurations which belong to no loaded plugin type,
 * configuration updates of removed update plugins.
 
 ## Periodic event server scope
@@ -228,7 +228,7 @@ outdated client then see that a new version of the game is required (login
 result *wrong version*), so they have to update before they can play. It's
 disabled by default.
 
-When enabled, the plug-in compares the serial sent at login against the
+When enabled, the plugin compares the serial sent at login against the
 serial of the game client definition configured for that endpoint. Endpoints
 for different client versions can therefore accept different serials on the
 same game server. An endpoint without a configured serial does not enforce

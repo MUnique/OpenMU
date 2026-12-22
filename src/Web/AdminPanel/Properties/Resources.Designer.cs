@@ -2200,7 +2200,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The Castle Siege plug-in is not active on this game server..
+        ///   Looks up a localized string similar to The Castle Siege plugin is not active on this game server..
         /// </summary>
         public static string CastleSiegeErrorPlugInInactive {
             get {
@@ -9458,7 +9458,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Plug-in data.
+        ///   Looks up a localized string similar to Plugin data.
         /// </summary>
         public static string PlugInData {
             get {
@@ -9512,7 +9512,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Orphaned plug-in data.
+        ///   Looks up a localized string similar to Orphaned plugin data.
         /// </summary>
         public static string OrphanedPlugInData {
             get {
@@ -9521,7 +9521,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Removed plug-in.
+        ///   Looks up a localized string similar to Removed plugin.
         /// </summary>
         public static string RemovedPlugIn {
             get {
@@ -9530,7 +9530,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Orphaned plug-in configurations.
+        ///   Looks up a localized string similar to Orphaned plugin configurations.
         /// </summary>
         public static string OrphanedPlugInConfigurations {
             get {
@@ -9548,7 +9548,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Plug-in type ID.
+        ///   Looks up a localized string similar to Plugin type ID.
         /// </summary>
         public static string PlugInTypeId {
             get {
@@ -9566,7 +9566,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Restart the game servers to apply the plug-in data changes to running servers..
+        ///   Looks up a localized string similar to Restart the game servers to apply the plugin data changes to running servers..
         /// </summary>
         public static string PlugInDataRestartHint {
             get {
@@ -9583,7 +9583,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
             }
         }
         /// <summary>
-        ///   Looks up a localized string similar to No orphaned plug-in data or configurations..
+        ///   Looks up a localized string similar to No orphaned plugin data or configurations..
         /// </summary>
         public static string NoOrphanedPlugInData {
             get {

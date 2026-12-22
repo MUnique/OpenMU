@@ -8,12 +8,12 @@ using Microsoft.AspNetCore.Components;
 using MUnique.OpenMU.Web.Shared.Services;
 
 /// <summary>
-/// Shows the data and configurations of removed plug-ins and allows deleting them.
+/// Shows the data and configurations of removed plugins and allows deleting them.
 /// </summary>
 public partial class PlugInOrphanedDataSection
 {
     /// <summary>
-    /// Gets or sets the plug-in data controller.
+    /// Gets or sets the plugin data controller.
     /// </summary>
     [Inject]
     public PlugInDataController Controller { get; set; } = null!;

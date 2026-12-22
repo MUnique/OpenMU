@@ -87,10 +87,10 @@ initialization creates the current configuration. It therefore marks them as
 applied, and this page starts empty.
 
 Plugins with their own configuration data do not use configuration updates.
-Instead, they implement a plug-in data source (`IPlugInDataSource`). A new
+Instead, they implement a plugin data source (`IPlugInDataSource`). A new
 database, and an existing database at startup, installs the data of active
 data sources right away, in dependency order. You can reset that data
-on the [Plugins page](plugins.md#plug-in-data-tab).
+on the [Plugins page](plugins.md#plugin-data-tab).
 
 Configuration updates stay the place for corrections of core data, and for
 extending already released updates with a new version.

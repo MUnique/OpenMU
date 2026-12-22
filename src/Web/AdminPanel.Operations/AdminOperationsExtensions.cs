@@ -43,13 +43,13 @@ public static class AdminOperationsExtensions
                 }
                 catch (Exception exception)
                 {
-                    logger?.LogDebug(exception, "Could not load the plug-in configurations for external assembly discovery.");
+                    logger?.LogDebug(exception, "Could not load the plugin configurations for external assembly discovery.");
                 }
             }
 
             var discovery = PlugInDataSourceDiscovery.DiscoverWithReport(
                 configurations,
-                (exception, assemblyName) => logger?.LogWarning(exception, "Could not load external plug-in assembly {AssemblyName}.", assemblyName));
+                (exception, assemblyName) => logger?.LogWarning(exception, "Could not load external plugin assembly {AssemblyName}.", assemblyName));
             return new PlugInDataService(
                 contextProvider,
                 discovery.DataSources,

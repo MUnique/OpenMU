@@ -1243,7 +1243,7 @@
     <value>Castle Siege management requires an all-in-one game-server deployment.</value>
   </data>
   <data name="CastleSiegeErrorPlugInInactive" xml:space="preserve">
-    <value>The Castle Siege plug-in is not active on this game server.</value>
+    <value>The Castle Siege plugin is not active on this game server.</value>
   </data>
   <data name="CastleSiegeErrorUnexpected" xml:space="preserve">
     <value>The Castle Siege operation failed unexpectedly. Check the server log for details.</value>
@@ -3227,7 +3227,7 @@
     <value>Help</value>
   </data>
   <data name="PlugInData" xml:space="preserve">
-    <value>Plug-in data</value>
+    <value>Plugin data</value>
   </data>
   <data name="DataVersion" xml:space="preserve">
     <value>Data version</value>
@@ -3245,30 +3245,30 @@
     <value>Orphaned</value>
   </data>
   <data name="OrphanedPlugInData" xml:space="preserve">
-    <value>Orphaned plug-in data</value>
+    <value>Orphaned plugin data</value>
   </data>
   <data name="RemovedPlugIn" xml:space="preserve">
-    <value>Removed plug-in</value>
+    <value>Removed plugin</value>
   </data>
   <data name="OrphanedPlugInConfigurations" xml:space="preserve">
-    <value>Orphaned plug-in configurations</value>
+    <value>Orphaned plugin configurations</value>
   </data>
   <data name="DeleteAll" xml:space="preserve">
     <value>Delete all</value>
   </data>
   <data name="PlugInTypeId" xml:space="preserve">
-    <value>Plug-in type ID</value>
+    <value>Plugin type ID</value>
   </data>
   <data name="UpdateKey" xml:space="preserve">
     <value>Update key</value>
   </data>
   <data name="PlugInDataRestartHint" xml:space="preserve">
-    <value>Restart the game servers to apply the plug-in data changes to running servers.</value>
+    <value>Restart the game servers to apply the plugin data changes to running servers.</value>
   </data>
   <data name="OrphanedConfigurationUpdates" xml:space="preserve">
     <value>Orphaned configuration updates</value>
   </data>
   <data name="NoOrphanedPlugInData" xml:space="preserve">
-    <value>No orphaned plug-in data or configurations.</value>
+    <value>No orphaned plugin data or configurations.</value>
   </data>
 </root>

@@ -11,8 +11,8 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
 
-/// <summary>Lists and resets the configuration data of plug-ins and deletes orphaned data.</summary>
-/// <param name="dataService">The plug-in data service.</param>
+/// <summary>Lists and resets the configuration data of plugins and deletes orphaned data.</summary>
+/// <param name="dataService">The plugin data service.</param>
 /// <param name="configurations">The active configuration source.</param>
 /// <param name="executor">The audit executor.</param>
 /// <param name="confirmations">The confirmation coordinator.</param>
@@ -24,9 +24,9 @@ public sealed class PlugInDataOperations(
     AdminChangeConfirmation confirmations,
     AdminWriteSettings settings)
 {
-    /// <summary>Lists installed plug-in data and orphaned registry, configuration and update rows.</summary>
+    /// <summary>Lists installed plugin data and orphaned registry, configuration and update rows.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The status of all plug-in data.</returns>
+    /// <returns>The status of all plugin data.</returns>
     [AdminOperation(AdminRole.Viewer)]
     public async ValueTask<JsonObject> ListAsync(CancellationToken cancellationToken)
     {
@@ -58,8 +58,8 @@ public sealed class PlugInDataOperations(
         });
     }
 
-    /// <summary>Previews or applies the reset of a plug-in's owned data to its defaults.</summary>
-    /// <param name="pluginId">The plug-in identifier.</param>
+    /// <summary>Previews or applies the reset of a plugin's owned data to its defaults.</summary>
+    /// <param name="pluginId">The plugin identifier.</param>
     /// <param name="apply">Whether to apply the confirmed preview.</param>
     /// <param name="confirmationToken">The preview token.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -68,8 +68,8 @@ public sealed class PlugInDataOperations(
     public ValueTask<JsonObject> ResetAsync(Guid pluginId, bool apply, string? confirmationToken, CancellationToken cancellationToken)
         => this.ChangeAsync(pluginId, apply, confirmationToken, cancellationToken);
 
-    /// <summary>Previews or applies the deletion of the data of a removed plug-in.</summary>
-    /// <param name="pluginId">The removed plug-in identifier.</param>
+    /// <summary>Previews or applies the deletion of the data of a removed plugin.</summary>
+    /// <param name="pluginId">The removed plugin identifier.</param>
     /// <param name="apply">Whether to apply the confirmed preview.</param>
     /// <param name="confirmationToken">The preview token.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -78,7 +78,7 @@ public sealed class PlugInDataOperations(
     public ValueTask<JsonObject> DeleteOrphanAsync(Guid pluginId, bool apply, string? confirmationToken, CancellationToken cancellationToken)
         => this.ChangeOrphanAsync(pluginId, apply, confirmationToken, cancellationToken);
 
-    /// <summary>Previews or applies the deletion of all orphaned plug-in configuration rows.</summary>
+    /// <summary>Previews or applies the deletion of all orphaned plugin configuration rows.</summary>
     /// <param name="apply">Whether to apply the confirmed preview.</param>
     /// <param name="confirmationToken">The preview token.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -130,7 +130,7 @@ public sealed class PlugInDataOperations(
     {
         var actor = await AdminChangeExecution.RequireAsync(executor, settings, AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
         var status = (await dataService.GetInstalledAsync(cancellationToken).ConfigureAwait(false)).FirstOrDefault(s => s.PlugInId == pluginId)
-            ?? throw new AdminOperationException("Plug-in data not found.", AdminOperationErrorKind.InvalidInput);
+            ?? throw new AdminOperationException("Plugin data not found.", AdminOperationErrorKind.InvalidInput);
         var removedRows = await dataService.GetResetPreviewAsync(pluginId, cancellationToken).ConfigureAwait(false);
         var change = new JsonObject
         {
@@ -163,7 +163,7 @@ public sealed class PlugInDataOperations(
     {
         var actor = await AdminChangeExecution.RequireAsync(executor, settings, AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
         var orphan = (await dataService.GetOrphanedAsync(cancellationToken).ConfigureAwait(false)).FirstOrDefault(o => o.PlugInId == pluginId)
-            ?? throw new AdminOperationException("Plug-in data not found.", AdminOperationErrorKind.InvalidInput);
+            ?? throw new AdminOperationException("Plugin data not found.", AdminOperationErrorKind.InvalidInput);
         var rows = await dataService.GetOwnedRowsAsync(pluginId, cancellationToken).ConfigureAwait(false);
         var change = new JsonObject
         {

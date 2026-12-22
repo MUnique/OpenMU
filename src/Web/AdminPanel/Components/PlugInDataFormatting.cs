@@ -7,7 +7,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Components;
 using System.Globalization;
 
 /// <summary>
-/// Formats values of the plug-in data tables.
+/// Formats values of the plugin data tables.
 /// </summary>
 internal static class PlugInDataFormatting
 {
