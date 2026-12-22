@@ -77,8 +77,7 @@ internal static class AttackActionValidator
             return await player.IsAttackAllowedAsync(null).ConfigureAwait(false);
         }
 
-        // Skills that move attacker to target (e.g., Twisting Slash, Death Stab) require a weapon
-        if (skill.MovesToTarget && attributes[Stats.EquippedWeaponCount] == 0)
+        if (!skill.IsCastableOnMount && attributes[Stats.IsMountEquipped] > 0)
         {
             return false;
         }

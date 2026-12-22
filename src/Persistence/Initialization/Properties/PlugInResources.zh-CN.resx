@@ -602,4 +602,10 @@
   <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
     <value>更新狂战士技能及其大师技能的元素修正和移动设置。</value>
   </data>
+  <data name="MountCastingUpdatePlugIn_Name" xml:space="preserve">
+    <value>修复坐骑施法限制</value>
+  </data>
+  <data name="MountCastingUpdatePlugIn_Description" xml:space="preserve">
+    <value>更新坐骑施法限制和技能标志要求，并为坐骑物品添加已装备坐骑状态。</value>
+  </data>
 </root>

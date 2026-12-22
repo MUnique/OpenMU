@@ -7,7 +7,6 @@ namespace MUnique.OpenMU.GameLogic.MiniGames;
 using System;
 using System.Collections.Concurrent;
 using System.Threading;
-using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.Pathfinding;
 using Nito.Disposables.Internals;
@@ -43,6 +42,9 @@ public sealed class ChaosCastleContext : MiniGameContext
 
     private const int MonsterKillPoints = 2;
     private const int PlayerKillPoints = 1;
+
+    private const int FireBreathSkillNumber = 49;
+    private const int EarthshakeSkillNumber = 62;
 
     private static readonly (int Min, int Max)[] BlowOutDistance =
     {
@@ -128,6 +130,18 @@ public sealed class ChaosCastleContext : MiniGameContext
         if (skill.SkillType == SkillType.Buff && target != attacker)
         {
             // It's only allowed to buff the own player.
+            return false;
+        }
+
+        if (skill.Number == FireBreathSkillNumber)
+        {
+            // FireBreath skill isn't allowed.
+            return false;
+        }
+
+        if (skill.GetBaseSkill().Number == EarthshakeSkillNumber)
+        {
+            // Earthshake and derived master skills aren't allowed.
             return false;
         }
 

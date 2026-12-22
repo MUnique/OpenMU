@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.Persistence.EntityFramework.Extensions.ModelBuilder;
 
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using MUnique.OpenMU.Persistence.EntityFramework.Model;
 
@@ -19,6 +20,7 @@ internal static class SkillExtensions
     public static void Apply(this EntityTypeBuilder<Skill> builder)
     {
         builder.Property(p => p.Name).HasConversion(LocalizedStringConverter.Instance);
+        builder.Property(p => p.IsCastableOnMount).HasDefaultValue(true);
     }
 
     /// <summary>
