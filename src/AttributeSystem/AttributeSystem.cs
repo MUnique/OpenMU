@@ -36,6 +36,13 @@ public class AttributeSystem : IAttributeSystem, IEnumerable<IAttribute>, IDispo
     /// </summary>
     private readonly List<AttributeRelationshipElement> _ownedRelationshipElements = new();
 
+    /// <summary>
+    /// The placeholders which were replaced by a stat attribute, see <see cref="TryAddStatAttribute"/>.
+    /// They follow a stat attribute which outlives this system, so they have to be disposed with it.
+    /// Guarded by <see cref="_attributesLock"/>.
+    /// </summary>
+    private readonly List<ComposableAttribute> _replacedPlaceholders = new();
+
     private bool _isDisposed;
 
     /// <summary>
@@ -139,18 +146,36 @@ public class AttributeSystem : IAttributeSystem, IEnumerable<IAttribute>, IDispo
     /// Adds a stat attribute after the construction, e.g. when the character class changed while the
     /// character is in the game and the new class brings a stat the old one didn't have (Master Level).
     /// </summary>
+    /// <remarks>
+    /// A relationship or a query of the attribute creates an empty placeholder for it, e.g. the one of the
+    /// Total Level for the Master Level. Such a placeholder is replaced, because it can't hold a value on
+    /// its own. The relationships keep their reference to it, so it follows the added stat attribute.
+    /// </remarks>
     /// <param name="statAttribute">The stat attribute.</param>
     /// <returns><c>True</c>, if it was added; <c>false</c>, if the system already holds its definition.</returns>
     public bool TryAddStatAttribute(IAttribute statAttribute)
     {
+        ComposableAttribute? placeholder = null;
         lock (this._attributesLock)
         {
-            if (this._attributes.ContainsKey(statAttribute.Definition))
+            if (this._attributes.TryGetValue(statAttribute.Definition, out var existing))
             {
-                return false;
+                placeholder = existing as ComposableAttribute;
+                if (placeholder is null || placeholder.Elements.Any())
+                {
+                    return false;
+                }
+
+                this._replacedPlaceholders.Add(placeholder);
             }
 
-            this._attributes.Add(statAttribute.Definition, statAttribute);
+            this._attributes[statAttribute.Definition] = statAttribute;
+        }
+
+        if (placeholder is not null)
+        {
+            this.OnAttributeRemoved(placeholder);
+            placeholder.AddElement(statAttribute);
         }
 
         this.OnAttributeAdded(statAttribute);
@@ -326,6 +351,7 @@ public class AttributeSystem : IAttributeSystem, IEnumerable<IAttribute>, IDispo
         }
 
         List<AttributeRelationshipElement> relationshipElements;
+        List<ComposableAttribute> replacedPlaceholders;
         lock (this._attributesLock)
         {
             if (this._isDisposed)
@@ -336,6 +362,8 @@ public class AttributeSystem : IAttributeSystem, IEnumerable<IAttribute>, IDispo
             this._isDisposed = true;
             relationshipElements = [.. this._ownedRelationshipElements];
             this._ownedRelationshipElements.Clear();
+            replacedPlaceholders = [.. this._replacedPlaceholders];
+            this._replacedPlaceholders.Clear();
         }
 
         foreach (var composableAttribute in this.GetAttributeSnapshot().OfType<ComposableAttribute>())
@@ -343,6 +371,7 @@ public class AttributeSystem : IAttributeSystem, IEnumerable<IAttribute>, IDispo
             composableAttribute.Dispose();
         }
 
+        replacedPlaceholders.ForEach(placeholder => placeholder.Dispose());
         relationshipElements.ForEach(element => element.Dispose());
     }
 
