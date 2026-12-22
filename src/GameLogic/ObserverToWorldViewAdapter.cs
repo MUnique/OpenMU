@@ -49,14 +49,22 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
             return;
         }
 
-        if (!item.IsActive())
+        // An object which arrives by teleport is still flagged as teleporting here. It has to be observed nevertheless,
+        // otherwise it would stay invisible for this observer. The view is updated by the following
+        // IObjectMovedPlugIn call with MoveType.Teleport, which is only sent to the observers of the object.
+        var arrivesByTeleport = item is IAttackable { IsAlive: true, IsTeleporting: true };
+        if (!item.IsActive() && !arrivesByTeleport)
         {
             return;
         }
 
         using (await this._observingLock.WriterLockAsync().ConfigureAwait(false))
         {
-            if (item is Player { IsInvisible: false } player)
+            if (arrivesByTeleport)
+            {
+                // shown by the teleport itself, see above.
+            }
+            else if (item is Player { IsInvisible: false } player)
             {
                 await this._adaptee.InvokeViewPlugInAsync<INewPlayersInScopePlugIn>(p => p.NewPlayersInScopeAsync(player.GetAsEnumerable())).ConfigureAwait(false);
             }
