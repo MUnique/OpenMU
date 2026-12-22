@@ -72,6 +72,7 @@ internal class PostChatCommandPlugInTest
 
         await new PostChatCommandPlugIn().HandleCommandAsync(player, "/post hello").ConfigureAwait(false);
 
+        Assert.That(plugIn.Sender, Is.SameAs(player));
         Assert.That(plugIn.ReceivedMessage, Is.EqualTo("hello"));
         VerifyPosts(player, Times.Never());
     }
@@ -92,10 +93,13 @@ internal class PostChatCommandPlugInTest
     [Guid("0F0B7C52-6A0E-4B0B-9C57-3C1D0E7A5B1E")]
     private sealed class CancellingPlugIn : IChatMessageReceivedPlugIn
     {
+        public Player? Sender { get; private set; }
+
         public string? ReceivedMessage { get; private set; }
 
         public void ChatMessageReceived(Player sender, string message, CancelEventArgs eventArgs)
         {
+            this.Sender = sender;
             this.ReceivedMessage = message;
             eventArgs.Cancel = true;
         }
