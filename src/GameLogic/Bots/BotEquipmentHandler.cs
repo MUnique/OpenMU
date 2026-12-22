@@ -266,7 +266,7 @@ internal static class BotEquipmentHandler
 
         var score = definition.DropLevel + (item.Level * 3);
         score += 12 * item.ItemOptions.Count(o => o.ItemOption?.OptionType == ItemOptionTypes.Excellent);
-        if (item.ItemSetGroups.Any(s => s.AncientSetDiscriminator != 0))
+        if (item.IsAncient())
         {
             score += 15;
         }

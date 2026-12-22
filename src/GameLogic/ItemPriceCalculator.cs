@@ -156,7 +156,7 @@ public class ItemPriceCalculator
 
         var priceDefinition = item.Definition.PriceDefinition;
         var dropLevel = item.Definition.DropLevel + (item.Level * 3);
-        if (item.ItemOptions.Any(o => o.ItemOption?.OptionType == ItemOptionTypes.Excellent))
+        if (item.IsExcellent())
         {
             dropLevel += ExcellentDropLevelIncrease;
         }
