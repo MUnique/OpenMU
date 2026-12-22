@@ -1479,6 +1479,18 @@
   <data name="NpcItemRegistrationRule_RewardDropItemGroup_Name" xml:space="preserve"><value>Reward Drop Item Group</value></data>
   <data name="NpcItemRegistrationRule_RewardDropItemGroup_Description" xml:space="preserve"><value>The DropItemGroup used to generate the item reward drop. If empty, no item drops (Zen reward only).</value></data>
   <data name="ChaosCastleStartPlugIn_Name" xml:space="preserve"><value>ChaosCastleStartPlugIn</value></data>
+  <data name="ChaosCastleExplosionConfiguration_ExplosionChancePercent_Caption" xml:space="preserve"><value>Explosion chance (%)</value></data>
+  <data name="ChaosCastleExplosionConfiguration_ExplosionChancePercent_Description" xml:space="preserve"><value>The chance in percent, that a died monster explodes and pushes the players nearby away. The default is 50. 0 turns the explosions off.</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push0Min_Caption" xml:space="preserve"><value>Minimum push next to the monster</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push0Max_Caption" xml:space="preserve"><value>Maximum push next to the monster</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push1Min_Caption" xml:space="preserve"><value>Minimum push at distance 1</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push1Max_Caption" xml:space="preserve"><value>Maximum push at distance 1</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push2Min_Caption" xml:space="preserve"><value>Minimum push at distance 2</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push2Max_Caption" xml:space="preserve"><value>Maximum push at distance 2</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push3Min_Caption" xml:space="preserve"><value>Minimum push at distance 3</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push3Max_Caption" xml:space="preserve"><value>Maximum push at distance 3</value></data>
+  <data name="ChaosCastleExplosionFeaturePlugIn_Description" xml:space="preserve"><value>The chance of the explosions of died monsters in the Chaos Castle, and how far they push the players. The defaults are the values of the original game.</value></data>
+  <data name="ChaosCastleExplosionFeaturePlugIn_Name" xml:space="preserve"><value>Chaos Castle Explosions</value></data>
   <data name="ChaosCastleStartPlugIn_Description" xml:space="preserve"><value>Chaos Castle event</value></data>
   <data name="KanturuStartPlugIn_Name" xml:space="preserve"><value>KanturuStartPlugIn</value></data>
   <data name="KanturuStartPlugIn_Description" xml:space="preserve"><value>Kanturu Refinery Tower event</value></data>
