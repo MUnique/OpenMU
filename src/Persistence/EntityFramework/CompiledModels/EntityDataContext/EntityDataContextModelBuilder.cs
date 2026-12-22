@@ -12,7 +12,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
     public partial class EntityDataContextModel
     {
         private EntityDataContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("3c5c94dd-2765-4082-b534-a33886e11996"), entityTypeCount: 135)
+            : base(skipDetectChanges: false, modelId: new Guid("4950d85b-8ac2-4a84-9b47-6b2d31559ec6"), entityTypeCount: 135)
         {
         }
 
@@ -398,6 +398,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             QuestRewardEntityType.CreateForeignKey4(questReward, skill);
             SimpleCraftingSettingsEntityType.CreateForeignKey1(simpleCraftingSettings, weightedValueTable);
             SimpleCraftingSettingsEntityType.CreateForeignKey2(simpleCraftingSettings, weightedValueTable);
+            SimpleCraftingSettingsEntityType.CreateForeignKey3(simpleCraftingSettings, weightedValueTable);
             SkillEntityType.CreateForeignKey1(skill, areaSkillSettings);
             SkillEntityType.CreateForeignKey2(skill, attributeDefinition);
             SkillEntityType.CreateForeignKey3(skill, skillExplosionSettings);

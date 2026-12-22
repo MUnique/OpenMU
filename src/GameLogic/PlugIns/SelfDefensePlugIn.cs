@@ -40,31 +40,31 @@ public class SelfDefensePlugIn : IPeriodicTaskPlugIn, IAttackableGotHitPlugIn, I
     }
 
     /// <inheritdoc />
-    public void AttackableGotHit(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
+    public ValueTask AttackableGotHitAsync(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
     {
         var defender = attackable as Player ?? (attackable as Monster)?.SummonedBy;
         var attackerPlayer = attacker as Player ?? (attacker as Monster)?.SummonedBy;
         if (defender is null || attackerPlayer is null || defender == attackerPlayer)
         {
-            return;
+            return ValueTask.CompletedTask;
         }
 
         if (defender.SelectedCharacter?.State >= HeroState.PlayerKiller1stStage)
         {
             // PKs have no right to self-defense.
-            return;
+            return ValueTask.CompletedTask;
         }
 
         if (attackerPlayer.DuelRoom is not null || defender.DuelRoom is not null)
         {
             // No self-defense during a duel.
-            return;
+            return ValueTask.CompletedTask;
         }
 
         if (attackerPlayer.CurrentMiniGame?.AllowPlayerKilling is true)
         {
             // e.g. during chaos castle
-            return;
+            return ValueTask.CompletedTask;
         }
 
         // No self-defense between rival guild members - they can fight without consequences.
@@ -73,24 +73,24 @@ public class SelfDefensePlugIn : IPeriodicTaskPlugIn, IAttackableGotHitPlugIn, I
             && attackerPlayer.GameContext is IGameServerContext serverContext
             && serverContext.AreGuildsRival(attackerGuildStatus.GuildId, defenderGuildStatus.GuildId))
         {
-            return;
+            return ValueTask.CompletedTask;
         }
 
         if (attackerPlayer.IsExemptedFromPlayerKillPenalty(defender))
         {
             // e.g. between the members of different gens in a battle zone.
-            return;
+            return ValueTask.CompletedTask;
         }
 
         if (attackerPlayer.IsSelfDefenseActive(defender))
         {
             // Attacking during self defense period does not initiate another self defense.
-            return;
+            return ValueTask.CompletedTask;
         }
 
         if (hitInfo is { HealthDamage: 0, ShieldDamage: 0 } || hitInfo.Attributes.HasFlag(DamageAttributes.Reflected))
         {
-            return;
+            return ValueTask.CompletedTask;
         }
 
         var timeout = DateTime.UtcNow.Add(this.Configuration?.SelfDefenseTimeOut ?? TimeSpan.FromMinutes(1));
@@ -103,6 +103,7 @@ public class SelfDefensePlugIn : IPeriodicTaskPlugIn, IAttackableGotHitPlugIn, I
                 return timeout;
             },
             (_, _) => timeout);
+        return ValueTask.CompletedTask;
     }
 
     /// <inheritdoc />

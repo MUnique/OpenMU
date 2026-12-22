@@ -162,6 +162,12 @@
   <data name="GuildWarKillScorePlugIn_Description" xml:space="preserve">
     <value>Dieses Plugin erhöht die Punktzahl des Soccer-Ergebnisses, wenn ein Kill erfolgt ist.</value>
   </data>
+  <data name="PlayerKillerStatePlugIn_Name" xml:space="preserve">
+    <value>Spieler-Killer-Status</value>
+  </data>
+  <data name="PlayerKillerStatePlugIn_Description" xml:space="preserve">
+    <value>Erhöht den Spieler-Killer-Status eines Spielers, der einen anderen Spieler getötet hat, sofern der Kill erlaubt ist.</value>
+  </data>
   <data name="PeriodicSaveProgressPlugIn_Name" xml:space="preserve">
     <value>Fortschritt periodisch speichern</value>
   </data>
@@ -757,7 +763,7 @@
     <value>Chatbefehl Test-Event</value>
   </data>
   <data name="TestEventChatCommandPlugIn_Description" xml:space="preserve">
-    <value>Verarbeitet den Chatbefehl '/testevent &lt;event&gt; [delay] [level]'. Bringt den Game Master ohne Ticket in einen privaten Testlauf eines Minispiel-Events (ds, bc, cc, it, dg, ig). Das Event beginnt nach der Verzögerung (Standard 2 Minuten); ohne Stufe wird die zum Charakter passende Stufe genommen.</value>
+    <value>Verarbeitet '/testevent &lt;event&gt; [delay] [level]'. Startet für Game Master ohne Ticket einen privaten Testlauf eines Minispiel-Events (ds, bc, cc, it, dg, ig). Beginn nach der Verzögerung (Standard 2 Minuten); ohne Stufe wird die passende Stufe genommen.</value>
   </data>
   <data name="StartBloodCastleEventChatCommandPlugIn_Name" xml:space="preserve">
     <value>Chatbefehl Blutburg-Event starten</value>
@@ -1966,7 +1972,7 @@
     <value>Befehl Discord</value>
   </data>
   <data name="DiscordChatCommandPlugIn_Description" xml:space="preserve">
-    <value>Verknüpft das Konto mit einem Discord-Benutzer: '/discord link' erstellt einen Code, der in Discord eingegeben wird, '/discord unlink' entfernt die Verknüpfung, '/discord notify letter' schaltet Direktnachrichten über Briefe ein oder aus (auch 'login' und 'friend').</value>
+    <value>Verknüpft das Konto mit einem Discord-Benutzer: '/discord link' erstellt einen Code für Discord, '/discord unlink' entfernt die Verknüpfung, '/discord notify letter' schaltet Direktnachrichten über Briefe ein oder aus (auch 'login' und 'friend').</value>
   </data>
   <data name="WorldChatChatCommandPlugIn_Name" xml:space="preserve">
     <value>Befehl Weltchat</value>

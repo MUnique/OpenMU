@@ -222,10 +222,18 @@ public sealed class TradeSession : IInteractionParticipant
     }
 
     /// <inheritdoc />
-    public async ValueTask OnInteractionInterruptedAsync(InteractionInterruption reason)
+    public ValueTask OnInteractionInterruptedAsync(InteractionInterruption reason) => this.CancelIfNotEndedAsync();
+
+    /// <summary>
+    /// Cancels the trade and tells both participants, so that the partner doesn't stay stuck, e.g.
+    /// because the other one dies or disconnects.
+    /// </summary>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal async ValueTask CancelIfNotEndedAsync()
     {
         if (!await this.TryCancelAsync().ConfigureAwait(false))
         {
+            // The trade has already ended, e.g. because it was finished or cancelled by the partner.
             return;
         }
 

@@ -106,6 +106,12 @@
   <data name="GuildWarKillScorePlugIn_Description" xml:space="preserve">
     <value>发生击杀时增加战盟足球比赛的得分。</value>
   </data>
+  <data name="PlayerKillerStatePlugIn_Name" xml:space="preserve">
+    <value>玩家杀手状态</value>
+  </data>
+  <data name="PlayerKillerStatePlugIn_Description" xml:space="preserve">
+    <value>增加击杀其他玩家的玩家的杀手状态，除非该击杀是允许的。</value>
+  </data>
   <data name="PeriodicSaveProgressPlugIn_Name" xml:space="preserve">
     <value>定时保存游戏进度</value>
   </data>
@@ -707,7 +713,7 @@
     <value>测试活动聊天命令</value>
   </data>
   <data name="TestEventChatCommandPlugIn_Description" xml:space="preserve">
-    <value>处理聊天命令 '/testevent &lt;event&gt; [delay] [level]'。无需门票，将游戏管理员带入小游戏活动（ds, bc, cc, it, dg, ig）的私人测试。活动在延迟后开始（默认 2 分钟）；未指定等级时，使用与角色匹配的等级。</value>
+    <value>处理 '/testevent &lt;event&gt; [delay] [level]'。无需门票，将游戏管理员带入小游戏活动（ds, bc, cc, it, dg, ig）的私人测试。活动在延迟后开始（默认 2 分钟）；未指定等级时使用匹配的等级。</value>
   </data>
   <data name="StartBloodCastleEventChatCommandPlugIn_Name" xml:space="preserve">
     <value>开启血色城堡命令</value>

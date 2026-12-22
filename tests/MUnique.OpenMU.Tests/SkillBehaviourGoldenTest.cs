@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Tests;
 
 using System.Collections;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
@@ -107,6 +108,20 @@ internal class SkillBehaviourGoldenTest
             firstDifference < 0 && expectedLines.Length == actualLines.Length,
             Is.True,
             firstDifference < 0 ? $"Line count {actualLines.Length}, expected {expectedLines.Length}." : $"Line {firstDifference + 1}:\nexpected {expectedLines[firstDifference]}\nactual   {actualLines[firstDifference]}");
+    }
+
+    /// <summary>
+    /// Ensures a decimal-comma culture does not change the recorded golden values.
+    /// </summary>
+    [Test]
+    [SetCulture("da-DK")]
+    public void EventLogFormatsNumbersIndependentlyOfCulture()
+    {
+        var log = new EventLog();
+        log.Start();
+        log.Add("ITestView.Record", [1.25m, new[] { 2.5d, 3.75d }]);
+
+        Assert.That(log.Lines.Single(), Does.EndWith("ITestView.Record(1.25, [2.5 3.75])"));
     }
 
     private static string SourceDirectory([System.Runtime.CompilerServices.CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
@@ -350,6 +365,7 @@ internal class SkillBehaviourGoldenTest
             _ when this._names.TryGetValue(arg, out var name) => name,
             IIdentifiable => "?",
             IEnumerable e => "[" + string.Join(" ", e.Cast<object?>().Select(this.Format)) + "]",
+            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture) ?? string.Empty,
             _ => arg.ToString() ?? string.Empty,
         };
     }

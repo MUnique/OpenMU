@@ -20,7 +20,6 @@ using MUnique.OpenMU.PlugIns;
 public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 {
     private const byte MaximumDropDistance = 2;
-    private const short IceSkillNumber = 7;
 
     private readonly IEventStateProvider? _eventStateProvider;
     private readonly IDropGenerator _dropGenerator;
@@ -130,42 +129,21 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
             return null;
         }
 
-        if (attacker is Player player_
-            && Rand.NextRandomBool(attacker.Attributes[Stats.CrystalSwordIceChance])
-            && player_.GameContext.Configuration.Skills.FirstOrDefault(s => s.Number == IceSkillNumber) is { } ice)
-        {
-            skill = new SkillEntry { Skill = ice };
-        }
+        skill = attacker.OverrideSkillWithCrystalSwordIce(skill, (attacker as Player)?.GameContext);
 
         var hitInfo = await attacker.CalculateDamageAsync(this, skill, isCombo, damageFactor).ConfigureAwait(false);
 
-        if (skill?.Skill is not { } attackSkill || attackSkill.DamageType != DamageType.Fenrir)
-        {
-            attacker.ApplyAmmunitionConsumption(hitInfo);
-        }
+        attacker.ApplyAmmunitionConsumptionForHit(skill, hitInfo);
 
         await this.HitAsync(hitInfo, attacker, skill?.Skill, isFinalStreakHit).ConfigureAwait(false);
 
         if (hitInfo.HealthDamage > 0)
         {
-            if (this.Attributes[Stats.IsFrozen] > 0)
-            {
-                await this.MagicEffectList.ShortenEffectsProducingSpecificStatAsync(Stats.IsFrozen, 1).ConfigureAwait(false);
-            }
-
-            if (this.Attributes[Stats.IsAsleep] > 0)
-            {
-                await this.MagicEffectList.ClearAllEffectsProducingSpecificStatAsync(Stats.IsAsleep).ConfigureAwait(false);
-            }
+            await this.ShortenFrozenAndClearAsleepAsync().ConfigureAwait(false);
 
             if (attacker is Player player)
             {
-                await player.AfterHitTargetAsync(this.Attributes[Stats.DefensePvm], skill).ConfigureAwait(false);
-
-                if (this.IsAlive && Rand.NextRandomBool(player.Attributes![Stats.MaceMasteryStunChance]))
-                {
-                    await player.ApplyMaceMasteryStunEffectAsync(this).ConfigureAwait(false);
-                }
+                await player.ApplyAttackerHitTargetEffectsAsync(this, hitInfo, skill).ConfigureAwait(false);
             }
 
             if (attacker as IPlayerSurrogate is { } playerSurrogate)
@@ -297,7 +275,11 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
             }
 
             await player.InvokeViewPlugInAsync<IShowHitPlugIn>(p => p.ShowHitAsync(this, hitInfo)).ConfigureAwait(false);
-            player.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotHitPlugIn>()?.AttackableGotHit(this, attacker, hitInfo);
+            if (player.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotHitPlugIn>() is { } hitPlugInPoint)
+            {
+                await hitPlugInPoint.AttackableGotHitAsync(this, attacker, hitInfo).ConfigureAwait(false);
+            }
+
             player.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotHitWithSkillPlugIn>()?.AttackableGotHit(this, attacker, hitInfo, skill);
         }
 

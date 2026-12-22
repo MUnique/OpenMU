@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 {
     [DbContext(typeof(MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext))]
-    [Migration("20261214145440_AddItemCraftingMaximumRunCount")]
+    [Migration("20261222213023_AddItemCraftingMaximumRunCount")]
     partial class AddItemCraftingMaximumRunCount
     {
         /// <inheritdoc />
@@ -1847,6 +1847,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasColumnType("interval")
                         .HasDefaultValue(new TimeSpan(0, 0, 1, 0, 0));
 
+                    b.Property<bool>("ItemLevelRequirementCountsMasterLevel")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("LetterSendPrice")
                         .HasColumnType("integer");
 
@@ -2434,6 +2437,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("IntroducedIn")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ItemCraftingHandlerClassName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -2475,6 +2481,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<int>("FailResult")
                         .HasColumnType("integer");
+
+                    b.Property<byte>("LevelAfterFail")
+                        .HasColumnType("smallint");
 
                     b.Property<byte>("MaximumAmount")
                         .HasColumnType("smallint");
@@ -4073,6 +4082,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<short>("Quantity")
                         .HasColumnType("smallint");
 
+                    b.Property<TimeSpan?>("RespawnDelayOverride")
+                        .HasColumnType("interval");
+
                     b.Property<int>("SpawnTrigger")
                         .HasColumnType("integer");
 
@@ -4441,6 +4453,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<Guid?>("ResultItemExcellentOptionCountTableId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ResultItemLevelTableId")
+                        .HasColumnType("uuid");
+
                     b.Property<byte>("ResultItemLuckOptionChance")
                         .HasColumnType("smallint");
 
@@ -4477,6 +4492,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ResultItemExcellentOptionCountTableId");
+
+                    b.HasIndex("ResultItemLevelTableId");
 
                     b.HasIndex("ResultItemSocketCountTableId");
 
@@ -6718,11 +6735,17 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .WithMany()
                         .HasForeignKey("ResultItemExcellentOptionCountTableId");
 
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable", "RawResultItemLevelTable")
+                        .WithMany()
+                        .HasForeignKey("ResultItemLevelTableId");
+
                     b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable", "RawResultItemSocketCountTable")
                         .WithMany()
                         .HasForeignKey("ResultItemSocketCountTableId");
 
                     b.Navigation("RawResultItemExcellentOptionCountTable");
+
+                    b.Navigation("RawResultItemLevelTable");
 
                     b.Navigation("RawResultItemSocketCountTable");
                 });

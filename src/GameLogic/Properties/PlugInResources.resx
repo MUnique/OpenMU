@@ -165,6 +165,54 @@
   <data name="GuildWarKillScorePlugIn_Description" xml:space="preserve">
     <value>This plugin increases the score of the soccer result, if a kill occurred.</value>
   </data>
+  <data name="PlayerKillerStatePlugIn_Name" xml:space="preserve">
+    <value>Player killer state</value>
+  </data>
+  <data name="PlayerKillerStatePlugIn_Description" xml:space="preserve">
+    <value>Increases the player killer state of a player who killed another player, unless the kill is allowed.</value>
+  </data>
+  <data name="AttackerHitTollPlugIn_Name" xml:space="preserve">
+    <value>Attacker hit toll</value>
+  </data>
+  <data name="AttackerHitTollPlugIn_Description" xml:space="preserve">
+    <value>Applies the health toll which an attacker pays when it hit a target.</value>
+  </data>
+  <data name="WeaponDurabilityPlugIn_Name" xml:space="preserve">
+    <value>Weapon durability</value>
+  </data>
+  <data name="WeaponDurabilityPlugIn_Description" xml:space="preserve">
+    <value>Decreases the durability of the weapon which a player attacked with.</value>
+  </data>
+  <data name="MaceMasteryStunPlugIn_Name" xml:space="preserve">
+    <value>Mace mastery stun</value>
+  </data>
+  <data name="MaceMasteryStunPlugIn_Description" xml:space="preserve">
+    <value>Stuns the target of a hit with the chance of the mace mastery.</value>
+  </data>
+  <data name="DamageReflectionPlugIn_Name" xml:space="preserve">
+    <value>Damage reflection</value>
+  </data>
+  <data name="DamageReflectionPlugIn_Description" xml:space="preserve">
+    <value>Reflects the damage of a hit to the attacker, as the reflection attributes of the hit player define it.</value>
+  </data>
+  <data name="DefensiveItemDurabilityPlugIn_Name" xml:space="preserve">
+    <value>Defensive item durability</value>
+  </data>
+  <data name="DefensiveItemDurabilityPlugIn_Description" xml:space="preserve">
+    <value>Decreases the durability of the defensive items of a player who got hit.</value>
+  </data>
+  <data name="PetDurabilityPlugIn_Name" xml:space="preserve">
+    <value>Pet durability</value>
+  </data>
+  <data name="PetDurabilityPlugIn_Description" xml:space="preserve">
+    <value>Decreases the durability of the pet of a player who got hit and applies its consequences.</value>
+  </data>
+  <data name="RespawnAfterDeathPlugIn_Name" xml:space="preserve">
+    <value>Respawn after death</value>
+  </data>
+  <data name="RespawnAfterDeathPlugIn_Description" xml:space="preserve">
+    <value>Schedules the respawn of a player which died.</value>
+  </data>
   <data name="PeriodicSaveProgressPlugIn_Name" xml:space="preserve">
     <value>Periodic Save Progress</value>
   </data>
@@ -757,7 +805,7 @@
     <value>Test event chat command</value>
   </data>
   <data name="TestEventChatCommandPlugIn_Description" xml:space="preserve">
-    <value>Handles the chat command '/testevent &lt;event&gt; [delay] [level]'. Moves the game master into a private test run of a mini game event (ds, bc, cc, it, dg, ig) without a ticket. The event starts after the delay (default 2 minutes); without a level, the level which matches the character is taken.</value>
+    <value>Handles '/testevent &lt;event&gt; [delay] [level]'. Moves the game master into a private test run of a mini game event (ds, bc, cc, it, dg, ig) without a ticket. It starts after the delay (default 2 minutes); without a level, the matching level is used.</value>
   </data>
   <data name="StartBloodCastleEventChatCommandPlugIn_Name" xml:space="preserve">
     <value>Start Blood Castle Event Chat Command</value>
@@ -1667,6 +1715,12 @@
   </data>
   <data name="GoblinPointsForPlayTimePlugIn_Description" xml:space="preserve">
     <value>Gives players Goblin Points of the cash shop for their play time.</value>
+  </data>
+  <data name="ClientSerialCheckFeaturePlugIn_Name" xml:space="preserve">
+    <value>Client serial check</value>
+  </data>
+  <data name="ClientSerialCheckFeaturePlugIn_Description" xml:space="preserve">
+    <value>Refuses the login of clients which don't send the configured serial, so players have to update to the current client release. Their client then shows that a new version of the game is required. The check is deactivated by default.</value>
   </data>
   <data name="GuildMasterInactivityPlugIn_Name" xml:space="preserve">
     <value>Guild master inactivity</value>

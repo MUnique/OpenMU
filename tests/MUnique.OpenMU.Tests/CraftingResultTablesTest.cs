@@ -19,8 +19,9 @@ using MUnique.OpenMU.PlugIns;
 
 /// <summary>
 /// Tests the result tables of the <see cref="SimpleCraftingSettings"/>: the number of excellent options
-/// (<see cref="SimpleCraftingSettings.ResultItemExcellentOptionCountTable"/>) and of sockets
-/// (<see cref="SimpleCraftingSettings.ResultItemSocketCountTable"/>) of a result item.
+/// (<see cref="SimpleCraftingSettings.ResultItemExcellentOptionCountTable"/>), of sockets
+/// (<see cref="SimpleCraftingSettings.ResultItemSocketCountTable"/>) and the level
+/// (<see cref="SimpleCraftingSettings.ResultItemLevelTable"/>) of a result item.
 /// </summary>
 [TestFixture]
 public class CraftingResultTablesTest
@@ -156,6 +157,55 @@ public class CraftingResultTablesTest
 
         Assert.That(item.ItemOptions.Count(o => o.ItemOption?.OptionType == ItemOptionTypes.Excellent), Is.Zero);
         Assert.That(item.SocketCount, Is.EqualTo(4));
+    }
+
+    /// <summary>
+    /// Tests that the level of a result item is selected from the level table, within the level range of the result item.
+    /// </summary>
+    /// <param name="level">The level of the table.</param>
+    [TestCase(0)]
+    [TestCase(3)]
+    [TestCase(4)]
+    public async ValueTask LevelIsSelectedFromTheTableAsync(int level)
+    {
+        var settings = this.CreateSettings(this.GetExcellentWeapon());
+        settings.ResultItems.Single().RandomMaximumLevel = 4;
+        settings.ResultItemLevelTable = this.CreateTable(level);
+
+        var item = await this.MixAsync(settings).ConfigureAwait(false);
+
+        Assert.That(item.Level, Is.EqualTo(level));
+    }
+
+    /// <summary>
+    /// Tests that a level table without a value in the level range of the result item doesn't push the level out of it.
+    /// </summary>
+    [Test]
+    public async ValueTask LevelOutsideOfTheRangeIsNotSelectedFromTheTableAsync()
+    {
+        var settings = this.CreateSettings(this.GetExcellentWeapon());
+        settings.ResultItems.Single().RandomMinimumLevel = 2;
+        settings.ResultItems.Single().RandomMaximumLevel = 2;
+        settings.ResultItemLevelTable = this.CreateTable(4);
+
+        var item = await this.MixAsync(settings).ConfigureAwait(false);
+
+        Assert.That(item.Level, Is.EqualTo(2));
+    }
+
+    /// <summary>
+    /// Tests that without a level table, the level of a result item is selected within its level range.
+    /// </summary>
+    [Test]
+    public async ValueTask LevelWithoutTableIsWithinTheRangeAsync()
+    {
+        var settings = this.CreateSettings(this.GetExcellentWeapon());
+        settings.ResultItems.Single().RandomMinimumLevel = 1;
+        settings.ResultItems.Single().RandomMaximumLevel = 3;
+
+        var item = await this.MixAsync(settings).ConfigureAwait(false);
+
+        Assert.That(item.Level, Is.InRange(1, 3));
     }
 
     private ItemDefinition GetSocketItemWithExcellentOptions()

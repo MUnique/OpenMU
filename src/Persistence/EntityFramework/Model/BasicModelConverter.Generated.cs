@@ -3186,6 +3186,7 @@ internal sealed class BasicModelConverter
         target.ResultItemMaxExcOptionCount = source.ResultItemMaxExcOptionCount;
         target.ResultItemExcellentOptionCountTable = (MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(source.ResultItemExcellentOptionCountTable)!;
         target.ResultItemSocketCountTable = (MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(source.ResultItemSocketCountTable)!;
+        target.ResultItemLevelTable = (MUnique.OpenMU.DataModel.Configuration.WeightedValueTable)this.ConvertObject(source.ResultItemLevelTable)!;
         return target;
     }
 

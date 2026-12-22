@@ -22,6 +22,18 @@ using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Items;
 public class ChaosMixes : InitializerBase
 {
     /// <summary>
+    /// The highest level of the fruits which the fruit crafting creates.
+    /// </summary>
+    internal const byte FruitMaximumLevel = 4;
+
+    private const short FruitLevelTableNumber = 4;
+
+    /// <summary>
+    /// The weights of the fruit levels 0 to 4, the higher levels are less likely.
+    /// </summary>
+    private static readonly (int Level, double Weight)[] FruitLevelWeights = [(0, 30), (1, 25), (2, 20), (3, 20), (4, 5)];
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="ChaosMixes"/> class.
     /// </summary>
     /// <param name="context">The context.</param>
@@ -86,6 +98,23 @@ public class ChaosMixes : InitializerBase
         david.ItemCraftings.Add(new LuckyItems(this.Context, this.GameConfiguration).CreateTicketExchangeCrafting());
 
         LordsMix.AddIfMissing(this.Context, this.GameConfiguration);
+    }
+
+    /// <summary>
+    /// Gets the table of the levels of the fruits which the fruit crafting creates, or creates it if it doesn't exist yet.
+    /// </summary>
+    /// <param name="context">The context.</param>
+    /// <param name="gameConfiguration">The game configuration.</param>
+    /// <returns>The existing or created table.</returns>
+    internal static WeightedValueTable GetOrCreateFruitLevelTable(IContext context, GameConfiguration gameConfiguration)
+    {
+        return WeightedValueTableFactory.GetOrCreate(
+            context,
+            gameConfiguration,
+            FruitLevelTableNumber,
+            LocalizedString.FromResource(() => WeightedValueTableNames.FruitLevel),
+            LocalizedString.FromResource(() => WeightedValueTableNames.FruitLevelDescription),
+            FruitLevelWeights);
     }
 
     private ItemCrafting ItemLevelUpgradeCrafting(byte craftingNumber, byte targetLevel)
@@ -632,6 +661,7 @@ public class ChaosMixes : InitializerBase
         fruitCrafting.SimpleCraftingSettings = craftingSettings;
         craftingSettings.Money = 3_000_000;
         craftingSettings.SuccessPercent = 90;
+        craftingSettings.ResultItemLevelTable = GetOrCreateFruitLevelTable(this.Context, this.GameConfiguration);
 
         // Requirements:
         var chaos = this.Context.CreateNew<ItemCraftingRequiredItem>();
@@ -653,6 +683,7 @@ public class ChaosMixes : InitializerBase
         // Result:
         var fruit = this.Context.CreateNew<ItemCraftingResultItem>();
         fruit.ItemDefinition = this.GameConfiguration.Items.First(i => i.Name.ValueInNeutralLanguage == "Fruits");
+        fruit.RandomMaximumLevel = FruitMaximumLevel;
         craftingSettings.ResultItems.Add(fruit);
 
         return fruitCrafting;

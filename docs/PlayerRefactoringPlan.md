@@ -1,6 +1,7 @@
 # Refactoring plan: breaking up the `Player` class
 
-**Status:** in progress — phases 0b, 1, 2, 3 and 4 are done, see §6
+**Status:** in progress — phases 0b, 1, 2, 3, 4 and 5 are done (see the phase
+table in §6)
 **Subject:** `src/GameLogic/Player.cs` (3,098 lines and ~150 members when this
 plan was written; 2,614 after phase 1)
 
@@ -93,7 +94,7 @@ Concrete smells worth calling out, because they drive the design below:
 
 | Mechanism | Use for | Cost |
 |---|---|---|
-| **Plugin point** (`[PlugInPoint]`) | game *rules/policy* that a server operator may want to change, add to, or turn off; anything optional (PK penalty, pet exp, respawn delay, map power-ups) | new interface + config entry; unordered; no return values |
+| **Plugin point** (`[PlugInPoint]`) | game *rules/policy* that a server operator may want to change, add to, or turn off; anything optional (PK penalty, pet exp, respawn delay, map power-ups) | new interface + config entry; ordered with `[PlugInOrder]`; no return values |
 | **Strategy plugin** (`IStrategyPlugIn<TKey>`) | exactly one implementation must be picked by a key (pet command manager per pet item, spawn gate per context) | same, plus key design |
 | **Component object owned by `Player`** | cohesive stateful subsystems that are not configurable (movement, storages, persistence gate) — this is the pattern already used by `Walker`, `MagicEffectsList`, `ObserverToWorldViewAdapter` | cheap, no config surface |
 | **Extension methods** (same namespace) | pure or nearly-pure helpers (messages, money, requirement checks, power-up factories) | ~zero risk, call sites unchanged |
@@ -113,13 +114,14 @@ ever implement differently is just indirection.
 
 These are small, self-contained, and unblock the rest.
 
-**(a) Plugin ordering.** Add an optional order to plugin registration, e.g. an
-`[PlugInOrder(int)]` attribute (default 0) honored when
-`PlugInContainerBase` builds `ActivePlugIns`. Needed for the enter-world sequence
-where the client expects stats → inventory → skills → key config → quests.
-Alternative if ordering is unwanted: keep the ordered core in code and expose only
-"before"/"after" hooks. `tests/MUnique.OpenMU.PlugIns.Tests` covers this project
-well, so the change is cheap to verify.
+**(a) Plugin ordering.** ✔ Done: `[PlugInOrder(int)]` (default 0) is honored by
+`PlugInContainerBase` when it builds `ActivePlugIns`, so a proxy executes its
+plugins in ascending order and plugins with the same order keep their
+registration order. `PlayerKillerStatePlugIn` uses a negative order so that the
+other plugins of `IAttackableGotKilledPlugIn` see the updated hero state, as they
+did before the PK state change moved out of `Player`. Still open: the enter-world
+sequence, where the client expects stats → inventory → skills → key config →
+quests.
 
 **(b) Per-player state for plugins.** Extracted plugins need per-player state
 (respawn cancellation token, map power-up disposables, potion cooldown) without
@@ -290,7 +292,7 @@ consistency sweep is wanted, it belongs in its own PR.
 | `PlayerPersistence` | `SaveProgressAsync`, both `RunPersistenceExclusiveAsync` overloads, `_persistenceLock`, `_persistenceLockHeld` | ~90 | keep `Player` delegates — 14 call sites and a documented invariant |
 | `PlayerSummon` | `Summon`, `CreateSummonedMonsterAsync`, `SummonDied`, `RemoveSummonAsync` + the summon branches in respawn/teleport code | ~70 | |
 | `PlayerAttributeHost` | `Attributes` creation, `OnAttributeValueChanged`, `OnTransformationSkinChanged`, `OnAmmunitionAmountChanged`, `SetReclaimableAttributes*`, `AddMissingStatAttributes` | ~130 | regeneration leaves via P9 |
-| `PlayerCombat` | `AttackByAsync`, `HitAsync`, `KillInstantlyAsync`, `ReflectDamageAsync`, `ApplyPoisonDamageAsync`, `ApplyBleedingDamageAsync`, `OnDeathAsync`, `AfterKilledMonsterAsync` | ~250 | **and** deduplicate against `AttackableNpcBase` — the shared parts belong in `AttackableExtensions` so NPC and player hit handling stop drifting |
+| `PlayerCombat` | ✔ extracted — `AttackByAsync`, `HitAsync`, `KillInstantlyAsync`, `ReflectDamage`, `ApplyPoisonDamageAsync`, `ApplyDamageAsync`, `OnDeathAsync`, `AfterKilledMonsterAsync`, durability | ~880 | **and** deduplicate against `AttackableNpcBase` — the shared parts belong in `AttackableExtensions` so NPC and player hit handling stop drifting |
 
 **~1,300 lines out.** `Player` keeps the interface members as thin delegates, so
 `IAttackable`/`IAttacker`/`ISupportWalk` implementations remain intact.
@@ -300,11 +302,20 @@ consistency sweep is wanted, it belongs in its own PR.
 New plugin implementations created by the moves above (all in
 `src/GameLogic/PlugIns/`, all active by default):
 
-* `PlayerKillerStatePlugIn` — PK state increase, self-defense/rival-guild/duel exemptions.
-* `RespawnAfterDeathPlugIn` — 3 s delay, effect clearing, attribute restore, respawn at gate.
-* `DuelPartnerRespawnPlugIn` — the duel-specific half of the above.
-* `DamageReflectionPlugIn` — `DamageReflection` and `FullyReflectDamageAfterHitChance`.
-* `DefensiveItemDurabilityPlugIn` / `WeaponDurabilityPlugIn` / `PetDurabilityPlugIn`.
+* ✔ `PlayerKillerStatePlugIn` — PK state increase, self-defense/rival-guild/duel
+  exemptions.
+* ✔ `RespawnAfterDeathPlugIn` — schedules the respawn after death. The
+  life-token based respawn flow itself stays in `RespawnCoordinator`; the
+  duel-partner reset is part of that lifecycle and stays there as well (a
+  state-change hook would also fire on warps).
+* ✔ `DuelPartnerRespawnPlugIn` — not extracted, see
+  `RespawnAfterDeathPlugIn`.
+* ✔ `DamageReflectionPlugIn` — `DamageReflection` and
+  `FullyReflectDamageAfterHitChance`.
+* ✔ `DefensiveItemDurabilityPlugIn` / `WeaponDurabilityPlugIn` /
+  `PetDurabilityPlugIn`.
+* ✔ `AttackerHitTollPlugIn` / `MaceMasteryStunPlugIn` — P8
+  (`IAttackerHitTargetPlugIn`).
 * `PetExperiencePlugIn` — the 20 % share and pet level-ups.
 * `MapCharacterPowerUpPlugIn` — map-bound power-ups via the map plugin points.
 * `IntervalRegenerationPlugIn`, `HeroStateRecoveryPlugIn`.
@@ -342,7 +353,7 @@ Each phase is independently mergeable and leaves the build green.
 | **2** | ✔ done — `PlayerMovement`, `PlayerPersistence`, `PlayerSummon`, `PlayerStorages` components | low | 2,269 |
 | **3** | ✔ done — `PlayerExperience` + P5/P6/P7 + `PetExperiencePlugIn` | medium | 2,058 |
 | **4** | ✔ done — `PlayerMapTransitions` + P4 spawn gate plugins | medium | 1,828 |
-| **5** | `PlayerCombat` + `AttackableNpcBase` dedup + P8 and the `IAttackableGotHit`/`GotKilled` plugins (PK state, respawn, reflection, durability) | **high** | ~1,150 |
+| **5** | ✔ done — `PlayerCombat`, `AttackableExtensions` dedup, `PlayerKillerStatePlugIn`, P8 (`IAttackerHitTargetPlugIn`), async `IAttackableGotHitPlugIn` with reflection/durability plugins, `RespawnAfterDeathPlugIn` | **high** | 2,300 |
 | **6** | Enter-world / leave-game moved onto `IPlayerStateChangedPlugIn` (+ P3 if needed) + `PlayerAttributeHost` + P9 regeneration | medium-high | ~900 |
 | **7** | §5.4 property consolidation, final cleanup of `virtual` members nobody overrides | low | ~700-800 |
 

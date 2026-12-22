@@ -3795,6 +3795,9 @@
   <data name="SimpleCraftingSettings_ResultItemSocketCountTable_Caption" xml:space="preserve">
     <value>Tabelle der Sockelanzahl des Ergebnisses</value>
   </data>
+  <data name="SimpleCraftingSettings_ResultItemLevelTable_Caption" xml:space="preserve">
+    <value>Tabelle der Stufe des Ergebnisses</value>
+  </data>
   <data name="CastleSiegeConfiguration_LordsMixLimit_Caption" xml:space="preserve">
     <value>Lord's-Mix-Limit</value>
   </data>
