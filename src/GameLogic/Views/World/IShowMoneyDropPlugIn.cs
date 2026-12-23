@@ -16,7 +16,7 @@ public interface IShowMoneyDropPlugIn : IViewPlugIn
     /// </summary>
     /// <param name="itemId">The id of the drop in the map.</param>
     /// <param name="isFreshDrop">If set to <c>true</c>, it's a fresh drop.</param>
-    /// <param name="amount">The amount of money which was dropped.</param>
+    /// <param name="amount">The amount of money to show, with the money rate of the observing player applied.</param>
     /// <param name="point">The position of the money on the map.</param>
     ValueTask ShowMoneyAsync(ushort itemId, bool isFreshDrop, uint amount, Point point);
 }
