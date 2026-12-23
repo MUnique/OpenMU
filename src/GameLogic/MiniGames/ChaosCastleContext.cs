@@ -43,8 +43,6 @@ public sealed class ChaosCastleContext : MiniGameContext
     private const int MonsterKillPoints = 2;
     private const int PlayerKillPoints = 1;
 
-    private const int EarthshakeSkillNumber = 62;
-
     private static readonly (int Min, int Max)[] BlowOutDistance =
     {
         (3, 4),
@@ -103,6 +101,7 @@ public sealed class ChaosCastleContext : MiniGameContext
         var identifier = new ItemIdentifier(definition.Number, definition.Group);
         if (identifier == ItemConstants.Uniria
             || identifier == ItemConstants.Dinorant
+            || identifier == ItemConstants.DarkHorse
             || identifier == ItemConstants.Fenrir
             || item.IsTransformationRing())
         {
@@ -129,12 +128,6 @@ public sealed class ChaosCastleContext : MiniGameContext
         if (skill.SkillType == SkillType.Buff && target != attacker)
         {
             // It's only allowed to buff the own player.
-            return false;
-        }
-
-        if (skill.GetBaseSkill().Number == EarthshakeSkillNumber)
-        {
-            // Earthshake and derived master skills aren't allowed.
             return false;
         }
 

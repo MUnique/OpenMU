@@ -11,7 +11,7 @@ using MUnique.OpenMU.PlugIns;
 /// Sets the stats of the monsters of Season 6 to the Season 6 data.
 /// </summary>
 [PlugIn]
-[Display(Name = nameof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources.MonsterStatsUpdatePlugInBase_Name), Description = nameof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources.MonsterStatsUpdatePlugInBase_Description), ResourceType = typeof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources))]
+[Display(Name = nameof(PlugInResources.MonsterStatsUpdatePlugInBase_Name), Description = nameof(PlugInResources.MonsterStatsUpdatePlugInBase_Description), ResourceType = typeof(PlugInResources))]
 [Guid("3CD69B94-3CE1-4F26-8BEC-73357D67BFD3")]
 public class MonsterStatsUpdatePlugInSeason6 : MonsterStatsUpdatePlugInBase
 {

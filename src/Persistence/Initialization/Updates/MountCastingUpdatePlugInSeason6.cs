@@ -36,7 +36,10 @@ public class MountCastingUpdatePlugInSeason6 : MountCastingUpdatePlugInBase
         this.EnsureSkillFlagRequirement(context, gameConfiguration, (short)SkillNumber.DeathStab, Stats.EquippedWeaponCount);
         this.EnsureSkillFlagRequirement(context, gameConfiguration, (short)SkillNumber.Impale, Stats.IsSpearEquipped);
         this.EnsureSkillFlagRequirement(context, gameConfiguration, (short)SkillNumber.Impale, Stats.IsMountEquipped);
+        this.EnsureSkillFlagRequirement(context, gameConfiguration, (short)SkillNumber.IceArrow, Stats.ArcheryAttackMode);
+        this.EnsureSkillFlagRequirement(context, gameConfiguration, (short)SkillNumber.Penetration, Stats.ArcheryAttackMode);
         this.EnsureSkillFlagRequirement(context, gameConfiguration, (short)SkillNumber.FireSlash, Stats.EquippedWeaponCount);
+        this.EnsureSkillFlagRequirement(context, gameConfiguration, (short)SkillNumber.SpiralSlash, Stats.EquippedWeaponCount);
         this.EnsureSkillFlagRequirement(context, gameConfiguration, (short)SkillNumber.StrikeofDestruction, Stats.EquippedWeaponCount);
         this.EnsureSkillFlagRequirement(context, gameConfiguration, (short)SkillNumber.MultiShot, Stats.ArcheryAttackMode);
         this.EnsureSkillFlagRequirement(context, gameConfiguration, (short)SkillNumber.FlameStrike, Stats.EquippedWeaponCount);
