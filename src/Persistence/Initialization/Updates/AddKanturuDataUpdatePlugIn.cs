@@ -19,6 +19,8 @@ using MUnique.OpenMU.PlugIns;
 /// <see cref="MiniGameDefinition"/>. This update adds it without touching any other data.
 /// Version 2 additionally ensures the bosses and wave spawns of the event map,
 /// and refreshes the safezone, the participant limit and the start configuration.
+/// Version 3 additionally adds the wave spawns which version 2 left out: it only created
+/// the first monster type of a wave.
 /// Every step only fills in missing or seeded values, so customized values
 /// are preserved and re-running stays a no-op.
 /// </remarks>
@@ -41,6 +43,8 @@ public class AddKanturuDataUpdatePlugIn : UpdatePlugInBase
 
     private const int CurrentMaximumPlayerCount = 15;
 
+    private const int StartConfigurationResetVersion = 2;
+
     /// <inheritdoc />
     public override string Name => PlugInName;
 
@@ -54,13 +58,24 @@ public class AddKanturuDataUpdatePlugIn : UpdatePlugInBase
     public override bool IsMandatory => false;
 
     /// <inheritdoc />
-    public override int Version => 2;
+    public override int Version => 3;
 
     /// <inheritdoc />
     public override DateTime CreatedAt => new(2026, 08, 30, 0, 0, 0, DateTimeKind.Utc);
 
     /// <inheritdoc />
-    public override DateTime UpdatedAt => new(2026, 09, 30, 12, 0, 0, DateTimeKind.Utc);
+    public override DateTime UpdatedAt => new(2026, 12, 22, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <inheritdoc />
+    protected override async ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration, int? installedVersion)
+    {
+        await this.ApplyAsync(context, gameConfiguration).ConfigureAwait(false);
+        if (installedVersion is null or < StartConfigurationResetVersion)
+        {
+            // A start configuration which was customized after the reset must be kept.
+            ResetStartConfiguration(gameConfiguration);
+        }
+    }
 
     /// <inheritdoc />
     protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
@@ -73,7 +88,6 @@ public class AddKanturuDataUpdatePlugIn : UpdatePlugInBase
         new KanturuContentSeeder(context, gameConfiguration).Seed();
         FixSafezoneMap(gameConfiguration);
         FixMaximumPlayerCount(gameConfiguration);
-        ResetStartConfiguration(gameConfiguration);
         return ValueTask.CompletedTask;
     }
 
@@ -159,8 +173,8 @@ public class AddKanturuDataUpdatePlugIn : UpdatePlugInBase
         }
 
         /// <summary>
-        /// Creates one wave spawn area and adds it to the map, unless the wave is
-        /// already there. It mirrors the wave spawn creation of the map initializer.
+        /// Creates one wave spawn area and adds it to the map, unless the monster is
+        /// already part of the wave. It mirrors the wave spawn creation of the map initializer.
         /// </summary>
         /// <remarks>
         /// This mirrors <c>BaseMapInitializer.CreateMonsterSpawn</c>, which can't be used here:
@@ -172,7 +186,9 @@ public class AddKanturuDataUpdatePlugIn : UpdatePlugInBase
         /// </remarks>
         private void AddWaveSpawn(GameMapDefinition map, short number, MonsterDefinition monster, byte x1, byte x2, byte y1, byte y2, short quantity, byte waveNumber)
         {
-            if (map.MonsterSpawns.Any(s => s.WaveNumber == waveNumber && s.SpawnTrigger == SpawnTrigger.OnceAtWaveStart))
+            if (map.MonsterSpawns.Any(s => s.WaveNumber == waveNumber
+                && s.SpawnTrigger == SpawnTrigger.OnceAtWaveStart
+                && s.MonsterDefinition?.Number == monster.Number))
             {
                 // Already there: running the update multiple times must not create duplicates.
                 return;
