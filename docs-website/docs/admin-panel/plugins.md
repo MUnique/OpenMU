@@ -67,11 +67,14 @@ version and the number of owned rows by entity type.
 **Reset to defaults** applies the defaults to the owned rows, keeps their
 identifiers, and resets the settings of the plugin to their defaults. It also
 removes extra rows from collections which belong to a row owned by the plugin,
-for example an extra item in its merchant shop. Extra rows in collections of
-core rows, such as the spawns of a map, are kept because those collections may
-also contain data of other plugins or of the server owner. There is no delete
-button for installed plugin data, because a later install creates new rows
-with new identifiers and gives the old rows no way back.
+for example an extra item in its merchant shop. It keeps rows which another
+plugin owns. Extra rows in collections of core rows, such as the spawns of a
+map, are kept because those collections may also contain data of other plugins
+or of the server owner. There is no delete button for installed plugin data,
+because a later install creates new rows with new identifiers and gives the old
+rows no way back. When the data of a removed plugin is deleted, rows which the
+plugin adopted from an existing database are kept; only the rows it created are
+deleted.
 
 Activating a plugin installs its missing data in the same save as the
 activation, including the data of plugins it depends on. Deactivating it keeps

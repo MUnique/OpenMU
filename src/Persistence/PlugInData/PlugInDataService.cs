@@ -44,7 +44,17 @@ public sealed class PlugInDataService
         IReadOnlyCollection<string>? failedExternalAssemblies = null)
     {
         this._contextProvider = contextProvider;
-        this._dataSources = dataSources.GroupBy(dataSource => dataSource.PlugInId).ToDictionary(group => group.Key, group => group.First());
+        var dataSourcesById = new Dictionary<Guid, IPlugInDataSource>();
+        foreach (var dataSource in dataSources)
+        {
+            if (!dataSourcesById.TryAdd(dataSource.PlugInId, dataSource))
+            {
+                throw new InvalidOperationException(
+                    $"More than one data source claims the plug-in identifier {dataSource.PlugInId}: {dataSource.GetType().FullName}.");
+            }
+        }
+
+        this._dataSources = dataSourcesById;
         this._failedExternalAssemblies = failedExternalAssemblies ?? [];
         this._logger = logger ?? NullLogger<PlugInDataService>.Instance;
         this._typeCatalog = typeCatalog ?? new PlugInTypeCatalog();
@@ -75,6 +85,7 @@ public sealed class PlugInDataService
     public async ValueTask<IReadOnlyList<Guid>> InstallActiveAsync(CancellationToken cancellationToken = default)
     {
         IReadOnlyList<IPlugInDataSource> ordered;
+        var failedPlugInIds = new HashSet<Guid>();
         using (var context = this._contextProvider.CreateNewContext())
         {
             var configuration = (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault();
@@ -95,19 +106,36 @@ public sealed class PlugInDataService
                 return [];
             }
 
-            try
+            var orderedById = new Dictionary<Guid, IPlugInDataSource>();
+            foreach (var root in roots.OrderBy(dataSource => dataSource.PlugInId))
             {
-                ordered = this.OrderWithDependencies(roots, configuration);
+                cancellationToken.ThrowIfCancellationRequested();
+                try
+                {
+                    foreach (var dataSource in this.OrderWithDependencies([root], configuration))
+                    {
+                        orderedById.TryAdd(dataSource.PlugInId, dataSource);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    failedPlugInIds.Add(root.PlugInId);
+                    this._logger.LogError(
+                        ex,
+                        "Could not order the data of plug-in {PlugInId}. The server continues without it and the data sources which depend on it.",
+                        root.PlugInId);
+                }
             }
-            catch (Exception ex)
-            {
-                this._logger.LogError(ex, "Could not order the active plug-in data sources. Their data is not installed.");
-                return [];
-            }
+
+            ordered = orderedById.Values.ToList();
+        }
+
+        if (ordered.Count == 0)
+        {
+            return [];
         }
 
         var result = new List<Guid>();
-        var failedPlugInIds = new HashSet<Guid>();
         foreach (var dataSource in ordered)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -165,9 +193,7 @@ public sealed class PlugInDataService
         {
             cancellationToken.ThrowIfCancellationRequested();
             var isTarget = dependency.PlugInId == plugInId;
-            if (!isTarget
-                && session.Installations.TryGetValue(dependency.PlugInId, out var installation)
-                && installation.DataVersion >= dependency.DataVersion)
+            if (!isTarget && IsUpToDate(dependency, configuration, session))
             {
                 continue;
             }
@@ -213,9 +239,7 @@ public sealed class PlugInDataService
         {
             cancellationToken.ThrowIfCancellationRequested();
             var isTarget = dependency.PlugInId == plugInId;
-            if (!isTarget
-                && session.Installations.TryGetValue(dependency.PlugInId, out var installation)
-                && installation.DataVersion >= dependency.DataVersion)
+            if (!isTarget && IsUpToDate(dependency, configuration, session))
             {
                 continue;
             }
@@ -232,9 +256,9 @@ public sealed class PlugInDataService
     /// owned rows.
     /// </summary>
     /// <remarks>
-    /// Rows of collections owned by the plug-in which are not part of the defaults are removed. Rows in collections
-    /// of core rows, for example the spawns of a core map, are left untouched because those collections may also
-    /// contain rows of other plug-ins or of the server owner.
+    /// Rows of collections owned by the plug-in which are not part of the defaults are removed, except rows owned by
+    /// another plug-in. Rows in collections of core rows, for example the spawns of a core map, are left untouched
+    /// because those collections may also contain rows of other plug-ins or of the server owner.
     /// </remarks>
     /// <param name="plugInId">The identifier of the plug-in.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -255,7 +279,14 @@ public sealed class PlugInDataService
 
         var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
         var ownership = session.Ownership.Where(entry => entry.PlugInId == plugInId).ToList();
-        var scope = new PlugInDataScope(context, configuration, plugInId, ownership, reset: true, allOwnershipEntries: session.Ownership);
+        var scope = new PlugInDataScope(
+            context,
+            configuration,
+            plugInId,
+            ownership,
+            reset: true,
+            allOwnershipEntries: session.Ownership,
+            cancellationToken: cancellationToken);
         await dataSource.DefineAsync(scope).ConfigureAwait(false);
         session.AddOwnership(scope.NewOwnershipEntries);
         var staleCount = await this.CleanupStaleAsync(context, configuration, scope, session, cancellationToken).ConfigureAwait(false);
@@ -272,11 +303,12 @@ public sealed class PlugInDataService
     }
 
     /// <summary>
-    /// Deletes all rows owned by the specified plug-in, in reverse creation order.
+    /// Deletes the rows created by the specified plug-in in reverse creation order and releases its adopted rows.
     /// </summary>
     /// <param name="plugInId">The identifier of the plug-in.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <exception cref="PlugInDataDependencyException">An installed plug-in depends on the data of the specified plug-in.</exception>
+    /// <exception cref="PlugInDataInUseException">Player data or other configuration rows reference the rows to delete.</exception>
     public async ValueTask DeleteAsync(Guid plugInId, CancellationToken cancellationToken = default)
     {
         if (!this._dataSources.ContainsKey(plugInId))
@@ -299,7 +331,7 @@ public sealed class PlugInDataService
 
         var configuration = (await context.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false)).FirstOrDefault();
         var ownership = session.Ownership.Where(entry => entry.PlugInId == plugInId).ToList();
-        var removedEntries = await this._cleanup.DeleteOwnedRowsAsync(context, configuration, ownership, cancellationToken).ConfigureAwait(false);
+        var removedEntries = await this._cleanup.DeleteOwnedRowsAsync(context, configuration, ownership, session.Ownership, cancellationToken).ConfigureAwait(false);
         if (removedEntries.Count == ownership.Count)
         {
             foreach (var installation in installations.Where(entry => entry.PlugInId == plugInId))
@@ -377,7 +409,7 @@ public sealed class PlugInDataService
         return ownership
             .Where(entry => entry.PlugInId == plugInId)
             .OrderBy(entry => entry.CreationSequence)
-            .Select(entry => new PlugInDataRow(entry.EntityId, entry.EntityType))
+            .Select(entry => new PlugInDataRow(entry.EntityId, entry.EntityType, entry.IsAdopted))
             .ToList();
     }
 
@@ -385,8 +417,9 @@ public sealed class PlugInDataService
     /// Gets the rows which a reset of the specified plug-in removes, without changing the configuration.
     /// </summary>
     /// <remarks>
-    /// This includes extra rows in collections owned by the plug-in and owned rows whose logical key is no longer
-    /// defined by the data source.
+    /// This includes extra rows in collections owned by the plug-in and created rows whose logical key is no longer
+    /// defined by the data source. The preview applies no defaults and records no ownership. It fails when a stale item
+    /// definition is still referenced by player data.
     /// </remarks>
     /// <param name="plugInId">The plug-in identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -407,12 +440,22 @@ public sealed class PlugInDataService
 
         var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
         var ownership = session.Ownership.Where(entry => entry.PlugInId == plugInId).ToList();
-        var scope = new PlugInDataScope(context, configuration, plugInId, ownership, reset: true, allOwnershipEntries: session.Ownership);
+        var scope = new PlugInDataScope(
+            context,
+            configuration,
+            plugInId,
+            ownership,
+            reset: true,
+            allOwnershipEntries: session.Ownership,
+            preview: true,
+            cancellationToken: cancellationToken);
         await dataSource.DefineAsync(scope).ConfigureAwait(false);
+        var staleEntries = scope.StaleOwnershipEntries.Where(entry => !entry.IsAdopted).ToList();
+        await this._cleanup.ValidateCanDeleteAsync(context, configuration, staleEntries, session.Ownership, cancellationToken).ConfigureAwait(false);
         var removedRows = scope.GetUnownedRows(cancellationToken)
             .Select(entity => new PlugInDataRow(GetRowId(entity), entity.GetType().FullName ?? entity.GetType().Name))
             .ToList();
-        removedRows.AddRange(scope.StaleOwnershipEntries
+        removedRows.AddRange(staleEntries
             .Select(entry => new PlugInDataRow(entry.EntityId, entry.EntityType)));
         return removedRows;
     }
@@ -515,6 +558,27 @@ public sealed class PlugInDataService
         return entity is IIdentifiable identifiable ? identifiable.Id : Guid.Empty;
     }
 
+    private static bool IsUpToDate(IPlugInDataSource dataSource, GameConfiguration configuration, InstallSession session)
+    {
+        return session.Installations.TryGetValue(dataSource.PlugInId, out var installation)
+               && installation.DataVersion >= dataSource.DataVersion
+               && HasAllOwnedRows(configuration, dataSource.PlugInId, session.Ownership);
+    }
+
+    private static bool HasAllOwnedRows(
+        GameConfiguration configuration,
+        Guid plugInId,
+        IEnumerable<PlugInDataOwnership> ownershipEntries)
+    {
+        var configurationRowIds = ConfigurationGraphReferences.Collect<IIdentifiable>(configuration)
+            .Select(identifiable => identifiable.Id)
+            .Where(id => id != Guid.Empty)
+            .ToHashSet();
+        return ownershipEntries
+            .Where(entry => entry.PlugInId == plugInId && entry.EntityId != Guid.Empty)
+            .All(entry => configurationRowIds.Contains(entry.EntityId));
+    }
+
     private static string GetUpdateName(ConfigurationUpdate update)
     {
         var name = update.Name.Value;
@@ -557,7 +621,14 @@ public sealed class PlugInDataService
         if (session.Installations.TryGetValue(dataSource.PlugInId, out var installation)
             && installation.DataVersion >= dataSource.DataVersion)
         {
-            return false;
+            if (HasAllOwnedRows(configuration, dataSource.PlugInId, session.Ownership))
+            {
+                return false;
+            }
+
+            this._logger.LogWarning(
+                "The registry lists the data of plug-in {PlugInId} as current, but some owned rows are missing. The data is installed again to repair it.",
+                dataSource.PlugInId);
         }
 
         await this.InstallInSessionAsync(context, configuration, dataSource, session, cancellationToken).ConfigureAwait(false);
@@ -584,7 +655,7 @@ public sealed class PlugInDataService
             return 0;
         }
 
-        var removedEntries = await this._cleanup.DeleteOwnedRowsAsync(context, configuration, staleEntries, cancellationToken).ConfigureAwait(false);
+        var removedEntries = await this._cleanup.DeleteOwnedRowsAsync(context, configuration, staleEntries, session.Ownership, cancellationToken).ConfigureAwait(false);
         session.RemoveOwnership(removedEntries);
         return removedEntries.Count;
     }
@@ -603,7 +674,8 @@ public sealed class PlugInDataService
             dataSource.PlugInId,
             ownership,
             reset: false,
-            allOwnershipEntries: session.Ownership);
+            allOwnershipEntries: session.Ownership,
+            cancellationToken: cancellationToken);
         await dataSource.DefineAsync(scope).ConfigureAwait(false);
         session.AddOwnership(scope.NewOwnershipEntries);
         var staleCount = await this.CleanupStaleAsync(context, configuration, scope, session, cancellationToken).ConfigureAwait(false);
@@ -647,8 +719,13 @@ public sealed class PlugInDataService
 
             foreach (var dependency in dataSource.DependsOn)
             {
-                if (byId.TryGetValue(dependency, out var dependencyDataSource)
-                    && dependencyDataSource.IsApplicable(configuration))
+                if (!byId.TryGetValue(dependency, out var dependencyDataSource))
+                {
+                    throw new InvalidOperationException(
+                        $"The data source of plug-in {dataSource.PlugInId} depends on plug-in {dependency}, but no data source is registered for it.");
+                }
+
+                if (dependencyDataSource.IsApplicable(configuration))
                 {
                     Visit(dependencyDataSource);
                 }

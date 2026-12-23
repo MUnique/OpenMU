@@ -4183,6 +4183,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsAdopted")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("LogicalKey")
                         .IsRequired()
                         .HasColumnType("text");

@@ -32,6 +32,7 @@ internal static class ConfigurationGraphReferences
 {
     private static readonly ConcurrentDictionary<Type, PropertyInfo[]> AggregatePropertiesByType = new();
     private static readonly ConcurrentDictionary<Type, PropertyInfo[]> RootPropertiesByType = new();
+    private static readonly ConcurrentDictionary<Type, PropertyInfo[]> ReferencePropertiesByType = new();
 
     /// <summary>
     /// Removes the references to the specified entity from the configuration graph.
@@ -65,6 +66,30 @@ internal static class ConfigurationGraphReferences
     }
 
     /// <summary>
+    /// Finds the rows in the configuration graph which reference one of the specified targets.
+    /// </summary>
+    /// <remarks>
+    /// The traversal follows the same properties and aggregate rules as <see cref="RemoveRange"/>. It reports the
+    /// identifier of the nearest identifiable object which contains the reference, or <see cref="Guid.Empty"/> when
+    /// the reference is not contained in an identifiable object.
+    /// </remarks>
+    /// <param name="configuration">The game configuration.</param>
+    /// <param name="targetIds">The identifiers of the rows which will be removed.</param>
+    /// <returns>The identifiers of the rows which reference a target.</returns>
+    public static IReadOnlyCollection<Guid> FindReferrerIds(GameConfiguration configuration, IReadOnlySet<Guid> targetIds)
+    {
+        var result = new HashSet<Guid>();
+        if (targetIds.Count == 0)
+        {
+            return result;
+        }
+
+        var visited = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        FindReferrerIds(configuration, targetIds, null, result, visited);
+        return result;
+    }
+
+    /// <summary>
     /// Collects the objects of the specified type which are reachable in the configuration graph.
     /// </summary>
     /// <remarks>
@@ -80,6 +105,85 @@ internal static class ConfigurationGraphReferences
         var visited = new HashSet<object>(ReferenceEqualityComparer.Instance);
         Collect(configuration, result, visited);
         return result;
+    }
+
+    private static void FindReferrerIds(
+        object current,
+        IReadOnlySet<Guid> targetIds,
+        IIdentifiable? owner,
+        HashSet<Guid> result,
+        HashSet<object> visited)
+    {
+        if (!visited.Add(current))
+        {
+            return;
+        }
+
+        var currentOwner = current is IIdentifiable identifiable && identifiable.Id != Guid.Empty
+            ? identifiable
+            : owner;
+        var allProperties = ReferencePropertiesByType.GetOrAdd(
+            current.GetType(),
+            static t => t.GetProperties(BindingFlags.Public | BindingFlags.Instance)
+                .Where(property => property.GetIndexParameters().Length == 0
+                                   && !property.Name.StartsWith("Raw", StringComparison.Ordinal))
+                .ToArray());
+
+        // Inspect all public properties for direct references. A reference from a non-aggregate property, for example
+        // Item.Definition, is important even though the traversal does not follow it.
+        foreach (var property in allProperties)
+        {
+            var value = property.GetMethod?.Invoke(current, null);
+            if (value is null)
+            {
+                continue;
+            }
+
+            if (value is IEnumerable enumerable and not string)
+            {
+                if (property.GetCustomAttribute<MemberOfAggregateAttribute>() is null
+                    && enumerable.Cast<object?>().Any(item => item is not null && IsTargetId(item, targetIds)))
+                {
+                    result.Add(currentOwner?.Id ?? Guid.Empty);
+                }
+            }
+            else if (IsTargetId(value, targetIds))
+            {
+                result.Add(currentOwner?.Id ?? Guid.Empty);
+            }
+        }
+
+        var traversalProperties = IsRoot(current.GetType())
+            ? allProperties
+            : GetAggregateProperties(current.GetType());
+        foreach (var property in traversalProperties)
+        {
+            var value = property.GetMethod?.Invoke(current, null);
+            if (value is null)
+            {
+                continue;
+            }
+
+            if (value is IEnumerable enumerable and not string)
+            {
+                foreach (var item in enumerable.Cast<object?>().ToList())
+                {
+                    if (item is not null && !IsTargetId(item, targetIds))
+                    {
+                        FindReferrerIds(item, targetIds, currentOwner, result, visited);
+                    }
+                }
+            }
+            else if (!IsTargetId(value, targetIds) && !IsScalar(property.PropertyType))
+            {
+                FindReferrerIds(value, targetIds, currentOwner, result, visited);
+            }
+        }
+    }
+
+    private static bool IsTargetId(object candidate, IReadOnlySet<Guid> targetIds)
+    {
+        return candidate is IIdentifiable identifiable && targetIds.Contains(identifiable.Id);
     }
 
     private static void Collect<T>(object current, List<T> result, HashSet<object> visited)

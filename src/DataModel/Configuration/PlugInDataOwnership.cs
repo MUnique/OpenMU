@@ -36,4 +36,10 @@ public class PlugInDataOwnership
     /// Gets or sets the sequence in which the row was created. Dependents have a higher sequence than their owners.
     /// </summary>
     public int CreationSequence { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the row already existed when the plug-in adopted it.
+    /// Adopted rows are released but not deleted when the plug-in data is removed.
+    /// </summary>
+    public bool IsAdopted { get; set; }
 }

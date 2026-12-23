@@ -26,14 +26,19 @@ public interface IPlugInDataSource
     Guid PlugInId { get; }
 
     /// <summary>
-    /// Gets the data version. Increase it when the default data changes in a way which existing installations should get
-    /// by installing again (without overwriting values).
+    /// Gets the data version. Increase it when existing installations should get added rows or lose no longer defined
+    /// rows by installing again. Install never overwrites values of existing rows; changing default values of existing
+    /// rows requires a reset or a versioned data source.
     /// </summary>
     int DataVersion { get; }
 
     /// <summary>
     /// Gets the plug-in identifiers of data sources which must be installed before this one.
     /// </summary>
+    /// <remarks>
+    /// Every listed dependency must have a registered data source when this data source is installed. Rows created by
+    /// a data source are deleted when its data is removed; adopted rows are kept.
+    /// </remarks>
     IEnumerable<Guid> DependsOn => [];
 
     /// <summary>

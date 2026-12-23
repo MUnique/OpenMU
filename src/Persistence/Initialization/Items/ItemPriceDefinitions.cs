@@ -205,7 +205,9 @@ internal class ItemPriceDefinitions : InitializerBase
 
         if (GetPrice(item, GetSpecialPrices()) is { } price)
         {
-            item.PriceDefinition = FindDefinition(configuration, price);
+            item.PriceDefinition = FindDefinition(configuration, price)
+                ?? throw new InvalidOperationException(
+                    $"The price definition '{price.Name}' for item {item.Group}/{item.Number} is missing. Initialize the item price definitions before the plug-in data.");
         }
     }
 

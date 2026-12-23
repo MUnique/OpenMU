@@ -687,6 +687,263 @@ internal class PlugInDataServiceTest
         Assert.ThrowsAsync<PlugInDataInUseException>(async () => await service.DeleteAsync(TestPlugInId).ConfigureAwait(false));
     }
 
+    /// <summary>
+    /// Rows which were adopted from an existing database are kept when the plug-in data is deleted.
+    /// </summary>
+    [Test]
+    public async Task AdoptedRowsAreKeptWhenDataIsDeletedAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var initialization = new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory());
+        await initialization.CreateInitialDataAsync(1, false).ConfigureAwait(false);
+        var service = new PlugInDataService(provider, PlugInDataSourceDiscovery.Discover());
+        var plugInId = typeof(MossMerchantPlugIn).GUID;
+        using (var context = provider.CreateNewContext())
+        {
+            foreach (var entry in (await context.GetAsync<PlugInDataOwnership>().ConfigureAwait(false)).Where(e => e.PlugInId == plugInId).ToList())
+            {
+                await context.DeleteAsync(entry).ConfigureAwait(false);
+            }
+
+            var installation = (await context.GetAsync<PlugInDataInstallation>().ConfigureAwait(false)).Single(i => i.PlugInId == plugInId);
+            await context.DeleteAsync(installation).ConfigureAwait(false);
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        await service.InstallAsync(plugInId).ConfigureAwait(false);
+        Assert.That((await service.GetOwnedRowsAsync(plugInId).ConfigureAwait(false)).All(row => row.IsAdopted), Is.True);
+
+        await service.DeleteAsync(plugInId).ConfigureAwait(false);
+
+        using (var verifyContext = provider.CreateNewContext())
+        {
+            var configuration = (await verifyContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            Assert.That(configuration.Items.Count(i => i.Group == 13 && i.Number is >= 71 and <= 75), Is.EqualTo(5));
+            Assert.That(configuration.Monsters.Any(monster => monster.Number == 492), Is.True);
+            Assert.That((await verifyContext.GetAsync<PlugInDataOwnership>().ConfigureAwait(false)).Any(entry => entry.PlugInId == plugInId), Is.False);
+            Assert.That((await verifyContext.GetAsync<PlugInDataInstallation>().ConfigureAwait(false)).Any(entry => entry.PlugInId == plugInId), Is.False);
+        }
+    }
+
+    /// <summary>
+    /// A reset keeps a row in an owned collection when another plug-in owns that row.
+    /// </summary>
+    [Test]
+    public async Task ResetKeepsRowsOwnedByAnotherPlugInAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var initialization = new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory());
+        await initialization.CreateInitialDataAsync(1, false).ConfigureAwait(false);
+        var service = new PlugInDataService(provider, PlugInDataSourceDiscovery.Discover());
+        var plugInId = typeof(MossMerchantPlugIn).GUID;
+        Guid extraItemId;
+        using (var context = provider.CreateNewContext())
+        {
+            var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            var merchant = configuration.Monsters.Single(monster => monster.Number == 492);
+            var extraItem = context.CreateNew<Item>();
+            extraItem.ItemSlot = 63;
+            merchant.MerchantStore!.Items.Add(extraItem);
+            extraItemId = extraItem.GetId();
+            var ownership = context.CreateNew<PlugInDataOwnership>();
+            ownership.PlugInId = DependentDataSource.Id;
+            ownership.LogicalKey = "other-store-item";
+            ownership.EntityType = extraItem.GetType().FullName!;
+            ownership.EntityId = extraItemId;
+            ownership.CreationSequence = 1;
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        await service.ResetAsync(plugInId).ConfigureAwait(false);
+
+        using var verifyContext = provider.CreateNewContext();
+        var verifyConfiguration = (await verifyContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+        var verifyMerchant = verifyConfiguration.Monsters.Single(monster => monster.Number == 492);
+        Assert.That(verifyMerchant.MerchantStore!.Items.Select(item => item.GetId()), Does.Contain(extraItemId));
+    }
+
+    /// <summary>
+    /// Deleting an owned item definition is refused while a row of another plug-in references it.
+    /// </summary>
+    [Test]
+    public async Task DeleteIsRefusedWhenOtherPlugInRowReferencesOwnedDefinitionAsync()
+    {
+        var (provider, service) = await CreateAsync().ConfigureAwait(false);
+        await service.InstallAsync(TestPlugInId).ConfigureAwait(false);
+        using (var context = provider.CreateNewContext())
+        {
+            var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            var definition = configuration.Items.Single(item => item.Group == TestDataSource.Group && item.Number == TestDataSource.Number);
+            var otherMonster = context.CreateNew<MonsterDefinition>();
+            otherMonster.Number = 777;
+            var otherStore = context.CreateNew<ItemStorage>();
+            otherMonster.MerchantStore = otherStore;
+            var otherItem = context.CreateNew<Item>();
+            otherItem.Definition = definition;
+            otherStore.Items.Add(otherItem);
+            configuration.Monsters.Add(otherMonster);
+            var ownership = context.CreateNew<PlugInDataOwnership>();
+            ownership.PlugInId = DependentDataSource.Id;
+            ownership.LogicalKey = "other-plugin-item";
+            ownership.EntityType = otherItem.GetType().FullName!;
+            ownership.EntityId = otherItem.GetId();
+            ownership.CreationSequence = 1;
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var exception = Assert.ThrowsAsync<PlugInDataInUseException>(async () => await service.DeleteAsync(TestPlugInId).ConfigureAwait(false));
+        Assert.That(exception!.Message, Does.Contain(DependentDataSource.Id.ToString()));
+    }
+
+    /// <summary>
+    /// A logical key which is used more than once in one data source run is rejected.
+    /// </summary>
+    [Test]
+    public void DuplicateLogicalKeyIsRejected()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        Setup(provider);
+        var service = new PlugInDataService(provider, [new DuplicateKeyDataSource(0)]);
+
+        var exception = Assert.ThrowsAsync<InvalidOperationException>(async () => await service.InstallAsync(TestPlugInId).ConfigureAwait(false));
+
+        Assert.That(exception!.Message, Does.Contain("more than once"));
+    }
+
+    /// <summary>
+    /// An adopt predicate which matches more than one row is rejected.
+    /// </summary>
+    [Test]
+    public async Task AmbiguousAdoptionIsRejectedAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        Setup(provider);
+        using (var context = provider.CreateNewContext())
+        {
+            var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            for (var i = 0; i < 2; i++)
+            {
+                var item = context.CreateNew<ItemDefinition>();
+                item.Group = TestDataSource.Group;
+                item.Number = TestDataSource.Number;
+                item.Name = "Duplicate natural key";
+                configuration.Items.Add(item);
+            }
+
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var service = new PlugInDataService(provider, [new TestDataSource(0)]);
+        var exception = Assert.ThrowsAsync<InvalidOperationException>(async () => await service.InstallAsync(TestPlugInId).ConfigureAwait(false));
+
+        Assert.That(exception!.Message, Does.Contain("More than one row matches"));
+    }
+
+    /// <summary>
+    /// Installing a data source with a dependency which is not registered fails with a clear error.
+    /// </summary>
+    [Test]
+    public void InstallWithMissingDependencyFails()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        Setup(provider);
+        var service = new PlugInDataService(provider, [new MissingDependencyDataSource(0)]);
+
+        var exception = Assert.ThrowsAsync<InvalidOperationException>(async () => await service.InstallAsync(TestPlugInId).ConfigureAwait(false));
+
+        Assert.That(exception!.Message, Does.Contain("no data source is registered"));
+    }
+
+    /// <summary>
+    /// The reset preview refuses stale item definitions which are still referenced by player data.
+    /// </summary>
+    [Test]
+    public async Task ResetPreviewRejectsStaleItemReferencedByPlayerDataAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        Setup(provider);
+        var firstService = new PlugInDataService(provider, [new ShrinkingDataSource(includeMonster: true)]);
+        await firstService.InstallAsync(TestPlugInId).ConfigureAwait(false);
+        using (var context = provider.CreateNewContext())
+        {
+            var definition = (await context.GetAsync<ItemDefinition>().ConfigureAwait(false)).Single(item => item.Group == TestDataSource.Group && item.Number == TestDataSource.Number);
+            var playerItem = context.CreateNew<Item>();
+            playerItem.Definition = definition;
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var secondService = new PlugInDataService(provider, [new MonsterOnlyDataSource(0)]);
+        Assert.ThrowsAsync<PlugInDataInUseException>(async () => await secondService.GetResetPreviewAsync(TestPlugInId).ConfigureAwait(false));
+    }
+
+    /// <summary>
+    /// A startup installation with a broken dependency still installs an independent active data source.
+    /// </summary>
+    [Test]
+    public async Task StartupInstallWithBrokenDependencyStillInstallsIndependentSourceAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        Setup(provider);
+        using (var context = provider.CreateNewContext())
+        {
+            var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            var independent = context.CreateNew<PlugInConfiguration>();
+            independent.TypeId = IndependentDataSource.Id;
+            independent.IsActive = true;
+            configuration.PlugInConfigurations.Add(independent);
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var service = new PlugInDataService(provider, [new MissingDependencyDataSource(0), new IndependentDataSource()]);
+
+        var installed = await service.InstallActiveAsync().ConfigureAwait(false);
+
+        Assert.That(installed, Is.EquivalentTo(new[] { IndependentDataSource.Id }));
+        using var verifyContext = provider.CreateNewContext();
+        var verifyConfiguration = (await verifyContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+        Assert.That(verifyConfiguration.Items.Any(item => item.Group == IndependentDataSource.Group && item.Number == IndependentDataSource.Number), Is.True);
+    }
+
+    /// <summary>
+    /// Startup installation changes nothing when all owned rows of the installed version exist.
+    /// </summary>
+    [Test]
+    public async Task StartupInstallDoesNothingWhenAllOwnedRowsExistAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        await new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory()).CreateInitialDataAsync(1, false).ConfigureAwait(false);
+        var service = new PlugInDataService(provider, PlugInDataSourceDiscovery.Discover());
+
+        var installed = await service.InstallActiveAsync().ConfigureAwait(false);
+
+        Assert.That(installed, Is.Empty);
+    }
+
+    /// <summary>
+    /// Startup installation repairs an owned row which is missing although the installed data version is current.
+    /// </summary>
+    [Test]
+    public async Task StartupInstallRepairsMissingOwnedRowAsync()
+    {
+        var (provider, service) = await CreateAsync().ConfigureAwait(false);
+        await service.InstallAsync(TestPlugInId).ConfigureAwait(false);
+        using (var context = provider.CreateNewContext())
+        {
+            var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            var item = configuration.Items.Single(candidate => candidate.Group == TestDataSource.Group && candidate.Number == TestDataSource.Number);
+            configuration.Items.Remove(item);
+            await context.DeleteAsync(item).ConfigureAwait(false);
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var installed = await service.InstallActiveAsync().ConfigureAwait(false);
+
+        Assert.That(installed, Does.Contain(TestPlugInId));
+        using var verifyContext = provider.CreateNewContext();
+        var verifyConfiguration = (await verifyContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+        Assert.That(verifyConfiguration.Items.Any(item => item.Group == TestDataSource.Group && item.Number == TestDataSource.Number), Is.True);
+    }
+
     private static void Setup(InMemoryPersistenceContextProvider provider)
     {
         using var context = provider.CreateNewContext();
@@ -919,6 +1176,95 @@ internal class PlugInDataServiceTest
                         null,
                         child => child.Number = TestDataSource.Number);
                 });
+            return default;
+        }
+    }
+
+    private sealed class DuplicateKeyDataSource : IPlugInDataSource
+    {
+        public DuplicateKeyDataSource(int discoveryGuard)
+        {
+        }
+
+        public Guid PlugInId => TestPlugInId;
+
+        public int DataVersion => 1;
+
+        public bool IsApplicable(GameConfiguration configuration)
+        {
+            _ = configuration;
+            return true;
+        }
+
+        public ValueTask DefineAsync(IPlugInDataScope scope)
+        {
+            scope.EnsureIn(
+                scope.Configuration.Items,
+                "same-key",
+                null,
+                created =>
+                {
+                    created.Group = TestDataSource.Group;
+                    created.Number = TestDataSource.Number;
+                    created.Name = "First";
+                });
+            scope.EnsureIn(
+                scope.Configuration.Monsters,
+                "same-key",
+                null,
+                created => created.Number = TestDataSource.Number);
+            return default;
+        }
+    }
+
+    private sealed class MissingDependencyDataSource : IPlugInDataSource
+    {
+        public MissingDependencyDataSource(int discoveryGuard)
+        {
+        }
+
+        public Guid PlugInId => TestPlugInId;
+
+        public int DataVersion => 1;
+
+        public IEnumerable<Guid> DependsOn => [Guid.Parse("6E1B9E4A-3E42-4D5D-9A42-3F1F7A8B9C11")];
+
+        public bool IsApplicable(GameConfiguration configuration)
+        {
+            _ = configuration;
+            return true;
+        }
+
+        public ValueTask DefineAsync(IPlugInDataScope scope)
+        {
+            _ = scope;
+            return default;
+        }
+    }
+
+    private sealed class MonsterOnlyDataSource : IPlugInDataSource
+    {
+        public MonsterOnlyDataSource(int discoveryGuard)
+        {
+        }
+
+        public Guid PlugInId => TestPlugInId;
+
+        public int DataVersion => 1;
+
+        public bool IsApplicable(GameConfiguration configuration)
+        {
+            _ = configuration;
+            return true;
+        }
+
+        public ValueTask DefineAsync(IPlugInDataScope scope)
+        {
+            scope.EnsureIn(
+                scope.Configuration.Monsters,
+                "monster",
+                existing => existing.Number == TestDataSource.Number,
+                created => created.Number = TestDataSource.Number);
             return default;
         }
     }

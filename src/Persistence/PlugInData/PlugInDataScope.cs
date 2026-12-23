@@ -27,6 +27,8 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     private readonly HashSet<string> _ensuredLogicalKeys = new(StringComparer.Ordinal);
     private readonly Dictionary<object, TrackedCollection> _trackedCollections = new(ReferenceEqualityComparer.Instance);
     private readonly bool _reset;
+    private readonly bool _preview;
+    private readonly CancellationToken _cancellationToken;
     private int _nextSequence;
     private bool _isApplyingDefaults;
 
@@ -42,18 +44,27 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     /// All ownership entries, including those of other plug-ins. Used to enforce that a row has only one owner.
     /// When not supplied, <paramref name="ownershipEntries"/> is used.
     /// </param>
+    /// <param name="preview">
+    /// <c>true</c> for a read-only reset preview. It applies no defaults, creates no ownership entries and adds no
+    /// rows to the configuration collections.
+    /// </param>
+    /// <param name="cancellationToken">The cancellation token.</param>
     public PlugInDataScope(
         IContext context,
         GameConfiguration configuration,
         Guid plugInId,
         IReadOnlyCollection<PlugInDataOwnership> ownershipEntries,
         bool reset,
-        IReadOnlyCollection<PlugInDataOwnership>? allOwnershipEntries = null)
+        IReadOnlyCollection<PlugInDataOwnership>? allOwnershipEntries = null,
+        bool preview = false,
+        CancellationToken cancellationToken = default)
     {
         this.Context = context;
         this.Configuration = configuration;
         this._plugInId = plugInId;
         this._reset = reset;
+        this._preview = preview;
+        this._cancellationToken = cancellationToken;
         this._ownershipByLogicalKey = ownershipEntries
             .GroupBy(entry => entry.LogicalKey, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.OrderByDescending(entry => entry.CreationSequence).First(), StringComparer.Ordinal);
@@ -69,6 +80,9 @@ internal sealed class PlugInDataScope : IPlugInDataScope
 
     /// <inheritdoc />
     public GameConfiguration Configuration { get; }
+
+    /// <inheritdoc />
+    public CancellationToken CancellationToken => this._cancellationToken;
 
     /// <summary>
     /// Gets the ownership entries which were created by this scope.
@@ -120,21 +134,31 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         ArgumentException.ThrowIfNullOrWhiteSpace(logicalKey);
         ArgumentNullException.ThrowIfNull(applyDefaults);
         this.EnsureNotApplyingDefaults();
+        this.MarkLogicalKeyEnsured(logicalKey);
 
-        this._ensuredLogicalKeys.Add(logicalKey);
         var entry = this.GetEntry(logicalKey);
         var owned = entry is null
             ? null
             : parent.FirstOrDefault(item => item is IIdentifiable identifiable && identifiable.Id == entry.EntityId);
+        if (entry is not null && owned is null && this.FindInConfiguration<T>(entry.EntityId) is not null)
+        {
+            throw new InvalidOperationException(
+                $"The row owned under logical key '{logicalKey}' is not in the given collection. A data source must not move a row to another collection under the same logical key.");
+        }
+
         var result = this.EnsureCore(
             logicalKey,
             entry,
             owned,
-            adopt is null ? null : () => parent.FirstOrDefault(adopt),
+            adopt is null ? null : () => FindAdopted(parent, adopt, logicalKey),
             () =>
             {
                 var created = this.CreateNew<T>();
-                parent.Add(created);
+                if (!this._preview)
+                {
+                    parent.Add(created);
+                }
+
                 return created;
             },
             applyDefaults);
@@ -152,8 +176,8 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         ArgumentException.ThrowIfNullOrWhiteSpace(logicalKey);
         ArgumentNullException.ThrowIfNull(applyDefaults);
         this.EnsureNotApplyingDefaults();
+        this.MarkLogicalKeyEnsured(logicalKey);
 
-        this._ensuredLogicalKeys.Add(logicalKey);
         var entry = this.GetEntry(logicalKey);
         var owned = entry is null
             ? null
@@ -173,7 +197,8 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     /// <remarks>
     /// A reset restores the content of the owned aggregate, for example the items of an owned merchant store. It does
     /// not remove rows from collections which belong to core rows, for example the spawns of a core map, because those
-    /// collections may also contain rows of other plug-ins or of the server owner.
+    /// collections may also contain rows of other plug-ins or of the server owner. Rows owned by another plug-in are
+    /// also kept.
     /// </remarks>
     /// <param name="cancellationToken">The cancellation token.</param>
     public async ValueTask RemoveUnownedRowsAsync(CancellationToken cancellationToken = default)
@@ -221,6 +246,19 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         return entity is IIdentifiable identifiable ? identifiable.Id : Guid.Empty;
     }
 
+    private static T? FindAdopted<T>(IEnumerable<T> parent, Func<T, bool> adopt, string logicalKey)
+        where T : class
+    {
+        var matches = parent.Where(adopt).Take(2).ToList();
+        if (matches.Count > 1)
+        {
+            throw new InvalidOperationException(
+                $"More than one row matches the adopt predicate for logical key '{logicalKey}'. The natural key must identify one row.");
+        }
+
+        return matches.FirstOrDefault();
+    }
+
     private static PropertyInfo[] GetAggregateCollectionProperties(Type type)
     {
         return AggregateCollectionPropertiesByType.GetOrAdd(
@@ -231,15 +269,6 @@ internal sealed class PlugInDataScope : IPlugInDataScope
                                    && typeof(IEnumerable).IsAssignableFrom(property.PropertyType)
                                    && property.GetMethod is not null)
                 .ToArray());
-    }
-
-    private static IReadOnlyList<object> GetUnownedItems<T>(IEnumerable<T> collection, IReadOnlySet<Guid> ensuredIds)
-        where T : class
-    {
-        return collection
-            .Where(item => item is IIdentifiable identifiable && !ensuredIds.Contains(identifiable.Id))
-            .Cast<object>()
-            .ToList();
     }
 
     private async ValueTask<T?> GetEnsuredEntityAsync<T>(string logicalKey, PlugInDataOwnership entry)
@@ -302,7 +331,11 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         this.EnsureNotOwned(logicalKey, entity);
         this.AdoptedCount++;
         this.AdoptedLogicalKeys.Add(logicalKey);
-        this.RecordOwnership(logicalKey, entity, existingEntry);
+        if (!this._preview)
+        {
+            this.RecordOwnership(logicalKey, entity, existingEntry, adopted: true);
+        }
+
         this.ApplyDefaultsOnce(logicalKey, entity, applyDefaults);
         this.RememberEnsured(logicalKey, entity);
         return entity;
@@ -313,15 +346,18 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     {
         this.CreatedCount++;
         this.CreatedLogicalKeys.Add(logicalKey);
+        if (!this._preview)
+        {
+            // Record the owner before applying defaults: defaults may create child rows through this scope, and a
+            // dependent must have a higher creation sequence than its owner so that delete processes it first.
+            this.RecordOwnership(logicalKey, entity, existingEntry, adopted: false);
 
-        // Record the owner before applying defaults: defaults may create child rows through this scope, and a
-        // dependent must have a higher creation sequence than its owner so that delete processes it first.
-        this.RecordOwnership(logicalKey, entity, existingEntry);
+            // A new row always gets its defaults, independent of whether this is an install or a reset. Install must
+            // not overwrite existing rows, but it has to initialize the rows which it creates.
+            this._defaultsApplied.Add(logicalKey);
+            this.ApplyDefaults(entity, applyDefaults);
+        }
 
-        // A new row always gets its defaults, independent of whether this is an install or a reset. Install must
-        // not overwrite existing rows, but it has to initialize the rows which it creates.
-        this._defaultsApplied.Add(logicalKey);
-        this.ApplyDefaults(entity, applyDefaults);
         this.RememberEnsured(logicalKey, entity);
         return entity;
     }
@@ -329,8 +365,35 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     private void RememberEnsured<T>(string logicalKey, T entity)
         where T : class
     {
+        if (entity is not IIdentifiable identifiable || identifiable.Id == Guid.Empty)
+        {
+            throw new InvalidOperationException(
+                $"The row ensured under logical key '{logicalKey}' does not have an entity identifier. Plug-in data rows must be identifiable entities created by the persistence context.");
+        }
+
         this._ensuredEntitiesByLogicalKey[logicalKey] = entity;
         this._ensuredEntities.Add(entity);
+    }
+
+    private void MarkLogicalKeyEnsured(string logicalKey)
+    {
+        if (!this._ensuredLogicalKeys.Add(logicalKey))
+        {
+            throw new InvalidOperationException(
+                $"The logical key '{logicalKey}' is ensured more than once in one data source run. Use a unique stable key for each row.");
+        }
+    }
+
+    private object? FindInConfiguration<T>(Guid entityId)
+        where T : class
+    {
+        if (entityId == Guid.Empty)
+        {
+            return null;
+        }
+
+        return ConfigurationGraphReferences.Collect<T>(this.Configuration)
+            .FirstOrDefault(entity => GetId(entity) == entityId);
     }
 
     private void EnsureNotOwned(string logicalKey, object entity)
@@ -350,7 +413,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         }
     }
 
-    private void RecordOwnership(string logicalKey, object entity, PlugInDataOwnership? existingEntry)
+    private void RecordOwnership(string logicalKey, object entity, PlugInDataOwnership? existingEntry, bool adopted)
     {
         var entityId = GetId(entity);
         var entityType = entity.GetType().FullName ?? entity.GetType().Name;
@@ -367,6 +430,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
 
             existingEntry.EntityId = entityId;
             existingEntry.EntityType = entityType;
+            existingEntry.IsAdopted = adopted;
             if (entityId != Guid.Empty)
             {
                 this._ownershipByEntityId[entityId] = existingEntry;
@@ -381,6 +445,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         entry.EntityType = entityType;
         entry.EntityId = entityId;
         entry.CreationSequence = this._nextSequence++;
+        entry.IsAdopted = adopted;
         this._ownershipByLogicalKey.Add(logicalKey, entry);
         if (entityId != Guid.Empty)
         {
@@ -394,7 +459,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         where T : class
     {
         // An install adopts existing rows without overwriting their values; only a reset restores the defaults.
-        if (!this._reset || !this._defaultsApplied.Add(logicalKey))
+        if (this._preview || !this._reset || !this._defaultsApplied.Add(logicalKey))
         {
             return;
         }
@@ -439,7 +504,8 @@ internal sealed class PlugInDataScope : IPlugInDataScope
             var ensuredIds = new HashSet<Guid>();
             tracked = new TrackedCollection(
                 ensuredIds,
-                () => GetUnownedItems(parent, ensuredIds),
+                this.IsOwnedAggregateCollection(parent),
+                () => this.GetUnownedItems(parent, ensuredIds),
                 () => this.RemoveUnownedRowsAsync(parent, ensuredIds));
             this._trackedCollections.Add(parent, tracked);
         }
@@ -453,9 +519,24 @@ internal sealed class PlugInDataScope : IPlugInDataScope
 
     private IEnumerable<TrackedCollection> GetOwnedTrackedCollections()
     {
-        return this._trackedCollections
-            .Where(entry => this.IsOwnedAggregateCollection(entry.Key))
-            .Select(entry => entry.Value);
+        return this._trackedCollections.Values.Where(tracked => tracked.IsOwnedAggregate);
+    }
+
+    private IReadOnlyList<object> GetUnownedItems<T>(IEnumerable<T> collection, IReadOnlySet<Guid> ensuredIds)
+        where T : class
+    {
+        return collection
+            .Where(item => item is IIdentifiable identifiable
+                           && !ensuredIds.Contains(identifiable.Id)
+                           && !this.IsOwnedByAnotherPlugIn(identifiable.Id))
+            .Cast<object>()
+            .ToList();
+    }
+
+    private bool IsOwnedByAnotherPlugIn(Guid entityId)
+    {
+        return this._ownershipByEntityId.TryGetValue(entityId, out var owner)
+               && owner.PlugInId != this._plugInId;
     }
 
     private bool IsOwnedAggregateCollection(object collection)
@@ -478,7 +559,9 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         where T : class
     {
         var removedItems = collection
-            .Where(item => item is IIdentifiable identifiable && !ensuredIds.Contains(identifiable.Id))
+            .Where(item => item is IIdentifiable identifiable
+                           && !ensuredIds.Contains(identifiable.Id)
+                           && !this.IsOwnedByAnotherPlugIn(identifiable.Id))
             .ToList();
         if (removedItems.Count == 0)
         {
@@ -499,10 +582,13 @@ internal sealed class PlugInDataScope : IPlugInDataScope
 
     private sealed class TrackedCollection(
         HashSet<Guid> ensuredIds,
+        bool isOwnedAggregate,
         Func<IReadOnlyList<object>> getUnowned,
         Func<ValueTask> removeUnowned)
     {
         public HashSet<Guid> EnsuredIds { get; } = ensuredIds;
+
+        public bool IsOwnedAggregate { get; } = isOwnedAggregate;
 
         public ValueTask RemoveUnownedAsync() => removeUnowned();
 

@@ -131,7 +131,16 @@ public sealed class PlugInDataOperations(
         var actor = await AdminChangeExecution.RequireAsync(executor, settings, AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
         var status = (await dataService.GetInstalledAsync(cancellationToken).ConfigureAwait(false)).FirstOrDefault(s => s.PlugInId == pluginId)
             ?? throw new AdminOperationException("Plugin data not found.", AdminOperationErrorKind.InvalidInput);
-        var removedRows = await dataService.GetResetPreviewAsync(pluginId, cancellationToken).ConfigureAwait(false);
+        IReadOnlyList<PlugInDataRow> removedRows;
+        try
+        {
+            removedRows = await dataService.GetResetPreviewAsync(pluginId, cancellationToken).ConfigureAwait(false);
+        }
+        catch (PlugInDataInUseException exception)
+        {
+            throw new AdminOperationException(exception.Message, AdminOperationErrorKind.InvalidInput, exception);
+        }
+
         var change = new JsonObject
         {
             ["kind"] = "pluginData",
@@ -153,7 +162,15 @@ public sealed class PlugInDataOperations(
             token,
             async () =>
             {
-                await dataService.ResetAsync(pluginId, cancellationToken).ConfigureAwait(false);
+                try
+                {
+                    await dataService.ResetAsync(pluginId, cancellationToken).ConfigureAwait(false);
+                }
+                catch (PlugInDataInUseException exception)
+                {
+                    throw new AdminOperationException(exception.Message, AdminOperationErrorKind.InvalidInput, exception);
+                }
+
                 await configurations.InvalidateAsync().ConfigureAwait(false);
             },
             cancellationToken).ConfigureAwait(false);
@@ -172,7 +189,7 @@ public sealed class PlugInDataOperations(
             ["pluginId"] = pluginId.ToString(),
             ["name"] = orphan.Name,
             ["rowCounts"] = JsonSerializer.SerializeToNode(orphan.RowCounts),
-            ["rows"] = JsonSerializer.SerializeToNode(rows.Select(row => new { id = row.Id, entityType = row.EntityType })),
+            ["rows"] = JsonSerializer.SerializeToNode(rows.Select(row => new { id = row.Id, entityType = row.EntityType, adopted = row.IsAdopted })),
         };
         return await AdminChangeExecution.RunAsync(
             executor,

@@ -4,13 +4,16 @@
 
 namespace MUnique.OpenMU.Persistence;
 
+using System.Threading;
 using MUnique.OpenMU.DataModel.Configuration;
 
 /// <summary>
 /// The scope through which a <see cref="IPlugInDataSource"/> defines its data.
 /// </summary>
 /// <remarks>
-/// Every row the data source owns must be ensured through this scope, so that its ownership is recorded.
+/// Every row the data source owns must be ensured through this scope, so that its ownership is recorded. The scope
+/// rejects duplicate logical keys, ambiguous adopt matches and rows without an entity identifier. Rows must be
+/// identifiable entities created by the persistence context. A reset keeps rows which another plug-in owns.
 /// </remarks>
 public interface IPlugInDataScope
 {
@@ -20,9 +23,15 @@ public interface IPlugInDataScope
     IContext Context { get; }
 
     /// <summary>
-    /// Gets the game configuration which owns the rows.
+    /// Gets the game configuration which owns the rows. A data source reads shared configuration from it and must
+    /// only change rows through this scope.
     /// </summary>
     GameConfiguration Configuration { get; }
+
+    /// <summary>
+    /// Gets the cancellation token of the current operation.
+    /// </summary>
+    CancellationToken CancellationToken { get; }
 
     /// <summary>
     /// Ensures a row in the given collection.
@@ -33,7 +42,8 @@ public interface IPlugInDataScope
     /// <paramref name="applyDefaults"/> is called for a new row, for an adopted row when the scope resets the data,
     /// and for an owned row when the scope resets the data. It is never called for an adopted row on install.
     /// Ensure child rows directly in <see cref="IPlugInDataSource.DefineAsync"/>; calling an Ensure method inside
-    /// <paramref name="applyDefaults"/> throws because the callback is skipped for owned rows on install.
+    /// <paramref name="applyDefaults"/> throws because the callback is skipped for owned rows on install. A logical key
+    /// must be unique in the data source run. More than one row which matches <paramref name="adopt"/> is rejected.
     /// </remarks>
     /// <typeparam name="T">The type of the row.</typeparam>
     /// <param name="parent">The collection to which the row belongs.</param>

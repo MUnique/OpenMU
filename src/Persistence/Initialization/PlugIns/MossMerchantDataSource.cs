@@ -68,6 +68,7 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
         var items = new List<ItemDefinition>(Definitions.Length);
         foreach (var definition in Definitions)
         {
+            scope.CancellationToken.ThrowIfCancellationRequested();
             var identifier = definition.Identifier;
             var item = scope.EnsureIn(
                 configuration.Items,
@@ -119,7 +120,8 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
         item.Durability = ItemDurability;
         item.Width = ItemWidth;
         item.Height = ItemHeight;
-        item.StatProfile = configuration.ItemStatProfiles.FirstOrDefault(profile => profile.Name == ItemStatProfile.DefaultName);
+        item.StatProfile = configuration.ItemStatProfiles.FirstOrDefault(profile => profile.Name == ItemStatProfile.DefaultName)
+            ?? throw new InvalidOperationException("The default item stat profile is missing. Initialize the item stat profiles before the plug-in data.");
         ItemPriceDefinitions.AssignPriceDefinition(configuration, item);
     }
 
@@ -136,6 +138,7 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
     {
         for (var i = 0; i < items.Count; i++)
         {
+            scope.CancellationToken.ThrowIfCancellationRequested();
             var definition = items[i];
             var slot = GetStoreSlot(i);
             scope.EnsureIn(

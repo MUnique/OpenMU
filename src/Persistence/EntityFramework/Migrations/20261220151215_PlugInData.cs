@@ -37,7 +37,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     LogicalKey = table.Column<string>(type: "text", nullable: false),
                     EntityType = table.Column<string>(type: "text", nullable: false),
                     EntityId = table.Column<Guid>(type: "uuid", nullable: false),
-                    CreationSequence = table.Column<int>(type: "integer", nullable: false)
+                    CreationSequence = table.Column<int>(type: "integer", nullable: false),
+                    IsAdopted = table.Column<bool>(type: "boolean", nullable: false)
                 },
                 constraints: table =>
                 {

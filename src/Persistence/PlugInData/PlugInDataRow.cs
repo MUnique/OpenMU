@@ -9,4 +9,5 @@ namespace MUnique.OpenMU.Persistence;
 /// </summary>
 /// <param name="Id">The identifier of the row.</param>
 /// <param name="EntityType">The full name of the runtime type of the row.</param>
-public sealed record PlugInDataRow(Guid Id, string EntityType);
+/// <param name="IsAdopted">A value indicating whether the row existed before the plug-in adopted it.</param>
+public sealed record PlugInDataRow(Guid Id, string EntityType, bool IsAdopted = false);

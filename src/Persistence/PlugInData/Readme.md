@@ -9,15 +9,18 @@ adoption, reset and the admin panel.
 
 * `PlugInId` is the `Guid` of the feature plug-in
   (`typeof(MyPlugIn).GUID`), not the GUID of a separate data class.
-* `DataVersion` increases when the defaults change in a way existing
-  installations should get by installing again. Install never overwrites
-  values; reset does.
+* `DataVersion` increases when existing installations should get added rows
+  or lose no longer defined rows by installing again. Install never
+  overwrites values of existing rows; reset does. A changed default value on
+  an existing row therefore needs a reset or a versioned data source.
 * `IsApplicable` limits the data to the configurations it belongs to, for
   example a game version with a specific map.
 * `DependsOn` lists the plug-in IDs whose data must exist before this data.
+  A missing dependency data source is an error.
 * `DefineAsync` uses the scope to ensure each owned row. Every owned row
   must go through the scope, otherwise its ownership is not recorded and
-  delete/reset miss it.
+  delete/reset miss it. Use a unique logical key per row. The scope rejects
+  duplicate keys, ambiguous adopt matches and rows without an entity ID.
 * A data source owns all default values of the rows it creates, including
   references to shared core configuration. The core initialization rules
   run before the data source and do not visit rows created later, for
@@ -25,6 +28,11 @@ adoption, reset and the admin panel.
   must therefore get its `PriceDefinition` through
   `ItemPriceDefinitions.AssignPriceDefinition`, so the plug-in uses the
   shared pricing rules and does not copy them.
+* A row which already existed and was adopted by natural key is marked as
+  adopted. Its values are not overwritten on install. When the data is
+  removed, adopted rows are kept and only their ownership entry is removed.
+  Created rows are deleted, unless player data or another configuration row
+  still references them.
 * Ensure child rows directly in `DefineAsync`, not inside an
   `applyDefaults` callback. The callback does not run for an owned row on
   install, so its child rows would be missing from the declaration and be
@@ -43,6 +51,11 @@ adoption, reset and the admin panel.
   is recorded.
 * Do not use a data source to change scalar values of core rows. That stays
   a configuration update (core correction).
+* A reset removes extra rows from collections owned by the plug-in, but it
+  keeps rows owned by other plug-ins. Rows owned by another plug-in are
+  never deleted, and a delete is refused while such a row references it.
+* The reset preview is read-only: it applies no defaults and records no
+  ownership.
 
 ## Rules for plugins
 

@@ -2990,6 +2990,7 @@ internal sealed class BasicModelConverter
         target.EntityType = source.EntityType;
         target.EntityId = source.EntityId;
         target.CreationSequence = source.CreationSequence;
+        target.IsAdopted = source.IsAdopted;
         return target;
     }
 
