@@ -397,10 +397,11 @@ asynchronously; poll the overview for the resulting state. A broadcast is capped
 by `MaxBulkSize` (default 100 targets).
 
 `players_disconnect` takes an account login name. `accounts_ban` takes a login
-name and `players_ban` a character name. Both need a reason, disconnect the player
-if necessary, and take an optional `until`, after which the ban ends on its own;
-without it, the ban is permanent. `accounts_banned` lists the bans with their
-reason, end and issuer. Unbanning, state changes and password resets refuse online accounts. Changes involving spectator or game master accounts
+name and `players_ban` a character name. Both need a reason, disconnect the
+player if necessary, and take an optional `until`, after which the ban ends on
+its own; without it, the ban is permanent. `accounts_banned` lists the bans with
+their reason, end and issuer. Unbanning, state changes and password resets
+refuse online accounts. Changes involving spectator or game master accounts
 require Administrator, including password resets. New accounts use the same
 validation as the public registration API and always start in the normal state.
 Passwords are never returned or included in audit records.

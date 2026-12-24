@@ -49,7 +49,13 @@ public sealed class AccountEditOperationsTests
         var guard = CreateGuard(login, isOfflineLeveling: true);
         Assert.That(await guard.GetPresenceAsync("tester", default).ConfigureAwait(false), Is.EqualTo((AccountPresence.OfflineLeveling, (int?)1)));
         var executed = false;
-        Assert.ThrowsAsync<AdminOperationException>(async () => await guard.RunReservedAsync("tester", () => ValueTask.FromResult(executed = true), default).ConfigureAwait(false));
+        ValueTask<bool> ExecuteAsync()
+        {
+            executed = true;
+            return ValueTask.FromResult(true);
+        }
+
+        Assert.ThrowsAsync<AdminOperationException>(async () => await guard.RunReservedAsync("tester", ExecuteAsync, default).ConfigureAwait(false));
         Assert.That(executed, Is.False);
         Assert.That(await login.TryLoginAsync("tester", 0).ConfigureAwait(false), Is.True, "The reservation must be released.");
     }
