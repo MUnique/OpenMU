@@ -97,8 +97,8 @@ public partial class DropItemGroup
     /// each level between both has the same chance.
     /// </summary>
     /// <remarks>
-    /// If <c>null</c>, the item always has the <see cref="ItemLevel"/>. It doesn't apply to groups of quests, because
-    /// these only accept the <see cref="ItemLevel"/>, and not to boxes, which have their own range.
+    /// If <c>null</c>, the item always has the <see cref="ItemLevel"/>. It doesn't apply to groups of quests and
+    /// events, because these need exactly the <see cref="ItemLevel"/>, and not to boxes, which have their own range.
     /// </remarks>
     public byte? MaximumItemLevel { get; set; }
 

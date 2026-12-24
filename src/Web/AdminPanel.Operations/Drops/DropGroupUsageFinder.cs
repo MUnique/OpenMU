@@ -13,8 +13,9 @@ public static class DropGroupUsageFinder
 {
     /// <summary>Finds the drop groups which nothing uses.</summary>
     /// <param name="configuration">The game configuration.</param>
-    /// <returns>The drop groups. They may still be assigned to single characters, which aren't part of the configuration.</returns>
-    public static IReadOnlyList<DropItemGroup> FindUnused(GameConfiguration configuration)
+    /// <param name="groupIdsOfCharacters">The identifiers of the groups which are assigned to characters, which aren't part of the configuration.</param>
+    /// <returns>The drop groups.</returns>
+    public static IReadOnlyList<DropItemGroup> FindUnused(GameConfiguration configuration, IReadOnlyCollection<Guid> groupIdsOfCharacters)
     {
         var used = configuration.Maps.SelectMany(map => map.DropItemGroups)
             .Concat(configuration.Monsters.SelectMany(monster => monster.DropItemGroups))
@@ -22,27 +23,31 @@ public static class DropGroupUsageFinder
             .Concat(configuration.MiniGameDefinitions.SelectMany(miniGame => miniGame.Rewards).Select(reward => reward.ItemReward).OfType<DropItemGroup>())
             .ToHashSet();
         return configuration.DropItemGroups
-            .Where(group => group is not ItemDropItemGroup && !used.Contains(group) && Find(configuration, group).IsUnused)
+            .Where(group => group is not ItemDropItemGroup && !used.Contains(group) && !groupIdsOfCharacters.Contains(group.GetId()) && Find(configuration, group).IsUnused)
             .ToList();
     }
 
     /// <summary>Finds everything which uses a drop group.</summary>
     /// <param name="configuration">The game configuration.</param>
     /// <param name="group">The drop group.</param>
-    /// <returns>The usage.</returns>
-    public static DropGroupUsage Find(GameConfiguration configuration, DropItemGroup group)
+    /// <param name="formerMaps">The maps to which the group was assigned before.</param>
+    /// <param name="formerMonsters">The monsters to which the group was assigned before.</param>
+    /// <returns>The usage, including the former one.</returns>
+    public static DropGroupUsage Find(GameConfiguration configuration, DropItemGroup group, IReadOnlySet<GameMapDefinition>? formerMaps = null, IReadOnlySet<MonsterDefinition>? formerMonsters = null)
     {
-        var monsters = configuration.Monsters.Where(monster => monster.DropItemGroups.Contains(group)).ToHashSet();
+        bool IsAssignedToMonster(MonsterDefinition monster) => monster.DropItemGroups.Contains(group) || formerMonsters?.Contains(monster) is true;
+
+        var monsters = configuration.Monsters.Where(IsAssignedToMonster).ToHashSet();
         var maps = new HashSet<GameMapDefinition>();
         foreach (var map in configuration.Maps)
         {
-            var isAssigned = map.DropItemGroups.Contains(group);
+            var isAssigned = map.DropItemGroups.Contains(group) || formerMaps?.Contains(map) is true;
             var affected = map.MonsterSpawns
                 .Select(spawn => spawn.MonsterDefinition)
                 .OfType<MonsterDefinition>()
                 .Where(monster => monster.ObjectKind is NpcObjectKind.Monster or NpcObjectKind.Destructible)
                 .Distinct()
-                .Where(monster => monster.DropItemGroups.Contains(group) || (isAssigned && DropChanceCalculator.GetGroups(monster, map).Contains(group)))
+                .Where(monster => IsAssignedToMonster(monster) || (isAssigned && DropChanceCalculator.IsGroupOfMapRelevant(monster, group)))
                 .ToList();
             if (isAssigned || affected.Count > 0)
             {

@@ -147,6 +147,32 @@ public class CharacterRankingTest
     }
 
     /// <summary>
+    /// Tests that the drop item groups which are assigned to characters are found, each of them once.
+    /// </summary>
+    [Test]
+    public async Task DropItemGroupsOfCharactersAreFoundAsync()
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        Guid groupId;
+        using (var context = contextProvider.CreateNewPlayerContext(new GameConfiguration()))
+        {
+            var characterClass = context.CreateNew<CharacterClass>();
+            AddAccount(context, characterClass, isBot: false, ("First", 1, 0, 0, CharacterStatus.Normal), ("Second", 1, 0, 0, CharacterStatus.Normal));
+            var group = context.CreateNew<DropItemGroup>();
+            groupId = group.GetId();
+            foreach (var character in (await context.GetAsync<Account>().ConfigureAwait(false)).SelectMany(account => account.Characters))
+            {
+                character.DropItemGroups.Add(group);
+            }
+
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        using var queryContext = contextProvider.CreateNewPlayerContext(new GameConfiguration());
+        Assert.That(await queryContext.GetDropItemGroupIdsOfCharactersAsync().ConfigureAwait(false), Is.EqualTo(new[] { groupId }));
+    }
+
+    /// <summary>
     /// Tests that the summary query of the entity framework implementation can be translated to SQL.
     /// </summary>
     [Test]

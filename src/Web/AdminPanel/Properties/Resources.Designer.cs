@@ -5830,6 +5830,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Will be deleted.
+        /// </summary>
+        public static string DropGroupIsDeleted {
+            get {
+                return ResourceManager.GetString("DropGroupIsDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Drop item groups.
         /// </summary>
         public static string DropItemGroups {

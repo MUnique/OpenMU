@@ -45,7 +45,8 @@ public partial class GuildServer : IGuildServerAdministration
     /// <inheritdoc/>
     public async ValueTask<GuildAdminResult> AddMemberAsync(Guid guildId, Guid characterId, string characterName, byte? serverId)
     {
-        return await this.AdministrateAsync(guildId, null, async (guild, _) =>
+        uint? runtimeGuildId = null;
+        var result = await this.AdministrateAsync(guildId, null, async (guild, _) =>
         {
             using (var context = this._persistenceContextProvider.CreateNewGuildContext())
             {
@@ -55,9 +56,21 @@ public partial class GuildServer : IGuildServerAdministration
                 }
             }
 
-            await this.CreateGuildMemberAsync(guild.Id, characterId, characterName, GuildPosition.NormalMember, serverId ?? OfflineServerId).ConfigureAwait(false);
-            return guild.Members.ContainsKey(characterId) ? GuildAdminResult.Success : NotSaved;
+            if (!await this.CreateGuildMemberCoreAsync(guild.Id, characterId, characterName, GuildPosition.NormalMember, serverId ?? OfflineServerId).ConfigureAwait(false))
+            {
+                return NotSaved;
+            }
+
+            runtimeGuildId = guild.Id;
+            return GuildAdminResult.Success;
         }).ConfigureAwait(false);
+
+        if (runtimeGuildId is { } id && serverId is { } onlineServerId)
+        {
+            await this.AssignNewMemberAsync(id, characterId, characterName, GuildPosition.NormalMember, onlineServerId).ConfigureAwait(false);
+        }
+
+        return result;
     }
 
     /// <inheritdoc/>
@@ -175,10 +188,7 @@ public partial class GuildServer : IGuildServerAdministration
     public ValueTask<GuildAdminResult> DisbandAsync(Guid guildId)
     {
         return this.AdministrateAsync(guildId, null, async (guild, _) =>
-        {
-            await this.DeleteGuildCoreAsync(guild).ConfigureAwait(false);
-            return GuildAdminResult.Success;
-        });
+            await this.DeleteGuildCoreAsync(guild).ConfigureAwait(false) ? GuildAdminResult.Success : NotSaved);
     }
 
     private static bool IsHostileTo(Guild guild, Guild other) => guild.Hostility is Guild hostility && hostility.Id == other.Id;

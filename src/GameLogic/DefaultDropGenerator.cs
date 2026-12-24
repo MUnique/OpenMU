@@ -38,6 +38,7 @@ public class DefaultDropGenerator : IDropGenerator
     private readonly IList<ItemDefinition>?[] _droppableSocketItemsPerMonsterLevel = new IList<ItemDefinition>?[byte.MaxValue + 1];
 
     private IList<ItemDefinition> _ancientItems = [];
+    private HashSet<DropItemGroup> _fixedLevelGroups = [];
     private IList<ItemDefinition> _droppableItems = [];
     private byte _maxItemOptionLevelDrop;
     private byte _excellentItemDropLevelDelta;
@@ -51,21 +52,24 @@ public class DefaultDropGenerator : IDropGenerator
     {
         this._configuration = config;
         this._randomizer = randomizer;
-        this.CacheRules();
+        DropRuleLock.Write(config, this.CacheRules);
     }
 
     /// <inheritdoc/>
     public async ValueTask ReloadRulesAsync(Action changeRules)
     {
         using var l = await this._lock.LockAsync().ConfigureAwait(false);
-        try
+        DropRuleLock.Write(this._configuration, () =>
         {
-            changeRules();
-        }
-        finally
-        {
-            this.CacheRules();
-        }
+            try
+            {
+                changeRules();
+            }
+            finally
+            {
+                this.CacheRules();
+            }
+        });
     }
 
     /// <inheritdoc/>
@@ -78,68 +82,23 @@ public class DefaultDropGenerator : IDropGenerator
             return ([], null);
         }
 
+        var questGroups = monster.ObjectKind == NpcObjectKind.Destructible
+            ? []
+            : await GetQuestItemGroupsAsync(player).ConfigureAwait(false) ?? [];
         using var l = await this._lock.LockAsync().ConfigureAwait(false);
-        this._guaranteedDropGroups.Clear();
-        this._chanceDropGroups.Clear();
-
-        if (monster.ObjectKind == NpcObjectKind.Destructible)
-        {
-            this.PartitionDropGroups(monster.DropItemGroups ?? []);
-        }
-        else
-        {
-            this.PartitionDropGroups(monster.DropItemGroups ?? []);
-            this.PartitionDropGroups(character.DropItemGroups ?? [], monster);
-            this.PartitionDropGroups(map.DropItemGroups ?? [], monster);
-            this.PartitionDropGroups(await GetQuestItemGroupsAsync(player).ConfigureAwait(false) ?? [], monster);
-        }
-
-        if (monster.DropsNoZen)
-        {
-            this._guaranteedDropGroups.RemoveAll(static group => group.ItemType == SpecialItemType.Money);
-            this._chanceDropGroups.RemoveAll(static group => group.ItemType == SpecialItemType.Money);
-        }
-
-        uint money = 0;
-        var itemDropRate = 1.0 + (player.Attributes?[Stats.BonusItemDropRate] ?? 0);
-        var (droppedItems, moneyResult) = this.GenerateDrops(monster, gainedExperience, itemDropRate);
-        if (moneyResult > 0)
-        {
-            money = moneyResult;
-        }
-
-        this._guaranteedDropGroups.Clear();
-        this._chanceDropGroups.Clear();
-        return (droppedItems ?? Enumerable.Empty<Item>(), money > 0 ? money : null);
+        return DropRuleLock.Read(this._configuration, () => this.GenerateItemDrops(monster, gainedExperience, player, character, map, questGroups));
     }
 
     /// <inheritdoc/>
     public Item? GenerateItemDrop(DropItemGroup group)
     {
-        return this.GenerateItemDrop(group, group.PossibleItems);
+        return DropRuleLock.Read(this._configuration, () => this.GenerateItemDrop(group, group.PossibleItems));
     }
 
     /// <inheritdoc/>
     public (Item? Item, uint? Money, ItemDropEffect DropEffect) GenerateItemDrop(IEnumerable<DropItemGroup> groups)
     {
-        var group = this.SelectRandomGroup(groups.OrderBy(group => group.Chance), 1.0);
-        if (group is null)
-        {
-            return (null, null, ItemDropEffect.Undefined);
-        }
-
-        var dropEffect = ItemDropEffect.Undefined;
-        if (group is ItemDropItemGroup itemDropItemGroup)
-        {
-            dropEffect = itemDropItemGroup.DropEffect;
-
-            if (group.ItemType == SpecialItemType.Money)
-            {
-                return (null, (uint)itemDropItemGroup.MoneyAmount, dropEffect);
-            }
-        }
-
-        return (this.GenerateItemDrop(group), null, dropEffect);
+        return DropRuleLock.Read(this._configuration, () => this.GenerateItemDropOfGroups(groups));
     }
 
     /// <summary>
@@ -281,8 +240,66 @@ public class DefaultDropGenerator : IDropGenerator
             : DefaultMaxItemOptionLevelDrop;
         this._droppableItems = DropRules.GetDroppableItems(this._configuration);
         this._ancientItems = DropRules.GetAncientItems(this._droppableItems);
+        this._fixedLevelGroups = DropRules.GetFixedLevelGroups(this._configuration);
         Array.Clear(this._droppableItemsPerMonsterLevel);
         Array.Clear(this._droppableSocketItemsPerMonsterLevel);
+    }
+
+    private (IEnumerable<Item> Items, uint? Money) GenerateItemDrops(MonsterDefinition monster, int gainedExperience, Player player, Character character, GameMapDefinition map, IEnumerable<DropItemGroup> questGroups)
+    {
+        this._guaranteedDropGroups.Clear();
+        this._chanceDropGroups.Clear();
+        if (monster.ObjectKind == NpcObjectKind.Destructible)
+        {
+            this.PartitionDropGroups(monster.DropItemGroups ?? []);
+        }
+        else
+        {
+            this.PartitionDropGroups(monster.DropItemGroups ?? []);
+            this.PartitionDropGroups(character.DropItemGroups ?? [], monster);
+            this.PartitionDropGroups(map.DropItemGroups ?? [], monster);
+            this.PartitionDropGroups(questGroups, monster);
+        }
+
+        if (monster.DropsNoZen)
+        {
+            this._guaranteedDropGroups.RemoveAll(static group => group.ItemType == SpecialItemType.Money);
+            this._chanceDropGroups.RemoveAll(static group => group.ItemType == SpecialItemType.Money);
+        }
+
+        uint money = 0;
+        var itemDropRate = 1.0 + (player.Attributes?[Stats.BonusItemDropRate] ?? 0);
+        var (droppedItems, moneyResult) = this.GenerateDrops(monster, gainedExperience, itemDropRate);
+        if (moneyResult > 0)
+        {
+            money = moneyResult;
+        }
+
+        this._guaranteedDropGroups.Clear();
+        this._chanceDropGroups.Clear();
+        return (droppedItems ?? Enumerable.Empty<Item>(), money > 0 ? money : null);
+    }
+
+    private (Item? Item, uint? Money, ItemDropEffect DropEffect) GenerateItemDropOfGroups(IEnumerable<DropItemGroup> groups)
+    {
+        var group = this.SelectRandomGroup(groups.OrderBy(group => group.Chance), 1.0);
+        if (group is null)
+        {
+            return (null, null, ItemDropEffect.Undefined);
+        }
+
+        var dropEffect = ItemDropEffect.Undefined;
+        if (group is ItemDropItemGroup itemDropItemGroup)
+        {
+            dropEffect = itemDropItemGroup.DropEffect;
+
+            if (group.ItemType == SpecialItemType.Money)
+            {
+                return (null, (uint)itemDropItemGroup.MoneyAmount, dropEffect);
+            }
+        }
+
+        return (this.GenerateItemDrop(group, group.PossibleItems), null, dropEffect);
     }
 
     private (IList<Item>? Items, uint Money) GenerateDrops(MonsterDefinition monster, int gainedExperience, double itemDropRate)
@@ -395,7 +412,7 @@ public class DefaultDropGenerator : IDropGenerator
         }
         else if (selectedGroup.ItemLevel is { } itemLevel)
         {
-            item.Level = selectedGroup.MaximumItemLevel is { } maximumLevel && maximumLevel > itemLevel
+            item.Level = selectedGroup.MaximumItemLevel is { } maximumLevel && maximumLevel > itemLevel && !this._fixedLevelGroups.Contains(selectedGroup)
                 ? (byte)this._randomizer.NextInt(itemLevel, maximumLevel + 1)
                 : itemLevel;
         }

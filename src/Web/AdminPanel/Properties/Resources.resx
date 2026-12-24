@@ -3689,7 +3689,7 @@
     <value>There are no unused drop groups.</value>
   </data>
   <data name="DeleteUnusedDropGroupsQuestion" xml:space="preserve">
-    <value>Delete {0} drop groups which no map, monster, quest, event or plugin uses? Characters which have one of them assigned lose it. {1}</value>
+    <value>Delete {0} drop groups which no map, monster, quest, event, plugin or character uses? {1}</value>
   </data>
   <data name="AllWarpSettings" xml:space="preserve">
     <value>All settings</value>
@@ -3795,5 +3795,8 @@
   </data>
   <data name="Zen" xml:space="preserve">
     <value>Zen</value>
+  </data>
+  <data name="DropGroupIsDeleted" xml:space="preserve">
+    <value>Will be deleted</value>
   </data>
 </root>

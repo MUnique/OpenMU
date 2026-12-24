@@ -20,7 +20,11 @@ public sealed partial class GameServer : IGameServerLifecycle
 {
     private static readonly TimeSpan LoginCompletionTimeout = TimeSpan.FromSeconds(10);
 
+    private static readonly int MaximumListedReferences = 5;
+
     private readonly AsyncLock _lifecycleLock = new();
+
+    private bool _isReplaced;
 
     /// <summary>
     /// Gets the identifier of this instance, see <see cref="GameServerLifecycleState.InstanceId"/>.
@@ -55,46 +59,41 @@ public sealed partial class GameServer : IGameServerLifecycle
     public async ValueTask<GameServerAdminResult> CloseAsync(Guid instanceId, bool disconnectPlayers, bool restart, CancellationToken cancellationToken)
     {
         using var l = await this._lifecycleLock.LockAsync(cancellationToken).ConfigureAwait(false);
-        if (this.GetRefusal(instanceId) is { } refusal)
+        return await this.CloseCoreAsync(instanceId, disconnectPlayers, restart, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Stops this game server, if it's started, and prevents that it's started again, because another instance replaces it.
+    /// </summary>
+    /// <param name="instanceId">The identifier of the expected instance.</param>
+    /// <param name="disconnectPlayers">Whether the remaining players are disconnected.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result, and whether the game server was started before.</returns>
+    public async ValueTask<(GameServerAdminResult Result, bool WasStarted)> CloseForReplacementAsync(Guid instanceId, bool disconnectPlayers, CancellationToken cancellationToken)
+    {
+        using var l = await this._lifecycleLock.LockAsync(cancellationToken).ConfigureAwait(false);
+        var wasStarted = this.ServerState == ServerState.Started;
+        if (!wasStarted && this.ServerState != ServerState.Stopped)
         {
-            return refusal;
+            return (new GameServerAdminResult(false, "The game server is just being started or stopped. Try again when it's done."), false);
         }
 
-        var werePaused = this._gameContext.AreLoginsPaused;
-        this._gameContext.AreLoginsPaused = true;
-        try
+        if (wasStarted && await this.CloseCoreAsync(instanceId, disconnectPlayers, false, cancellationToken).ConfigureAwait(false) is { Succeeded: false } refusal)
         {
-            // Logins which passed the check before are counted as soon as they're done.
-            var stopwatch = Stopwatch.StartNew();
-            while (this._gameContext.LoginsInProgress > 0 && stopwatch.Elapsed < LoginCompletionTimeout)
-            {
-                await Task.Delay(50, cancellationToken).ConfigureAwait(false);
-            }
-
-            var state = await this.GetLifecycleStateAsync(cancellationToken).ConfigureAwait(false);
-            if (!disconnectPlayers && (!state.IsEmpty || this._gameContext.LoginsInProgress > 0))
-            {
-                this._gameContext.AreLoginsPaused = werePaused;
-                return new GameServerAdminResult(false, $"The game server is not empty: {state.OnlinePlayers} players are online and {state.OfflineCharacters} characters are leveling offline. Pause the logins and wait, or approve to disconnect everyone.");
-            }
-        }
-        catch
-        {
-            this._gameContext.AreLoginsPaused = werePaused;
-            throw;
+            return (refusal, true);
         }
 
-        // From here on, it can't be cancelled anymore, so that the server doesn't stay in between.
-        await this.ShutdownAsync().ConfigureAwait(false);
-        if (!restart)
-        {
-            return GameServerAdminResult.Success;
-        }
+        this._isReplaced = true;
+        return (GameServerAdminResult.Success, wasStarted);
+    }
 
-        await this.StartAsync().ConfigureAwait(false);
-        return this.ServerState == ServerState.Started
-            ? GameServerAdminResult.Success
-            : new GameServerAdminResult(false, "The game server was stopped, but it couldn't be started again. The reason is in its log.");
+    /// <summary>
+    /// Allows to start this game server again after <see cref="CloseForReplacementAsync"/>, because it isn't replaced.
+    /// </summary>
+    public async ValueTask CancelReplacementAsync()
+    {
+        using var l = await this._lifecycleLock.LockAsync().ConfigureAwait(false);
+        this._isReplaced = false;
     }
 
     /// <inheritdoc />
@@ -116,6 +115,11 @@ public sealed partial class GameServer : IGameServerLifecycle
             {
                 return new GameServerAdminResult(false, "The saved game configuration was not found.");
             }
+
+            if (DropRuleSynchronizer.FindUnknownReferences(configuration, saved) is { Count: > 0 } unknown)
+            {
+                return new GameServerAdminResult(false, $"The saved drop rules refer to objects which are not loaded yet: {string.Join(", ", unknown.Take(MaximumListedReferences))}{(unknown.Count > MaximumListedReferences ? ", ..." : string.Empty)}. Reload the whole configuration of the game server instead.");
+            }
         }
 
         // Without a database, the running configuration is the saved one already.
@@ -136,6 +140,57 @@ public sealed partial class GameServer : IGameServerLifecycle
 
         this._logger.LogInformation("The drop rules have been reloaded.");
         return GameServerAdminResult.Success;
+    }
+
+    private async ValueTask<GameServerAdminResult> CloseCoreAsync(Guid instanceId, bool disconnectPlayers, bool restart, CancellationToken cancellationToken)
+    {
+        if (this.GetRefusal(instanceId) is { } refusal)
+        {
+            return refusal;
+        }
+
+        var werePaused = this._gameContext.AreLoginsPaused;
+        this._gameContext.AreLoginsPaused = true;
+        try
+        {
+            // Logins which passed the check before are counted as soon as they're done.
+            var stopwatch = Stopwatch.StartNew();
+            while (this._gameContext.LoginsInProgress > 0 && stopwatch.Elapsed < LoginCompletionTimeout)
+            {
+                await Task.Delay(50, cancellationToken).ConfigureAwait(false);
+            }
+
+            var state = await this.GetLifecycleStateAsync(cancellationToken).ConfigureAwait(false);
+            if (this._gameContext.LoginsInProgress > 0)
+            {
+                // The shutdown would overlook the player, so that it would neither be saved nor disconnected.
+                this._gameContext.AreLoginsPaused = werePaused;
+                return new GameServerAdminResult(false, "A player is still logging in. Try again in a moment.");
+            }
+
+            if (!disconnectPlayers && !state.IsEmpty)
+            {
+                this._gameContext.AreLoginsPaused = werePaused;
+                return new GameServerAdminResult(false, $"The game server is not empty: {state.OnlinePlayers} players are online and {state.OfflineCharacters} characters are leveling offline. Pause the logins and wait, or approve to disconnect everyone.");
+            }
+        }
+        catch
+        {
+            this._gameContext.AreLoginsPaused = werePaused;
+            throw;
+        }
+
+        // From here on, it can't be cancelled anymore, so that the server doesn't stay in between.
+        await this.ShutdownCoreAsync().ConfigureAwait(false);
+        if (!restart)
+        {
+            return GameServerAdminResult.Success;
+        }
+
+        await this.StartCoreAsync().ConfigureAwait(false);
+        return this.ServerState == ServerState.Started
+            ? GameServerAdminResult.Success
+            : new GameServerAdminResult(false, "The game server was stopped, but it couldn't be started again. The reason is in its log.");
     }
 
     private GameServerAdminResult? GetRefusal(Guid instanceId)

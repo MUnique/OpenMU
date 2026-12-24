@@ -15,6 +15,11 @@ public sealed partial class GameServerClient : IGameServerLifecycle
     /// </summary>
     private static readonly TimeSpan CloseTimeout = TimeSpan.FromMinutes(2);
 
+    /// <summary>
+    /// The game server loads the whole saved configuration before it answers.
+    /// </summary>
+    private static readonly TimeSpan ReloadTimeout = TimeSpan.FromMinutes(2);
+
     /// <inheritdoc />
     public ValueTask<GameServerLifecycleState> GetLifecycleStateAsync(CancellationToken cancellationToken)
         => this.InvokeAdministrationAsync<GameServerLifecycleState>(nameof(this.GetLifecycleStateAsync), new(), cancellationToken);
@@ -29,7 +34,7 @@ public sealed partial class GameServerClient : IGameServerLifecycle
 
     /// <inheritdoc />
     public ValueTask<GameServerAdminResult> ReloadDropRulesAsync(Guid instanceId, CancellationToken cancellationToken)
-        => this.InvokeAdministrationAsync<GameServerAdminResult>(nameof(this.ReloadDropRulesAsync), new() { InstanceId = instanceId }, cancellationToken);
+        => this.InvokeAdministrationAsync<GameServerAdminResult>(nameof(this.ReloadDropRulesAsync), new() { InstanceId = instanceId }, cancellationToken, ReloadTimeout);
 
     /// <summary>
     /// Shuts the game server down and ends its process, so that it loads the saved configuration when it's started again.

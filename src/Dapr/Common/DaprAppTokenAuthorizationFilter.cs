@@ -2,7 +2,7 @@
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
-namespace MUnique.OpenMU.GameServer.Host;
+namespace MUnique.OpenMU.Dapr.Common;
 
 using System.Security.Cryptography;
 using System.Text;
@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Extensions.Configuration;
 
-/// <summary>Authenticates the sidecar before any live administration action or model binding.</summary>
+/// <summary>Authenticates the sidecar before any administration action or model binding.</summary>
 public sealed class DaprAppTokenAuthorizationFilter : IAuthorizationFilter
 {
     private readonly byte[]? _tokenHash;

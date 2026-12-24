@@ -3518,7 +3518,7 @@
     <value>Es gibt keine nicht verwendeten Drop-Gruppen.</value>
   </data>
   <data name="DeleteUnusedDropGroupsQuestion" xml:space="preserve">
-    <value>{0} Drop-Gruppen löschen, die keine Karte, kein Monster, keine Quest, kein Event und kein Plugin verwendet? Charaktere, denen eine davon zugewiesen ist, verlieren sie. {1}</value>
+    <value>{0} Drop-Gruppen löschen, die keine Karte, kein Monster, keine Quest, kein Event, kein Plugin und kein Charakter verwendet? {1}</value>
   </data>
   <data name="AllWarpSettings" xml:space="preserve">
     <value>Alle Einstellungen</value>
@@ -3624,5 +3624,8 @@
   </data>
   <data name="Zen" xml:space="preserve">
     <value>Zen</value>
+  </data>
+  <data name="DropGroupIsDeleted" xml:space="preserve">
+    <value>Wird gelöscht</value>
   </data>
 </root>

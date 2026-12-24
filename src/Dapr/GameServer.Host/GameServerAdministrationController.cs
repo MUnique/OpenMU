@@ -185,13 +185,15 @@ public sealed class GameServerAdministrationController(IGameServer server, Admin
                 return new GameServerAdminResult(false, "The game server was replaced in the meantime. Check its current state and try again.");
             }
 
-            if (state.State == ServerState.Started)
+            if (state.State != ServerState.Started)
             {
-                var result = await lifecycle.CloseAsync(request.InstanceId, request.DisconnectPlayers, false, CancellationToken.None).ConfigureAwait(false);
-                if (!result.Succeeded)
-                {
-                    return result;
-                }
+                return new GameServerAdminResult(false, "The game server runs in its own process, which would start it again after loading the configuration. Start the game server first, or wait with the reload until it's started.");
+            }
+
+            var result = await lifecycle.CloseAsync(request.InstanceId, request.DisconnectPlayers, false, CancellationToken.None).ConfigureAwait(false);
+            if (!result.Succeeded)
+            {
+                return result;
             }
 
             // The host finishes this request before it ends.

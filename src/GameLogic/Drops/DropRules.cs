@@ -86,6 +86,21 @@ internal static class DropRules
         => configuration.Items.Where(item => item.DropsFromMonsters).ToList();
 
     /// <summary>
+    /// Gets the groups whose items always have the same level, regardless of the <see cref="DropItemGroup.MaximumItemLevel"/>.
+    /// Quests only accept items of the <see cref="DropItemGroup.ItemLevel"/>, and events reward exactly these.
+    /// </summary>
+    /// <param name="configuration">The configuration.</param>
+    /// <returns>The groups of quests and mini games.</returns>
+    public static HashSet<DropItemGroup> GetFixedLevelGroups(GameConfiguration configuration)
+        => (configuration.Monsters ?? [])
+            .SelectMany(monster => monster.Quests ?? [])
+            .SelectMany(quest => quest.RequiredItems)
+            .Select(requirement => requirement.DropItemGroup)
+            .Concat((configuration.MiniGameDefinitions ?? []).SelectMany(miniGame => miniGame.Rewards).Select(reward => reward.ItemReward))
+            .OfType<DropItemGroup>()
+            .ToHashSet();
+
+    /// <summary>
     /// Gets the items which can be ancient.
     /// </summary>
     /// <param name="droppableItems">The items which drop from monsters.</param>

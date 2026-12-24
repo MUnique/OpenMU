@@ -20,6 +20,7 @@ spec:
       labels:
         {{- include "openmu.selectorLabels" (dict "root" . "component" $component) | nindent 8 }}
       annotations:
+        dapr.io/app-token-secret: {{ include "openmu.gameServerAppTokenSecret" . | quote }}
         {{- include "openmu.daprAnnotations" (dict "root" . "appId" "central-server") | nindent 8 }}
     spec:
       serviceAccountName: {{ include "openmu.fullname" . }}
@@ -33,6 +34,11 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
             {{- include "openmu.commonEnv" . | nindent 12 }}
+            - name: APP_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "openmu.gameServerAppTokenSecret" . }}
+                  key: token
           ports:
             - name: http
               containerPort: 8080

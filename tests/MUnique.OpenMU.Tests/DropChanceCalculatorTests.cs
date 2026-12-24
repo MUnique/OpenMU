@@ -160,6 +160,30 @@ public class DropChanceCalculatorTests
     }
 
     /// <summary>
+    /// A quest only accepts items of the exact level, so the range doesn't apply to its group.
+    /// </summary>
+    [Test]
+    public async Task ItemLevelOfQuestGroupIsFixedAsync()
+    {
+        this._configuration.Items.Single(item => item.Number == 1).MaximumItemLevel = 6;
+        var group = this.CreateGroup(1.0, SpecialItemType.None, 1);
+        group.ItemLevel = 2;
+        group.MaximumItemLevel = 6;
+        this._monster.DropItemGroups.Add(group);
+        var quest = new BasicModel.QuestDefinition();
+        quest.RequiredItems.Add(new BasicModel.QuestItemRequirement { DropItemGroup = group });
+        var npc = new BasicModel.MonsterDefinition();
+        npc.Quests.Add(quest);
+        this._configuration.Monsters.Add(npc);
+        var generator = new DefaultDropGenerator(this._configuration, Rand.GetRandomizer());
+        for (var i = 0; i < 100; i++)
+        {
+            var (items, _) = await generator.GenerateItemDropsAsync(this._monster, 1, this._player).ConfigureAwait(false);
+            Assert.That(items.Single().Level, Is.EqualTo(2));
+        }
+    }
+
+    /// <summary>
     /// An invalid chance can't be calculated, so there is no value for it.
     /// </summary>
     /// <param name="chance">The chance.</param>

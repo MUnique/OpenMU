@@ -75,6 +75,12 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
     public IDataSource<GameConfiguration> DataSource { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the persistence context provider.
+    /// </summary>
+    [Inject]
+    public IPersistenceContextProvider PersistenceContextProvider { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the toast service.
     /// </summary>
     [Inject]
@@ -563,9 +569,13 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
             return true;
         }
 
-        var changes = DropGroupState.CreateAll(configuration)
+        var states = DropGroupState.CreateAll(configuration);
+        var changes = states
             .Where(entry => !this._savedStates.TryGetValue(entry.Key, out var saved) || !entry.Value.HasSameDrops(saved))
-            .Select(entry => (Group: entry.Key, Usage: this.GetImpact(entry.Key)))
+            .Select(entry => (Group: entry.Key, Usage: this.GetImpact(entry.Key), IsDeleted: false))
+            .Concat(this._savedStates.Keys
+                .Where(group => !states.ContainsKey(group))
+                .Select(group => (Group: group, Usage: this.GetImpact(group), IsDeleted: true)))
             .OrderByDescending(change => change.Usage.Monsters.Count)
             .ToList();
         if (changes.Count == 0)
@@ -583,22 +593,22 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
     /// </summary>
     private DropGroupUsage GetImpact(DropItemGroup group)
     {
-        var usage = DropGroupUsageFinder.Find(this._gameConfiguration!, group);
-        if (!this._savedStates.TryGetValue(group, out var saved))
-        {
-            return usage;
-        }
-
-        return usage with
-        {
-            Maps = usage.Maps.Union(saved.Maps.Select(map => $"{map.Name}")).ToList(),
-            Monsters = usage.Monsters.Union(saved.Monsters.Select(monster => $"{monster.Designation}")).ToList(),
-        };
+        var saved = this._savedStates.GetValueOrDefault(group);
+        var usage = DropGroupUsageFinder.Find(this._gameConfiguration!, group, saved?.Maps, saved?.Monsters);
+        return saved?.BoxNames.Count > 0
+            ? usage with { Boxes = usage.Boxes.Union(saved.BoxNames).ToList() }
+            : usage;
     }
 
     private async Task OnDeleteUnusedGroupsAsync()
     {
-        var unused = DropGroupUsageFinder.FindUnused(this._gameConfiguration!);
+        IReadOnlyCollection<Guid> groupIdsOfCharacters;
+        using (var playerContext = this.PersistenceContextProvider.CreateNewPlayerContext(this._gameConfiguration!))
+        {
+            groupIdsOfCharacters = await playerContext.GetDropItemGroupIdsOfCharactersAsync().ConfigureAwait(true);
+        }
+
+        var unused = DropGroupUsageFinder.FindUnused(this._gameConfiguration!, groupIdsOfCharacters);
         if (unused.Count == 0)
         {
             this.ToastService.ShowInfo(Resources.NoUnusedDropGroups);

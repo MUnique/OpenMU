@@ -143,6 +143,57 @@ public class GameServerLifecycleTests
         Assert.That(this._server.ServerState, Is.EqualTo(ServerState.Started));
     }
 
+    /// <summary>
+    /// A shutdown during a restart waits until the server is started again, so that it's stopped in the end.
+    /// </summary>
+    [Test]
+    public async Task ShutdownWaitsForRestartAsync()
+    {
+        var reservation = this._server.Context.TryReserveLoginPlace(10, null).Reservation;
+        var restarting = this._server.CloseAsync(this._server.InstanceId, true, true, default).AsTask();
+        var stopping = this._server.ShutdownAsync().AsTask();
+        await Task.Delay(200).ConfigureAwait(false);
+        Assert.That(stopping.IsCompleted, Is.False);
+
+        reservation!.Dispose();
+
+        Assert.That((await restarting.ConfigureAwait(false)).Succeeded, Is.True);
+        await stopping.ConfigureAwait(false);
+        Assert.That(this._server.ServerState, Is.EqualTo(ServerState.Stopped));
+    }
+
+    /// <summary>
+    /// The server isn't stopped while a login is in progress, even if all players should be disconnected.
+    /// </summary>
+    [Test]
+    public async Task RefusesToStopDuringLoginAsync()
+    {
+        using var reservation = this._server.Context.TryReserveLoginPlace(10, null).Reservation;
+
+        var result = await this._server.CloseAsync(this._server.InstanceId, true, false, default).ConfigureAwait(false);
+
+        Assert.That(result.Succeeded, Is.False);
+        Assert.That(this._server.ServerState, Is.EqualTo(ServerState.Started));
+        Assert.That(this._server.Context.AreLoginsPaused, Is.False);
+    }
+
+    /// <summary>
+    /// A replaced game server can't be started anymore, except when the replacement was cancelled.
+    /// </summary>
+    [Test]
+    public async Task ReplacedServerDoesNotStartAsync()
+    {
+        var (result, wasStarted) = await this._server.CloseForReplacementAsync(this._server.InstanceId, false, default).ConfigureAwait(false);
+        Assert.That((result.Succeeded, wasStarted), Is.EqualTo((true, true)));
+
+        await this._server.StartAsync().ConfigureAwait(false);
+        Assert.That(this._server.ServerState, Is.EqualTo(ServerState.Stopped));
+
+        await this._server.CancelReplacementAsync().ConfigureAwait(false);
+        await this._server.StartAsync().ConfigureAwait(false);
+        Assert.That(this._server.ServerState, Is.EqualTo(ServerState.Started));
+    }
+
     private async ValueTask AddPlayerAsync(bool offline)
     {
         var context = this._server.Context;
