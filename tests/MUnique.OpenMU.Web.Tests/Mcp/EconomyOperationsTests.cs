@@ -58,7 +58,7 @@ public sealed class EconomyOperationsTests
         source.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(this._configuration);
         var time = new Mock<TimeProvider>();
         time.Setup(t => t.GetUtcNow()).Returns(() => this._now);
-        this._counter = new EconomyCounter(source.Object, this._persistence, this._repository.Object, time.Object);
+        this._counter = new EconomyCounter(source.Object, this._persistence, this._repository.Object, new EconomyCensusCache(time.Object), time.Object);
         this._operations = new EconomyOperations(this._counter, this._repository.Object, source.Object, this._persistence, AdminOperationTestServices.CreateExecutor(), time.Object);
     }
 
@@ -67,10 +67,25 @@ public sealed class EconomyOperationsTests
     public async Task PackedJewelsCountAsPiecesAsync()
     {
         this.SetupCount(new ItemAmount(this.GetItem(14, 13).GetId(), 0, 7, 7), new ItemAmount(this.GetItem(12, 30).GetId(), 0, 2, 2), new ItemAmount(this.GetItem(12, 30).GetId(), 2, 1, 1));
-        var census = await this._operations.GetCensusAsync(default).ConfigureAwait(false);
+        var census = await this._operations.GetCensusAsync(false, default).ConfigureAwait(false);
         Assert.That(census.Jewels[0], Is.EqualTo(new JewelAmount(14, 13, "Jewel of Bless", 7 + (2 * 10) + 30)));
         Assert.That(census.Jewels.Single(jewel => (jewel.Group, jewel.Number) == (12, 15)).Pieces, Is.Zero);
         Assert.That((census.InventoryZen, census.VaultZen), Is.EqualTo((3_000_000_000L, 5L)));
+    }
+
+    /// <summary>A count is returned for an hour, unless a new one is requested. Simultaneous requests share one count.</summary>
+    [Test]
+    public async Task CountIsKeptForAnHourAsync()
+    {
+        this.SetupCount();
+        var first = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => this._operations.GetCensusAsync(false, default).AsTask())).ConfigureAwait(false);
+        Assert.That(first.Distinct().Count(), Is.EqualTo(1));
+        this._now = this._now.AddMinutes(59);
+        Assert.That(await this._operations.GetCensusAsync(false, default).ConfigureAwait(false), Is.SameAs(first[0]));
+        Assert.That((await this._operations.GetCensusAsync(true, default).ConfigureAwait(false)).CountedAt, Is.EqualTo(this._now.UtcDateTime));
+        this._now = this._now.AddMinutes(61);
+        Assert.That((await this._operations.GetCensusAsync(false, default).ConfigureAwait(false)).CountedAt, Is.EqualTo(this._now.UtcDateTime));
+        this._repository.Verify(r => r.CountAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()), Times.Exactly(3));
     }
 
     /// <summary>There is one sample a day, which is used for the trend.</summary>

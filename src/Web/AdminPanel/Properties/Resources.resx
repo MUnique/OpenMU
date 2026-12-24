@@ -3934,4 +3934,7 @@
   <data name="SignInNewTab" xml:space="preserve">
     <value>Sign in in a new tab</value>
   </data>
+  <data name="EconomyCountedAt" xml:space="preserve">
+    <value>Counted on {0:g} (UTC)</value>
+  </data>
 </root>

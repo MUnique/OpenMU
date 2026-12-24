@@ -98,7 +98,7 @@ public sealed class EconomyPostgreSqlTests
     [Order(2)]
     public async Task FindsCopiesOfRareItemsAsync()
     {
-        var before = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 100).ConfigureAwait(false);
+        var before = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
         var definition = await QueryAsync<Guid>("""SELECT "Id" AS "Value" FROM config."ItemDefinition" WHERE "Group" = 0 AND "Number" = 3""").ConfigureAwait(false);
         var options = $"""
             SELECT o."Id" FROM config."IncreasableItemOption" o WHERE o."OptionTypeId" = '{ItemOptionTypes.Excellent.Id}' ORDER BY o."Id"
@@ -112,16 +112,27 @@ public sealed class EconomyPostgreSqlTests
         }
 
         await AddOptionsAsync(other, $"{options} OFFSET 1 LIMIT 3").ConfigureAwait(false);
-        var scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 100).ConfigureAwait(false);
+        var scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
         Assert.That(scan.IdenticalTotal, Is.EqualTo(before.IdenticalTotal + 1));
         var group = scan.Identical.Single(items => items.Items.Any(item => item.Id == original));
         Assert.That(group.Items.Select(item => (item.Id, item.CharacterName, item.Level)), Is.EqualTo(new[] { (original, "test1Dk", (byte)0), (copy, "test2Dk", (byte)5) }));
         Assert.That(group.Items[0].Options, Has.Count.EqualTo(3));
-        Assert.That((await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 4, 100).ConfigureAwait(false)).Identical.SelectMany(items => items.Items).Any(item => item.Id == original), Is.False);
+        Assert.That((await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 4, 0, 100).ConfigureAwait(false)).Identical.SelectMany(items => items.Items).Any(item => item.Id == original), Is.False);
+
+        // Each group is on one page, and the total is known after the last one, too.
+        var pages = new List<DuplicateScan>();
+        for (var offset = 0; offset <= scan.IdenticalTotal; offset++)
+        {
+            pages.Add(await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, offset, 1).ConfigureAwait(false));
+        }
+
+        Assert.That(pages.Select(page => page.IdenticalTotal), Is.All.EqualTo(scan.IdenticalTotal));
+        Assert.That(pages.SelectMany(page => page.Identical).Select(items => items.Items[0].Id), Is.EqualTo(scan.Identical.Select(items => items.Items[0].Id)));
+        Assert.That(pages[^1].Identical, Is.Empty);
 
         // An option which doesn't exist anymore makes the item unreadable instead of equal to others.
         await ExecuteAsync($"""INSERT INTO data."ItemOptionLink" ("Id", "ItemId", "Level", "Index") VALUES (gen_random_uuid(), '{copy}', 0, 0)""").ConfigureAwait(false);
-        scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 100).ConfigureAwait(false);
+        scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
         Assert.That(scan.IdenticalTotal, Is.EqualTo(before.IdenticalTotal));
         Assert.That(scan.Unreadable.WithIncompleteOptions, Is.EqualTo(before.Unreadable.WithIncompleteOptions + 1));
     }
@@ -133,9 +144,9 @@ public sealed class EconomyPostgreSqlTests
     {
         var definition = await QueryAsync<Guid>("""SELECT "Id" AS "Value" FROM config."ItemDefinition" WHERE "Group" = 0 AND "Number" = 3""").ConfigureAwait(false);
         var item = await InsertItemAsync(definition, "test1Dk", 62).ConfigureAwait(false);
-        Assert.That((await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 1).ConfigureAwait(false)).InSeveralPlaces, Is.Empty);
+        Assert.That((await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 1).ConfigureAwait(false)).InSeveralPlaces, Is.Empty);
         await ExecuteAsync($"""INSERT INTO data."WaitingItem" ("Id", "ItemId", "CharacterId", "Reason", "AddedAt") SELECT gen_random_uuid(), '{item}', "Id", 0, now() FROM data."Character" WHERE "Name" = 'test2Dk'""").ConfigureAwait(false);
-        var scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 1).ConfigureAwait(false);
+        var scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 1).ConfigureAwait(false);
         Assert.That(scan.InSeveralPlaces.Select(place => (place.Id, place.CharacterName, place.Place)), Is.EqualTo(new[] { (item, "test1Dk", ItemPlace.Inventory), (item, "test2Dk", ItemPlace.Waiting) }));
     }
 
@@ -150,6 +161,10 @@ public sealed class EconomyPostgreSqlTests
         var matches = await search.SearchAsync(" elAn", 5).ConfigureAwait(false);
         Assert.That(matches.Select(match => (match.Kind, match.Name, match.AccountName)), Is.EqualTo(new[] { (NameMatchKind.Character, "\u00C9lan%", "test4"), (NameMatchKind.Guild, "MyElan", (string?)null) }));
         Assert.That((await search.SearchAsync("n%", 5).ConfigureAwait(false)).Count, Is.EqualTo(1));
+
+        // The case of other letters doesn't depend on the locale of the database.
+        await ExecuteAsync("""UPDATE data."Character" SET "Name" = U&'\0414\0420\0410\041A' WHERE "Name" = 'test5Dk'""").ConfigureAwait(false);
+        Assert.That((await search.SearchAsync("\u0434\u0440\u0430", 5).ConfigureAwait(false)).Single().AccountName, Is.EqualTo("test5"));
 
         await ExecuteAsync("""UPDATE data."Account" SET "LoginName" = 'atest1' WHERE "LoginName" = 'test5'""").ConfigureAwait(false);
         matches = await search.SearchAsync("test1", 5).ConfigureAwait(false);

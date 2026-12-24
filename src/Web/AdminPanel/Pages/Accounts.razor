@@ -7,6 +7,8 @@
 @inject AccountService _accountService;
 
 @code {
+    private string? _appliedSearch;
+
     /// <summary>
     /// Gets or sets the text for which the accounts are searched, e.g. by the global search.
     /// </summary>
@@ -16,10 +18,13 @@
     /// <inheritdoc />
     protected override void OnParametersSet()
     {
-        if (this.Search is { } search)
+        // The parameters are also set when only the layout changes, which must not overwrite the input of the user.
+        if (this.Search is { } search && search != this._appliedSearch)
         {
             this._accountService.SearchFilter = search;
         }
+
+        this._appliedSearch = this.Search;
     }
 }
 

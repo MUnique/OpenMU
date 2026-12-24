@@ -35,10 +35,11 @@ public interface IEconomyRepository
     /// <param name="rareOptionTypeIds">The identifiers of the option types which make an item rare. The pieces of ancient sets are rare as well.</param>
     /// <param name="socketOptionTypeId">The identifier of the type of the socket options, of which the order matters.</param>
     /// <param name="minimumOptions">The least number of options which an identical item needs to have.</param>
-    /// <param name="maximumGroups">The most groups of identical items to return.</param>
+    /// <param name="offset">The number of groups of identical items to skip.</param>
+    /// <param name="limit">The most groups of identical items to return.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The found items.</returns>
-    ValueTask<DuplicateScan> FindDuplicatesAsync(IReadOnlyCollection<Guid> rareOptionTypeIds, Guid socketOptionTypeId, int minimumOptions, int maximumGroups, CancellationToken cancellationToken = default);
+    ValueTask<DuplicateScan> FindDuplicatesAsync(IReadOnlyCollection<Guid> rareOptionTypeIds, Guid socketOptionTypeId, int minimumOptions, int offset, int limit, CancellationToken cancellationToken = default);
 
     /// <summary>Stores the sample of a day, and replaces an existing one.</summary>
     /// <param name="sample">The sample.</param>

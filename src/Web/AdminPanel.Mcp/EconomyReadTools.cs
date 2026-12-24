@@ -24,6 +24,7 @@ public sealed class EconomyReadTools
     /// <summary>Count the zen and jewels of all players in inventories and vaults, without bots and templates. Unreadable items make it partial.</summary>
     /// <param name="operations">The shared operations.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="refresh">Whether to count again instead of returning a count of the last hour.</param>
     /// <returns>The safe operation result.</returns>
     [McpServerTool(Name = "economy_census", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Count the zen and jewels of all players in inventories and vaults, without bots and templates. Unreadable items make it partial.")]
@@ -31,8 +32,9 @@ public sealed class EconomyReadTools
     [ExposesOperation(typeof(EconomyOperations), nameof(EconomyOperations.GetCensusAsync))]
     public static ValueTask<JsonObject> EconomyCensusAsync(
         [FromServices] EconomyOperations operations,
-        CancellationToken cancellationToken)
-        => AdminToolExecution.ExecuteAsync(async () => AdminReadResult.From(await operations.GetCensusAsync(cancellationToken).ConfigureAwait(false)));
+        CancellationToken cancellationToken,
+        [Description("Count again, which reads all items. Otherwise, a count of the last hour is returned, see countedAt.")] bool refresh = false)
+        => AdminToolExecution.ExecuteAsync(async () => AdminReadResult.From(await operations.GetCensusAsync(refresh, cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Read the daily samples of the zen and jewels of all players. Jewels are keyed by item group and number.</summary>
     /// <param name="operations">The shared operations.</param>
@@ -98,9 +100,8 @@ public sealed class EconomyReadTools
         [Description("Maximum groups, 1-100.")] int limit = 20)
         => AdminToolExecution.ExecuteAsync(async () =>
         {
-            AdminReadResult.ValidatePage(offset, limit);
-            var report = await operations.FindDuplicatesAsync(minimumOptions, cancellationToken).ConfigureAwait(false);
-            var groups = report.Identical.Skip(offset).Take(limit).Select(group => new { group.Total, items = group.Items.Select(Describe) });
+            var report = await operations.FindDuplicatesAsync(minimumOptions, offset, limit, cancellationToken).ConfigureAwait(false);
+            var groups = report.Identical.Select(group => new { group.Total, items = group.Items.Select(Describe) });
             var result = AdminReadResult.Page(groups, report.IdenticalTotal, offset, limit);
             var details = AdminReadResult.From(new { inSeveralPlaces = report.InSeveralPlaces.Select(Describe), report.Unreadable });
             result["inSeveralPlaces"] = details["inSeveralPlaces"]?.DeepClone();

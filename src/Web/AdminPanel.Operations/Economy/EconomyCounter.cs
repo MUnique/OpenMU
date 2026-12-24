@@ -17,8 +17,9 @@ using MUnique.OpenMU.Persistence.Economy;
 /// <param name="configurations">The active game configuration.</param>
 /// <param name="persistence">The persistence provider.</param>
 /// <param name="repository">The repository.</param>
+/// <param name="cache">Keeps the last count.</param>
 /// <param name="time">The time provider.</param>
-public sealed class EconomyCounter(IDataSource<GameConfiguration> configurations, IPersistenceContextProvider persistence, IEconomyRepository repository, TimeProvider time)
+public sealed class EconomyCounter(IDataSource<GameConfiguration> configurations, IPersistenceContextProvider persistence, IEconomyRepository repository, EconomyCensusCache cache, TimeProvider time)
 {
     /// <summary>The jewels of configurations without jewel mixes, i.e. of the older game versions.</summary>
     private static readonly ItemIdentifier[] JewelsWithoutMix =
@@ -49,7 +50,7 @@ public sealed class EconomyCounter(IDataSource<GameConfiguration> configurations
             return false;
         }
 
-        var census = await this.CountAsync(cancellationToken).ConfigureAwait(false);
+        var census = await this.GetCensusAsync(true, cancellationToken).ConfigureAwait(false);
         await repository.SaveSampleAsync(
             new EconomySample
             {
@@ -63,27 +64,11 @@ public sealed class EconomyCounter(IDataSource<GameConfiguration> configurations
         return true;
     }
 
-    /// <summary>Counts the current money and jewels.</summary>
+    /// <summary>Gets the last count of the money and jewels, or counts them if there is no recent one.</summary>
+    /// <param name="refresh">If set to <c>true</c>, they are counted again.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The census.</returns>
-    internal async ValueTask<EconomyCensus> CountAsync(CancellationToken cancellationToken)
-    {
-        using var read = new ConfigurationReadScope();
-        await read.LoadAsync(persistence, configurations, cancellationToken).ConfigureAwait(false);
-        var jewels = GetJewels(read.Configuration);
-        var definitions = jewels.SelectMany(jewel => new[] { jewel.Single, jewel.Packed }).OfType<ItemDefinition>().Select(item => item.GetId()).Distinct().ToList();
-        var now = time.GetUtcNow().UtcDateTime;
-        var count = await repository.CountAsync(definitions, cancellationToken).ConfigureAwait(false);
-        var amounts = count.Items.ToLookup(amount => amount.DefinitionId);
-        return new EconomyCensus(
-            now,
-            count.InventoryZen,
-            count.VaultZen,
-            count.Accounts,
-            count.Characters,
-            jewels.Select(jewel => new JewelAmount(jewel.Single.Group, jewel.Single.Number, $"{jewel.Single.Name}", CountPieces(jewel.Single, jewel.Packed, amounts))).ToList(),
-            count.Unreadable);
-    }
+    internal ValueTask<EconomyCensus> GetCensusAsync(bool refresh, CancellationToken cancellationToken) => cache.GetAsync(refresh, this.CountAsync, cancellationToken);
 
     private static List<(ItemDefinition Single, ItemDefinition? Packed)> GetJewels(GameConfiguration configuration)
     {
@@ -103,5 +88,24 @@ public sealed class EconomyCounter(IDataSource<GameConfiguration> configurations
 
         // The level of packed jewels is the number of their pieces: 10, 20 or 30.
         return pieces + (packed is null ? 0 : amounts[packed.GetId()].Sum(amount => amount.Items * (amount.Level + 1) * 10));
+    }
+
+    private async ValueTask<EconomyCensus> CountAsync(CancellationToken cancellationToken)
+    {
+        using var read = new ConfigurationReadScope();
+        await read.LoadAsync(persistence, configurations, cancellationToken).ConfigureAwait(false);
+        var jewels = GetJewels(read.Configuration);
+        var definitions = jewels.SelectMany(jewel => new[] { jewel.Single, jewel.Packed }).OfType<ItemDefinition>().Select(item => item.GetId()).Distinct().ToList();
+        var now = time.GetUtcNow().UtcDateTime;
+        var count = await repository.CountAsync(definitions, cancellationToken).ConfigureAwait(false);
+        var amounts = count.Items.ToLookup(amount => amount.DefinitionId);
+        return new EconomyCensus(
+            now,
+            count.InventoryZen,
+            count.VaultZen,
+            count.Accounts,
+            count.Characters,
+            jewels.Select(jewel => new JewelAmount(jewel.Single.Group, jewel.Single.Number, $"{jewel.Single.Name}", CountPieces(jewel.Single, jewel.Packed, amounts))).ToList(),
+            count.Unreadable);
     }
 }

@@ -482,7 +482,13 @@
     "Name": "economy_census",
     "InputSchema": {
       "type": "object",
-      "properties": {}
+      "properties": {
+        "refresh": {
+          "description": "Count again, which reads all items. Otherwise, a count of the last hour is returned, see countedAt.",
+          "type": "boolean",
+          "default": false
+        }
+      }
     },
     "Annotations": {
       "title": null,
