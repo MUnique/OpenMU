@@ -88,6 +88,10 @@ until you reload the one of a single game server. So when you reload the drop
 rules, the other game servers which still share it get them as well. In a
 distributed deployment, only the selected game server gets them.
 
+Players can enter a map which is only hosted by another game server, e.g. for an
+event. That's not possible between game servers with a different configuration,
+so reload and restart all game servers later if you use such maps.
+
 There, *Reload configuration* ends the process of the game server. Its container
 needs a restart policy, so that it's started again.
 :::
