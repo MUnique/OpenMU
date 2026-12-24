@@ -13,7 +13,7 @@
 <Breadcrumb Caption="@PlugInResources.InitialItemsPlugIn_Name" />
 <h1>@PlugInResources.InitialItemsPlugIn_Name</h1>
 
-@if (this._isNotFound)
+@if (this.IsNotFound)
 {
     <div class="alert alert-warning" role="alert">@Resources.InitialItemsPlugInNotFound</div>
     <a class="btn btn-secondary" href="plugins">@Resources.Plugins</a>
@@ -51,8 +51,8 @@
     </select>
     <button type="button" class="btn btn-primary" @onclick="this.OnAddClickAsync"><span class="oi oi-plus" aria-hidden="true"></span> @Resources.AddNew</button>
     <div class="ms-auto d-flex gap-2">
-        <button type="button" class="btn btn-primary" disabled="@(!this._hasChanges || this._isSaving)" @onclick="this.OnSaveClickAsync"><span class="oi oi-cloud-upload" aria-hidden="true"></span> @Resources.SaveChanges</button>
-        <button type="button" class="btn btn-secondary" disabled="@(!this._hasChanges || this._isSaving)" @onclick="this.OnDiscardClickAsync">@Resources.DiscardChanges</button>
+        <button type="button" class="btn btn-primary" disabled="@(!this.CanSaveOrDiscard)" @onclick="this.OnSaveClickAsync"><span class="oi oi-cloud-upload" aria-hidden="true"></span> @Resources.SaveChanges</button>
+        <button type="button" class="btn btn-secondary" disabled="@(!this.CanSaveOrDiscard)" @onclick="this.OnDiscardClickAsync">@Resources.DiscardChanges</button>
     </div>
 </div>
 

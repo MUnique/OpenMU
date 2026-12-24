@@ -33,7 +33,7 @@ public partial class InitialItemsPlugInConfig
     private List<InitialItem> _items = [];
     private bool _hasChanges;
     private bool _isSaving;
-    private bool _isNotFound;
+    private bool _isPlugInRequested;
 
     [Inject]
     private PlugInController PlugInController { get; set; } = null!;
@@ -48,6 +48,13 @@ public partial class InitialItemsPlugInConfig
     private IJSRuntime JsRuntime { get; set; } = null!;
 
     private string ClassFilter { get; set; } = AllFilter;
+
+    /// <summary>
+    /// Gets a value indicating whether the game configuration doesn't contain the plug-in.
+    /// </summary>
+    private bool IsNotFound => this._isPlugInRequested && this._plugIn is null;
+
+    private bool CanSaveOrDiscard => this._hasChanges && !this._isSaving;
 
     /// <summary>
     /// Gets the items which pass the class filter, together with their index in the list of all items.
@@ -79,9 +86,9 @@ public partial class InitialItemsPlugInConfig
     private async Task LoadAsync()
     {
         this._plugIn = await this.PlugInController.GetByTypeIdAsync(typeof(InitialItemsPlugIn).GUID).ConfigureAwait(true);
+        this._isPlugInRequested = true;
         if (this._plugIn is null)
         {
-            this._isNotFound = true;
             return;
         }
 

@@ -157,9 +157,9 @@ public static class InitialItemOptions
         {
             item.OptionLevel = (byte)(item.OptionLevel & fixedOptions.Aggregate(0, (mask, o) => mask | o.Number));
         }
-        else if (item.OptionLevel > GetOptionLevels(definition).Count)
+        else
         {
-            item.OptionLevel = 0;
+            item.OptionLevel = item.OptionLevel > GetOptionLevels(definition).Count ? (byte)0 : item.OptionLevel;
         }
 
         if (!CanBeTimeLimited(definition))

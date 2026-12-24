@@ -16,7 +16,7 @@ public static class PlugInConfigurationPages
     /// <summary>
     /// The route of the page which edits the configuration of the <see cref="InitialItemsPlugIn"/>.
     /// </summary>
-    public const string InitialItems = "plugins/initial-items";
+    private const string InitialItems = "plugins/initial-items";
 
     private static readonly Dictionary<Guid, string> Pages = new()
     {
