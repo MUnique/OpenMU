@@ -3340,4 +3340,28 @@
   <data name="Add" xml:space="preserve">
     <value>Hinzufügen</value>
   </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>Weitere Aktionen</value>
+  </data>
+  <data name="RestartGameServer" xml:space="preserve">
+    <value>Neu starten</value>
+  </data>
+  <data name="ReloadConfiguration" xml:space="preserve">
+    <value>Konfiguration neu laden</value>
+  </data>
+  <data name="ReloadDropRules" xml:space="preserve">
+    <value>Drop-Regeln neu laden</value>
+  </data>
+  <data name="PauseLogins" xml:space="preserve">
+    <value>Logins pausieren</value>
+  </data>
+  <data name="AllowLogins" xml:space="preserve">
+    <value>Logins erlauben</value>
+  </data>
+  <data name="LoginsPaused" xml:space="preserve">
+    <value>Logins pausiert</value>
+  </data>
+  <data name="RestartAllGameServersQuestion" xml:space="preserve">
+    <value>Das trennt alle {0} Spieler auf allen Game-Servern. Möchten Sie fortfahren?</value>
+  </data>
 </root>

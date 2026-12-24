@@ -3511,4 +3511,28 @@
   <data name="Add" xml:space="preserve">
     <value>Add</value>
   </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="RestartGameServer" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="ReloadConfiguration" xml:space="preserve">
+    <value>Reload configuration</value>
+  </data>
+  <data name="ReloadDropRules" xml:space="preserve">
+    <value>Reload drop rules</value>
+  </data>
+  <data name="PauseLogins" xml:space="preserve">
+    <value>Pause logins</value>
+  </data>
+  <data name="AllowLogins" xml:space="preserve">
+    <value>Allow logins</value>
+  </data>
+  <data name="LoginsPaused" xml:space="preserve">
+    <value>Logins paused</value>
+  </data>
+  <data name="RestartAllGameServersQuestion" xml:space="preserve">
+    <value>This disconnects all {0} players on all game servers. Do you want to proceed?</value>
+  </data>
 </root>

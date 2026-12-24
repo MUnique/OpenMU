@@ -97,6 +97,12 @@ public class GameContext : AsyncDisposable, IGameContext
     private int _reservedLoginPlaces;
 
     /// <summary>
+    /// Whether new logins are refused. Guarded by <see cref="_loginStateLock"/>, so that no login can
+    /// reserve a place anymore after they were paused.
+    /// </summary>
+    private bool _areLoginsPaused;
+
+    /// <summary>
     /// The number of entries of <see cref="_loggedInPlayers"/>, see <see cref="LoggedInPlayerCount"/>.
     /// Changed under <see cref="_loginStateLock"/>, read without it.
     /// </summary>
@@ -243,6 +249,38 @@ public class GameContext : AsyncDisposable, IGameContext
     /// <inheritdoc />
     public int WaitingForLoginCount => Volatile.Read(ref this._waitingForLoginCount);
 
+    /// <inheritdoc />
+    public bool AreLoginsPaused
+    {
+        get
+        {
+            lock (this._loginStateLock)
+            {
+                return this._areLoginsPaused;
+            }
+        }
+
+        set
+        {
+            lock (this._loginStateLock)
+            {
+                this._areLoginsPaused = value;
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public int LoginsInProgress
+    {
+        get
+        {
+            lock (this._loginStateLock)
+            {
+                return this._reservedLoginPlaces + this._takeovers.Count;
+            }
+        }
+    }
+
     /// <summary>
     /// Gets a value indicating whether the periodic tasks of this context have been stopped,
     /// e.g. because the hosting server is shutting down. Once stopped, <see cref="ExecutePeriodicTasks"/>
@@ -275,6 +313,18 @@ public class GameContext : AsyncDisposable, IGameContext
         {
             this._tasksTimer.Change(Timeout.Infinite, Timeout.Infinite);
             this._recoverTimer.Change(Timeout.Infinite, Timeout.Infinite);
+        }
+    }
+
+    /// <summary>
+    /// Runs the periodic tasks again after <see cref="StopPeriodicTasks"/>, when the hosting server is started again.
+    /// </summary>
+    public void ResumePeriodicTasks()
+    {
+        if (Interlocked.Exchange(ref this._periodicTasksStopped, 0) == 1)
+        {
+            this._tasksTimer.Change(1000, 1000);
+            this._recoverTimer.Change(this.Configuration.RecoveryInterval, this.Configuration.RecoveryInterval);
         }
     }
 
@@ -392,7 +442,7 @@ public class GameContext : AsyncDisposable, IGameContext
             // A login adds itself to the logged in players before it releases its reservation, and the
             // logged in players only get fewer otherwise. So, this sum never misses a login which passed.
             var occupiedPlaces = this._loggedInPlayerCount + this._reservedLoginPlaces - (takesOver ? 1 : 0);
-            if (occupiedPlaces >= maximumPlayers)
+            if (this._areLoginsPaused || occupiedPlaces >= maximumPlayers)
             {
                 return (null, occupiedPlaces);
             }
@@ -704,12 +754,16 @@ public class GameContext : AsyncDisposable, IGameContext
         }
     }
 
-    private ValueTask OnGameConfigurationChangeAsync(Action unregisterAction, GameConfiguration gameConfiguration, GameContext context)
+    private async ValueTask OnGameConfigurationChangeAsync(Action unregisterAction, GameConfiguration gameConfiguration, GameContext context)
     {
-        this._recoverTimer.Change(gameConfiguration.RecoveryInterval, gameConfiguration.RecoveryInterval);
+        if (!this.ArePeriodicTasksStopped)
+        {
+            this._recoverTimer.Change(gameConfiguration.RecoveryInterval, gameConfiguration.RecoveryInterval);
+        }
+
         this.ExperienceTable = CreateExpTable(gameConfiguration.ExperienceFormula ?? DefaultExperienceFormula, gameConfiguration.MaximumLevel);
         this.MasterExperienceTable = CreateExpTable(gameConfiguration.MasterExperienceFormula ?? DefaultMasterExperienceFormula, gameConfiguration.MaximumMasterLevel);
-        return ValueTask.CompletedTask;
+        await this.DropGenerator.ReloadRulesAsync(static () => { }).ConfigureAwait(false);
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "Catching all Exceptions.")]

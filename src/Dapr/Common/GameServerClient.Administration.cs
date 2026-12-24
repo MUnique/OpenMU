@@ -79,11 +79,11 @@ public sealed partial class GameServerClient : IGameServerAdministration
     public ValueTask<JsonObject> ExecuteAdminOperationAsync(Guid plugInId, string name, string arguments, JsonObject expectedPreview, CancellationToken cancellationToken)
         => this.InvokeAdministrationAsync<JsonObject>(nameof(this.ExecuteAdminOperationAsync), new() { PlugInId = plugInId, Operation = name, Arguments = arguments, ExpectedPreview = expectedPreview }, cancellationToken);
 
-    private async ValueTask<T> InvokeAdministrationAsync<T>(string method, GameServerAdministrationRequest request, CancellationToken cancellationToken)
+    private async ValueTask<T> InvokeAdministrationAsync<T>(string method, GameServerAdministrationRequest request, CancellationToken cancellationToken, TimeSpan? maximumDuration = null)
     {
         request.ServerId = this.Id;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(30));
+        timeout.CancelAfter(maximumDuration ?? TimeSpan.FromSeconds(30));
         return await this.DaprClient.InvokeMethodAsync<GameServerAdministrationRequest, T>(this.AdministrationAppId, $"administration/{method}", request, timeout.Token).ConfigureAwait(false);
     }
 }

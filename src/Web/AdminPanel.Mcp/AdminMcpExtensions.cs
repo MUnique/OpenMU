@@ -95,10 +95,11 @@ public static class AdminMcpExtensions
             .WithTools<ConfigurationReadTools>()
             .WithTools<LiveGameReadTools>()
             .WithTools<CharacterReadTools>()
+            .WithTools<GameChannelReadTools>()
             .WithTools<PluginOperationReadTools>();
         if (!options.ReadOnly)
         {
-            server.WithTools<AdminWriteTools>().WithTools<ConfigurationWriteTools>().WithTools<LiveGameWriteTools>().WithTools<CharacterWriteTools>().WithTools<GuildWriteTools>().WithTools<PluginOperationWriteTools>();
+            server.WithTools<AdminWriteTools>().WithTools<ConfigurationWriteTools>().WithTools<LiveGameWriteTools>().WithTools<CharacterWriteTools>().WithTools<GuildWriteTools>().WithTools<GameChannelWriteTools>().WithTools<PluginOperationWriteTools>();
         }
 
         server.WithRequestFilters(filters =>

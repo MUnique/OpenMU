@@ -33,4 +33,14 @@ public interface IDropGenerator
     /// <param name="groups">The <see cref="DropItemGroup"/>s which define which item should be generated.</param>
     /// <returns>The generated item, money and drop effect of the selected group.</returns>
     (Item? Item, uint? Money, ItemDropEffect DropEffect) GenerateItemDrop(IEnumerable<DropItemGroup> groups);
+
+    /// <summary>
+    /// Changes the configured drop rules while no drop is generated, and applies them to the following drops.
+    /// </summary>
+    /// <param name="changeRules">The action which changes the rules in the configuration of the game.</param>
+    ValueTask ReloadRulesAsync(Action changeRules)
+    {
+        changeRules();
+        return ValueTask.CompletedTask;
+    }
 }

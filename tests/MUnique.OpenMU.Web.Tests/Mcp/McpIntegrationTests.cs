@@ -194,7 +194,7 @@ public sealed class McpIntegrationTests : System.IDisposable
     {
         await using var client = await this.ConnectAsync().ConfigureAwait(false);
         var tools = await client.ListToolsAsync().ConfigureAwait(false);
-        Assert.That(tools.Count, Is.EqualTo(30));
+        Assert.That(tools.Count, Is.EqualTo(31));
         var servers = new List<IManageableServer>();
         foreach (var id in new[] { 0, 4 })
         {
@@ -202,6 +202,8 @@ public sealed class McpIntegrationTests : System.IDisposable
             server.SetupGet(s => s.Id).Returns(id);
             server.SetupGet(s => s.ServerState).Returns(ServerState.Started);
             var live = server.As<IGameServerAdministration>();
+            server.SetupGet(s => s.Type).Returns(ServerType.GameServer);
+            server.As<IGameServerLifecycle>().Setup(s => s.GetLifecycleStateAsync(It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(new GameServerLifecycleState(Guid.NewGuid(), ServerState.Started, false, 1, 0));
             var player = new LivePlayerInfo(Guid.NewGuid(), "tester", "Hero", 0, 1, 2, 10, 0, null, false);
             live.Setup(s => s.GetPlayerAsync("Hero", It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(player);
             live.Setup(s => s.GetPlayerSnapshotAsync(It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(new[] { player });
@@ -220,6 +222,7 @@ public sealed class McpIntegrationTests : System.IDisposable
             ["characters_details"] = new() { ["characterName"] = "Hero" },
             ["characters_ancient_sets"] = new() { ["characterName"] = "Hero" },
             ["items_options"] = new() { ["group"] = 0, ["number"] = 0 },
+            ["channel_get"] = new() { ["serverId"] = 0 },
             ["players_get"] = new() { ["characterName"] = "Hero" },
             ["guilds_get"] = new() { ["name"] = "Knights" },
             ["config_describe"] = new() { ["type"] = "GameConfiguration" },
