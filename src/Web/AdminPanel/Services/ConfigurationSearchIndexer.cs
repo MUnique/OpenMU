@@ -15,6 +15,7 @@ using MUnique.OpenMU.DataModel.Composition;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Persistence.Search;
 
 /// <summary>
 /// Handles the heavy lifting of building the configuration search index.
@@ -307,7 +308,7 @@ internal sealed class ConfigurationSearchIndexer
         this._haystackBuilder.Append(' ');
         this._haystackBuilder.Append(path);
 
-        this.Entries.Add(new ConfigurationSearchEntry(caption, path, url, this._haystackBuilder.ToString(), caption));
+        this.Entries.Add(new ConfigurationSearchEntry(caption, path, url, SearchText.Fold(this._haystackBuilder.ToString()), SearchText.Fold(caption)));
     }
 
     private void TraverseCollection(IEnumerable collection, int depth)

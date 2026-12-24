@@ -1,0 +1,212 @@
+// <copyright file="GlobalSearch.razor.cs" company="MUnique">
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+// </copyright>
+
+namespace MUnique.OpenMU.Web.AdminPanel.Components.Layout;
+
+using System.Threading;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.JSInterop;
+using MUnique.OpenMU.Web.AdminPanel.Operations;
+using MUnique.OpenMU.Web.AdminPanel.Properties;
+using MUnique.OpenMU.Web.AdminPanel.Services;
+using MUnique.OpenMU.Web.Shared.Components;
+using MUnique.OpenMU.Web.Shared.Services;
+
+/// <summary>
+/// The search box in the header, which finds pages, accounts, characters, guilds, items and configuration properties.
+/// </summary>
+public partial class GlobalSearch : IAsyncDisposable
+{
+    private static readonly string JsModulePath =
+        $"./_content/{typeof(GlobalSearch).Assembly.GetName().Name}/Components/Layout/{nameof(GlobalSearch)}.razor.js";
+
+    private readonly Debouncer _debouncer = new(200);
+
+    private ElementReference _input;
+    private IJSObjectReference? _jsModule;
+    private IJSObjectReference? _registration;
+
+    private string _searchText = string.Empty;
+
+    /// <summary>
+    /// The text to which the results belong, or <c>null</c> when no results are shown.
+    /// </summary>
+    private string? _searchedText;
+    private IReadOnlyList<GlobalSearchResult> _results = [];
+    private bool _isComplete = true;
+    private bool _isLoading;
+    private int _selectedIndex;
+    private bool _hasSelectionMoved;
+
+    [Inject]
+    private GlobalSearchService SearchService { get; set; } = null!;
+
+    [Inject]
+    private NavigationManager NavigationManager { get; set; } = null!;
+
+    [Inject]
+    private NavigationHistory NavigationHistory { get; set; } = null!;
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = null!;
+
+    private bool IsOpen => this._searchedText is not null;
+
+    /// <inheritdoc />
+    public async ValueTask DisposeAsync()
+    {
+        this._debouncer.Dispose();
+        try
+        {
+            if (this._registration is not null)
+            {
+                await this._registration.InvokeVoidAsync("dispose").ConfigureAwait(false);
+                await this._registration.DisposeAsync().ConfigureAwait(false);
+            }
+
+            if (this._jsModule is not null)
+            {
+                await this._jsModule.DisposeAsync().ConfigureAwait(false);
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The browser tab was closed.
+        }
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            this._jsModule = await this.JS.InvokeAsync<IJSObjectReference>("import", JsModulePath).ConfigureAwait(true);
+            this._registration = await this._jsModule.InvokeAsync<IJSObjectReference>("register", this._input).ConfigureAwait(true);
+        }
+
+        if (this._hasSelectionMoved && this._registration is not null)
+        {
+            this._hasSelectionMoved = false;
+            await this._registration.InvokeVoidAsync("showSelected").ConfigureAwait(true);
+        }
+    }
+
+    private static string GetCaption(GlobalSearchResultKind kind) => kind switch
+    {
+        GlobalSearchResultKind.Page => Resources.Pages,
+        GlobalSearchResultKind.Account => Resources.Accounts,
+        GlobalSearchResultKind.Character => Resources.Characters,
+        GlobalSearchResultKind.Guild => Resources.Guilds,
+        GlobalSearchResultKind.Item => Resources.Items,
+        _ => Resources.GameConfiguration,
+    };
+
+    private Task OnSearchFocusAsync() => this.SearchAsync(default);
+
+    private void OnSearchInput()
+        => _ = this._debouncer.DebounceAsync(token => this.InvokeAsync(() => this.SearchAsync(token)));
+
+    private async Task OnSearchBlurAsync()
+    {
+        // A click on a result has to be handled first.
+        await Task.Delay(100).ConfigureAwait(true);
+        this.Close();
+    }
+
+    private async Task OnSearchKeyDownAsync(KeyboardEventArgs args)
+    {
+        switch (args.Key)
+        {
+            case "Escape":
+                this._searchText = string.Empty;
+                this.Close();
+                break;
+            case "ArrowDown" when this._results.Count > 0:
+                this.MoveSelection(1);
+                break;
+            case "ArrowUp" when this._results.Count > 0:
+                this.MoveSelection(-1);
+                break;
+            case "Enter":
+                await this.OpenSelectedAsync().ConfigureAwait(true);
+                break;
+            default:
+                // Other keys just change the text.
+                break;
+        }
+    }
+
+    private void MoveSelection(int offset)
+    {
+        this._selectedIndex = (this._selectedIndex + this._results.Count + offset) % this._results.Count;
+        this._hasSelectionMoved = true;
+    }
+
+    private async Task OpenSelectedAsync()
+    {
+        // The key can be faster than the delayed search, and the previous results don't belong to the text anymore.
+        if (this._searchedText != this._searchText)
+        {
+            this._debouncer.Cancel();
+            await this.SearchAsync(default).ConfigureAwait(true);
+        }
+
+        if (this._selectedIndex < this._results.Count)
+        {
+            this.NavigateTo(this._results[this._selectedIndex]);
+        }
+    }
+
+    private async Task SearchAsync(CancellationToken cancellationToken)
+    {
+        var text = this._searchText;
+        if (text.Trim().Length < GlobalSearchOperations.MinimumLength)
+        {
+            this.Close();
+            this.StateHasChanged();
+            return;
+        }
+
+        this._isLoading = true;
+        this.StateHasChanged();
+        try
+        {
+            var (results, isComplete) = await this.SearchService.SearchAsync(text, cancellationToken).ConfigureAwait(true);
+            if (text == this._searchText)
+            {
+                this._results = results;
+                this._isComplete = isComplete;
+                this._searchedText = text;
+                this._selectedIndex = 0;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The text changed meanwhile, so another search follows.
+        }
+        finally
+        {
+            this._isLoading = false;
+            this.StateHasChanged();
+        }
+    }
+
+    private void Close()
+    {
+        this._searchedText = null;
+        this._results = [];
+        this._isComplete = true;
+        this._selectedIndex = 0;
+    }
+
+    private void NavigateTo(GlobalSearchResult result)
+    {
+        this._debouncer.Cancel();
+        this._searchText = string.Empty;
+        this.Close();
+        this.NavigationHistory.Clear();
+        this.NavigationManager.NavigateTo(result.Url);
+    }
+}

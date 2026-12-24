@@ -1,0 +1,139 @@
+// <copyright file="GlobalSearchTests.cs" company="MUnique">
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+// </copyright>
+
+namespace MUnique.OpenMU.Web.Tests.Components;
+
+using System.Threading;
+using Bunit;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
+using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
+using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Persistence.AdminAuth;
+using MUnique.OpenMU.Persistence.InMemory;
+using MUnique.OpenMU.Persistence.Search;
+using MUnique.OpenMU.PlugIns;
+using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Components.Layout;
+using MUnique.OpenMU.Web.AdminPanel.Operations;
+using MUnique.OpenMU.Web.AdminPanel.Services;
+using MUnique.OpenMU.Web.Shared.Services;
+using MUnique.OpenMU.Web.Tests.Mcp;
+
+/// <summary>
+/// Tests of the <see cref="GlobalSearch"/>.
+/// </summary>
+[TestFixture]
+public class GlobalSearchTests
+{
+    private readonly Mock<INameSearchRepository> _names = new();
+
+    /// <summary>
+    /// The keyboard selects a result of another kind and opens it.
+    /// </summary>
+    [Test]
+    public async Task KeyboardOpensSelectedResultAsync()
+    {
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new NameMatch(NameMatchKind.Character, Guid.NewGuid(), "M\u00FCller", "acc")]);
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer, AdminPolicies.Operator, AdminPolicies.Administrator).ConfigureAwait(false);
+        var search = context.Render<GlobalSearch>();
+        await search.Find("input").InputAsync(new ChangeEventArgs { Value = "\u00C9con" }).ConfigureAwait(false);
+        await search.WaitForStateAsync(() => search.FindAll("[role=option]").Count > 1).ConfigureAwait(false);
+
+        // The page is found although the text has an accent.
+        Assert.That(search.Find("[aria-selected=true]").TextContent, Does.Contain("Economy"));
+        await search.Find("input").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowDown" }).ConfigureAwait(false);
+        Assert.That(search.Find("[aria-selected=true]").TextContent, Does.Contain("M\u00FCller").And.Contain("acc"));
+        await search.Find("input").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" }).ConfigureAwait(false);
+        Assert.That(context.Services.GetRequiredService<NavigationManager>().Uri, Does.EndWith("/characters/M%C3%BCller"));
+        Assert.That(search.FindAll("[role=option]"), Is.Empty);
+    }
+
+    /// <summary>
+    /// The key can be faster than the delayed search, and must not open a result of a previous text.
+    /// </summary>
+    [Test]
+    public async Task EnterDoesNotOpenOutdatedResultAsync()
+    {
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
+        var search = context.Render<GlobalSearch>();
+        await search.Find("input").InputAsync(new ChangeEventArgs { Value = "economy" }).ConfigureAwait(false);
+        await search.WaitForStateAsync(() => search.FindAll("[role=option]").Count > 0).ConfigureAwait(false);
+        await search.Find("input").InputAsync(new ChangeEventArgs { Value = "leaderb" }).ConfigureAwait(false);
+        await search.Find("input").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" }).ConfigureAwait(false);
+        Assert.That(context.Services.GetRequiredService<NavigationManager>().Uri, Does.EndWith("/leaderboards"));
+    }
+
+    /// <summary>
+    /// A viewer only gets results which can be opened.
+    /// </summary>
+    [Test]
+    public async Task ViewerGetsAccessibleResultsAsync()
+    {
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new NameMatch(NameMatchKind.Account, Guid.NewGuid(), "user", null)]);
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
+        var service = context.Services.GetRequiredService<GlobalSearchService>();
+        var (users, _) = await service.SearchAsync("user", default).ConfigureAwait(false);
+        Assert.That(users.Select(result => result.Url), Is.EqualTo(new[] { "accounts?search=user" }));
+        var (items, _) = await service.SearchAsync("bless", default).ConfigureAwait(false);
+        Assert.That(items.Where(result => result.Kind == GlobalSearchResultKind.Item).Select(result => (result.Caption, result.Url)), Is.EqualTo(new[] { ("Bless of Light", "item-sources?item=14-63"), ("Jewel of Bless", "item-sources?item=14-13") }));
+        Assert.That(items.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.False);
+    }
+
+    /// <summary>
+    /// When the database fails, the pages are still found.
+    /// </summary>
+    [Test]
+    public async Task FailureKeepsPagesAsync()
+    {
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("no database"));
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
+        var (results, isComplete) = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("leaderb", default).ConfigureAwait(false);
+        Assert.That(isComplete, Is.False);
+        Assert.That(results.Select(result => result.Url), Is.EqualTo(new[] { "leaderboards" }));
+    }
+
+    private async Task<BunitContext> CreateContextAsync(params string[] policies)
+    {
+        var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        var authorization = context.AddAuthorization();
+        authorization.SetAuthorized("admin");
+        authorization.SetPolicies(policies);
+
+        var persistence = new InMemoryPersistenceContextProvider();
+        using var setup = persistence.CreateNewContext();
+        var configuration = setup.CreateNew<GameConfiguration>();
+        foreach (var (number, name) in new[] { ((short)13, "Jewel of Bless"), ((short)63, "Bless of Light") })
+        {
+            var item = setup.CreateNew<ItemDefinition>();
+            (item.Group, item.Number, item.Name) = (14, number, name);
+            configuration.Items.Add(item);
+        }
+
+        await setup.SaveChangesAsync().ConfigureAwait(false);
+        var source = new Mock<IDataSource<GameConfiguration>>();
+        source.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(configuration);
+        context.Services.AddSingleton(source.Object);
+        context.Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
+        context.Services.AddSingleton<IMigratableDatabaseContextProvider>(persistence);
+        context.Services.AddSingleton(new SetupService(persistence, new PlugInManager(null, NullLoggerFactory.Instance, null, null)));
+        context.Services.AddSingleton<ConfigurationSearchIndexCache>();
+        context.Services.AddSingleton(this._names.Object);
+        context.Services.AddSingleton<NavigationHistory>();
+        context.Services.AddScoped<AdminPolicyGuard>();
+        context.Services.AddSingleton(AdminOperationTestServices.CreateExecutor());
+        context.Services.AddScoped<GlobalSearchOperations>();
+        context.Services.AddScoped<GlobalSearchService>();
+        return context;
+    }
+}

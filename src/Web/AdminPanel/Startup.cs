@@ -67,6 +67,7 @@ public class Startup
 
         services.AddSingleton<ILookupController, PersistentObjectsLookupController>();
         services.AddSingleton<ConfigurationSearchIndexCache>();
+        services.AddScoped<GlobalSearchService>();
         services.AddScoped<IAdminReadModel, AdminReadModel>();
         services.AddAdminReadOperations();
 

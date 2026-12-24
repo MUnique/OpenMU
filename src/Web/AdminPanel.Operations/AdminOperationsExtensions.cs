@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.Economy;
+using MUnique.OpenMU.Persistence.Search;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Characters;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Compensation;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Economy;
@@ -52,8 +53,10 @@ public static class AdminOperationsExtensions
         services.TryAddSingleton<IAdminAuditRepository, UnconfiguredAdminAuditRepository>();
         services.TryAddSingleton<ICompensationRepository, UnconfiguredCompensationRepository>();
         services.TryAddSingleton<IEconomyRepository, UnconfiguredEconomyRepository>();
+        services.TryAddSingleton<INameSearchRepository, UnconfiguredNameSearchRepository>();
         services.AddScoped<EconomyCounter>();
         services.AddScoped<EconomyOperations>();
+        services.AddScoped<GlobalSearchOperations>();
         services.AddScoped<CompensationSender>();
         services.AddScoped<CompensationOperations>();
         services.TryAddSingleton<AdminWriteSettings>();

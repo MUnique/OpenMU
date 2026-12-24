@@ -15,6 +15,8 @@ using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework.Economy;
 using MUnique.OpenMU.Persistence.EntityFramework.Json;
+using MUnique.OpenMU.Persistence.EntityFramework.Search;
+using MUnique.OpenMU.Persistence.Search;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>Verifies the queries of the economy reports with a real database and the test accounts.</summary>
@@ -135,6 +137,24 @@ public sealed class EconomyPostgreSqlTests
         await ExecuteAsync($"""INSERT INTO data."WaitingItem" ("Id", "ItemId", "CharacterId", "Reason", "AddedAt") SELECT gen_random_uuid(), '{item}', "Id", 0, now() FROM data."Character" WHERE "Name" = 'test2Dk'""").ConfigureAwait(false);
         var scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 1).ConfigureAwait(false);
         Assert.That(scan.InSeveralPlaces.Select(place => (place.Id, place.CharacterName, place.Place)), Is.EqualTo(new[] { (item, "test1Dk", ItemPlace.Inventory), (item, "test2Dk", ItemPlace.Waiting) }));
+    }
+
+    /// <summary>Names are found regardless of accents, and the ones which start with the text come first.</summary>
+    [Test]
+    [Order(4)]
+    public async Task FindsNamesAsync()
+    {
+        await ExecuteAsync("""UPDATE data."Character" SET "Name" = U&'\00C9lan%' WHERE "Name" = 'test4Dk'""").ConfigureAwait(false);
+        await ExecuteAsync("""INSERT INTO guild."Guild" ("Id", "Name", "Score") VALUES (gen_random_uuid(), 'MyElan', 0)""").ConfigureAwait(false);
+        var search = new NameSearchRepository();
+        var matches = await search.SearchAsync(" elAn", 5).ConfigureAwait(false);
+        Assert.That(matches.Select(match => (match.Kind, match.Name, match.AccountName)), Is.EqualTo(new[] { (NameMatchKind.Character, "\u00C9lan%", "test4"), (NameMatchKind.Guild, "MyElan", (string?)null) }));
+        Assert.That((await search.SearchAsync("n%", 5).ConfigureAwait(false)).Count, Is.EqualTo(1));
+
+        await ExecuteAsync("""UPDATE data."Account" SET "LoginName" = 'atest1' WHERE "LoginName" = 'test5'""").ConfigureAwait(false);
+        matches = await search.SearchAsync("test1", 5).ConfigureAwait(false);
+        Assert.That(matches.Where(match => match.Kind == NameMatchKind.Account).Select(match => match.Name), Is.EqualTo(new[] { "test1", "atest1" }));
+        Assert.That(matches.Count(match => match.Kind == NameMatchKind.Character), Is.InRange(1, 5));
     }
 
     /// <summary>A second sample of a day replaces the first one.</summary>

@@ -650,6 +650,6 @@ edits.
 
 ## Configuration search
 
-The search box in the navigation area searches the whole configuration by name
+The search box at the top also searches the whole configuration by name
 and jumps directly to the edit page of a result. It is usually much faster than
 walking the tree — if you know an item, monster or skill by name, search for it.

@@ -3727,4 +3727,19 @@
   <data name="ItemsWithIncompleteOptions" xml:space="preserve">
     <value>{0:N0} Gegenstände von Spielern haben eine Option, die es nicht mehr gibt. Sie können nicht mit anderen verglichen werden.</value>
   </data>
+  <data name="GlobalSearchPlaceholder" xml:space="preserve">
+    <value>Seiten, Accounts, Charaktere, Gilden und Items suchen...</value>
+  </data>
+  <data name="GlobalSearchNoResults" xml:space="preserve">
+    <value>Nichts gefunden.</value>
+  </data>
+  <data name="GlobalSearchIncomplete" xml:space="preserve">
+    <value>Accounts, Charaktere, Gilden und Items konnten nicht durchsucht werden.</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Seiten</value>
+  </data>
+  <data name="Characters" xml:space="preserve">
+    <value>Charaktere</value>
+  </data>
 </root>
