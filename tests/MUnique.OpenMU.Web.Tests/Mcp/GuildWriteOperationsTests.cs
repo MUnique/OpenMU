@@ -90,7 +90,7 @@ public sealed class GuildWriteOperationsTests(bool usePostgreSql)
         this._livePlayers.Clear();
         this._login = new MUnique.OpenMU.LoginServer.LoginServer();
         this._publisher = new Mock<IGuildChangePublisher>();
-        this._publisher.Setup(p => p.AssignGuildToPlayerAsync(It.IsAny<byte>(), It.IsAny<string>(), It.IsAny<GuildMemberStatus>())).ReturnsAsync(true);
+        this._publisher.Setup(p => p.TryAssignGuildToPlayerAsync(It.IsAny<byte>(), It.IsAny<string>(), It.IsAny<GuildMemberStatus>())).ReturnsAsync(true);
         this._guildServer = new GuildServer(this._publisher.Object, this._persistence, NullLogger<GuildServer>.Instance);
         this._audit = new InMemoryAdminAuditRepository();
         this._operations = this.CreateOperations(AdminRoles.Administrator);
@@ -143,7 +143,7 @@ public sealed class GuildWriteOperationsTests(bool usePostgreSql)
         await ApplyAsync((apply, token) => this._operations.AddMemberAsync(name, newMember, apply, token, default)).ConfigureAwait(false);
         var member = (await this.ReadGuildAsync(id).ConfigureAwait(false))!.Members.Single(m => m.Id == this._characterIds[newMember]);
         Assert.That(member.Status, Is.EqualTo(GuildPosition.NormalMember));
-        this._publisher.Verify(p => p.AssignGuildToPlayerAsync(ServerId, newMember, It.Is<GuildMemberStatus>(s => s.Position == GuildPosition.NormalMember)), Times.Exactly(isOnline ? 1 : 0));
+        this._publisher.Verify(p => p.TryAssignGuildToPlayerAsync(ServerId, newMember, It.Is<GuildMemberStatus>(s => s.Position == GuildPosition.NormalMember)), Times.Exactly(isOnline ? 1 : 0));
 
         // An offline guild must not stay in the memory of the guild server.
         Assert.That(await this._guildServer.GetGuildIdByNameAsync(name).ConfigureAwait(false), isOnline ? Is.Not.Zero : Is.Zero);
@@ -158,7 +158,7 @@ public sealed class GuildWriteOperationsTests(bool usePostgreSql)
         var newMember = $"{name}N";
         await this.CreateCharacterAsync(newMember, 50).ConfigureAwait(false);
         await this.SetOnlineAsync(newMember, 60).ConfigureAwait(false);
-        this._publisher.Setup(p => p.AssignGuildToPlayerAsync(ServerId, newMember, It.IsAny<GuildMemberStatus>())).ReturnsAsync(false);
+        this._publisher.Setup(p => p.TryAssignGuildToPlayerAsync(ServerId, newMember, It.IsAny<GuildMemberStatus>())).ReturnsAsync(false);
 
         await ApplyAsync((apply, token) => this._operations.AddMemberAsync(name, newMember, apply, token, default)).ConfigureAwait(false);
         Assert.That((await this.ReadGuildAsync(id).ConfigureAwait(false))!.Members.Any(m => m.Id == this._characterIds[newMember]), Is.True);
@@ -173,22 +173,73 @@ public sealed class GuildWriteOperationsTests(bool usePostgreSql)
         var runtimeId = await this.EnterGameAsync($"{name}M").ConfigureAwait(false);
         var blockerName = $"{name}B";
         await this.CreateCharacterAsync(blockerName, 50).ConfigureAwait(false);
+        await this._guildServer.AddMemberAsync(id, this._characterIds[blockerName], blockerName, ServerId).ConfigureAwait(false);
+        var isBusy = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        this._publisher.Setup(p => p.GuildPlayerKickedAsync(blockerName)).Returns(async () =>
+        {
+            isBusy.TrySetResult();
+            await release.Task.ConfigureAwait(false);
+        });
+
+        // Another change blocks the guild server, so that both requests wait.
+        var blocker = this._guildServer.RemoveMemberAsync(id, this._characterIds[blockerName]).AsTask();
+        await isBusy.Task.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+        var disband = this._guildServer.DisbandAsync(id).AsTask();
+        var kick = this._guildServer.KickMemberAsync(runtimeId, $"{name}M").AsTask();
+        release.SetResult();
+        await Task.WhenAll(blocker, disband, kick).WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+        this._publisher.Verify(p => p.GuildDeletedAsync(runtimeId), Times.Once);
+    }
+
+    /// <summary>A game server which doesn't answer must not block the other requests to the guild server.</summary>
+    [Test]
+    public async Task NewMemberDoesNotBlockOtherRequestsAsync()
+    {
+        var (name, id) = await this.CreateGuildAsync().ConfigureAwait(false);
+        var newMember = $"{name}N";
+        await this.CreateCharacterAsync(newMember, 50).ConfigureAwait(false);
         var isBusy = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        this._publisher.Setup(p => p.AssignGuildToPlayerAsync(ServerId, blockerName, It.IsAny<GuildMemberStatus>())).Returns(async () =>
+        this._publisher.Setup(p => p.TryAssignGuildToPlayerAsync(ServerId, newMember, It.IsAny<GuildMemberStatus>())).Returns(async () =>
         {
             isBusy.TrySetResult();
             return await release.Task.ConfigureAwait(false);
         });
 
-        // Another change blocks the guild server, so that both requests wait.
-        var blocker = this._guildServer.AddMemberAsync(id, this._characterIds[blockerName], blockerName, ServerId).AsTask();
+        var adding = this._guildServer.AddMemberAsync(id, this._characterIds[newMember], newMember, ServerId).AsTask();
         await isBusy.Task.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
-        var disband = this._guildServer.DisbandAsync(id).AsTask();
-        var kick = this._guildServer.KickMemberAsync(runtimeId, $"{name}M").AsTask();
+        await this.EnterGameAsync($"{name}M").WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
         release.SetResult(true);
-        await Task.WhenAll(blocker, disband, kick).WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
-        this._publisher.Verify(p => p.GuildDeletedAsync(runtimeId), Times.Once);
+        Assert.That((await adding.ConfigureAwait(false)).Succeeded, Is.True);
+    }
+
+    /// <summary>A guild whose rival can't be saved stays with its alliance and its rivalry, also after later saves.</summary>
+    [Test]
+    public async Task UnsavedRivalKeepsTheGuildAsync()
+    {
+        var guild = await this.CreateGuildAsync().ConfigureAwait(false);
+        var ally = await this.CreateGuildAsync().ConfigureAwait(false);
+        var rival = await this.CreateGuildAsync().ConfigureAwait(false);
+        var isRefused = false;
+        var provider = new Mock<IPersistenceContextProvider>();
+        provider.Setup(p => p.CreateNewGuildContext()).Returns(() => UnsavedContextProxy.Create(this._persistence.CreateNewGuildContext(), () => isRefused));
+        this._guildServer = new GuildServer(this._publisher.Object, provider.Object, NullLogger<GuildServer>.Instance);
+        await this.EnterGameAsync($"{guild.Name}M").ConfigureAwait(false);
+        var rivalRuntimeId = await this.EnterGameAsync($"{rival.Name}M").ConfigureAwait(false);
+        Assert.That((await this._guildServer.JoinAllianceAsync(guild.Id, ally.Id, 5).ConfigureAwait(false)).Succeeded, Is.True);
+        Assert.That((await this._guildServer.ChangeRivalryAsync(rival.Id, guild.Id, true).ConfigureAwait(false)).Succeeded, Is.True);
+
+        isRefused = true;
+        Assert.That((await this._guildServer.DisbandAsync(guild.Id).ConfigureAwait(false)).Succeeded, Is.False);
+        isRefused = false;
+        await this._guildServer.IncreaseGuildScoreAsync(rivalRuntimeId, 1).ConfigureAwait(false);
+        Assert.That((await this.ReadGuildAsync(rival.Id).ConfigureAwait(false))!.Hostility?.Name, Is.EqualTo(guild.Name));
+        Assert.That((await this.ReadGuildAsync(ally.Id).ConfigureAwait(false))!.AllianceGuild?.Name, Is.EqualTo(guild.Name));
+
+        Assert.That((await this._guildServer.DisbandAsync(guild.Id).ConfigureAwait(false)).Succeeded, Is.True);
+        Assert.That(await this.ReadGuildAsync(guild.Id).ConfigureAwait(false), Is.Null);
+        Assert.That((await this.ReadGuildAsync(rival.Id).ConfigureAwait(false))!.Hostility, Is.Null);
     }
 
     /// <summary>A member whose removal can't be saved stays in the guild, also after later saves.</summary>

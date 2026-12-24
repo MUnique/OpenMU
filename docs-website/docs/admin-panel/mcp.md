@@ -642,9 +642,10 @@ Disabled events are never force-started.
 
 In distributed deployments, each sidecar must use the unique app id
 `game-server-{GS_ID}`. The supplied Compose and Helm deployments configure this.
-The internal `/administration/*` routes also require the sidecar's
-`dapr-api-token` header. Configure the same `APP_API_TOKEN` on each game server
-and its sidecar; missing configuration disables these routes. Compose requires
+The internal `/administration/*` routes, and the `/guild-administration/*` routes
+of the central server, also require the sidecar's `dapr-api-token` header.
+Configure the same `APP_API_TOKEN` on each of these servers and its sidecar;
+missing configuration disables these routes. Compose requires
 `OPENMU_GAME_SERVER_APP_TOKEN` and binds game server HTTP ports to loopback.
 Helm creates a reusable random token Secret, or accepts `gameServer.appTokenSecret`
 with key `token`. Never put this token in agent prompts or client requests.
