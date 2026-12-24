@@ -32,9 +32,11 @@ with different rates: open the game server on the
 
 ## Ban a player
 
-1. Open the account on the [Accounts page](accounts.md) with **Edit** and select **Ban**.
-2. Choose the duration, enter the reason and confirm. A player who is online gets
-   disconnected first. See [Banning a player](accounts.md#banning-a-player).
+1. Open the account on the [Accounts page](accounts.md) with **Edit** and select
+   **Ban**.
+2. Choose the duration, enter the reason and confirm. A player who is online
+   gets disconnected first. See
+   [Banning a player](accounts.md#banning-a-player).
 
 ## Make somebody a game master
 

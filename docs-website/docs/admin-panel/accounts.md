@@ -40,15 +40,17 @@ The state of an account decides how it is treated when it logs in:
 
 ## Banning a player
 
-**Ban** at the bottom of the edit page of an account opens its ban page. Choose a **duration** — 1, 6 or 24
-hours, 3, 7 or 30 days, a custom end (in UTC) or **permanent** — enter the
-**reason** and confirm. A player who is online or offline leveling gets
-disconnected first, so the ban can't be overwritten by the running game session.
+**Ban** at the bottom of the edit page of an account opens its ban page. Choose
+a **duration** — 1, 6 or 24 hours, 3, 7 or 30 days, a custom end (in UTC) or
+**permanent** — enter the **reason** and confirm. A player who is online or
+offline leveling gets disconnected first, so the ban can't be overwritten by the
+running game session.
 
 ![Ban page of an account](/img/admin-panel/account-ban.png)
 
 A temporary ban ends on its own: the first login after its end succeeds and sets
-the state back to `Normal`. **Unban** lifts a ban earlier; it needs a reason, too.
+the state back to `Normal`. **Unban** lifts a ban earlier; it needs a reason,
+too.
 
 The ban page and the edit page of the account show the end, the reason and who
 banned the account. **Banned accounts** above the account list shows all bans:
@@ -56,8 +58,8 @@ first the temporary ones by their end, then the permanent ones.
 
 ![Banned accounts](/img/admin-panel/banned-accounts.png)
 
-Bans by the chat commands `/banacc` and `/banchar` and by the speed hack detection
-have no end. They also record who issued them.
+Bans by the chat commands `/banacc` and `/banchar` and by the speed hack
+detection have no end. They also record who issued them.
 
 ## Editing an account
 
