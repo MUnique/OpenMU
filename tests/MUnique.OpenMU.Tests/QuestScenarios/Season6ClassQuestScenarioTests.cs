@@ -136,7 +136,7 @@ public class Season6ClassQuestScenarioTests
 
     /// <summary>
     /// A blade knight brings the evidence of strength, infiltrates the barracks of Balgass and enters the darkness zone,
-    /// and becomes a blade master.
+    /// and becomes a blade master. Without entering the game again, it gains its first master levels.
     /// </summary>
     [Test]
     public async ValueTask BladeKnightBecomesBladeMasterAsync()
@@ -171,6 +171,19 @@ public class Season6ClassQuestScenarioTests
         Assert.That(scenario.Character.CharacterClass?.Number, Is.EqualTo((byte)CharacterClassNumber.BladeMaster));
         Assert.That(GetQuestRewards(scenario).Select(p => p.Reward), Does.Contain(LegacyQuestReward.QuestRewardType.CharacterEvolutionSecondToThird));
         Assert.That(scenario.Player.Money, Is.Zero);
+
+        // The new blade master stays in the game, and gains one point for each of its master levels.
+        var masterExperienceTable = scenario.GameContext.MasterExperienceTable;
+        for (var level = 1; level <= 3; level++)
+        {
+            await scenario.Player.AddMasterExperienceAsync(int.MaxValue, null).ConfigureAwait(false);
+            Assert.That(scenario.Player.Attributes![Stats.MasterLevel], Is.EqualTo(level));
+            Assert.That(scenario.Character.Attributes.Single(a => a.Definition == Stats.MasterLevel).Value, Is.EqualTo(level), "The master level is saved with the character.");
+            Assert.That(scenario.Character.MasterExperience, Is.EqualTo(masterExperienceTable[level]));
+            Assert.That(scenario.Character.MasterLevelUpPoints, Is.EqualTo(level));
+        }
+
+        Assert.That(scenario.Player.Attributes![Stats.TotalLevel], Is.EqualTo(400 + 3));
     }
 
     /// <summary>

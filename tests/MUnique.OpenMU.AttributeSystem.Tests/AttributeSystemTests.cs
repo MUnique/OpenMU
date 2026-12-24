@@ -329,6 +329,62 @@ public class AttributeSystemTests
         Assert.That(eventCalled, Is.False);
     }
 
+    /// <summary>
+    /// Tests if a stat attribute can be added when a relationship already created a placeholder for it,
+    /// e.g. the Master Level which the Total Level of every class refers to. It has to keep its value, and
+    /// the relationship has to follow it.
+    /// </summary>
+    [Test]
+    public void AddedStatAttributeReplacesPlaceholderOfRelationship()
+    {
+        this._relationShips.Add(new AttributeRelationship(this._attributeAchained, 1, this._attributeA));
+        var system = this.CreateAttributeSystem();
+        Assert.That(system[this._attributeAchained], Is.EqualTo(0));
+
+        var added = system.TryAddStatAttribute(new StatAttribute(this._attributeA, 0));
+        system[this._attributeA]++;
+        system[this._attributeA]++;
+
+        Assert.That(added, Is.True);
+        Assert.That(system[this._attributeA], Is.EqualTo(2));
+        Assert.That(system[this._attributeAchained], Is.EqualTo(2));
+    }
+
+    /// <summary>
+    /// Tests if adding a stat attribute doesn't discard an attribute which already has elements.
+    /// </summary>
+    [Test]
+    public void AddedStatAttributeKeepsComposedAttribute()
+    {
+        var system = this.CreateAttributeSystem();
+        system.AddElement(new SimpleElement { Value = 5 }, this._attributeA);
+
+        var added = system.TryAddStatAttribute(new StatAttribute(this._attributeA, 1));
+
+        Assert.That(added, Is.False);
+        Assert.That(system[this._attributeA], Is.EqualTo(5));
+    }
+
+    /// <summary>
+    /// Tests if a disposed system no longer follows a stat attribute which was added after its construction.
+    /// </summary>
+    [Test]
+    public void DisposedSystemIgnoresChangesOfLaterAddedStatAttribute()
+    {
+        this._relationShips.Add(new AttributeRelationship(this._attributeAchained, 1, this._attributeA));
+        var system = this.CreateAttributeSystem();
+        var placeholder = system.GetOrCreateAttribute(this._attributeA);
+        var statAttribute = new StatAttribute(this._attributeA, 1);
+        system.TryAddStatAttribute(statAttribute);
+        var eventCalled = false;
+        placeholder.ValueChanged += (_, _) => eventCalled = true;
+
+        system.Dispose();
+        statAttribute.Value = 2;
+
+        Assert.That(eventCalled, Is.False);
+    }
+
     private AttributeSystem CreateAttributeSystem()
     {
         return new(this._statAttributes, this._baseAttributes, this._relationShips);
