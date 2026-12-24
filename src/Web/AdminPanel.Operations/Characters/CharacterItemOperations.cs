@@ -58,7 +58,12 @@ public sealed class CharacterItemOperations(OfflineCharacterEditor editor)
         => configuration.Items.FirstOrDefault(d => d.Group == group && d.Number == number)
            ?? throw new AdminOperationException($"There is no item {number} in group {group}.", AdminOperationErrorKind.InvalidInput);
 
-    private static async ValueTask<CharacterChange> PrepareItemsAsync(CharacterEdit edit, IReadOnlyList<CharacterItemRequest> requests, bool vault)
+    /// <summary>Checks whether several items fit into a storage.</summary>
+    /// <param name="edit">The character.</param>
+    /// <param name="requests">The items.</param>
+    /// <param name="vault">Whether to use the account vault instead of the bag.</param>
+    /// <returns>The change which adds the items.</returns>
+    internal static async ValueTask<CharacterChange> PrepareItemsAsync(CharacterEdit edit, IReadOnlyList<CharacterItemRequest> requests, bool vault)
     {
         if (requests.Count is 0 or > MaximumRequests || requests.Any(r => r.Count is < 1 or > CharacterItemRequest.MaximumCount))
         {

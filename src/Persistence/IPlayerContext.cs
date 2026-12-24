@@ -314,6 +314,20 @@ public interface IPlayerContext : IContext
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Finds characters and accounts by their names without loading the accounts. The case of the names is ignored, so
+    /// that several results are possible for one name.
+    /// </summary>
+    /// <param name="names">The names.</param>
+    /// <param name="areLoginNames">If set to <c>true</c>, the names are login names, and all characters of these accounts are returned;
+    /// an account without characters is returned as well. Otherwise, they are names of characters.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The found characters.</returns>
+    ValueTask<IReadOnlyList<AccountCharacter>> FindAccountCharactersAsync(
+        IReadOnlyCollection<string> names,
+        bool areLoginNames,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets the links of accounts to users of an external service.
     /// </summary>
     /// <param name="provider">The name of the external service, e.g. <c>discord</c>.</param>

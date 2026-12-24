@@ -33,6 +33,9 @@ public class AdminPanelContext : DbContext
     /// <summary>Gets or sets the administrative audit trail.</summary>
     public DbSet<AdminAuditEntry> AdminAuditEntries { get; set; } = null!;
 
+    /// <summary>Gets or sets the deliveries of the compensation campaigns.</summary>
+    public DbSet<CompensationDelivery> CompensationDeliveries { get; set; } = null!;
+
     /// <inheritdoc />
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
     {
@@ -88,6 +91,20 @@ public class AdminPanelContext : DbContext
             entity.Property(e => e.ResultJson).IsRequired().HasMaxLength(16384);
             entity.Property(e => e.Outcome).IsRequired().HasMaxLength(32);
             entity.HasIndex(e => new { e.StartedAt, e.Id });
+        });
+
+        modelBuilder.Entity<CompensationDelivery>(entity =>
+        {
+            entity.ToTable(nameof(CompensationDelivery), SchemaNames.AdminPanel);
+            entity.HasKey(d => d.Id);
+            entity.Property(d => d.Campaign).IsRequired().HasMaxLength(100);
+            entity.Property(d => d.CampaignKey).IsRequired().HasMaxLength(100);
+            entity.Property(d => d.RecipientName).IsRequired().HasMaxLength(20);
+            entity.Property(d => d.GiftJson).IsRequired().HasMaxLength(2000);
+            entity.Property(d => d.SentBy).IsRequired().HasMaxLength(200);
+            entity.Property(d => d.Outcome).HasConversion<string>().IsRequired().HasMaxLength(16);
+            entity.Property(d => d.Message).HasMaxLength(500);
+            entity.HasIndex(d => new { d.CampaignKey, d.RecipientId }).IsUnique();
         });
 
         // The applications, authorizations and tokens of the OAuth authorization server,

@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Characters;
+using MUnique.OpenMU.Web.AdminPanel.Operations.Compensation;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Guilds;
 using MUnique.OpenMU.Web.AdminPanel.Operations.ItemExchange;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Website;
@@ -47,6 +48,9 @@ public static class AdminOperationsExtensions
         services.TryAddScoped<IAdminOperationContext, UnconfiguredAdminOperationContext>();
         services.TryAddScoped<IEffectTimeDefaultsSource, UnconfiguredEffectTimeDefaultsSource>();
         services.TryAddSingleton<IAdminAuditRepository, UnconfiguredAdminAuditRepository>();
+        services.TryAddSingleton<ICompensationRepository, UnconfiguredCompensationRepository>();
+        services.AddScoped<CompensationSender>();
+        services.AddScoped<CompensationOperations>();
         services.TryAddSingleton<AdminWriteSettings>();
         services.TryAddSingleton<AdminAuditSettings>();
         services.TryAddSingleton<AdminLogAccess>();

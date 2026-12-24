@@ -508,6 +508,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Allow retry.
+        /// </summary>
+        public static string AllowRetry {
+            get {
+                return ResourceManager.GetString("AllowRetry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Applies to all shown effects. The changes are stored after saving..
         /// </summary>
         public static string AllShownEffectsHint {
@@ -522,6 +531,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string AllWarpSettings {
             get {
                 return ResourceManager.GetString("AllWarpSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Amount per recipient.
+        /// </summary>
+        public static string AmountPerRecipient {
+            get {
+                return ResourceManager.GetString("AmountPerRecipient", resourceCulture);
             }
         }
         
@@ -1269,6 +1287,33 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string BySource {
             get {
                 return ResourceManager.GetString("BySource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Campaign.
+        /// </summary>
+        public static string Campaign {
+            get {
+                return ResourceManager.GetString("Campaign", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nobody gets the gift of a campaign twice. Use the same name to repeat a campaign for missing recipients, and a new name for another gift.
+        /// </summary>
+        public static string CampaignHint {
+            get {
+                return ResourceManager.GetString("CampaignHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Campaigns.
+        /// </summary>
+        public static string Campaigns {
+            get {
+                return ResourceManager.GetString("Campaigns", resourceCulture);
             }
         }
         
@@ -2983,6 +3028,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Character names.
+        /// </summary>
+        public static string CharacterNames {
+            get {
+                return ResourceManager.GetString("CharacterNames", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to There is no character with the name "{0}".
         /// </summary>
         public static string CharacterNotFound {
@@ -3037,6 +3091,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Check recipients.
+        /// </summary>
+        public static string CheckRecipients {
+            get {
+                return ResourceManager.GetString("CheckRecipients", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Clear.
         /// </summary>
         public static string ClearPackets {
@@ -3078,6 +3141,42 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string CommandUsage {
             get {
                 return ResourceManager.GetString("CommandUsage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Compensation.
+        /// </summary>
+        public static string Compensation {
+            get {
+                return ResourceManager.GetString("Compensation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Send zen, an item or coins to many players at once, no matter if they're online.
+        /// </summary>
+        public static string CompensationDescription {
+            get {
+                return ResourceManager.GetString("CompensationDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Result.
+        /// </summary>
+        public static string CompensationResult {
+            get {
+                return ResourceManager.GetString("CompensationResult", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Review.
+        /// </summary>
+        public static string CompensationReview {
+            get {
+                return ResourceManager.GetString("CompensationReview", resourceCulture);
             }
         }
         
@@ -6478,6 +6577,60 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Gift.
+        /// </summary>
+        public static string Gift {
+            get {
+                return ResourceManager.GetString("Gift", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Already sent.
+        /// </summary>
+        public static string GiftAlreadyHandled {
+            get {
+                return ResourceManager.GetString("GiftAlreadyHandled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delivered.
+        /// </summary>
+        public static string GiftDelivered {
+            get {
+                return ResourceManager.GetString("GiftDelivered", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not delivered.
+        /// </summary>
+        public static string GiftFailed {
+            get {
+                return ResourceManager.GetString("GiftFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ready.
+        /// </summary>
+        public static string GiftReady {
+            get {
+                return ResourceManager.GetString("GiftReady", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unclear.
+        /// </summary>
+        public static string GiftUnclear {
+            get {
+                return ResourceManager.GetString("GiftUnclear", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Give item.
         /// </summary>
         public static string GiveItem {
@@ -6573,6 +6726,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string HarmonyOption {
             get {
                 return ResourceManager.GetString("HarmonyOption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Has the gift.
+        /// </summary>
+        public static string HasGift {
+            get {
+                return ResourceManager.GetString("HasGift", resourceCulture);
             }
         }
         
@@ -6681,6 +6843,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string InitializingGameServerInfo {
             get {
                 return ResourceManager.GetString("InitializingGameServerInfo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Insert online characters.
+        /// </summary>
+        public static string InsertOnlineCharacters {
+            get {
+                return ResourceManager.GetString("InsertOnlineCharacters", resourceCulture);
             }
         }
         
@@ -7023,6 +7194,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string LastLogin {
             get {
                 return ResourceManager.GetString("LastLogin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last sent.
+        /// </summary>
+        public static string LastSent {
+            get {
+                return ResourceManager.GetString("LastSent", resourceCulture);
             }
         }
         
@@ -7419,6 +7599,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string LoginName {
             get {
                 return ResourceManager.GetString("LoginName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Login names.
+        /// </summary>
+        public static string LoginNames {
+            get {
+                return ResourceManager.GetString("LoginNames", resourceCulture);
             }
         }
         
@@ -7932,6 +8121,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string NoBannedAccounts {
             get {
                 return ResourceManager.GetString("NoBannedAccounts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nobody is in the game.
+        /// </summary>
+        public static string NobodyOnline {
+            get {
+                return ResourceManager.GetString("NobodyOnline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing was sent yet.
+        /// </summary>
+        public static string NoCampaigns {
+            get {
+                return ResourceManager.GetString("NoCampaigns", resourceCulture);
             }
         }
         
@@ -8980,11 +9187,74 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Reason.
+        /// </summary>
+        public static string Reason {
+            get {
+                return ResourceManager.GetString("Reason", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Recipe.
         /// </summary>
         public static string Recipe {
             get {
                 return ResourceManager.GetString("Recipe", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Recipient.
+        /// </summary>
+        public static string Recipient {
+            get {
+                return ResourceManager.GetString("Recipient", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ambiguous: check upper and lower case.
+        /// </summary>
+        public static string RecipientAmbiguous {
+            get {
+                return ResourceManager.GetString("RecipientAmbiguous", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not found.
+        /// </summary>
+        public static string RecipientNotFound {
+            get {
+                return ResourceManager.GetString("RecipientNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Recipients.
+        /// </summary>
+        public static string Recipients {
+            get {
+                return ResourceManager.GetString("Recipients", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One name per line, or separated by commas or spaces. The character which is in the game gets the gift, otherwise the one with the most experience.
+        /// </summary>
+        public static string RecipientsAccountHint {
+            get {
+                return ResourceManager.GetString("RecipientsAccountHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to One name per line, or separated by commas or spaces. Zen and items go to the inventory of the character, coins to its account.
+        /// </summary>
+        public static string RecipientsHint {
+            get {
+                return ResourceManager.GetString("RecipientsHint", resourceCulture);
             }
         }
         
@@ -9718,11 +9988,29 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Send {0} to {1} recipients.
+        /// </summary>
+        public static string SendGiftTo {
+            get {
+                return ResourceManager.GetString("SendGiftTo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} of {1} effects send their time..
         /// </summary>
         public static string SendingCountFormat {
             get {
                 return ResourceManager.GetString("SendingCountFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The gifts are being sent. Keep this page open.
+        /// </summary>
+        public static string SendingGifts {
+            get {
+                return ResourceManager.GetString("SendingGifts", resourceCulture);
             }
         }
         
@@ -10074,6 +10362,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string StartQuest {
             get {
                 return ResourceManager.GetString("StartQuest", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Status.
+        /// </summary>
+        public static string Status {
+            get {
+                return ResourceManager.GetString("Status", resourceCulture);
             }
         }
         
@@ -10859,5 +11156,14 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
                 return ResourceManager.GetString("InitialItemsCantExpire", resourceCulture);
             }
         }
+        /// <summary>
+        ///   Looks up a localized string similar to Zen.
+        /// </summary>
+        public static string Zen {
+            get {
+                return ResourceManager.GetString("Zen", resourceCulture);
+            }
+        }
+        
     }
 }

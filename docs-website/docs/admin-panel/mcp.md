@@ -509,6 +509,7 @@ it does not restart servers automatically.
 | `guilds_join_alliance`, `guilds_leave_alliance`, `guilds_set_rivalry`, `guilds_disband` | Change alliances and rivalries, disband a guild (administrators only) |
 | `characters_reset_stats`, `characters_set_skill`, `characters_reset_master_skills` | Return stat points, learn/forget skills, reset the master skill tree |
 | `characters_set_quest_state`, `characters_evolve_class` | Change the state of a quest, evolve a character to its next class |
+| `compensation_campaigns`, `compensation_deliveries`, `compensation_send`, `compensation_resolve` | Send a gift to [many characters or accounts](compensation.md) at once (administrators only) |
 | `audit_revert` | Preview restoration of a successful configuration change |
 
 Use `config_describe` to find exact field names and the `writable` flag. A

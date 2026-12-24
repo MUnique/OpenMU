@@ -1681,6 +1681,233 @@
     }
   },
   {
+    "Name": "compensation_campaigns",
+    "InputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "compensation_deliveries",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "campaign": {
+          "description": "Name of the campaign.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "campaign"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "compensation_resolve",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "deliveryId": {
+          "description": "Identifier from compensation_deliveries.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "wasDelivered": {
+          "description": "True if the recipient has the gift; false allows to send it again.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "deliveryId",
+        "wasDelivered"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "compensation_send",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "campaign": {
+          "description": "Name of the campaign, at most 100 characters.",
+          "type": "string"
+        },
+        "recipients": {
+          "description": "Names of the recipients.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "giftType": {
+          "description": "Type of the gift. Zen and items go to a character, coins to its account.",
+          "type": "string",
+          "enum": [
+            "Zen",
+            "Item",
+            "WCoinC",
+            "WCoinP",
+            "GoblinPoints"
+          ]
+        },
+        "areLoginNames": {
+          "description": "True for login names, false for character names.",
+          "type": "boolean",
+          "default": false
+        },
+        "amount": {
+          "description": "Amount of zen or coins.",
+          "type": "integer",
+          "default": 0
+        },
+        "item": {
+          "description": "Item group, number, level and configured options.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "group": {
+              "type": "integer"
+            },
+            "number": {
+              "type": "integer"
+            },
+            "level": {
+              "type": "integer",
+              "default": 0
+            },
+            "skill": {
+              "type": "boolean",
+              "default": false
+            },
+            "luck": {
+              "type": "boolean",
+              "default": false
+            },
+            "optionLevel": {
+              "type": "integer",
+              "default": 0
+            },
+            "excellentOptions": {
+              "type": "integer",
+              "default": 0
+            },
+            "ancientSet": {
+              "type": "integer",
+              "default": 0
+            },
+            "ancientBonusLevel": {
+              "type": "integer",
+              "default": 1
+            },
+            "harmonyOption": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "default": null
+            },
+            "harmonyLevel": {
+              "type": "integer",
+              "default": 0
+            },
+            "sockets": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "element": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "default": 1
+                  }
+                },
+                "required": [
+                  "element",
+                  "number"
+                ]
+              },
+              "default": null
+            }
+          },
+          "required": [
+            "group",
+            "number"
+          ],
+          "default": null
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "campaign",
+        "recipients",
+        "giftType"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
     "Name": "config_create",
     "InputSchema": {
       "type": "object",
