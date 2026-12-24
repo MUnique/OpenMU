@@ -3898,4 +3898,7 @@
   <data name="ItemsWithIncompleteOptions" xml:space="preserve">
     <value>{0:N0} items of players have an option which doesn't exist anymore. They can't be compared with others.</value>
   </data>
+  <data name="EconomyCountedAt" xml:space="preserve">
+    <value>Counted on {0:g} (UTC)</value>
+  </data>
 </root>

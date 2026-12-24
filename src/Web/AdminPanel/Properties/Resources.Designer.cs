@@ -5965,6 +5965,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Counted on {0:g} (UTC).
+        /// </summary>
+        public static string EconomyCountedAt {
+            get {
+                return ResourceManager.GetString("EconomyCountedAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The zen and items of all players, as they were last saved. Bots and template accounts are left out.
         /// </summary>
         public static string EconomyDescription {

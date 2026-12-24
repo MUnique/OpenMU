@@ -140,6 +140,10 @@ else if (this.View == DuplicatesView)
 else if (this._census is { } census)
 {
     <UnreadableItemsHint Items="@census.Unreadable" />
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+        <span class="text-body-secondary" id="counted-at">@string.Format(CultureInfo.CurrentCulture, Resources.EconomyCountedAt, census.CountedAt)</span>
+        <button id="refresh" type="button" class="btn btn-sm btn-outline-secondary" disabled="@this._isProcessing" @onclick="@this.RefreshCensusAsync">@Resources.Refresh</button>
+    </div>
     <div class="row g-3 mb-4" id="census">
         <div class="col-sm-4">
             <div class="card h-100"><div class="card-body">

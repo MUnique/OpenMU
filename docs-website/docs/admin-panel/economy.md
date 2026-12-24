@@ -21,7 +21,10 @@ and templates are left out. Nothing is changed.
   Items which wait for space in the inventory are included.
 - The **trend** shows the total zen or one of the jewels. The server counts once
   a day (UTC) while the admin panel is running, so a day on which it was off has
-  no value. The last value is always the current one.
+  no value. The last value is always the shown count.
+
+Counting reads all items, so a count is kept for up to an hour. The page shows
+its time (UTC). *Refresh* counts again.
 
 ## Who has this item?
 

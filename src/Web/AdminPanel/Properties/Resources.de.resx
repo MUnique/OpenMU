@@ -3727,4 +3727,7 @@
   <data name="ItemsWithIncompleteOptions" xml:space="preserve">
     <value>{0:N0} Gegenstände von Spielern haben eine Option, die es nicht mehr gibt. Sie können nicht mit anderen verglichen werden.</value>
   </data>
+  <data name="EconomyCountedAt" xml:space="preserve">
+    <value>Gezählt am {0:g} (UTC)</value>
+  </data>
 </root>

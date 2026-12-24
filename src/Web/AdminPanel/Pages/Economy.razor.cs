@@ -21,6 +21,7 @@ public partial class Economy : ComponentBase
     private const string ItemsView = "items";
     private const string DuplicatesView = "duplicates";
     private const int PageSize = 50;
+    private const int MaximumGroups = 100;
     private static readonly int[] Periods = [30, 90, 365];
 
     private EconomyCensus? _census;
@@ -73,14 +74,14 @@ public partial class Economy : ComponentBase
             var values = this._trend.Where(point => point.Date != today)
                 .Select(point => (point.Date, Value: this._measure.Length == 0 ? point.InventoryZen + point.VaultZen : point.Jewels.TryGetValue(this._measure, out var pieces) ? pieces : (long?)null))
                 .Where(point => point.Value is not null)
-                .Select(point => (point.Date, point.Value!.Value))
+                .Select(point => (point.Date, Value: point.Value!.Value))
                 .ToList();
             if (this._census is { } current)
             {
                 values.Add((today, this._measure.Length == 0 ? current.InventoryZen + current.VaultZen : current.Jewels.First(jewel => EconomyCounter.GetKey(jewel.Group, jewel.Number) == this._measure).Pieces));
             }
 
-            return values;
+            return values.OrderBy(value => value.Date).ToList();
         }
     }
 
@@ -90,7 +91,7 @@ public partial class Economy : ComponentBase
         // Operations need an interactive circuit, so nothing can be loaded while the page is prerendered.
         if (this.IsCensus && this._census is null && !this._isProcessing && !this._hasFailed)
         {
-            await this.RunAsync(this.LoadCensusAsync).ConfigureAwait(true);
+            await this.RunAsync(() => this.LoadCensusAsync(false)).ConfigureAwait(true);
             this._hasFailed = this._census is null;
             this.StateHasChanged();
         }
@@ -98,13 +99,17 @@ public partial class Economy : ComponentBase
 
     private static string Format(long value) => value.ToString("N0", CultureInfo.CurrentCulture);
 
-    private async Task LoadCensusAsync()
+    private async Task LoadCensusAsync(bool refresh)
     {
         this.StateHasChanged();
-        var census = await this.Operations.GetCensusAsync(default).ConfigureAwait(true);
+        this._census = await this.Operations.GetCensusAsync(refresh, default).ConfigureAwait(true);
+
+        // The count is shown even if the trend can't be loaded.
+        this.StateHasChanged();
         this._trend = await this.Operations.GetTrendAsync(this._days, default).ConfigureAwait(true);
-        this._census = census;
     }
+
+    private Task RefreshCensusAsync() => this.RunAsync(() => this.LoadCensusAsync(true));
 
     private Task ChangeDaysAsync(int days) => this.RunAsync(async () =>
     {
@@ -112,7 +117,7 @@ public partial class Economy : ComponentBase
         this._trend = await this.Operations.GetTrendAsync(days, default).ConfigureAwait(true);
     });
 
-    private async Task SearchAsync(string text)
+    private Task SearchAsync(string text) => this.TryAsync(async () =>
     {
         this._search = text;
         var matches = string.IsNullOrWhiteSpace(text) ? null : await this.Items.FindItemsAsync(text, default).ConfigureAwait(true);
@@ -122,7 +127,7 @@ public partial class Economy : ComponentBase
         {
             this._matches = matches;
         }
-    }
+    });
 
     private Task SelectItemAsync(ItemChoices item)
     {
@@ -148,7 +153,7 @@ public partial class Economy : ComponentBase
     private Task ScanAsync() => this.RunAsync(async () =>
     {
         this._duplicates = null;
-        this._duplicates = await this.Operations.FindDuplicatesAsync(this._minimumOptions, default).ConfigureAwait(true);
+        this._duplicates = await this.Operations.FindDuplicatesAsync(this._minimumOptions, 0, MaximumGroups, default).ConfigureAwait(true);
     });
 
     private async Task RunAsync(Func<Task> action)
@@ -159,6 +164,12 @@ public partial class Economy : ComponentBase
         }
 
         this._isProcessing = true;
+        await this.TryAsync(action).ConfigureAwait(true);
+        this._isProcessing = false;
+    }
+
+    private async Task TryAsync(Func<Task> action)
+    {
         try
         {
             await action().ConfigureAwait(true);
@@ -171,10 +182,6 @@ public partial class Economy : ComponentBase
         {
             this.Logger.LogError(ex, "An unexpected error occurred on the economy page.");
             this.ToastService.ShowError(string.Format(CultureInfo.CurrentCulture, Resources.UnexpectedErrorOccurred, ex.Message));
-        }
-        finally
-        {
-            this._isProcessing = false;
         }
     }
 }

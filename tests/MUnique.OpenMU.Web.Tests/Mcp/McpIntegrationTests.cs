@@ -133,7 +133,7 @@ public sealed class McpIntegrationTests : System.IDisposable
         economy.Setup(e => e.CountAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(new EconomyCount(1, 2, 1, 1, [], new UnreadableItems(0, 0, 0)));
         economy.Setup(e => e.GetSamplesAsync(It.IsAny<DateOnly>(), It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync([]);
         economy.Setup(e => e.FindItemsAsync(It.IsAny<Guid>(), It.IsAny<byte>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(new StoredItemPage([], 0, 0));
-        economy.Setup(e => e.FindDuplicatesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(new DuplicateScan([], [], 0, new UnreadableItems(0, 0, 0)));
+        economy.Setup(e => e.FindDuplicatesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(new DuplicateScan([], [], 0, new UnreadableItems(0, 0, 0)));
         builder.Services.AddSingleton(economy.Object);
         builder.Services.AddSingleton(services => new PlugInManager([], Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, null, new ByDataSourceReferenceHandler(services.GetRequiredService<IDataSource<GameConfiguration>>())));
         this._app = builder.Build();
