@@ -48,7 +48,8 @@ another gift.
 A delivery is **unclear** when the server stopped or a game server didn't answer
 in the middle of it. It isn't repeated automatically. Check whether the player
 has the gift, and then choose **Has the gift** or **Allow retry**. This is
-possible five minutes after the attempt.
+possible five minutes after the attempt. It's also unclear when the connection to
+the database is lost while the delivery is prepared; nothing was sent then.
 
 Each batch gets an entry in the [audit history](logs-and-monitoring.md).
 
