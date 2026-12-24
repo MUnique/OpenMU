@@ -59,7 +59,7 @@ public class GuildChangePublisher : IGuildChangePublisher
     }
 
     /// <inheritdoc />
-    public async ValueTask<bool> AssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status)
+    public async ValueTask<bool> TryAssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status)
     {
         try
         {
@@ -75,6 +75,13 @@ public class GuildChangePublisher : IGuildChangePublisher
             this._logger.LogWarning(ex, "Game server {ServerId} didn't confirm the guild assignment of a player. It's published instead.", serverId);
         }
 
+        await this.AssignGuildToPlayerAsync(serverId, characterName, status).ConfigureAwait(false);
+        return true;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask AssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status)
+    {
         try
         {
             // It's published to all game servers, and the one which hosts the player handles it.
@@ -84,8 +91,6 @@ public class GuildChangePublisher : IGuildChangePublisher
         {
             this._logger.LogError(ex, nameof(this.AssignGuildToPlayerAsync));
         }
-
-        return true;
     }
 
     /// <inheritdoc />

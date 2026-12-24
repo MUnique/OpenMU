@@ -179,45 +179,9 @@ public partial class GuildServer : IGuildServer
     /// <inheritdoc/>
     public async ValueTask CreateGuildMemberAsync(uint guildId, Guid characterId, string characterName, GuildPosition role, byte serverId)
     {
-        GuildMember? createdMember = null;
-        try
+        if (await this.CreateGuildMemberCoreAsync(guildId, characterId, characterName, role, serverId).ConfigureAwait(false))
         {
-            if (this._guildDictionary.TryGetValue(guildId, out var guild))
-            {
-                if (guild.Members.ContainsKey(characterId))
-                {
-                    this._logger.LogWarning("Guildmember already exists: {0}", characterName);
-                    return;
-                }
-
-                var guildMember = guild.DatabaseContext.CreateNew<GuildMember>();
-                guildMember.Id = characterId;
-                guildMember.Status = role;
-                guildMember.GuildId = guild.Guild.Id;
-                guild.Guild.Members.Add(guildMember);
-                createdMember = guildMember;
-
-                await guild.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
-                guild.Members.Add(characterId, new GuildListEntry { PlayerName = characterName, PlayerPosition = guildMember.Status, ServerId = serverId });
-                if (serverId != OfflineServerId
-                    && !await this._changePublisher.AssignGuildToPlayerAsync(serverId, characterName, new GuildMemberStatus(guildId, guildMember.Status)).ConfigureAwait(false))
-                {
-                    // The player left the game in the meantime. Because it had no guild yet, its game server doesn't report that to us.
-                    guild.SetServerId(characterId, OfflineServerId);
-                }
-            }
-        }
-        catch (Exception ex)
-        {
-            this._logger.LogError(ex, "Error when creating a guild member.");
-            if (createdMember is not null
-                && this._guildDictionary.TryGetValue(guildId, out var guild)
-                && !guild.Members.ContainsKey(characterId))
-            {
-                // Otherwise, every later save of this guild would try to add the member again.
-                guild.Guild.Members.Remove(createdMember);
-                guild.DatabaseContext.Detach(createdMember);
-            }
+            await this.AssignNewMemberAsync(guildId, characterId, characterName, role, serverId).ConfigureAwait(false);
         }
     }
 
@@ -651,6 +615,82 @@ public partial class GuildServer : IGuildServer
         await this.PublishRivalryChangesAsync(previousRivalries).ConfigureAwait(false);
     }
 
+    private async ValueTask<bool> CreateGuildMemberCoreAsync(uint guildId, Guid characterId, string characterName, GuildPosition role, byte serverId)
+    {
+        GuildMember? createdMember = null;
+        try
+        {
+            if (this._guildDictionary.TryGetValue(guildId, out var guild))
+            {
+                if (guild.Members.ContainsKey(characterId))
+                {
+                    this._logger.LogWarning("Guildmember already exists: {0}", characterName);
+                    return false;
+                }
+
+                var guildMember = guild.DatabaseContext.CreateNew<GuildMember>();
+                guildMember.Id = characterId;
+                guildMember.Status = role;
+                guildMember.GuildId = guild.Guild.Id;
+                guild.Guild.Members.Add(guildMember);
+                createdMember = guildMember;
+
+                await guild.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+                guild.Members.Add(characterId, new GuildListEntry { PlayerName = characterName, PlayerPosition = guildMember.Status, ServerId = serverId });
+                return true;
+            }
+        }
+        catch (Exception ex)
+        {
+            this._logger.LogError(ex, "Error when creating a guild member.");
+            if (createdMember is not null
+                && this._guildDictionary.TryGetValue(guildId, out var guild)
+                && !guild.Members.ContainsKey(characterId))
+            {
+                // Otherwise, every later save of this guild would try to add the member again.
+                guild.Guild.Members.Remove(createdMember);
+                guild.DatabaseContext.Detach(createdMember);
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Tells the game server about the guild of a new member. It must not be called while the lock is held, because it
+    /// waits for the game server.
+    /// </summary>
+    private async ValueTask AssignNewMemberAsync(uint guildId, Guid characterId, string characterName, GuildPosition role, byte serverId)
+    {
+        if (serverId == OfflineServerId)
+        {
+            return;
+        }
+
+        try
+        {
+            if (await this._changePublisher.TryAssignGuildToPlayerAsync(serverId, characterName, new GuildMemberStatus(guildId, role)).ConfigureAwait(false))
+            {
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            this._logger.LogError(ex, "Error when assigning guild {GuildId} to its new member {CharacterId}.", guildId, characterId);
+            return;
+        }
+
+        // The player left the game in the meantime. Because it had no guild yet, its game server doesn't report that to us.
+        using var relationshipLock = await this._relationshipChangeLock.LockAsync().ConfigureAwait(false);
+        if (this._guildDictionary.TryGetValue(guildId, out var guild)
+            && guild.Members.TryGetValue(characterId, out var entry)
+            && entry.ServerId == serverId)
+        {
+            guild.SetServerId(characterId, OfflineServerId);
+            await this.UnloadUnusedGuildCoreAsync(guild).ConfigureAwait(false);
+        }
+    }
+
     private async ValueTask<bool> RemoveMemberAsync(GuildContainer guild, Guid characterId)
     {
         if (guild.Guild.Members.FirstOrDefault(m => m.Id == characterId) is { } guildMember)
@@ -940,9 +980,17 @@ public partial class GuildServer : IGuildServer
     /// by player interaction.
     /// </summary>
     /// <param name="guildContainer">The container of the guild which should be deleted.</param>
-    private async ValueTask DeleteGuildCoreAsync(GuildContainer guildContainer)
+    /// <returns><c>true</c>, if the guild was deleted; <c>false</c>, if a rival couldn't be saved and the guild stays as it is.</returns>
+    private async ValueTask<bool> DeleteGuildCoreAsync(GuildContainer guildContainer)
     {
         var previousRivalries = this.GetRivalGuildPairs();
+
+        // It's done first, so that nothing else changed yet when it fails.
+        if (!await this.RemoveHostilitiesAgainstCoreAsync(guildContainer).ConfigureAwait(false))
+        {
+            await this.PublishRivalryChangesAsync(previousRivalries).ConfigureAwait(false);
+            return false;
+        }
 
         // If this guild is alliance master, disband the alliance first
         if (IsAllianceMaster(guildContainer.Guild))
@@ -954,7 +1002,6 @@ public partial class GuildServer : IGuildServer
             await this.RemoveAllianceCoreAsync(guildContainer.Id).ConfigureAwait(false);
         }
 
-        await this.RemoveHostilitiesAgainstCoreAsync(guildContainer).ConfigureAwait(false);
         await guildContainer.DatabaseContext.DeleteAsync(guildContainer.Guild).ConfigureAwait(false);
         await guildContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
         this.RemoveGuildContainer(guildContainer);
@@ -963,9 +1010,10 @@ public partial class GuildServer : IGuildServer
         await this._changePublisher.GuildDeletedAsync(guildContainer.Id).ConfigureAwait(false);
 
         // TODO: Inform game servers that a guild war ended.
+        return true;
     }
 
-    private async ValueTask RemoveHostilitiesAgainstCoreAsync(GuildContainer guildContainer)
+    private async ValueTask<bool> RemoveHostilitiesAgainstCoreAsync(GuildContainer guildContainer)
     {
         // The database would only clear its own reference: a loaded rival would keep it and couldn't get another rival.
         var rivalIds = await guildContainer.DatabaseContext.GetHostileGuildIdsAsync(guildContainer.Guild.Id).ConfigureAwait(false);
@@ -976,10 +1024,33 @@ public partial class GuildServer : IGuildServer
                 continue;
             }
 
+            var hostility = rival.Guild.Hostility;
             rival.Guild.Hostility = null;
-            await rival.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+            var isSaved = false;
+            try
+            {
+                isSaved = await rival.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                this._logger.LogError(ex, "Error when removing the hostility of guild {RivalId} against guild {GuildId}.", rival.Id, guildContainer.Id);
+            }
+
+            if (!isSaved)
+            {
+                // Otherwise, the next save of the rival would silently remove the hostility.
+                rival.Guild.Hostility = hostility;
+                this._logger.LogWarning("Guild {GuildId} isn't deleted, because the hostility of guild {RivalId} against it couldn't be removed.", guildContainer.Id, rival.Id);
+            }
+
             await this.UnloadUnusedGuildCoreAsync(rival).ConfigureAwait(false);
+            if (!isSaved)
+            {
+                return false;
+            }
         }
+
+        return true;
     }
 
     private async ValueTask<uint> GuildMemberEnterGameAsync(Guid guildId, Guid characterId, string characterName, byte serverId)

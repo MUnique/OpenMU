@@ -62,7 +62,7 @@ internal sealed class Program : IDisposable
     private static SystemConfiguration? _systemConfiguration;
 
     private readonly IDictionary<int, IGameServer> _gameServers = new ConcurrentDictionary<int, IGameServer>();
-    private readonly IList<IManageableServer> _servers = new List<IManageableServer>();
+    private readonly ManageableServerList _servers = new();
     private readonly Serilog.ILogger _logger;
     private readonly LoggerProviderCollection _loggerProviders = new();
     private readonly IConfiguration _configuration;
@@ -408,6 +408,7 @@ internal sealed class Program : IDisposable
         }
 
         builder.Services.AddSingleton(this._servers)
+            .AddSingleton<IList<IManageableServer>>(this._servers)
             .AddSingleton<IConfigurationChangePublisher, ConfigurationChangeHandler>()
             .AddSingleton<IConfigurationChangeListener, ConfigurationChangeListener>()
             .AddSingleton<ConfigurationChangeMediator>()
