@@ -85,6 +85,22 @@ public sealed class LogOperationsTests
         Assert.That(lines[^1], Does.EndWith("Hero 0"));
     }
 
+    /// <summary>The newest match is never dropped in favour of its own context, and older matches are kept with their whole context.</summary>
+    /// <param name="limit">The maximum number of lines.</param>
+    /// <param name="expected">The numbers of the expected lines; the lines 3 and 10 match.</param>
+    [TestCase(1, new[] { 10 })]
+    [TestCase(3, new[] { 11, 10, 9 })]
+    [TestCase(6, new[] { 12, 11, 10, 9, 8 })]
+    [TestCase(10, new[] { 12, 11, 10, 9, 8, 5, 4, 3, 2, 1 })]
+    public async Task NewestMatchesKeepTheirContextAsync(int limit, int[] expected)
+    {
+        var time = DateTimeOffset.UtcNow.AddMinutes(-30);
+        var lines = Enumerable.Range(0, 20).Select(i => time.AddMinutes(i).ToString("yyyy-MM-dd HH:mm:ss.fff zzz", CultureInfo.InvariantCulture) + $" [Information] {(i is 3 or 10 ? "Hero" : "other")} {i:00}");
+        await File.WriteAllLinesAsync(Path.Combine(this._directory, "log.txt"), lines).ConfigureAwait(false);
+        var result = await this.Create(true).SearchAsync("Hero", time.AddMinutes(-1), null, null, limit, 2, true, default).ConfigureAwait(false);
+        Assert.That(result["lines"]!.AsArray().Select(l => int.Parse(l!["text"]!.GetValue<string>()[^2..], CultureInfo.InvariantCulture)), Is.EqualTo(expected));
+    }
+
     /// <summary>Only minimum levels are returned, and changing them preserves secret sink configuration.</summary>
     [Test]
     public async Task LevelsExcludeSinkSecretsAsync()
