@@ -17,7 +17,7 @@ internal sealed class UnconfiguredEconomyRepository : IEconomyRepository
     public ValueTask<StoredItemPage> FindItemsAsync(Guid definitionId, byte minimumLevel, int offset, int limit, CancellationToken cancellationToken = default) => throw CreateException();
 
     /// <inheritdoc />
-    public ValueTask<DuplicateScan> FindDuplicatesAsync(IReadOnlyCollection<Guid> rareOptionTypeIds, Guid socketOptionTypeId, int minimumOptions, int maximumGroups, CancellationToken cancellationToken = default) => throw CreateException();
+    public ValueTask<DuplicateScan> FindDuplicatesAsync(IReadOnlyCollection<Guid> rareOptionTypeIds, Guid socketOptionTypeId, int minimumOptions, int offset, int limit, CancellationToken cancellationToken = default) => throw CreateException();
 
     /// <inheritdoc />
     public ValueTask SaveSampleAsync(EconomySample sample, CancellationToken cancellationToken = default) => throw CreateException();

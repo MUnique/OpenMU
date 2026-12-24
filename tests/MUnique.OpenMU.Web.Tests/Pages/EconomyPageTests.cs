@@ -64,6 +64,39 @@ public class EconomyPageTests
         toasts.Verify(service => service.ShowError(It.IsAny<string>()), Times.Once);
     }
 
+    /// <summary>
+    /// The count is shown, although the trend can't be loaded.
+    /// </summary>
+    [Test]
+    public async Task CountIsShownWithoutTrendAsync()
+    {
+        var toasts = new Mock<IToastService>();
+        var repository = new Mock<IEconomyRepository>();
+        repository.Setup(r => r.CountAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(new EconomyCount(300, 40, 1, 2, [], new UnreadableItems(0, 0, 0)));
+        repository.Setup(r => r.GetSamplesAsync(It.IsAny<DateOnly>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("no storage"));
+        await using var context = CreateContext(repository.Object, toasts.Object);
+        var page = context.Render<Economy>();
+        await page.WaitForStateAsync(() => toasts.Invocations.Count > 0 && page.FindAll(".spinner-border").Count == 0).ConfigureAwait(false);
+        Assert.That(page.FindAll("#trend-table td.text-end").Select(cell => cell.TextContent), Is.EqualTo(new[] { "340" }));
+    }
+
+    /// <summary>
+    /// A failed search of an item is reported.
+    /// </summary>
+    [Test]
+    public async Task FailedItemSearchIsReportedAsync()
+    {
+        var toasts = new Mock<IToastService>();
+        await using var context = CreateContext(Mock.Of<IEconomyRepository>(), toasts.Object);
+        var source = new Mock<IDataSource<GameConfiguration>>();
+        source.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("no configuration"));
+        context.Services.AddSingleton(source.Object);
+        context.Services.GetRequiredService<Microsoft.AspNetCore.Components.NavigationManager>().NavigateTo("economy?view=items");
+        var page = context.Render<Economy>();
+        await page.InvokeAsync(() => page.FindComponent<MUnique.OpenMU.Web.Shared.Components.SearchInput>().Instance.ValueChanged.InvokeAsync("bless")).ConfigureAwait(false);
+        toasts.Verify(service => service.ShowError(It.IsAny<string>()), Times.Once);
+    }
+
     private static BunitContext CreateContext(IEconomyRepository repository, IToastService toasts)
     {
         var context = new BunitContext();
@@ -82,6 +115,7 @@ public class EconomyPageTests
         context.Services.AddSingleton(repository);
         context.Services.AddSingleton(TimeProvider.System);
         context.Services.AddSingleton(AdminOperationTestServices.CreateExecutor());
+        context.Services.AddSingleton<EconomyCensusCache>();
         context.Services.AddSingleton<EconomyCounter>();
         context.Services.AddSingleton<EconomyOperations>();
         context.Services.AddSingleton(Mock.Of<ILoginServer>());

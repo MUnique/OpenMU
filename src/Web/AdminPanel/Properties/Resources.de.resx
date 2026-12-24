@@ -3742,4 +3742,7 @@
   <data name="Characters" xml:space="preserve">
     <value>Charaktere</value>
   </data>
+  <data name="EconomyCountedAt" xml:space="preserve">
+    <value>Gezählt am {0:g} (UTC)</value>
+  </data>
 </root>

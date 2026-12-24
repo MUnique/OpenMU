@@ -29,23 +29,21 @@ public sealed class EconomyOperations(
     AdminOperationExecutor executor,
     TimeProvider time)
 {
-    /// <summary>The most groups of identical items in a report.</summary>
-    internal static readonly int MaximumGroups = 100;
-
     /// <summary>The most days of a trend.</summary>
     private const int MaximumDays = 366;
 
     /// <summary>The most options which can be required for identical items.</summary>
     private const int MaximumOptions = 10;
 
-    /// <summary>Counts the money and jewels of all players.</summary>
+    /// <summary>Gets the money and jewels of all players. A count is kept for up to one hour.</summary>
+    /// <param name="refresh">If set to <c>true</c>, they are counted again.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The money and jewels.</returns>
     [AdminOperation(AdminRole.Viewer)]
-    public async ValueTask<EconomyCensus> GetCensusAsync(CancellationToken cancellationToken)
+    public async ValueTask<EconomyCensus> GetCensusAsync(bool refresh, CancellationToken cancellationToken)
     {
         await executor.RequireAsync(AdminRoles.Viewer, cancellationToken).ConfigureAwait(false);
-        return await counter.CountAsync(cancellationToken).ConfigureAwait(false);
+        return await counter.GetCensusAsync(refresh, cancellationToken).ConfigureAwait(false);
     }
 
     /// <summary>Gets the daily samples of the money and jewels.</summary>
@@ -93,12 +91,15 @@ public sealed class EconomyOperations(
     /// harmony items of different owners with identical options.
     /// </summary>
     /// <param name="minimumOptions">The least number of options of identical items. Items with few options are often identical by chance.</param>
+    /// <param name="offset">The number of groups of identical items to skip.</param>
+    /// <param name="limit">The most groups of identical items.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The found items.</returns>
     [AdminOperation(AdminRole.Viewer)]
-    public async ValueTask<DuplicateReport> FindDuplicatesAsync(int minimumOptions, CancellationToken cancellationToken)
+    public async ValueTask<DuplicateReport> FindDuplicatesAsync(int minimumOptions, int offset, int limit, CancellationToken cancellationToken)
     {
         await executor.RequireAsync(AdminRoles.Viewer, cancellationToken).ConfigureAwait(false);
+        AdminReadResult.ValidatePage(offset, limit);
         if (minimumOptions is < 1 or > MaximumOptions)
         {
             throw new AdminOperationException($"The number of options must be between 1 and {MaximumOptions}.", AdminOperationErrorKind.InvalidInput);
@@ -108,7 +109,7 @@ public sealed class EconomyOperations(
         await read.LoadAsync(persistence, configurations, cancellationToken).ConfigureAwait(false);
         var types = new[] { ItemOptionTypes.Excellent, ItemOptionTypes.AncientOption, ItemOptionTypes.AncientBonus, ItemOptionTypes.HarmonyOption, ItemOptionTypes.SocketOption };
         var now = time.GetUtcNow().UtcDateTime;
-        var scan = await repository.FindDuplicatesAsync(types.Select(type => type.Id).ToList(), ItemOptionTypes.SocketOption.Id, minimumOptions, MaximumGroups, cancellationToken).ConfigureAwait(false);
+        var scan = await repository.FindDuplicatesAsync(types.Select(type => type.Id).ToList(), ItemOptionTypes.SocketOption.Id, minimumOptions, offset, limit, cancellationToken).ConfigureAwait(false);
         var describer = new StoredItemDescriber(read.Configuration);
         return new DuplicateReport(
             now,
