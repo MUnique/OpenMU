@@ -33,13 +33,7 @@ internal class ChaosMixHandlerPlugIn : IPacketHandlerPlugIn
         if (packet.Length >= ChaosMachineMixRequestExtended.Length)
         {
             ChaosMachineMixRequestExtended extended = packet;
-            if (extended.RunCount > 1)
-            {
-                await player.InvokeViewPlugInAsync<IShowItemCraftingResultPlugIn>(p => p.ShowResultAsync(CraftingResult.IncorrectMixItems, null)).ConfigureAwait(false);
-                return;
-            }
-
-            await this._mixAction.MixItemsAsync(player, (short)extended.MixNumber, extended.SocketSlot).ConfigureAwait(false);
+            await this._mixAction.MixItemsAsync(player, (short)extended.MixNumber, extended.SocketSlot, Math.Max((byte)1, extended.RunCount)).ConfigureAwait(false);
             return;
         }
 

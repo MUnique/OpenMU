@@ -8888,5 +8888,158 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
                 return ResourceManager.GetString("YesCreateTestAccounts", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The plug-in for the initial items is not part of the game configuration..
+        /// </summary>
+        public static string InitialItemsPlugInNotFound {
+            get {
+                return ResourceManager.GetString("InitialItemsPlugInNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to All classes.
+        /// </summary>
+        public static string InitialItemsAllClasses {
+            get {
+                return ResourceManager.GetString("InitialItemsAllClasses", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to First free.
+        /// </summary>
+        public static string InitialItemsFirstFreeSlot {
+            get {
+                return ResourceManager.GetString("InitialItemsFirstFreeSlot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Default.
+        /// </summary>
+        public static string InitialItemsDefault {
+            get {
+                return ResourceManager.GetString("InitialItemsDefault", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The item has no definition or its options don't fit to it, so the plug-in skips it..
+        /// </summary>
+        public static string InitialItemsInvalidItem {
+            get {
+                return ResourceManager.GetString("InitialItemsInvalidItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move up.
+        /// </summary>
+        public static string InitialItemsMoveUp {
+            get {
+                return ResourceManager.GetString("InitialItemsMoveUp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Move down.
+        /// </summary>
+        public static string InitialItemsMoveDown {
+            get {
+                return ResourceManager.GetString("InitialItemsMoveDown", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Duplicate.
+        /// </summary>
+        public static string InitialItemsDuplicate {
+            get {
+                return ResourceManager.GetString("InitialItemsDuplicate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The items are given in this order to newly created characters. An item without a slot is put into the first free place of the inventory. The changes apply after saving..
+        /// </summary>
+        public static string InitialItemsOrderHint {
+            get {
+                return ResourceManager.GetString("InitialItemsOrderHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the item first; the available options depend on it..
+        /// </summary>
+        public static string InitialItemsSelectItemFirst {
+            get {
+                return ResourceManager.GetString("InitialItemsSelectItemFirst", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to None.
+        /// </summary>
+        public static string InitialItemsNone {
+            get {
+                return ResourceManager.GetString("InitialItemsNone", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to d.
+        /// </summary>
+        public static string InitialItemsDays {
+            get {
+                return ResourceManager.GetString("InitialItemsDays", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to h.
+        /// </summary>
+        public static string InitialItemsHours {
+            get {
+                return ResourceManager.GetString("InitialItemsHours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to min.
+        /// </summary>
+        public static string InitialItemsMinutes {
+            get {
+                return ResourceManager.GetString("InitialItemsMinutes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Permanent.
+        /// </summary>
+        public static string InitialItemsPermanent {
+            get {
+                return ResourceManager.GetString("InitialItemsPermanent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to 0 means that the item doesn't expire..
+        /// </summary>
+        public static string InitialItemsPermanentHint {
+            get {
+                return ResourceManager.GetString("InitialItemsPermanentHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This item can't expire, so it's given without expiration: like in the cash shop, only an item which is equipped, isn't consumed, and can be dropped or sold to an NPC once it expired can be time-limited..
+        /// </summary>
+        public static string InitialItemsCantExpire {
+            get {
+                return ResourceManager.GetString("InitialItemsCantExpire", resourceCulture);
+            }
+        }
     }
 }

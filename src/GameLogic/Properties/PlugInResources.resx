@@ -2582,4 +2582,61 @@
   <data name="TopDamageSettings_IsPartyPooled_Caption" xml:space="preserve">
     <value>Party damage is pooled</value>
   </data>
+  <data name="InitialItemsPlugIn_Name" xml:space="preserve">
+    <value>Initial items</value>
+  </data>
+  <data name="InitialItemsPlugIn_Description" xml:space="preserve">
+    <value>Adds the configured items to the inventory of newly created characters. The items can be added and removed in the configuration of this plug-in.</value>
+  </data>
+  <data name="InitialItemsConfiguration_Items_Name" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="InitialItemsConfiguration_Items_Description" xml:space="preserve">
+    <value>The items which newly created characters get.</value>
+  </data>
+  <data name="InitialItem_CharacterClass_Name" xml:space="preserve">
+    <value>Character class</value>
+  </data>
+  <data name="InitialItem_CharacterClass_Description" xml:space="preserve">
+    <value>The character class which gets the item. When it's empty, every created character gets it.</value>
+  </data>
+  <data name="InitialItem_Item_Name" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="InitialItem_ItemSlot_Name" xml:space="preserve">
+    <value>Item slot</value>
+  </data>
+  <data name="InitialItem_ItemSlot_Description" xml:space="preserve">
+    <value>The slot of the item: 0 to 11 are the equipment slots (e.g. 0 = left hand, 1 = right hand). When it's empty, the item is put into the first free place of the inventory.</value>
+  </data>
+  <data name="InitialItem_Level_Name" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="InitialItem_Durability_Name" xml:space="preserve">
+    <value>Durability</value>
+  </data>
+  <data name="InitialItem_Durability_Description" xml:space="preserve">
+    <value>The durability of the item, which is the quantity for stackable items like potions or arrows. When it's 0, the default of the item definition is used.</value>
+  </data>
+  <data name="InitialItem_Skill_Name" xml:space="preserve">
+    <value>Skill</value>
+  </data>
+  <data name="InitialItem_Luck_Name" xml:space="preserve">
+    <value>Luck</value>
+  </data>
+  <data name="InitialItem_OptionLevel_Name" xml:space="preserve">
+    <value>Option level</value>
+  </data>
+  <data name="InitialItem_ExcellentOptions_Name" xml:space="preserve">
+    <value>Excellent options</value>
+  </data>
+  <data name="InitialItem_ExcellentOptions_Description" xml:space="preserve">
+    <value>The excellent options as bit mask: 1, 2, 4, 8, 16 and 32 are the first to sixth excellent option; add them up to combine them. 0 means no excellent option.</value>
+  </data>
+  <data name="InitialItem_Duration_Name" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="InitialItem_Duration_Description" xml:space="preserve">
+    <value>The time for which the item is usable, starting when the character is created. 0 means that the item doesn't expire. A time-limited item can't be traded or stored, and it stays in the inventory without effect when it expired.</value>
+  </data>
 </root>

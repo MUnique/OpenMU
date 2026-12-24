@@ -4955,7 +4955,7 @@ public class PacketStructureTests
     public void ItemCraftingPreviewExtended_PacketSizeValidation()
     {
         // Fixed-length packet validation
-        const int expectedLength = 14;
+        const int expectedLength = 15;
         var actualLength = ItemCraftingPreviewExtendedRef.Length;
         
         Assert.That(actualLength, Is.EqualTo(expectedLength), 
@@ -4976,6 +4976,10 @@ public class PacketStructureTests
         // Validate field 'MixNumber' boundary
         Assert.That(12 + 2, Is.LessThanOrEqualTo(expectedLength), 
             "Field 'MixNumber' exceeds packet boundary");
+        
+        // Validate field 'RunCount' boundary
+        Assert.That(14 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'RunCount' exceeds packet boundary");
     }
 
     /// <summary>

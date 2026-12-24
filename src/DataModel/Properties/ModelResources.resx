@@ -2560,6 +2560,12 @@
   <data name="ItemCrafting_IntroducedIn_Description" xml:space="preserve">
     <value>The version of the original game which introduced this crafting. It is informational.</value>
   </data>
+  <data name="ItemCrafting_MaximumRunCount_Caption" xml:space="preserve">
+    <value>Maximum Run Count</value>
+  </data>
+  <data name="ItemCrafting_MaximumRunCount_Description" xml:space="preserve">
+    <value>How many times the crafting can be executed at once, with the items of all runs in the dialog. Only clients which send a run count can execute more than one run. More than one run also needs the plain simple crafting handler (no handler class name), results which don't modify referenced items and aren't one randomly selected out of more, and every required item to disappear on success and on failure; otherwise, the crafting runs once.</value>
+  </data>
   <data name="ItemCrafting_SimpleCraftingSettings_Caption" xml:space="preserve">
     <value>Simple Crafting Settings</value>
   </data>

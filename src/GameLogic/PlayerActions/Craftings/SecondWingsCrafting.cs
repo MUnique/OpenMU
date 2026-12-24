@@ -22,6 +22,12 @@ public class SecondWingsCrafting : SimpleItemCraftingHandler
     {
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// It wasn't written for more than one run, so it runs once.
+    /// </remarks>
+    protected override bool ChecksOnlyItsSettings => false;
+
     /// <inheritdoc/>
     protected override void AddRandomItemOption(Item resultItem, Player player, byte successRate)
     {

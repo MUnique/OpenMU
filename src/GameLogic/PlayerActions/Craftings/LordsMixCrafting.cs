@@ -31,6 +31,12 @@ public class LordsMixCrafting : SimpleItemCraftingHandler
     {
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// It wasn't written for more than one run, so it runs once.
+    /// </remarks>
+    protected override bool ChecksOnlyItsSettings => false;
+
     /// <summary>
     /// Checks whether the player may use the Lord's Mix: the player has to be the guild master of the guild which owns the
     /// castle, and the limit of the period must not be reached yet. Otherwise, the player gets a message.
