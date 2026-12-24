@@ -23,6 +23,10 @@ internal sealed class UnconfiguredAdminAuditRepository : IAdminAuditRepository
         => throw new AdminOperationException("Audit storage is not configured.", AdminOperationErrorKind.Unavailable);
 
     /// <inheritdoc />
-    public ValueTask<(IReadOnlyList<AdminAuditEntry> Items, int Total)> ReadAsync(int offset, int limit, CancellationToken cancellationToken = default)
+    public ValueTask<bool> TryClosePendingAsync(Guid id, string outcome, string resultJson, CancellationToken cancellationToken = default)
+        => throw new AdminOperationException("Audit storage is not configured.", AdminOperationErrorKind.Unavailable);
+
+    /// <inheritdoc />
+    public ValueTask<(IReadOnlyList<AdminAuditEntry> Items, int Total)> ReadAsync(AdminAuditFilter filter, int offset, int limit, CancellationToken cancellationToken = default)
         => throw new AdminOperationException("Audit storage is not configured.", AdminOperationErrorKind.Unavailable);
 }

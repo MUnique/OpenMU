@@ -63,6 +63,7 @@ public class Startup
         services.AddToasts();
         services.AddScoped<ModalService>();
         services.AddScoped<IModalService>(sp => sp.GetRequiredService<ModalService>());
+        services.AddScoped<ReviewedChangeRunner>();
 
         services.AddSingleton<ILookupController, PersistentObjectsLookupController>();
         services.AddSingleton<ConfigurationSearchIndexCache>();

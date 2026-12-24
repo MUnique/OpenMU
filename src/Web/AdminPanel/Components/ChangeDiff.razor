@@ -1,0 +1,40 @@
+@using System.Text.Json.Nodes
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+@if (this.Change is JsonObject change)
+{
+    var rows = ChangeDiffRow.Create(change);
+    <div class="table-responsive mb-3">
+        <table class="table table-striped table-sm">
+            <thead>
+                <tr>
+                    <th>@Resources.ChangedField</th>
+                    <th>@Resources.ValueBefore</th>
+                    <th>@Resources.ValueAfter</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in rows)
+                {
+                    <tr>
+                        <td>@row.Field</td>
+                        <td class="text-break">@row.Before</td>
+                        <td class="text-break">@row.After</td>
+                    </tr>
+                }
+                @if (rows.Count == 0)
+                {
+                    <tr><td colspan="3" class="text-muted">@Resources.NoChangesToSave</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// Gets or sets the change with its values before and after it.
+    /// </summary>
+    [Parameter]
+    public JsonNode? Change { get; set; }
+}

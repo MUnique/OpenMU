@@ -562,6 +562,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Apply.
+        /// </summary>
+        public static string ApplyChange {
+            get {
+                return ResourceManager.GetString("ApplyChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Applying changes ....
         /// </summary>
         public static string ApplyingChanges {
@@ -652,6 +661,33 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Change.
+        /// </summary>
+        public static string AuditChange {
+            get {
+                return ResourceManager.GetString("AuditChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Close entry.
+        /// </summary>
+        public static string AuditCloseEntry {
+            get {
+                return ResourceManager.GetString("AuditCloseEntry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Completed.
+        /// </summary>
+        public static string AuditCompleted {
+            get {
+                return ResourceManager.GetString("AuditCompleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Front end.
         /// </summary>
         public static string AuditFrontend {
@@ -666,6 +702,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string AuditHistory {
             get {
                 return ResourceManager.GetString("AuditHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No entry matches the filter.
+        /// </summary>
+        public static string AuditNoEntries {
+            get {
+                return ResourceManager.GetString("AuditNoEntries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to What did you find out about the actual state?.
+        /// </summary>
+        public static string AuditNote {
+            get {
+                return ResourceManager.GetString("AuditNote", resourceCulture);
             }
         }
         
@@ -688,6 +742,51 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Closed.
+        /// </summary>
+        public static string AuditOutcomeClosed {
+            get {
+                return ResourceManager.GetString("AuditOutcomeClosed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed.
+        /// </summary>
+        public static string AuditOutcomeFailed {
+            get {
+                return ResourceManager.GetString("AuditOutcomeFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pending.
+        /// </summary>
+        public static string AuditOutcomePending {
+            get {
+                return ResourceManager.GetString("AuditOutcomePending", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Refused.
+        /// </summary>
+        public static string AuditOutcomeRefused {
+            get {
+                return ResourceManager.GetString("AuditOutcomeRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Succeeded.
+        /// </summary>
+        public static string AuditOutcomeSucceeded {
+            get {
+                return ResourceManager.GetString("AuditOutcomeSucceeded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Pending entries have an unknown outcome. Check the current state before retrying an action..
         /// </summary>
         public static string AuditPendingExplanation {
@@ -702,6 +801,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string AuditPrincipal {
             get {
                 return ResourceManager.GetString("AuditPrincipal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Result.
+        /// </summary>
+        public static string AuditResult {
+            get {
+                return ResourceManager.GetString("AuditResult", resourceCulture);
             }
         }
         
@@ -2524,6 +2632,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Field.
+        /// </summary>
+        public static string ChangedField {
+            get {
+                return ResourceManager.GetString("ChangedField", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Your account is not permitted to make this change..
         /// </summary>
         public static string ChangeNotPermitted {
@@ -2538,6 +2655,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string ChangePassword {
             get {
                 return ResourceManager.GetString("ChangePassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Only {0} of {1} changes were applied: {2}.
+        /// </summary>
+        public static string ChangesPartlyApplied {
+            get {
+                return ResourceManager.GetString("ChangesPartlyApplied", resourceCulture);
             }
         }
         
@@ -2997,6 +3123,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string CurrentState {
             get {
                 return ResourceManager.GetString("CurrentState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Custom.
+        /// </summary>
+        public static string CustomTimeRange {
+            get {
+                return ResourceManager.GetString("CustomTimeRange", resourceCulture);
             }
         }
         
@@ -3501,6 +3636,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Description {
             get {
                 return ResourceManager.GetString("Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Details.
+        /// </summary>
+        public static string Details {
+            get {
+                return ResourceManager.GetString("Details", resourceCulture);
             }
         }
         
@@ -5380,6 +5524,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Export CSV.
+        /// </summary>
+        public static string ExportCsv {
+            get {
+                return ResourceManager.GetString("ExportCsv", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Export JSON Backup.
         /// </summary>
         public static string ExportJsonBackup {
@@ -5403,6 +5556,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string ExportSnapshot {
             get {
                 return ResourceManager.GetString("ExportSnapshot", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export.
+        /// </summary>
+        public static string ExportText {
+            get {
+                return ResourceManager.GetString("ExportText", resourceCulture);
             }
         }
         
@@ -5605,6 +5767,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to From (UTC).
+        /// </summary>
+        public static string FromDateUtc {
+            get {
+                return ResourceManager.GetString("FromDateUtc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to From (UTC).
+        /// </summary>
+        public static string FromUtc {
+            get {
+                return ResourceManager.GetString("FromUtc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Full configuration.
         /// </summary>
         public static string FullConfiguration {
@@ -5646,6 +5826,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string GameMaps {
             get {
                 return ResourceManager.GetString("GameMaps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rates and game rules.
+        /// </summary>
+        public static string GameRules {
+            get {
+                return ResourceManager.GetString("GameRules", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The settings of the game configuration which are changed most often. You see the old and new values before anything is saved.
+        /// </summary>
+        public static string GameRulesDescription {
+            get {
+                return ResourceManager.GetString("GameRulesDescription", resourceCulture);
             }
         }
         
@@ -5947,6 +6145,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Enter valid numbers.
+        /// </summary>
+        public static string InvalidNumber {
+            get {
+                return ResourceManager.GetString("InvalidNumber", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The code is not valid..
         /// </summary>
         public static string InvalidTwoFactorCode {
@@ -6087,6 +6294,33 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string JsonBackup {
             get {
                 return ResourceManager.GetString("JsonBackup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last {0} days.
+        /// </summary>
+        public static string LastDays {
+            get {
+                return ResourceManager.GetString("LastDays", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last hour.
+        /// </summary>
+        public static string LastHour {
+            get {
+                return ResourceManager.GetString("LastHour", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Last {0} hours.
+        /// </summary>
+        public static string LastHours {
+            get {
+                return ResourceManager.GetString("LastHours", resourceCulture);
             }
         }
         
@@ -6442,6 +6676,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Level.
+        /// </summary>
+        public static string LogLevel {
+            get {
+                return ResourceManager.GetString("LogLevel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Levels per source.
         /// </summary>
         public static string LogLevelOverrides {
@@ -6478,6 +6721,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Follow live.
+        /// </summary>
+        public static string LogLiveFollow {
+            get {
+                return ResourceManager.GetString("LogLiveFollow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Logout.
         /// </summary>
         public static string Logout {
@@ -6505,11 +6757,65 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Log search.
+        /// </summary>
+        public static string LogSearch {
+            get {
+                return ResourceManager.GetString("LogSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Searches all log files of the server, the newest entries first. IP addresses and lines with credentials are hidden.
+        /// </summary>
+        public static string LogSearchDescription {
+            get {
+                return ResourceManager.GetString("LogSearchDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There are more matches than the {0} entries shown here. Narrow the search or export the result.
+        /// </summary>
+        public static string LogSearchTruncated {
+            get {
+                return ResourceManager.GetString("LogSearchTruncated", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In a distributed deployment, search the logs in Grafana.
+        /// </summary>
+        public static string LogSearchUnavailable {
+            get {
+                return ResourceManager.GetString("LogSearchUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Source.
         /// </summary>
         public static string LogSource {
             get {
                 return ResourceManager.GetString("LogSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Text.
+        /// </summary>
+        public static string LogText {
+            get {
+                return ResourceManager.GetString("LogText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Time range.
+        /// </summary>
+        public static string LogTimeRange {
+            get {
+                return ResourceManager.GetString("LogTimeRange", resourceCulture);
             }
         }
         
@@ -6738,6 +7044,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Zen Rate.
+        /// </summary>
+        public static string MoneyRate {
+            get {
+                return ResourceManager.GetString("MoneyRate", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to No account is banned.
         /// </summary>
@@ -7549,6 +7864,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Rates.
+        /// </summary>
+        public static string Rates {
+            get {
+                return ResourceManager.GetString("Rates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The experience of a monster is multiplied by the global rate and the rate of the game server.
+        /// </summary>
+        public static string RatesDescription {
+            get {
+                return ResourceManager.GetString("RatesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Raw Data.
         /// </summary>
         public static string RawData {
@@ -7810,6 +8143,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Revert.
+        /// </summary>
+        public static string Revert {
+            get {
+                return ResourceManager.GetString("Revert", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Review the change.
+        /// </summary>
+        public static string ReviewChange {
+            get {
+                return ResourceManager.GetString("ReviewChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Role.
         /// </summary>
         public static string Role {
@@ -7878,6 +8229,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string RoleWebManager {
             get {
                 return ResourceManager.GetString("RoleWebManager", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rules.
+        /// </summary>
+        public static string RulesHeader {
+            get {
+                return ResourceManager.GetString("RulesHeader", resourceCulture);
             }
         }
         
@@ -8112,6 +8472,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string ServerDeleteProceedQuestion {
             get {
                 return ResourceManager.GetString("ServerDeleteProceedQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Experience Rate of {0}.
+        /// </summary>
+        public static string ServerExperienceRate {
+            get {
+                return ResourceManager.GetString("ServerExperienceRate", resourceCulture);
             }
         }
         
@@ -8467,6 +8836,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to To (UTC).
+        /// </summary>
+        public static string ToDateUtc {
+            get {
+                return ResourceManager.GetString("ToDateUtc", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to To Server.
         /// </summary>
         public static string ToServer {
@@ -8499,6 +8877,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string TotalPlayers {
             get {
                 return ResourceManager.GetString("TotalPlayers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to To (UTC).
+        /// </summary>
+        public static string ToUtc {
+            get {
+                return ResourceManager.GetString("ToUtc", resourceCulture);
             }
         }
         
@@ -8751,6 +9138,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Users {
             get {
                 return ResourceManager.GetString("Users", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to After.
+        /// </summary>
+        public static string ValueAfter {
+            get {
+                return ResourceManager.GetString("ValueAfter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Before.
+        /// </summary>
+        public static string ValueBefore {
+            get {
+                return ResourceManager.GetString("ValueBefore", resourceCulture);
             }
         }
         

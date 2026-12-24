@@ -27,6 +27,13 @@ using MUnique.OpenMU.Persistence.AdminAuth;
 /// <param name="plugins">The shared plugin change service.</param>
 public sealed class ConfigurationWriteOperations(IPersistenceContextProvider persistence, IDataSource<GameConfiguration> configurations, AdminOperationExecutor executor, AdminChangeConfirmation confirmations, AdminWriteSettings settings, IAdminAuditRepository audit, PluginWriteOperations plugins)
 {
+    /// <summary>Determines whether an audited operation can be reverted by <see cref="RevertAsync"/>, if nothing changed since then.</summary>
+    /// <param name="operation">The operation name.</param>
+    /// <param name="outcome">The outcome.</param>
+    /// <returns><c>true</c>, if it's a successful configuration change.</returns>
+    public static bool IsRevertible(string? operation, string? outcome)
+        => outcome == "Succeeded" && operation is ("config_update" or "config_create" or "config_delete" or "plugins_set_active" or "plugins_update_configuration" or "rates_set" or "drops_update" or "spawns_update" or "audit_revert");
+
     /// <summary>Merge-patches scalar fields or explicit references of one configuration object.</summary>
     /// <param name="type">The configuration type.</param>
     /// <param name="id">The object identifier.</param>
@@ -76,7 +83,7 @@ public sealed class ConfigurationWriteOperations(IPersistenceContextProvider per
     {
         await AdminChangeExecution.RequireAsync(executor, settings, AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
         var entry = await audit.GetAsync(auditId, cancellationToken).ConfigureAwait(false);
-        if (entry is not { Outcome: "Succeeded" } || entry.Operation is not ("config_update" or "config_create" or "config_delete" or "plugins_set_active" or "plugins_update_configuration" or "rates_set" or "drops_update" or "spawns_update" or "audit_revert"))
+        if (entry is null || !IsRevertible(entry.Operation, entry.Outcome))
         {
             throw new AdminOperationException("Only successful configuration changes can be reverted. Operational actions cannot be reverted.");
         }

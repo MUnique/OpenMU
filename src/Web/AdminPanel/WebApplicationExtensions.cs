@@ -80,6 +80,7 @@ public static class WebApplicationExtensions
 
         services.AddScoped<ModalService>();
         services.AddScoped<IModalService>(sp => sp.GetRequiredService<ModalService>());
+        services.AddScoped<ReviewedChangeRunner>();
         services.AddScoped<ILookupController, PersistentObjectsLookupController>();
         services.AddScoped<CreationPanelService>();
 

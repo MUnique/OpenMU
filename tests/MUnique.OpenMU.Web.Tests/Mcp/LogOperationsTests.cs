@@ -41,11 +41,11 @@ public sealed class LogOperationsTests
             stamp + " [Information] preceding context", stamp + " [Warning] Hero disconnected from 192.0.2.20",
             stamp + " [Warning] Password=private-password", stamp + " [Warning] Hero final line")).ConfigureAwait(false);
         var operations = this.Create(true);
-        var result = await operations.SearchAsync("Hero", time.AddMinutes(-1), time.AddMinutes(1), "Warning", 10, 1, default).ConfigureAwait(false);
+        var result = await operations.SearchAsync("Hero", time.AddMinutes(-1), time.AddMinutes(1), "Warning", 10, 1, false, default).ConfigureAwait(false);
         var json = result.ToJsonString();
         Assert.That(json, Does.Contain("Hero final line").And.Contain("preceding context").And.Contain("address redacted"));
         Assert.That(json, Does.Not.Contain("private-password").And.Not.Contain("192.0.2.20"));
-        var capped = await operations.SearchAsync("Hero", time.AddMinutes(-1), time.AddMinutes(1), null, 1, 3, default).ConfigureAwait(false);
+        var capped = await operations.SearchAsync("Hero", time.AddMinutes(-1), time.AddMinutes(1), null, 1, 3, false, default).ConfigureAwait(false);
         Assert.That(capped["lines"]?.AsArray().Count, Is.EqualTo(1));
         Assert.That(capped["lines"]?[0]?["text"]?.GetValue<string>(), Does.Contain("Hero"));
         Assert.That(capped["truncated"]?.GetValue<bool>(), Is.True);
@@ -58,10 +58,31 @@ public sealed class LogOperationsTests
         var time = DateTimeOffset.UtcNow;
         var stamp = time.ToString("yyyy-MM-dd HH:mm:ss.fff zzz", CultureInfo.InvariantCulture);
         await File.WriteAllTextAsync(Path.Combine(this._directory, "log.txt"), stamp + " [Information] Hero at 12:30:00 id ab:cd:ef addresses 2001:db8::1234 ::1 192.0.2.20 ::ffff:192.0.2.10").ConfigureAwait(false);
-        var result = await this.Create(true).SearchAsync("12:30", time.AddMinutes(-1), time.AddMinutes(1), null, 10, 0, default).ConfigureAwait(false);
+        var result = await this.Create(true).SearchAsync("12:30", time.AddMinutes(-1), time.AddMinutes(1), null, 10, 0, false, default).ConfigureAwait(false);
         var text = result["lines"]!.AsArray().Single()!["text"]!.GetValue<string>();
         Assert.That(text, Does.StartWith(stamp).And.Contain("12:30:00").And.Contain("ab:cd:ef"));
         Assert.That(text, Does.Not.Contain("2001:db8").And.Not.Contain("::1").And.Not.Contain("192.0.2"));
+    }
+
+    /// <summary>The newest matches of all files come first, even if older ones exceed the limit, and the export contains the same redacted lines.</summary>
+    [Test]
+    public async Task ReturnsNewestMatchesFirstAsync()
+    {
+        var time = DateTimeOffset.UtcNow.AddMinutes(-30);
+        string Line(int minute, string message) => time.AddMinutes(minute).ToString("yyyy-MM-dd HH:mm:ss.fff zzz", CultureInfo.InvariantCulture) + " [Information] " + message;
+        var older = Path.Combine(this._directory, "log1.txt");
+        await File.WriteAllLinesAsync(older, [Line(0, "Hero 0"), Line(1, "Hero 1")]).ConfigureAwait(false);
+        File.SetLastWriteTimeUtc(older, DateTime.UtcNow.AddHours(-1));
+        await File.WriteAllLinesAsync(Path.Combine(this._directory, "log2.txt"), Enumerable.Range(2, 8).Select(i => Line(i, i == 9 ? "Hero 9 token=abc" : $"Hero {i}"))).ConfigureAwait(false);
+        var operations = this.Create(true);
+        var result = await operations.SearchAsync("Hero", time.AddMinutes(-1), null, null, 3, 0, true, default).ConfigureAwait(false);
+        Assert.That(result["lines"]!.AsArray().Select(l => l!["text"]!.GetValue<string>()[^6..]), Is.EqualTo(new[] { "Hero 8", "Hero 7", "Hero 6" }));
+        Assert.That(result["truncated"]!.GetValue<bool>(), Is.True);
+        var export = await operations.ExportAsync(string.Empty, time.AddMinutes(-1), null, null, default).ConfigureAwait(false);
+        var lines = export.Split(Environment.NewLine);
+        Assert.That(lines, Has.Length.EqualTo(10));
+        Assert.That(lines[0], Is.EqualTo("[sensitive log line redacted]"));
+        Assert.That(lines[^1], Does.EndWith("Hero 0"));
     }
 
     /// <summary>Only minimum levels are returned, and changing them preserves secret sink configuration.</summary>
@@ -82,7 +103,7 @@ public sealed class LogOperationsTests
     public async Task DistributedLogsExplainCapabilityLimitAsync()
     {
         var operations = this.Create(false);
-        Assert.That((await operations.SearchAsync("", null, null, null, 50, 0, default).ConfigureAwait(false))["available"]?.GetValue<bool>(), Is.False);
+        Assert.That((await operations.SearchAsync("", null, null, null, 50, 0, false, default).ConfigureAwait(false))["available"]?.GetValue<bool>(), Is.False);
         Assert.ThrowsAsync<AdminOperationException>(async () => await operations.SetLevelAsync("Warning", default).ConfigureAwait(false));
     }
 

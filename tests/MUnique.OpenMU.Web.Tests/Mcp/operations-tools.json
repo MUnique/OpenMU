@@ -264,6 +264,47 @@
     }
   },
   {
+    "Name": "audit_close",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "auditId": {
+          "description": "Pending audit identifier from audit_list.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "note": {
+          "description": "What the actual state is, 1-1000 characters.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "auditId",
+        "note"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
     "Name": "audit_list",
     "InputSchema": {
       "type": "object",
@@ -277,6 +318,48 @@
           "description": "Maximum number of records, 1-100.",
           "type": "integer",
           "default": 50
+        },
+        "operation": {
+          "description": "Optional part of the operation name.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "principal": {
+          "description": "Optional part of the name of who ran it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "outcome": {
+          "description": "Optional outcome: Pending, Succeeded, Refused, Failed or Closed.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "since": {
+          "description": "Optional inclusive lower bound of the start time.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
+        },
+        "until": {
+          "description": "Optional inclusive upper bound of the start time.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
         }
       }
     },
@@ -1589,6 +1672,11 @@
           "description": "Preceding and following context lines, 0-3.",
           "type": "integer",
           "default": 0
+        },
+        "newestFirst": {
+          "description": "True returns the newest matches first; false returns the oldest matches of the newest file first.",
+          "type": "boolean",
+          "default": false
         }
       }
     },

@@ -113,6 +113,27 @@ public sealed class ConfigurationWriteTools
         [Description("Single-use token from the preview; expires after five minutes.")] string? confirmationToken = null)
         => AdminToolExecution.ExecuteAsync(() => operations.RevertAsync(auditId, apply, confirmationToken, cancellationToken));
 
+    /// <summary>Close an audit entry which stayed Pending because its outcome was never recorded. Inspect the actual state first and describe it in the note. Entries younger than five minutes are refused.</summary>
+    /// <param name="operations">The shared operations.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="auditId">Pending audit identifier from audit_list.</param>
+    /// <param name="note">What the actual state is, 1-1000 characters.</param>
+    /// <param name="apply">False returns a preview; true applies exactly that preview.</param>
+    /// <param name="confirmationToken">Single-use token from the preview; expires after five minutes.</param>
+    /// <returns>The safe operation result.</returns>
+    [McpServerTool(Name = "audit_close", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Close an audit entry which stayed Pending because its outcome was never recorded. Inspect the actual state first and describe it in the note. Entries younger than five minutes are refused.")]
+    [Authorize(Roles = "Administrator")]
+    [ExposesOperation(typeof(AuditWriteOperations), nameof(AuditWriteOperations.CloseAsync))]
+    public static ValueTask<JsonObject> AuditCloseAsync(
+        [FromServices] AuditWriteOperations operations,
+        CancellationToken cancellationToken,
+        [Description("Pending audit identifier from audit_list.")] Guid auditId,
+        [Description("What the actual state is, 1-1000 characters.")] string note,
+        [Description("False returns a preview; true applies exactly that preview.")] bool apply = false,
+        [Description("Single-use token from the preview; expires after five minutes.")] string? confirmationToken = null)
+        => AdminToolExecution.ExecuteAsync(() => operations.CloseAsync(auditId, note, apply, confirmationToken, cancellationToken));
+
     /// <summary>Activate or deactivate an installed plugin after preview. Runtime source and external assembly installation are excluded.</summary>
     /// <param name="operations">The shared operations.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

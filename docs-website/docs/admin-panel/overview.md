@@ -59,7 +59,7 @@ with `-adminpanel:disabled`.
 | [Chat commands](chat-commands.md) | Which in-game commands exist and who may use them |
 | [Map editor](map-editor.md) | Edit monster spawn areas, gates and the [terrain](map-editor.md#terrain-editor) graphically |
 | [Live map](live-map.md) | Watch what happens on a map in real time |
-| [Logs and monitoring](logs-and-monitoring.md) | Log files, Grafana with logs, metrics and traces |
+| [Logs and monitoring](logs-and-monitoring.md) | Log files, log search, audit history, Grafana with logs, metrics and traces |
 | [Discord](../server-features/discord.md#setting-up) | Set up the Discord bot and notifications, step by step |
 | [Users](users.md) | The users which may log into the admin panel |
 | [API keys](authentication.md#api-keys-for-external-applications) | The keys with which external applications use the public API |
@@ -72,7 +72,7 @@ example the [server-side AI bots](../server-features/bots.md).
 * **Navigation menu** (left) — the pages listed above. The *Configuration*
   entry is a drop-down with the game configuration pages. The *System* group
   holds Setup, Updates, Captions, Users, API keys and Discord, and the
-  *Inspect* group holds Log files, Logging configuration and the Network
+  *Inspect* group holds Log files, Log search, Logging configuration and the Network
   analyzer. Click a group to expand or collapse it.
 * **Breadcrumb** (top) — the generic edit pages can nest deeply into the
   configuration; the breadcrumb is how you get back out.

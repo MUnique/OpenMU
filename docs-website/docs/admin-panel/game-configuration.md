@@ -39,6 +39,25 @@ These settings can also be given as
 [start parameters or environment variables](../deployment/startup-parameters.md),
 which take precedence over what is configured here.
 
+## Rates and game rules
+
+Route `/game-rules`
+
+This page collects the settings which are changed most often: the experience, master
+experience and Zen rates, the experience rate of each game server, and simple rules
+like the maximum level, the party size or the drop duration of items.
+
+![Rates and game rules](/img/admin-panel/game-rules.png)
+
+**Save** first shows the old and new values. Nothing is stored before you select
+**Apply**. Every change is recorded in the
+[audit history](logs-and-monitoring.md#audit-history), where you can revert it.
+
+![Review of the old and new values](/img/admin-panel/review-change.png)
+
+The experience rate of a player is the global rate multiplied by the rate of the
+game server.
+
 ## Game clients
 
 Route `edit-config-grid/…GameClientDefinition/`

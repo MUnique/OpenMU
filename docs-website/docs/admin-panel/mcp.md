@@ -327,7 +327,7 @@ as the MCP authorization specification describes it:
 | Castle siege | `castle_siege_get`, `castle_siege_set_state`, `castle_siege_set_owner`, `castle_siege_reset_cycle`, `castle_siege_set_taxes`, `castle_siege_clear_tribute`, `castle_siege_remove_registration` |
 | Cash shop | `cashshop_get_balance`, `cashshop_grant` |
 | Logs | `logs_search`, `logs_get_level`, `logs_set_level` |
-| Audit | `audit_list` |
+| Audit | `audit_list`, `audit_close` |
 | Plugins | `plugins_list` |
 | Configuration | `config_types`, `config_describe`, `config_search`, `config_query`, `config_get` |
 
@@ -388,6 +388,8 @@ Entries contain the stable caller ID, display name, front end (`mcp`, `panel`,
 Password and credential fields are excluded. A `Pending` outcome means the
 process stopped or its completion update failed: inspect current state before
 retrying. The game action and audit completion are separate operations.
+Then close the entry with a note about what you found, on the page or with
+`audit_close`. It's refused within five minutes after the operation started.
 
 Server identifiers are scoped by server type. Select both from `server_overview`
 for `server_start` and `server_stop`. Remote listener commands may complete
