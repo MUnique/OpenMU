@@ -161,7 +161,7 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
     protected string? DownloadMarkup => this.GetDownloadMarkup();
 
     /// <inheritdoc />
-    public async ValueTask DisposeAsync()
+    public virtual async ValueTask DisposeAsync()
     {
         this._navigationLockDisposable?.Dispose();
         this._navigationLockDisposable = null;

@@ -102,6 +102,19 @@ public sealed class OfflineAccountGuard(ILoginServer login, IServerProvider serv
         return result!;
     }
 
+    /// <summary>Determines which game server holds the account, without checking for reservations.</summary>
+    /// <param name="loginName">The exact login name.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The presence, and the identifier of the game server which holds the account.</returns>
+    internal async ValueTask<(AccountPresence Presence, int? ServerId)> GetHolderAsync(string loginName, CancellationToken cancellationToken)
+    {
+        var snapshot = await login.GetSnapshotAsync().ConfigureAwait(false);
+        var entry = snapshot.FirstOrDefault(e => string.Equals(e.Key, loginName, StringComparison.OrdinalIgnoreCase));
+        return entry.Key is not null
+            ? (AccountPresence.Online, entry.Value)
+            : await this.GetOfflineLevelingPresenceAsync(loginName, cancellationToken).ConfigureAwait(false);
+    }
+
     private static int CreateReservationId() => RandomNumberGenerator.GetInt32(byte.MaxValue + 1, int.MaxValue);
 
     private static void ThrowIfHeld(AccountPresence presence)
@@ -117,15 +130,6 @@ public sealed class OfflineAccountGuard(ILoginServer login, IServerProvider serv
             default:
                 throw new AdminOperationException("The account is online, reserved, or its login state is unavailable. Disconnect it first; in distributed deployments, log in and out once to initialize a new account's login state.");
         }
-    }
-
-    private async ValueTask<(AccountPresence Presence, int? ServerId)> GetHolderAsync(string loginName, CancellationToken cancellationToken)
-    {
-        var snapshot = await login.GetSnapshotAsync().ConfigureAwait(false);
-        var entry = snapshot.FirstOrDefault(e => string.Equals(e.Key, loginName, StringComparison.OrdinalIgnoreCase));
-        return entry.Key is not null
-            ? (AccountPresence.Online, entry.Value)
-            : await this.GetOfflineLevelingPresenceAsync(loginName, cancellationToken).ConfigureAwait(false);
     }
 
     private async ValueTask<(AccountPresence Presence, int? ServerId)> GetOfflineLevelingPresenceAsync(string loginName, CancellationToken cancellationToken)

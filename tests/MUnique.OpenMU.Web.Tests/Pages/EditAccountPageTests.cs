@@ -61,7 +61,7 @@ public sealed class EditAccountPageTests
         context.AddAdministratorAuthorization();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
         context.Services.AddSingleton(new AccountEditOperations(persistence.Object, configurations.Object, new OfflineAccountGuard(login, servers.Object, NullLogger<OfflineAccountGuard>.Instance), executor));
-        context.Services.AddSingleton(new PlayerWriteOperations(servers.Object, login, persistence.Object, configurations.Object, executor));
+        context.Services.AddSingleton(new PlayerWriteOperations(servers.Object, new OfflineAccountGuard(login, servers.Object, NullLogger<OfflineAccountGuard>.Instance), persistence.Object, configurations.Object, executor));
         context.Services.AddSingleton<IDataSource<Account>>(new AccountDataSource(NullLogger<AccountDataSource>.Instance, persistence.Object, configurations.Object));
         context.Services.AddSingleton(configurations.Object);
         context.Services.AddSingleton(persistence.Object);

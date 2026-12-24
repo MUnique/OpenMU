@@ -165,7 +165,10 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
         return AdminReadResult.From(new { status = "created", loginName });
     }
 
-    private static bool IsPrivileged(AccountState state) => state is not (AccountState.Normal or AccountState.Banned or AccountState.TemporarilyBanned);
+    /// <summary>Determines whether only administrators may change accounts of the state, or set it.</summary>
+    /// <param name="state">The state.</param>
+    /// <returns><c>true</c>, if the state is privileged.</returns>
+    internal static bool IsPrivileged(AccountState state) => state is not (AccountState.Normal or AccountState.Banned or AccountState.TemporarilyBanned);
 
     private static async ValueTask SaveAsync(IContext context, CancellationToken cancellationToken)
     {

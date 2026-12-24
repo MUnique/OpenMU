@@ -82,7 +82,7 @@ public sealed class EditAccountActionsTests
         var executor = AdminOperationTestServices.CreateExecutor();
         var guard = new OfflineAccountGuard(new MUnique.OpenMU.LoginServer.LoginServer(), servers.Object, NullLogger<OfflineAccountGuard>.Instance);
         context.Services.AddSingleton(new AccountEditOperations(provider, configurations.Object, guard, executor));
-        context.Services.AddSingleton(new PlayerWriteOperations(servers.Object, new MUnique.OpenMU.LoginServer.LoginServer(), provider, configurations.Object, executor));
+        context.Services.AddSingleton(new PlayerWriteOperations(servers.Object, guard, provider, configurations.Object, executor));
         context.Services.AddSingleton(Mock.Of<IToastService>());
         context.Services.AddSingleton<IModalService>(new TestModalService(true));
         context.Services.AddSingleton<LoadingOverlayService>();

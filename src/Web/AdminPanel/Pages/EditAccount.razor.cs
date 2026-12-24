@@ -93,6 +93,16 @@ public partial class EditAccount : EditBase
     };
 
     /// <inheritdoc />
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync().ConfigureAwait(false);
+
+        // The page is the only user of the data source, but the scope of the circuit would keep its data until the tab is closed.
+        this.AccountData.Dispose();
+        GC.SuppressFinalize(this);
+    }
+
+    /// <inheritdoc />
     protected override async ValueTask LoadOwnerAsync(CancellationToken cancellationToken)
     {
         if (!this.RendererInfo.IsInteractive)
