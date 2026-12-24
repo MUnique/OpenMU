@@ -118,7 +118,7 @@ All changes are stored when you save the page.
 
 ### Granting cash shop coins
 
-**Coins** next to an account opens its [cash shop](../server-features/cash-shop.md)
+**Coins** at the bottom of the edit page of an account opens its [cash shop](../server-features/cash-shop.md)
 coins: the balances of **WCoin (C)**, **WCoin (P)** and **Goblin Points**, and the
 latest grants. Below the balances you grant coins to the account; a negative
 amount takes coins again, but never below zero. It needs the administrator role.

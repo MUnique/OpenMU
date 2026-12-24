@@ -59,6 +59,12 @@ public partial class AutoForm<T>
     public EventCallback? OnReload { get; set; }
 
     /// <summary>
+    /// Gets or sets further buttons which are rendered after the save and reload buttons.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? AdditionalActions { get; set; }
+
+    /// <summary>
     /// Gets or sets an optional search term used to pre-filter the form fields.
     /// The value is treated as an initial suggestion — the user can still type freely.
     /// </summary>

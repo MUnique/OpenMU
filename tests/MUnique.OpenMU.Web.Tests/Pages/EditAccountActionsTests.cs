@@ -1,0 +1,88 @@
+// <copyright file="EditAccountActionsTests.cs" company="MUnique">
+// Licensed under the MIT License. See LICENSE file in the project root for full license information.
+// </copyright>
+
+namespace MUnique.OpenMU.Web.Tests.Pages;
+
+using System.Threading;
+using Bunit;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
+using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Persistence.AdminAuth;
+using MUnique.OpenMU.Persistence.InMemory;
+using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Pages;
+using MUnique.OpenMU.Web.Shared.Components.Form;
+using MUnique.OpenMU.Web.Shared.Components.Modal;
+using MUnique.OpenMU.Web.Shared.Components.Toast;
+using MUnique.OpenMU.Web.Shared.Services;
+using MUnique.OpenMU.Web.Tests.AdminAuth;
+using MUnique.OpenMU.Web.Tests.NetworkAnalyzer;
+
+/// <summary>Tests the actions of an account in the footer of its edit page.</summary>
+[TestFixture]
+public sealed class EditAccountActionsTests
+{
+    /// <summary>An administrator reaches the external links and the coins of the account.</summary>
+    [Test]
+    public async Task AdministratorSeesLinksAndCoinsAsync()
+    {
+        var links = await RenderActionLinksAsync(context => context.AddAdministratorAuthorization()).ConfigureAwait(false);
+        Assert.That(links, Is.EqualTo(new[] { "accounts/my%20acc/links", "accounts/my%20acc/cash-shop" }));
+    }
+
+    /// <summary>An operator isn't allowed to grant coins, so only the external links are shown.</summary>
+    [Test]
+    public async Task OperatorSeesOnlyLinksAsync()
+    {
+        var links = await RenderActionLinksAsync(context =>
+        {
+            var authorization = context.AddAuthorization();
+            authorization.SetAuthorized("operator");
+            authorization.SetRoles(AdminRoles.Viewer, AdminRoles.Operator);
+            authorization.SetPolicies(AdminPolicies.Viewer, AdminPolicies.Operator);
+            context.Services.AddScoped<AdminPolicyGuard>();
+        }).ConfigureAwait(false);
+        Assert.That(links, Is.EqualTo(new[] { "accounts/my%20acc/links" }));
+    }
+
+    private static async Task<string?[]> RenderActionLinksAsync(Action<BunitContext> authorize)
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        Guid accountId;
+        using (var setup = provider.CreateNewPlayerContext(new GameConfiguration()))
+        {
+            var account = setup.CreateNew<Account>();
+            account.LoginName = "my acc";
+            accountId = account.GetId();
+            await setup.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var configurations = new Mock<IDataSource<GameConfiguration>>();
+        configurations.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(new GameConfiguration());
+        using IDataSource<Account> accounts = new AccountDataSource(NullLogger<AccountDataSource>.Instance, provider, configurations.Object);
+
+        await using var context = new BunitContext();
+        authorize(context);
+        context.Services.AddSingleton<IPersistenceContextProvider>(provider);
+        context.Services.AddSingleton(configurations.Object);
+        context.Services.AddSingleton(accounts);
+        context.Services.AddSingleton(Mock.Of<IToastService>());
+        context.Services.AddSingleton<IModalService>(new TestModalService(true));
+        context.Services.AddSingleton<LoadingOverlayService>();
+        context.Services.AddSingleton<NavigationHistory>();
+        context.Services.AddSingleton<IChangeNotificationService, ChangeNotificationService>();
+        context.ComponentFactories.AddStub<AutoFields>();
+
+        var page = context.Render<EditAccount>(p => p
+            .Add(e => e.AccountId, accountId)
+            .Add(e => e.TypeString, typeof(Account).FullName!)
+            .Add(e => e.Id, accountId));
+        page.WaitForState(() => page.FindAll(".form-actions").Count == 1);
+        return page.FindAll(".form-actions a").Select(a => a.GetAttribute("href")).ToArray();
+    }
+}
