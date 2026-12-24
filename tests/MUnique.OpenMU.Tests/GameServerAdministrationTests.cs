@@ -76,6 +76,7 @@ public sealed class GameServerAdministrationTests
     public async Task ChangesLiveMoneyAsync()
     {
         var id = this._player.SelectedCharacter!.Id;
+        this._player.GameContext.Configuration.MaximumInventoryMoney = 1000;
         this._player.Money = 100;
         Assert.That((await this._administration.ChangeMoneyAsync("Hero", id, 50, CancellationToken.None).ConfigureAwait(false)).Succeeded, Is.True);
         Assert.That((await this._administration.ChangeMoneyAsync("Hero", id, -30, CancellationToken.None).ConfigureAwait(false)).Succeeded, Is.True);
