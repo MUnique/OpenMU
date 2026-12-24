@@ -46,16 +46,17 @@ file, so a very large log stays fast.
 (administrators only)
 
 The search covers the latest 20 log files at once and shows the newest entries
-first. Filter by a text — e.g. the name of a character or an account — a log level
-and a time range of up to 30 days.
+first. Filter by a text — e.g. the name of a character or an account — a log
+level and a time range of up to 30 days.
 
 ![Log search](/img/admin-panel/log-search.png)
 
-* **Follow live** repeats the search every few seconds, so new matches appear on top.
+* **Follow live** repeats the search every few seconds, so new matches appear on
+  top.
 * **Export** downloads up to 5000 matching entries as a text file.
 
-IP addresses and lines which contain credentials are hidden, in the list as well as
-in the export. The log files themselves still contain them.
+IP addresses and lines which contain credentials are hidden, in the list as well
+as in the export. The log files themselves still contain them.
 
 ### Configuring what is logged
 
@@ -137,26 +138,28 @@ Like the admin panel itself, Grafana is reachable without a login until the
 **Navigation:** *Audit history* — route `/audit`
 (administrators only)
 
-Every change which is made through the operations of the admin panel, the API or an
-[AI agent](mcp.md) leaves an entry: who did what and when, with which arguments and
-with which outcome.
+Every change which is made through the operations of the admin panel, the API or
+an [AI agent](mcp.md) leaves an entry: who did what and when, with which
+arguments and with which outcome.
 
 ![Audit history](/img/admin-panel/audit-history.png)
 
-Filter the entries by a part of the operation or the principal, the outcome and the
-date. **Export CSV** downloads up to 10,000 entries which match the filter.
+Filter the entries by a part of the operation or the principal, the outcome and
+the date. **Export CSV** downloads up to 10,000 entries which match the filter.
 
-**Details** shows everything about an entry, including the values before and after a
-change:
+**Details** shows everything about an entry, including the values before and
+after a change:
 
 ![Details of an audit entry](/img/admin-panel/audit-details.png)
 
-* **Revert** restores the values from before a successful configuration change. You
-  see what will change first. It's refused when the object was changed again since then.
-* An entry stays **Pending** when the server stopped during the operation, or when its
-  outcome couldn't be saved. Nobody knows whether the change happened, so check the
-  actual state, write down what you found, and use **Close entry**. That's possible
-  five minutes after the operation started. The note stays in the entry.
+* **Revert** restores the values from before a successful configuration change.
+  You see what will change first. It's refused when the object was changed again
+  since then.
+* An entry stays **Pending** when the server stopped during the operation, or
+  when its outcome couldn't be saved. Nobody knows whether the change happened,
+  so check the actual state, write down what you found, and use **Close entry**.
+  That's possible five minutes after the operation started. The note stays in
+  the entry.
 
 ![Closing a pending entry](/img/admin-panel/audit-pending.png)
 

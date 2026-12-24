@@ -21,7 +21,7 @@ using MUnique.OpenMU.Web.AdminPanel.Services;
 public sealed class LogOperations(LoggingConfigurationService logging, AdminLogAccess access, AdminOperationExecutor executor)
 {
     /// <summary>The maximum number of exported lines.</summary>
-    public const int MaximumExportLines = 5000;
+    private const int MaximumExportLines = 5000;
 
     private const int SearchBudget = 1_000_000;
     private const int ExportBudget = 20_000_000;
@@ -103,7 +103,7 @@ public sealed class LogOperations(LoggingConfigurationService logging, AdminLogA
     /// <param name="until">The inclusive UTC upper bound; defaults to now.</param>
     /// <param name="level">An optional exact logging level.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>At most <see cref="MaximumExportLines"/> lines.</returns>
+    /// <returns>At most 5000 lines.</returns>
     [AdminOperation(AdminRole.Administrator)]
     [NotExposedToAgents("A file for administrators; agents search with logs_search.")]
     public async ValueTask<string> ExportAsync(string text, DateTimeOffset? since, DateTimeOffset? until, string? level, CancellationToken cancellationToken)

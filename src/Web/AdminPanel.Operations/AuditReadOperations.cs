@@ -14,11 +14,11 @@ using MUnique.OpenMU.Persistence.AdminAuth;
 /// <param name="audit">The audit repository.</param>
 public sealed class AuditReadOperations(AdminOperationExecutor executor, IAdminAuditRepository audit)
 {
-    /// <summary>The maximum number of exported entries.</summary>
-    public const int MaximumExportRows = 10_000;
+    /// <summary>Gets the maximum number of exported entries.</summary>
+    private const int MaximumExportRows = 10_000;
 
-    /// <summary>The outcomes of an entry.</summary>
-    public static readonly IReadOnlyList<string> Outcomes = ["Pending", "Succeeded", "Refused", "Failed", AuditWriteOperations.ClosedOutcome];
+    /// <summary>Gets the outcomes of an entry.</summary>
+    public static IReadOnlyList<string> Outcomes { get; } = ["Pending", "Succeeded", "Refused", "Failed", AuditWriteOperations.ClosedOutcome];
 
     /// <summary>Reads a bounded page of audit entries, newest first.</summary>
     /// <param name="filter">The filter.</param>
@@ -39,7 +39,7 @@ public sealed class AuditReadOperations(AdminOperationExecutor executor, IAdminA
     /// <summary>Exports the matching audit entries as CSV, newest first.</summary>
     /// <param name="filter">The filter.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The CSV text with at most <see cref="MaximumExportRows"/> entries.</returns>
+    /// <returns>The CSV text with at most 10,000 entries.</returns>
     [AdminOperation(AdminRole.Administrator)]
     [NotExposedToAgents("A file for spreadsheets; agents page through audit_list.")]
     public async ValueTask<string> ExportAsync(AdminAuditFilter filter, CancellationToken cancellationToken)

@@ -43,9 +43,10 @@ which take precedence over what is configured here.
 
 Route `/game-rules`
 
-This page collects the settings which are changed most often: the experience, master
-experience and Zen rates, the experience rate of each game server, and simple rules
-like the maximum level, the party size or the drop duration of items.
+This page collects the settings which are changed most often: the experience,
+master experience and Zen rates, the experience rate of each game server, and
+simple rules like the maximum level, the party size or the drop duration of
+items.
 
 ![Rates and game rules](/img/admin-panel/game-rules.png)
 
