@@ -14,6 +14,8 @@ items, the option chances and a few general settings. This page brings all of
 them together, so you don't have to walk through the
 [generic edit pages](game-configuration.md#the-generic-edit-pages).
 
+![The item drops page](/img/admin-panel/item-drops.png)
+
 Each part of the page is a section which can be expanded and collapsed. The
 search box at the top filters all sections at once — by the name of a map,
 monster, item or drop group. **Save changes** and **Discard changes** are at the

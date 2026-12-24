@@ -100,6 +100,8 @@ example the [server-side AI bots](../server-features/bots.md).
 
 ## Dashboard
 
+![The dashboard](/img/admin-panel/dashboard.png)
+
 The start page shows the state of the server at a glance, as cards:
 
 * **Players online** — the players on the running game servers, and how many
@@ -125,6 +127,8 @@ The numbers of accounts, guilds and characters are counted when the page is
 opened; reload the page to update them.
 
 ## Leaderboards
+
+![The leaderboard of the Devil Square](/img/admin-panel/leaderboards.png)
 
 The *Leaderboards* page ranks the characters by their results in the mini games,
 like Blood Castle, Devil Square and Chaos Castle. There is a tab for each mini

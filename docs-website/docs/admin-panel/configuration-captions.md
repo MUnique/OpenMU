@@ -21,6 +21,8 @@ The page guides you through two steps:
 2. Afterwards it lists the differences, which you can review and apply. If there
    are no differences, it shows *All available localizations are in place*.
 
+![A new and a customized caption](/img/admin-panel/captions.png)
+
 When an update of OpenMU adds sources for captions which weren't linked before
 (e.g. the item names), the page shows *Link new built-in captions* with the
 number of these captions by type, so they can be linked as well. See
