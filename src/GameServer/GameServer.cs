@@ -207,6 +207,8 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
         this.ServerState = ServerState.Starting;
         try
         {
+            this._gameContext.AreLoginsPaused = false;
+            this._gameContext.ResumePeriodicTasks();
             foreach (var listener in this._listeners)
             {
                 await listener.StartAsync().ConfigureAwait(false);
@@ -222,6 +224,7 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
                 listener.Stop();
             }
 
+            this._gameContext.StopPeriodicTasks();
             this.ServerState = ServerState.Stopped;
         }
     }

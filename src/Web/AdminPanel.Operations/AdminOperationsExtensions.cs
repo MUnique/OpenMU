@@ -53,6 +53,7 @@ public static class AdminOperationsExtensions
         services.TryAddSingleton(new LoggingConfigurationService(Path.Combine(Directory.GetCurrentDirectory(), "appsettings.json")));
         services.AddScoped<AdminOperationExecutor>();
         services.AddScoped<ServerWriteOperations>();
+        services.AddScoped<GameChannelOperations>();
         services.AddScoped<PlayerWriteOperations>();
         services.AddScoped<LiveGameOperations>();
         services.AddScoped<PluginAdminOperations>();

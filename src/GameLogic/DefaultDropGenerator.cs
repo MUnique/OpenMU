@@ -39,13 +39,14 @@ public class DefaultDropGenerator : IDropGenerator
 
     private readonly AsyncLock _lock = new();
     private readonly IRandomizer _randomizer;
-    private readonly IList<ItemDefinition> _ancientItems;
-    private readonly IList<ItemDefinition> _droppableItems;
+    private readonly GameConfiguration _configuration;
     private readonly IList<ItemDefinition>?[] _droppableItemsPerMonsterLevel = new IList<ItemDefinition>?[byte.MaxValue + 1];
     private readonly IList<ItemDefinition>?[] _droppableSocketItemsPerMonsterLevel = new IList<ItemDefinition>?[byte.MaxValue + 1];
 
-    private readonly byte _maxItemOptionLevelDrop;
-    private readonly byte _excellentItemDropLevelDelta;
+    private IList<ItemDefinition> _ancientItems = [];
+    private IList<ItemDefinition> _droppableItems = [];
+    private byte _maxItemOptionLevelDrop;
+    private byte _excellentItemDropLevelDelta;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DefaultDropGenerator" /> class.
@@ -54,17 +55,23 @@ public class DefaultDropGenerator : IDropGenerator
     /// <param name="randomizer">The randomizer.</param>
     public DefaultDropGenerator(GameConfiguration config, IRandomizer randomizer)
     {
-        this._excellentItemDropLevelDelta = config.ExcellentItemDropLevelDelta;
+        this._configuration = config;
         this._randomizer = randomizer;
-        this._maxItemOptionLevelDrop = IsValidOptionLevelDrop(config.MaximumItemOptionLevelDrop)
-            ? config.MaximumItemOptionLevelDrop
-            : DefaultMaxItemOptionLevelDrop;
-        this._droppableItems = config.Items.Where(i => i.DropsFromMonsters).ToList();
-        this._ancientItems = this._droppableItems.Where(
-            i => i.PossibleItemSetGroups.Any(
-                g => g.Options?.PossibleOptions.Any(
-                    o => object.Equals(o.OptionType, ItemOptionTypes.AncientOption)) ?? false))
-            .ToList();
+        this.CacheRules();
+    }
+
+    /// <inheritdoc/>
+    public async ValueTask ReloadRulesAsync(Action changeRules)
+    {
+        using var l = await this._lock.LockAsync().ConfigureAwait(false);
+        try
+        {
+            changeRules();
+        }
+        finally
+        {
+            this.CacheRules();
+        }
     }
 
     /// <inheritdoc/>
@@ -297,6 +304,25 @@ public class DefaultDropGenerator : IDropGenerator
     private static double GetChance(DropItemGroup group, double itemDropRate)
     {
         return group.ItemType == SpecialItemType.Money ? group.Chance : group.Chance * itemDropRate;
+    }
+
+    /// <summary>
+    /// Caches the values which are determined from the whole configuration, because that takes too long for each drop.
+    /// </summary>
+    private void CacheRules()
+    {
+        this._excellentItemDropLevelDelta = this._configuration.ExcellentItemDropLevelDelta;
+        this._maxItemOptionLevelDrop = IsValidOptionLevelDrop(this._configuration.MaximumItemOptionLevelDrop)
+            ? this._configuration.MaximumItemOptionLevelDrop
+            : DefaultMaxItemOptionLevelDrop;
+        this._droppableItems = this._configuration.Items.Where(i => i.DropsFromMonsters).ToList();
+        this._ancientItems = this._droppableItems.Where(
+            i => i.PossibleItemSetGroups.Any(
+                g => g.Options?.PossibleOptions.Any(
+                    o => object.Equals(o.OptionType, ItemOptionTypes.AncientOption)) ?? false))
+            .ToList();
+        Array.Clear(this._droppableItemsPerMonsterLevel);
+        Array.Clear(this._droppableSocketItemsPerMonsterLevel);
     }
 
     private (IList<Item>? Items, uint Money) GenerateDrops(MonsterDefinition monster, int gainedExperience, double itemDropRate)

@@ -19,7 +19,7 @@ game servers and the chat server — and is where you start and stop them.
 | Server name | The description of the server. Clicking it opens the server's configuration |
 | Player count | Current connections / maximum connections (`∞` when unlimited). For game servers, these are the logged in players and the *Maximum Players* of the server configuration |
 | Current state | `Stopped`, `Starting`, `Started`, `Stopping`, … |
-| Action | Start, stop and remove buttons |
+| Action | Start, stop and remove buttons. Game servers have a menu with [more actions](#maintaining-a-single-game-server) |
 
 The footer of the table shows the **total** number of online players over all
 game servers.
@@ -44,6 +44,7 @@ can be configured.
 * ▶ **Start** — starts the TCP listener of that server. Players can connect from
   this moment.
 * ⏸ **Stop** — stops the listener and disconnects the players of this server.
+  For a game server, you see a review with the number of its players first.
 
 A freshly installed server does not start its listeners automatically. On a
 minimal setup, start **both connect servers and at least one game server**;
@@ -54,6 +55,41 @@ Enable *Auto Start* in the [System configuration](game-configuration.md#system),
 or use the `-autostart`
 [start parameter](../deployment/startup-parameters.md). In a distributed
 deployment the listeners always start automatically.
+:::
+
+### Maintaining a single game server
+
+The **…** menu of a game server has actions which only affect this one. The
+players on the other game servers continue to play.
+
+![The menu of a game server](/img/admin-panel/servers-channel-menu.png)
+
+| Action | What it does | Disconnects players |
+|---|---|---|
+| Restart | Stops the game server and starts it again with the configuration it has already loaded | Yes |
+| Reload configuration | Replaces the game server by a new one which uses the saved configuration | Yes |
+| Reload drop rules | Applies the saved drop groups, which maps, monsters and items use them, and the drop levels of the items | No |
+| Pause logins | Refuses new logins. The clients get the "server is full" message. Players who are logged in can continue to play | No |
+
+Each action shows a review first and is recorded in the
+[audit history](logs-and-monitoring.md#audit-history). If somebody is online, the review shows how many
+players and offline leveling characters are disconnected when you apply it.
+
+To disconnect as few players as possible, pause the logins, wait until the game
+server is empty, and restart or reload it then. Logins are allowed again as soon
+as the game server is started.
+
+When the configuration can't be loaded, the game server continues to run as
+before.
+
+:::note[Game servers which share their configuration]
+In the all-in-one deployment, the game servers share the loaded configuration
+until you reload the one of a single game server. So when you reload the drop
+rules, the other game servers which still share it get them as well. In a
+distributed deployment, only the selected game server gets them.
+
+There, *Reload configuration* ends the process of the game server. Its container
+needs a restart policy, so that it's started again.
 :::
 
 ### Removing a server
@@ -70,7 +106,9 @@ configuration data (rates, drops, monsters) and want it to take effect without
 restarting the whole process.
 
 :::warning[This disconnects the players]
-Restarting the game servers disconnects everyone who is playing on them.
+Restarting the game servers disconnects everyone who is playing on them, so you
+are asked to confirm it. To reload just one of them, see
+[Maintaining a single game server](#maintaining-a-single-game-server).
 :::
 
 ## Editing a server

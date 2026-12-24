@@ -1,0 +1,44 @@
+@using MUnique.OpenMU.Interfaces
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+@if (this.Server.ServerState is ServerState.Started or ServerState.Stopped)
+{
+    <span class="d-inline-flex align-items-center gap-1 position-relative">
+        @if (this.Server.ServerState == ServerState.Started)
+        {
+            <button type="button" class="channel-stop btn btn-warning btn-sm" title="@Resources.Stop" disabled="@this._isProcessing" @onclick="@this.StopAsync">
+                <span class="oi oi-media-pause" aria-hidden="true"></span>
+            </button>
+        }
+        <button type="button" class="channel-menu btn btn-secondary btn-sm" title="@Resources.MoreActions" aria-haspopup="true" aria-expanded="@(this._isMenuOpen ? "true" : "false")" disabled="@this._isProcessing" @onclick="@(() => this._isMenuOpen = !this._isMenuOpen)">
+            @if (this._isProcessing)
+            {
+                <span class="spinner-border spinner-border-sm" role="status"></span>
+            }
+            else
+            {
+                <span class="oi oi-ellipses" aria-hidden="true"></span>
+            }
+        </button>
+        @if (this._isMenuOpen)
+        {
+            <div class="position-fixed top-0 start-0 vw-100 vh-100 z-3" @onclick="@(() => this._isMenuOpen = false)"></div>
+            <ul class="dropdown-menu show top-100 end-0">
+                @if (this.Server.ServerState == ServerState.Started)
+                {
+                    <li><button type="button" class="channel-restart dropdown-item" @onclick="@this.RestartAsync"><span class="oi oi-loop-circular me-2" aria-hidden="true"></span>@Resources.RestartGameServer</button></li>
+                }
+                <li><button type="button" class="channel-reload dropdown-item" @onclick="@this.ReloadConfigurationAsync"><span class="oi oi-reload me-2" aria-hidden="true"></span>@Resources.ReloadConfiguration</button></li>
+                @if (this.Server.ServerState == ServerState.Started)
+                {
+                    <li><button type="button" class="channel-drops dropdown-item" @onclick="@this.ReloadDropRulesAsync"><span class="oi oi-box me-2" aria-hidden="true"></span>@Resources.ReloadDropRules</button></li>
+                    <li><button type="button" class="channel-logins dropdown-item" @onclick="@this.ToggleLoginsAsync"><span class="oi @(this._areLoginsPaused ? "oi-lock-unlocked" : "oi-lock-locked") me-2" aria-hidden="true"></span>@(this._areLoginsPaused ? Resources.AllowLogins : Resources.PauseLogins)</button></li>
+                }
+            </ul>
+        }
+    </span>
+    @if (this._areLoginsPaused && this.Server.ServerState == ServerState.Started)
+    {
+        <div class="mt-1"><span class="badge text-bg-warning">@Resources.LoginsPaused</span></div>
+    }
+}

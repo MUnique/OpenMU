@@ -499,6 +499,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Allow logins.
+        /// </summary>
+        public static string AllowLogins {
+            get {
+                return ResourceManager.GetString("AllowLogins", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Applies to all shown effects. The changes are stored after saving..
         /// </summary>
         public static string AllShownEffectsHint {
@@ -7117,6 +7126,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Logins paused.
+        /// </summary>
+        public static string LoginsPaused {
+            get {
+                return ResourceManager.GetString("LoginsPaused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Level.
         /// </summary>
         public static string LogLevel {
@@ -7549,6 +7567,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to More actions.
+        /// </summary>
+        public static string MoreActions {
+            get {
+                return ResourceManager.GetString("MoreActions", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Move character.
         /// </summary>
         public static string MoveCharacter {
@@ -7644,6 +7671,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string OnlyOwnedSets {
             get {
                 return ResourceManager.GetString("OnlyOwnedSets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pause logins.
+        /// </summary>
+        public static string PauseLogins {
+            get {
+                return ResourceManager.GetString("PauseLogins", resourceCulture);
             }
         }
         
@@ -8674,11 +8710,29 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Reload configuration.
+        /// </summary>
+        public static string ReloadConfiguration {
+            get {
+                return ResourceManager.GetString("ReloadConfiguration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Reload configuration and restart all Game Servers.
         /// </summary>
         public static string ReloadConfigurationAndRestartAllGameServers {
             get {
                 return ResourceManager.GetString("ReloadConfigurationAndRestartAllGameServers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reload drop rules.
+        /// </summary>
+        public static string ReloadDropRules {
+            get {
+                return ResourceManager.GetString("ReloadDropRules", resourceCulture);
             }
         }
         
@@ -8841,6 +8895,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string ResetTwoFactor {
             get {
                 return ResourceManager.GetString("ResetTwoFactor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This disconnects all {0} players on all game servers. Do you want to proceed?.
+        /// </summary>
+        public static string RestartAllGameServersQuestion {
+            get {
+                return ResourceManager.GetString("RestartAllGameServersQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Restart.
+        /// </summary>
+        public static string RestartGameServer {
+            get {
+                return ResourceManager.GetString("RestartGameServer", resourceCulture);
             }
         }
         

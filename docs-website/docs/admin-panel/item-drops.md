@@ -22,8 +22,10 @@ changes, you are asked to confirm.
 
 :::warning[Changes need a reload]
 Like all configuration data, the drops are loaded when a game server starts.
-After saving, use **Reload configuration and restart all game servers** on the
-[Servers page](servers.md).
+After saving, use **Reload drop rules** of a game server on the
+[Servers page](servers.md#maintaining-a-single-game-server). Nobody is
+disconnected by that. The *drop money* and *item drop duration* settings need
+**Reload configuration** instead.
 :::
 
 ## How drops are determined
