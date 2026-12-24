@@ -247,7 +247,7 @@ public sealed class ConfigurationWriteTools
     /// <param name="operations">The shared operations.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <param name="characterName">Exact offline character name.</param>
-    /// <param name="patch">JSON object: level, masterLevel, resets, strength, agility, vitality, energy, leadership, money, mapNumber, x, y.</param>
+    /// <param name="patch">JSON object: level, masterLevel, resets, strength, agility, vitality, energy, leadership, levelUpPoints, masterLevelUpPoints, money, mapNumber, x, y.</param>
     /// <param name="apply">False returns a preview; true applies exactly that preview.</param>
     /// <param name="confirmationToken">Single-use token from the preview; expires after five minutes.</param>
     /// <returns>The safe operation result.</returns>
@@ -259,7 +259,7 @@ public sealed class ConfigurationWriteTools
         [FromServices] CharacterWriteOperations operations,
         CancellationToken cancellationToken,
         [Description("Exact offline character name.")] string characterName,
-        [Description("JSON object: level, masterLevel, resets, strength, agility, vitality, energy, leadership, money, mapNumber, x, y.")] string patch,
+        [Description("JSON object: level, masterLevel, resets, strength, agility, vitality, energy, leadership, levelUpPoints, masterLevelUpPoints, money, mapNumber, x, y.")] string patch,
         [Description("False returns a preview; true applies exactly that preview.")] bool apply = false,
         [Description("Single-use token from the preview; expires after five minutes.")] string? confirmationToken = null)
         => AdminToolExecution.ExecuteAsync(() => operations.UpdateAsync(characterName, patch, apply, confirmationToken, cancellationToken));

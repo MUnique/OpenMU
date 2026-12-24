@@ -2086,16 +2086,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
                 character.Name);
         }
 
-        // The character class itself may define a stat attribute more than once (a data update which
-        // added an attribute the class already had), so the missing ones are taken distinctly - otherwise
-        // we would create the duplicates we just removed all over again.
-        var missingStats = characterClass.StatAttributes
-            .Where(a => a.Attribute is not null)
-            .DistinctBy(a => a.Attribute)
-            .Where(a => character.Attributes.All(c => c.Definition != a.Attribute));
-
-        var attributes = missingStats.Select(a => this.PersistenceContext.CreateNew<StatAttribute>(a.Attribute!, a.BaseValue)).ToList();
-        attributes.ForEach(character.Attributes.Add);
+        this.PersistenceContext.AddMissingStats(character, characterClass);
     }
 
     /// <summary>

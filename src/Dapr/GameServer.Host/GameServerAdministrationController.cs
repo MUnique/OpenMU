@@ -63,6 +63,13 @@ public sealed class GameServerAdministrationController(IGameServer server, Admin
     public ValueTask<GameServerAdminResult> SetLevelAsync(GameServerAdministrationRequest request)
         => deliveries.RunAsync(nameof(this.SetLevelAsync), request, () => this.Resolve(request).SetLevelAsync(request.CharacterName, request.CharacterId, request.Level, request.Master, CancellationToken.None));
 
+    /// <summary>Changes the live money with duplicate-delivery protection.</summary>
+    /// <param name="request">The request arguments.</param>
+    /// <returns>The confirmed result.</returns>
+    [HttpPost(nameof(IGameServerAdministration.ChangeMoneyAsync))]
+    public ValueTask<GameServerAdminResult> ChangeMoneyAsync(GameServerAdministrationRequest request)
+        => deliveries.RunAsync(nameof(this.ChangeMoneyAsync), request, () => this.Resolve(request).ChangeMoneyAsync(request.CharacterName, request.CharacterId, request.Amount, CancellationToken.None));
+
     /// <summary>Reads the live event schedule.</summary>
     /// <param name="request">The request arguments.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

@@ -101,6 +101,19 @@ public sealed class LiveGameOperations(IServerProvider servers, IPersistenceCont
         return await this.ChangePlayerAsync("players_set_level", characterName, new { level, master }, apply, confirmationToken, (server, player) => ((IGameServerAdministration)server).SetLevelAsync(characterName, player.CharacterId, level, master, cancellationToken), cancellationToken).ConfigureAwait(false);
     }
 
+    /// <summary>Previews or changes the money in the live inventory.</summary>
+    /// <param name="characterName">The exact character name.</param>
+    /// <param name="amount">The amount to add; a negative amount is taken away.</param>
+    /// <param name="apply">Whether to apply a confirmed preview.</param>
+    /// <param name="confirmationToken">The preview token.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The preview or applied result.</returns>
+    [AdminOperation(AdminRole.Operator, ReadOnly = false)]
+    public ValueTask<JsonObject> ChangeMoneyAsync(string characterName, int amount, bool apply, string? confirmationToken, CancellationToken cancellationToken)
+        => amount == 0
+            ? throw new ArgumentOutOfRangeException(nameof(amount), "The amount must not be zero.")
+            : this.ChangePlayerAsync("players_change_money", characterName, new { amount }, apply, confirmationToken, (server, player) => ((IGameServerAdministration)server).ChangeMoneyAsync(characterName, player.CharacterId, amount, cancellationToken), cancellationToken);
+
     /// <summary>Reads the live periodic event schedule of a game server.</summary>
     /// <param name="serverId">The actual game server identifier.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
