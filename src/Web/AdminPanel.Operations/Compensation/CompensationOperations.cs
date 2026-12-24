@@ -303,27 +303,26 @@ public sealed class CompensationOperations(
     private async ValueTask<CompensationRecipient> SendToAsync(CompensationRequest request, CompensationTarget target, string giftJson, string sentBy, GameConfiguration configuration)
     {
         CompensationReservation reservation;
+        var attempt = new CompensationDelivery
+        {
+            Id = Guid.NewGuid(),
+            Campaign = request.Campaign,
+            CampaignKey = CompensationDelivery.GetCampaignKey(request.Campaign),
+            RecipientId = target.Id,
+            RecipientName = target.Name,
+            GiftJson = giftJson,
+            SentBy = sentBy,
+            StartedAt = time.GetUtcNow().UtcDateTime,
+        };
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(1));
         try
         {
-            reservation = await deliveries.TryReserveAsync(
-                new CompensationDelivery
-                {
-                    Id = Guid.NewGuid(),
-                    Campaign = request.Campaign,
-                    CampaignKey = CompensationDelivery.GetCampaignKey(request.Campaign),
-                    RecipientId = target.Id,
-                    RecipientName = target.Name,
-                    GiftJson = giftJson,
-                    SentBy = sentBy,
-                    StartedAt = time.GetUtcNow().UtcDateTime,
-                },
-                timeout.Token).ConfigureAwait(false);
+            reservation = await deliveries.TryReserveAsync(attempt, timeout.Token).ConfigureAwait(false);
         }
         catch (Exception exception)
         {
             logger.LogError(exception, "The delivery to {Recipient} for the campaign {Campaign} couldn't be stored, so nothing was sent.", target.Name, request.Campaign);
-            return ToRecipient(target, CompensationStatus.Failed, "The delivery couldn't be stored, so nothing was sent.");
+            return await this.ReleaseAttemptAsync(target, attempt).ConfigureAwait(false);
         }
 
         if (reservation.HasOtherGift)
@@ -365,6 +364,40 @@ public sealed class CompensationOperations(
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Releases the reservation of an attempt which sent nothing. The reservation may have been stored although it failed,
+    /// e.g. when the connection was lost after the commit, and would block the recipient.
+    /// </summary>
+    private async ValueTask<CompensationRecipient> ReleaseAttemptAsync(CompensationTarget target, CompensationDelivery attempt)
+    {
+        const string failure = "The delivery couldn't be stored, so nothing was sent.";
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var stored = (await deliveries.GetDeliveriesAsync(attempt.Campaign, timeout.Token).ConfigureAwait(false)).FirstOrDefault(delivery => delivery.RecipientId == target.Id);
+            if (stored is null || stored.Outcome == CompensationOutcome.Failed)
+            {
+                return ToRecipient(target, CompensationStatus.Failed, failure);
+            }
+
+            // A repeated attempt keeps the identifier of the first one. The database stores the time in microseconds.
+            var isOwn = stored.Outcome == CompensationOutcome.Pending
+                && (stored.Id == attempt.Id || (stored.SentBy == attempt.SentBy && (stored.StartedAt - attempt.StartedAt).Duration() <= TimeSpan.FromMicroseconds(1)));
+            if (!isOwn)
+            {
+                return ToRecipient(target, CompensationStatus.AlreadyHandled);
+            }
+
+            await deliveries.CompleteAsync(stored.Id, CompensationOutcome.Failed, failure, timeout.Token).ConfigureAwait(false);
+            return ToRecipient(target, CompensationStatus.Failed, failure);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception, "It's unknown whether the delivery to {Recipient} for the campaign {Campaign} was stored.", target.Name, attempt.Campaign);
+            return ToRecipient(target, CompensationStatus.Unclear, "This attempt sent nothing, but the delivery may have been stored. If the campaign shows it as unclear, allow a retry.");
+        }
     }
 
     private sealed record SendResult(IReadOnlyList<CompensationRecipient> Recipients);
