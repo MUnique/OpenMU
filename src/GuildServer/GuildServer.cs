@@ -199,9 +199,11 @@ public partial class GuildServer : IGuildServer
 
                 await guild.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
                 guild.Members.Add(characterId, new GuildListEntry { PlayerName = characterName, PlayerPosition = guildMember.Status, ServerId = serverId });
-                if (serverId != OfflineServerId)
+                if (serverId != OfflineServerId
+                    && !await this._changePublisher.AssignGuildToPlayerAsync(serverId, characterName, new GuildMemberStatus(guildId, guildMember.Status)).ConfigureAwait(false))
                 {
-                    await this._changePublisher.AssignGuildToPlayerAsync(serverId, characterName, new GuildMemberStatus(guildId, guildMember.Status)).ConfigureAwait(false);
+                    // The player left the game in the meantime. Because it had no guild yet, its game server doesn't report that to us.
+                    guild.SetServerId(characterId, OfflineServerId);
                 }
             }
         }
@@ -419,6 +421,8 @@ public partial class GuildServer : IGuildServer
     /// <inheritdoc/>
     public async ValueTask KickMemberAsync(uint guildId, string playerName)
     {
+        // The guild must not be disbanded by someone else between finding and changing it.
+        using var relationshipLock = await this._relationshipChangeLock.LockAsync().ConfigureAwait(false);
         if (!this._guildDictionary.TryGetValue(guildId, out var guildContainer))
         {
             this._logger.LogWarning($"Guild {guildId} not found, so Player {playerName} can't be kicked.");
@@ -435,7 +439,6 @@ public partial class GuildServer : IGuildServer
         var member = kvp.Value;
         if (member.PlayerPosition == GuildPosition.GuildMaster)
         {
-            using var relationshipLock = await this._relationshipChangeLock.LockAsync().ConfigureAwait(false);
             await this.DeleteGuildCoreAsync(guildContainer).ConfigureAwait(false);
             return;
         }
@@ -648,20 +651,47 @@ public partial class GuildServer : IGuildServer
         await this.PublishRivalryChangesAsync(previousRivalries).ConfigureAwait(false);
     }
 
-    private async ValueTask RemoveMemberAsync(GuildContainer guild, Guid characterId)
+    private async ValueTask<bool> RemoveMemberAsync(GuildContainer guild, Guid characterId)
     {
-        guild.Members.Remove(characterId, out var listEntry);
         if (guild.Guild.Members.FirstOrDefault(m => m.Id == characterId) is { } guildMember)
         {
-            await guild.DatabaseContext.DeleteAsync(guildMember).ConfigureAwait(false);
-            await guild.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+            if (!await this.DeleteMemberAsync(guild, guildMember).ConfigureAwait(false))
+            {
+                return false;
+            }
+
             guild.Guild.Members.Remove(guildMember);
         }
 
-        if (listEntry?.PlayerName is { } playerName)
+        if (guild.Members.Remove(characterId, out var listEntry) && listEntry.PlayerName is { } playerName)
         {
             await this._changePublisher.GuildPlayerKickedAsync(playerName).ConfigureAwait(false);
         }
+
+        return true;
+    }
+
+    private async ValueTask<bool> DeleteMemberAsync(GuildContainer guild, GuildMember guildMember)
+    {
+        try
+        {
+            await guild.DatabaseContext.DeleteAsync(guildMember).ConfigureAwait(false);
+            if (await guild.DatabaseContext.SaveChangesAsync().ConfigureAwait(false))
+            {
+                return true;
+            }
+
+            this._logger.LogWarning("The removal of member {CharacterId} from guild {GuildId} was not saved, so it is not published.", guildMember.Id, guild.Id);
+        }
+        catch (Exception ex)
+        {
+            this._logger.LogError(ex, "Error when removing member {CharacterId} from guild {GuildId}.", guildMember.Id, guild.Id);
+        }
+
+        // Otherwise, the next save of this guild would silently delete the member.
+        guild.DatabaseContext.Detach(guildMember);
+        guild.DatabaseContext.Attach(guildMember);
+        return false;
     }
 
     private async ValueTask<bool> TransferLeadershipAsync(GuildContainer guild, GuildMember newMaster, GuildMember? oldMaster)

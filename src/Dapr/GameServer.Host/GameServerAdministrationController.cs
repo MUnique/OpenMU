@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Hosting;
 using MUnique.OpenMU.Dapr.Common;
 using MUnique.OpenMU.Interfaces;
+using MUnique.OpenMU.ServerClients;
 
 /// <summary>Internal request/response administration; never subscribe live writes to pub/sub.</summary>
 /// <param name="server">The owning game server.</param>
@@ -42,6 +43,13 @@ public sealed class GameServerAdministrationController(IGameServer server, Admin
     [HttpPost(nameof(IGameServerAdministration.GetPlayerAsync))]
     public async ValueTask<LivePlayerResponse> GetPlayerAsync(GameServerAdministrationRequest request, CancellationToken cancellationToken)
         => new(await this.Resolve(request).GetPlayerAsync(request.CharacterName, cancellationToken).ConfigureAwait(false));
+
+    /// <summary>Assigns a guild to a player and confirms whether the player is on this server.</summary>
+    /// <param name="arguments">The assignment arguments.</param>
+    /// <returns><c>true</c>, if the player was found.</returns>
+    [HttpPost(nameof(IGameServer.AssignGuildToPlayerAsync))]
+    public ValueTask<bool> AssignGuildToPlayerAsync(GuildMemberAssignArguments arguments)
+        => server.AssignGuildToPlayerAsync(arguments.CharacterName, arguments.MemberStatus);
 
     /// <summary>Teleports a live character with duplicate-delivery protection.</summary>
     /// <param name="request">The request arguments.</param>

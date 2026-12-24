@@ -63,11 +63,10 @@ public partial class GuildServer : IGuildServerAdministration
     /// <inheritdoc/>
     public ValueTask<GuildAdminResult> RemoveMemberAsync(Guid guildId, Guid characterId)
     {
-        return this.AdministrateMemberAsync(guildId, characterId, async (guild, _) =>
-        {
-            await this.RemoveMemberAsync(guild, characterId).ConfigureAwait(false);
-            return GuildAdminResult.Success;
-        });
+        return this.AdministrateMemberAsync(
+            guildId,
+            characterId,
+            async (guild, _) => await this.RemoveMemberAsync(guild, characterId).ConfigureAwait(false) ? GuildAdminResult.Success : NotSaved);
     }
 
     /// <inheritdoc/>

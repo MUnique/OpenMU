@@ -41,12 +41,10 @@ public class GuildChangeToGameServerPublisher : IGuildChangePublisher
     }
 
     /// <inheritdoc />
-    public async ValueTask AssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status)
+    public async ValueTask<bool> AssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status)
     {
-        if (this._gameServers.TryGetValue(serverId, out var gameServer))
-        {
-            await gameServer.AssignGuildToPlayerAsync(characterName, status).ConfigureAwait(false);
-        }
+        return this._gameServers.TryGetValue(serverId, out var gameServer)
+            && await gameServer.AssignGuildToPlayerAsync(characterName, status).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
