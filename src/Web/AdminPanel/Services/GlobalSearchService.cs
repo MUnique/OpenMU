@@ -48,6 +48,16 @@ public sealed class GlobalSearchService(
             return ([], true);
         }
 
+        try
+        {
+            // It's usually loaded by the start of the server, but that could be still running or have failed.
+            await configuration.EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            logger.LogWarning(ex, "The global search couldn't load the configuration.");
+        }
+
         var isAdministrator = await policyGuard.IsAuthorizedAsync(AdminPolicies.Administrator).ConfigureAwait(false);
         var results = new List<GlobalSearchResult>();
         foreach (var (page, caption) in this.FindPages(term))
@@ -68,7 +78,7 @@ public sealed class GlobalSearchService(
             return (results, true);
         }
 
-        var isComplete = true;
+        var isComplete = configuration.IsLoaded;
         try
         {
             var isOperator = isAdministrator || await policyGuard.IsAuthorizedAsync(AdminPolicies.Operator).ConfigureAwait(false);

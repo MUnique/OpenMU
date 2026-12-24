@@ -37,6 +37,7 @@ public partial class GlobalSearch : IAsyncDisposable
     private IReadOnlyList<GlobalSearchResult> _results = [];
     private bool _isComplete = true;
     private bool _isLoading;
+    private bool _isFocused;
     private int _selectedIndex;
     private bool _hasSelectionMoved;
 
@@ -103,16 +104,29 @@ public partial class GlobalSearch : IAsyncDisposable
         _ => Resources.GameConfiguration,
     };
 
-    private Task OnSearchFocusAsync() => this.SearchAsync(default);
+    private Task OnSearchFocusAsync()
+    {
+        this._isFocused = true;
+        return this.SearchAsync(default);
+    }
 
     private void OnSearchInput()
-        => _ = this._debouncer.DebounceAsync(token => this.InvokeAsync(() => this.SearchAsync(token)));
+    {
+        this._isFocused = true;
+        _ = this._debouncer.DebounceAsync(token => this.InvokeAsync(() => this.SearchAsync(token)));
+    }
 
     private async Task OnSearchBlurAsync()
     {
+        this._isFocused = false;
+        this._debouncer.Cancel();
+
         // A click on a result has to be handled first.
         await Task.Delay(100).ConfigureAwait(true);
-        this.Close();
+        if (!this._isFocused)
+        {
+            this.Close();
+        }
     }
 
     private async Task OnSearchKeyDownAsync(KeyboardEventArgs args)
@@ -151,6 +165,11 @@ public partial class GlobalSearch : IAsyncDisposable
         {
             this._debouncer.Cancel();
             await this.SearchAsync(default).ConfigureAwait(true);
+            if (this._searchedText != this._searchText)
+            {
+                // The text changed again during the search.
+                return;
+            }
         }
 
         if (this._selectedIndex < this._results.Count)
@@ -174,7 +193,7 @@ public partial class GlobalSearch : IAsyncDisposable
         try
         {
             var (results, isComplete) = await this.SearchService.SearchAsync(text, cancellationToken).ConfigureAwait(true);
-            if (text == this._searchText)
+            if (text == this._searchText && this._isFocused)
             {
                 this._results = results;
                 this._isComplete = isComplete;

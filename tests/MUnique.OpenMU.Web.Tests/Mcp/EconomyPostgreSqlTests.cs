@@ -162,6 +162,10 @@ public sealed class EconomyPostgreSqlTests
         Assert.That(matches.Select(match => (match.Kind, match.Name, match.AccountName)), Is.EqualTo(new[] { (NameMatchKind.Character, "\u00C9lan%", "test4"), (NameMatchKind.Guild, "MyElan", (string?)null) }));
         Assert.That((await search.SearchAsync("n%", 5).ConfigureAwait(false)).Count, Is.EqualTo(1));
 
+        // The case of other letters doesn't depend on the locale of the database.
+        await ExecuteAsync("""UPDATE data."Character" SET "Name" = U&'\0414\0420\0410\041A' WHERE "Name" = 'test5Dk'""").ConfigureAwait(false);
+        Assert.That((await search.SearchAsync("\u0434\u0440\u0430", 5).ConfigureAwait(false)).Single().AccountName, Is.EqualTo("test5"));
+
         await ExecuteAsync("""UPDATE data."Account" SET "LoginName" = 'atest1' WHERE "LoginName" = 'test5'""").ConfigureAwait(false);
         matches = await search.SearchAsync("test1", 5).ConfigureAwait(false);
         Assert.That(matches.Where(match => match.Kind == NameMatchKind.Account).Select(match => match.Name), Is.EqualTo(new[] { "test1", "atest1" }));

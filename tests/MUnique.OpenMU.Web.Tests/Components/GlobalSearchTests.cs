@@ -73,6 +73,58 @@ public class GlobalSearchTests
     }
 
     /// <summary>
+    /// When the text changes during the search of the enter key, no result of another text is opened.
+    /// </summary>
+    [Test]
+    public async Task EnterDoesNotOpenResultOfChangedTextAsync()
+    {
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
+        var search = context.Render<GlobalSearch>();
+        await search.Find("input").InputAsync(new ChangeEventArgs { Value = "economy" }).ConfigureAwait(false);
+        await search.WaitForStateAsync(() => search.FindAll("[role=option]").Count > 0).ConfigureAwait(false);
+        var running = this.SetupSlowSearch();
+        await search.Find("input").InputAsync(new ChangeEventArgs { Value = "leaderb" }).ConfigureAwait(false);
+        var enter = search.Find("input").KeyDownAsync(new KeyboardEventArgs { Key = "Enter" });
+        await search.Find("input").InputAsync(new ChangeEventArgs { Value = "leaderbo" }).ConfigureAwait(false);
+        running.SetResult([]);
+        await enter.ConfigureAwait(false);
+        Assert.That(context.Services.GetRequiredService<NavigationManager>().Uri, Does.EndWith("localhost/"));
+    }
+
+    /// <summary>
+    /// A search which ends after the input lost the focus doesn't open the results again.
+    /// </summary>
+    [Test]
+    public async Task ResultsStayClosedAfterBlurAsync()
+    {
+        var running = this.SetupSlowSearch();
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
+        var search = context.Render<GlobalSearch>();
+        await search.Find("input").InputAsync(new ChangeEventArgs { Value = "economy" }).ConfigureAwait(false);
+        var focus = search.Find("input").FocusAsync(new FocusEventArgs());
+        await search.Find("input").BlurAsync(new FocusEventArgs()).ConfigureAwait(false);
+        running.SetResult([]);
+        await focus.ConfigureAwait(false);
+        Assert.That(search.FindAll("#global-search-results"), Is.Empty);
+        await search.Find("input").FocusAsync(new FocusEventArgs()).ConfigureAwait(false);
+        Assert.That(search.FindAll("#global-search-results"), Has.Count.EqualTo(1));
+    }
+
+    /// <summary>
+    /// The first search loads the configuration if that wasn't done yet.
+    /// </summary>
+    [Test]
+    public async Task SearchLoadsConfigurationAsync()
+    {
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer, AdminPolicies.Operator, AdminPolicies.Administrator).ConfigureAwait(false);
+        var (results, isComplete) = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("bless", default).ConfigureAwait(false);
+        Assert.That(isComplete, Is.True);
+        Assert.That(results.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.True);
+    }
+
+    /// <summary>
     /// A viewer only gets results which can be opened.
     /// </summary>
     [Test]
@@ -100,6 +152,13 @@ public class GlobalSearchTests
         var (results, isComplete) = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("leaderb", default).ConfigureAwait(false);
         Assert.That(isComplete, Is.False);
         Assert.That(results.Select(result => result.Url), Is.EqualTo(new[] { "leaderboards" }));
+    }
+
+    private TaskCompletionSource<IReadOnlyList<NameMatch>> SetupSlowSearch()
+    {
+        var running = new TaskCompletionSource<IReadOnlyList<NameMatch>>();
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).Returns(() => new ValueTask<IReadOnlyList<NameMatch>>(running.Task));
+        return running;
     }
 
     private async Task<BunitContext> CreateContextAsync(params string[] policies)
