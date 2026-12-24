@@ -155,7 +155,8 @@ public sealed class LogOperations(LoggingConfigurationService logging, AdminLogA
         }
 
         using var reader = new StreamReader(stream);
-        var results = new List<LogLine>();
+        var matchGroups = new List<MatchGroup>();
+        var count = 0;
         var buffer = new char[1024];
         var line = new StringBuilder(4096);
         var preceding = new Queue<LogLine>();
@@ -164,18 +165,23 @@ public sealed class LogOperations(LoggingConfigurationService logging, AdminLogA
         DateTimeOffset? timestamp = null;
         string? lineLevel = null;
 
-        // When the newest matches are requested, the older ones have to make room for them.
-        void Add(LogLine row)
+        // When the newest matches are requested, the older ones have to make room for them. A match is only removed
+        // together with its context, otherwise the context of a match could remain without it.
+        void RemoveOldMatches()
         {
-            results.Add(row);
-            if (query.NewestFirst && results.Count >= limit * 2)
+            // They're removed at once, because removing them one by one would move all following groups each time.
+            var removedGroups = 0;
+            while (removedGroups < matchGroups.Count - 1 && count > limit)
             {
-                results.RemoveRange(0, results.Count - limit);
-                truncated = true;
+                count -= matchGroups[removedGroups].Lines.Count;
+                removedGroups++;
             }
+
+            matchGroups.RemoveRange(0, removedGroups);
+            truncated |= removedGroups > 0;
         }
 
-        bool IsFull(int reserved = 0) => !query.NewestFirst && results.Count >= limit - reserved;
+        bool IsFull() => !query.NewestFirst && count >= limit;
 
         while (budget > 0 && !IsFull())
         {
@@ -234,24 +240,16 @@ public sealed class LogOperations(LoggingConfigurationService logging, AdminLogA
                 var matches = (query.Level is null || lineLevel == query.Level) && safe.Contains(query.Text, StringComparison.OrdinalIgnoreCase);
                 if (matches)
                 {
-                    foreach (var previous in preceding)
-                    {
-                        if (!IsFull(1))
-                        {
-                            Add(previous);
-                        }
-                    }
-
+                    var context = query.NewestFirst ? preceding.ToList() : preceding.Take(limit - count - 1).ToList();
+                    matchGroups.Add(new MatchGroup([.. context, row], context.Count));
+                    count += context.Count + 1;
                     preceding.Clear();
                     following = query.ContextLines;
-                    if (!IsFull())
-                    {
-                        Add(row);
-                    }
                 }
                 else if (following > 0)
                 {
-                    Add(row);
+                    matchGroups[^1].Lines.Add(row);
+                    count++;
                     following--;
                 }
                 else if (query.ContextLines > 0)
@@ -271,6 +269,11 @@ public sealed class LogOperations(LoggingConfigurationService logging, AdminLogA
                 {
                     break;
                 }
+
+                if (query.NewestFirst && count >= limit * 2)
+                {
+                    RemoveOldMatches();
+                }
             }
 
             if (endOfFile)
@@ -279,13 +282,16 @@ public sealed class LogOperations(LoggingConfigurationService logging, AdminLogA
             }
         }
 
-        if (results.Count > limit)
+        RemoveOldMatches();
+        if (count > limit)
         {
-            results.RemoveRange(0, results.Count - limit);
+            // Even the newest match doesn't fit with its whole context.
             truncated = true;
+            var (lines, matchIndex) = matchGroups[0];
+            return (lines.GetRange(Math.Clamp(matchIndex - (limit / 2), 0, lines.Count - limit), limit), budget, truncated);
         }
 
-        return (results, budget, truncated);
+        return (matchGroups.SelectMany(group => group.Lines).ToList(), budget, truncated);
     }
 
     private static JsonObject Unavailable() => AdminReadResult.From(new { available = false, hint = "Distributed deployments: use Grafana/Loki to inspect game host logs and levels." });
@@ -322,8 +328,9 @@ public sealed class LogOperations(LoggingConfigurationService logging, AdminLogA
             }
 
             results.AddRange(lines);
-            truncated |= fileTruncated;
-            if (budget <= 0 || results.Count >= query.Limit)
+
+            // When matches of this file are missing, older files must not fill the gap.
+            if (fileTruncated || budget <= 0 || results.Count >= query.Limit)
             {
                 truncated = true;
                 break;
@@ -334,6 +341,9 @@ public sealed class LogOperations(LoggingConfigurationService logging, AdminLogA
     }
 
     private sealed record LogQuery(string Text, DateTimeOffset Start, DateTimeOffset End, string? Level, int Limit, int ContextLines, bool NewestFirst);
+
+    /// <summary>A matching line with its context.</summary>
+    private sealed record MatchGroup(List<LogLine> Lines, int MatchIndex);
 
     private sealed record LogLine(string File, int? Line, DateTimeOffset? Timestamp, string? Level, string Text);
 }

@@ -72,6 +72,11 @@ public interface IGameServerContext : IGameContext
     void StopPeriodicTasks();
 
     /// <summary>
+    /// Runs the periodic tasks again after <see cref="StopPeriodicTasks"/>, when the game server is started again.
+    /// </summary>
+    void ResumePeriodicTasks();
+
+    /// <summary>
     /// Refreshes the guild information.
     /// </summary>
     /// <param name="guildId">The guild identifier.</param>

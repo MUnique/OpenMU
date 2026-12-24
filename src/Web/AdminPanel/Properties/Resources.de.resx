@@ -3352,4 +3352,67 @@
   <data name="CharacterNotFound" xml:space="preserve">
     <value>Es gibt keinen Charakter mit dem Namen "{0}".</value>
   </data>
+  <data name="Rival" xml:space="preserve">
+    <value>Rivale</value>
+  </data>
+  <data name="DisbandGuild" xml:space="preserve">
+    <value>Gilde auflösen</value>
+  </data>
+  <data name="AddGuildToAlliance" xml:space="preserve">
+    <value>Gilde zur Allianz hinzufügen</value>
+  </data>
+  <data name="FoundAllianceWithGuild" xml:space="preserve">
+    <value>Allianz mit einer Gilde gründen</value>
+  </data>
+  <data name="DissolveAlliance" xml:space="preserve">
+    <value>Allianz auflösen</value>
+  </data>
+  <data name="LeaveAlliance" xml:space="preserve">
+    <value>Allianz verlassen</value>
+  </data>
+  <data name="EndRivalry" xml:space="preserve">
+    <value>Rivalität beenden</value>
+  </data>
+  <data name="GuildName" xml:space="preserve">
+    <value>Name der Gilde</value>
+  </data>
+  <data name="CharacterName" xml:space="preserve">
+    <value>Name des Charakters</value>
+  </data>
+  <data name="AddMember" xml:space="preserve">
+    <value>Mitglied hinzufügen</value>
+  </data>
+  <data name="MakeGuildMaster" xml:space="preserve">
+    <value>Zum Gildenmeister machen</value>
+  </data>
+  <data name="RemoveMember" xml:space="preserve">
+    <value>Mitglied {0} entfernen</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Hinzufügen</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>Weitere Aktionen</value>
+  </data>
+  <data name="RestartGameServer" xml:space="preserve">
+    <value>Neu starten</value>
+  </data>
+  <data name="ReloadConfiguration" xml:space="preserve">
+    <value>Konfiguration neu laden</value>
+  </data>
+  <data name="ReloadDropRules" xml:space="preserve">
+    <value>Drop-Regeln neu laden</value>
+  </data>
+  <data name="PauseLogins" xml:space="preserve">
+    <value>Logins pausieren</value>
+  </data>
+  <data name="AllowLogins" xml:space="preserve">
+    <value>Logins erlauben</value>
+  </data>
+  <data name="LoginsPaused" xml:space="preserve">
+    <value>Logins pausiert</value>
+  </data>
+  <data name="RestartAllGameServersQuestion" xml:space="preserve">
+    <value>Das trennt alle {0} Spieler auf allen Game-Servern. Möchten Sie fortfahren?</value>
+  </data>
 </root>

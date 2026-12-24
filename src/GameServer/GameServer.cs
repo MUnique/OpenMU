@@ -172,58 +172,21 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
     /// <inheritdoc/>
     public async ValueTask StartAsync()
     {
+        using var l = await this._lifecycleLock.LockAsync().ConfigureAwait(false);
         using var logScope = this._logger.BeginScope(("GameServer", this.Id));
-        if (this._gameContext.Configuration.ItemPriceDefinitions.Count == 0)
+        if (this._isReplaced)
         {
-            // Since the item prices are configured by item price definitions, a configuration without any is missing the
-            // mandatory update which adds them. The server would sell special items, e.g. jewels, at the price of equipment.
-            this._logger.LogError("The game server is not started, because the game configuration has no item price definitions. Apply the pending configuration updates on the update page of the admin panel, and start the server again after reloading the configuration.");
-            this.ServerState = ServerState.Stopped;
+            this._logger.LogWarning("The game server is not started, because it was replaced by another instance.");
             return;
         }
 
-        if (!ResolvedItemStatProfile.HasDefaultProfile(this._gameContext.Configuration))
+        if (this.ServerState == ServerState.Started)
         {
-            // The item formulas read the item stat profiles, so a configuration without the profile "default" is missing
-            // the mandatory update which adds them. The item formulas would throw for every requirement and every
-            // excellent or ancient item.
-            this._logger.LogError("The game server is not started, because the game configuration has no item stat profile '{profileName}'. Apply the pending configuration updates on the update page of the admin panel, and start the server again after reloading the configuration.", ItemStatProfile.DefaultName);
-            this.ServerState = ServerState.Stopped;
+            // Another request started it, while this one was waiting.
             return;
         }
 
-        if (ResolvedItemStatProfile.GetWearableItemsWithoutProfile(this._gameContext.Configuration) is { Count: > 0 } itemsWithoutProfile)
-        {
-            const int maximumListedItems = 10;
-            var listedItems = string.Join(", ", itemsWithoutProfile.Take(maximumListedItems).Select(item => $"{item.Name} ({item.Group}, {item.Number})"));
-            if (itemsWithoutProfile.Count > maximumListedItems)
-            {
-                listedItems += ", ...";
-            }
-
-            this._logger.LogWarning("{count} items which can be worn have no item stat profile, so they have the formulas of the profile '{profileName}' and not the ones of their kind: {items}. Give them the profile of their kind on the admin panel, e.g. 'armor', 'shield' or 'book'.", itemsWithoutProfile.Count, ItemStatProfile.DefaultName, listedItems);
-        }
-
-        this.ServerState = ServerState.Starting;
-        try
-        {
-            foreach (var listener in this._listeners)
-            {
-                await listener.StartAsync().ConfigureAwait(false);
-            }
-
-            this.ServerState = ServerState.Started;
-        }
-        catch (Exception e)
-        {
-            this._logger.LogError(e, $"Could not start the server listeners: {e.Message}");
-            foreach (var listener in this._listeners)
-            {
-                listener.Stop();
-            }
-
-            this.ServerState = ServerState.Stopped;
-        }
+        await this.StartCoreAsync().ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -235,30 +198,8 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
     /// <inheritdoc/>
     public async ValueTask ShutdownAsync()
     {
-        using var logScope = this._logger.BeginScope(("GameServer", this.Id));
-        this.ServerState = ServerState.Stopping;
-        this._logger.LogInformation("Server is shutting down. Stopping listener...");
-        foreach (var listener in this._listeners)
-        {
-            listener.Stop();
-        }
-
-        // Stop the periodic tasks (bot maintenance, invasions, castle siege, ...) BEFORE
-        // disconnecting the players: otherwise a timer tick starting a maintenance pass races the
-        // disconnect loop below on the same player instances (save vs. dispose), which surfaces as
-        // Npgsql "Can't close, connection is in state Connecting" or ObjectDisposedException errors.
-        this._gameContext.StopPeriodicTasks();
-
-        this._logger.LogInformation("Saving all open sessions...");
-
-        // Because disconnecting might directly change the internal player list, we first collect all players.
-        var playerList = await this._gameContext.GetPlayersAsync().ConfigureAwait(false);
-        await playerList.Select(player => player.DisconnectAsync().AsTask()).WhenAll().ConfigureAwait(false);
-
-        await this.MoveGuestPlayersOffMapsAsync().ConfigureAwait(false);
-
-        this.ServerState = ServerState.Stopped;
-        this._logger.LogInformation("Server shutted down.");
+        using var l = await this._lifecycleLock.LockAsync().ConfigureAwait(false);
+        await this.ShutdownCoreAsync().ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -397,17 +338,18 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
     }
 
     /// <inheritdoc />
-    public async ValueTask AssignGuildToPlayerAsync(string characterName, GuildMemberStatus guildStatus)
+    public async ValueTask<bool> AssignGuildToPlayerAsync(string characterName, GuildMemberStatus guildStatus)
     {
         var player = this._gameContext.GetPlayerByCharacterName(characterName);
         if (player is null)
         {
-            return;
+            return false;
         }
 
         player.GuildStatus = guildStatus;
         await player.ForEachWorldObserverAsync<IAssignPlayersToGuildPlugIn>(p => p.AssignPlayerToGuildAsync(player, true), true).ConfigureAwait(false);
         await this.Context.RegisterGuildMemberAsync(player).ConfigureAwait(false);
+        return true;
     }
 
     /// <inheritdoc />
@@ -467,8 +409,9 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
     /// <inheritdoc/>
     public async ValueTask GuildDeletedAsync(uint guildId)
     {
-        await this._gameContext.RemoveGuildAsync(guildId).ConfigureAwait(false);
+        // The guild has to be removed at last, because the context finds the online members by the guild.
         await this._gameContext.ForEachGuildPlayerAsync(guildId, p => this.RemovePlayerFromGuildAsync(p, false).AsTask()).ConfigureAwait(false);
+        await this._gameContext.RemoveGuildAsync(guildId).ConfigureAwait(false);
 
         //// todo: alliance things?
     }
@@ -568,6 +511,92 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
         }
 
         await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.WorldChatMessage), sender, message).ConfigureAwait(false);
+    }
+
+    private async ValueTask ShutdownCoreAsync()
+    {
+        using var logScope = this._logger.BeginScope(("GameServer", this.Id));
+        this.ServerState = ServerState.Stopping;
+        this._logger.LogInformation("Server is shutting down. Stopping listener...");
+        foreach (var listener in this._listeners)
+        {
+            listener.Stop();
+        }
+
+        // Stop the periodic tasks (bot maintenance, invasions, castle siege, ...) BEFORE
+        // disconnecting the players: otherwise a timer tick starting a maintenance pass races the
+        // disconnect loop below on the same player instances (save vs. dispose), which surfaces as
+        // Npgsql "Can't close, connection is in state Connecting" or ObjectDisposedException errors.
+        this._gameContext.StopPeriodicTasks();
+
+        this._logger.LogInformation("Saving all open sessions...");
+
+        // Because disconnecting might directly change the internal player list, we first collect all players.
+        var playerList = await this._gameContext.GetPlayersAsync().ConfigureAwait(false);
+        await playerList.Select(player => player.DisconnectAsync().AsTask()).WhenAll().ConfigureAwait(false);
+
+        await this.MoveGuestPlayersOffMapsAsync().ConfigureAwait(false);
+
+        this.ServerState = ServerState.Stopped;
+        this._logger.LogInformation("Server shutted down.");
+    }
+
+    private async ValueTask StartCoreAsync()
+    {
+        if (this._gameContext.Configuration.ItemPriceDefinitions.Count == 0)
+        {
+            // Since the item prices are configured by item price definitions, a configuration without any is missing the
+            // mandatory update which adds them. The server would sell special items, e.g. jewels, at the price of equipment.
+            this._logger.LogError("The game server is not started, because the game configuration has no item price definitions. Apply the pending configuration updates on the update page of the admin panel, and start the server again after reloading the configuration.");
+            this.ServerState = ServerState.Stopped;
+            return;
+        }
+
+        if (!ResolvedItemStatProfile.HasDefaultProfile(this._gameContext.Configuration))
+        {
+            // The item formulas read the item stat profiles, so a configuration without the profile "default" is missing
+            // the mandatory update which adds them. The item formulas would throw for every requirement and every
+            // excellent or ancient item.
+            this._logger.LogError("The game server is not started, because the game configuration has no item stat profile '{profileName}'. Apply the pending configuration updates on the update page of the admin panel, and start the server again after reloading the configuration.", ItemStatProfile.DefaultName);
+            this.ServerState = ServerState.Stopped;
+            return;
+        }
+
+        if (ResolvedItemStatProfile.GetWearableItemsWithoutProfile(this._gameContext.Configuration) is { Count: > 0 } itemsWithoutProfile)
+        {
+            const int maximumListedItems = 10;
+            var listedItems = string.Join(", ", itemsWithoutProfile.Take(maximumListedItems).Select(item => $"{item.Name} ({item.Group}, {item.Number})"));
+            if (itemsWithoutProfile.Count > maximumListedItems)
+            {
+                listedItems += ", ...";
+            }
+
+            this._logger.LogWarning("{count} items which can be worn have no item stat profile, so they have the formulas of the profile '{profileName}' and not the ones of their kind: {items}. Give them the profile of their kind on the admin panel, e.g. 'armor', 'shield' or 'book'.", itemsWithoutProfile.Count, ItemStatProfile.DefaultName, listedItems);
+        }
+
+        this.ServerState = ServerState.Starting;
+        try
+        {
+            this._gameContext.AreLoginsPaused = false;
+            this._gameContext.ResumePeriodicTasks();
+            foreach (var listener in this._listeners)
+            {
+                await listener.StartAsync().ConfigureAwait(false);
+            }
+
+            this.ServerState = ServerState.Started;
+        }
+        catch (Exception e)
+        {
+            this._logger.LogError(e, $"Could not start the server listeners: {e.Message}");
+            foreach (var listener in this._listeners)
+            {
+                listener.Stop();
+            }
+
+            this._gameContext.StopPeriodicTasks();
+            this.ServerState = ServerState.Stopped;
+        }
     }
 
     /// <summary>

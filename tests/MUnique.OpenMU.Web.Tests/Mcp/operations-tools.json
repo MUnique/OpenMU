@@ -702,6 +702,223 @@
     }
   },
   {
+    "Name": "channel_get",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "serverId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "channel_pause_logins",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        },
+        "paused": {
+          "description": "True refuses new logins; false allows them again.",
+          "type": "boolean"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId",
+        "paused"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "channel_reload_configuration",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        },
+        "disconnectPlayers": {
+          "description": "True approves to disconnect everyone; otherwise the game server has to be empty.",
+          "type": "boolean",
+          "default": false
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "channel_reload_drops",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "channel_restart",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        },
+        "disconnectPlayers": {
+          "description": "True approves to disconnect everyone; otherwise the game server has to be empty.",
+          "type": "boolean",
+          "default": false
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "channel_stop",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        },
+        "disconnectPlayers": {
+          "description": "True approves to disconnect everyone; otherwise the game server has to be empty.",
+          "type": "boolean",
+          "default": false
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
     "Name": "characters_add_item",
     "InputSchema": {
       "type": "object",
@@ -2211,6 +2428,81 @@
     }
   },
   {
+    "Name": "guilds_add_member",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_disband",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
     "Name": "guilds_get",
     "InputSchema": {
       "type": "object",
@@ -2230,6 +2522,121 @@
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "guilds_join_alliance",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "allianceGuildName": {
+          "description": "Exact name of the guild which leads the alliance.",
+          "type": "string"
+        },
+        "guildName": {
+          "description": "Exact name of the guild which joins.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "allianceGuildName",
+        "guildName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_leave_alliance",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_remove_member",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "characterName": {
+          "description": "Exact character name of the member.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
     }
   },
   {
@@ -2260,6 +2667,183 @@
       "idempotentHint": true,
       "openWorldHint": false,
       "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "guilds_set_notice",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "notice": {
+          "description": "New notice, a single line of at most 100 characters; empty to remove it.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "notice"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_set_position",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "characterName": {
+          "description": "Exact character name of the member.",
+          "type": "string"
+        },
+        "position": {
+          "description": "New position: NormalMember, BattleMaster or AssistantMaster.",
+          "type": "string",
+          "enum": [
+            "Undefined",
+            "NormalMember",
+            "GuildMaster",
+            "BattleMaster",
+            "AssistantMaster"
+          ]
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "characterName",
+        "position"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_set_rivalry",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "rivalGuildName": {
+          "description": "Exact name of the other guild.",
+          "type": "string"
+        },
+        "create": {
+          "description": "True creates the rivalry; false ends it.",
+          "type": "boolean"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "rivalGuildName",
+        "create"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_transfer_leadership",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "characterName": {
+          "description": "Exact character name of the new guild master.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
     }
   },
   {

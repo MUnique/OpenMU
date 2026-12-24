@@ -93,6 +93,12 @@ public class LoginAction
             return reservation;
         }
 
+        if (gameServerContext.AreLoginsPaused)
+        {
+            player.Logger.LogInformation("Login of [{Username}] refused, because new logins are paused.", username);
+            return null;
+        }
+
         player.Logger.LogInformation(
             "Login of [{Username}] refused, because the game server is full: {OccupiedPlaces} of {MaximumPlayers} players are logged in or logging in.",
             username,

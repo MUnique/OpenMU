@@ -21,7 +21,7 @@ public class GuildRequestAction
     /// <param name="guildMasterId">The guild master identifier.</param>
     public async ValueTask RequestGuildAsync(Player player, ushort guildMasterId)
     {
-        if (player.Level < 6)
+        if (player.Level < GuildRoleLimits.MinimumMemberLevel)
         {
             await player.InvokeViewPlugInAsync<IGuildJoinResponsePlugIn>(p => p.ShowGuildJoinResponseAsync(GuildRequestAnswerResult.MinimumLevel6)).ConfigureAwait(false);
             return;

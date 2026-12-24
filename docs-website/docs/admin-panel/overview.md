@@ -53,6 +53,7 @@ with `-adminpanel:disabled`.
 | [Servers](servers.md) | Start/stop listeners, player counts, add servers, global messages |
 | [Accounts](accounts.md) | Search, create, ban and edit accounts, and [support tasks for characters](accounts.md#character-page) |
 | [Online accounts](online-accounts.md) | Who is logged in, disconnect players, offline sessions |
+| [Guilds](guilds.md) | See and change guilds: notice, members, alliances and rivalries |
 | [Leaderboards](#leaderboards) | The best characters of Blood Castle, Devil Square, Chaos Castle and the other mini games |
 | [Game configuration](game-configuration.md) | Everything about the game world: system settings, items, monsters, skills, maps, drops, … |
 | [Plugins](plugins.md) | Activate, deactivate and configure plugins |

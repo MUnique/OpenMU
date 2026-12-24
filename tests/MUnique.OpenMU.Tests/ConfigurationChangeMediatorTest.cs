@@ -14,6 +14,33 @@ using MUnique.OpenMU.GameLogic;
 public class ConfigurationChangeMediatorTest
 {
     /// <summary>
+    /// After a game server was reloaded, two instances of the same configuration exist.
+    /// Each handler gets the instance for which it was registered.
+    /// </summary>
+    [Test]
+    public async ValueTask HandlersGetTheirOwnInstanceAsync()
+    {
+        var mediator = new ConfigurationChangeMediator();
+        var id = Guid.NewGuid();
+        var first = new Persistence.BasicModel.GameConfiguration { Id = id };
+        var second = new Persistence.BasicModel.GameConfiguration { Id = id };
+        var received = new List<GameConfiguration>();
+        using var firstRegistration = mediator.RegisterObject<GameConfiguration, object>(first, new object(), (_, configuration, _) => AddAsync(configuration), (_, _) => ValueTask.CompletedTask);
+        using var secondRegistration = mediator.RegisterObject<GameConfiguration, object>(second, new object(), (_, configuration, _) => AddAsync(configuration), (_, _) => ValueTask.CompletedTask);
+
+        await mediator.HandleConfigurationChangedAsync(typeof(GameConfiguration), id, first).ConfigureAwait(false);
+
+        Assert.That(received.Count(configuration => ReferenceEquals(configuration, first)), Is.EqualTo(1));
+        Assert.That(received.Count(configuration => ReferenceEquals(configuration, second)), Is.EqualTo(1));
+
+        ValueTask AddAsync(GameConfiguration configuration)
+        {
+            received.Add(configuration);
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    /// <summary>
     /// Tests that disposing the registration for new configurations of one object only removes the handler of
     /// this object. The handlers of the other objects are still called for new configurations of the same type.
     /// </summary>

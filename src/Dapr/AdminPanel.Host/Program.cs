@@ -28,6 +28,7 @@ services.AddPeristenceProvider(true)
     .AddManageableServerRegistry()
     .AddTransient<IDictionary<int, IGameServer>>(s => s.GetRequiredService<IServerProvider>().Servers.OfType<IGameServer>().ToDictionary(server => server.Id))
     .AddSingleton<ILoginServer, LoginServer>()
+    .AddSingleton<IGuildServerAdministration, GuildServerAdministration>()
 
     // E.g. to notify the Discord bot when an administrator removes the link of an account.
     .AddSingleton<IEventPublisher, EventPublisher>()

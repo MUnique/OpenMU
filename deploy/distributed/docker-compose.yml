@@ -141,6 +141,7 @@ services:
       - "44406:44406" # connect server of the second client version, e.g. of season 6
       - "45980:45980" # chat server
     environment:
+      APP_API_TOKEN: ${OPENMU_GAME_SERVER_APP_TOKEN:?Set OPENMU_GAME_SERVER_APP_TOKEN to a strong random token}
       DAPR_HTTP_ENDPOINT: http://centralServer-dapr:3500
       DAPR_GRPC_ENDPOINT: http://centralServer-dapr:50001
       ASPNETCORE_URLS: http://+:8080
@@ -160,6 +161,7 @@ services:
     <<: *dapr-sidecar
     container_name: centralServer_dapr
     environment:
+      APP_API_TOKEN: ${OPENMU_GAME_SERVER_APP_TOKEN:?Set OPENMU_GAME_SERVER_APP_TOKEN to a strong random token}
       POD_NAME: centralServer
     command: [ "./daprd", "-app-id", "central-server", "-app-port", "8080",
                 "-app-channel-address", "centralServer",

@@ -214,6 +214,7 @@ public class GuildService : IGuildService, ISupportDataChangedNotification, IDis
     private static GuildListItem ToListItem(Guild guild)
     {
         var alliance = guild.AllianceGuild as Guild;
+        var rival = guild.Hostility as Guild;
         return new GuildListItem
         {
             Id = guild.Id,
@@ -223,6 +224,8 @@ public class GuildService : IGuildService, ISupportDataChangedNotification, IDis
             MemberCount = guild.Members?.Count ?? 0,
             AllianceGuildId = alliance?.Id,
             AllianceName = alliance?.Name,
+            RivalGuildId = rival?.Id,
+            RivalName = rival?.Name,
             Logo = guild.Logo,
         };
     }

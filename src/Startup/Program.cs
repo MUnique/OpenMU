@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.Startup;
 
 using System;
+using System.Collections.Concurrent;
 using System.ComponentModel.Design;
 using System.Diagnostics;
 using System.IO;
@@ -61,8 +62,8 @@ internal sealed class Program : IDisposable
     private static bool _confirmExit;
     private static SystemConfiguration? _systemConfiguration;
 
-    private readonly IDictionary<int, IGameServer> _gameServers = new Dictionary<int, IGameServer>();
-    private readonly IList<IManageableServer> _servers = new List<IManageableServer>();
+    private readonly IDictionary<int, IGameServer> _gameServers = new ConcurrentDictionary<int, IGameServer>();
+    private readonly ManageableServerList _servers = new();
     private readonly Serilog.ILogger _logger;
     private readonly LoggerProviderCollection _loggerProviders = new();
     private readonly IConfiguration _configuration;
@@ -409,6 +410,7 @@ internal sealed class Program : IDisposable
         }
 
         builder.Services.AddSingleton(this._servers)
+            .AddSingleton<IList<IManageableServer>>(this._servers)
             .AddSingleton<IConfigurationChangePublisher, ConfigurationChangeHandler>()
             .AddSingleton<IConfigurationChangeListener, ConfigurationChangeListener>()
             .AddSingleton<ConfigurationChangeMediator>()
@@ -428,6 +430,7 @@ internal sealed class Program : IDisposable
             .AddSingleton<Lazy<IPersistenceContextProvider>>(s => new(() => s.GetService<IMigratableDatabaseContextProvider>()!))
             .AddSingleton<ILoginServer, LoginServer>()
             .AddSingleton<IGuildServer, GuildServer>()
+            .AddSingleton<IGuildServerAdministration>(s => (GuildServer)s.GetRequiredService<IGuildServer>())
             .AddSingleton<IFriendServer, FriendServer>()
             .AddDiscordIntegration(builder.Configuration.GetSection(DiscordSettings.SectionName), () => ServerTimeZone)
             .AddSingleton<IGameEventListener, GameEventPlugInListener>()

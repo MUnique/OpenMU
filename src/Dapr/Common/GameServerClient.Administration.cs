@@ -12,7 +12,12 @@ using MUnique.OpenMU.Interfaces;
 public sealed partial class GameServerClient : IGameServerAdministration
 {
     /// <summary>Gets the unique Dapr app identifier used for confirmed live administration.</summary>
-    public string AdministrationAppId => $"game-server-{this.Id}";
+    public string AdministrationAppId => GetAdministrationAppId(this.Id);
+
+    /// <summary>Gets the unique Dapr app identifier of a game server, which is used for confirmed calls.</summary>
+    /// <param name="serverId">The identifier of the game server.</param>
+    /// <returns>The app identifier.</returns>
+    public static string GetAdministrationAppId(int serverId) => $"game-server-{serverId}";
 
     /// <inheritdoc />
     public ValueTask<IReadOnlyList<LivePlayerInfo>> GetPlayerSnapshotAsync(CancellationToken cancellationToken)
@@ -74,11 +79,11 @@ public sealed partial class GameServerClient : IGameServerAdministration
     public ValueTask<JsonObject> ExecuteAdminOperationAsync(Guid plugInId, string name, string arguments, JsonObject expectedPreview, CancellationToken cancellationToken)
         => this.InvokeAdministrationAsync<JsonObject>(nameof(this.ExecuteAdminOperationAsync), new() { PlugInId = plugInId, Operation = name, Arguments = arguments, ExpectedPreview = expectedPreview }, cancellationToken);
 
-    private async ValueTask<T> InvokeAdministrationAsync<T>(string method, GameServerAdministrationRequest request, CancellationToken cancellationToken)
+    private async ValueTask<T> InvokeAdministrationAsync<T>(string method, GameServerAdministrationRequest request, CancellationToken cancellationToken, TimeSpan? maximumDuration = null)
     {
         request.ServerId = this.Id;
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(TimeSpan.FromSeconds(30));
+        timeout.CancelAfter(maximumDuration ?? TimeSpan.FromSeconds(30));
         return await this.DaprClient.InvokeMethodAsync<GameServerAdministrationRequest, T>(this.AdministrationAppId, $"administration/{method}", request, timeout.Token).ConfigureAwait(false);
     }
 }

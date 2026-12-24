@@ -3520,4 +3520,67 @@
   <data name="NoOrphanedPlugInData" xml:space="preserve">
     <value>No orphaned plugin data or configurations.</value>
   </data>
+  <data name="Rival" xml:space="preserve">
+    <value>Rival</value>
+  </data>
+  <data name="DisbandGuild" xml:space="preserve">
+    <value>Disband guild</value>
+  </data>
+  <data name="AddGuildToAlliance" xml:space="preserve">
+    <value>Add a guild to the alliance</value>
+  </data>
+  <data name="FoundAllianceWithGuild" xml:space="preserve">
+    <value>Found an alliance with a guild</value>
+  </data>
+  <data name="DissolveAlliance" xml:space="preserve">
+    <value>Dissolve alliance</value>
+  </data>
+  <data name="LeaveAlliance" xml:space="preserve">
+    <value>Leave alliance</value>
+  </data>
+  <data name="EndRivalry" xml:space="preserve">
+    <value>End rivalry</value>
+  </data>
+  <data name="GuildName" xml:space="preserve">
+    <value>Guild name</value>
+  </data>
+  <data name="CharacterName" xml:space="preserve">
+    <value>Character name</value>
+  </data>
+  <data name="AddMember" xml:space="preserve">
+    <value>Add member</value>
+  </data>
+  <data name="MakeGuildMaster" xml:space="preserve">
+    <value>Make guild master</value>
+  </data>
+  <data name="RemoveMember" xml:space="preserve">
+    <value>Remove member {0}</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="RestartGameServer" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="ReloadConfiguration" xml:space="preserve">
+    <value>Reload configuration</value>
+  </data>
+  <data name="ReloadDropRules" xml:space="preserve">
+    <value>Reload drop rules</value>
+  </data>
+  <data name="PauseLogins" xml:space="preserve">
+    <value>Pause logins</value>
+  </data>
+  <data name="AllowLogins" xml:space="preserve">
+    <value>Allow logins</value>
+  </data>
+  <data name="LoginsPaused" xml:space="preserve">
+    <value>Logins paused</value>
+  </data>
+  <data name="RestartAllGameServersQuestion" xml:space="preserve">
+    <value>This disconnects all {0} players on all game servers. Do you want to proceed?</value>
+  </data>
 </root>

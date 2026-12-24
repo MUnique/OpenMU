@@ -8,6 +8,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
@@ -55,6 +56,9 @@ public partial class AuditHistory : ComponentBase
 
     [Inject]
     private IToastService ToastService { get; set; } = null!;
+
+    [Inject]
+    private ILogger<AuditHistory> Logger { get; set; } = null!;
 
     private int CurrentPage => (this._offset / PageSize) + 1;
 
@@ -179,6 +183,11 @@ public partial class AuditHistory : ComponentBase
         catch (AdminOperationException ex)
         {
             this.ToastService.ShowError(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            this.Logger.LogError(ex, "Error exporting the audit history.");
+            this.ToastService.ShowError(string.Format(Resources.UnexpectedErrorOccurred, ex.Message));
         }
         finally
         {
