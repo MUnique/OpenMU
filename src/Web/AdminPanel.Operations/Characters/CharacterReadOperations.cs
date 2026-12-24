@@ -12,6 +12,7 @@ using MUnique.OpenMU.DataModel.Configuration.Quests;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Administration;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
@@ -156,7 +157,7 @@ public sealed class CharacterReadOperations(IPersistenceContextProvider persiste
         return CreateChoices(CharacterItemOperations.GetDefinition(configuration, group, number));
     }
 
-    /// <summary>Reads the boxes and event items, which drop other items when they're dropped by a player.</summary>
+    /// <summary>Reads the boxes, which drop other items when they're dropped by a player, and the tickets of events.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The items with their names by level.</returns>
     [AdminOperation(AdminRole.Viewer)]
@@ -165,17 +166,37 @@ public sealed class CharacterReadOperations(IPersistenceContextProvider persiste
     {
         await executor.RequireAsync(AdminRoles.Viewer, cancellationToken).ConfigureAwait(false);
         var configuration = await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
-        return configuration.Items
-            .Where(item => item.IsActive)
-            .SelectMany(item => item.DropItems
-                .Select(drop => drop.SourceItemLevel)
-                .Distinct()
-                .Where(level => level <= item.MaximumItemLevel)
-                .Select(level => ($"{item.GetNameForLevel(level)}", new ItemSpecification(item.Group, item.Number, level))))
-            .OrderBy(item => item.Item2.Group)
-            .ThenBy(item => item.Item2.Number)
-            .ThenBy(item => item.Item2.Level)
+        var tickets = configuration.MiniGameDefinitions
+            .SelectMany(game => new[] { (Item: game.TicketItem, Level: (byte)game.TicketItemLevel), (Item: game.FreeTicketItem, Level: (byte)0) })
+            .Where(ticket => ticket.Item is not null)
+            .Select(ticket => (Item: ticket.Item!, ticket.Level, Name: string.Empty));
+        var kalima = configuration.Items
+            .Where(item => item.IsSymbolOfKundun() || item.IsLostMap())
+            .SelectMany(item => Enumerable.Range(1, item.MaximumItemLevel).Select(level => (Item: item, Level: (byte)level, Name: string.Empty)));
+
+        // The name of an item can be the same for all levels, but the drop groups are named after the box. The other groups of a level just have a suffix.
+        var boxes = configuration.Items
+            .SelectMany(item => item.DropItems, (item, drop) => (Item: item, Level: drop.SourceItemLevel, Name: $"{drop.Description}"))
+            .GroupBy(drop => (drop.Item, drop.Level), (key, drops) => (key.Item, key.Level, Name: drops.Select(drop => drop.Name).MinBy(name => name.Length)!));
+        return boxes.Concat(tickets).Concat(kalima)
+            .Where(entry => entry.Item.IsActive && entry.Level <= entry.Item.MaximumItemLevel)
+            .DistinctBy(entry => (entry.Item, entry.Level))
+            .OrderBy(entry => entry.Item.Group)
+            .ThenBy(entry => entry.Item.Number)
+            .ThenBy(entry => entry.Level)
+            .Select(entry => (GetName(entry.Item, entry.Level, entry.Name), new ItemSpecification(entry.Item.Group, entry.Item.Number, entry.Level)))
             .ToList();
+
+        static string GetName(ItemDefinition item, byte level, string name)
+        {
+            if (level == 0 || name.Length == 0)
+            {
+                name = item.GetNameForLevel(level);
+                return level == 0 ? name : $"{name}+{level}";
+            }
+
+            return name;
+        }
     }
 
     /// <summary>Describes how an item with the requested options looks like.</summary>
@@ -284,6 +305,9 @@ public sealed class CharacterReadOperations(IPersistenceContextProvider persiste
         var options = definition.PossibleItemOptions.SelectMany(o => o.PossibleOptions).ToList();
         var normal = options.Where(o => o.OptionType == ItemOptionTypes.Option).ToList();
         var hasFixedOptions = normal.Any(o => o.IsFixedOption());
+        var normalChoices = hasFixedOptions
+            ? normal.Where(o => o.IsFixedOption()).Select(o => new ItemChoice((byte)o.Number, ItemDescription.Describe(o, 0))).ToList()
+            : normal.Take(1).SelectMany(o => GetLevels(o).Select(level => new ItemChoice(Math.Max(level, (byte)1), ItemDescription.Describe(o, level)))).ToList();
         return new ItemChoices(
             definition.GetId(),
             definition.Group,
@@ -292,9 +316,7 @@ public sealed class CharacterReadOperations(IPersistenceContextProvider persiste
             definition.MaximumItemLevel,
             definition.Skill is not null,
             options.Any(o => o.OptionType == ItemOptionTypes.Luck),
-            hasFixedOptions
-                ? normal.Where(o => o.IsFixedOption()).Select(o => new ItemChoice((byte)o.Number, ItemDescription.Describe(o, 0))).ToList()
-                : normal.Take(1).SelectMany(o => GetLevels(o).Select(level => new ItemChoice(Math.Max(level, (byte)1), ItemDescription.Describe(o, level)))).ToList(),
+            normalChoices,
             hasFixedOptions,
             options.Where(o => o.OptionType == ItemOptionTypes.Excellent && o.Number is >= 1 and <= 8)
                 .OrderBy(o => o.Number)

@@ -1,0 +1,21 @@
+@inherits CharacterPanel
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<h2 class="h4">@Resources.RescueCharacter</h2>
+@if (this.Character.SafePlace is { } safePlace)
+{
+    <p>@string.Format(Resources.RescueCharacterDescription, safePlace.Name, safePlace.X, safePlace.Y)</p>
+    <button id="rescue" type="button" class="btn btn-primary mb-4" disabled="@this.IsProcessing" @onclick="@this.RescueAsync"><span class="oi oi-medical-cross" aria-hidden="true"></span> @Resources.RescueCharacter</button>
+}
+else
+{
+    <p class="text-muted">@Resources.NoSafePlace</p>
+}
+
+<h2 class="h4">@Resources.MoveCharacter</h2>
+@if (this.Character.Place is { IsPossible: false } place)
+{
+    <div class="alert alert-warning">@string.Format(Resources.CharacterOnImpossibleMap, place.Name)</div>
+}
+<MapTilePicker Id="move" @bind-Value="@this._target" />
+<button id="move" type="button" class="btn btn-primary" disabled="@(this.IsProcessing || this._target is not { IsPossible: true } || this._target == this.Character.Place)" @onclick="@this.MoveAsync"><span class="oi oi-move" aria-hidden="true"></span> @Resources.MoveCharacter</button>

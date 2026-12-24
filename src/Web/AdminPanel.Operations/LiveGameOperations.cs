@@ -196,7 +196,8 @@ public sealed class LiveGameOperations(IServerProvider servers, IPersistenceCont
         // Bind relevant before-values and identity while allowing ordinary walking between calls.
         var change = new JsonObject
         {
-            ["before"] = JsonSerializer.SerializeToNode(new { serverId = server.Id, player.CharacterId, player.Privileged, level = previousLevel, map = previousMap }),
+            ["target"] = JsonSerializer.SerializeToNode(new { serverId = server.Id, player.CharacterId, player.Privileged }),
+            ["before"] = JsonSerializer.SerializeToNode(new { level = previousLevel, mapNumber = previousMap }),
             ["after"] = requested,
         };
         return await AdminChangeExecution.RunAsync(executor, confirmations, actor, AdminRoles.Operator, operation, new { characterName, request }, change, apply, token, () => ExecuteLiveAsync(() => action(server, player)), cancellationToken).ConfigureAwait(false);

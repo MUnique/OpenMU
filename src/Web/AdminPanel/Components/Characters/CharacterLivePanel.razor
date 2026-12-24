@@ -1,0 +1,24 @@
+@inherits CharacterPanel
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<h2 class="h4">@Resources.TeleportCharacter</h2>
+<MapTilePicker Id="teleport" @bind-Value="@this._target" />
+<button id="teleport" type="button" class="btn btn-primary mb-4" disabled="@(this.IsProcessing || this._target is not { IsPossible: true })" @onclick="@this.TeleportAsync"><span class="oi oi-move" aria-hidden="true"></span> @Resources.TeleportCharacter</button>
+
+<h2 class="h4">@Resources.Level</h2>
+<div class="input-group mb-4">
+    <input id="live-level" type="number" min="1" class="form-control" aria-label="@Resources.Level" @bind="this._level" />
+    <button id="set-level" type="button" class="btn btn-primary" disabled="@this.IsProcessing" @onclick="@(() => this.SetLevelAsync(false))">@Resources.SetLevel</button>
+    <button id="set-master-level" type="button" class="btn btn-primary" disabled="@this.IsProcessing" @onclick="@(() => this.SetLevelAsync(true))">@Resources.SetMasterLevel</button>
+</div>
+
+<h2 class="h4">@Resources.Money</h2>
+<label class="form-label" for="live-money">@Resources.ChangeMoneyDescription</label>
+<div class="input-group mb-4">
+    <input id="live-money" type="number" class="form-control" @bind="this._money" />
+    <button id="change-money" type="button" class="btn btn-primary" disabled="@(this.IsProcessing || this._money == 0)" @onclick="@this.ChangeMoneyAsync">@Resources.ChangeMoney</button>
+</div>
+
+<h2 class="h4">@Resources.GiveItem</h2>
+<ItemSpecificationPicker Id="live-item" @bind-Value="@this._item" />
+<button id="give-item" type="button" class="btn btn-primary" disabled="@(this.IsProcessing || this._item is null)" @onclick="@this.GiveItemAsync">@Resources.GiveItem</button>

@@ -1,0 +1,75 @@
+@inherits CharacterPanel
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<h2 class="h4">@Resources.Items</h2>
+<SearchInput Id="item-filter" Class="mb-2" @bind-Value="this._filter" />
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <tbody>
+            @foreach (var item in this.Items)
+            {
+                <tr @key="item.ItemId">
+                    <td><span class="badge @(item.IsInVault ? "text-bg-info" : item.IsEquipped ? "text-bg-success" : "text-bg-secondary")">@(item.IsInVault ? Resources.Vault : item.IsEquipped ? Resources.EquippedItems : Resources.Inventory) @item.Slot</span></td>
+                    <td>
+                        <strong>@item.Description.Name</strong>
+                        <div class="small text-muted">@string.Join(", ", item.Description.Options)</div>
+                    </td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-primary text-nowrap" disabled="@this.IsProcessing" @onclick="@(() => this.EditAsync(item))"><span class="oi oi-pencil" aria-hidden="true"></span> @Resources.Edit</button>
+                    </td>
+                </tr>
+                @if (item == this._edited && this._choices is { } choices && this._specification is { } specification)
+                {
+                    <tr>
+                        <td colspan="3">
+                            <ItemSpecificationEditor Id="edited-item" Choices="@choices" KeptOptions="@item.KeptOptions" Value="@specification" ValueChanged="@(value => this._specification = value)" />
+                            <button id="save-item" type="button" class="btn btn-primary" disabled="@(this.IsProcessing || specification == item.Specification)" @onclick="@this.SaveAsync"><span class="oi oi-check" aria-hidden="true"></span> @Resources.Save</button>
+                            <button type="button" class="btn btn-secondary ms-1" @onclick="@(() => this._edited = null)">@Resources.Cancel</button>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<h2 class="h4 mt-4">@Resources.AddItems</h2>
+<p class="text-muted">@Resources.AddItemsDescription</p>
+<ItemSpecificationPicker Id="new-item" @bind-Value="@this._newItem" />
+@if (this._newItem is not null)
+{
+    <button id="add-to-list" type="button" class="btn btn-secondary mb-3" @onclick="@this.AddNewItemAsync"><span class="oi oi-plus" aria-hidden="true"></span> @Resources.AddToList</button>
+}
+
+<details class="mb-3" @ontoggle="@this.LoadEventItemsAsync">
+    <summary>@Resources.EventItems</summary>
+    <SearchInput Id="event-item-filter" Class="my-2" @bind-Value="this._eventFilter" />
+    <div class="d-flex flex-wrap gap-1">
+        @foreach (var (name, item) in this.EventItems)
+        {
+            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="@(() => this.AddRequest(name, item))"><span class="oi oi-plus" aria-hidden="true"></span> @name</button>
+        }
+    </div>
+    @if (this.EventItems.Any())
+    {
+        <button id="add-event-items" type="button" class="btn btn-secondary btn-sm mt-2" @onclick="@this.AddAllEventItems">@Resources.AddAllShownItems</button>
+    }
+</details>
+
+@if (this._requests.Count > 0)
+{
+    <table class="table table-sm align-middle">
+        <tbody>
+            @foreach (var request in this._requests)
+            {
+                <tr @key="request">
+                    <td>@request.Name</td>
+                    <td style="width: 8rem;"><input type="number" min="1" max="255" class="form-control form-control-sm" aria-label="@Resources.ItemCount" @bind="request.Count" /></td>
+                    <td class="text-end"><button type="button" class="btn btn-sm btn-outline-danger" @onclick="@(() => this._requests.Remove(request))"><span class="oi oi-trash" aria-hidden="true"></span> @Resources.Remove</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <button id="add-to-inventory" type="button" class="btn btn-primary me-1" disabled="@this.IsProcessing" @onclick="@(() => this.AddItemsAsync(false))">@Resources.AddToInventory</button>
+    <button id="add-to-vault" type="button" class="btn btn-primary" disabled="@this.IsProcessing" @onclick="@(() => this.AddItemsAsync(true))">@Resources.AddToVault</button>
+}

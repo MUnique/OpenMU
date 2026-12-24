@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Operations.Characters;
 
 using System.Text.Json.Nodes;
 using System.Threading;
+using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
@@ -144,9 +145,11 @@ public sealed class CharacterItemOperations(OfflineCharacterEditor editor)
         {
             var description = ItemDescription.Create(item);
             var values = new JsonObject { ["item"] = description.Name, ["durability"] = item.Durability };
-            for (var i = 0; i < description.Options.Count; i++)
+
+            // The options have no names, so they're compared by their text. A changed one is shown as removed and added.
+            foreach (var option in description.Options)
             {
-                values[$"option {i + 1}"] = description.Options[i];
+                values[option] = "✓";
             }
 
             return values;
