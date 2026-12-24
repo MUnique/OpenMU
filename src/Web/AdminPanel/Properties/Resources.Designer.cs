@@ -9446,7 +9446,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
                 return ResourceManager.GetString("InitialItemsCantExpire", resourceCulture);
             }
         }
-        }
+
         
         /// <summary>
         ///   Looks up a localized string similar to Help.
@@ -9582,6 +9582,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
                 return ResourceManager.GetString("OrphanedConfigurationUpdates", resourceCulture);
             }
         }
+
         /// <summary>
         ///   Looks up a localized string similar to No orphaned plugin data or configurations..
         /// </summary>

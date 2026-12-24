@@ -36,6 +36,8 @@ public class InitialItemsPlugIn : ICharacterCreatedPlugIn, ISupportCustomConfigu
     private const byte FairyElfClass = 8;
     private const byte MagicGladiatorClass = 12;
     private const byte DarkLordClass = 16;
+    private const byte LeftHandSlot = 0;
+    private const byte RightHandSlot = 1;
 
     /// <summary>
     /// The default items, each with the type id of the removed plug-in which added it before
@@ -56,9 +58,6 @@ public class InitialItemsPlugIn : ICharacterCreatedPlugIn, ISupportCustomConfigu
         new(new("BF9A7B67-9404-4E86-B1A4-77B96C19F55C"), null, MiscGroup, 20, (byte)(InventoryConstants.LastEquippableItemSlotIndex + 2), Level: 2),
     ];
 
-    private const byte LeftHandSlot = 0;
-    private const byte RightHandSlot = 1;
-
     /// <summary>
     /// Gets the type ids of the removed plug-ins which added the default items before.
     /// </summary>
@@ -66,6 +65,40 @@ public class InitialItemsPlugIn : ICharacterCreatedPlugIn, ISupportCustomConfigu
 
     /// <inheritdoc />
     public InitialItemsConfiguration? Configuration { get; set; }
+
+    /// <summary>
+    /// Creates the configuration with the default items.
+    /// Items and character classes which don't exist in the game version are left out.
+    /// </summary>
+    /// <param name="gameConfiguration">The game configuration.</param>
+    /// <param name="isIncluded">Determines by the type id of the removed plug-in, if its item is included. By default, all are.</param>
+    /// <returns>The configuration.</returns>
+    public static InitialItemsConfiguration CreateDefaultItemsConfiguration(GameConfiguration gameConfiguration, Func<Guid, bool>? isIncluded = null)
+    {
+        var configuration = new InitialItemsConfiguration();
+        foreach (var entry in Entries.Where(entry => isIncluded?.Invoke(entry.RemovedPlugIn) ?? true))
+        {
+            var characterClass = entry.CharacterClass is { } classNumber
+                ? gameConfiguration.CharacterClasses.FirstOrDefault(c => c.Number == classNumber)
+                : null;
+            var item = gameConfiguration.Items.FirstOrDefault(i => i.Group == entry.Group && i.Number == entry.Number);
+            if (item is null || (entry.CharacterClass is not null && characterClass is null))
+            {
+                continue;
+            }
+
+            configuration.Items.Add(new InitialItem
+            {
+                CharacterClass = characterClass,
+                Item = item,
+                ItemSlot = entry.Slot,
+                Level = entry.Level,
+                Durability = entry.Durability,
+            });
+        }
+
+        return configuration;
+    }
 
     /// <inheritdoc />
     public void CharacterCreated(Account account, Character createdCharacter, IContext persistenceContext, GameConfiguration gameConfiguration, ILogger logger)
@@ -140,40 +173,6 @@ public class InitialItemsPlugIn : ICharacterCreatedPlugIn, ISupportCustomConfigu
     public object CreateDefaultConfig()
     {
         return new InitialItemsConfiguration();
-    }
-
-    /// <summary>
-    /// Creates the configuration with the default items.
-    /// Items and character classes which don't exist in the game version are left out.
-    /// </summary>
-    /// <param name="gameConfiguration">The game configuration.</param>
-    /// <param name="isIncluded">Determines by the type id of the removed plug-in, if its item is included. By default, all are.</param>
-    /// <returns>The configuration.</returns>
-    public static InitialItemsConfiguration CreateDefaultItemsConfiguration(GameConfiguration gameConfiguration, Func<Guid, bool>? isIncluded = null)
-    {
-        var configuration = new InitialItemsConfiguration();
-        foreach (var entry in Entries.Where(entry => isIncluded?.Invoke(entry.RemovedPlugIn) ?? true))
-        {
-            var characterClass = entry.CharacterClass is { } classNumber
-                ? gameConfiguration.CharacterClasses.FirstOrDefault(c => c.Number == classNumber)
-                : null;
-            var item = gameConfiguration.Items.FirstOrDefault(i => i.Group == entry.Group && i.Number == entry.Number);
-            if (item is null || (entry.CharacterClass is not null && characterClass is null))
-            {
-                continue;
-            }
-
-            configuration.Items.Add(new InitialItem
-            {
-                CharacterClass = characterClass,
-                Item = item,
-                ItemSlot = entry.Slot,
-                Level = entry.Level,
-                Durability = entry.Durability,
-            });
-        }
-
-        return configuration;
     }
 
     /// <inheritdoc />
