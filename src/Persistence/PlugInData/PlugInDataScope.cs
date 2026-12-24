@@ -368,7 +368,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         if (entity is not IIdentifiable identifiable || identifiable.Id == Guid.Empty)
         {
             throw new InvalidOperationException(
-                $"The row ensured under logical key '{logicalKey}' does not have an entity identifier. Plug-in data rows must be identifiable entities created by the persistence context.");
+                $"The row ensured under logical key '{logicalKey}' does not have an {nameof(entity)} identifier. Plug-in data rows must be identifiable entities created by the persistence context.");
         }
 
         this._ensuredEntitiesByLogicalKey[logicalKey] = entity;

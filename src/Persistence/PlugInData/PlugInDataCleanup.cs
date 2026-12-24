@@ -202,7 +202,7 @@ internal sealed class PlugInDataCleanup(
                     throw new PlugInDataInUseException(plugInId, otherOwnerPlugInIds, otherOwnerRowCount);
                 }
 
-                throw new PlugInDataInUseException(plugInId, externalReferrerIds.Count, "configuration rows which are not part of the plug-in data");
+                throw new PlugInDataInUseException(plugInId, externalReferrerIds.Count, $"{nameof(configuration)} rows which are not part of the plug-in data");
             }
         }
 

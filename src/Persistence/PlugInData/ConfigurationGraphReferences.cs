@@ -151,6 +151,10 @@ internal static class ConfigurationGraphReferences
             {
                 result.Add(currentOwner?.Id ?? Guid.Empty);
             }
+            else
+            {
+                // The property is not a target and does not contain target rows.
+            }
         }
 
         var traversalProperties = IsRoot(current.GetType())
@@ -177,6 +181,10 @@ internal static class ConfigurationGraphReferences
             else if (!IsTargetId(value, targetIds) && !IsScalar(property.PropertyType))
             {
                 FindReferrerIds(value, targetIds, currentOwner, result, visited);
+            }
+            else
+            {
+                // Target rows are already handled, and scalar values cannot refer to other rows.
             }
         }
     }
