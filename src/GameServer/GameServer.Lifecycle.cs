@@ -181,7 +181,7 @@ public sealed partial class GameServer : IGameServerLifecycle
         }
 
         // From here on, it can't be cancelled anymore, so that the server doesn't stay in between.
-        await this.ShutdownAsync().ConfigureAwait(false);
+        await this.ShutdownCoreAsync().ConfigureAwait(false);
         if (!restart)
         {
             return GameServerAdminResult.Success;

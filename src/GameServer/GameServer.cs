@@ -198,30 +198,8 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
     /// <inheritdoc/>
     public async ValueTask ShutdownAsync()
     {
-        using var logScope = this._logger.BeginScope(("GameServer", this.Id));
-        this.ServerState = ServerState.Stopping;
-        this._logger.LogInformation("Server is shutting down. Stopping listener...");
-        foreach (var listener in this._listeners)
-        {
-            listener.Stop();
-        }
-
-        // Stop the periodic tasks (bot maintenance, invasions, castle siege, ...) BEFORE
-        // disconnecting the players: otherwise a timer tick starting a maintenance pass races the
-        // disconnect loop below on the same player instances (save vs. dispose), which surfaces as
-        // Npgsql "Can't close, connection is in state Connecting" or ObjectDisposedException errors.
-        this._gameContext.StopPeriodicTasks();
-
-        this._logger.LogInformation("Saving all open sessions...");
-
-        // Because disconnecting might directly change the internal player list, we first collect all players.
-        var playerList = await this._gameContext.GetPlayersAsync().ConfigureAwait(false);
-        await playerList.Select(player => player.DisconnectAsync().AsTask()).WhenAll().ConfigureAwait(false);
-
-        await this.MoveGuestPlayersOffMapsAsync().ConfigureAwait(false);
-
-        this.ServerState = ServerState.Stopped;
-        this._logger.LogInformation("Server shutted down.");
+        using var l = await this._lifecycleLock.LockAsync().ConfigureAwait(false);
+        await this.ShutdownCoreAsync().ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -533,6 +511,34 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
         }
 
         await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.WorldChatMessage), sender, message).ConfigureAwait(false);
+    }
+
+    private async ValueTask ShutdownCoreAsync()
+    {
+        using var logScope = this._logger.BeginScope(("GameServer", this.Id));
+        this.ServerState = ServerState.Stopping;
+        this._logger.LogInformation("Server is shutting down. Stopping listener...");
+        foreach (var listener in this._listeners)
+        {
+            listener.Stop();
+        }
+
+        // Stop the periodic tasks (bot maintenance, invasions, castle siege, ...) BEFORE
+        // disconnecting the players: otherwise a timer tick starting a maintenance pass races the
+        // disconnect loop below on the same player instances (save vs. dispose), which surfaces as
+        // Npgsql "Can't close, connection is in state Connecting" or ObjectDisposedException errors.
+        this._gameContext.StopPeriodicTasks();
+
+        this._logger.LogInformation("Saving all open sessions...");
+
+        // Because disconnecting might directly change the internal player list, we first collect all players.
+        var playerList = await this._gameContext.GetPlayersAsync().ConfigureAwait(false);
+        await playerList.Select(player => player.DisconnectAsync().AsTask()).WhenAll().ConfigureAwait(false);
+
+        await this.MoveGuestPlayersOffMapsAsync().ConfigureAwait(false);
+
+        this.ServerState = ServerState.Stopped;
+        this._logger.LogInformation("Server shutted down.");
     }
 
     private async ValueTask StartCoreAsync()

@@ -178,7 +178,7 @@ public sealed class GameServerContainer : ServerContainerBase, IGameServerInstan
             this._gameServers[serverId] = reloaded;
             this._servers.Replace(previous, reloaded);
             isReplaced = true;
-            reloadSupport?.ReleaseIndependentProvider(previous.Context.PersistenceContextProvider);
+            this.ReleaseProvider(previous);
             await previous.DisposeAsync().ConfigureAwait(false);
             this._logger.LogInformation("The configuration of the game server has been reloaded.");
             if (!wasStarted)
@@ -210,6 +210,7 @@ public sealed class GameServerContainer : ServerContainerBase, IGameServerInstan
             await gameServer.ShutdownAsync().ConfigureAwait(false);
             this._gameServers.Remove(serverId);
             this._servers.Remove(gameServer);
+            this.ReleaseProvider(gameServer);
             this._logger.LogInformation($"Game Server {gameServer.Id} - [{gameServer.Description}] removed");
         }
         else
@@ -268,9 +269,21 @@ public sealed class GameServerContainer : ServerContainerBase, IGameServerInstan
             }
 
             this._servers.Remove(gameServer);
+            this.ReleaseProvider(gameServer);
         }
 
         this._gameServers.Clear();
+    }
+
+    /// <summary>
+    /// Releases the configuration of a reloaded game server, so that it isn't updated anymore. The shared provider isn't affected.
+    /// </summary>
+    private void ReleaseProvider(IGameServer gameServer)
+    {
+        if (gameServer is GameServer { Context.PersistenceContextProvider: { } provider })
+        {
+            (this._persistenceContextProvider as IConfigurationReloadSupport)?.ReleaseIndependentProvider(provider);
+        }
     }
 
     private void InitializeGameServer(GameServerDefinition gameServerDefinition)

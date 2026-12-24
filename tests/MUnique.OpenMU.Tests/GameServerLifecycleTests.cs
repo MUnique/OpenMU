@@ -144,6 +144,25 @@ public class GameServerLifecycleTests
     }
 
     /// <summary>
+    /// A shutdown during a restart waits until the server is started again, so that it's stopped in the end.
+    /// </summary>
+    [Test]
+    public async Task ShutdownWaitsForRestartAsync()
+    {
+        var reservation = this._server.Context.TryReserveLoginPlace(10, null).Reservation;
+        var restarting = this._server.CloseAsync(this._server.InstanceId, true, true, default).AsTask();
+        var stopping = this._server.ShutdownAsync().AsTask();
+        await Task.Delay(200).ConfigureAwait(false);
+        Assert.That(stopping.IsCompleted, Is.False);
+
+        reservation!.Dispose();
+
+        Assert.That((await restarting.ConfigureAwait(false)).Succeeded, Is.True);
+        await stopping.ConfigureAwait(false);
+        Assert.That(this._server.ServerState, Is.EqualTo(ServerState.Stopped));
+    }
+
+    /// <summary>
     /// The server isn't stopped while a login is in progress, even if all players should be disconnected.
     /// </summary>
     [Test]

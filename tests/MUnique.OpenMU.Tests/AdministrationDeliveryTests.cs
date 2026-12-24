@@ -88,4 +88,25 @@ public sealed class AdministrationDeliveryTests
             It.Is<GameServerAdministrationRequest>(r => r.ServerId == 4 && r.CharacterName == "Hero" && r.CharacterId == id && r.Level == 100 && r.RequestId != Guid.Empty)), Times.Once);
         dapr.Verify(c => c.InvokeMethodAsync<GameServerAdminResult>(request, It.IsAny<CancellationToken>()), Times.Once);
     }
+
+    /// <summary>
+    /// The process would start a stopped game server again, so its configuration isn't reloaded.
+    /// </summary>
+    [Test]
+    public async Task StoppedServerIsNotReloadedAsync()
+    {
+        var instanceId = Guid.NewGuid();
+        var server = new Mock<IGameServer>();
+        server.SetupGet(s => s.Id).Returns(4);
+        server.As<IGameServerAdministration>();
+        server.As<IGameServerLifecycle>().Setup(s => s.GetLifecycleStateAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new GameServerLifecycleState(instanceId, ServerState.Stopped, false, 0, 0));
+        var lifetime = new Mock<Microsoft.Extensions.Hosting.IHostApplicationLifetime>();
+        var controller = new GameServerAdministrationController(server.Object, new AdministrationDeliveries());
+
+        var result = await controller.ReloadConfigurationAsync(new() { RequestId = Guid.NewGuid(), ServerId = 4, InstanceId = instanceId }, lifetime.Object).ConfigureAwait(false);
+
+        Assert.That(result.Succeeded, Is.False);
+        lifetime.Verify(l => l.StopApplication(), Times.Never);
+    }
 }
