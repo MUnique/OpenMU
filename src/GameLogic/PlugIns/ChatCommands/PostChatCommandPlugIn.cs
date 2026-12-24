@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.PlugIns.ChatCommands;
 
+using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 using MUnique.OpenMU.GameLogic.Views;
@@ -38,6 +39,20 @@ public class PostChatCommandPlugIn : IChatCommandPlugIn
         var message = regex.Replace(command, string.Empty, 1)?.Trim();
 
         if (string.IsNullOrWhiteSpace(message))
+        {
+            return;
+        }
+
+        var remainingChatBan = (player.Account?.ChatBanUntil ?? default) - DateTime.UtcNow;
+        if (remainingChatBan > TimeSpan.Zero)
+        {
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.ChatBanMinutesRemaining), (int)Math.Ceiling(remainingChatBan.TotalMinutes)).ConfigureAwait(false);
+            return;
+        }
+
+        var eventArgs = new CancelEventArgs();
+        player.GameContext.PlugInManager.GetPlugInPoint<IChatMessageReceivedPlugIn>()?.ChatMessageReceived(player, message, eventArgs);
+        if (eventArgs.Cancel)
         {
             return;
         }
