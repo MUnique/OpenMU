@@ -195,6 +195,9 @@ internal sealed class BasicModelConverter
         target.RegistrationDate = source.RegistrationDate;
         target.LastSeenDate = source.LastSeenDate;
         target.State = source.State;
+        target.BanUntil = source.BanUntil;
+        target.BanReason = source.BanReason;
+        target.BannedBy = source.BannedBy;
         target.TimeZone = source.TimeZone;
         target.VaultPassword = source.VaultPassword;
         target.Vault = (MUnique.OpenMU.DataModel.Entities.ItemStorage)this.ConvertObject(source.Vault)!;

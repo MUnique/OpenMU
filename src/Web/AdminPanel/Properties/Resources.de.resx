@@ -3051,6 +3051,7 @@
   </data>
   <data name="InvalidNumber" xml:space="preserve">
     <value>Gib gültige Zahlen ein.</value>
+  </data>
   <data name="Help" xml:space="preserve">
     <value>Hilfe</value>
   </data>
