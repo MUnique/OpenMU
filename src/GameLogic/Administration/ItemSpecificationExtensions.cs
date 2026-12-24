@@ -24,7 +24,7 @@ public static class ItemSpecificationExtensions
     /// <param name="item">The item.</param>
     /// <returns>The option links which are kept.</returns>
     public static IEnumerable<ItemOptionLink> GetUncoveredOptions(this Item item)
-        => item.ItemOptions.Where(link => !CoveredOptionTypes.Contains(link.ItemOption?.OptionType));
+        => item.ItemOptions.Where(link => !CoveredOptionTypes.Contains(link.ItemOption?.OptionType) || IsExcellentOptionWithoutBit(link));
 
     /// <summary>Describes an existing item.</summary>
     /// <param name="item">The item.</param>
@@ -45,7 +45,7 @@ public static class ItemSpecificationExtensions
             item.HasSkill,
             GetLinks(item, ItemOptionTypes.Luck).Any(),
             (byte)normalLevel,
-            (byte)GetLinks(item, ItemOptionTypes.Excellent).Aggregate(0, (mask, l) => mask | (1 << (l.ItemOption!.Number - 1))),
+            (byte)GetLinks(item, ItemOptionTypes.Excellent).Where(link => !IsExcellentOptionWithoutBit(link)).Aggregate(0, (mask, l) => mask | (1 << (l.ItemOption!.Number - 1))),
             (byte)(set?.AncientSetDiscriminator ?? 0),
             (byte)(GetLinks(item, ItemOptionTypes.AncientBonus).FirstOrDefault()?.Level ?? 1),
             (byte?)harmony?.ItemOption!.Number,
@@ -96,16 +96,12 @@ public static class ItemSpecificationExtensions
         }
 
         changedSockets |= obsolete.Any(l => l.ItemOption?.OptionType == ItemOptionTypes.SocketOption);
+        await RemoveAsync(obsolete).ConfigureAwait(false);
         if (changedSockets)
         {
-            // The bonus depends on the elements in the sockets.
-            obsolete.AddRange(GetLinks(item, ItemOptionTypes.SocketBonusOption));
-        }
-
-        foreach (var link in obsolete)
-        {
-            item.ItemOptions.Remove(link);
-            await deleteLink(link).ConfigureAwait(false);
+            // The bonus depends on the elements in the first sockets.
+            var possibleBonus = item.GetPossibleSocketBonusOption();
+            await RemoveAsync(GetLinks(item, ItemOptionTypes.SocketBonusOption).Where(link => !Equals(link.ItemOption, possibleBonus)).ToList()).ConfigureAwait(false);
         }
 
         foreach (var set in item.ItemSetGroups.Where(s => s.AncientSetDiscriminator != 0).Except(target.ItemSetGroups).ToList())
@@ -126,6 +122,15 @@ public static class ItemSpecificationExtensions
             var maximum = item.GetMaximumDurabilityOfOnePiece();
             item.Durability = wasUndamaged ? maximum : Math.Min(item.Durability, maximum);
         }
+
+        async ValueTask RemoveAsync(IReadOnlyCollection<ItemOptionLink> links)
+        {
+            foreach (var link in links)
+            {
+                item.ItemOptions.Remove(link);
+                await deleteLink(link).ConfigureAwait(false);
+            }
+        }
     }
 
     /// <summary>Gets the level of an option link. A link of the level 0 has no effect, unless its option doesn't depend on the level.</summary>
@@ -133,6 +138,12 @@ public static class ItemSpecificationExtensions
     /// <returns>The effective level.</returns>
     private static int GetEffectiveLevel(ItemOptionLink link)
         => link.ItemOption!.LevelDependentOptions.Any() ? link.Level : Math.Max(link.Level, 1);
+
+    /// <summary>Determines whether the link is an excellent option which has no bit in the specification, e.g. of a custom item.</summary>
+    /// <param name="link">The option link.</param>
+    /// <returns><c>true</c>, if the specification can't describe the option.</returns>
+    private static bool IsExcellentOptionWithoutBit(ItemOptionLink link)
+        => link.ItemOption is { Number: < 1 or > 8 } option && option.OptionType == ItemOptionTypes.Excellent;
 
     private static IEnumerable<ItemOptionLink> GetLinks(Item item, ItemOptionType type)
         => item.ItemOptions.Where(link => link.ItemOption?.OptionType == type);
