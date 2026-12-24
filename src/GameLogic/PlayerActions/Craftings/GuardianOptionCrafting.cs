@@ -29,6 +29,12 @@ public class GuardianOptionCrafting : SimpleItemCraftingHandler
     public static byte ItemReference { get; } = 0x88;
 
     /// <inheritdoc />
+    /// <remarks>
+    /// It wasn't written for more than one run, so it runs once.
+    /// </remarks>
+    protected override bool ChecksOnlyItsSettings => false;
+
+    /// <inheritdoc />
     public override CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
     {
         if (base.TryGetRequiredItems(player, out items, out successRateByItems) is { } error)

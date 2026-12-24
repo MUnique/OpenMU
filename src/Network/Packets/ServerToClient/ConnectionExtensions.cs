@@ -4876,14 +4876,15 @@ public static class ConnectionExtensions
     /// </summary>
     /// <param name="connection">The connection.</param>
     /// <param name="mixType">The number of the crafting which matches the items, which is also sent by the client to execute it. 0, if the items don't match any crafting, or if its number is above 255 (see MixNumber).</param>
-    /// <param name="successRate">The success rate in percent, including the crafting bonus of the character.</param>
-    /// <param name="price">The price in zen, without the tax of the chaos machine.</param>
+    /// <param name="successRate">The lowest success rate in percent of the runs, including the crafting bonus of the character.</param>
+    /// <param name="price">The price in zen of all runs, without the tax of the chaos machine.</param>
     /// <param name="mixNumber">The 16-bit number of the crafting which matches the items. 0, if the items don't match any crafting.</param>
+    /// <param name="runCount">How many times the crafting can be executed with the items. The price is the one of all runs. 0, if the items don't match any crafting.</param>
     /// <remarks>
     /// Is sent by the server when: After the items of the crafting dialog changed, e.g. at the chaos machine.
     /// Causes reaction on client side: The game client shows the success rate and the price of the crafting which matches the items, as they are calculated by the server, instead of calculating them by itself.
     /// </remarks>
-    public static async ValueTask SendItemCraftingPreviewExtendedAsync(this IConnection? connection, byte @mixType, byte @successRate, uint @price, ushort @mixNumber)
+    public static async ValueTask SendItemCraftingPreviewExtendedAsync(this IConnection? connection, byte @mixType, byte @successRate, uint @price, ushort @mixNumber, byte @runCount)
     {
         if (connection is null)
         {
@@ -4898,6 +4899,7 @@ public static class ConnectionExtensions
             packet.SuccessRate = @successRate;
             packet.Price = @price;
             packet.MixNumber = @mixNumber;
+            packet.RunCount = @runCount;
 
             return packet.Header.Length;
         }
