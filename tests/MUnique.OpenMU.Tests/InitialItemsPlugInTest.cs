@@ -130,6 +130,23 @@ public class InitialItemsPlugInTest
     }
 
     /// <summary>
+    /// Tests that an item without slot doesn't take the place of an item with a slot which is configured after it.
+    /// </summary>
+    [Test]
+    public void ItemWithoutSlotDoesntTakeConfiguredSlot()
+    {
+        var plugIn = this.CreatePlugIn(
+            new InitialItem { Item = this._potion, Durability = 3 },
+            new InitialItem { Item = this._potion, Durability = 5, ItemSlot = InventoryConstants.EquippableSlotsCount });
+        var elf = this.CreateCharacter(FairyElfNumber);
+
+        this.Invoke(plugIn, elf);
+
+        var potions = elf.Inventory!.Items.OrderBy(i => i.ItemSlot).ToList();
+        Assert.That(potions.Select(p => p.Durability), Is.EqualTo(new[] { 5.0, 3.0 }));
+    }
+
+    /// <summary>
     /// Tests that an item for an occupied slot, and an item with options its definition doesn't have, are skipped.
     /// </summary>
     [Test]

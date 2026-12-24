@@ -15,8 +15,8 @@ using MUnique.OpenMU.PlugIns;
 /// Adds the configured items to the inventory of a created character.
 /// </summary>
 /// <remarks>
-/// Unlike the fixed initial item plug-ins of the data initialization, the items are taken from the
-/// configuration, so they can be added and removed in the admin panel.
+/// The items are taken from the configuration, so they can be added and removed in the admin panel.
+/// The default items are added to it by the data initialization.
 /// An item whose options don't fit to its definition, or which finds no free place, is skipped and logged.
 /// A duration is only applied to an item which can expire, by the same rule as for the cash shop
 /// (see <see cref="CashShopProductExtensions.CanBeTimeLimited"/>); otherwise the item is given without expiration.
@@ -39,7 +39,9 @@ public class InitialItemsPlugIn : ICharacterCreatedPlugIn, ISupportCustomConfigu
         }
 
         using var logScope = logger.BeginScope(this.GetType());
-        foreach (var initialItem in initialItems)
+
+        // The items with a slot come first, so that the others don't take their place.
+        foreach (var initialItem in initialItems.OrderBy(item => item.ItemSlot is null))
         {
             if (initialItem.CharacterClass is { } characterClass && characterClass.Number != createdCharacter.CharacterClass?.Number)
             {
