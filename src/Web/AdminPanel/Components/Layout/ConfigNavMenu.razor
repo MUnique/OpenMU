@@ -26,9 +26,11 @@
         <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(ItemSetGroup).FullName}/")" @onclick="() => NavigationHistory.Clear()">@(ModelResourceProvider.GetPluralizedTypeCaption<ItemSetGroup>())</NavLink>
         <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(DropItemGroup).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.DropItemGroups</NavLink>
         <NavLink class="dropdown-item" href="edit-item-drops" @onclick="() => NavigationHistory.Clear()">@Resources.ItemDrops</NavLink>
+        <NavLink class="dropdown-item" href="item-sources" @onclick="() => NavigationHistory.Clear()">@Resources.ItemSources</NavLink>
+        <NavLink class="dropdown-item" href="recipes" @onclick="() => NavigationHistory.Clear()">@Resources.CraftingRecipes</NavLink>
         <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(GameMapDefinition).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.GameMaps</NavLink>
         <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(MiniGameDefinition).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.MiniGames</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(WarpInfo).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.WarpList</NavLink>
+        <NavLink class="dropdown-item" href="warps" @onclick="() => NavigationHistory.Clear()">@Resources.WarpList</NavLink>
         <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(JewelMix).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.JewelMixes</NavLink>
         <hr class="dropdown-divider"/>
         <NavLink class="dropdown-item" href="content-activation" @onclick="() => NavigationHistory.Clear()">

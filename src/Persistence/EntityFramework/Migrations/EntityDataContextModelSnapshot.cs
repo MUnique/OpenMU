@@ -1565,6 +1565,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("ItemType")
                         .HasColumnType("integer");
 
+                    b.Property<byte?>("MaximumItemLevel")
+                        .HasColumnType("smallint");
+
                     b.Property<byte?>("MaximumMonsterLevel")
                         .HasColumnType("smallint");
 
@@ -2797,6 +2800,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<int>("ItemType")
                         .HasColumnType("integer");
+
+                    b.Property<byte?>("MaximumItemLevel")
+                        .HasColumnType("smallint");
 
                     b.Property<byte>("MaximumLevel")
                         .HasColumnType("smallint");

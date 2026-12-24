@@ -93,6 +93,16 @@ public partial class DropItemGroup
     public byte? ItemLevel { get; set; }
 
     /// <summary>
+    /// Gets or sets the maximum level of the dropped item. If it's higher than the <see cref="ItemLevel"/>,
+    /// each level between both has the same chance.
+    /// </summary>
+    /// <remarks>
+    /// If <c>null</c>, the item always has the <see cref="ItemLevel"/>. It doesn't apply to groups of quests and
+    /// events, because these need exactly the <see cref="ItemLevel"/>, and not to boxes, which have their own range.
+    /// </remarks>
+    public byte? MaximumItemLevel { get; set; }
+
+    /// <summary>
     /// Gets or sets the special type of the item.
     /// </summary>
     public SpecialItemType ItemType { get; set; }

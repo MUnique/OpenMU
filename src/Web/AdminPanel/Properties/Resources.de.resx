@@ -3364,4 +3364,166 @@
   <data name="RestartAllGameServersQuestion" xml:space="preserve">
     <value>Das trennt alle {0} Spieler auf allen Game-Servern. Möchten Sie fortfahren?</value>
   </data>
+  <data name="ItemSources" xml:space="preserve">
+    <value>Quellen der Gegenstände</value>
+  </data>
+  <data name="ItemSourcesDescription" xml:space="preserve">
+    <value>Zeigt, woher ein Gegenstand kommt und welche Gegenstände ein Monster, eine Box oder ein NPC bietet. Die Chancen werden nach den Regeln des Drop-Generators für die gespeicherte Konfiguration berechnet. Drops aktiver Quests und Drop-Boni eines Spielers sind nicht enthalten.</value>
+  </data>
+  <data name="ByItem" xml:space="preserve">
+    <value>Nach Gegenstand</value>
+  </data>
+  <data name="BySource" xml:space="preserve">
+    <value>Nach Quelle</value>
+  </data>
+  <data name="SearchItem" xml:space="preserve">
+    <value>Gegenstand suchen...</value>
+  </data>
+  <data name="SearchItemSource" xml:space="preserve">
+    <value>Monster, Karte, Box oder NPC suchen...</value>
+  </data>
+  <data name="NoItemSources" xml:space="preserve">
+    <value>Nichts bietet diesen Gegenstand.</value>
+  </data>
+  <data name="ItemSourceKind" xml:space="preserve">
+    <value>Art</value>
+  </data>
+  <data name="ItemSource" xml:space="preserve">
+    <value>Quelle</value>
+  </data>
+  <data name="EffectiveChance" xml:space="preserve">
+    <value>Tatsächliche Chance</value>
+  </data>
+  <data name="EffectiveChanceHint" xml:space="preserve">
+    <value>Die Chance je Kill, geöffneter Box oder Belohnung, dass mindestens einer fällt.</value>
+  </data>
+  <data name="ChancePerRoll" xml:space="preserve">
+    <value>Chance pro Wurf</value>
+  </data>
+  <data name="DropRolls" xml:space="preserve">
+    <value>Würfe</value>
+  </data>
+  <data name="IgnoredDropGroupsHint" xml:space="preserve">
+    <value>Gruppen mit einer tatsächlichen Chance von 0 % fallen nie, weil die anderen Gruppen mit einer Chance von 100 % alle Drops des Monsters aufbrauchen. Erhöhen Sie dessen maximale Anzahl an Drops.</value>
+  </data>
+  <data name="ChancesNotComputable" xml:space="preserve">
+    <value>Die Chancen können nicht berechnet werden, weil eine Drop-Gruppe eine ungültige Chance hat.</value>
+  </data>
+  <data name="ItemBox" xml:space="preserve">
+    <value>Box</value>
+  </data>
+  <data name="ItemBoxes" xml:space="preserve">
+    <value>Boxen</value>
+  </data>
+  <data name="Merchant" xml:space="preserve">
+    <value>Händler</value>
+  </data>
+  <data name="CashShopSource" xml:space="preserve">
+    <value>Cash-Shop</value>
+  </data>
+  <data name="CraftingResult" xml:space="preserve">
+    <value>Herstellung</value>
+  </data>
+  <data name="CraftingIngredient" xml:space="preserve">
+    <value>Zutat</value>
+  </data>
+  <data name="QuestReward" xml:space="preserve">
+    <value>Quest-Belohnung</value>
+  </data>
+  <data name="MiniGameReward" xml:space="preserve">
+    <value>Event-Belohnung</value>
+  </data>
+  <data name="CraftingRecipes" xml:space="preserve">
+    <value>Herstellungsrezepte</value>
+  </data>
+  <data name="CraftingRecipesDescription" xml:space="preserve">
+    <value>Der Preis und die Erfolgsrate der Rezepte und wie viele Versuche sie brauchen. Die Planung verwendet die Grundrate, ohne Gegenstände, die sie erhöhen.</value>
+  </data>
+  <data name="Recipe" xml:space="preserve">
+    <value>Rezept</value>
+  </data>
+  <data name="RequiredItems" xml:space="preserve">
+    <value>Benötigte Gegenstände</value>
+  </data>
+  <data name="CraftingResults" xml:space="preserve">
+    <value>Ergebnisse</value>
+  </data>
+  <data name="BasePriceZen" xml:space="preserve">
+    <value>Grundpreis (Zen)</value>
+  </data>
+  <data name="BaseSuccessRate" xml:space="preserve">
+    <value>Grund-Erfolgsrate</value>
+  </data>
+  <data name="BaseSuccessRateHint" xml:space="preserve">
+    <value>Das Spiel würfelt eine Zahl von 0 bis 99 und akzeptiert sie bis zur Erfolgsrate. Die tatsächliche Chance ist daher ein Prozent höher, was die Planung berücksichtigt.</value>
+  </data>
+  <data name="RateByPrice" xml:space="preserve">
+    <value>Nach Gegenstandspreis</value>
+  </data>
+  <data name="AverageAttempts" xml:space="preserve">
+    <value>Versuche im Durchschnitt</value>
+  </data>
+  <data name="TargetProbability" xml:space="preserve">
+    <value>Gewünschte Wahrscheinlichkeit</value>
+  </data>
+  <data name="TargetProbabilityHint" xml:space="preserve">
+    <value>Die Wahrscheinlichkeit, mit der die geplante Anzahl an Versuchen mindestens einmal gelingt.</value>
+  </data>
+  <data name="AttemptsForTarget" xml:space="preserve">
+    <value>Versuche für {0} %</value>
+  </data>
+  <data name="CostsForTarget" xml:space="preserve">
+    <value>Zen für diese Versuche</value>
+  </data>
+  <data name="CostsForTargetHint" xml:space="preserve">
+    <value>Ohne den Wert der benötigten Gegenstände.</value>
+  </data>
+  <data name="WarpsDescription" xml:space="preserve">
+    <value>Der Preis und das benötigte Level der Warps in der Warp-Liste des Spiels (Taste M).</value>
+  </data>
+  <data name="PriceZen" xml:space="preserve">
+    <value>Preis (Zen)</value>
+  </data>
+  <data name="RequiredLevel" xml:space="preserve">
+    <value>Benötigtes Level</value>
+  </data>
+  <data name="NotSelectable" xml:space="preserve">
+    <value>Nicht auswählbar</value>
+  </data>
+  <data name="RealChance" xml:space="preserve">
+    <value>Tatsächliche Chance</value>
+  </data>
+  <data name="RealChanceHint" xml:space="preserve">
+    <value>Die Gruppen für dasselbe Level der Box teilen sich einen Wurf. Wenn ihre Chancen zusammen mehr als 100 % ergeben, werden die mit der höchsten Chance seltener ausgewählt.</value>
+  </data>
+  <data name="MaximumItemLevelHint" xml:space="preserve">
+    <value>Wenn es höher als das Gegenstandslevel ist, liegt das Level des Gegenstands zufällig dazwischen. Nicht verfügbar für Quests und Events.</value>
+  </data>
+  <data name="ChangesAffect" xml:space="preserve">
+    <value>Änderungen betreffen</value>
+  </data>
+  <data name="NothingUsesDropGroup" xml:space="preserve">
+    <value>Nichts verwendet diese Drop-Gruppe.</value>
+  </data>
+  <data name="DropChangeReview" xml:space="preserve">
+    <value>Was betreffen diese Änderungen?</value>
+  </data>
+  <data name="DropChangeReviewDescription" xml:space="preserve">
+    <value>Sie haben die folgenden Drop-Gruppen geändert. Alles, was sie verwendet, ist betroffen.</value>
+  </data>
+  <data name="DeleteUnusedDropGroups" xml:space="preserve">
+    <value>Nicht verwendete Gruppen löschen</value>
+  </data>
+  <data name="NoUnusedDropGroups" xml:space="preserve">
+    <value>Es gibt keine nicht verwendeten Drop-Gruppen.</value>
+  </data>
+  <data name="DeleteUnusedDropGroupsQuestion" xml:space="preserve">
+    <value>{0} Drop-Gruppen löschen, die keine Karte, kein Monster, keine Quest, kein Event, kein Plugin und kein Charakter verwendet? {1}</value>
+  </data>
+  <data name="AllWarpSettings" xml:space="preserve">
+    <value>Alle Einstellungen</value>
+  </data>
+  <data name="DropGroupIsDeleted" xml:space="preserve">
+    <value>Wird gelöscht</value>
+  </data>
 </root>

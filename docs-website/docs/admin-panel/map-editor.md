@@ -35,6 +35,10 @@ Click an object on the map to focus it. The properties of the focused object are
 shown next to the map, so you can adjust the details — the monster and its
 quantity for a spawn area, the target gate and the direction for an exit gate.
 
+When you select a spawn area, the page shows how many of its positions can be
+used, if it's not all of them, and warns you if nothing can spawn there: monsters
+need walkable terrain outside of the safezone.
+
 A spawn area can also override two values of its monster, just for the monsters
 of this area: the *Maximum Health Override* and the *Respawn Delay Override* (in
 milliseconds). Leave them empty to use the values of the monster definition. For

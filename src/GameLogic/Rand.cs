@@ -71,6 +71,16 @@ public static class Rand
     }
 
     /// <summary>
+    /// Gets the real chance with which <see cref="NextRandomBool(int)"/> returns <c>true</c>.
+    /// </summary>
+    /// <param name="percent">Percentage of true.</param>
+    /// <returns>The chance from 0 to 1.</returns>
+    /// <remarks>
+    /// The rolled number goes from 0 to 99 and may be equal to the percentage, so the chance is one percent higher than configured.
+    /// </remarks>
+    public static double GetChance(int percent) => percent <= 0 ? 0 : Math.Min(100, percent + 1) / 100.0;
+
+    /// <summary>
     /// Returns a random boolean value, with <paramref name="chance"/> between 0 and 1 to be true.
     /// </summary>
     /// <param name="chance">Chance between 0 and 1 to be true.</param>

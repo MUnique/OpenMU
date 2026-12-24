@@ -4,12 +4,16 @@
 
 namespace MUnique.OpenMU.Web.AdminPanel.Operations;
 
+using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
+using MUnique.OpenMU.Web.AdminPanel.Operations.Drops;
 
 /// <summary>Provides discoverable tasks for experience rates, drop groups and monster spawns.</summary>
 /// <param name="configurations">The active game configuration.</param>
@@ -144,14 +148,15 @@ public sealed class ConfigurationTaskOperations(IDataSource<GameConfiguration> c
             throw new AdminOperationException($"Drop {nameof(chance)} must be between zero and one.", AdminOperationErrorKind.InvalidInput);
         }
 
+        using var read = new ConfigurationReadScope();
+        await read.LoadAsync(persistence, configurations, cancellationToken).ConfigureAwait(false);
+        var config = read.Configuration;
+        var group = config.DropItemGroups.SingleOrDefault(g => g.GetId() == groupId)
+            ?? throw new AdminOperationException("Drop group not found.", AdminOperationErrorKind.InvalidInput);
+        var usage = DropGroupUsageFinder.Find(config, group);
         var patch = new JsonObject { [nameof(DropItemGroup.Chance)] = chance };
         if (addItemId is { } itemId)
         {
-            using var read = new ConfigurationReadScope();
-            await read.LoadAsync(persistence, configurations, cancellationToken).ConfigureAwait(false);
-            var config = read.Configuration;
-            var group = config.DropItemGroups.SingleOrDefault(g => g.GetId() == groupId)
-                ?? throw new AdminOperationException("Drop group not found.", AdminOperationErrorKind.InvalidInput);
             if (config.Items.All(i => i.GetId() != itemId))
             {
                 throw new AdminOperationException("Item definition not found in the active configuration.", AdminOperationErrorKind.InvalidInput);
@@ -161,7 +166,17 @@ public sealed class ConfigurationTaskOperations(IDataSource<GameConfiguration> c
                 .Select(id => (JsonNode)new JsonObject { ["$ref"] = id.ToString() }).ToArray());
         }
 
-        return await writes.UpdateTaskAsync("drops_update", nameof(DropItemGroup), groupId, patch.ToJsonString(), apply, confirmationToken, cancellationToken).ConfigureAwait(false);
+        var result = await writes.UpdateTaskAsync("drops_update", nameof(DropItemGroup), groupId, patch.ToJsonString(), apply, confirmationToken, cancellationToken).ConfigureAwait(false);
+        result["affects"] = AdminReadResult.From(new
+        {
+            monsterCount = usage.Monsters.Count,
+            monsters = usage.Monsters.Take(100),
+            maps = usage.Maps.Take(100),
+            quests = usage.Quests.Take(100),
+            miniGames = usage.MiniGames.Take(100),
+            usage.PlugIns,
+        });
+        return result;
     }
 
     /// <summary>Lists a map's monster spawn areas with bounded paging.</summary>
@@ -209,6 +224,72 @@ public sealed class ConfigurationTaskOperations(IDataSource<GameConfiguration> c
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The preview or applied spawn change.</returns>
     [AdminOperation(AdminRole.Administrator, ReadOnly = false)]
-    public ValueTask<JsonObject> SpawnsUpdateAsync(Guid spawnId, string patch, bool apply, string? confirmationToken, CancellationToken cancellationToken)
-        => writes.UpdateTaskAsync("spawns_update", nameof(MonsterSpawnArea), spawnId, patch, apply, confirmationToken, cancellationToken);
+    public async ValueTask<JsonObject> SpawnsUpdateAsync(Guid spawnId, string patch, bool apply, string? confirmationToken, CancellationToken cancellationToken)
+    {
+        await executor.RequireAsync(AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
+        var points = await this.CountSpawnPointsAsync(spawnId, patch, cancellationToken).ConfigureAwait(false);
+        if (points is { Usable: 0 })
+        {
+            throw new AdminOperationException("Nothing can spawn in this area: monsters need walkable terrain outside of the safezone.", AdminOperationErrorKind.InvalidInput);
+        }
+
+        var result = await writes.UpdateTaskAsync("spawns_update", nameof(MonsterSpawnArea), spawnId, patch, apply, confirmationToken, cancellationToken).ConfigureAwait(false);
+        if (points is { } counted)
+        {
+            result["spawnPoints"] = new JsonObject { ["total"] = counted.Total, ["usable"] = counted.Usable };
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Counts the points of a spawn area after the patch. It returns <c>null</c> when the patch doesn't change the
+    /// coordinates, or when it's invalid, which is reported by the change itself.
+    /// </summary>
+    private async ValueTask<(int Total, int Usable)?> CountSpawnPointsAsync(Guid spawnId, string patch, CancellationToken cancellationToken)
+    {
+        JsonObject? values;
+        try
+        {
+            values = JsonNode.Parse(patch) as JsonObject;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+
+        string[] coordinates = [nameof(MonsterSpawnArea.X1), nameof(MonsterSpawnArea.Y1), nameof(MonsterSpawnArea.X2), nameof(MonsterSpawnArea.Y2)];
+        if (values is null || values.ContainsKey(nameof(MonsterSpawnArea.MonsterDefinition)) || !coordinates.Any(values.ContainsKey))
+        {
+            return null;
+        }
+
+        using var read = new ConfigurationReadScope();
+        await read.LoadAsync(persistence, configurations, cancellationToken).ConfigureAwait(false);
+        var (map, spawn) = read.Configuration.Maps
+            .SelectMany(m => m.MonsterSpawns.Select(s => (Map: m, Spawn: s)))
+            .FirstOrDefault(entry => entry.Spawn.GetId() == spawnId);
+        if (spawn?.MonsterDefinition is not { } monster)
+        {
+            return null;
+        }
+
+        byte[] area = [spawn.X1, spawn.Y1, spawn.X2, spawn.Y2];
+        for (var i = 0; i < area.Length; i++)
+        {
+            if (!values.TryGetPropertyValue(coordinates[i], out var node))
+            {
+                continue;
+            }
+
+            if (node is not JsonValue value || !value.TryGetValue(out byte coordinate))
+            {
+                return null;
+            }
+
+            area[i] = coordinate;
+        }
+
+        return SpawnRules.CountPoints(new GameMapTerrain(map), monster.ObjectKind, area[0], area[1], area[2], area[3]);
+    }
 }

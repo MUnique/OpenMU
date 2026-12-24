@@ -517,6 +517,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to All settings.
+        /// </summary>
+        public static string AllWarpSettings {
+            get {
+                return ResourceManager.GetString("AllWarpSettings", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Analyze the network traffic.
         /// </summary>
         public static string AnalyzeTraffic {
@@ -796,6 +805,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Attempts for {0} %.
+        /// </summary>
+        public static string AttemptsForTarget {
+            get {
+                return ResourceManager.GetString("AttemptsForTarget", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Arguments.
         /// </summary>
         public static string AuditArguments {
@@ -990,6 +1008,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string AvailableUpdates {
             get {
                 return ResourceManager.GetString("AvailableUpdates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Average attempts.
+        /// </summary>
+        public static string AverageAttempts {
+            get {
+                return ResourceManager.GetString("AverageAttempts", resourceCulture);
             }
         }
         
@@ -1192,11 +1219,56 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Base price (Zen).
+        /// </summary>
+        public static string BasePriceZen {
+            get {
+                return ResourceManager.GetString("BasePriceZen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Base success rate.
+        /// </summary>
+        public static string BaseSuccessRate {
+            get {
+                return ResourceManager.GetString("BaseSuccessRate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The game rolls a number from 0 to 99 and accepts it up to the success rate. So the real chance is one percent higher, and the planner considers that.
+        /// </summary>
+        public static string BaseSuccessRateHint {
+            get {
+                return ResourceManager.GetString("BaseSuccessRateHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Bot Players.
         /// </summary>
         public static string BotPlayers {
             get {
                 return ResourceManager.GetString("BotPlayers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to By item.
+        /// </summary>
+        public static string ByItem {
+            get {
+                return ResourceManager.GetString("ByItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to By source.
+        /// </summary>
+        public static string BySource {
+            get {
+                return ResourceManager.GetString("BySource", resourceCulture);
             }
         }
         
@@ -2065,6 +2137,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Cash shop.
+        /// </summary>
+        public static string CashShopSource {
+            get {
+                return ResourceManager.GetString("CashShopSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Versions of the client script.
         /// </summary>
         public static string CashShopVersions {
@@ -2776,6 +2857,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Chance per roll.
+        /// </summary>
+        public static string ChancePerRoll {
+            get {
+                return ResourceManager.GetString("ChancePerRoll", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The chances can't be calculated, because a drop group has an invalid chance.
+        /// </summary>
+        public static string ChancesNotComputable {
+            get {
+                return ResourceManager.GetString("ChancesNotComputable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Field.
         /// </summary>
         public static string ChangedField {
@@ -2817,6 +2916,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string ChangePassword {
             get {
                 return ResourceManager.GetString("ChangePassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Changes affect.
+        /// </summary>
+        public static string ChangesAffect {
+            get {
+                return ResourceManager.GetString("ChangesAffect", resourceCulture);
             }
         }
         
@@ -3118,6 +3226,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Zen for these attempts.
+        /// </summary>
+        public static string CostsForTarget {
+            get {
+                return ResourceManager.GetString("CostsForTarget", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Without the value of the required items.
+        /// </summary>
+        public static string CostsForTargetHint {
+            get {
+                return ResourceManager.GetString("CostsForTargetHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Couldn&apos;t find &apos;{0}&apos; to delete..
         /// </summary>
         public static string CouldNotFindToDelete {
@@ -3150,6 +3276,51 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string CouldNotSaveEntry {
             get {
                 return ResourceManager.GetString("CouldNotSaveEntry", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ingredient.
+        /// </summary>
+        public static string CraftingIngredient {
+            get {
+                return ResourceManager.GetString("CraftingIngredient", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crafting recipes.
+        /// </summary>
+        public static string CraftingRecipes {
+            get {
+                return ResourceManager.GetString("CraftingRecipes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The price and the success rate of the recipes, and how many attempts they need. The planner uses the base rate, without items which increase it.
+        /// </summary>
+        public static string CraftingRecipesDescription {
+            get {
+                return ResourceManager.GetString("CraftingRecipesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Crafting.
+        /// </summary>
+        public static string CraftingResult {
+            get {
+                return ResourceManager.GetString("CraftingResult", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Results.
+        /// </summary>
+        public static string CraftingResults {
+            get {
+                return ResourceManager.GetString("CraftingResults", resourceCulture);
             }
         }
         
@@ -3843,6 +4014,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string DeleteFailedReferenced {
             get {
                 return ResourceManager.GetString("DeleteFailedReferenced", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete unused groups.
+        /// </summary>
+        public static string DeleteUnusedDropGroups {
+            get {
+                return ResourceManager.GetString("DeleteUnusedDropGroups", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete {0} drop groups which no map, monster, quest, event or plugin uses? Characters which have one of them assigned lose it. {1}.
+        /// </summary>
+        public static string DeleteUnusedDropGroupsQuestion {
+            get {
+                return ResourceManager.GetString("DeleteUnusedDropGroupsQuestion", resourceCulture);
             }
         }
         
@@ -5515,11 +5704,38 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to What do these changes affect?.
+        /// </summary>
+        public static string DropChangeReview {
+            get {
+                return ResourceManager.GetString("DropChangeReview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You changed the following drop groups. Everything which uses them is affected.
+        /// </summary>
+        public static string DropChangeReviewDescription {
+            get {
+                return ResourceManager.GetString("DropChangeReviewDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Drop effect.
         /// </summary>
         public static string DropEffect {
             get {
                 return ResourceManager.GetString("DropEffect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Will be deleted.
+        /// </summary>
+        public static string DropGroupIsDeleted {
+            get {
+                return ResourceManager.GetString("DropGroupIsDeleted", resourceCulture);
             }
         }
         
@@ -5556,6 +5772,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string DropLevelHint {
             get {
                 return ResourceManager.GetString("DropLevelHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rolls.
+        /// </summary>
+        public static string DropRolls {
+            get {
+                return ResourceManager.GetString("DropRolls", resourceCulture);
             }
         }
         
@@ -5628,6 +5853,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string EditorContextChanged {
             get {
                 return ResourceManager.GetString("EditorContextChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Real chance.
+        /// </summary>
+        public static string EffectiveChance {
+            get {
+                return ResourceManager.GetString("EffectiveChance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The chance per kill, opened box or given reward that at least one drops.
+        /// </summary>
+        public static string EffectiveChanceHint {
+            get {
+                return ResourceManager.GetString("EffectiveChanceHint", resourceCulture);
             }
         }
         
@@ -6370,6 +6613,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Groups with a real chance of 0 % never drop, because the other groups with a chance of 100 % use up all drops of the monster. Increase its maximum number of drops.
+        /// </summary>
+        public static string IgnoredDropGroupsHint {
+            get {
+                return ResourceManager.GetString("IgnoredDropGroupsHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Importing backup, please wait ....
         /// </summary>
         public static string ImportingBackupPleaseWait {
@@ -6532,6 +6784,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Box.
+        /// </summary>
+        public static string ItemBox {
+            get {
+                return ResourceManager.GetString("ItemBox", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Item box drops.
         /// </summary>
         public static string ItemBoxDrops {
@@ -6546,6 +6807,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string ItemBoxDropsDescription {
             get {
                 return ResourceManager.GetString("ItemBoxDropsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Boxes.
+        /// </summary>
+        public static string ItemBoxes {
+            get {
+                return ResourceManager.GetString("ItemBoxes", resourceCulture);
             }
         }
         
@@ -6663,6 +6933,42 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string ItemSkill {
             get {
                 return ResourceManager.GetString("ItemSkill", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Source.
+        /// </summary>
+        public static string ItemSource {
+            get {
+                return ResourceManager.GetString("ItemSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kind.
+        /// </summary>
+        public static string ItemSourceKind {
+            get {
+                return ResourceManager.GetString("ItemSourceKind", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Item sources.
+        /// </summary>
+        public static string ItemSources {
+            get {
+                return ResourceManager.GetString("ItemSources", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Shows where an item comes from, and which items a monster, a box or an NPC provides. The chances are calculated by the rules of the drop generator, for the saved configuration. Drops of active quests and drop rate bonuses of a player are not included.
+        /// </summary>
+        public static string ItemSourcesDescription {
+            get {
+                return ResourceManager.GetString("ItemSourcesDescription", resourceCulture);
             }
         }
         
@@ -7414,6 +7720,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to If it's higher than the item level, the level of the dropped item is random between both. Not available for quests and events.
+        /// </summary>
+        public static string MaximumItemLevelHint {
+            get {
+                return ResourceManager.GetString("MaximumItemLevelHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Maximum item option level.
         /// </summary>
         public static string MaximumItemOptionLevelDrop {
@@ -7455,6 +7770,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Members {
             get {
                 return ResourceManager.GetString("Members", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Merchant.
+        /// </summary>
+        public static string Merchant {
+            get {
+                return ResourceManager.GetString("Merchant", resourceCulture);
             }
         }
         
@@ -7527,6 +7851,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Metrics {
             get {
                 return ResourceManager.GetString("Metrics", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Event reward.
+        /// </summary>
+        public static string MiniGameReward {
+            get {
+                return ResourceManager.GetString("MiniGameReward", resourceCulture);
             }
         }
         
@@ -7630,6 +7963,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Nothing provides this item.
+        /// </summary>
+        public static string NoItemSources {
+            get {
+                return ResourceManager.GetString("NoItemSources", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to None.
         /// </summary>
         public static string NoOption {
@@ -7653,6 +7995,33 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string NoSocket {
             get {
                 return ResourceManager.GetString("NoSocket", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing uses this drop group.
+        /// </summary>
+        public static string NothingUsesDropGroup {
+            get {
+                return ResourceManager.GetString("NothingUsesDropGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not selectable.
+        /// </summary>
+        public static string NotSelectable {
+            get {
+                return ResourceManager.GetString("NotSelectable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There are no unused drop groups.
+        /// </summary>
+        public static string NoUnusedDropGroups {
+            get {
+                return ResourceManager.GetString("NoUnusedDropGroups", resourceCulture);
             }
         }
         
@@ -7693,6 +8062,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Price (Zen).
+        /// </summary>
+        public static string PriceZen {
+            get {
+                return ResourceManager.GetString("PriceZen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Finished.
         /// </summary>
         public static string QuestFinished {
@@ -7716,6 +8094,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string QuestNotActive {
             get {
                 return ResourceManager.GetString("QuestNotActive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quest reward.
+        /// </summary>
+        public static string QuestReward {
+            get {
+                return ResourceManager.GetString("QuestReward", resourceCulture);
             }
         }
         
@@ -8548,6 +8935,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to By item price.
+        /// </summary>
+        public static string RateByPrice {
+            get {
+                return ResourceManager.GetString("RateByPrice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Rates.
         /// </summary>
         public static string Rates {
@@ -8571,6 +8967,33 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string RawData {
             get {
                 return ResourceManager.GetString("RawData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Real chance.
+        /// </summary>
+        public static string RealChance {
+            get {
+                return ResourceManager.GetString("RealChance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The groups for the same source item level share one roll. If their chances add up to more than 100 %, the ones with the highest chance are selected less often.
+        /// </summary>
+        public static string RealChanceHint {
+            get {
+                return ResourceManager.GetString("RealChanceHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Recipe.
+        /// </summary>
+        public static string Recipe {
+            get {
+                return ResourceManager.GetString("Recipe", resourceCulture);
             }
         }
         
@@ -8832,6 +9255,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string RequiredCharacterLevel {
             get {
                 return ResourceManager.GetString("RequiredCharacterLevel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Required items.
+        /// </summary>
+        public static string RequiredItems {
+            get {
+                return ResourceManager.GetString("RequiredItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Required level.
+        /// </summary>
+        public static string RequiredLevel {
+            get {
+                return ResourceManager.GetString("RequiredLevel", resourceCulture);
             }
         }
         
@@ -9124,11 +9565,29 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Search an item..
+        /// </summary>
+        public static string SearchItem {
+            get {
+                return ResourceManager.GetString("SearchItem", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Search an item by its name..
         /// </summary>
         public static string SearchItemByName {
             get {
                 return ResourceManager.GetString("SearchItemByName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search a monster, map, box or NPC..
+        /// </summary>
+        public static string SearchItemSource {
+            get {
+                return ResourceManager.GetString("SearchItemSource", resourceCulture);
             }
         }
         
@@ -9673,6 +10132,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Target probability.
+        /// </summary>
+        public static string TargetProbability {
+            get {
+                return ResourceManager.GetString("TargetProbability", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The probability with which the planned number of attempts succeeds at least once.
+        /// </summary>
+        public static string TargetProbabilityHint {
+            get {
+                return ResourceManager.GetString("TargetProbabilityHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Teleport.
         /// </summary>
         public static string TeleportCharacter {
@@ -10110,6 +10587,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string WarpList {
             get {
                 return ResourceManager.GetString("WarpList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The price and the required level of the warps in the warp list of the game (M key).
+        /// </summary>
+        public static string WarpsDescription {
+            get {
+                return ResourceManager.GetString("WarpsDescription", resourceCulture);
             }
         }
         

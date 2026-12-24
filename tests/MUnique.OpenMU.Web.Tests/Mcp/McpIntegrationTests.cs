@@ -98,6 +98,7 @@ public sealed class McpIntegrationTests : System.IDisposable
         config.Maps.Add(map);
         var monster = context.CreateNew<MonsterDefinition>();
         monster.Number = 1;
+        monster.MerchantStore = context.CreateNew<ItemStorage>();
         config.Monsters.Add(monster);
         var plugin = context.CreateNew<PlugInConfiguration>();
         plugin.CustomConfiguration = "secret-plugin-token";
@@ -194,7 +195,7 @@ public sealed class McpIntegrationTests : System.IDisposable
     {
         await using var client = await this.ConnectAsync().ConfigureAwait(false);
         var tools = await client.ListToolsAsync().ConfigureAwait(false);
-        Assert.That(tools.Count, Is.EqualTo(31));
+        Assert.That(tools.Count, Is.EqualTo(36));
         var servers = new List<IManageableServer>();
         foreach (var id in new[] { 0, 4 })
         {
@@ -225,6 +226,9 @@ public sealed class McpIntegrationTests : System.IDisposable
             ["channel_get"] = new() { ["serverId"] = 0 },
             ["players_get"] = new() { ["characterName"] = "Hero" },
             ["guilds_get"] = new() { ["name"] = "Knights" },
+            ["item_sources"] = new() { ["group"] = 0, ["number"] = 0 },
+            ["sources_search"] = new() { ["query"] = "a" },
+            ["source_items"] = new() { ["key"] = "merchant:1" },
             ["config_describe"] = new() { ["type"] = "GameConfiguration" },
             ["config_query"] = new() { ["type"] = "GameConfiguration" },
             ["config_get"] = new() { ["type"] = "GameConfiguration", ["id"] = this._configurationId, ["depth"] = 2 },

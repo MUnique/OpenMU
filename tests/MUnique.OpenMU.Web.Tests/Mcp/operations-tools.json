@@ -2847,6 +2847,43 @@
     }
   },
   {
+    "Name": "item_sources",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "Item group.",
+          "type": "integer"
+        },
+        "number": {
+          "description": "Item number.",
+          "type": "integer"
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "group",
+        "number"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
     "Name": "items_options",
     "InputSchema": {
       "type": "object",
@@ -3677,6 +3714,90 @@
     }
   },
   {
+    "Name": "recipes_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "Optional part of the name of the recipe or NPC.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "targetPercent": {
+          "description": "Probability in percent with which attemptsForTarget succeed at least once, 1-99.",
+          "type": "integer",
+          "default": 90
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "recipes_update",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "recipeId": {
+          "description": "Recipe identifier from recipes_list.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "money": {
+          "description": "Base price in Zen.",
+          "type": "integer"
+        },
+        "successPercent": {
+          "description": "Base success rate, 0-100.",
+          "type": "integer"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "recipeId",
+        "money",
+        "successPercent"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
     "Name": "server_overview",
     "InputSchema": {
       "type": "object",
@@ -3820,6 +3941,70 @@
     }
   },
   {
+    "Name": "source_items",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "Source key from sources_search or item_sources.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "key"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "sources_search",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "Part of the name of the source or its map.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "query"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
     "Name": "spawns_list",
     "InputSchema": {
       "type": "object",
@@ -3882,6 +4067,77 @@
       "required": [
         "spawnId",
         "patch"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "warps_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "warps_update",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "warpId": {
+          "description": "Warp identifier from warps_list.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "costs": {
+          "description": "Price in Zen.",
+          "type": "integer"
+        },
+        "levelRequirement": {
+          "description": "Required character level.",
+          "type": "integer"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "warpId",
+        "costs",
+        "levelRequirement"
       ]
     },
     "Annotations": {
