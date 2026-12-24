@@ -194,7 +194,7 @@ public sealed class McpIntegrationTests : System.IDisposable
     {
         await using var client = await this.ConnectAsync().ConfigureAwait(false);
         var tools = await client.ListToolsAsync().ConfigureAwait(false);
-        Assert.That(tools.Count, Is.EqualTo(27));
+        Assert.That(tools.Count, Is.EqualTo(30));
         var servers = new List<IManageableServer>();
         foreach (var id in new[] { 0, 4 })
         {
@@ -217,6 +217,9 @@ public sealed class McpIntegrationTests : System.IDisposable
             ["spawns_list"] = new() { ["mapNumber"] = 0 },
             ["accounts_get"] = new() { ["loginName"] = "tester" },
             ["characters_get"] = new() { ["characterName"] = "Hero" },
+            ["characters_details"] = new() { ["characterName"] = "Hero" },
+            ["characters_ancient_sets"] = new() { ["characterName"] = "Hero" },
+            ["items_options"] = new() { ["group"] = 0, ["number"] = 0 },
             ["players_get"] = new() { ["characterName"] = "Hero" },
             ["guilds_get"] = new() { ["name"] = "Knights" },
             ["config_describe"] = new() { ["type"] = "GameConfiguration" },

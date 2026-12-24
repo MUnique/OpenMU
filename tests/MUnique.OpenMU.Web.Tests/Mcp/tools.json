@@ -114,6 +114,60 @@
     }
   },
   {
+    "Name": "characters_ancient_sets",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of sets to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Page size.",
+          "type": "integer",
+          "default": 20
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "characters_details",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
     "Name": "characters_get",
     "InputSchema": {
       "type": "object",
@@ -503,6 +557,33 @@
           "default": 50
         }
       }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "items_options",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "Item group.",
+          "type": "integer"
+        },
+        "number": {
+          "description": "Item number.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "group",
+        "number"
+      ]
     },
     "Annotations": {
       "title": null,

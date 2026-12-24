@@ -71,5 +71,15 @@
         <AuthorizeView Policy="@AdminPolicies.CashShop">
             <NavLink href="@($"accounts/{loginName}/cash-shop")" class="btn btn-secondary"><span class="oi oi-dollar" aria-hidden="true"></span> @Resources.CashShopCoins</NavLink>
         </AuthorizeView>
+        @foreach (var character in account.Characters.OrderBy(character => character.CharacterSlot))
+        {
+            @this.GetCharacterLink(character.Name, character.Name)
+        }
+    </text>;
+
+    private RenderFragment GetCharacterActions(Character character) => this.GetCharacterLink(character.Name, Resources.CharacterTasks);
+
+    private RenderFragment GetCharacterLink(string characterName, string caption) => @<text>
+        <NavLink href="@($"characters/{Uri.EscapeDataString(characterName)}")" class="btn btn-secondary"><span class="oi oi-person" aria-hidden="true"></span> @caption</NavLink>
     </text>;
 }

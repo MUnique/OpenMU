@@ -753,6 +753,234 @@
     }
   },
   {
+    "Name": "characters_add_items",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "items": {
+          "description": "The items with their options from items_options, and their number of pieces.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "object",
+                "properties": {
+                  "group": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "skill": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "luck": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "optionLevel": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "excellentOptions": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "ancientSet": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "ancientBonusLevel": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "harmonyOption": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "default": null
+                  },
+                  "harmonyLevel": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "sockets": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "element": {
+                          "type": "integer"
+                        },
+                        "number": {
+                          "type": "integer"
+                        },
+                        "level": {
+                          "type": "integer",
+                          "default": 1
+                        }
+                      },
+                      "required": [
+                        "element",
+                        "number"
+                      ]
+                    },
+                    "default": null
+                  }
+                },
+                "required": [
+                  "group",
+                  "number"
+                ]
+              },
+              "count": {
+                "type": "integer",
+                "default": 1,
+                "minimum": 1,
+                "maximum": 255
+              }
+            },
+            "required": [
+              "item"
+            ]
+          }
+        },
+        "vault": {
+          "description": "Use the account vault; otherwise use the base bag.",
+          "type": "boolean",
+          "default": false
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "items"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_ancient_sets",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of sets to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Page size.",
+          "type": "integer",
+          "default": 20
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "characters_details",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "characters_evolve_class",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
     "Name": "characters_get",
     "InputSchema": {
       "type": "object",
@@ -775,6 +1003,304 @@
     }
   },
   {
+    "Name": "characters_move",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "mapId": {
+          "description": "Map identifier from config_query.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "x": {
+          "description": "Target horizontal coordinate.",
+          "type": "integer"
+        },
+        "y": {
+          "description": "Target vertical coordinate.",
+          "type": "integer"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "mapId",
+        "x",
+        "y"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_rename",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "newName": {
+          "description": "The new name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "newName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_rescue",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_reset_master_skills",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_reset_stats",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_set_quest_state",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "questId": {
+          "description": "Quest identifier from characters_details.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "description": "Active, Finished, or None to reset the whole group of the quest.",
+          "type": "string",
+          "enum": [
+            "None",
+            "Active",
+            "Finished"
+          ]
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "questId",
+        "status"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_set_skill",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "skillId": {
+          "description": "Skill identifier from characters_details.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "learned": {
+          "description": "Whether the character should have the skill.",
+          "type": "boolean"
+        },
+        "level": {
+          "description": "Level of a master skill; ignored for other skills.",
+          "type": "integer",
+          "default": 0
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "skillId",
+        "learned"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
     "Name": "characters_update",
     "InputSchema": {
       "type": "object",
@@ -784,7 +1310,7 @@
           "type": "string"
         },
         "patch": {
-          "description": "JSON object: level, masterLevel, resets, strength, agility, vitality, energy, leadership, money, mapNumber, x, y.",
+          "description": "JSON object: level, masterLevel, resets, strength, agility, vitality, energy, leadership, levelUpPoints, masterLevelUpPoints, money, mapNumber, x, y.",
           "type": "string"
         },
         "apply": {
@@ -804,6 +1330,129 @@
       "required": [
         "characterName",
         "patch"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_update_item",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "itemId": {
+          "description": "Item identifier from characters_details.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "item": {
+          "description": "The complete specification from characters_details with the changed values.",
+          "type": "object",
+          "properties": {
+            "group": {
+              "type": "integer"
+            },
+            "number": {
+              "type": "integer"
+            },
+            "level": {
+              "type": "integer",
+              "default": 0
+            },
+            "skill": {
+              "type": "boolean",
+              "default": false
+            },
+            "luck": {
+              "type": "boolean",
+              "default": false
+            },
+            "optionLevel": {
+              "type": "integer",
+              "default": 0
+            },
+            "excellentOptions": {
+              "type": "integer",
+              "default": 0
+            },
+            "ancientSet": {
+              "type": "integer",
+              "default": 0
+            },
+            "ancientBonusLevel": {
+              "type": "integer",
+              "default": 1
+            },
+            "harmonyOption": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "default": null
+            },
+            "harmonyLevel": {
+              "type": "integer",
+              "default": 0
+            },
+            "sockets": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "element": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "default": 1
+                  }
+                },
+                "required": [
+                  "element",
+                  "number"
+                ]
+              },
+              "default": null
+            }
+          },
+          "required": [
+            "group",
+            "number"
+          ]
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "itemId",
+        "item"
       ]
     },
     "Annotations": {
@@ -1614,6 +2263,33 @@
     }
   },
   {
+    "Name": "items_options",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "Item group.",
+          "type": "integer"
+        },
+        "number": {
+          "description": "Item number.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "group",
+        "number"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
     "Name": "logs_get_level",
     "InputSchema": {
       "type": "object",
@@ -1789,6 +2465,46 @@
     }
   },
   {
+    "Name": "players_change_money",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact online character name.",
+          "type": "string"
+        },
+        "amount": {
+          "description": "Amount to add; a negative amount is taken away.",
+          "type": "integer"
+        },
+        "apply": {
+          "description": "Apply only after approving the preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the identical preview.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "amount"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
     "Name": "players_disconnect",
     "InputSchema": {
       "type": "object",
@@ -1878,6 +2594,43 @@
             "ancientBonusLevel": {
               "type": "integer",
               "default": 1
+            },
+            "harmonyOption": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "default": null
+            },
+            "harmonyLevel": {
+              "type": "integer",
+              "default": 0
+            },
+            "sockets": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "element": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "default": 1
+                  }
+                },
+                "required": [
+                  "element",
+                  "number"
+                ]
+              },
+              "default": null
             }
           },
           "required": [

@@ -1,0 +1,51 @@
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<div class="row g-2 mb-2">
+    <div class="col-md-6">
+        <label class="form-label" for="@this.Id-map">@Resources.Map</label>
+        <select id="@this.Id-map" class="form-select" value="@this.Value?.MapId" @onchange="@this.OnMapChangedAsync">
+            @if (this.Value is null || this._maps.All(map => map.MapId != this.Value.MapId))
+            {
+                <option value="">@Resources.SelectMap</option>
+            }
+            @foreach (var map in this._maps)
+            {
+                <option value="@map.MapId">@map.Name (@map.Number)</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
+        <label class="form-label" for="@this.Id-x">X</label>
+        <input id="@this.Id-x" type="number" min="0" max="255" class="form-control" value="@this.Value?.X" disabled="@(this.Value is null)" @onchange="@(args => this.OnCoordinateChangedAsync(args, true))" />
+    </div>
+    <div class="col-6 col-md-3">
+        <label class="form-label" for="@this.Id-y">Y</label>
+        <input id="@this.Id-y" type="number" min="0" max="255" class="form-control" value="@this.Value?.Y" disabled="@(this.Value is null)" @onchange="@(args => this.OnCoordinateChangedAsync(args, false))" />
+    </div>
+</div>
+
+@if (this.Value is { } value && this._terrain is { } terrain)
+{
+    <p class="mb-2" role="status">
+        @if (!terrain.WalkMap[value.X, value.Y])
+        {
+            <span class="badge text-bg-danger">@Resources.TileIsBlocked</span>
+        }
+        else if (terrain.SafezoneMap[value.X, value.Y])
+        {
+            <span class="badge text-bg-success">@Resources.TileIsSafezone</span>
+        }
+        else
+        {
+            <span class="badge text-bg-secondary">@Resources.TileIsWalkable</span>
+        }
+        <span class="text-muted ms-1">@Resources.SelectTileHint</span>
+    </p>
+    <div class="overflow-auto mb-3">
+        <div class="position-relative" style="width: @(ImageSize)px; height: @(ImageSize)px; cursor: crosshair;">
+            <img src="@this._image" alt="@this._maps.FirstOrDefault(map => map.MapId == value.MapId)?.Name" width="@ImageSize" height="@ImageSize" style="image-rendering: pixelated;" @onclick="@this.OnTileClickedAsync" />
+            @* The terrain is drawn with the first coordinate from top to bottom, like in the map editor. *@
+            <span class="position-absolute rounded-circle border border-3 border-danger" style="width: 16px; height: 16px; top: @(value.X * Scale - 7)px; left: @(value.Y * Scale - 7)px; pointer-events: none;"></span>
+        </div>
+    </div>
+}

@@ -71,6 +71,22 @@ public sealed class GameServerAdministrationTests
         Assert.That(this._player.Level, Is.EqualTo(before));
     }
 
+    /// <summary>Money is added and taken away, but never below zero or above the limit of the inventory.</summary>
+    [Test]
+    public async Task ChangesLiveMoneyAsync()
+    {
+        var id = this._player.SelectedCharacter!.Id;
+        this._player.GameContext.Configuration.MaximumInventoryMoney = 1000;
+        this._player.Money = 100;
+        Assert.That((await this._administration.ChangeMoneyAsync("Hero", id, 50, CancellationToken.None).ConfigureAwait(false)).Succeeded, Is.True);
+        Assert.That((await this._administration.ChangeMoneyAsync("Hero", id, -30, CancellationToken.None).ConfigureAwait(false)).Succeeded, Is.True);
+        Assert.That(this._player.Money, Is.EqualTo(120));
+        Assert.That((await this._administration.ChangeMoneyAsync("Hero", id, -121, CancellationToken.None).ConfigureAwait(false)).Succeeded, Is.False);
+        Assert.That((await this._administration.ChangeMoneyAsync("Hero", id, int.MaxValue, CancellationToken.None).ConfigureAwait(false)).Succeeded, Is.False);
+        Assert.That((await this._administration.ChangeMoneyAsync("Hero", Guid.NewGuid(), 1, CancellationToken.None).ConfigureAwait(false)).Succeeded, Is.False);
+        Assert.That(this._player.Money, Is.EqualTo(120));
+    }
+
     /// <summary>Item delivery creates a tracked item in the live player's own context and notifies through inventory actions.</summary>
     [Test]
     public async Task GivesPersistentItemToLiveInventoryAsync()

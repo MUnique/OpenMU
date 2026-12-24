@@ -90,6 +90,27 @@ public sealed class LiveGameWriteTools
         [Description("Single-use token from the identical preview.")] string? confirmationToken = null)
         => AdminToolExecution.ExecuteAsync(() => operations.SetLevelAsync(characterName, level, master, apply, confirmationToken, cancellationToken));
 
+    /// <summary>Preview or change the money in a live inventory, using the owning player context. Never retry an uncertain outcome without inspecting the character.</summary>
+    /// <param name="operations">The shared live operations.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="characterName">Exact online character name.</param>
+    /// <param name="amount">Amount to add; a negative amount is taken away.</param>
+    /// <param name="apply">Apply only after approving the preview.</param>
+    /// <param name="confirmationToken">Single-use token from the identical preview.</param>
+    /// <returns>The safe live result or preview.</returns>
+    [McpServerTool(Name = "players_change_money", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Preview or change the money in a live inventory, using the owning player context. Never retry an uncertain outcome without inspecting the character.")]
+    [Authorize(Roles = "Operator")]
+    [ExposesOperation(typeof(LiveGameOperations), nameof(LiveGameOperations.ChangeMoneyAsync))]
+    public static ValueTask<JsonObject> PlayersChangeMoneyAsync(
+        [FromServices] LiveGameOperations operations,
+        CancellationToken cancellationToken,
+        [Description("Exact online character name.")] string characterName,
+        [Description("Amount to add; a negative amount is taken away.")] int amount,
+        [Description("Apply only after approving the preview.")] bool apply = false,
+        [Description("Single-use token from the identical preview.")] string? confirmationToken = null)
+        => AdminToolExecution.ExecuteAsync(() => operations.ChangeMoneyAsync(characterName, amount, apply, confirmationToken, cancellationToken));
+
     /// <summary>Preview or confirm an enabled periodic event start. restart=true removes existing participants. Review the active state and participant count, then apply the caller-bound confirmation token. Completion means the start was requested; inspect events_schedule for progress.</summary>
     /// <param name="operations">The shared live operations.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

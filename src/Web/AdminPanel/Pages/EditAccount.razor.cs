@@ -81,7 +81,12 @@ public partial class EditAccount : EditBase
         [nameof(AutoForm<object>.Model)] = this.Model,
         [nameof(AutoForm<object>.OnValidSubmit)] = EventCallback.Factory.Create(this, this.SaveChangesAsync),
         [nameof(AutoForm<object>.OnReload)] = EventCallback.Factory.Create(this, this.ReloadAsync),
-        [nameof(AutoForm<object>.AdditionalActions)] = this.Model is Account account ? this.GetAccountActions(account) : null,
+        [nameof(AutoForm<object>.AdditionalActions)] = this.Model switch
+        {
+            Account account => this.GetAccountActions(account),
+            Character character => this.GetCharacterActions(character),
+            _ => null,
+        },
     };
 
     private Account? BannedAccount
