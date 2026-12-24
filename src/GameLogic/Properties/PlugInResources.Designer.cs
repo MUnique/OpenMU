@@ -9578,5 +9578,62 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized TopDamageSettings_IsPartyPooled_Caption text.</summary>
         public static string TopDamageSettings_IsPartyPooled_Caption => ResourceManager.GetString("TopDamageSettings_IsPartyPooled_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItemsPlugIn_Name text.</summary>
+        public static string InitialItemsPlugIn_Name => ResourceManager.GetString("InitialItemsPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItemsPlugIn_Description text.</summary>
+        public static string InitialItemsPlugIn_Description => ResourceManager.GetString("InitialItemsPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItemsConfiguration_Items_Name text.</summary>
+        public static string InitialItemsConfiguration_Items_Name => ResourceManager.GetString("InitialItemsConfiguration_Items_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItemsConfiguration_Items_Description text.</summary>
+        public static string InitialItemsConfiguration_Items_Description => ResourceManager.GetString("InitialItemsConfiguration_Items_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_CharacterClass_Name text.</summary>
+        public static string InitialItem_CharacterClass_Name => ResourceManager.GetString("InitialItem_CharacterClass_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_CharacterClass_Description text.</summary>
+        public static string InitialItem_CharacterClass_Description => ResourceManager.GetString("InitialItem_CharacterClass_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Item_Name text.</summary>
+        public static string InitialItem_Item_Name => ResourceManager.GetString("InitialItem_Item_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_ItemSlot_Name text.</summary>
+        public static string InitialItem_ItemSlot_Name => ResourceManager.GetString("InitialItem_ItemSlot_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_ItemSlot_Description text.</summary>
+        public static string InitialItem_ItemSlot_Description => ResourceManager.GetString("InitialItem_ItemSlot_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Level_Name text.</summary>
+        public static string InitialItem_Level_Name => ResourceManager.GetString("InitialItem_Level_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Durability_Name text.</summary>
+        public static string InitialItem_Durability_Name => ResourceManager.GetString("InitialItem_Durability_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Durability_Description text.</summary>
+        public static string InitialItem_Durability_Description => ResourceManager.GetString("InitialItem_Durability_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Skill_Name text.</summary>
+        public static string InitialItem_Skill_Name => ResourceManager.GetString("InitialItem_Skill_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Luck_Name text.</summary>
+        public static string InitialItem_Luck_Name => ResourceManager.GetString("InitialItem_Luck_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_OptionLevel_Name text.</summary>
+        public static string InitialItem_OptionLevel_Name => ResourceManager.GetString("InitialItem_OptionLevel_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_ExcellentOptions_Name text.</summary>
+        public static string InitialItem_ExcellentOptions_Name => ResourceManager.GetString("InitialItem_ExcellentOptions_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_ExcellentOptions_Description text.</summary>
+        public static string InitialItem_ExcellentOptions_Description => ResourceManager.GetString("InitialItem_ExcellentOptions_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Duration_Name text.</summary>
+        public static string InitialItem_Duration_Name => ResourceManager.GetString("InitialItem_Duration_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Duration_Description text.</summary>
+        public static string InitialItem_Duration_Description => ResourceManager.GetString("InitialItem_Duration_Description", resourceCulture)!;
     }
 }

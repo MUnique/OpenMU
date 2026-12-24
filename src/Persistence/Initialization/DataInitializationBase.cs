@@ -14,6 +14,7 @@ using MUnique.OpenMU.GameLogic.MiniGames.Kanturu;
 using MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
 using MUnique.OpenMU.GameLogic.PlayerShopCurrencies;
 using MUnique.OpenMU.GameLogic.PlugIns;
+using MUnique.OpenMU.GameLogic.PlugIns.InitialItems;
 using MUnique.OpenMU.GameLogic.PlugIns.PeriodicTasks;
 using MUnique.OpenMU.GameLogic.Resets;
 using MUnique.OpenMU.GameServer.MessageHandler;
@@ -174,6 +175,12 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
             {
                 // The default configuration of the plug-in can't reference the items, because it's created without a game configuration.
                 plugInConfiguration.SetConfiguration(this.CreatePlayerShopCurrenciesConfiguration(), referenceHandler);
+            }
+
+            if (plugInType == typeof(InitialItemsPlugIn))
+            {
+                // The default configuration of the plug-in can't reference the items, because it's created without a game configuration.
+                plugInConfiguration.SetConfiguration(DefaultInitialItems.Create(this.GameConfiguration), referenceHandler);
             }
 
             if (plugInType.IsAssignableTo(typeof(NpcTalkPlugInBase)))

@@ -2441,6 +2441,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<byte>("MaximumRunCount")
+                        .HasColumnType("smallint");
+
                     b.Property<Guid?>("MonsterDefinitionId")
                         .HasColumnType("uuid");
 
