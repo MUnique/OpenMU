@@ -212,6 +212,11 @@ public sealed class GameDataOperationsTests
     {
         Assert.That(ConfigurationPatch.Fields(typeof(ItemCrafting)).Select(field => field.Name), Has.No.Member(nameof(ItemCrafting.SimpleCraftingSettings)));
         Assert.That(ConfigurationPatch.Fields(typeof(DropItemGroup)).Select(field => field.Name), Has.Member(nameof(DropItemGroup.Monster)));
+
+        // The fingerprints of older audit entries contain the store of a merchant, but not the settings of a recipe.
+        Assert.That(ConfigurationPatch.Fields(typeof(MonsterDefinition)).Select(field => field.Name), Has.No.Member(nameof(MonsterDefinition.MerchantStore)));
+        Assert.That(ConfigurationPatch.Snapshot(new MonsterDefinition(), typeof(MonsterDefinition)).ContainsKey(nameof(MonsterDefinition.MerchantStore)), Is.True);
+        Assert.That(ConfigurationPatch.Snapshot(new ItemCrafting(), typeof(ItemCrafting)).ContainsKey(nameof(ItemCrafting.SimpleCraftingSettings)), Is.False);
     }
 
     /// <summary>
