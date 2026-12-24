@@ -226,6 +226,48 @@ public sealed class CompensationOperationsTests
         Assert.That(await this.GetMoneyAsync("test1Dk").ConfigureAwait(false), Is.EqualTo(before));
     }
 
+    /// <summary>A reservation which was stored, although its confirmation got lost, doesn't block the recipient.</summary>
+    /// <param name="hasFailedBefore">If set to <c>true</c>, the attempt repeats a failed one.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task LostConfirmationCanBeRepeatedAsync(bool hasFailedBefore)
+    {
+        var before = await this.GetMoneyAsync("test1Dk").ConfigureAwait(false);
+        var request = CreateRequest("lost", Zen, "test1Dk");
+        for (var i = 0; i < (hasFailedBefore ? 2 : 1); i++)
+        {
+            this._deliveries.LoseNextConfirmation = true;
+            Assert.That((await this.SendAsync(request).ConfigureAwait(false)).Recipients.Single().Status, Is.EqualTo(CompensationStatus.Failed));
+            Assert.That((await this._deliveries.GetDeliveriesAsync("lost").ConfigureAwait(false)).Single().Outcome, Is.EqualTo(CompensationOutcome.Failed));
+        }
+
+        Assert.That(await this.GetMoneyAsync("test1Dk").ConfigureAwait(false), Is.EqualTo(before));
+        Assert.That((await this.SendAsync(request).ConfigureAwait(false)).Recipients.Single().Status, Is.EqualTo(CompensationStatus.Delivered));
+        Assert.That(await this.GetMoneyAsync("test1Dk").ConfigureAwait(false), Is.EqualTo(before + 1000));
+    }
+
+    /// <summary>When it can't be checked whether the reservation was stored, the delivery is unclear.</summary>
+    [Test]
+    public async Task UnknownReservationIsUnclearAsync()
+    {
+        (this._deliveries.LoseNextConfirmation, this._deliveries.RejectReadsAfterLoss) = (true, true);
+        Assert.That((await this.SendAsync(CreateRequest("unknown", Zen, "test1Dk")).ConfigureAwait(false)).Recipients.Single().Status, Is.EqualTo(CompensationStatus.Unclear));
+    }
+
+    /// <summary>The running delivery of somebody else isn't released by a failed attempt.</summary>
+    [Test]
+    public async Task FailedAttemptKeepsDeliveryOfOthersAsync()
+    {
+        this._deliveries.BeforeReservation = delivery =>
+        {
+            this._deliveries.BeforeReservation = null;
+            this._deliveries.Add(new CompensationDelivery { Id = Guid.NewGuid(), Campaign = delivery.Campaign, CampaignKey = delivery.CampaignKey, RecipientId = delivery.RecipientId, GiftJson = delivery.GiftJson, SentBy = "other", StartedAt = delivery.StartedAt });
+            this._deliveries.LoseNextConfirmation = true;
+        };
+        Assert.That((await this.SendAsync(CreateRequest("others", Zen, "test1Dk")).ConfigureAwait(false)).Recipients.Single().Status, Is.EqualTo(CompensationStatus.AlreadyHandled));
+        Assert.That((await this._deliveries.GetDeliveriesAsync("others").ConfigureAwait(false)).Single().Outcome, Is.EqualTo(CompensationOutcome.Pending));
+    }
+
     /// <summary>Coins are granted once per account, even if several of its characters are listed.</summary>
     [Test]
     public async Task CoinsAreGrantedPerAccountAsync()

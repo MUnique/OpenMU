@@ -11,9 +11,16 @@ using MUnique.OpenMU.Persistence.AdminAuth;
 public sealed class InMemoryCompensationRepository : ICompensationRepository
 {
     private readonly List<CompensationDelivery> _deliveries = [];
+    private bool _rejectReads;
 
     /// <summary>Gets or sets a value indicating whether reservations should fail.</summary>
     public bool RejectReservations { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the next reservation is stored, but its confirmation gets lost.</summary>
+    public bool LoseNextConfirmation { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether the deliveries can't be read after a lost confirmation.</summary>
+    public bool RejectReadsAfterLoss { get; set; }
 
     /// <summary>Gets or sets an action which is executed before a reservation, e.g. to simulate an overlapping campaign.</summary>
     public Action<CompensationDelivery>? BeforeReservation { get; set; }
@@ -31,35 +38,15 @@ public sealed class InMemoryCompensationRepository : ICompensationRepository
     /// <inheritdoc />
     public ValueTask<CompensationReservation> TryReserveAsync(CompensationDelivery delivery, CancellationToken cancellationToken = default)
     {
-        this.BeforeReservation?.Invoke(delivery);
-        if (this.RejectReservations)
+        var reservation = this.Reserve(delivery);
+        if (this.LoseNextConfirmation)
         {
-            throw new InvalidOperationException("Storage unavailable");
+            this.LoseNextConfirmation = false;
+            this._rejectReads = this.RejectReadsAfterLoss;
+            throw new TimeoutException();
         }
 
-        lock (this._deliveries)
-        {
-            if (this._deliveries.Any(d => d.CampaignKey == delivery.CampaignKey && d.GiftJson != delivery.GiftJson))
-            {
-                return ValueTask.FromResult(new CompensationReservation(null, true));
-            }
-
-            if (this._deliveries.FirstOrDefault(d => d.CampaignKey == delivery.CampaignKey && d.RecipientId == delivery.RecipientId) is not { } existing)
-            {
-                this._deliveries.Add(delivery);
-                return ValueTask.FromResult(new CompensationReservation(delivery.Id, false));
-            }
-
-            if (existing.Outcome != CompensationOutcome.Failed)
-            {
-                return ValueTask.FromResult(new CompensationReservation(null, false));
-            }
-
-            existing.Outcome = CompensationOutcome.Pending;
-            existing.Message = null;
-            existing.StartedAt = delivery.StartedAt;
-            return ValueTask.FromResult(new CompensationReservation(existing.Id, false));
-        }
+        return ValueTask.FromResult(reservation);
     }
 
     /// <inheritdoc />
@@ -93,6 +80,11 @@ public sealed class InMemoryCompensationRepository : ICompensationRepository
     /// <inheritdoc />
     public ValueTask<IReadOnlyList<CompensationDelivery>> GetDeliveriesAsync(string campaign, CancellationToken cancellationToken = default)
     {
+        if (this._rejectReads)
+        {
+            throw new InvalidOperationException("Storage unavailable");
+        }
+
         lock (this._deliveries)
         {
             return ValueTask.FromResult<IReadOnlyList<CompensationDelivery>>(this._deliveries.Where(d => d.CampaignKey == CompensationDelivery.GetCampaignKey(campaign)).OrderBy(d => d.RecipientName, StringComparer.Ordinal).ToList());
@@ -110,5 +102,38 @@ public sealed class InMemoryCompensationRepository : ICompensationRepository
         }
 
         static int Count(IEnumerable<CompensationDelivery> deliveries, CompensationOutcome outcome) => deliveries.Count(d => d.Outcome == outcome);
+    }
+
+    private CompensationReservation Reserve(CompensationDelivery delivery)
+    {
+        this.BeforeReservation?.Invoke(delivery);
+        if (this.RejectReservations)
+        {
+            throw new InvalidOperationException("Storage unavailable");
+        }
+
+        lock (this._deliveries)
+        {
+            if (this._deliveries.Any(d => d.CampaignKey == delivery.CampaignKey && d.GiftJson != delivery.GiftJson))
+            {
+                return new CompensationReservation(null, true);
+            }
+
+            if (this._deliveries.FirstOrDefault(d => d.CampaignKey == delivery.CampaignKey && d.RecipientId == delivery.RecipientId) is not { } existing)
+            {
+                this._deliveries.Add(delivery);
+                return new CompensationReservation(delivery.Id, false);
+            }
+
+            if (existing.Outcome != CompensationOutcome.Failed)
+            {
+                return new CompensationReservation(null, false);
+            }
+
+            existing.Outcome = CompensationOutcome.Pending;
+            existing.Message = null;
+            (existing.SentBy, existing.StartedAt) = (delivery.SentBy, delivery.StartedAt);
+            return new CompensationReservation(existing.Id, false);
+        }
     }
 }
