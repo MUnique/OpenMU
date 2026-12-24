@@ -397,17 +397,18 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
     }
 
     /// <inheritdoc />
-    public async ValueTask AssignGuildToPlayerAsync(string characterName, GuildMemberStatus guildStatus)
+    public async ValueTask<bool> AssignGuildToPlayerAsync(string characterName, GuildMemberStatus guildStatus)
     {
         var player = this._gameContext.GetPlayerByCharacterName(characterName);
         if (player is null)
         {
-            return;
+            return false;
         }
 
         player.GuildStatus = guildStatus;
         await player.ForEachWorldObserverAsync<IAssignPlayersToGuildPlugIn>(p => p.AssignPlayerToGuildAsync(player, true), true).ConfigureAwait(false);
         await this.Context.RegisterGuildMemberAsync(player).ConfigureAwait(false);
+        return true;
     }
 
     /// <inheritdoc />

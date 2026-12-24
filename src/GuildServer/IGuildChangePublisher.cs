@@ -29,7 +29,8 @@ public interface IGuildChangePublisher
     /// <param name="serverId">The server identifier.</param>
     /// <param name="characterName">Name of the character.</param>
     /// <param name="status">The status.</param>
-    ValueTask AssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status);
+    /// <returns><c>false</c>, if the game server confirmed that it doesn't have this player; otherwise, <c>true</c>.</returns>
+    ValueTask<bool> AssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status);
 
     /// <summary>
     /// Notifies game servers that an alliance was created (or a guild was added to an existing alliance).
