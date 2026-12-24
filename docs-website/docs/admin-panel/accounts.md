@@ -80,19 +80,20 @@ inconsistent data with it.
 
 ### Accounts which are online
 
-A game server keeps the account of a player in memory and saves it as a whole, so
-it would overwrite changes of the saved data without a warning. That's why the
-edit pages of an account and its characters show who holds the account:
+A game server keeps the account of a player in memory and saves it as a whole,
+so it would overwrite changes of the saved data without a warning. That's why
+the edit pages of an account and its characters show who holds the account:
 
 ![An offline account can be edited](/img/admin-panel/account-offline.png)
 
 * **Offline** — the account can be edited. While your changes are being saved,
   the player can't log in.
 * **Online** or **offline leveling** — the form is locked. **Disconnect** sends
-  the player out of the game, and then loads the data which the game server saved.
+  the player out of the game, and then loads the data which the game server
+  saved.
 * **Not available** — somebody else is saving the account at this moment, or its
-  login state is unknown. In a distributed deployment, a new account has to log in
-  once before it can be edited.
+  login state is unknown. In a distributed deployment, a new account has to log
+  in once before it can be edited.
 
 If the player was in the game between opening the page and saving, nothing is
 saved. **Reload** the page and repeat your changes on the current data. Every
