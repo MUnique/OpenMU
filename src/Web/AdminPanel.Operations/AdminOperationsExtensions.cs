@@ -27,6 +27,8 @@ public static class AdminOperationsExtensions
         services.AddScoped<ContentActivationOperations>();
         services.AddScoped<EffectTimeOperations>();
         services.AddScoped<ConfigurationTaskOperations>();
+        services.AddScoped<OfflineAccountGuard>();
+        services.AddScoped<AccountEditOperations>();
         services.AddScoped<CharacterWriteOperations>();
         services.AddScoped<AccountReadOperations>();
         services.AddScoped<ServerReadOperations>();

@@ -65,6 +65,26 @@ i.e. a direct view of the data model. It is powerful and it is easy to create
 inconsistent data with it.
 :::
 
+### Accounts which are online
+
+A game server keeps the account of a player in memory and saves it as a whole, so
+it would overwrite changes of the saved data without a warning. That's why the
+edit pages of an account and its characters show who holds the account:
+
+![An offline account can be edited](/img/admin-panel/account-offline.png)
+
+* **Offline** — the account can be edited. While your changes are being saved,
+  the player can't log in.
+* **Online** or **offline leveling** — the form is locked. **Disconnect** sends
+  the player out of the game, and then loads the data which the game server saved.
+* **Not available** — somebody else is saving the account at this moment, or its
+  login state is unknown. In a distributed deployment, a new account has to log in
+  once before it can be edited.
+
+If the player was in the game between opening the page and saving, nothing is
+saved. **Reload** the page and repeat your changes on the current data. Every
+saved edit appears in the audit history as `accounts_edit`.
+
 ### Creating a character
 
 **Create** below the characters of an account asks only for the **name** and the
@@ -147,9 +167,8 @@ for things like a VIP status which a player bought for 30 days:
 * When a grant expires while the character is in the game, its value is removed
   at that moment.
 
-To extend a VIP status, set a later **Valid Until**. Change the grants while the
-player is offline: the game server keeps the account of an online player in
-memory and would overwrite the change when it saves the account.
+To extend a VIP status, set a later **Valid Until**. The grants can only be
+changed while the player is [offline](#accounts-which-are-online).
 
 The **Attributes** of the account, in contrast, are permanent values and
 can't expire.

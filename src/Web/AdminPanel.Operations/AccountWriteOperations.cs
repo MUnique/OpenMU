@@ -9,7 +9,6 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
-using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Web.AdminPanel.API;
@@ -17,9 +16,9 @@ using MUnique.OpenMU.Web.AdminPanel.API;
 /// <summary>Creates accounts and changes offline accounts without exposing credentials.</summary>
 /// <param name="persistence">The persistence provider.</param>
 /// <param name="configurations">The shared configuration source.</param>
-/// <param name="login">The login server.</param>
+/// <param name="guard">The guard against edits of accounts which are held by a game server.</param>
 /// <param name="executor">The authorization and audit service.</param>
-public sealed class AccountWriteOperations(IPersistenceContextProvider persistence, IDataSource<GameConfiguration> configurations, ILoginServer login, AdminOperationExecutor executor)
+public sealed class AccountWriteOperations(IPersistenceContextProvider persistence, IDataSource<GameConfiguration> configurations, OfflineAccountGuard guard, AdminOperationExecutor executor)
 {
     /// <summary>Creates a normal account using the public registration API's validation.</summary>
     /// <param name="loginName">The new login name.</param>
@@ -59,7 +58,7 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
                 using var context = persistence.CreateNewPlayerContext(await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false));
                 var account = await context.GetAccountByLoginNameAsync(loginName, cancellationToken).ConfigureAwait(false)
                     ?? throw new AdminOperationException("Account not found.", AdminOperationErrorKind.InvalidInput);
-                await this.RequireOfflineAsync(account.LoginName).ConfigureAwait(false);
+                await guard.RequireOfflineAsync(account.LoginName, cancellationToken).ConfigureAwait(false);
                 if (IsPrivileged(account.State) || IsPrivileged(state))
                 {
                     await executor.RequireAsync(AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
@@ -94,7 +93,7 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
                 using var context = persistence.CreateNewPlayerContext(await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false));
                 var account = await context.GetAccountByLoginNameAsync(loginName, cancellationToken).ConfigureAwait(false)
                     ?? throw new AdminOperationException("Account not found.", AdminOperationErrorKind.InvalidInput);
-                await this.RequireOfflineAsync(account.LoginName).ConfigureAwait(false);
+                await guard.RequireOfflineAsync(account.LoginName, cancellationToken).ConfigureAwait(false);
                 if (IsPrivileged(account.State))
                 {
                     await executor.RequireAsync(AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
@@ -173,14 +172,6 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
         if (!await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false))
         {
             throw new AdminOperationException("The account change could not be saved.");
-        }
-    }
-
-    private async ValueTask RequireOfflineAsync(string loginName)
-    {
-        if ((await login.GetSnapshotAsync().ConfigureAwait(false)).Keys.Contains(loginName, StringComparer.OrdinalIgnoreCase))
-        {
-            throw new AdminOperationException("The account is online. Use players_disconnect first, or players_ban to ban a live character.");
         }
     }
 }

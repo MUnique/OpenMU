@@ -13,6 +13,7 @@ using Microsoft.JSInterop;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Operations;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 using MUnique.OpenMU.Web.AdminPanel.Services;
 using MUnique.OpenMU.Web.Shared;
@@ -265,14 +266,16 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
                     this.ToastService.ShowWarning(string.Format(Resources.ItemsWithoutDefinitionNotSaved, removed));
                 }
 
-                var success = await context.SaveChangesAsync().ConfigureAwait(true);
-                var text = success ? Resources.SavedChanges : Resources.NoChangesToSave;
-                this.ToastService.ShowSuccess(text);
+                await this.PersistAsync(context).ConfigureAwait(true);
             }
             else
             {
                 this.ToastService.ShowError(Resources.FailedByUninitializedContext);
             }
+        }
+        catch (AdminOperationException ex)
+        {
+            this.ToastService.ShowError(ex.Message);
         }
         catch (ObjectDisposedException)
         {
@@ -298,6 +301,14 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
             return;
         }
 
+        await this.LoadAgainAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Discards the changes and reads the data again, without asking.
+    /// </summary>
+    protected async Task LoadAgainAsync()
+    {
         // StateHasChanged below requires the renderer context after asynchronous data-source waits.
         if (await this.HasCurrentContextAsync().ConfigureAwait(true))
         {
@@ -309,6 +320,18 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
         this._disposeCts = cts;
         this._loadTask = Task.Run(() => this.LoadDataAsync(cts.Token), cts.Token);
         this.StateHasChanged();
+    }
+
+    /// <summary>
+    /// Persists the pending changes of the context and informs the user about the result.
+    /// </summary>
+    /// <param name="context">The context with the pending changes.</param>
+    /// <returns><see langword="true"/>, if the changes were not refused.</returns>
+    protected virtual async Task<bool> PersistAsync(IContext context)
+    {
+        var success = await context.SaveChangesAsync().ConfigureAwait(true);
+        this.ToastService.ShowSuccess(success ? Resources.SavedChanges : Resources.NoChangesToSave);
+        return true;
     }
 
     /// <summary>

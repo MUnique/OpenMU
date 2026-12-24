@@ -4,8 +4,6 @@
 
 namespace MUnique.OpenMU.Web.AdminPanel.Operations;
 
-using System.Runtime.ExceptionServices;
-using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading;
@@ -15,18 +13,17 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
-using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
 
 /// <summary>Edits offline characters under an exclusive login-server reservation.</summary>
 /// <param name="persistence">The persistence provider.</param>
 /// <param name="configurations">The configuration source.</param>
-/// <param name="login">The login coordinator.</param>
+/// <param name="guard">The guard which reserves the offline account.</param>
 /// <param name="executor">The audit executor.</param>
 /// <param name="confirmations">The preview coordinator.</param>
 /// <param name="settings">The write policy.</param>
-public sealed class CharacterWriteOperations(IPersistenceContextProvider persistence, IDataSource<GameConfiguration> configurations, ILoginServer login, AdminOperationExecutor executor, AdminChangeConfirmation confirmations, AdminWriteSettings settings)
+public sealed class CharacterWriteOperations(IPersistenceContextProvider persistence, IDataSource<GameConfiguration> configurations, OfflineAccountGuard guard, AdminOperationExecutor executor, AdminChangeConfirmation confirmations, AdminWriteSettings settings)
 {
     private static readonly IReadOnlyDictionary<string, AttributeDefinition> EditableStats = new Dictionary<string, AttributeDefinition>(StringComparer.Ordinal)
     {
@@ -122,16 +119,10 @@ public sealed class CharacterWriteOperations(IPersistenceContextProvider persist
             await executor.RequireAsync(AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
         }
 
-        var reservationId = RandomNumberGenerator.GetInt32(byte.MaxValue + 1, int.MaxValue);
-        JsonObject? result = null;
-        Exception? operationFailure = null;
-        try
-        {
-            if (!await login.TryReserveAccountAsync(account.LoginName, reservationId).ConfigureAwait(false))
-            {
-                throw new AdminOperationException("The account is online, reserved, or its login state is unavailable. Disconnect it first; in distributed deployments, log in and out once to initialize a new account's login state.");
-            }
+        return await guard.RunReservedAsync(account.LoginName, EditAsync, cancellationToken).ConfigureAwait(false);
 
+        async ValueTask<JsonObject> EditAsync()
+        {
             // Reload only after the login reservation: an online session may have saved just before it was acquired.
             using var edit = persistence.CreateNewPlayerContext(config);
             account = await edit.GetAccountByCharacterNameAsync(characterName, cancellationToken).ConfigureAwait(false)
@@ -194,7 +185,7 @@ public sealed class CharacterWriteOperations(IPersistenceContextProvider persist
             }
 
             var operation = itemId is null ? "characters_update" : "characters_add_item";
-            result = await AdminChangeExecution.RunAsync(
+            return await AdminChangeExecution.RunAsync(
                 executor,
                 confirmations,
                 actor,
@@ -249,30 +240,6 @@ public sealed class CharacterWriteOperations(IPersistenceContextProvider persist
                 },
                 cancellationToken).ConfigureAwait(false);
         }
-        catch (Exception exception)
-        {
-            operationFailure = exception;
-        }
-
-        try
-        {
-            // Also release after a lost reserve response; ownership checking makes this safe for online accounts.
-            await login.ReleaseAccountReservationAsync(account.LoginName, reservationId).ConfigureAwait(false);
-        }
-        catch (Exception exception)
-        {
-            throw new AdminOperationException(
-                "The offline edit or preview finished, but releasing its login reservation could not be confirmed. Check the current state and login coordination before retrying.",
-                AdminOperationErrorKind.Uncertain,
-                operationFailure is null ? exception : new AggregateException(operationFailure, exception));
-        }
-
-        if (operationFailure is not null)
-        {
-            ExceptionDispatchInfo.Capture(operationFailure).Throw();
-        }
-
-        return result ?? throw new InvalidOperationException("The offline operation produced no result.");
     }
 
     private sealed class PreviewStorage : ItemStorage

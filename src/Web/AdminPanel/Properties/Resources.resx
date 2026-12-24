@@ -2950,4 +2950,22 @@
   <data name="AgentToolGroups" xml:space="preserve">
     <value>Allowed MCP tools</value>
   </data>
+  <data name="AccountIsOffline" xml:space="preserve">
+    <value>The account "{0}" is offline. It can't log in while your changes are being saved.</value>
+  </data>
+  <data name="AccountIsOnline" xml:space="preserve">
+    <value>The account "{0}" is online on server {1}. The game server holds its data in memory and would overwrite your changes, so it can't be edited here. Disconnect the player first.</value>
+  </data>
+  <data name="AccountIsOfflineLeveling" xml:space="preserve">
+    <value>A character of the account "{0}" is offline leveling on server {1}. The game server would overwrite your changes, so it can't be edited here. Disconnect it first.</value>
+  </data>
+  <data name="AccountIsUnavailable" xml:space="preserve">
+    <value>The account "{0}" can't be edited right now: another edit has reserved it, or its login state is unknown. In a distributed deployment, a new account has to log in once first.</value>
+  </data>
+  <data name="AccountChangedMeanwhile" xml:space="preserve">
+    <value>Nothing was saved, because the account changed since you opened it, e.g. because the player was in the game. Reload it and repeat your changes.</value>
+  </data>
+  <data name="EditAccountDataOnAccountsPage" xml:space="preserve">
+    <value>Accounts and characters can only be saved on their own edit page. Open it from the accounts page.</value>
+  </data>
 </root>

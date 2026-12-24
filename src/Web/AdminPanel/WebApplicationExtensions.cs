@@ -86,7 +86,10 @@ public static class WebApplicationExtensions
         services.AddAdminPanelAuth(builder.Configuration);
 
         services.AddSingleton<IDataSource<GameConfiguration>, GameConfigurationDataSource>();
-        services.AddSingleton<IDataSource<Account>, AccountDataSource>();
+
+        // Every editor gets its own context, so that saving an account never saves the pending changes
+        // which another user made to another account.
+        services.AddTransient<IDataSource<Account>, AccountDataSource>();
         services.AddSingleton<ConfigurationSearchIndexCache>();
         services.AddScoped<IAdminReadModel, AdminReadModel>();
         services.AddAdminReadOperations();

@@ -8,6 +8,8 @@ using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 using MUnique.OpenMU.Web.Shared.Components.Form;
@@ -54,6 +56,19 @@ public sealed partial class EditConfig : EditBase
         [nameof(AutoForm<object>.OnValidSubmit)] = EventCallback.Factory.Create(this, this.SaveChangesAsync),
         [nameof(AutoForm<object>.OnReload)] = EventCallback.Factory.Create(this, this.ReloadAsync),
     };
+
+    /// <inheritdoc />
+    protected override Task<bool> PersistAsync(IContext context)
+    {
+        if (this.Model is Account or Character)
+        {
+            // Accounts have an own editor which makes sure that no game server overwrites the changes.
+            this.ToastService.ShowError(Resources.EditAccountDataOnAccountsPage);
+            return Task.FromResult(false);
+        }
+
+        return base.PersistAsync(context);
+    }
 
     /// <inheritdoc />
     protected override string? GetEditorsMarkup()
