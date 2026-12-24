@@ -4068,4 +4068,7 @@
   <data name="SignInNewTab" xml:space="preserve">
     <value>Iniciar sesión en una pestaña nueva</value>
   </data>
+  <data name="EconomyCountedAt" xml:space="preserve">
+    <value>Contado el {0:g} (UTC)</value>
+  </data>
 </root>
