@@ -54,6 +54,7 @@ public static class AdminOperationsExtensions
         services.TryAddSingleton<ICompensationRepository, UnconfiguredCompensationRepository>();
         services.TryAddSingleton<IEconomyRepository, UnconfiguredEconomyRepository>();
         services.TryAddSingleton<INameSearchRepository, UnconfiguredNameSearchRepository>();
+        services.AddSingleton<EconomyCensusCache>();
         services.AddScoped<EconomyCounter>();
         services.AddScoped<EconomyOperations>();
         services.AddScoped<GlobalSearchOperations>();

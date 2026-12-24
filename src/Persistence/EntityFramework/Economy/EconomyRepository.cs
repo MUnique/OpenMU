@@ -51,11 +51,18 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
         (SELECT string_agg(s."ItemOfItemSetId"::text, ',') FROM data."ItemItemOfItemSet" s WHERE s."ItemId" = i."Id") AS "Sets"
         """;
 
-    /// <summary>These reports read all items, so only one of them runs at the same time.</summary>
+    /// <summary>These reports read many items, so only one of them runs at the same time.</summary>
     private readonly SemaphoreSlim _lock = new(1);
 
+    /// <summary>The search for duplicates takes the longest time, so the other reports don't wait for it.</summary>
+    private readonly SemaphoreSlim _duplicatesLock = new(1);
+
     /// <inheritdoc />
-    public void Dispose() => this._lock.Dispose();
+    public void Dispose()
+    {
+        this._lock.Dispose();
+        this._duplicatesLock.Dispose();
+    }
 
     /// <inheritdoc />
     public ValueTask<EconomyCount> CountAsync(IReadOnlyCollection<Guid> definitionIds, CancellationToken cancellationToken = default)
@@ -92,6 +99,7 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
                     items.Select(item => new ItemAmount(item.DefinitionId, (byte)item.Level, item.Items, item.Durability)).ToList(),
                     unreadable);
             },
+            this._lock,
             cancellationToken);
 
     /// <inheritdoc />
@@ -123,10 +131,11 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
                     new NpgsqlParameter("limit", limit)).ToListAsync(cancellationToken).ConfigureAwait(false);
                 return new StoredItemPage(rows.Select(row => row.ToItem()).ToList(), (int)totals.Single().Items, totals.Single().Durability);
             },
+            this._lock,
             cancellationToken);
 
     /// <inheritdoc />
-    public ValueTask<DuplicateScan> FindDuplicatesAsync(IReadOnlyCollection<Guid> rareOptionTypeIds, Guid socketOptionTypeId, int minimumOptions, int maximumGroups, CancellationToken cancellationToken = default)
+    public ValueTask<DuplicateScan> FindDuplicatesAsync(IReadOnlyCollection<Guid> rareOptionTypeIds, Guid socketOptionTypeId, int minimumOptions, int offset, int limit, CancellationToken cancellationToken = default)
         => this.ReadAsync(
             async context =>
             {
@@ -141,6 +150,7 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
                     """).ToListAsync(cancellationToken).ConfigureAwait(false);
 
                 // The level is not compared, because one of the copies could have been upgraded.
+                // The first group is always read, because the rows contain the number of all groups.
                 var identical = await context.Database.SqlQueryRaw<EconomyItemRow>(
                     $"""
                     {Places}, rare AS (
@@ -173,7 +183,8 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
                     ), member AS (
                         SELECT c.item, c.login, c.name, c.place, r.number, r.size, r.total,
                             row_number() OVER (PARTITION BY r.number ORDER BY c.login, c.name NULLS LAST, c.item) AS position
-                        FROM ranked r JOIN candidate c ON c.signature = r.signature WHERE r.number <= @groups
+                        FROM ranked r JOIN candidate c ON c.signature = r.signature
+                            WHERE r.number = 1 OR (r.number > @offset AND r.number <= @offset + @limit)
                     )
                     SELECT {ItemColumns}, {OptionColumns}, p.number AS "GroupNumber", p.size AS "GroupSize", p.total AS "GroupCount"
                     FROM member p JOIN data."Item" i ON i."Id" = p.item
@@ -183,14 +194,16 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
                     new NpgsqlParameter("types", rareOptionTypeIds.ToArray()),
                     new NpgsqlParameter("socket", socketOptionTypeId),
                     new NpgsqlParameter("minimum", minimumOptions),
-                    new NpgsqlParameter("groups", maximumGroups),
+                    new NpgsqlParameter("offset", (long)offset),
+                    new NpgsqlParameter("limit", (long)limit),
                     new NpgsqlParameter("items", IEconomyRepository.MaximumItemsPerGroup)).ToListAsync(cancellationToken).ConfigureAwait(false);
                 return new DuplicateScan(
                     severalPlaces.Select(row => row.ToItem()).ToList(),
-                    identical.GroupBy(row => row.GroupNumber).Select(rows => new IdenticalItems(rows.Select(row => row.ToItem()).ToList(), (int)rows.First().GroupSize)).ToList(),
+                    identical.Where(row => row.GroupNumber > offset).GroupBy(row => row.GroupNumber).Select(rows => new IdenticalItems(rows.Select(row => row.ToItem()).ToList(), (int)rows.First().GroupSize)).ToList(),
                     (int)(identical.FirstOrDefault()?.GroupCount ?? 0),
                     await CountUnreadableAsync(context, cancellationToken).ConfigureAwait(false));
             },
+            this._duplicatesLock,
             cancellationToken);
 
     /// <inheritdoc />
@@ -235,9 +248,9 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
     }
 
     /// <summary>Runs the queries of a report with one snapshot of the database.</summary>
-    private async ValueTask<T> ReadAsync<T>(Func<DbContext, Task<T>> read, CancellationToken cancellationToken)
+    private async ValueTask<T> ReadAsync<T>(Func<DbContext, Task<T>> read, SemaphoreSlim readLock, CancellationToken cancellationToken)
     {
-        await this._lock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        await readLock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
         {
             await using var context = new EntityDataContext();
@@ -247,7 +260,7 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
         }
         finally
         {
-            this._lock.Release();
+            readLock.Release();
         }
     }
 
