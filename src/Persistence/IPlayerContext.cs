@@ -469,4 +469,11 @@ public interface IPlayerContext : IContext
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The character; or <see langword="null"/>, if it doesn't exist or can't be ranked.</returns>
     ValueTask<Character?> GetRankedCharacterAsync(string characterName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the identifiers of the drop item groups which are assigned to at least one character.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The identifiers.</returns>
+    ValueTask<IReadOnlyCollection<Guid>> GetDropItemGroupIdsOfCharactersAsync(CancellationToken cancellationToken = default);
 }

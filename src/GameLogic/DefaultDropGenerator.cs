@@ -38,6 +38,7 @@ public class DefaultDropGenerator : IDropGenerator
     private readonly IList<ItemDefinition>?[] _droppableSocketItemsPerMonsterLevel = new IList<ItemDefinition>?[byte.MaxValue + 1];
 
     private IList<ItemDefinition> _ancientItems = [];
+    private HashSet<DropItemGroup> _fixedLevelGroups = [];
     private IList<ItemDefinition> _droppableItems = [];
     private byte _maxItemOptionLevelDrop;
     private byte _excellentItemDropLevelDelta;
@@ -239,6 +240,7 @@ public class DefaultDropGenerator : IDropGenerator
             : DefaultMaxItemOptionLevelDrop;
         this._droppableItems = DropRules.GetDroppableItems(this._configuration);
         this._ancientItems = DropRules.GetAncientItems(this._droppableItems);
+        this._fixedLevelGroups = DropRules.GetFixedLevelGroups(this._configuration);
         Array.Clear(this._droppableItemsPerMonsterLevel);
         Array.Clear(this._droppableSocketItemsPerMonsterLevel);
     }
@@ -410,7 +412,7 @@ public class DefaultDropGenerator : IDropGenerator
         }
         else if (selectedGroup.ItemLevel is { } itemLevel)
         {
-            item.Level = selectedGroup.MaximumItemLevel is { } maximumLevel && maximumLevel > itemLevel
+            item.Level = selectedGroup.MaximumItemLevel is { } maximumLevel && maximumLevel > itemLevel && !this._fixedLevelGroups.Contains(selectedGroup)
                 ? (byte)this._randomizer.NextInt(itemLevel, maximumLevel + 1)
                 : itemLevel;
         }

@@ -43,9 +43,9 @@ public sealed class DropChanceCalculator
     public static IReadOnlyList<DropItemGroup> GetGroups(MonsterDefinition monster, GameMapDefinition? map)
     {
         var groups = monster.DropItemGroups.ToList();
-        if (map is not null && monster.ObjectKind != NpcObjectKind.Destructible)
+        if (map is not null)
         {
-            groups.AddRange(map.DropItemGroups.Where(group => (HasLevel(monster) || group is { MinimumMonsterLevel: null, MaximumMonsterLevel: null }) && DropRules.IsGroupRelevant(monster, group)));
+            groups.AddRange(map.DropItemGroups.Where(group => IsGroupOfMapRelevant(monster, group)));
         }
 
         if (monster.DropsNoZen)
@@ -55,6 +55,18 @@ public sealed class DropChanceCalculator
 
         return groups;
     }
+
+    /// <summary>
+    /// Determines whether a group applies to a monster, if it's assigned to the map of the monster.
+    /// </summary>
+    /// <param name="monster">The monster.</param>
+    /// <param name="group">The group.</param>
+    /// <returns><c>true</c>, if the monster can drop it.</returns>
+    public static bool IsGroupOfMapRelevant(MonsterDefinition monster, DropItemGroup group)
+        => monster.ObjectKind != NpcObjectKind.Destructible
+           && !(monster.DropsNoZen && group.ItemType == SpecialItemType.Money)
+           && (HasLevel(monster) || group is { MinimumMonsterLevel: null, MaximumMonsterLevel: null })
+           && DropRules.IsGroupRelevant(monster, group);
 
     /// <summary>
     /// Gets the real chance of each group of a box.

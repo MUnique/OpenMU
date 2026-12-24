@@ -17,13 +17,13 @@ internal static class ChanceFormat
     /// <summary>
     /// Formats a chance as percentage.
     /// </summary>
-    /// <param name="chance">The chance, from 0 to 1.</param>
+    /// <param name="chance">The chance, from 0 to 1. A sum of chances can be higher, which is shown as it is.</param>
     /// <returns>The text; a dash, if there is no chance.</returns>
     public static string ToPercent(double? chance) => chance switch
     {
         null => "–",
         <= 0 => "0 %",
-        >= 1 => "100 %",
+        >= 1 => $"{FormatNumber(chance.Value, "0.##")} %",
         > HighestShown => $"> {FormatNumber(HighestShown, "0.##")} %",
         < LowestShown => $"< {FormatNumber(LowestShown, "0.####")} %",
         >= 0.01 => $"{FormatNumber(chance.Value, "0.##")} %",

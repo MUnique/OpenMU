@@ -67,7 +67,7 @@ internal static class ConfigurationPatch
     /// <param name="pluginSettings">Whether plugin metadata, rather than legacy model name exclusions, defines sensitive fields.</param>
     internal static IEnumerable<PropertyInfo> Fields(Type type, bool pluginSettings = false) => type.GetProperties().Where(p => p.GetIndexParameters().Length == 0
         && p.CanRead && (p.SetMethod?.IsPublic == true || IsReferenceCollection(p)) && p.Name != "Id" && !p.IsDefined(typeof(SecretAttribute)) && (pluginSettings || !SecretNames.Any(n => p.Name.Contains(n, StringComparison.OrdinalIgnoreCase)))
-        && (IsScalar(p.PropertyType) || IsReference(p.PropertyType) || IsReferenceCollection(p))).OrderBy(p => p.Name, StringComparer.Ordinal);
+        && (IsScalar(p.PropertyType) || (IsReference(p.PropertyType) && !IsOwned(p)) || IsReferenceCollection(p))).OrderBy(p => p.Name, StringComparer.Ordinal);
 
     /// <summary>Projects safe scalar values and reference identifiers, never full entity graphs.</summary>
     /// <param name="item">The configuration object.</param>
@@ -263,8 +263,13 @@ internal static class ConfigurationPatch
     /// <param name="property">The configuration property.</param>
     internal static bool IsReferenceCollection(PropertyInfo property) => property.PropertyType.IsGenericType
         && property.PropertyType.GetGenericTypeDefinition() == typeof(ICollection<>)
-        && !property.IsDefined(typeof(MUnique.OpenMU.DataModel.Composition.MemberOfAggregateAttribute))
+        && !IsOwned(property)
         && IsReference(property.PropertyType.GetGenericArguments()[0]);
+
+    /// <summary>
+    /// Determines whether the value belongs to the object. Such a value can't be exchanged with one of another object.
+    /// </summary>
+    private static bool IsOwned(PropertyInfo property) => property.IsDefined(typeof(MUnique.OpenMU.DataModel.Composition.MemberOfAggregateAttribute));
 
     private static bool IsReference(Type type) => GameConfigurationHelper.Enumerables.ContainsKey(type) && type != typeof(PlugInConfiguration);
 }

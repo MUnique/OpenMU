@@ -14,7 +14,8 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 /// <param name="Items">The possible items.</param>
 /// <param name="Maps">The maps to which it's assigned.</param>
 /// <param name="Monsters">The monsters to which it's assigned.</param>
-internal sealed record DropGroupState(object Values, HashSet<ItemDefinition> Items, HashSet<GameMapDefinition> Maps, HashSet<MonsterDefinition> Monsters)
+/// <param name="BoxNames">The names of the boxes which contain it.</param>
+internal sealed record DropGroupState(object Values, HashSet<ItemDefinition> Items, HashSet<GameMapDefinition> Maps, HashSet<MonsterDefinition> Monsters, List<string> BoxNames)
 {
     /// <summary>
     /// Creates the states of all drop groups.
@@ -26,12 +27,20 @@ internal sealed record DropGroupState(object Values, HashSet<ItemDefinition> Ite
         var result = configuration.DropItemGroups
             .Concat(configuration.Items.SelectMany(item => item.DropItems))
             .Distinct()
-            .ToDictionary(group => group, group => new DropGroupState(GetValues(group), group.PossibleItems.ToHashSet(), [], []));
+            .ToDictionary(group => group, group => new DropGroupState(GetValues(group), group.PossibleItems.ToHashSet(), [], [], []));
         foreach (var map in configuration.Maps)
         {
             foreach (var group in map.DropItemGroups)
             {
                 result.GetValueOrDefault(group)?.Maps.Add(map);
+            }
+        }
+
+        foreach (var item in configuration.Items)
+        {
+            foreach (var group in item.DropItems)
+            {
+                result[group].BoxNames.Add($"{item.GetNameForLevel(group.SourceItemLevel)}");
             }
         }
 

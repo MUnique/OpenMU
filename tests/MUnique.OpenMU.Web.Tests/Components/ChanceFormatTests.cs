@@ -19,6 +19,7 @@ public class ChanceFormatTests
     /// <param name="chance">The chance.</param>
     /// <param name="expected">The expected text.</param>
     [TestCase(1.0, "100 %")]
+    [TestCase(1.35, "135 %")]
     [TestCase(0.99999999, "> 99.99 %")]
     [TestCase(0.9999, "99.99 %")]
     [TestCase(0.25, "25 %")]

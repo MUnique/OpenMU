@@ -143,8 +143,7 @@ marked with **Not assigned to any map** in the list. **Add drop item group**
 creates a new one and assigns it to all maps, so that it takes effect right away;
 remove the maps it shouldn't apply to in its details. The 🗑 button deletes a
 group. **Delete unused groups** deletes all groups which no map, monster, quest,
-event or plugin uses. If such a group is assigned to a single character, the
-character loses it.
+event, plugin or character uses.
 
 ### Monster drops
 

@@ -178,17 +178,40 @@ public sealed class GameDataOperationsTests
         var usage = DropGroupUsageFinder.Find(this._config, this._group);
         Assert.That(usage.Monsters, Is.EqualTo(new[] { "Spider" }));
         Assert.That(usage.Maps, Is.EqualTo(new[] { "Lorencia" }));
-        Assert.That(DropGroupUsageFinder.FindUnused(this._config), Is.Empty);
+        Assert.That(DropGroupUsageFinder.FindUnused(this._config, []), Is.Empty);
 
         this._group.Monster = this._npc;
         Assert.That(DropGroupUsageFinder.Find(this._config, this._group).Monsters, Is.Empty);
 
         this._map.DropItemGroups.Clear();
-        Assert.That(DropGroupUsageFinder.FindUnused(this._config), Is.EqualTo(new[] { this._group }));
+        Assert.That(DropGroupUsageFinder.FindUnused(this._config, []), Is.EqualTo(new[] { this._group }));
+        Assert.That(DropGroupUsageFinder.FindUnused(this._config, [this._group.GetId()]), Is.Empty);
 
         var plugIn = new MUnique.OpenMU.Persistence.BasicModel.PlugInConfiguration { CustomConfiguration = $"{{\"group\":\"{this._group.GetId()}\"}}" };
         this._config.PlugInConfigurations.Add(plugIn);
-        Assert.That(DropGroupUsageFinder.FindUnused(this._config), Is.Empty);
+        Assert.That(DropGroupUsageFinder.FindUnused(this._config, []), Is.Empty);
+    }
+
+    /// <summary>
+    /// The usage of a group which was removed from a map includes the monsters which dropped it there.
+    /// </summary>
+    [Test]
+    public void ImpactIncludesFormerMaps()
+    {
+        this._map.DropItemGroups.Clear();
+        var usage = DropGroupUsageFinder.Find(this._config, this._group, new HashSet<GameMapDefinition> { this._map });
+        Assert.That(usage.Monsters, Is.EqualTo(new[] { "Spider" }));
+        Assert.That(usage.Maps, Is.EqualTo(new[] { "Lorencia" }));
+    }
+
+    /// <summary>
+    /// The settings of a recipe belong to it, so they can't be replaced by the ones of another recipe.
+    /// </summary>
+    [Test]
+    public void OwnedObjectIsNotPatchable()
+    {
+        Assert.That(ConfigurationPatch.Fields(typeof(ItemCrafting)).Select(field => field.Name), Has.No.Member(nameof(ItemCrafting.SimpleCraftingSettings)));
+        Assert.That(ConfigurationPatch.Fields(typeof(DropItemGroup)).Select(field => field.Name), Has.Member(nameof(DropItemGroup.Monster)));
     }
 
     /// <summary>

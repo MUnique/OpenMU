@@ -4,10 +4,15 @@
 
 <p>@Resources.DropChangeReviewDescription</p>
 <div class="drop-change-review mb-3">
-    @foreach (var (group, usage) in this.Changes)
+    @foreach (var (group, usage, isDeleted) in this.Changes)
     {
         <div @key="group" class="border rounded p-2 mb-2">
-            <div class="fw-semibold">@group.Description.ToString() <span class="text-muted fw-normal">(@ChanceFormat.ToPercent(group.Chance))</span></div>
+            <div class="fw-semibold">@group.Description.ToString() <span class="text-muted fw-normal">(@ChanceFormat.ToPercent(group.Chance))</span>
+                @if (isDeleted)
+                {
+                    <span class="badge text-bg-danger">@Resources.DropGroupIsDeleted</span>
+                }
+            </div>
             <DropGroupImpact Usage="@usage" />
         </div>
     }
@@ -25,9 +30,9 @@
     public ModalInstance Modal { get; set; } = null!;
 
     /// <summary>
-    /// Gets or sets the changed drop groups and what they affect.
+    /// Gets or sets the changed or deleted drop groups and what they affect.
     /// </summary>
     [Parameter]
     [EditorRequired]
-    public IReadOnlyList<(DropItemGroup Group, DropGroupUsage Usage)> Changes { get; set; } = [];
+    public IReadOnlyList<(DropItemGroup Group, DropGroupUsage Usage, bool IsDeleted)> Changes { get; set; } = [];
 }
