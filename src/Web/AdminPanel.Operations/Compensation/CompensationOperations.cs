@@ -108,7 +108,7 @@ public sealed class CompensationOperations(
         return new CompensationBatch([.. results.Recipients, .. others], null, itemName);
     }
 
-    /// <summary>Gets the names of the characters which are in the game.</summary>
+    /// <summary>Gets the names of the characters which are in the game, except the ones of bots.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The names of the characters.</returns>
     [AdminOperation(AdminRole.Viewer)]
@@ -128,6 +128,10 @@ public sealed class CompensationOperations(
             }
         }
 
+        // The game servers don't tell which players are bots.
+        using var context = persistence.CreateNewPlayerContext(await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false));
+        var players = await context.FindAccountCharactersAsync(names, false, cancellationToken).ConfigureAwait(false);
+        names.IntersectWith(players.Select(player => player.CharacterName!));
         return names.ToList();
     }
 
