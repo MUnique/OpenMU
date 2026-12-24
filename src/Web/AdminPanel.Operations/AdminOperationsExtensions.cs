@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Characters;
+using MUnique.OpenMU.Web.AdminPanel.Operations.Guilds;
 using MUnique.OpenMU.Web.AdminPanel.Operations.ItemExchange;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Website;
 using MUnique.OpenMU.Web.AdminPanel.Services;
@@ -38,6 +39,7 @@ public static class AdminOperationsExtensions
         services.AddScoped<CharacterReadOperations>();
         services.AddScoped<ServerReadOperations>();
         services.AddScoped<GuildReadOperations>();
+        services.AddScoped<GuildWriteOperations>();
         services.AddScoped<ConfigurationReadOperations>();
         services.AddScoped<PluginReadOperations>();
         services.AddScoped<MiniGameReadOperations>();

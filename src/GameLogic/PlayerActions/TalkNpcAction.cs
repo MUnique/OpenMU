@@ -305,7 +305,7 @@ public class TalkNpcAction
     private static async ValueTask<bool> IsPlayerAllowedToCreateGuildAsync(DialogSession session)
     {
         var player = session.Player;
-        if (player.Level < 100)
+        if (player.Level < GuildRoleLimits.MinimumMasterLevel)
         {
             await ShowMessageAsync(session, "Your level should be at least level 100").ConfigureAwait(false);
             return false;

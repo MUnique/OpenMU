@@ -21,6 +21,16 @@ public static class GuildRoleLimits
     public const int BaseBattleMasterCount = 1;
 
     /// <summary>
+    /// Gets the normal level which a character needs to lead a guild.
+    /// </summary>
+    public static int MinimumMasterLevel { get; } = 100;
+
+    /// <summary>
+    /// Gets the normal level which a character needs to join a guild.
+    /// </summary>
+    public static int MinimumMemberLevel { get; } = 6;
+
+    /// <summary>
     /// Gets the maximum number of battle masters for the given combined level of the guild master.
     /// </summary>
     /// <param name="masterTotalLevel">The combined normal and master level of the guild master.</param>

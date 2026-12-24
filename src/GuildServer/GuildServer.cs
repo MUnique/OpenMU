@@ -18,7 +18,7 @@ using GuildMember = MUnique.OpenMU.DataModel.Entities.GuildMember;
 /// The server needs to be aware when characters leave or enter the world, so a connection to a
 /// GameServer is required.
 /// </summary>
-public class GuildServer : IGuildServer
+public partial class GuildServer : IGuildServer
 {
     /// <summary>
     /// The server id value that is used to indicate that the guild member is offline.
@@ -179,6 +179,7 @@ public class GuildServer : IGuildServer
     /// <inheritdoc/>
     public async ValueTask CreateGuildMemberAsync(uint guildId, Guid characterId, string characterName, GuildPosition role, byte serverId)
     {
+        GuildMember? createdMember = null;
         try
         {
             if (this._guildDictionary.TryGetValue(guildId, out var guild))
@@ -194,16 +195,27 @@ public class GuildServer : IGuildServer
                 guildMember.Status = role;
                 guildMember.GuildId = guild.Guild.Id;
                 guild.Guild.Members.Add(guildMember);
+                createdMember = guildMember;
 
                 await guild.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
                 guild.Members.Add(characterId, new GuildListEntry { PlayerName = characterName, PlayerPosition = guildMember.Status, ServerId = serverId });
-                await this._changePublisher.AssignGuildToPlayerAsync(serverId, characterName, new GuildMemberStatus(guildId, guildMember.Status)).ConfigureAwait(false);
+                if (serverId != OfflineServerId)
+                {
+                    await this._changePublisher.AssignGuildToPlayerAsync(serverId, characterName, new GuildMemberStatus(guildId, guildMember.Status)).ConfigureAwait(false);
+                }
             }
         }
         catch (Exception ex)
         {
-            // Rollback?
             this._logger.LogError(ex, "Error when creating a guild member.");
+            if (createdMember is not null
+                && this._guildDictionary.TryGetValue(guildId, out var guild)
+                && !guild.Members.ContainsKey(characterId))
+            {
+                // Otherwise, every later save of this guild would try to add the member again.
+                guild.Guild.Members.Remove(createdMember);
+                guild.DatabaseContext.Detach(createdMember);
+            }
         }
     }
 
@@ -312,30 +324,7 @@ public class GuildServer : IGuildServer
                 return false;
             }
 
-            var newMasterPreviousRole = newMaster.Status;
-            newMaster.Status = GuildPosition.GuildMaster;
-            oldMaster.Status = GuildPosition.NormalMember;
-            try
-            {
-                if (!await guild.DatabaseContext.SaveChangesAsync().ConfigureAwait(false))
-                {
-                    RestoreLeadership(newMaster, newMasterPreviousRole, oldMaster);
-                    this._logger.LogWarning("Guild {GuildId} leadership transfer to {CharacterName} was not saved, so it is not published.", guildId, characterName);
-                    return false;
-                }
-            }
-            catch (Exception ex)
-            {
-                // Restore the staged values: otherwise the failed change would linger on the
-                // tracked entities and get committed silently by the next save of this guild.
-                RestoreLeadership(newMaster, newMasterPreviousRole, oldMaster);
-                this._logger.LogError(ex, "Error when saving a leadership transfer.");
-                return false;
-            }
-
-            await this.PublishPositionAsync(guildId, guild, newMaster.Id, GuildPosition.GuildMaster).ConfigureAwait(false);
-            await this.PublishPositionAsync(guildId, guild, oldMaster.Id, GuildPosition.NormalMember).ConfigureAwait(false);
-            return true;
+            return await this.TransferLeadershipAsync(guild, newMaster, oldMaster).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -412,15 +401,7 @@ public class GuildServer : IGuildServer
         if (this._guildDictionary.TryGetValue(guildId, out var guild))
         {
             guild.SetServerId(guildMemberId, OfflineServerId);
-
-            // Keep alliances in memory for simplicity.
-            if (guild.Members.Values.All(member => member.ServerId == OfflineServerId)
-                && guild.Guild.AllianceGuild is null)
-            {
-                var previousRivalries = this.GetRivalGuildPairs();
-                this.RemoveGuildContainer(guild);
-                await this.PublishRivalryChangesAsync(previousRivalries).ConfigureAwait(false);
-            }
+            await this.UnloadUnusedGuildCoreAsync(guild).ConfigureAwait(false);
         }
     }
 
@@ -454,20 +435,12 @@ public class GuildServer : IGuildServer
         var member = kvp.Value;
         if (member.PlayerPosition == GuildPosition.GuildMaster)
         {
-            await this.DeleteGuildAsync(guildContainer).ConfigureAwait(false);
+            using var relationshipLock = await this._relationshipChangeLock.LockAsync().ConfigureAwait(false);
+            await this.DeleteGuildCoreAsync(guildContainer).ConfigureAwait(false);
             return;
         }
 
-        guildContainer.Members.Remove(kvp.Key);
-
-        var guildMember = guildContainer.Guild.Members.FirstOrDefault(m => m.Id == kvp.Key);
-        if (guildMember != null)
-        {
-            await guildContainer.DatabaseContext.DeleteAsync(guildMember).ConfigureAwait(false);
-            await guildContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
-        }
-
-        await this._changePublisher.GuildPlayerKickedAsync(playerName).ConfigureAwait(false);
+        await this.RemoveMemberAsync(guildContainer, kvp.Key).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -482,112 +455,14 @@ public class GuildServer : IGuildServer
     public async ValueTask<AllianceCreationResult> CreateAllianceAsync(uint masterGuildId, uint targetGuildId)
     {
         using var relationshipLock = await this._relationshipChangeLock.LockAsync().ConfigureAwait(false);
-        if (!this._guildDictionary.TryGetValue(masterGuildId, out var masterContainer))
-        {
-            return AllianceCreationResult.MasterGuildNotFound;
-        }
-
-        if (!this._guildDictionary.TryGetValue(targetGuildId, out var targetContainer))
-        {
-            return AllianceCreationResult.TargetGuildNotFound;
-        }
-
-        if (targetContainer.Guild.AllianceGuild is not null)
-        {
-            return AllianceCreationResult.TargetGuildAlreadyInAlliance;
-        }
-
-        var previousRivalries = this.GetRivalGuildPairs();
-        bool isNewAlliance = false;
-        try
-        {
-            // Set the master guild as alliance master (self-reference)
-            if (masterContainer.Guild.AllianceGuild is null)
-            {
-                masterContainer.Guild.AllianceGuild = masterContainer.Guild;
-                await masterContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
-                isNewAlliance = true;
-            }
-
-            // In the target guild's context, load the master guild and set the relationship
-            var masterGuildInTargetContext = await targetContainer.DatabaseContext
-                .GetByIdAsync<Guild>(masterContainer.Guild.Id).ConfigureAwait(false);
-            if (masterGuildInTargetContext is null)
-            {
-                return AllianceCreationResult.GuildNotFoundInTargetContext;
-            }
-
-            targetContainer.Guild.AllianceGuild = masterGuildInTargetContext;
-            await targetContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            this._logger.LogError(ex, "Error when creating an alliance.");
-            return AllianceCreationResult.Error;
-        }
-
-        await this.PublishRivalryChangesAsync(previousRivalries).ConfigureAwait(false);
-        if (isNewAlliance)
-        {
-            await this._changePublisher.AllianceCreatedAsync(masterGuildId, masterGuildId).ConfigureAwait(false);
-        }
-
-        await this._changePublisher.AllianceCreatedAsync(masterGuildId, targetGuildId).ConfigureAwait(false);
-        return AllianceCreationResult.Success;
+        return await this.CreateAllianceCoreAsync(masterGuildId, targetGuildId).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
     public async ValueTask<bool> RemoveAllianceAsync(uint targetGuildId)
     {
         using var relationshipLock = await this._relationshipChangeLock.LockAsync().ConfigureAwait(false);
-        if (!this._guildDictionary.TryGetValue(targetGuildId, out var targetContainer))
-        {
-            return false;
-        }
-
-        if (targetContainer.Guild.AllianceGuild?.Name is not { } allianceMaster)
-        {
-            return false;
-        }
-
-        var previousRivalries = this.GetRivalGuildPairs();
-        if (IsAllianceMaster(targetContainer.Guild))
-        {
-            var disbanded = await this.DisbandAllianceCoreAsync(targetGuildId).ConfigureAwait(false);
-            if (disbanded)
-            {
-                await this.PublishRivalryChangesAsync(previousRivalries).ConfigureAwait(false);
-            }
-
-            return disbanded;
-        }
-
-        var masterGuildId = await this.GetGuildIdByNameAsync(allianceMaster).ConfigureAwait(false);
-
-        try
-        {
-            targetContainer.Guild.AllianceGuild = null;
-            await targetContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
-            await this._changePublisher.AllianceDisbandedAsync(masterGuildId, targetGuildId).ConfigureAwait(false);
-
-            var remainingAllianceGuilds = await this.LoadAllianceGuildsCoreAsync(masterGuildId).ConfigureAwait(false);
-            if (remainingAllianceGuilds.Count < 2
-                && this._guildDictionary.TryGetValue(masterGuildId, out var masterContainer))
-            {
-                // No more members in the alliance, clear the master's alliance reference
-                masterContainer.Guild.AllianceGuild = null;
-                await masterContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
-                await this._changePublisher.AllianceDisbandedAsync(masterGuildId, masterGuildId).ConfigureAwait(false);
-            }
-
-            await this.PublishRivalryChangesAsync(previousRivalries).ConfigureAwait(false);
-            return true;
-        }
-        catch (Exception ex)
-        {
-            this._logger.LogError(ex, "Error when removing a guild from alliance.");
-            return false;
-        }
+        return await this.RemoveAllianceCoreAsync(targetGuildId).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -637,64 +512,7 @@ public class GuildServer : IGuildServer
     public async ValueTask<bool> SetHostilityAsync(uint guildIdA, uint guildIdB, bool create)
     {
         using var relationshipLock = await this._relationshipChangeLock.LockAsync().ConfigureAwait(false);
-        if (!this._guildDictionary.TryGetValue(guildIdA, out var guildContainerA)
-            || !this._guildDictionary.TryGetValue(guildIdB, out var guildContainerB))
-        {
-            return false;
-        }
-
-        try
-        {
-            if (create)
-            {
-                // Load target guild in requester's context to set the hostility FK correctly
-                var guildBInContainerA = await guildContainerA.DatabaseContext
-                    .GetByIdAsync<Guild>(guildContainerB.Guild.Id).ConfigureAwait(false);
-                if (guildBInContainerA is null)
-                {
-                    return false;
-                }
-
-                var guildAInContainerB = await guildContainerB.DatabaseContext
-                    .GetByIdAsync<Guild>(guildContainerA.Guild.Id).ConfigureAwait(false);
-                if (guildAInContainerB is null)
-                {
-                    return false;
-                }
-
-                guildContainerA.Guild.Hostility = guildBInContainerA;
-                guildContainerB.Guild.Hostility = guildAInContainerB;
-            }
-            else
-            {
-                guildContainerA.Guild.Hostility = null;
-                guildContainerB.Guild.Hostility = null;
-            }
-
-            await guildContainerA.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
-            await guildContainerB.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
-        }
-        catch (Exception ex)
-        {
-            this._logger.LogError(ex, "Error when setting hostility.");
-            return false;
-        }
-
-        // Compute all alliance members for both sides to propagate transitive hostility
-        var allianceIdsA = this.GetAllianceMemberIds(guildIdA);
-        var allianceIdsB = this.GetAllianceMemberIds(guildIdB);
-
-        // When removing a hostility, only notify game servers if no other cross-alliance
-        // hostility remains between the two alliances (transitive rule: if any pair is still
-        // hostile all members of both alliances are still rivals).
-        if (!create && this.AreAlliancesStillHostile(allianceIdsA, allianceIdsB))
-        {
-            return true;
-        }
-
-        await this._changePublisher.GuildHostilityChangedAsync(guildIdA, allianceIdsA, guildIdB, allianceIdsB, create).ConfigureAwait(false);
-
-        return true;
+        return await this.SetHostilityCoreAsync(guildIdA, guildIdB, create).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -800,10 +618,13 @@ public class GuildServer : IGuildServer
         return role is GuildPosition.NormalMember or GuildPosition.BattleMaster or GuildPosition.AssistantMaster;
     }
 
-    private static void RestoreLeadership(GuildMember newMaster, GuildPosition newMasterPreviousRole, GuildMember oldMaster)
+    private static void RestoreLeadership(GuildMember newMaster, GuildPosition newMasterPreviousRole, GuildMember? oldMaster)
     {
         newMaster.Status = newMasterPreviousRole;
-        oldMaster.Status = GuildPosition.GuildMaster;
+        if (oldMaster is not null)
+        {
+            oldMaster.Status = GuildPosition.GuildMaster;
+        }
     }
 
     private static int GetHeirRank(GuildPosition position) => position switch
@@ -812,6 +633,242 @@ public class GuildServer : IGuildServer
         GuildPosition.BattleMaster => 1,
         _ => 2,
     };
+
+    private async ValueTask UnloadUnusedGuildCoreAsync(GuildContainer guild)
+    {
+        // Keep alliances in memory for simplicity.
+        if (guild.Members.Values.Any(member => member.ServerId != OfflineServerId)
+            || guild.Guild.AllianceGuild is not null)
+        {
+            return;
+        }
+
+        var previousRivalries = this.GetRivalGuildPairs();
+        this.RemoveGuildContainer(guild);
+        await this.PublishRivalryChangesAsync(previousRivalries).ConfigureAwait(false);
+    }
+
+    private async ValueTask RemoveMemberAsync(GuildContainer guild, Guid characterId)
+    {
+        guild.Members.Remove(characterId, out var listEntry);
+        if (guild.Guild.Members.FirstOrDefault(m => m.Id == characterId) is { } guildMember)
+        {
+            await guild.DatabaseContext.DeleteAsync(guildMember).ConfigureAwait(false);
+            await guild.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+            guild.Guild.Members.Remove(guildMember);
+        }
+
+        if (listEntry?.PlayerName is { } playerName)
+        {
+            await this._changePublisher.GuildPlayerKickedAsync(playerName).ConfigureAwait(false);
+        }
+    }
+
+    private async ValueTask<bool> TransferLeadershipAsync(GuildContainer guild, GuildMember newMaster, GuildMember? oldMaster)
+    {
+        var newMasterPreviousRole = newMaster.Status;
+        newMaster.Status = GuildPosition.GuildMaster;
+        if (oldMaster is not null)
+        {
+            oldMaster.Status = GuildPosition.NormalMember;
+        }
+
+        try
+        {
+            if (!await guild.DatabaseContext.SaveChangesAsync().ConfigureAwait(false))
+            {
+                RestoreLeadership(newMaster, newMasterPreviousRole, oldMaster);
+                this._logger.LogWarning("Guild {GuildId} leadership transfer to {CharacterId} was not saved, so it is not published.", guild.Id, newMaster.Id);
+                return false;
+            }
+        }
+        catch (Exception ex)
+        {
+            // Restore the staged values: otherwise the failed change would linger on the
+            // tracked entities and get committed silently by the next save of this guild.
+            RestoreLeadership(newMaster, newMasterPreviousRole, oldMaster);
+            this._logger.LogError(ex, "Error when saving a leadership transfer.");
+            return false;
+        }
+
+        await this.PublishPositionAsync(guild.Id, guild, newMaster.Id, GuildPosition.GuildMaster).ConfigureAwait(false);
+        if (oldMaster is not null)
+        {
+            await this.PublishPositionAsync(guild.Id, guild, oldMaster.Id, GuildPosition.NormalMember).ConfigureAwait(false);
+        }
+
+        return true;
+    }
+
+    private async ValueTask<AllianceCreationResult> CreateAllianceCoreAsync(uint masterGuildId, uint targetGuildId)
+    {
+        if (!this._guildDictionary.TryGetValue(masterGuildId, out var masterContainer))
+        {
+            return AllianceCreationResult.MasterGuildNotFound;
+        }
+
+        if (!this._guildDictionary.TryGetValue(targetGuildId, out var targetContainer))
+        {
+            return AllianceCreationResult.TargetGuildNotFound;
+        }
+
+        if (targetContainer.Guild.AllianceGuild is not null)
+        {
+            return AllianceCreationResult.TargetGuildAlreadyInAlliance;
+        }
+
+        var previousRivalries = this.GetRivalGuildPairs();
+        bool isNewAlliance = false;
+        try
+        {
+            // Set the master guild as alliance master (self-reference)
+            if (masterContainer.Guild.AllianceGuild is null)
+            {
+                masterContainer.Guild.AllianceGuild = masterContainer.Guild;
+                await masterContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+                isNewAlliance = true;
+            }
+
+            // In the target guild's context, load the master guild and set the relationship
+            var masterGuildInTargetContext = await targetContainer.DatabaseContext
+                .GetByIdAsync<Guild>(masterContainer.Guild.Id).ConfigureAwait(false);
+            if (masterGuildInTargetContext is null)
+            {
+                return AllianceCreationResult.GuildNotFoundInTargetContext;
+            }
+
+            targetContainer.Guild.AllianceGuild = masterGuildInTargetContext;
+            await targetContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            this._logger.LogError(ex, "Error when creating an alliance.");
+            return AllianceCreationResult.Error;
+        }
+
+        await this.PublishRivalryChangesAsync(previousRivalries).ConfigureAwait(false);
+        if (isNewAlliance)
+        {
+            await this._changePublisher.AllianceCreatedAsync(masterGuildId, masterGuildId).ConfigureAwait(false);
+        }
+
+        await this._changePublisher.AllianceCreatedAsync(masterGuildId, targetGuildId).ConfigureAwait(false);
+        return AllianceCreationResult.Success;
+    }
+
+    private async ValueTask<bool> RemoveAllianceCoreAsync(uint targetGuildId)
+    {
+        if (!this._guildDictionary.TryGetValue(targetGuildId, out var targetContainer))
+        {
+            return false;
+        }
+
+        if (targetContainer.Guild.AllianceGuild?.Name is not { } allianceMaster)
+        {
+            return false;
+        }
+
+        var previousRivalries = this.GetRivalGuildPairs();
+        if (IsAllianceMaster(targetContainer.Guild))
+        {
+            var disbanded = await this.DisbandAllianceCoreAsync(targetGuildId).ConfigureAwait(false);
+            if (disbanded)
+            {
+                await this.PublishRivalryChangesAsync(previousRivalries).ConfigureAwait(false);
+            }
+
+            return disbanded;
+        }
+
+        var masterGuildId = await this.GetGuildIdByNameAsync(allianceMaster).ConfigureAwait(false);
+
+        try
+        {
+            targetContainer.Guild.AllianceGuild = null;
+            await targetContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+            await this._changePublisher.AllianceDisbandedAsync(masterGuildId, targetGuildId).ConfigureAwait(false);
+
+            var remainingAllianceGuilds = await this.LoadAllianceGuildsCoreAsync(masterGuildId).ConfigureAwait(false);
+            if (remainingAllianceGuilds.Count < 2
+                && this._guildDictionary.TryGetValue(masterGuildId, out var masterContainer))
+            {
+                // No more members in the alliance, clear the master's alliance reference
+                masterContainer.Guild.AllianceGuild = null;
+                await masterContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+                await this._changePublisher.AllianceDisbandedAsync(masterGuildId, masterGuildId).ConfigureAwait(false);
+            }
+
+            await this.PublishRivalryChangesAsync(previousRivalries).ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            this._logger.LogError(ex, "Error when removing a guild from alliance.");
+            return false;
+        }
+    }
+
+    private async ValueTask<bool> SetHostilityCoreAsync(uint guildIdA, uint guildIdB, bool create)
+    {
+        if (!this._guildDictionary.TryGetValue(guildIdA, out var guildContainerA)
+            || !this._guildDictionary.TryGetValue(guildIdB, out var guildContainerB))
+        {
+            return false;
+        }
+
+        try
+        {
+            if (create)
+            {
+                // Load target guild in requester's context to set the hostility FK correctly
+                var guildBInContainerA = await guildContainerA.DatabaseContext
+                    .GetByIdAsync<Guild>(guildContainerB.Guild.Id).ConfigureAwait(false);
+                if (guildBInContainerA is null)
+                {
+                    return false;
+                }
+
+                var guildAInContainerB = await guildContainerB.DatabaseContext
+                    .GetByIdAsync<Guild>(guildContainerA.Guild.Id).ConfigureAwait(false);
+                if (guildAInContainerB is null)
+                {
+                    return false;
+                }
+
+                guildContainerA.Guild.Hostility = guildBInContainerA;
+                guildContainerB.Guild.Hostility = guildAInContainerB;
+            }
+            else
+            {
+                guildContainerA.Guild.Hostility = null;
+                guildContainerB.Guild.Hostility = null;
+            }
+
+            await guildContainerA.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+            await guildContainerB.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            this._logger.LogError(ex, "Error when setting hostility.");
+            return false;
+        }
+
+        // Compute all alliance members for both sides to propagate transitive hostility
+        var allianceIdsA = this.GetAllianceMemberIds(guildIdA);
+        var allianceIdsB = this.GetAllianceMemberIds(guildIdB);
+
+        // When removing a hostility, only notify game servers if no other cross-alliance
+        // hostility remains between the two alliances (transitive rule: if any pair is still
+        // hostile all members of both alliances are still rivals).
+        if (!create && this.AreAlliancesStillHostile(allianceIdsA, allianceIdsB))
+        {
+            return true;
+        }
+
+        await this._changePublisher.GuildHostilityChangedAsync(guildIdA, allianceIdsA, guildIdB, allianceIdsB, create).ConfigureAwait(false);
+
+        return true;
+    }
 
     private async ValueTask<bool> DisbandAllianceCoreAsync(uint masterGuildId)
     {
@@ -853,9 +910,8 @@ public class GuildServer : IGuildServer
     /// by player interaction.
     /// </summary>
     /// <param name="guildContainer">The container of the guild which should be deleted.</param>
-    private async ValueTask DeleteGuildAsync(GuildContainer guildContainer)
+    private async ValueTask DeleteGuildCoreAsync(GuildContainer guildContainer)
     {
-        using var relationshipLock = await this._relationshipChangeLock.LockAsync().ConfigureAwait(false);
         var previousRivalries = this.GetRivalGuildPairs();
 
         // If this guild is alliance master, disband the alliance first
@@ -865,11 +921,10 @@ public class GuildServer : IGuildServer
         }
         else if (guildContainer.Guild.AllianceGuild is not null)
         {
-            // Remove from alliance
-            guildContainer.Guild.AllianceGuild = null;
-            await guildContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+            await this.RemoveAllianceCoreAsync(guildContainer.Id).ConfigureAwait(false);
         }
 
+        await this.RemoveHostilitiesAgainstCoreAsync(guildContainer).ConfigureAwait(false);
         await guildContainer.DatabaseContext.DeleteAsync(guildContainer.Guild).ConfigureAwait(false);
         await guildContainer.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
         this.RemoveGuildContainer(guildContainer);
@@ -878,6 +933,23 @@ public class GuildServer : IGuildServer
         await this._changePublisher.GuildDeletedAsync(guildContainer.Id).ConfigureAwait(false);
 
         // TODO: Inform game servers that a guild war ended.
+    }
+
+    private async ValueTask RemoveHostilitiesAgainstCoreAsync(GuildContainer guildContainer)
+    {
+        // The database would only clear its own reference: a loaded rival would keep it and couldn't get another rival.
+        var rivalIds = await guildContainer.DatabaseContext.GetHostileGuildIdsAsync(guildContainer.Guild.Id).ConfigureAwait(false);
+        foreach (var rivalId in rivalIds)
+        {
+            if (await this.GetOrCreateGuildContainerCoreAsync(rivalId).ConfigureAwait(false) is not { } rival)
+            {
+                continue;
+            }
+
+            rival.Guild.Hostility = null;
+            await rival.DatabaseContext.SaveChangesAsync().ConfigureAwait(false);
+            await this.UnloadUnusedGuildCoreAsync(rival).ConfigureAwait(false);
+        }
     }
 
     private async ValueTask<uint> GuildMemberEnterGameAsync(Guid guildId, Guid characterId, string characterName, byte serverId)

@@ -247,6 +247,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Add.
+        /// </summary>
+        public static string Add {
+            get {
+                return ResourceManager.GetString("Add", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Add all shown items to the list.
         /// </summary>
         public static string AddAllShownItems {
@@ -292,6 +301,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Add a guild to the alliance.
+        /// </summary>
+        public static string AddGuildToAlliance {
+            get {
+                return ResourceManager.GetString("AddGuildToAlliance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Add items.
         /// </summary>
         public static string AddItems {
@@ -306,6 +324,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string AddItemsDescription {
             get {
                 return ResourceManager.GetString("AddItemsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add member.
+        /// </summary>
+        public static string AddMember {
+            get {
+                return ResourceManager.GetString("AddMember", resourceCulture);
             }
         }
         
@@ -2830,6 +2857,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Character name.
+        /// </summary>
+        public static string CharacterName {
+            get {
+                return ResourceManager.GetString("CharacterName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to There is no character with the name "{0}".
         /// </summary>
         public static string CharacterNotFound {
@@ -3873,6 +3909,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string DisableTwoFactor {
             get {
                 return ResourceManager.GetString("DisableTwoFactor", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Disband guild.
+        /// </summary>
+        public static string DisbandGuild {
+            get {
+                return ResourceManager.GetString("DisbandGuild", resourceCulture);
             }
         }
         
@@ -5425,6 +5470,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Dissolve alliance.
+        /// </summary>
+        public static string DissolveAlliance {
+            get {
+                return ResourceManager.GetString("DissolveAlliance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Download the archived session.
         /// </summary>
         public static string DownloadArchivedSession {
@@ -5637,6 +5691,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Enabled {
             get {
                 return ResourceManager.GetString("Enabled", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to End rivalry.
+        /// </summary>
+        public static string EndRivalry {
+            get {
+                return ResourceManager.GetString("EndRivalry", resourceCulture);
             }
         }
         
@@ -6010,6 +6073,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Found an alliance with a guild.
+        /// </summary>
+        public static string FoundAllianceWithGuild {
+            get {
+                return ResourceManager.GetString("FoundAllianceWithGuild", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to From (UTC).
         /// </summary>
         public static string FromDateUtc {
@@ -6222,6 +6294,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Guild {
             get {
                 return ResourceManager.GetString("Guild", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Guild name.
+        /// </summary>
+        public static string GuildName {
+            get {
+                return ResourceManager.GetString("GuildName", resourceCulture);
             }
         }
         
@@ -6829,6 +6910,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Leave alliance.
+        /// </summary>
+        public static string LeaveAlliance {
+            get {
+                return ResourceManager.GetString("LeaveAlliance", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Level.
         /// </summary>
         public static string Level {
@@ -7185,6 +7275,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string MajorVersion {
             get {
                 return ResourceManager.GetString("MajorVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Make guild master.
+        /// </summary>
+        public static string MakeGuildMaster {
+            get {
+                return ResourceManager.GetString("MakeGuildMaster", resourceCulture);
             }
         }
         
@@ -8638,6 +8737,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Remove member {0}.
+        /// </summary>
+        public static string RemoveMember {
+            get {
+                return ResourceManager.GetString("RemoveMember", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Remove Server.
         /// </summary>
         public static string RemoveServer {
@@ -8769,6 +8877,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string ReviewChange {
             get {
                 return ResourceManager.GetString("ReviewChange", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Rival.
+        /// </summary>
+        public static string Rival {
+            get {
+                return ResourceManager.GetString("Rival", resourceCulture);
             }
         }
         

@@ -35,6 +35,7 @@ services.AddSingleton<PersistentLoginServer>()
 
 // Guild server
 services.AddSingleton<IGuildServer, GuildServer>()
+    .AddSingleton<IGuildServerAdministration>(s => (GuildServer)s.GetRequiredService<IGuildServer>())
     .AddSingleton<IGuildChangePublisher, GuildChangePublisher>();
 
 // Friend server
