@@ -2500,6 +2500,112 @@
     }
   },
   {
+    "Name": "economy_census",
+    "InputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "economy_duplicates",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "minimumOptions": {
+          "description": "Least number of options of identical items, 1-10.",
+          "type": "integer",
+          "default": 4
+        },
+        "offset": {
+          "description": "Number of groups of identical items to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum groups, 1-100.",
+          "type": "integer",
+          "default": 20
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "economy_item_holders",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "Item group.",
+          "type": "integer"
+        },
+        "number": {
+          "description": "Item number.",
+          "type": "integer"
+        },
+        "minimumLevel": {
+          "description": "Lowest item level.",
+          "type": "integer",
+          "default": 0
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "group",
+        "number"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "economy_trend",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "days": {
+          "description": "Number of days, 1-366.",
+          "type": "integer",
+          "default": 30
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
     "Name": "effect_times_list",
     "InputSchema": {
       "type": "object",

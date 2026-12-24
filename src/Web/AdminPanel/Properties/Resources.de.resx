@@ -3628,4 +3628,103 @@
   <data name="DropGroupIsDeleted" xml:space="preserve">
     <value>Wird gelöscht</value>
   </data>
+  <data name="Economy" xml:space="preserve">
+    <value>Wirtschaft</value>
+  </data>
+  <data name="EconomyDescription" xml:space="preserve">
+    <value>Zen und Gegenstände aller Spieler, wie sie zuletzt gespeichert wurden. Bots und Vorlagenkonten zählen nicht mit.</value>
+  </data>
+  <data name="ZenAndJewels" xml:space="preserve">
+    <value>Zen und Juwelen</value>
+  </data>
+  <data name="WhoHasItem" xml:space="preserve">
+    <value>Wer hat diesen Gegenstand?</value>
+  </data>
+  <data name="Duplicates" xml:space="preserve">
+    <value>Duplikate</value>
+  </data>
+  <data name="FoundItems" xml:space="preserve">
+    <value>Gefundene Gegenstände: {0:N0}</value>
+  </data>
+  <data name="TotalPieces" xml:space="preserve">
+    <value>{0:N0} Stück</value>
+  </data>
+  <data name="StoragePlace" xml:space="preserve">
+    <value>Ort</value>
+  </data>
+  <data name="WaitingForSpace" xml:space="preserve">
+    <value>Wartet auf Platz</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Optionen</value>
+  </data>
+  <data name="DuplicatesDescription" xml:space="preserve">
+    <value>Sucht Gegenstände, die an mehr als einem Ort liegen, sowie exzellente, Ancient-, Sockel- und Harmony-Gegenstände verschiedener Besitzer mit identischen Optionen. Identische Optionen sind ein Hinweis, kein Beweis: Je weniger Optionen, desto öfter ist es nur Zufall.</value>
+  </data>
+  <data name="MinimumOptions" xml:space="preserve">
+    <value>Mindestanzahl der Optionen</value>
+  </data>
+  <data name="SearchDuplicates" xml:space="preserve">
+    <value>Duplikate suchen</value>
+  </data>
+  <data name="ItemsInSeveralPlaces" xml:space="preserve">
+    <value>Gegenstände an mehr als einem Ort</value>
+  </data>
+  <data name="IdenticalRareItems" xml:space="preserve">
+    <value>Identische seltene Gegenstände</value>
+  </data>
+  <data name="FirstGroupsOf" xml:space="preserve">
+    <value>Die ersten {0:N0} von {1:N0} Gruppen werden angezeigt.</value>
+  </data>
+  <data name="GroupsFound" xml:space="preserve">
+    <value>Gefundene Gruppen: {0:N0}</value>
+  </data>
+  <data name="TotalZen" xml:space="preserve">
+    <value>Zen gesamt</value>
+  </data>
+  <data name="ZenInInventories" xml:space="preserve">
+    <value>Zen in Inventaren</value>
+  </data>
+  <data name="ZenInVaults" xml:space="preserve">
+    <value>Zen in Tresoren</value>
+  </data>
+  <data name="CharacterCount" xml:space="preserve">
+    <value>{0:N0} Charaktere</value>
+  </data>
+  <data name="AccountCount" xml:space="preserve">
+    <value>{0:N0} Konten</value>
+  </data>
+  <data name="Jewels" xml:space="preserve">
+    <value>Juwelen</value>
+  </data>
+  <data name="Trend" xml:space="preserve">
+    <value>Verlauf</value>
+  </data>
+  <data name="ShownValue" xml:space="preserve">
+    <value>Angezeigter Wert</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Zeitraum</value>
+  </data>
+  <data name="ShowAsTable" xml:space="preserve">
+    <value>Als Tabelle anzeigen</value>
+  </data>
+  <data name="TrendNeedsSamples" xml:space="preserve">
+    <value>Der Verlauf wird angezeigt, sobald es Zählungen von zwei Tagen gibt. Jeden Tag wird eine gespeichert.</value>
+  </data>
+  <data name="TrendDescription" xml:space="preserve">
+    <value>{0}: von {1} am {2:d} bis {3} am {4:d}</value>
+  </data>
+  <data name="ReportIsPartial" xml:space="preserve">
+    <value>Dieser Bericht ist unvollständig.</value>
+  </data>
+  <data name="ItemsWithoutOwner" xml:space="preserve">
+    <value>{0:N0} Gegenstände in der Datenbank gehören zu keinem Charakter oder Tresor und fehlen hier.</value>
+  </data>
+  <data name="ItemsWithoutDefinition" xml:space="preserve">
+    <value>{0:N0} Gegenstände von Spielern haben keine Definition und fehlen hier.</value>
+  </data>
+  <data name="ItemsWithIncompleteOptions" xml:space="preserve">
+    <value>{0:N0} Gegenstände von Spielern haben eine Option, die es nicht mehr gibt. Sie können nicht mit anderen verglichen werden.</value>
+  </data>
 </root>

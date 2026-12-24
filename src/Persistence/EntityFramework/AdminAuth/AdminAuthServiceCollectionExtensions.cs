@@ -7,6 +7,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MUnique.OpenMU.Persistence.AdminAuth;
+using MUnique.OpenMU.Persistence.Economy;
+using MUnique.OpenMU.Persistence.EntityFramework.Economy;
 
 /// <summary>
 /// Extensions to register the persistence of the admin panel users.
@@ -29,6 +31,7 @@ public static class AdminAuthServiceCollectionExtensions
         services.TryAddSingleton<IApiKeyRepository, ApiKeyRepository>();
         services.AddSingleton<IAdminAuditRepository, AdminAuditRepository>();
         services.AddSingleton<ICompensationRepository, CompensationRepository>();
+        services.AddSingleton<IEconomyRepository, EconomyRepository>();
         services.TryAddScoped<AdminPanelContext>();
         services.AddOpenIddict().AddCore(options => options.UseEntityFrameworkCore().UseDbContext<AdminPanelContext>());
         return services;
