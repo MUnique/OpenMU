@@ -14,6 +14,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
 using Account = MUnique.OpenMU.DataModel.Entities.Account;
@@ -192,6 +193,48 @@ public sealed class AccountEditOperationsTests
         Assert.That((await check.GetByIdAsync<Account>(id).ConfigureAwait(false))!.Vault!.Money, Is.EqualTo(5000));
     }
 
+    /// <summary>An operator can neither grant nor edit privileges with the editor, an administrator can.</summary>
+    [TestCase(AccountState.GameMaster, AccountState.Normal, CharacterStatus.Normal)]
+    [TestCase(AccountState.Normal, AccountState.GameMaster, CharacterStatus.Normal)]
+    [TestCase(AccountState.Normal, AccountState.Normal, CharacterStatus.GameMaster)]
+    public async Task PrivilegedChangeNeedsAdministratorAsync(AccountState savedState, AccountState editedState, CharacterStatus editedStatus)
+    {
+        foreach (var role in new[] { AdminRoles.Operator, AdminRoles.Administrator })
+        {
+            var (operations, account, editContext, saved) = this.CreateOperations(new MUnique.OpenMU.LoginServer.LoginServer(), role: role);
+            saved.State = savedState;
+            account.State = editedState;
+            account.Characters.Single().CharacterStatus = editedStatus;
+            var state = await operations.GetStateAsync(account.Id, default).ConfigureAwait(false);
+            async Task SaveAsync() => await operations.SaveAsync(account, editContext.Object, state.Version, "Account", default).ConfigureAwait(false);
+            if (role == AdminRoles.Operator)
+            {
+                Assert.ThrowsAsync<AdminOperationException>(SaveAsync);
+                editContext.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+            }
+            else
+            {
+                await SaveAsync().ConfigureAwait(false);
+                editContext.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+            }
+        }
+    }
+
+    /// <summary>The login server doesn't know an offline leveling account, but its game server disconnects it.</summary>
+    [Test]
+    public async Task OfflineLevelingAccountIsDisconnectedAsync()
+    {
+        var server = CreateServer(true);
+        server.Setup(s => s.DisconnectAccountAsync("tester")).ReturnsAsync(true);
+        var servers = new Mock<IServerProvider>();
+        servers.SetupGet(s => s.Servers).Returns(new List<IManageableServer> { server.Object });
+        var guard = new OfflineAccountGuard(new MUnique.OpenMU.LoginServer.LoginServer(), servers.Object, NullLogger<OfflineAccountGuard>.Instance);
+        var players = new PlayerWriteOperations(servers.Object, guard, new AccountWriteOperations(Mock.Of<IPersistenceContextProvider>(), Mock.Of<IDataSource<GameConfiguration>>(), guard, AdminOperationTestServices.CreateExecutor()), AdminOperationTestServices.CreateExecutor());
+        var result = await players.DisconnectAsync("tester", default).ConfigureAwait(false);
+        Assert.That(result["disconnected"]!.GetValue<bool>(), Is.True);
+        server.Verify(s => s.DisconnectAccountAsync("tester"), Times.Once);
+    }
+
     private static BasicAccount CreateAccount()
     {
         var account = new BasicAccount { Id = new Guid("11111111-1111-1111-1111-111111111111"), LoginName = "tester", RegistrationDate = DateTime.UnixEpoch, LastSeenDate = DateTime.UnixEpoch };
@@ -217,7 +260,7 @@ public sealed class AccountEditOperationsTests
         return new OfflineAccountGuard(login, servers.Object, NullLogger<OfflineAccountGuard>.Instance);
     }
 
-    private (AccountEditOperations Operations, BasicAccount Edited, Mock<IContext> EditContext, BasicAccount Saved) CreateOperations(ILoginServer login, InMemoryAdminAuditRepository? audit = null)
+    private (AccountEditOperations Operations, BasicAccount Edited, Mock<IContext> EditContext, BasicAccount Saved) CreateOperations(ILoginServer login, InMemoryAdminAuditRepository? audit = null, string? role = null)
     {
         var saved = CreateAccount();
         var context = new Mock<IPlayerContext>();
@@ -230,7 +273,7 @@ public sealed class AccountEditOperationsTests
         var editContext = new Mock<IContext>();
         editContext.SetupGet(c => c.HasChanges).Returns(true);
         editContext.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(true);
-        var operations = new AccountEditOperations(persistence.Object, configurations.Object, CreateGuard(login, false), AdminOperationTestServices.CreateExecutor(audit: audit));
+        var operations = new AccountEditOperations(persistence.Object, configurations.Object, CreateGuard(login, false), AdminOperationTestServices.CreateExecutor(actor: () => new AdminActor("test-id", "test", "panel", [role ?? AdminRoles.Operator]), audit: audit));
         return (operations, CreateAccount(), editContext, saved);
     }
 }

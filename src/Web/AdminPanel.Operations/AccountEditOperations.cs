@@ -57,6 +57,9 @@ public sealed class AccountEditOperations(IPersistenceContextProvider persistenc
             cancellationToken,
             result => result.Status != AccountSaveStatus.ChangedMeanwhile);
 
+    private static bool IsPrivileged(Account account)
+        => AccountWriteOperations.IsPrivileged(account.State) || account.Characters.Any(c => c.CharacterStatus == CharacterStatus.GameMaster);
+
     private static async ValueTask<Account> LoadAsync(IPlayerContext context, Guid accountId, CancellationToken cancellationToken)
         => await context.GetByIdAsync<Account>(accountId, cancellationToken).ConfigureAwait(false)
             ?? throw new AdminOperationException("The account no longer exists.");
@@ -64,7 +67,12 @@ public sealed class AccountEditOperations(IPersistenceContextProvider persistenc
     private async ValueTask<(AccountSaveStatus Status, string Version)> SaveReservedAsync(Account account, IContext editContext, string version, CancellationToken cancellationToken)
     {
         // A session which ended since the editor was opened has saved newer data than the editor knows.
-        var (current, isShared) = await this.ReadVersionAsync(account, cancellationToken).ConfigureAwait(false);
+        var (current, isShared, wasPrivileged) = await this.ReadVersionAsync(account, cancellationToken).ConfigureAwait(false);
+        if (wasPrivileged || IsPrivileged(account))
+        {
+            await executor.RequireAsync(AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
+        }
+
         if (!isShared && current != version)
         {
             return (AccountSaveStatus.ChangedMeanwhile, version);
@@ -79,12 +87,12 @@ public sealed class AccountEditOperations(IPersistenceContextProvider persistenc
         return (AccountSaveStatus.Saved, (await this.ReadVersionAsync(account, cancellationToken).ConfigureAwait(false)).Version);
     }
 
-    private async ValueTask<(string Version, bool IsShared)> ReadVersionAsync(Account account, CancellationToken cancellationToken)
+    private async ValueTask<(string Version, bool IsShared, bool IsPrivileged)> ReadVersionAsync(Account account, CancellationToken cancellationToken)
     {
         using var context = persistence.CreateNewPlayerContext(await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false));
         var saved = await LoadAsync(context, account.GetId(), cancellationToken).ConfigureAwait(false);
 
         // The in-memory persistence of the demo mode has no separate saved state which could be compared.
-        return (await AccountFingerprint.CreateAsync(saved, cancellationToken).ConfigureAwait(false), ReferenceEquals(saved, account));
+        return (await AccountFingerprint.CreateAsync(saved, cancellationToken).ConfigureAwait(false), ReferenceEquals(saved, account), IsPrivileged(saved));
     }
 }

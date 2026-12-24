@@ -160,6 +160,11 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
         }
     }
 
+    /// <summary>Determines whether only administrators may change accounts of the state, or set it.</summary>
+    /// <param name="state">The state.</param>
+    /// <returns><c>true</c>, if the state is privileged.</returns>
+    internal static bool IsPrivileged(AccountState state) => state is not (AccountState.Normal or AccountState.Banned or AccountState.TemporarilyBanned);
+
     /// <summary>Bans an account within an already audited operation.</summary>
     /// <param name="loadAccount">The function which loads the account.</param>
     /// <param name="until">The end of the ban; null for a permanent ban.</param>
@@ -194,23 +199,30 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
             loginName = account.LoginName;
         }
 
-        var wasOnline = await guard.DisconnectAsync(loginName, cancellationToken).ConfigureAwait(false);
-
-        // Load it again, because the game server saved the progress of the player in the meantime.
-        using var edit = persistence.CreateNewPlayerContext(config);
-        var banned = await edit.GetAccountByLoginNameAsync(loginName, cancellationToken).ConfigureAwait(false)
-            ?? throw new AdminOperationException("The account no longer exists.");
-        AccountBan.Set(banned, untilUtc is null ? AccountState.Banned : AccountState.TemporarilyBanned, untilUtc, reason, issuer);
-        await SaveAsync(edit, cancellationToken).ConfigureAwait(false);
-
-        // A login which happened just before the save would keep playing. It can't log in again after it's disconnected,
-        // but its session may still have overwritten the ban.
-        if (await guard.DisconnectAsync(loginName, cancellationToken).ConfigureAwait(false))
+        var state = untilUtc is null ? AccountState.Banned : AccountState.TemporarilyBanned;
+        var wasOnline = await guard.RunDisconnectedAsync(loginName, SaveBanAsync, cancellationToken).ConfigureAwait(false);
+        try
         {
-            throw new AdminOperationException("The player logged in while the ban was saved and got disconnected. Check the account and repeat the ban if necessary.", AdminOperationErrorKind.Uncertain);
+            // A login which was checked before the ban but registered after it can play until it's disconnected.
+            // It loaded the account after the ban was saved, so it can't overwrite it.
+            wasOnline |= await guard.DisconnectAsync(loginName, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception)
+        {
+            throw new AdminOperationException("The ban was saved, but it couldn't be checked if the player logged in at the same moment. Check players_list and disconnect the player if necessary.", AdminOperationErrorKind.Uncertain, exception);
         }
 
-        return AdminReadResult.From(new { loginName, state = banned.State.ToString(), banUntil = untilUtc, reason, wasOnline });
+        return AdminReadResult.From(new { loginName, state = state.ToString(), banUntil = untilUtc, reason, wasOnline });
+
+        async ValueTask SaveBanAsync()
+        {
+            // Load it again, because the game server saved the progress of the player in the meantime.
+            using var edit = persistence.CreateNewPlayerContext(config);
+            var banned = await edit.GetAccountByLoginNameAsync(loginName, cancellationToken).ConfigureAwait(false)
+                ?? throw new AdminOperationException("The account no longer exists.");
+            AccountBan.Set(banned, state, untilUtc, reason, issuer);
+            await SaveAsync(edit, cancellationToken).ConfigureAwait(false);
+        }
     }
 
     /// <summary>Creates a normal account, without checking the caller.</summary>
@@ -262,8 +274,6 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
 
         return AdminReadResult.From(new { status = "created", loginName });
     }
-
-    private static bool IsPrivileged(AccountState state) => state is not (AccountState.Normal or AccountState.Banned or AccountState.TemporarilyBanned);
 
     private static async ValueTask SaveAsync(IContext context, CancellationToken cancellationToken)
     {
