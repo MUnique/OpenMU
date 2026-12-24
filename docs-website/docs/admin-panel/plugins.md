@@ -203,6 +203,29 @@ To require an update, set the serial on the corresponding client definition
 when publishing the new client release. The check applies to both password
 and ticket login.
 
+## Initial items
+
+The *Initial items* plugin puts items into the inventory of every new character.
+By default, these are the weapons, shields and arrows of the classes which start
+with some, and the *Rings of Warrior* which every character gets, as far as they
+exist in the game version. Its ⚙ button opens a page with the list of the items,
+where they can be added, edited, duplicated, reordered and removed.
+
+| Field | Meaning |
+|---|---|
+| Character class | The class which gets the item. Empty means every class. |
+| Slot | The inventory slot; 0 to 11 are the equipment slots. Empty means the first free place, after the items with a slot were added. |
+| Durability | The durability, or the quantity of stackable items. 0 uses the default of the item. |
+| Duration | How long the item is usable after the character was created. 0 means that it doesn't expire. |
+
+An item whose slot is occupied, which finds no free place, or whose options
+don't fit to it is skipped and logged. The initial **skills** of the classes are
+separate plugins.
+
+Older versions had one plugin per initial item. The update *Move initial items
+into the plug-in configuration* replaces them: it adds the items of the active
+ones to the list and keeps the items which are already configured.
+
 ## Jewels and refine stones
 
 The handlers which upgrade an item option — the *Jewel of Life*, the *Jewel of

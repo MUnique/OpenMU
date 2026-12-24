@@ -9,6 +9,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.PlugIns;
+using MUnique.OpenMU.GameLogic.PlugIns.InitialItems;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.InMemory;
 using MUnique.OpenMU.Persistence.Initialization.PlugIns.CharacterCreated;
@@ -40,7 +41,6 @@ public class CharacterCreatedPlugInTest
         var darkKnight = this.AddCharacterClass(DarkKnightNumber);
         this.AddCharacterClass(FairyElfNumber);
         this.AddItemDefinition(group: 1, number: 0); // Small Axe
-        this.AddItemDefinition(group: 4, number: 15); // Arrows
 
         var crescentMoonSlash = this._context.CreateNew<Skill>();
         crescentMoonSlash.Number = 44;
@@ -65,7 +65,11 @@ public class CharacterCreatedPlugInTest
     [Test]
     public void ActivePlugInsAddInitialItemAndSkill()
     {
-        var plugInManager = CreatePlugInManager(typeof(AddSmallAxeForDarkKnight), typeof(AddCrescentMoonSlashForDarkKnight));
+        var plugInManager = CreatePlugInManager(typeof(InitialItemsPlugIn), typeof(AddCrescentMoonSlashForDarkKnight));
+        plugInManager.GetActivePlugInsOf<ICharacterCreatedPlugIn>().OfType<InitialItemsPlugIn>().Single().Configuration = new InitialItemsConfiguration
+        {
+            Items = { new InitialItem { Item = this._gameConfiguration.Items.Single(), ItemSlot = 0 } },
+        };
         var character = this.CreateCharacter(DarkKnightNumber);
 
         this.InvokePlugIns(plugInManager, character);
@@ -77,47 +81,32 @@ public class CharacterCreatedPlugInTest
     }
 
     /// <summary>
-    /// Tests that a deactivated plugin doesn't add its item.
+    /// Tests that a deactivated plugin doesn't add its skill.
     /// </summary>
     [Test]
     public void DeactivatedPlugInAddsNothing()
     {
-        var plugInManager = CreatePlugInManager(typeof(AddSmallAxeForDarkKnight));
-        plugInManager.DeactivatePlugIn<AddSmallAxeForDarkKnight>();
+        var plugInManager = CreatePlugInManager(typeof(AddCrescentMoonSlashForDarkKnight));
+        plugInManager.DeactivatePlugIn<AddCrescentMoonSlashForDarkKnight>();
         var character = this.CreateCharacter(DarkKnightNumber);
 
         this.InvokePlugIns(plugInManager, character);
 
-        Assert.That(character.Inventory!.Items, Is.Empty);
+        Assert.That(character.LearnedSkills, Is.Empty);
     }
 
     /// <summary>
-    /// Tests that a plugin for another character class doesn't add its item.
+    /// Tests that a plugin for another character class doesn't add its skill.
     /// </summary>
     [Test]
     public void PlugInOfOtherCharacterClassAddsNothing()
     {
-        var plugInManager = CreatePlugInManager(typeof(AddSmallAxeForDarkKnight));
+        var plugInManager = CreatePlugInManager(typeof(AddCrescentMoonSlashForDarkKnight));
         var character = this.CreateCharacter(FairyElfNumber);
 
         this.InvokePlugIns(plugInManager, character);
 
-        Assert.That(character.Inventory!.Items, Is.Empty);
-    }
-
-    /// <summary>
-    /// Tests that a plugin which overrides the item creation is applied, too.
-    /// The arrows of the fairy elf get the full durability, which is their amount.
-    /// </summary>
-    [Test]
-    public void ArrowsAreAddedWithFullDurability()
-    {
-        var plugInManager = CreatePlugInManager(typeof(AddArrowsForFairyElf));
-        var character = this.CreateCharacter(FairyElfNumber);
-
-        this.InvokePlugIns(plugInManager, character);
-
-        Assert.That(character.Inventory!.Items.Single().Durability, Is.EqualTo(255));
+        Assert.That(character.LearnedSkills, Is.Empty);
     }
 
     private static PlugInManager CreatePlugInManager(params Type[] activePlugIns)

@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Web.Shared.Services;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
 using System.Reflection;
+using Microsoft.AspNetCore.Components;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
@@ -27,6 +28,7 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     private readonly IPersistenceContextProvider _persistenceContextProvider;
     private readonly PluginWriteOperations _operations;
     private readonly IToastService _toast;
+    private readonly NavigationManager _navigationManager;
 
     private Guid _pointFilter;
     private string _nameFilter = string.Empty;
@@ -41,8 +43,10 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     /// <param name="persistenceContextProvider">The persistence context provider.</param>
     /// <param name="operations">The shared authorized plugin operations.</param>
     /// <param name="toast">The error presentation service.</param>
-    public PlugInController(IDataSource<GameConfiguration> dataSource, IModalService modalService, IPersistenceContextProvider persistenceContextProvider, PluginWriteOperations operations, IToastService toast)
+    /// <param name="navigationManager">The navigation manager.</param>
+    public PlugInController(IDataSource<GameConfiguration> dataSource, IModalService modalService, IPersistenceContextProvider persistenceContextProvider, PluginWriteOperations operations, IToastService toast, NavigationManager navigationManager)
     {
+        this._navigationManager = navigationManager;
         this._dataSource = dataSource;
         this._modalService = modalService;
         this._persistenceContextProvider = persistenceContextProvider;
@@ -223,7 +227,7 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     }
 
     /// <summary>
-    /// Shows the custom plugin configuration in a modal dialog.
+    /// Shows the custom plugin configuration in a modal dialog, or navigates to the dedicated page of the plugin, if it has one.
     /// </summary>
     /// <param name="item">The item.</param>
     public async Task ShowPlugInConfigAsync(PlugInConfigurationViewItem item)
@@ -233,15 +237,16 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
             throw new ArgumentException($"{nameof(item.ConfigurationType)} must not be null.", nameof(item));
         }
 
-        var persisted = await this.GetPersistedConfigurationAsync(item).ConfigureAwait(true);
+        if (PlugInConfigurationPages.TryGetPage(item.TypeId, out var page))
+        {
+            this._navigationManager.NavigateTo(page);
+            return;
+        }
 
-        var referenceResolver = new ByDataSourceReferenceHandler(this._dataSource);
-
-        var configuration = persisted.GetConfiguration(item.ConfigurationType, referenceResolver)
-                            ?? Activator.CreateInstance(item.ConfigurationType);
+        var configuration = await this.LoadConfigurationAsync(item).ConfigureAwait(true);
         var parameters = new ModalParameters();
-        parameters.Add(nameof(ModalCreateNew<object>.Item), configuration!);
-        parameters.Add(nameof(ModalCreateNew<object>.PersistenceContext), await this._dataSource.GetContextAsync().ConfigureAwait(true));
+        parameters.Add(nameof(ModalCreateNew<object>.Item), configuration);
+        parameters.Add(nameof(ModalCreateNew<object>.PersistenceContext), await this.GetPersistenceContextAsync().ConfigureAwait(true));
         var options = new ModalOptions
         {
             DisableBackgroundCancel = true,
@@ -257,19 +262,85 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
         var result = await modal.Result.ConfigureAwait(false);
         if (!result.Cancelled)
         {
-            try
+            await this.SaveConfigurationAsync(item, configuration).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Gets the plug-in of the specified plug-in type.
+    /// </summary>
+    /// <param name="typeId">The identifier of the plug-in type, which is its <see cref="Type.GUID"/>.</param>
+    /// <returns>The plug-in view item, if the game configuration contains the plug-in.</returns>
+    public async Task<PlugInConfigurationViewItem?> GetByTypeIdAsync(Guid typeId)
+    {
+        try
+        {
+            var gameConfiguration = await this._dataSource.GetOwnerAsync(Guid.Empty).ConfigureAwait(true);
+            var plugInType = GetPluginTypes().FirstOrDefault(t => t.GUID == typeId);
+            var config = gameConfiguration.PlugInConfigurations.FirstOrDefault(c => c.TypeId == typeId);
+            if (config is not null && plugInType is not null)
             {
-                var serialized = new PlugInConfiguration();
-                serialized.SetConfiguration(configuration!, referenceResolver);
-                var json = serialized.CustomConfiguration ?? "{}";
-                var preview = await this._operations.ReplaceFromPanelAsync(item.TypeId, configuration!, json, false, null, default).ConfigureAwait(false);
-                await this._operations.ReplaceFromPanelAsync(item.TypeId, configuration!, json, true, preview["confirmationToken"]!.GetValue<string>(), default).ConfigureAwait(false);
-                this.DataChanged?.Invoke(this, EventArgs.Empty);
+                return BuildConfigurationDto(plugInType, gameConfiguration, config);
             }
-            catch (AdminOperationException exception)
-            {
-                this._toast.ShowError(exception.Message);
-            }
+        }
+        catch (NotImplementedException)
+        {
+            // Ignored.
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the persistence context of the game configuration, which is required for lookups of referenced objects.
+    /// </summary>
+    /// <returns>The persistence context.</returns>
+    public async Task<IContext> GetPersistenceContextAsync()
+    {
+        return await this._dataSource.GetContextAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Loads the persisted custom configuration of the plugin.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns>The deserialized configuration, or a new instance, if none was saved yet.</returns>
+    public async Task<object> LoadConfigurationAsync(PlugInConfigurationViewItem item)
+    {
+        if (item.ConfigurationType is null)
+        {
+            throw new ArgumentException($"{nameof(item.ConfigurationType)} must not be null.", nameof(item));
+        }
+
+        var persisted = await this.GetPersistedConfigurationAsync(item).ConfigureAwait(true);
+        var referenceResolver = new ByDataSourceReferenceHandler(this._dataSource);
+        return persisted.GetConfiguration(item.ConfigurationType, referenceResolver)
+               ?? Activator.CreateInstance(item.ConfigurationType)!;
+    }
+
+    /// <summary>
+    /// Saves the custom configuration of the plugin.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <param name="configuration">The configuration.</param>
+    /// <returns><c>true</c>, if it was saved; otherwise, <c>false</c>. The error is shown as toast.</returns>
+    public async Task<bool> SaveConfigurationAsync(PlugInConfigurationViewItem item, object configuration)
+    {
+        try
+        {
+            var referenceResolver = new ByDataSourceReferenceHandler(this._dataSource);
+            var serialized = new PlugInConfiguration();
+            serialized.SetConfiguration(configuration, referenceResolver);
+            var json = serialized.CustomConfiguration ?? "{}";
+            var preview = await this._operations.ReplaceFromPanelAsync(item.TypeId, configuration, json, false, null, default).ConfigureAwait(false);
+            await this._operations.ReplaceFromPanelAsync(item.TypeId, configuration, json, true, preview["confirmationToken"]!.GetValue<string>(), default).ConfigureAwait(false);
+            this.DataChanged?.Invoke(this, EventArgs.Empty);
+            return true;
+        }
+        catch (AdminOperationException exception)
+        {
+            this._toast.ShowError(exception.Message);
+            return false;
         }
     }
 
