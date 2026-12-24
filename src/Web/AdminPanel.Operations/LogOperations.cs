@@ -169,12 +169,16 @@ public sealed class LogOperations(LoggingConfigurationService logging, AdminLogA
         // together with its context, otherwise the context of a match could remain without it.
         void RemoveOldMatches()
         {
-            while (matchGroups.Count > 1 && count > limit)
+            // They're removed at once, because removing them one by one would move all following groups each time.
+            var removedGroups = 0;
+            while (removedGroups < matchGroups.Count - 1 && count > limit)
             {
-                count -= matchGroups[0].Lines.Count;
-                matchGroups.RemoveAt(0);
-                truncated = true;
+                count -= matchGroups[removedGroups].Lines.Count;
+                removedGroups++;
             }
+
+            matchGroups.RemoveRange(0, removedGroups);
+            truncated |= removedGroups > 0;
         }
 
         bool IsFull() => !query.NewestFirst && count >= limit;
