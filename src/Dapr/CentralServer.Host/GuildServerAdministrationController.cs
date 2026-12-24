@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.CentralServer.Host;
 
 using Microsoft.AspNetCore.Mvc;
+using MUnique.OpenMU.Dapr.Common;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.ServerClients;
 
@@ -14,6 +15,7 @@ using MUnique.OpenMU.ServerClients;
 /// <param name="guildServer">The guild server.</param>
 [ApiController]
 [Route(CentralServer.GuildServerAdministrationRoute)]
+[ServiceFilter(typeof(DaprAppTokenAuthorizationFilter))]
 public class GuildServerAdministrationController(IGuildServerAdministration guildServer) : ControllerBase
 {
     /// <summary>Changes the notice of a guild.</summary>
