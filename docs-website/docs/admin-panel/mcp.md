@@ -457,8 +457,9 @@ expose host details. A missing kind is not evidence that retrying is safe.
 
 Configuration tools require Administrator and explicitly enabled MCP writes.
 The read-only catalog also includes `rates_get`, `drops_explain`,
-`spawns_list`, `content_list` and `effect_times_list`. Every configuration
-write and offline character write uses two calls:
+`spawns_list`, `content_list`, `effect_times_list`, `item_sources`,
+`sources_search`, `source_items`, `recipes_list` and `warps_list`. Every
+configuration write and offline character write uses two calls:
 
 1. Call the tool with its proposed arguments and `apply: false` (the default).
    Inspect `change`, `affectedObjects`, and the restart guidance.
@@ -496,7 +497,10 @@ it does not restart servers automatically.
 | `effect_times_list`, `effect_times_set` | Inspect/switch which magic effects send their remaining time to the client |
 | `rates_get`, `rates_set` | Inspect/set experience and money rates |
 | `drops_explain`, `drops_update` | Inspect groups/change chances or add items |
-| `spawns_list`, `spawns_update` | Inspect/change monster spawn rectangles |
+| `item_sources`, `sources_search`, `source_items` | Find [where an item comes from](item-drops.md#item-sources), and what a source provides, with real chances |
+| `spawns_list`, `spawns_update` | Inspect/change monster spawn rectangles; areas where nothing can spawn are refused |
+| `recipes_list`, `recipes_update` | Inspect/change the price and success rate of [crafting recipes](game-configuration.md#crafting-recipes) |
+| `warps_list`, `warps_update` | Inspect/change the price and required level of warps |
 | `characters_update` | Change the level, points, stats, money and position of a character |
 | `characters_add_item`, `characters_add_items`, `characters_update_item` | Add one or several items, change the options of an item |
 | `characters_move`, `characters_rescue`, `characters_rename` | Move a character to a tile or a safe zone, rename it |
@@ -535,7 +539,9 @@ multiplier. Master experience and money are global. Money changes require one
 existing global `MoneyAmountRate` attribute; conflicting or missing definitions
 must be repaired in the panel. Drop chances live in individual drop groups,
 rather than a single server rate. `drops_explain` reports candidate group
-chances and conditions, not final per-item probabilities.
+chances and conditions, not final per-item probabilities; use `item_sources` or
+`source_items` for these. The preview of `drops_update` lists the monsters, maps,
+quests and events which it affects.
 
 Deletion refuses objects which own children or remain referenced by other
 configuration objects, and refuses binary or other fields outside the safe

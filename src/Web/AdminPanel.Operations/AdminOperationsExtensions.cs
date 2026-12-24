@@ -54,6 +54,9 @@ public static class AdminOperationsExtensions
         services.AddScoped<AdminOperationExecutor>();
         services.AddScoped<ServerWriteOperations>();
         services.AddScoped<GameChannelOperations>();
+        services.AddScoped<ItemSourceOperations>();
+        services.AddScoped<RecipeOperations>();
+        services.AddScoped<WarpOperations>();
         services.AddScoped<PlayerWriteOperations>();
         services.AddScoped<LiveGameOperations>();
         services.AddScoped<PluginAdminOperations>();

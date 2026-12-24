@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameLogic;
 
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.Drops;
 using Nito.AsyncEx;
 
 /// <summary>
@@ -17,13 +18,6 @@ public class DefaultDropGenerator : IDropGenerator
     /// The amount of money which is dropped at least, and added to the gained experience.
     /// </summary>
     private const int BaseMoneyDrop = 7;
-
-    /// <summary>
-    /// The maximum difference between the level of a monster and the drop level of a randomly
-    /// selected item, so that a monster doesn't drop items which are far below its level.
-    /// It doesn't apply to items which are configured explicitly in a drop item group.
-    /// </summary>
-    private const int DropLevelMaxGap = 12;
 
     private const int SkillDropChancePercent = 50;
 
@@ -262,38 +256,8 @@ public class DefaultDropGenerator : IDropGenerator
         return character.GetQuestDropItemGroups();
     }
 
-    private static bool IsGroupRelevant(MonsterDefinition monsterDefinition, DropItemGroup group)
-    {
-        if (group.MinimumMonsterLevel.HasValue && monsterDefinition[Stats.Level] < group.MinimumMonsterLevel)
-        {
-            return false;
-        }
-
-        if (group.MaximumMonsterLevel.HasValue && monsterDefinition[Stats.Level] > group.MaximumMonsterLevel)
-        {
-            return false;
-        }
-
-        if (group.Monster is { } monster && !monster.Equals(monsterDefinition))
-        {
-            return false;
-        }
-
-        return true;
-    }
-
     private static bool IsValidOptionLevelDrop(byte value)
         => value is >= MinItemOptionLevelDrop and <= MaxItemOptionLevelDrop;
-
-    private static bool CanDropAtMonsterLevel(ItemDefinition itemDefinition, int monsterLevel)
-    {
-        if (itemDefinition.DropLevel > monsterLevel)
-        {
-            return false;
-        }
-
-        return itemDefinition.MaximumDropLevel is not { } maxDropLevel || monsterLevel <= maxDropLevel;
-    }
 
     /// <summary>
     /// Gets the chance of a drop item group, raised by the item drop rate when it drops items.
@@ -315,12 +279,8 @@ public class DefaultDropGenerator : IDropGenerator
         this._maxItemOptionLevelDrop = IsValidOptionLevelDrop(this._configuration.MaximumItemOptionLevelDrop)
             ? this._configuration.MaximumItemOptionLevelDrop
             : DefaultMaxItemOptionLevelDrop;
-        this._droppableItems = this._configuration.Items.Where(i => i.DropsFromMonsters).ToList();
-        this._ancientItems = this._droppableItems.Where(
-            i => i.PossibleItemSetGroups.Any(
-                g => g.Options?.PossibleOptions.Any(
-                    o => object.Equals(o.OptionType, ItemOptionTypes.AncientOption)) ?? false))
-            .ToList();
+        this._droppableItems = DropRules.GetDroppableItems(this._configuration);
+        this._ancientItems = DropRules.GetAncientItems(this._droppableItems);
         Array.Clear(this._droppableItemsPerMonsterLevel);
         Array.Clear(this._droppableSocketItemsPerMonsterLevel);
     }
@@ -392,7 +352,7 @@ public class DefaultDropGenerator : IDropGenerator
     {
         foreach (var group in groups)
         {
-            if (monster is not null && !IsGroupRelevant(monster, group))
+            if (monster is not null && !DropRules.IsGroupRelevant(monster, group))
             {
                 continue;
             }
@@ -435,7 +395,9 @@ public class DefaultDropGenerator : IDropGenerator
         }
         else if (selectedGroup.ItemLevel is { } itemLevel)
         {
-            item.Level = itemLevel;
+            item.Level = selectedGroup.MaximumItemLevel is { } maximumLevel && maximumLevel > itemLevel
+                ? (byte)this._randomizer.NextInt(itemLevel, maximumLevel + 1)
+                : itemLevel;
         }
         else
         {
@@ -505,7 +467,7 @@ public class DefaultDropGenerator : IDropGenerator
     private void ApplyRandomAncientOption(Item item)
     {
         var ancientSet = item.Definition?.PossibleItemSetGroups
-            .Where(g => g!.Options?.PossibleOptions.Any(o => object.Equals(o.OptionType, ItemOptionTypes.AncientOption)) ?? false)
+            .Where(DropRules.HasAncientOption)
             .SelectRandom(this._randomizer);
         if (ancientSet is null)
         {
@@ -612,7 +574,7 @@ public class DefaultDropGenerator : IDropGenerator
         // range applies. The drop level gap is just for randomly selected items, see GetPossibleList.
         var monsterLevel = (int)monster[Stats.Level];
         var filteredPossibleItems = selectedGroup.PossibleItems!
-            .Where(it => CanDropAtMonsterLevel(it, monsterLevel))
+            .Where(it => DropRules.CanDropAtMonsterLevel(it, monsterLevel))
             .ToList();
 
         return this.GenerateItemDrop(selectedGroup, filteredPossibleItems);
@@ -695,10 +657,6 @@ public class DefaultDropGenerator : IDropGenerator
 
         var cache = isSocketItem ? this._droppableSocketItemsPerMonsterLevel : this._droppableItemsPerMonsterLevel;
         return cache[monsterLevel]
-            ??= (from it in this._droppableItems
-                 where CanDropAtMonsterLevel(it, monsterLevel)
-                       && (it.DropLevel > monsterLevel - DropLevelMaxGap)
-                       && (it.MaximumSockets > 0) == isSocketItem
-                 select it).ToList();
+            ??= DropRules.GetRandomItems(this._droppableItems, monsterLevel, isSocketItem);
     }
 }

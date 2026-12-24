@@ -1,0 +1,4 @@
+.drop-change-review {
+    max-height: 60vh;
+    overflow-y: auto;
+}

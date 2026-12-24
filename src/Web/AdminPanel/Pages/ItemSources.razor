@@ -1,0 +1,144 @@
+@page "/item-sources"
+
+@using MUnique.OpenMU.Persistence
+@using MUnique.OpenMU.Web.AdminPanel.Components.ItemDrops
+@using MUnique.OpenMU.Web.AdminPanel.Operations.Drops
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<PageTitle>OpenMU: @Resources.ItemSources</PageTitle>
+<Breadcrumb IsFirstFromRoot="true" Caption="@Resources.ItemSources" />
+
+<h1>@Resources.ItemSources</h1>
+<p class="text-muted">@Resources.ItemSourcesDescription</p>
+
+@if (this._finder is null)
+{
+    return;
+}
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link @(this.IsBySource ? null : "active")" href="item-sources">@Resources.ByItem</a></li>
+    <li class="nav-item"><a class="nav-link @(this.IsBySource ? "active" : null)" href="item-sources?view=source">@Resources.BySource</a></li>
+</ul>
+
+<div class="mb-3">
+    <SearchInput @bind-Value="this._filter" Placeholder="@(this.IsBySource ? Resources.SearchItemSource : Resources.SearchItem)" />
+</div>
+
+@if (!string.IsNullOrWhiteSpace(this._filter))
+{
+    <div class="list-group mb-4" id="matches">
+        @foreach (var (caption, details, link) in this.Matches)
+        {
+            <a class="list-group-item list-group-item-action py-1" href="@link" @onclick="() => this._filter = string.Empty">
+                <MarkedText Marked="@this._filter" Text="@caption" /> <small class="text-muted">@details</small>
+            </a>
+        }
+    </div>
+}
+
+@if (this._item is { } item)
+{
+    <h2 class="h4"><a href="@EditLink(typeof(MUnique.OpenMU.DataModel.Configuration.Items.ItemDefinition), item.GetId())">@item.Name.ToString()</a> <small class="text-muted">(@item.Group, @item.Number)</small></h2>
+    @if (this._sources.Count == 0)
+    {
+        <p>@Resources.NoItemSources</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle" id="sources">
+                <thead>
+                <tr>
+                    <th>@Resources.ItemSourceKind</th>
+                    <th>@Resources.ItemSource</th>
+                    <th>@Resources.Details</th>
+                    <th>@Resources.Level</th>
+                    <th title="@Resources.EffectiveChanceHint">@Resources.EffectiveChance</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var (source, content) in this._sources)
+                {
+                    <tr @key="(source, content)">
+                        <td>@GetCaption(source.Kind)</td>
+                        <td><a href="@SourceLink(source)">@source.Name</a></td>
+                        <td class="text-muted">@source.Details</td>
+                        <td>@content.Level</td>
+                        <td class="text-nowrap">@ChanceFormat.ToPercent(content.Chance) <small class="text-muted">@ChanceFormat.ToRatio(content.Chance)</small></td>
+                        <td><a href="@EditLink(source)">@Resources.Edit</a></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+}
+else if (this._source is { } source && this._content is { } content)
+{
+    <h2 class="h4">@source.Name <small class="text-muted">@source.Details – @GetCaption(source.Kind)</small></h2>
+    <p><a href="@EditLink(source)">@Resources.Edit</a></p>
+    @if (content.Chances is { } chances)
+    {
+        <h3 class="h5">@Resources.DropItemGroups</h3>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle" id="groups">
+                <thead>
+                <tr>
+                    <th>@Resources.Description</th>
+                    <th>@Resources.ItemType</th>
+                    <th title="@Resources.EffectiveChanceHint">@Resources.EffectiveChance</th>
+                    <th>@Resources.ChancePerRoll</th>
+                    <th>@Resources.DropRolls</th>
+                    <th>@Resources.Items</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var group in chances.Groups.Concat(chances.Ignored))
+                {
+                    <tr>
+                        <td>@group.Group.Description.ToString()</td>
+                        <td>@group.Group.ItemType</td>
+                        <td>@ChanceFormat.ToPercent(group.Chance)</td>
+                        <td>@ChanceFormat.ToPercent(group.ChancePerRoll)</td>
+                        <td>@group.Rolls</td>
+                        <td>@group.Items.Count</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        @if (chances.Ignored.Count > 0)
+        {
+            <p class="text-danger">@Resources.IgnoredDropGroupsHint</p>
+        }
+    }
+    else if (HasChances(source.Kind))
+    {
+        <p class="text-danger">@Resources.ChancesNotComputable</p>
+    }
+
+    <h3 class="h5">@Resources.Items</h3>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle" id="items">
+            <thead>
+            <tr>
+                <th>@Resources.Item</th>
+                <th>@Resources.Level</th>
+                <th title="@Resources.EffectiveChanceHint">@Resources.EffectiveChance</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var entry in content.Items)
+            {
+                <tr>
+                    <td><a href="@ItemLink(entry.Item)">@entry.Name</a></td>
+                    <td>@entry.Level</td>
+                    <td>@ChanceFormat.ToPercent(entry.Chance) <small class="text-muted">@ChanceFormat.ToRatio(entry.Chance)</small></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}

@@ -419,12 +419,37 @@ be limited to a range of ranked players and to a range of rank percentages
 four reward tiers: up to six players by rank, with more players by rank
 percentage, so that every ranked player gets a reward.
 
+## Crafting recipes
+
+**Navigation:** *Configuration → Crafting recipes* — route `/recipes`
+
+All crafting recipes of the NPCs with their price and success rate.
+Administrators can change both after a review. The other settings of a recipe,
+like the required items, are part of its NPC.
+
+![Crafting recipes](/img/admin-panel/recipes.png)
+
+The page also plans how many attempts a recipe needs. **Average attempts** is the
+average until the first success. For the number of attempts which succeed at
+least once with a certain probability, enter the **target probability**; the
+page shows the Zen for these attempts, too. It uses the base success rate,
+without items which increase it. For recipes whose rate depends on the price of
+the items, there is no plan.
+
+:::note[One percent more than configured]
+The game accepts rolls from 0 up to *and including* the success rate. So the real
+chance of a recipe with 50 % is 51 %, and 99 % always succeeds. The plan considers
+that.
+:::
+
 ## Warp list
 
-Route `edit-config-grid/…WarpInfo/`
+**Navigation:** *Configuration → Warp list* — route `/warps`
 
-The entries of the in-game warp list: index, name, target gate, level requirement,
-cost and requirements.
+The price and the required level of each warp of the in-game warp list, which
+administrators can change after a review. **All settings** opens the generic
+pages (`edit-config-grid/…WarpInfo/`), where you can also change the index, name,
+target gate and requirements, and add new warps.
 
 The [open source client](https://github.com/sven-n/MuMain) gets this list when a
 character enters the game and shows it in its warp window, so changes show up

@@ -769,4 +769,10 @@ Level: {2} - {3}</value>
   <data name="DeactivatePlugInQuestion" xml:space="preserve">
     <value>Do you want to deactivate the plugin "{0}"?</value>
   </data>
+  <data name="SpawnAreaNotUsable" xml:space="preserve">
+    <value>Nothing can spawn here. Monsters need walkable terrain outside of the safezone.</value>
+  </data>
+  <data name="SpawnAreaPartlyUsable" xml:space="preserve">
+    <value>{0} of {1} positions can be used. The others are blocked or in the safezone.</value>
+  </data>
 </root>

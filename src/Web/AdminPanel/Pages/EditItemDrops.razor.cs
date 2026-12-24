@@ -13,9 +13,12 @@ using Microsoft.JSInterop;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.Drops;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Components.ItemDrops;
+using MUnique.OpenMU.Web.AdminPanel.Operations.Drops;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 using MUnique.OpenMU.Web.Shared;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
@@ -27,6 +30,11 @@ using MUnique.OpenMU.Web.Shared.Services;
 /// </summary>
 public partial class EditItemDrops : ComponentBase, IAsyncDisposable
 {
+    /// <summary>
+    /// The most names which the confirmation lists; more are summarized.
+    /// </summary>
+    private const int MaximumListedNames = 15;
+
     private readonly AdditionSelection _addition = new();
     private readonly EditContext _additionEditContext;
 
@@ -41,6 +49,7 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
     private List<ItemDefinition> _items = [];
     private List<ItemOptionDefinition> _options = [];
     private Dictionary<DropItemGroup, string> _usages = [];
+    private Dictionary<DropItemGroup, DropGroupState> _savedStates = [];
 
     private string _filter = string.Empty;
     private bool _showOnlyDroppableItems;
@@ -329,6 +338,7 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
                 .OrderBy(o => o.Name.ValueInNeutralLanguage)
                 .ToList();
             this._usages = this.DetermineUsages(gameConfiguration);
+            this._savedStates = DropGroupState.CreateAll(gameConfiguration);
             this._gameConfiguration = gameConfiguration;
 
             await this.InvokeAsync(this.StateHasChanged).ConfigureAwait(true);
@@ -512,11 +522,21 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
             return;
         }
 
+        if (!await this.ConfirmImpactAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         try
         {
             if (this._persistenceContext is { } context)
             {
                 var success = await context.SaveChangesAsync().ConfigureAwait(true);
+                if (success)
+                {
+                    this._savedStates = DropGroupState.CreateAll(this._gameConfiguration!);
+                }
+
                 var text = success ? Resources.SavedChanges : Resources.NoChangesToSave;
                 this.ToastService.ShowSuccess(text);
             }
@@ -529,6 +549,71 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
         {
             this.Logger.LogError(ex, "An unexpected error occurred on save: {Message}", ex.Message);
             this.ToastService.ShowError(string.Format(Resources.UnexpectedErrorOccurred, ex.Message));
+        }
+    }
+
+    /// <summary>
+    /// Shows everything which is affected by the changed drop groups, before they are saved.
+    /// </summary>
+    /// <returns><c>true</c>, if the changes should be saved.</returns>
+    private async Task<bool> ConfirmImpactAsync()
+    {
+        if (this._gameConfiguration is not { } configuration)
+        {
+            return true;
+        }
+
+        var changes = DropGroupState.CreateAll(configuration)
+            .Where(entry => !this._savedStates.TryGetValue(entry.Key, out var saved) || !entry.Value.HasSameDrops(saved))
+            .Select(entry => (Group: entry.Key, Usage: this.GetImpact(entry.Key)))
+            .OrderByDescending(change => change.Usage.Monsters.Count)
+            .ToList();
+        if (changes.Count == 0)
+        {
+            return true;
+        }
+
+        var parameters = new ModalParameters();
+        parameters.Add(nameof(DropChangeReview.Changes), changes);
+        return (await this.ModalService.Show<DropChangeReview>(Resources.DropChangeReview, parameters).Result.ConfigureAwait(true)).Data is true;
+    }
+
+    /// <summary>
+    /// Finds out what is affected by a drop group, including the maps and monsters from which it was removed since it was loaded.
+    /// </summary>
+    private DropGroupUsage GetImpact(DropItemGroup group)
+    {
+        var usage = DropGroupUsageFinder.Find(this._gameConfiguration!, group);
+        if (!this._savedStates.TryGetValue(group, out var saved))
+        {
+            return usage;
+        }
+
+        return usage with
+        {
+            Maps = usage.Maps.Union(saved.Maps.Select(map => $"{map.Name}")).ToList(),
+            Monsters = usage.Monsters.Union(saved.Monsters.Select(monster => $"{monster.Designation}")).ToList(),
+        };
+    }
+
+    private async Task OnDeleteUnusedGroupsAsync()
+    {
+        var unused = DropGroupUsageFinder.FindUnused(this._gameConfiguration!);
+        if (unused.Count == 0)
+        {
+            this.ToastService.ShowInfo(Resources.NoUnusedDropGroups);
+            return;
+        }
+
+        var names = string.Join(", ", unused.Take(MaximumListedNames).Select(group => $"{group.Description}")) + (unused.Count > MaximumListedNames ? ", …" : string.Empty);
+        if (!await this.ModalService.ShowQuestionAsync(Resources.AreYouSure, string.Format(Resources.DeleteUnusedDropGroupsQuestion, unused.Count, names)).ConfigureAwait(true))
+        {
+            return;
+        }
+
+        foreach (var group in unused)
+        {
+            await this.DeleteGroupAsync(group).ConfigureAwait(true);
         }
     }
 
@@ -559,17 +644,7 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
 
             // Not every monster has a level attribute, e.g. destructibles.
             this.Level = (int)(monster.Attributes.FirstOrDefault(a => a.AttributeDefinition == Stats.Level)?.Value ?? 0);
-            var groups = monster.DropItemGroups.ToList();
-            if (monster.ObjectKind != NpcObjectKind.Destructible)
-            {
-                groups.AddRange(map.DropItemGroups.Where(this.IsRelevant).Except(groups));
-            }
-
-            if (monster.DropsNoZen)
-            {
-                groups.RemoveAll(group => group.ItemType == SpecialItemType.Money);
-            }
-
+            var groups = DropChanceCalculator.GetGroups(monster, map);
             this.Groups = groups.OrderByDescending(g => g.Chance).ToList();
             this.GuaranteedDrops = groups.Count(g => g.Chance >= 1.0);
             this.TotalChance = groups.Where(g => g.Chance < 1.0).Sum(g => g.Chance);
@@ -609,13 +684,6 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
         /// Gets the tooltip text which lists the groups with their chance.
         /// </summary>
         public string GroupsTooltip => string.Join(Environment.NewLine, this.Groups.Select(g => $"{g.Chance:P2} {g.Description}"));
-
-        private bool IsRelevant(DropItemGroup group)
-        {
-            return (group.MinimumMonsterLevel is not { } minimumLevel || this.Level >= minimumLevel)
-                   && (group.MaximumMonsterLevel is not { } maximumLevel || this.Level <= maximumLevel)
-                   && (group.Monster is null || group.Monster.Equals(this.Monster));
-        }
     }
 
     /// <summary>

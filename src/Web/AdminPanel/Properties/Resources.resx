@@ -3535,4 +3535,163 @@
   <data name="RestartAllGameServersQuestion" xml:space="preserve">
     <value>This disconnects all {0} players on all game servers. Do you want to proceed?</value>
   </data>
+  <data name="ItemSources" xml:space="preserve">
+    <value>Item sources</value>
+  </data>
+  <data name="ItemSourcesDescription" xml:space="preserve">
+    <value>Shows where an item comes from, and which items a monster, a box or an NPC provides. The chances are calculated by the rules of the drop generator, for the saved configuration. Drops of active quests and drop rate bonuses of a player are not included.</value>
+  </data>
+  <data name="ByItem" xml:space="preserve">
+    <value>By item</value>
+  </data>
+  <data name="BySource" xml:space="preserve">
+    <value>By source</value>
+  </data>
+  <data name="SearchItem" xml:space="preserve">
+    <value>Search an item...</value>
+  </data>
+  <data name="SearchItemSource" xml:space="preserve">
+    <value>Search a monster, map, box or NPC...</value>
+  </data>
+  <data name="NoItemSources" xml:space="preserve">
+    <value>Nothing provides this item.</value>
+  </data>
+  <data name="ItemSourceKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="ItemSource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="EffectiveChance" xml:space="preserve">
+    <value>Real chance</value>
+  </data>
+  <data name="EffectiveChanceHint" xml:space="preserve">
+    <value>The chance per kill, opened box or given reward that at least one drops.</value>
+  </data>
+  <data name="ChancePerRoll" xml:space="preserve">
+    <value>Chance per roll</value>
+  </data>
+  <data name="DropRolls" xml:space="preserve">
+    <value>Rolls</value>
+  </data>
+  <data name="IgnoredDropGroupsHint" xml:space="preserve">
+    <value>Groups with a real chance of 0 % never drop, because the other groups with a chance of 100 % use up all drops of the monster. Increase its maximum number of drops.</value>
+  </data>
+  <data name="ChancesNotComputable" xml:space="preserve">
+    <value>The chances can't be calculated, because a drop group has an invalid chance.</value>
+  </data>
+  <data name="ItemBox" xml:space="preserve">
+    <value>Box</value>
+  </data>
+  <data name="ItemBoxes" xml:space="preserve">
+    <value>Boxes</value>
+  </data>
+  <data name="Merchant" xml:space="preserve">
+    <value>Merchant</value>
+  </data>
+  <data name="CashShopSource" xml:space="preserve">
+    <value>Cash shop</value>
+  </data>
+  <data name="CraftingResult" xml:space="preserve">
+    <value>Crafting</value>
+  </data>
+  <data name="CraftingIngredient" xml:space="preserve">
+    <value>Ingredient</value>
+  </data>
+  <data name="QuestReward" xml:space="preserve">
+    <value>Quest reward</value>
+  </data>
+  <data name="MiniGameReward" xml:space="preserve">
+    <value>Event reward</value>
+  </data>
+  <data name="CraftingRecipes" xml:space="preserve">
+    <value>Crafting recipes</value>
+  </data>
+  <data name="CraftingRecipesDescription" xml:space="preserve">
+    <value>The price and the success rate of the recipes, and how many attempts they need. The planner uses the base rate, without items which increase it.</value>
+  </data>
+  <data name="Recipe" xml:space="preserve">
+    <value>Recipe</value>
+  </data>
+  <data name="RequiredItems" xml:space="preserve">
+    <value>Required items</value>
+  </data>
+  <data name="CraftingResults" xml:space="preserve">
+    <value>Results</value>
+  </data>
+  <data name="BasePriceZen" xml:space="preserve">
+    <value>Base price (Zen)</value>
+  </data>
+  <data name="BaseSuccessRate" xml:space="preserve">
+    <value>Base success rate</value>
+  </data>
+  <data name="BaseSuccessRateHint" xml:space="preserve">
+    <value>The game rolls a number from 0 to 99 and accepts it up to the success rate. So the real chance is one percent higher, and the planner considers that.</value>
+  </data>
+  <data name="RateByPrice" xml:space="preserve">
+    <value>By item price</value>
+  </data>
+  <data name="AverageAttempts" xml:space="preserve">
+    <value>Average attempts</value>
+  </data>
+  <data name="TargetProbability" xml:space="preserve">
+    <value>Target probability</value>
+  </data>
+  <data name="TargetProbabilityHint" xml:space="preserve">
+    <value>The probability with which the planned number of attempts succeeds at least once.</value>
+  </data>
+  <data name="AttemptsForTarget" xml:space="preserve">
+    <value>Attempts for {0} %</value>
+  </data>
+  <data name="CostsForTarget" xml:space="preserve">
+    <value>Zen for these attempts</value>
+  </data>
+  <data name="CostsForTargetHint" xml:space="preserve">
+    <value>Without the value of the required items.</value>
+  </data>
+  <data name="WarpsDescription" xml:space="preserve">
+    <value>The price and the required level of the warps in the warp list of the game (M key).</value>
+  </data>
+  <data name="PriceZen" xml:space="preserve">
+    <value>Price (Zen)</value>
+  </data>
+  <data name="RequiredLevel" xml:space="preserve">
+    <value>Required level</value>
+  </data>
+  <data name="NotSelectable" xml:space="preserve">
+    <value>Not selectable</value>
+  </data>
+  <data name="RealChance" xml:space="preserve">
+    <value>Real chance</value>
+  </data>
+  <data name="RealChanceHint" xml:space="preserve">
+    <value>The groups for the same source item level share one roll. If their chances add up to more than 100 %, the ones with the highest chance are selected less often.</value>
+  </data>
+  <data name="MaximumItemLevelHint" xml:space="preserve">
+    <value>If it's higher than the item level, the level of the dropped item is random between both. Not available for quests and events.</value>
+  </data>
+  <data name="ChangesAffect" xml:space="preserve">
+    <value>Changes affect</value>
+  </data>
+  <data name="NothingUsesDropGroup" xml:space="preserve">
+    <value>Nothing uses this drop group.</value>
+  </data>
+  <data name="DropChangeReview" xml:space="preserve">
+    <value>What do these changes affect?</value>
+  </data>
+  <data name="DropChangeReviewDescription" xml:space="preserve">
+    <value>You changed the following drop groups. Everything which uses them is affected.</value>
+  </data>
+  <data name="DeleteUnusedDropGroups" xml:space="preserve">
+    <value>Delete unused groups</value>
+  </data>
+  <data name="NoUnusedDropGroups" xml:space="preserve">
+    <value>There are no unused drop groups.</value>
+  </data>
+  <data name="DeleteUnusedDropGroupsQuestion" xml:space="preserve">
+    <value>Delete {0} drop groups which no map, monster, quest, event or plugin uses? Characters which have one of them assigned lose it. {1}</value>
+  </data>
+  <data name="AllWarpSettings" xml:space="preserve">
+    <value>All settings</value>
+  </data>
 </root>

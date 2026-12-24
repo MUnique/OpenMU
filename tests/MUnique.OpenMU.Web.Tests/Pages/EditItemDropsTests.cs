@@ -13,6 +13,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Web.AdminPanel.Components.ItemDrops;
 using MUnique.OpenMU.Web.AdminPanel.Pages;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
@@ -33,6 +34,10 @@ public class EditItemDropsTests
 
     private BasicModel.GameMapDefinition _map = null!;
 
+    private Mock<IContext> _persistenceContext = null!;
+
+    private Mock<IModalService> _modalService = null!;
+
     /// <summary>
     /// Sets up the page with one map.
     /// </summary>
@@ -46,11 +51,12 @@ public class EditItemDropsTests
         this._map = new BasicModel.GameMapDefinition { Id = Guid.NewGuid(), Number = 0, Name = "Lorencia" };
         configuration.Maps.Add(this._map);
 
-        var persistenceContext = new Mock<IContext>();
-        persistenceContext.Setup(c => c.CreateNew<DropItemGroup>(It.IsAny<object?[]>()))
+        this._modalService = new Mock<IModalService>();
+        this._persistenceContext = new Mock<IContext>();
+        this._persistenceContext.Setup(c => c.CreateNew<DropItemGroup>(It.IsAny<object?[]>()))
             .Returns(() => new BasicModel.DropItemGroup());
         var dataSource = new Mock<IDataSource<GameConfiguration>>();
-        dataSource.Setup(s => s.GetContextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(persistenceContext.Object);
+        dataSource.Setup(s => s.GetContextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(this._persistenceContext.Object);
         dataSource.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(configuration);
 
         this._context = new BunitContext();
@@ -58,7 +64,7 @@ public class EditItemDropsTests
         this._context.Services.Configure<RequestLocalizationOptions>(options => options.AddSupportedUICultures("en"));
         this._context.Services.AddSingleton(dataSource.Object);
         this._context.Services.AddSingleton(Mock.Of<IPersistenceContextProvider>());
-        this._context.Services.AddSingleton(Mock.Of<IModalService>());
+        this._context.Services.AddSingleton(this._modalService.Object);
         this._context.Services.AddSingleton(Mock.Of<IToastService>());
         this._context.Services.AddSingleton(Mock.Of<ILogger<EditItemDrops>>());
         this._context.Services.AddSingleton(new LoadingOverlayService());
@@ -97,5 +103,29 @@ public class EditItemDropsTests
         cut.WaitForAssertion(
             () => Assert.That(this._map.DropItemGroups, Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
+    }
+
+    /// <summary>
+    /// Before a changed drop group is saved, the page shows what it affects. Nothing is saved without the confirmation.
+    /// </summary>
+    /// <param name="isConfirmed">Whether the user confirms it.</param>
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ShowsImpactBeforeSaving(bool isConfirmed)
+    {
+        var reference = new Mock<IModalReference>();
+        reference.SetupGet(r => r.Result).Returns(Task.FromResult(ModalResult.Ok(isConfirmed)));
+        this._modalService.Setup(m => m.Show<DropChangeReview>(It.IsAny<string>(), It.IsAny<ModalParameters>())).Returns(reference.Object);
+        var cut = this._context.Render<EditItemDrops>();
+        cut.WaitForState(() => cut.Markup.Contains("Add drop item group"), TimeSpan.FromSeconds(10));
+
+        cut.FindAll("button").First(button => button.TextContent.Contains("Save")).Click();
+        cut.WaitForAssertion(() => this._persistenceContext.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once), TimeSpan.FromSeconds(10));
+        this._modalService.Verify(m => m.Show<DropChangeReview>(It.IsAny<string>(), It.IsAny<ModalParameters>()), Times.Never);
+
+        cut.FindAll("button").First(button => button.TextContent.Contains("Add drop item group")).Click();
+        cut.FindAll("button").First(button => button.TextContent.Contains("Save")).Click();
+        cut.WaitForAssertion(() => this._modalService.Verify(m => m.Show<DropChangeReview>(It.IsAny<string>(), It.IsAny<ModalParameters>()), Times.Once), TimeSpan.FromSeconds(10));
+        cut.WaitForAssertion(() => this._persistenceContext.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Exactly(isConfirmed ? 2 : 1)), TimeSpan.FromSeconds(10));
     }
 }
