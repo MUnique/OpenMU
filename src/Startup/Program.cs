@@ -426,6 +426,7 @@ internal sealed class Program : IDisposable
             .AddSingleton<Lazy<IPersistenceContextProvider>>(s => new(() => s.GetService<IMigratableDatabaseContextProvider>()!))
             .AddSingleton<ILoginServer, LoginServer>()
             .AddSingleton<IGuildServer, GuildServer>()
+            .AddSingleton<IGuildServerAdministration>(s => (GuildServer)s.GetRequiredService<IGuildServer>())
             .AddSingleton<IFriendServer, FriendServer>()
             .AddDiscordIntegration(builder.Configuration.GetSection(DiscordSettings.SectionName), () => ServerTimeZone)
             .AddSingleton<IGameEventListener, GameEventPlugInListener>()

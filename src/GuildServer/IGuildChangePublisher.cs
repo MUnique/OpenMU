@@ -32,6 +32,16 @@ public interface IGuildChangePublisher
     ValueTask AssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status);
 
     /// <summary>
+    /// Assigns a guild to a player and waits for the answer of its game server. It must not be called while a lock of
+    /// the guild server is held, because the game server may answer late or not at all.
+    /// </summary>
+    /// <param name="serverId">The server identifier.</param>
+    /// <param name="characterName">Name of the character.</param>
+    /// <param name="status">The status.</param>
+    /// <returns><c>false</c>, if the game server confirmed that it doesn't have this player; otherwise, <c>true</c>.</returns>
+    ValueTask<bool> TryAssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status);
+
+    /// <summary>
     /// Notifies game servers that an alliance was created (or a guild was added to an existing alliance).
     /// </summary>
     /// <param name="masterGuildId">The identifier of the alliance master guild.</param>

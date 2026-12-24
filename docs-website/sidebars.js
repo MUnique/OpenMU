@@ -43,6 +43,7 @@ const sidebars = {
         "admin-panel/servers",
         "admin-panel/accounts",
         "admin-panel/online-accounts",
+        "admin-panel/guilds",
         "admin-panel/game-configuration",
         "admin-panel/item-drops",
         "admin-panel/plugins",

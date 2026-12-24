@@ -98,7 +98,7 @@ public static class AdminMcpExtensions
             .WithTools<PluginOperationReadTools>();
         if (!options.ReadOnly)
         {
-            server.WithTools<AdminWriteTools>().WithTools<ConfigurationWriteTools>().WithTools<LiveGameWriteTools>().WithTools<CharacterWriteTools>().WithTools<PluginOperationWriteTools>();
+            server.WithTools<AdminWriteTools>().WithTools<ConfigurationWriteTools>().WithTools<LiveGameWriteTools>().WithTools<CharacterWriteTools>().WithTools<GuildWriteTools>().WithTools<PluginOperationWriteTools>();
         }
 
         server.WithRequestFilters(filters =>

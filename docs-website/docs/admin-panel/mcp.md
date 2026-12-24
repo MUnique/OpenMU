@@ -498,6 +498,8 @@ it does not restart servers automatically.
 | `characters_update` | Change the level, points, stats, money and position of a character |
 | `characters_add_item`, `characters_add_items`, `characters_update_item` | Add one or several items, change the options of an item |
 | `characters_move`, `characters_rescue`, `characters_rename` | Move a character to a tile or a safe zone, rename it |
+| `guilds_set_notice`, `guilds_add_member`, `guilds_remove_member`, `guilds_set_position`, `guilds_transfer_leadership` | Change the notice, members and leadership of a [guild](guilds.md) |
+| `guilds_join_alliance`, `guilds_leave_alliance`, `guilds_set_rivalry`, `guilds_disband` | Change alliances and rivalries, disband a guild (administrators only) |
 | `characters_reset_stats`, `characters_set_skill`, `characters_reset_master_skills` | Return stat points, learn/forget skills, reset the master skill tree |
 | `characters_set_quest_state`, `characters_evolve_class` | Change the state of a quest, evolve a character to its next class |
 | `audit_revert` | Preview restoration of a successful configuration change |
@@ -637,9 +639,10 @@ Disabled events are never force-started.
 
 In distributed deployments, each sidecar must use the unique app id
 `game-server-{GS_ID}`. The supplied Compose and Helm deployments configure this.
-The internal `/administration/*` routes also require the sidecar's
-`dapr-api-token` header. Configure the same `APP_API_TOKEN` on each game server
-and its sidecar; missing configuration disables these routes. Compose requires
+The internal `/administration/*` routes, and the `/guild-administration/*` routes
+of the central server, also require the sidecar's `dapr-api-token` header.
+Configure the same `APP_API_TOKEN` on each of these servers and its sidecar;
+missing configuration disables these routes. Compose requires
 `OPENMU_GAME_SERVER_APP_TOKEN` and binds game server HTTP ports to loopback.
 Helm creates a reusable random token Secret, or accepts `gameServer.appTokenSecret`
 with key `token`. Never put this token in agent prompts or client requests.

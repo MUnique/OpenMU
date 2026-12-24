@@ -397,17 +397,18 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
     }
 
     /// <inheritdoc />
-    public async ValueTask AssignGuildToPlayerAsync(string characterName, GuildMemberStatus guildStatus)
+    public async ValueTask<bool> AssignGuildToPlayerAsync(string characterName, GuildMemberStatus guildStatus)
     {
         var player = this._gameContext.GetPlayerByCharacterName(characterName);
         if (player is null)
         {
-            return;
+            return false;
         }
 
         player.GuildStatus = guildStatus;
         await player.ForEachWorldObserverAsync<IAssignPlayersToGuildPlugIn>(p => p.AssignPlayerToGuildAsync(player, true), true).ConfigureAwait(false);
         await this.Context.RegisterGuildMemberAsync(player).ConfigureAwait(false);
+        return true;
     }
 
     /// <inheritdoc />
@@ -467,8 +468,9 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
     /// <inheritdoc/>
     public async ValueTask GuildDeletedAsync(uint guildId)
     {
-        await this._gameContext.RemoveGuildAsync(guildId).ConfigureAwait(false);
+        // The guild has to be removed at last, because the context finds the online members by the guild.
         await this._gameContext.ForEachGuildPlayerAsync(guildId, p => this.RemovePlayerFromGuildAsync(p, false).AsTask()).ConfigureAwait(false);
+        await this._gameContext.RemoveGuildAsync(guildId).ConfigureAwait(false);
 
         //// todo: alliance things?
     }
