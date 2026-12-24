@@ -87,6 +87,23 @@ public sealed class CharacterOperationsTests
         Assert.That(new GameMapTerrain(character.CurrentMap!).WalkMap[character.PositionX, character.PositionY], Is.True);
     }
 
+    /// <summary>The fallback of the rescue is never a map of an event, because the game would refuse it.</summary>
+    [Test]
+    public async Task RescueNeverChoosesAnEventMapAsync()
+    {
+        var eventMaps = this._configuration.MiniGameDefinitions.Select(game => game.Entrance?.Map).OfType<GameMapDefinition>().ToHashSet();
+        var character = await this.GetCharacterAsync("test1Elf").ConfigureAwait(false);
+        var possible = this._configuration.Maps.Where(map => !eventMaps.Contains(map) && map.ExitGates.Any(gate => gate.IsSpawnGate)).ToList();
+        var last = possible.MaxBy(map => map.Number)!;
+        possible.ForEach(map => map.IsActive = map == last);
+        character.CurrentMap = eventMaps.First();
+        var place = (await this._reads.GetDetailsAsync("test1Elf", default).ConfigureAwait(false)).SafePlace!;
+        Assert.That(place.MapId, Is.EqualTo(last.GetId()));
+
+        last.IsActive = false;
+        Assert.That((await this._reads.GetDetailsAsync("test1Elf", default).ConfigureAwait(false)).SafePlace, Is.Null);
+    }
+
     /// <summary>The configured name rules and the uniqueness are checked before a character is renamed.</summary>
     [Test]
     public async Task RenameChecksTheNameAsync()
@@ -177,6 +194,30 @@ public sealed class CharacterOperationsTests
         }
     }
 
+    /// <summary>A master skill can require the skill of an equipped item, like in the game.</summary>
+    [Test]
+    public async Task SkillsOfEquippedItemsAreRequiredSkillsAsync()
+    {
+        const string name = "test400Dk";
+        var character = await this.GetCharacterAsync(name).ConfigureAwait(false);
+        character.LearnedSkills.Clear();
+        character.MasterLevelUpPoints = 100;
+        foreach (var equipped in character.Inventory!.Items.Where(entry => entry.ItemSlot < InventoryConstants.EquippableSlotsCount))
+        {
+            equipped.HasSkill = false;
+        }
+
+        var item = character.Inventory.Items.First(entry => entry.ItemSlot < InventoryConstants.EquippableSlotsCount && entry.Definition?.Skill is { } itemSkill && itemSkill.QualifiedCharacters.Contains(character.CharacterClass!));
+        var master = this._configuration.Skills.First(skill => skill.QualifiedCharacters.Contains(character.CharacterClass!) && skill.MasterDefinition is { Rank: 1 });
+        master.MasterDefinition!.RequiredMasterSkills.Clear();
+        master.MasterDefinition.RequiredMasterSkills.Add(item.Definition!.Skill!);
+        Assert.ThrowsAsync<AdminOperationException>(async () => await this._tasks.SetSkillAsync(name, master.GetId(), true, 1, false, null, default).ConfigureAwait(false));
+
+        item.HasSkill = true;
+        await ApplyAsync((apply, token) => this._tasks.SetSkillAsync(name, master.GetId(), true, 1, apply, token, default)).ConfigureAwait(false);
+        Assert.That(character.LearnedSkills.Any(entry => entry.Skill == master), Is.True);
+    }
+
     /// <summary>The state of a quest is set for its group; evolving the class adds the stats of the next class.</summary>
     [Test]
     public async Task QuestsAndClassAreChangedAsync()
@@ -253,6 +294,48 @@ public sealed class CharacterOperationsTests
                 Assert.That(copy.ItemOptions.Select(link => (link.ItemOption, link.Index)), Is.EquivalentTo(effective.Select(link => (link.ItemOption, link.Index))), $"{item}");
             }
         }
+    }
+
+    /// <summary>The socket bonus is kept until the first three sockets don't match it anymore.</summary>
+    [Test]
+    public async Task SocketBonusIsKeptWhileItsPatternMatchesAsync()
+    {
+        var existing = (await this.GetCharacterAsync("socketDk").ConfigureAwait(false)).Inventory!.Items.First(entry => entry.SocketCount == 5);
+        var options = existing.Definition!.PossibleItemOptions.SelectMany(definition => definition.PossibleOptions).ToList();
+        var item = new TemporaryItem { Definition = existing.Definition, SocketCount = 5 };
+        var isWeapon = options.Any(option => option.OptionType == ItemOptionTypes.SocketOption && option.SubOptionType == (int)SocketSubOptionType.Fire);
+        SocketSubOptionType[] pattern = isWeapon
+            ? [SocketSubOptionType.Fire, SocketSubOptionType.Lightning, SocketSubOptionType.Ice, SocketSubOptionType.Fire]
+            : [SocketSubOptionType.Water, SocketSubOptionType.Earth, SocketSubOptionType.Wind, SocketSubOptionType.Water];
+        for (var index = 0; index < pattern.Length; index++)
+        {
+            item.ItemOptions.Add(new ItemOptionLink { Index = index, Level = 1, ItemOption = options.Last(option => option.OptionType == ItemOptionTypes.SocketOption && option.SubOptionType == (int)pattern[index]) });
+        }
+
+        item.ItemOptions.Add(new ItemOptionLink { ItemOption = item.GetPossibleSocketBonusOption() });
+        Assert.That(HasBonus(), Is.True);
+
+        var sockets = item.ToSpecification().Sockets!;
+        await item.ApplyAsync(item.ToSpecification() with { Sockets = [sockets[0], sockets[1], sockets[2], null, null] }, () => new ItemOptionLink(), _ => ValueTask.CompletedTask).ConfigureAwait(false);
+        Assert.That(HasBonus(), Is.True);
+        await item.ApplyAsync(item.ToSpecification() with { Sockets = [sockets[0], null, sockets[2], null, null] }, () => new ItemOptionLink(), _ => ValueTask.CompletedTask).ConfigureAwait(false);
+        Assert.That(HasBonus(), Is.False);
+
+        bool HasBonus() => item.ItemOptions.Any(link => link.ItemOption?.OptionType == ItemOptionTypes.SocketBonusOption);
+    }
+
+    /// <summary>An excellent option which has no bit in the specification is kept.</summary>
+    [Test]
+    public async Task ExcellentOptionsWithoutBitAreKeptAsync()
+    {
+        var definition = this._configuration.Items.First(entry => entry is { Group: 8, Number: 0 });
+        var custom = new IncreasableItemOption { Number = 9, OptionType = ItemOptionTypes.Excellent };
+        var item = new TemporaryItem { Definition = definition };
+        item.ItemOptions.Add(new ItemOptionLink { ItemOption = custom });
+        var specification = item.ToSpecification();
+        Assert.That(specification.ExcellentOptions, Is.Zero);
+        await item.ApplyAsync(specification with { Level = 1 }, () => new ItemOptionLink(), _ => ValueTask.CompletedTask).ConfigureAwait(false);
+        Assert.That(item.ItemOptions.Single().ItemOption, Is.SameAs(custom));
     }
 
     /// <summary>The options of an item are replaced, but the ones which the editor doesn't know are kept.</summary>

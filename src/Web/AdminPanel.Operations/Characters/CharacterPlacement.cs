@@ -49,10 +49,12 @@ internal static class CharacterPlacement
     /// <returns>The map and coordinates, which are the same for each call; <c>null</c>, if there is no safe zone.</returns>
     internal static (GameMapDefinition Map, byte X, byte Y)? GetRescueTarget(GameConfiguration configuration, Character character)
     {
+        var fallbacks = configuration.Maps.OrderBy(candidate => candidate.Number).ThenBy(candidate => candidate.Discriminator);
         var candidates = new[] { character.CurrentMap?.SafezoneMap, character.CurrentMap, character.CharacterClass?.HomeMap }
+            .Concat(fallbacks)
             .Where(candidate => candidate is not null && IsPossibleMap(configuration, candidate))
             .ToArray();
-        if (configuration.GetActiveSpawnMap(candidates) is not { } map)
+        if (configuration.GetActiveSpawnMap(candidates) is not { } map || !IsPossibleMap(configuration, map))
         {
             return null;
         }
