@@ -551,13 +551,12 @@ report `revertAvailable: false`; their original values are never recorded.
 Offline character tools require Operator; privileged accounts require
 Administrator. `characters_update` accepts `level`, `masterLevel`, `resets`,
 `levelUpPoints`, `masterLevelUpPoints`, `strength`, `agility`, `vitality`,
-`energy`, `leadership`, `money`, `mapNumber`, `x`, and `y`. Level and master-level changes do not adjust experience or
-level-up points. Existing configured character attributes and limits are
-validated.
-`characters_add_item` creates one plain item, with its definition, level and a
-free rectangle in the base bag or vault. It does not add
-excellent/ancient/socket
-options or equip the item. Open an uninitialized bag/vault in game first.
+`energy`, `leadership`, `money`, `mapNumber`, `x`, and `y`. Level and
+master-level changes do not adjust experience or level-up points. Existing
+configured character attributes and limits are validated. `characters_add_item`
+creates one plain item, with its definition, level and a free rectangle in the
+base bag or vault. It does not add excellent/ancient/socket options or equip the
+item. Open an uninitialized bag/vault in game first.
 
 `characters_add_items` adds several items, together or not at all, with their
 excellent, ancient, harmony and socket options. `items_options` returns the
@@ -597,11 +596,12 @@ channel. These reads require Viewer and never include IP addresses or secrets.
 A character at character selection or in a map transition may temporarily be
 unavailable; wait and refresh.
 
-Operator can use `players_teleport`, `players_give_item`, `players_set_level` and
-`players_change_money` with writes enabled. They use the same preview/apply flow as offline character
-changes. Privileged accounts and GM characters require Administrator. Live
-changes run in the player's own persistence context, serialized with packet
-handlers and progress saves. They do not write a second offline copy.
+Operator can use `players_teleport`, `players_give_item`, `players_set_level`
+and `players_change_money` with writes enabled. They use the same preview/apply
+flow as offline character changes. Privileged accounts and GM characters require
+Administrator. Live changes run in the player's own persistence context,
+serialized with packet handlers and progress saves. They do not write a second
+offline copy.
 
 For example, preview a level change with:
 
@@ -617,11 +617,12 @@ refuses dead, teleporting or mini game participants. A cross-map teleport waits
 for the normal client map-load acknowledgment before the character is available
 again.
 
-`players_give_item` accepts an `item` object: `group`, `number`, `level`, `skill`,
-`luck`, `optionLevel`, `excellentOptions` (bit mask), `ancientSet`,
-`ancientBonusLevel`, `harmonyOption`, `harmonyLevel`, and `sockets`. Options must exist in the item definition. One persistent
-item is inserted into a free rectangle in the live bag; a full inventory is
-refused. It neither equips the item nor drops it on the ground.
+`players_give_item` accepts an `item` object: `group`, `number`, `level`,
+`skill`, `luck`, `optionLevel`, `excellentOptions` (bit mask), `ancientSet`,
+`ancientBonusLevel`, `harmonyOption`, `harmonyLevel`, and `sockets`. Options
+must exist in the item definition. One persistent item is inserted into a free
+rectangle in the live bag; a full inventory is refused. It neither equips the
+item nor drops it on the ground.
 
 `events_schedule` reads periodic mini game schedules and live enabled/active
 state and active participant count for `serverId`. `events_start` takes that id

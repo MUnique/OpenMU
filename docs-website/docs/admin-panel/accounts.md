@@ -143,7 +143,7 @@ history](logs-and-monitoring.md).
 
 | Tab | Tasks |
 | --- | --- |
-| Actions in the game | Only for players in the game: give an item, give or take Zen, teleport, set the level |
+| In the game | Only for players in the game: give an item, give or take Zen, teleport, set the level |
 | Position | **Rescue** the character to a safe zone with one click, or choose a map and click on a tile of its terrain |
 | Name and stats | Rename the character, change its level, points, stats and Zen, or return all spent stat points |
 | Skills | Learn and forget skills, set the level of master skills, reset the master skill tree |
@@ -153,9 +153,9 @@ history](logs-and-monitoring.md).
 
 Some rules apply to these tasks:
 
-* The character has to be **offline**, except for the actions in the game.
-  Its account can't log in while a change is being saved. **Disconnect** on the
-  page logs an online player out.
+* The character has to be **offline**, except for the tasks on the tab **In the
+  game**. Its account can't log in while a change is being saved. **Disconnect**
+  on the page logs an online player out.
 * A character can't be moved to a blocked tile, or to a map which it can't stay
   on, like the map of a mini game.
 * A new name has to match the **character name regex** and must not be in use.
