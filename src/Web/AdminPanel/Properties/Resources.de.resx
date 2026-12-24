@@ -3742,4 +3742,25 @@
   <data name="Characters" xml:space="preserve">
     <value>Charaktere</value>
   </data>
+  <data name="SessionEndsSoon" xml:space="preserve">
+    <value>Ihre Sitzung endet in {0} Min.</value>
+  </data>
+  <data name="SessionEndsSoonHint" xml:space="preserve">
+    <value>Bleiben Sie angemeldet, oder speichern Sie zuerst Ihre Änderungen.</value>
+  </data>
+  <data name="SessionEnded" xml:space="preserve">
+    <value>Ihre Sitzung ist abgelaufen.</value>
+  </data>
+  <data name="SessionEndedHint" xml:space="preserve">
+    <value>Sie können Ihre Änderungen auf dieser Seite noch speichern. Melden Sie sich wieder an, bevor Sie sie neu laden.</value>
+  </data>
+  <data name="SessionExtendFailed" xml:space="preserve">
+    <value>Die Sitzung konnte nicht verlängert werden. Bitte versuchen Sie es noch einmal.</value>
+  </data>
+  <data name="StaySignedIn" xml:space="preserve">
+    <value>Angemeldet bleiben</value>
+  </data>
+  <data name="SignInNewTab" xml:space="preserve">
+    <value>In neuem Tab anmelden</value>
+  </data>
 </root>

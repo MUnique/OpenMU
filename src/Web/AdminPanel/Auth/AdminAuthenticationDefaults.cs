@@ -40,6 +40,11 @@ public static class AdminAuthenticationDefaults
     public static string SignOutEndpointPath => "/auth/logout";
 
     /// <summary>
+    /// Gets the endpoint which tells how long the session lasts, and extends it with a POST request.
+    /// </summary>
+    public static string SessionEndpointPath => "/auth/session";
+
+    /// <summary>
     /// Gets the endpoint which answers the authentication requests of a reverse proxy.
     /// </summary>
     /// <seealso cref="ReverseProxyAuthenticationService"/>

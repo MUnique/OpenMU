@@ -37,6 +37,15 @@ don't lose what you had open.
 Check *Keep me signed in* to stay signed in after closing the browser. Without
 it, the session ends when the browser does.
 
+A session ends after eight hours without a request to the panel. You can change
+that with `AdminPanel:Auth:SessionTimeout`, e.g. `04:00:00`. Five minutes before
+the end, the panel shows a notice:
+
+![The notice before a session ends](/img/admin-panel/session-expiry.png)
+
+*Stay signed in* starts the time again. The page isn't left when the session
+ends, so you can still save your changes, and then sign in again in another tab.
+
 A session is only created once **everything** checked out, so an active session
 always means the second factor was used when your account has one.
 

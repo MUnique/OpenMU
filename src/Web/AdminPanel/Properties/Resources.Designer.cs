@@ -10330,6 +10330,51 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Your session has ended.
+        /// </summary>
+        public static string SessionEnded {
+            get {
+                return ResourceManager.GetString("SessionEnded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can still save your changes on this page. Sign in again before you reload it.
+        /// </summary>
+        public static string SessionEndedHint {
+            get {
+                return ResourceManager.GetString("SessionEndedHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your session ends in {0} min.
+        /// </summary>
+        public static string SessionEndsSoon {
+            get {
+                return ResourceManager.GetString("SessionEndsSoon", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stay signed in, or save your changes first.
+        /// </summary>
+        public static string SessionEndsSoonHint {
+            get {
+                return ResourceManager.GetString("SessionEndsSoonHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The session could not be extended. Please try again.
+        /// </summary>
+        public static string SessionExtendFailed {
+            get {
+                return ResourceManager.GetString("SessionExtendFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Running.
         /// </summary>
         public static string SessionIsRunning {
@@ -10501,6 +10546,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Sign in in a new tab.
+        /// </summary>
+        public static string SignInNewTab {
+            get {
+                return ResourceManager.GetString("SignInNewTab", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Size.
         /// </summary>
         public static string Size {
@@ -10623,6 +10677,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Status {
             get {
                 return ResourceManager.GetString("Status", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stay signed in.
+        /// </summary>
+        public static string StaySignedIn {
+            get {
+                return ResourceManager.GetString("StaySignedIn", resourceCulture);
             }
         }
         
