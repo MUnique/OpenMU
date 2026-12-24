@@ -22,8 +22,13 @@ public sealed class ItemBoxDroppedPlugIn : IItemDropPlugIn
     /// <inheritdoc />
     public async ValueTask HandleItemDropAsync(Player player, Item item, Point target, ItemDropArguments dropArgs)
     {
-        if (item.Definition!.DropItems.Count <= 0
-            || item.Definition!.DropItems.Where(di => di.SourceItemLevel == item.Level) is not { } itemDropGroups)
+        // The drop rules may be reloaded in the meantime, so we continue with a copy.
+        var itemDropGroups = DropRuleLock.Read(
+            player.GameContext.Configuration,
+            () => item.Definition!.DropItems.Count > 0
+                ? item.Definition.DropItems.Where(di => di.SourceItemLevel == item.Level).ToList()
+                : null);
+        if (itemDropGroups is null)
         {
             return;
         }

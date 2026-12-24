@@ -92,8 +92,9 @@ Players can enter a map which is only hosted by another game server, e.g. for an
 event. That's not possible between game servers with a different configuration,
 so reload and restart all game servers later if you use such maps.
 
-There, *Reload configuration* ends the process of the game server. Its container
-needs a restart policy, so that it's started again.
+In a distributed deployment, *Reload configuration* ends the process of the game
+server. Its container needs a restart policy, so that it's started again. That's
+why it's refused there while the game server is stopped.
 :::
 
 ### Removing a server
