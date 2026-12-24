@@ -2583,7 +2583,7 @@
     <value>Party damage is pooled</value>
   </data>
   <data name="InitialItemsPlugIn_Name" xml:space="preserve">
-    <value>Initial items (configurable)</value>
+    <value>Initial items</value>
   </data>
   <data name="InitialItemsPlugIn_Description" xml:space="preserve">
     <value>Adds the configured items to the inventory of newly created characters. The items can be added and removed in the configuration of this plug-in.</value>

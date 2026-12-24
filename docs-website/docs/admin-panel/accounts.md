@@ -79,7 +79,8 @@ a player creates in the game:
 * the active *Character created* [plugins](plugins.md) run, which give it e.g.
   the initial items and skills of its class, like a weapon or the arrows of an
   elf. These are the same plugins with the same configuration as in the game,
-  so deactivating one on the plugins page affects both.
+  so deactivating one on the plugins page affects both. The items can be
+  [configured](plugins.md#initial-items).
 
 The name has to match the **character name regex** of the
 [game configuration](game-configuration.md). The admin panel can create
