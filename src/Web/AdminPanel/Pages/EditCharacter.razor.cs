@@ -119,6 +119,11 @@ public partial class EditCharacter : ComponentBase
             this._character = await this.Characters.GetDetailsAsync(this.CharacterName, default).ConfigureAwait(true);
             this._error = null;
         }
+        catch (AdminResourceNotFoundException)
+        {
+            this._error = string.Format(Resources.CharacterNotFound, this.CharacterName);
+            return;
+        }
         catch (AdminOperationException ex)
         {
             this._error = ex.Message;

@@ -3298,4 +3298,7 @@
   <data name="ChangesClass" xml:space="preserve">
     <value>Klassenwechsel</value>
   </data>
+  <data name="CharacterNotFound" xml:space="preserve">
+    <value>Es gibt keinen Charakter mit dem Namen "{0}".</value>
+  </data>
 </root>

@@ -37,7 +37,7 @@ public static class ItemSpecificationExtensions
         var normal = GetLinks(item, ItemOptionTypes.Option).ToList();
         var normalLevel = normal.Any(l => l.ItemOption!.IsFixedOption())
             ? normal.Aggregate(0, (mask, l) => mask | l.ItemOption!.Number)
-            : normal.Select(l => Math.Max(l.Level, 1)).FirstOrDefault();
+            : normal.Select(GetEffectiveLevel).FirstOrDefault();
         return new ItemSpecification(
             definition.Group,
             definition.Number,
@@ -127,6 +127,12 @@ public static class ItemSpecificationExtensions
             item.Durability = wasUndamaged ? maximum : Math.Min(item.Durability, maximum);
         }
     }
+
+    /// <summary>Gets the level of an option link. A link of the level 0 has no effect, unless its option doesn't depend on the level.</summary>
+    /// <param name="link">The option link.</param>
+    /// <returns>The effective level.</returns>
+    private static int GetEffectiveLevel(ItemOptionLink link)
+        => link.ItemOption!.LevelDependentOptions.Any() ? link.Level : Math.Max(link.Level, 1);
 
     private static IEnumerable<ItemOptionLink> GetLinks(Item item, ItemOptionType type)
         => item.ItemOptions.Where(link => link.ItemOption?.OptionType == type);

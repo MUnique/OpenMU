@@ -2830,6 +2830,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to There is no character with the name "{0}".
+        /// </summary>
+        public static string CharacterNotFound {
+            get {
+                return ResourceManager.GetString("CharacterNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The character is on the map "{0}", which is inactive or belongs to an event. The game moves it away at the next login.
         /// </summary>
         public static string CharacterOnImpossibleMap {

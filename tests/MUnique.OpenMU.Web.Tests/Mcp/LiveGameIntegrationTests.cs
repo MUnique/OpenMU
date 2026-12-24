@@ -53,6 +53,7 @@ public sealed class LiveGameIntegrationTests
             .ReturnsAsync(new[] { this._player });
         this._live.Setup(s => s.GetEventsAsync(It.IsAny<CancellationToken>())).ReturnsAsync([new("BloodCastle", "Blood Castle", true, false, TimeSpan.FromMinutes(5))]);
         this._live.Setup(s => s.SetLevelAsync("Hero", this._player.CharacterId, It.IsAny<int>(), It.IsAny<bool>(), It.IsAny<CancellationToken>())).ReturnsAsync(GameServerAdminResult.Success);
+        this._live.Setup(s => s.ChangeMoneyAsync("Hero", this._player.CharacterId, It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(GameServerAdminResult.Success);
         this._live.Setup(s => s.TeleportAsync("Hero", this._player.CharacterId, It.IsAny<ushort>(), It.IsAny<byte>(), It.IsAny<byte>(), It.IsAny<CancellationToken>())).ReturnsAsync(GameServerAdminResult.Success);
         this._live.Setup(s => s.GiveItemAsync("Hero", this._player.CharacterId, It.IsAny<ItemSpecification>(), It.IsAny<CancellationToken>())).ReturnsAsync(GameServerAdminResult.Success);
         this._live.Setup(s => s.StartEventAsync("BloodCastle", false, It.IsAny<LiveEventInfo>(), It.IsAny<CancellationToken>())).ReturnsAsync(GameServerAdminResult.Success);
@@ -174,6 +175,21 @@ public sealed class LiveGameIntegrationTests
         Confirm(args, preview);
         Assert.That((await client.CallToolAsync("players_give_item", args).ConfigureAwait(false)).IsError, Is.Not.True);
         this._live.Verify(s => s.GiveItemAsync("Hero", this._player.CharacterId, item, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    /// <summary>Money is given to and taken from the live player.</summary>
+    /// <param name="amount">The amount of money.</param>
+    [TestCase(1000)]
+    [TestCase(-1000)]
+    public async Task MoneyUsesLiveChannelAsync(int amount)
+    {
+        await using var client = await this.AdminAsync().ConfigureAwait(false);
+        var args = new Dictionary<string, object?> { ["characterName"] = "Hero", ["amount"] = amount };
+        var preview = await client.CallToolAsync("players_change_money", args).ConfigureAwait(false);
+        Assert.That(preview.IsError, Is.Not.True, JsonSerializer.Serialize(preview));
+        Confirm(args, preview);
+        Assert.That((await client.CallToolAsync("players_change_money", args).ConfigureAwait(false)).IsError, Is.Not.True);
+        this._live.Verify(s => s.ChangeMoneyAsync("Hero", this._player.CharacterId, amount, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     /// <summary>An unavailable audit database prevents event starts.</summary>

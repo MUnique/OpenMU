@@ -126,6 +126,58 @@ maximum number of characters can't get another one.
 Everything else, e.g. the level, the stats or more items, can be edited on the
 edit page of the character afterwards.
 
+## Character page
+
+The character page has the common support tasks for one character. You get there
+with the name of the character on the *Online accounts* page, with the links
+below an account, or with **Character tasks** on the edit page of a character.
+It needs the **Operator** role. Characters of game masters and of accounts with
+a special state need the **Administrator** role.
+
+![The items of a character](/img/admin-panel/character-items.png)
+
+Every task first shows what it's going to change. Nothing is saved until you
+confirm that. Every applied task appears in the [audit
+history](logs-and-monitoring.md).
+
+| Tab | Tasks |
+| --- | --- |
+| Actions in the game | Only for players in the game: give an item, give or take Zen, teleport, set the level |
+| Position | **Rescue** the character to a safe zone with one click, or choose a map and click on a tile of its terrain |
+| Name and stats | Rename the character, change its level, points, stats and Zen, or return all spent stat points |
+| Skills | Learn and forget skills, set the level of master skills, reset the master skill tree |
+| Quests and class | Set the state of a quest, evolve the character to its next class |
+| Items | Change the level and options of an item, or add several items at once |
+| Ancient sets | Which pieces of each set are equipped, in the inventory, in the vault or missing |
+
+Some rules apply to these tasks:
+
+* The character has to be **offline**, except for the actions in the game.
+  Its account can't log in while a change is being saved. **Disconnect** on the
+  page logs an online player out.
+* A character can't be moved to a blocked tile, or to a map which it can't stay
+  on, like the map of a mini game.
+* A new name has to match the **character name regex** and must not be in use.
+  The guild list of a running server shows the new name of a guild member after
+  the next login of the character.
+* Learning a master skill costs master points, and needs the required skills and
+  the previous rank, like in the game. The edit page doesn't check this.
+* Changing the state of a quest neither gives its rewards nor takes them away.
+* Items are added all together or not at all: when the inventory or vault has
+  not enough space, nothing is added.
+* The preview of an item has the options which the item definition offers.
+  Options which the page can't edit, like the ones of wings, are kept.
+
+**Boxes and event items** offers the items which are hard to find by their name,
+because only their level tells them apart: the boxes (e.g. *Box of Kundun+3*),
+the tickets of the mini games and the *Symbols of Kundun*. Search for `kundun`
+and choose **Add all shown items to the list** to add all of them at once.
+
+![Ancient sets of a character](/img/admin-panel/character-ancient-sets.png)
+
+**Advanced editor** opens the edit page with all data of the character, which is
+described below.
+
 ### Editing skills and the master skill tree
 
 The **Learned Skills** of a character are split into two parts:
