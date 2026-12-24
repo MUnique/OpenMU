@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 {
     [DbContext(typeof(MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext))]
-    [Migration("20261220151215_PlugInData")]
+    [Migration("20261224125616_PlugInData")]
     partial class PlugInData
     {
         /// <inheritdoc />
@@ -2443,6 +2443,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<string>("ItemCraftingHandlerClassName")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<byte>("MaximumRunCount")
+                        .HasColumnType("smallint");
 
                     b.Property<Guid?>("MonsterDefinitionId")
                         .HasColumnType("uuid");
