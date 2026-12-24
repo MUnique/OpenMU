@@ -42,8 +42,6 @@ public partial class PacketDetail
 
     private PacketStructureInfo? _structure;
 
-    private string? _extractionError;
-
     /// <summary>
     /// Gets or sets the packet whose content should be shown.
     /// </summary>
@@ -61,6 +59,11 @@ public partial class PacketDetail
     /// </summary>
     [Parameter]
     public ClientVersion ClientVersion { get; set; }
+
+    /// <summary>
+    /// Gets or sets the error which occurred when the structure of the packet was extracted.
+    /// </summary>
+    private string? ExtractionError { get; set; }
 
     /// <inheritdoc />
     protected override void OnParametersSet()
@@ -80,7 +83,7 @@ public partial class PacketDetail
         this._analyzerOfStructure = this.Analyzer;
         this._versionOfStructure = this.ClientVersion;
         this._structure = null;
-        this._extractionError = null;
+        this.ExtractionError = null;
 
         if (this.Packet is not { } packet || this.Analyzer is not { } analyzer)
         {
@@ -93,7 +96,7 @@ public partial class PacketDetail
         }
         catch (Exception ex)
         {
-            this._extractionError = $"{ex.GetType().Name}: {ex.Message}";
+            this.ExtractionError = $"{ex.GetType().Name}: {ex.Message}";
         }
     }
 
@@ -195,6 +198,10 @@ public partial class PacketDetail
         else if (owner == HeaderOwner)
         {
             builder.AddAttribute(2, "class", "packet-header");
+        }
+        else
+        {
+            // Bytes which aren't covered by a field are shown without highlighting.
         }
 
         builder.AddContent(4, segment.AsString());
