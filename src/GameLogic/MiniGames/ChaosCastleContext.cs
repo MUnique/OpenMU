@@ -7,7 +7,6 @@ namespace MUnique.OpenMU.GameLogic.MiniGames;
 using System;
 using System.Collections.Concurrent;
 using System.Threading;
-using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.Pathfinding;
 using Nito.Disposables.Internals;
@@ -95,6 +94,7 @@ public sealed class ChaosCastleContext : MiniGameContext
         var identifier = new ItemIdentifier(definition.Number, definition.Group);
         if (identifier == ItemConstants.Uniria
             || identifier == ItemConstants.Dinorant
+            || identifier == ItemConstants.DarkHorse
             || identifier == ItemConstants.Fenrir
             || item.IsTransformationRing())
         {

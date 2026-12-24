@@ -50,6 +50,7 @@ public class Pets : InitializerBase
             2,
             LocalizedString.FromResource(() => ItemNames.HornOfUniria),
             25,
+            (Stats.IsMountEquipped, 1, AggregateType.AddRaw),
             (Stats.IsUniriaEquipped, 1, AggregateType.AddRaw),
             (Stats.MovementSpeed, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum),
             (Stats.MovementSpeedUnderwater, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum));

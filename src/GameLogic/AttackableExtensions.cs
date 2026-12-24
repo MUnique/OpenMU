@@ -10,6 +10,7 @@ using MUnique.OpenMU.DataModel.Attributes;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.CastleSiege.NPC;
 using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Pet;
@@ -304,7 +305,7 @@ public static class AttackableExtensions
 
             if (attackerPlayer!.CurrentMiniGame?.Definition.Type == MiniGameType.ChaosCastle)
             {
-                // In Chaos Castle PvP damage is halved (except for raven)
+                // In Chaos Castle PvP damage is halved
                 dmg /= 2;
             }
         }
@@ -732,6 +733,30 @@ public static class AttackableExtensions
             {
                 await movable.MoveAsync(new Point((byte)newX, (byte)newY)).ConfigureAwait(false);
             }
+        }
+    }
+
+    /// <summary>Moves the <paramref name="player"/> to the target when <see cref="Skill.MovesToTarget"/>.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="target">The target.</param>
+    /// <param name="skill">The skill.</param>
+    public static async ValueTask MoveBySkillAsync(this Player player, IAttackable target, Skill skill)
+    {
+        var newPoint = target.Position;
+        if (!skill.MovesTarget
+            || player.CurrentMiniGame?.Definition.Type == MiniGameType.BloodCastle
+            || target is CastleSiegeAttackableNpc or CastleSiegeLifeStone)
+        {
+            newPoint = target.Position.CalculateTargetPoint(target.GetDirectionTo(player));
+        }
+
+        if (player.CurrentMap is { } map
+            && newPoint.X < map.Terrain.WalkMap.GetLength(0)
+            && newPoint.Y < map.Terrain.WalkMap.GetLength(1)
+            && map.Terrain.WalkMap[newPoint.X, newPoint.Y]
+            && newPoint != player.Position)
+        {
+            await player.MoveAsync(newPoint).ConfigureAwait(false);
         }
     }
 

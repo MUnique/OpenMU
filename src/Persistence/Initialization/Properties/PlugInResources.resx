@@ -567,4 +567,10 @@
   <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
     <value>Updates elemental modifiers and movement settings for Rage Fighter skills and their master skills.</value>
   </data>
+  <data name="MountCastingUpdatePlugIn_Name" xml:space="preserve">
+    <value>Fix mount casting restrictions</value>
+  </data>
+  <data name="MountCastingUpdatePlugIn_Description" xml:space="preserve">
+    <value>Updates mount casting restrictions, skill flag requirements, and adds the mount-equipped state to mount items.</value>
+  </data>
 </root>

@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameServer.MessageHandler;
 
 using System.Runtime.InteropServices;
+using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
@@ -13,6 +14,7 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.HitHandlerPlugIn075_Name), Description = nameof(PlugInResources.HitHandlerPlugIn075_Description), ResourceType = typeof(PlugInResources))]
 [Guid("8C904AEB-1A8C-456D-9BC1-8CE44B8E3794")]
+[MaximumClient(0, 99, ClientLanguage.Invariant)]
 internal class HitHandlerPlugIn075 : HitHandlerPlugInBase
 {
     /// <inheritdoc/>

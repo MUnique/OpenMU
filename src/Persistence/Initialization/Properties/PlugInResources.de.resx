@@ -1121,4 +1121,10 @@
   <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
     <value>Aktualisiert Elementarmodifikatoren und Bewegungsoptionen für Rage-Fighter-Fähigkeiten und ihre Meisterfähigkeiten.</value>
   </data>
+  <data name="MountCastingUpdatePlugIn_Name" xml:space="preserve">
+    <value>Einschränkungen beim Zaubern auf Reittieren korrigieren</value>
+  </data>
+  <data name="MountCastingUpdatePlugIn_Description" xml:space="preserve">
+    <value>Aktualisiert die Einschränkungen beim Zaubern auf Reittieren und Fähigkeits-Flag-Anforderungen und fügt den Reittierstatus zu Reittiergegenständen hinzu.</value>
+  </data>
 </root>

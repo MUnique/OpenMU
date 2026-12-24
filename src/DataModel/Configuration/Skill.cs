@@ -257,9 +257,11 @@ public partial class Skill
 
     /// <summary>
     /// Gets or sets a value indicating whether the skill moves the attacker to the target.
+    /// Depending on <see cref="MovesTarget"/>, it either moves the attacker to the target's tile or to an adjacent tile based on <see cref="Direction"/>.
     /// </summary>
     /// <remarks>
-    /// Used by dark knight weapon skills, e.g. Slash. Used by rage fighter skills Killing Blow, Beast Uppercut, Chain Drive and Dragon Slasher.
+    /// Used by dark knight weapon skills, e.g. Slash, and Crescent Moon Slash (CS). Used by magic gladiator skill Spiral Slash (CS).
+    /// Used by rage fighter skills Killing Blow, Beast Uppercut, Chain Drive, Dragon Slasher, and Charge (CS).
     /// </remarks>
     public bool MovesToTarget { get; set; }
 
@@ -328,6 +330,11 @@ public partial class Skill
     /// Gets or sets the number of hits per attack.
     /// </summary>
     public short NumberOfHitsPerAttack { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the skill can be cast while equipping a mount.
+    /// </summary>
+    public bool IsCastableOnMount { get; set; } = true;
 
     /// <summary>
     /// Gets or sets a value indicating whether this skill is active in the game.

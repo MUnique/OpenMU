@@ -393,6 +393,7 @@ internal sealed class PlayerMapTransitions
         this.CommitGateCoordinates(gate, character);
         await this._movement.ResetMovementStateAsync().ConfigureAwait(false);
         this._summon.PlaceAtGate(gate);
+        await player.ResetPetBehaviorAsync().ConfigureAwait(false);
     }
 
     private void CommitGateCoordinates(ExitGate gate, Character character)

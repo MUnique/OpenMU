@@ -1590,6 +1590,12 @@ public class Stats
     public static AttributeDefinition IsDinorantEquipped { get; } = new(new Guid("C52B5CA4-34BA-4E31-963B-E37089671C37"), "Is Dinorant Equipped", string.Empty);
 
     /// <summary>
+    /// Gets the is mount equipped attribute definition.
+    /// </summary>
+    /// <remarks>Uniria, dinorant, horse and fenrir are mounts.</remarks>
+    public static AttributeDefinition IsMountEquipped { get; } = new(new Guid("9D7F2A5C-8E41-4B63-A2F9-1C5E8D6B3A74"), "Is Mount Equipped", string.Empty);
+
+    /// <summary>
     /// Gets the is imp equipped attribute definition.
     /// </summary>
     public static AttributeDefinition IsImpEquipped { get; } = new(new Guid("947DED52-3141-45AA-8D6E-F4C549ED5B36"), "Is Imp Equipped", string.Empty);

@@ -77,6 +77,7 @@ public class Pets : InitializerBase
             25,
             true,
             true,
+            (Stats.IsMountEquipped, 1, AggregateType.AddRaw),
             (Stats.IsUniriaEquipped, 1, AggregateType.AddRaw),
             (Stats.MovementSpeed, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum),
             (Stats.MovementSpeedUnderwater, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum));
@@ -91,6 +92,7 @@ public class Pets : InitializerBase
             110,
             false,
             true,
+            (Stats.IsMountEquipped, 1, AggregateType.AddRaw),
             (Stats.IsDinorantEquipped, 1, AggregateType.AddRaw),
             (Stats.CanFly, 1.0f, AggregateType.AddRaw),
             (Stats.MovementSpeed, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum),
@@ -110,6 +112,7 @@ public class Pets : InitializerBase
             218,
             false,
             false,
+            (Stats.IsMountEquipped, 1, AggregateType.AddRaw),
             (Stats.IsHorseEquipped, 1, AggregateType.AddRaw),
             (Stats.CanFly, 1.0f, AggregateType.AddRaw),
             (Stats.MovementSpeed, MovementSpeedConstants.HorseOrFenrirMovementSpeed, AggregateType.Maximum),
@@ -135,6 +138,7 @@ public class Pets : InitializerBase
             300,
             false,
             false,
+            (Stats.IsMountEquipped, 1, AggregateType.AddRaw),
             (Stats.CanFly, 1.0f, AggregateType.AddRaw),
             (Stats.MovementSpeed, MovementSpeedConstants.HorseOrFenrirMovementSpeed, AggregateType.Maximum),
             (Stats.MovementSpeedUnderwater, MovementSpeedConstants.HorseOrFenrirMovementSpeed, AggregateType.Maximum));

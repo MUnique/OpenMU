@@ -3250,6 +3250,7 @@ internal sealed class BasicModelConverter
         target.ExplosionSettings = (MUnique.OpenMU.DataModel.Configuration.SkillExplosionSettings)this.ConvertObject(source.ExplosionSettings)!;
         target.RageSettings = (MUnique.OpenMU.DataModel.Configuration.RageSkillSettings)this.ConvertObject(source.RageSettings)!;
         target.NumberOfHitsPerAttack = source.NumberOfHitsPerAttack;
+        target.IsCastableOnMount = source.IsCastableOnMount;
         target.IsActive = source.IsActive;
         target.IntroducedIn = source.IntroducedIn;
         return target;
