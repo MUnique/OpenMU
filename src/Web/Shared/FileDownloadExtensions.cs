@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.Web.Shared;
 
+using System.IO;
 using System.Text;
 using Microsoft.JSInterop;
 
@@ -25,8 +26,10 @@ public static class FileDownloadExtensions
         var module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", ModulePath).ConfigureAwait(true);
         await using (module.ConfigureAwait(true))
         {
+            // It's streamed in chunks, so that a large export doesn't have to fit into one message of the circuit.
             var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(content)).ToArray();
-            await module.InvokeVoidAsync("downloadFile", fileName, Convert.ToBase64String(bytes)).ConfigureAwait(true);
+            using var stream = new DotNetStreamReference(new MemoryStream(bytes));
+            await module.InvokeVoidAsync("downloadStream", fileName, stream).ConfigureAwait(true);
         }
     }
 }
