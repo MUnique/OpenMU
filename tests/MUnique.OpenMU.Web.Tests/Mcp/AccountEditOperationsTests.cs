@@ -229,7 +229,7 @@ public sealed class AccountEditOperationsTests
         var servers = new Mock<IServerProvider>();
         servers.SetupGet(s => s.Servers).Returns(new List<IManageableServer> { server.Object });
         var guard = new OfflineAccountGuard(new MUnique.OpenMU.LoginServer.LoginServer(), servers.Object, NullLogger<OfflineAccountGuard>.Instance);
-        var players = new PlayerWriteOperations(servers.Object, guard, Mock.Of<IPersistenceContextProvider>(), Mock.Of<IDataSource<GameConfiguration>>(), AdminOperationTestServices.CreateExecutor());
+        var players = new PlayerWriteOperations(servers.Object, guard, new AccountWriteOperations(Mock.Of<IPersistenceContextProvider>(), Mock.Of<IDataSource<GameConfiguration>>(), guard, AdminOperationTestServices.CreateExecutor()), AdminOperationTestServices.CreateExecutor());
         var result = await players.DisconnectAsync("tester", default).ConfigureAwait(false);
         Assert.That(result["disconnected"]!.GetValue<bool>(), Is.True);
         server.Verify(s => s.DisconnectAccountAsync("tester"), Times.Once);

@@ -112,6 +112,28 @@ public class Account
     public AccountState State { get; set; }
 
     /// <summary>
+    /// Gets or sets the UTC date and time until which a temporary ban is in effect.
+    /// </summary>
+    /// <remarks>
+    /// It only has a meaning when the <see cref="State"/> is <see cref="AccountState.TemporarilyBanned"/>.
+    /// Without a value, the temporary ban lasts until somebody lifts it.
+    /// </remarks>
+    [HiddenAtCreation]
+    public DateTime? BanUntil { get; set; }
+
+    /// <summary>
+    /// Gets or sets the reason of the current ban, for the administrators.
+    /// </summary>
+    [HiddenAtCreation]
+    public string? BanReason { get; set; }
+
+    /// <summary>
+    /// Gets or sets the name of the administrator, game master or system which issued the current ban.
+    /// </summary>
+    [HiddenAtCreation]
+    public string? BannedBy { get; set; }
+
+    /// <summary>
     /// Gets or sets the timezone of the player, difference to UTC.
     /// </summary>
     public short TimeZone { get; set; }

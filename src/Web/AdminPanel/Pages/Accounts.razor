@@ -13,6 +13,8 @@
 <Breadcrumb IsFirstFromRoot="true" Caption="@title" />
 <h1>@title</h1>
 
+<p><NavLink href="banned-accounts" class="btn btn-secondary btn-sm"><span class="oi oi-ban" aria-hidden="true"></span> @Resources.BannedAccounts</NavLink></p>
+
 <div class="table-responsive">
     <DataTable TItem=@Account>
         <TableHeader>
@@ -26,7 +28,7 @@
         </SearchHeader>
         <ItemTemplate Context="item">
             <td>@item.LoginName</td>
-            <td>@item.State.GetEnumCaption()</td>
+            <td>@MUnique.OpenMU.GameLogic.AccountBan.GetEffectiveState(item, DateTime.UtcNow).GetEnumCaption()</td>
             <td>@item.EMail</td>
             <td>
                 <AuthorizeView Policy="@AdminPolicies.Operator">

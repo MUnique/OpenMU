@@ -76,6 +76,15 @@
   <data name="Account_State_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Account_BanUntil_Caption" xml:space="preserve">
+    <value>封禁至</value>
+  </data>
+  <data name="Account_BanReason_Caption" xml:space="preserve">
+    <value>封禁原因</value>
+  </data>
+  <data name="Account_BannedBy_Caption" xml:space="preserve">
+    <value>封禁人</value>
+  </data>
   <data name="Account_TimeZone_Caption" xml:space="preserve">
     <value>时区偏移（小时）</value>
   </data>

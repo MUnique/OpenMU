@@ -99,16 +99,12 @@ public sealed class McpOperationsIntegrationTests
     {
         var server = this.InstallServer(4);
         server.Setup(s => s.DisconnectAccountAsync("tester")).ReturnsAsync(true);
-        server.Setup(s => s.BanPlayerAsync("Hero")).ReturnsAsync(true);
         await using var client = await this.AdminAsync().ConfigureAwait(false);
         var disconnected = await client.CallToolAsync("players_disconnect", new Dictionary<string, object?> { ["loginName"] = "tester" }).ConfigureAwait(false);
         Assert.That(disconnected.IsError, Is.Not.True);
-        var banned = await client.CallToolAsync("players_ban", new Dictionary<string, object?> { ["characterName"] = "Hero", ["reason"] = "Confirmed abuse" }).ConfigureAwait(false);
-        Assert.That(banned.IsError, Is.Not.True);
         server.Verify(s => s.DisconnectAccountAsync("tester"), Times.Once);
-        server.Verify(s => s.BanPlayerAsync("Hero"), Times.Once);
         var entries = (await this._audit.ReadAsync(0, 100).ConfigureAwait(false)).Items;
-        Assert.That(entries.Select(e => e.Operation), Is.EquivalentTo(new[] { "players_disconnect", "players_ban" }));
+        Assert.That(entries.Select(e => e.Operation), Is.EquivalentTo(new[] { "players_disconnect" }));
         Assert.That(entries.All(e => e.Outcome == "Succeeded"), Is.True);
         this.InstallServer(9);
         var unavailable = await client.CallToolAsync("players_disconnect", new Dictionary<string, object?> { ["loginName"] = "tester" }).ConfigureAwait(false);

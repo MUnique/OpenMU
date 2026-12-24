@@ -48,6 +48,70 @@ public sealed class OfflineAccountGuard(ILoginServer login, IServerProvider serv
         }
     }
 
+    /// <summary>Disconnects the account and waits until its game server saved it.</summary>
+    /// <param name="loginName">The exact login name.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><c>true</c>, if a game server held the account.</returns>
+    internal async ValueTask<bool> DisconnectAsync(string loginName, CancellationToken cancellationToken)
+    {
+        const int maximumAttempts = 40;
+        for (var attempt = 0; attempt < maximumAttempts; attempt++)
+        {
+            var (presence, serverId) = await this.GetHolderAsync(loginName, cancellationToken).ConfigureAwait(false);
+            if (presence == AccountPresence.Offline)
+            {
+                return attempt > 0;
+            }
+
+            if (presence == AccountPresence.Unavailable)
+            {
+                throw new AdminOperationException("A game server didn't answer whether it holds the account, so nothing was changed. Check server_overview and retry.", AdminOperationErrorKind.Unavailable);
+            }
+
+            if (attempt == 0)
+            {
+                var server = servers.Servers.OfType<IGameServer>().FirstOrDefault(s => s.Id == serverId)
+                    ?? throw new AdminOperationException("The owning game server is unavailable; no player operation was executed.", AdminOperationErrorKind.Unavailable);
+                await server.DisconnectAccountAsync(loginName).ConfigureAwait(false);
+            }
+
+            await Task.Delay(TimeSpan.FromMilliseconds(250), cancellationToken).ConfigureAwait(false);
+        }
+
+        throw new AdminOperationException("The player could not be disconnected in time. Refresh players_list and retry.");
+    }
+
+    /// <summary>Disconnects the account and runs an edit of its saved data before it can log in again.</summary>
+    /// <param name="loginName">The exact login name.</param>
+    /// <param name="action">The edit. It has to load the data itself.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><c>true</c>, if a game server held the account.</returns>
+    internal async ValueTask<bool> RunDisconnectedAsync(string loginName, Func<ValueTask> action, CancellationToken cancellationToken)
+    {
+        const int maximumAttempts = 3;
+        var wasHeld = false;
+        for (var attempt = 1; ; attempt++)
+        {
+            wasHeld |= await this.DisconnectAsync(loginName, cancellationToken).ConfigureAwait(false);
+            var isRunning = false;
+            try
+            {
+                return await this.RunReservedAsync(loginName, RunAsync, cancellationToken).ConfigureAwait(false);
+            }
+            catch (AdminOperationException) when (!isRunning && attempt < maximumAttempts)
+            {
+                // The player logged in again between the disconnect and the reservation.
+            }
+
+            async ValueTask<bool> RunAsync()
+            {
+                isRunning = true;
+                await action().ConfigureAwait(false);
+                return wasHeld;
+            }
+        }
+    }
+
     /// <summary>Requires that no game server holds the account, without reserving it.</summary>
     /// <param name="loginName">The exact login name.</param>
     /// <param name="cancellationToken">The cancellation token.</param>

@@ -82,6 +82,24 @@
   <data name="Account_State_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Account_BanUntil_Caption" xml:space="preserve">
+    <value>Banned Until</value>
+  </data>
+  <data name="Account_BanUntil_Description" xml:space="preserve">
+    <value>The end (UTC) of a temporary ban. After that, the account can log in again.</value>
+  </data>
+  <data name="Account_BanReason_Caption" xml:space="preserve">
+    <value>Ban Reason</value>
+  </data>
+  <data name="Account_BanReason_Description" xml:space="preserve">
+    <value>The reason of the ban.</value>
+  </data>
+  <data name="Account_BannedBy_Caption" xml:space="preserve">
+    <value>Banned By</value>
+  </data>
+  <data name="Account_BannedBy_Description" xml:space="preserve">
+    <value>The user who banned the account.</value>
+  </data>
   <data name="Account_TimeZone_Caption" xml:space="preserve">
     <value>Time Zone</value>
   </data>

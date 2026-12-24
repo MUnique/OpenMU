@@ -124,6 +124,28 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
     }
 
     /// <inheritdoc/>
+    public async ValueTask<DateTime?> GetAccountBanUntilAsync(string loginName, CancellationToken cancellationToken = default)
+    {
+        var accounts = await this.Provider.GetRepository<Account>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        return accounts.FirstOrDefault(a => a.LoginName == loginName)?.BanUntil;
+    }
+
+    /// <inheritdoc/>
+    public async ValueTask<(IReadOnlyList<DataModel.Entities.Account> Accounts, int Total)> GetBannedAccountsAsync(int offset, int limit, CancellationToken cancellationToken = default)
+    {
+        var now = DateTime.UtcNow;
+        var accounts = await this.Provider.GetRepository<Account>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        var matches = accounts
+            .Where(a => a.State == DataModel.Entities.AccountState.Banned
+                || (a.State == DataModel.Entities.AccountState.TemporarilyBanned && (a.BanUntil is null || a.BanUntil > now)))
+            .OrderBy(a => a.State == DataModel.Entities.AccountState.TemporarilyBanned ? 0 : 1)
+            .ThenBy(a => a.BanUntil ?? DateTime.MaxValue)
+            .ThenBy(a => a.LoginName, StringComparer.Ordinal)
+            .ToList();
+        return (matches.Skip(offset).Take(limit).ToList(), matches.Count);
+    }
+
+    /// <inheritdoc/>
     public async ValueTask<bool> CanSaveLetterAsync(Interfaces.LetterHeader letterHeader, CancellationToken cancellationToken = default)
     {
         return true;

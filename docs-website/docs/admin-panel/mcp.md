@@ -320,7 +320,7 @@ as the MCP authorization specification describes it:
 | Area | Tools |
 | --- | --- |
 | Server | `server_overview`, `server_statistics`, `diagnostics_check`, `server_start`, `server_stop`, `server_send_message` |
-| Accounts and characters | `accounts_search`, `accounts_get`, `characters_get`, `accounts_create`, `accounts_set_state`, `accounts_reset_password` |
+| Accounts and characters | `accounts_search`, `accounts_get`, `accounts_banned`, `characters_get`, `accounts_create`, `accounts_ban`, `accounts_unban`, `accounts_set_state`, `accounts_reset_password` |
 | Online players | `players_list`, `players_disconnect`, `players_ban` |
 | Guilds | `guilds_search`, `guilds_get` |
 | Mini games | `minigames_leaderboard` |
@@ -394,9 +394,11 @@ for `server_start` and `server_stop`. Remote listener commands may complete
 asynchronously; poll the overview for the resulting state. A broadcast is capped
 by `MaxBulkSize` (default 100 targets).
 
-`players_disconnect` takes an account login name. `players_ban` takes a live
-character name and a reason, and routes to its owning game server. Use
-`accounts_set_state` for offline accounts. State changes and password resets
+`players_disconnect` takes an account login name. `accounts_ban` takes a login
+name and `players_ban` a character name. Both need a reason, disconnect the
+player if necessary, and take an optional `until`, after which the ban ends on
+its own; without it, the ban is permanent. `accounts_banned` lists the bans with
+their reason, end and issuer. Unbanning, state changes and password resets
 refuse online accounts. Changes involving spectator or game master accounts
 require Administrator, including password resets. New accounts use the same
 validation as the public registration API and always start in the normal state.

@@ -94,6 +94,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The account is banned.
+        /// </summary>
+        public static string AccountBanned {
+            get {
+                return ResourceManager.GetString("AccountBanned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Nothing was saved, because the account changed since you opened it, e.g. because the player was in the game. Reload it and repeat your changes.
         /// </summary>
         public static string AccountChangedMeanwhile {
@@ -162,6 +171,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string AccountSecurity {
             get {
                 return ResourceManager.GetString("AccountSecurity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The ban is lifted.
+        /// </summary>
+        public static string AccountUnbanned {
+            get {
+                return ResourceManager.GetString("AccountUnbanned", resourceCulture);
             }
         }
         
@@ -747,6 +765,177 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string BackupImportSucceeded {
             get {
                 return ResourceManager.GetString("BackupImportSucceeded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ban.
+        /// </summary>
+        public static string Ban {
+            get {
+                return ResourceManager.GetString("Ban", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Custom end.
+        /// </summary>
+        public static string BanCustomEnd {
+            get {
+                return ResourceManager.GetString("BanCustomEnd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} days.
+        /// </summary>
+        public static string BanDays {
+            get {
+                return ResourceManager.GetString("BanDays", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A player who is online gets disconnected first. A temporary ban ends on its own.
+        /// </summary>
+        public static string BanDescription {
+            get {
+                return ResourceManager.GetString("BanDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Duration.
+        /// </summary>
+        public static string BanDuration {
+            get {
+                return ResourceManager.GetString("BanDuration", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The ban ends at {0} UTC.
+        /// </summary>
+        public static string BanEndsAt {
+            get {
+                return ResourceManager.GetString("BanEndsAt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The account is banned until somebody lifts the ban.
+        /// </summary>
+        public static string BanHasNoEnd {
+            get {
+                return ResourceManager.GetString("BanHasNoEnd", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} hours.
+        /// </summary>
+        public static string BanHours {
+            get {
+                return ResourceManager.GetString("BanHours", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Banned accounts.
+        /// </summary>
+        public static string BannedAccounts {
+            get {
+                return ResourceManager.GetString("BannedAccounts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Temporary bans come first, the next one to end on top.
+        /// </summary>
+        public static string BannedAccountsDescription {
+            get {
+                return ResourceManager.GetString("BannedAccountsDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Banned by.
+        /// </summary>
+        public static string BannedBy {
+            get {
+                return ResourceManager.GetString("BannedBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ban of {0}.
+        /// </summary>
+        public static string BanOf {
+            get {
+                return ResourceManager.GetString("BanOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} hour.
+        /// </summary>
+        public static string BanOneHour {
+            get {
+                return ResourceManager.GetString("BanOneHour", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Permanent.
+        /// </summary>
+        public static string BanPermanent {
+            get {
+                return ResourceManager.GetString("BanPermanent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ban account {0} permanently?.
+        /// </summary>
+        public static string BanPermanentlyQuestion {
+            get {
+                return ResourceManager.GetString("BanPermanentlyQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reason.
+        /// </summary>
+        public static string BanReason {
+            get {
+                return ResourceManager.GetString("BanReason", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter a reason.
+        /// </summary>
+        public static string BanReasonRequired {
+            get {
+                return ResourceManager.GetString("BanReasonRequired", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ban account {0} until {1} UTC?.
+        /// </summary>
+        public static string BanUntilQuestion {
+            get {
+                return ResourceManager.GetString("BanUntilQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Banned until (UTC).
+        /// </summary>
+        public static string BanUntilUtc {
+            get {
+                return ResourceManager.GetString("BanUntilUtc", resourceCulture);
             }
         }
         
@@ -6550,6 +6739,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to No account is banned.
+        /// </summary>
+        public static string NoBannedAccounts {
+            get {
+                return ResourceManager.GetString("NoBannedAccounts", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Quests.
         /// </summary>
         public static string Quests {
@@ -8400,6 +8598,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string TypeDoesNotSupportCloning {
             get {
                 return ResourceManager.GetString("TypeDoesNotSupportCloning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unban.
+        /// </summary>
+        public static string Unban {
+            get {
+                return ResourceManager.GetString("Unban", resourceCulture);
             }
         }
         

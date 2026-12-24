@@ -1,5 +1,66 @@
 [
   {
+    "Name": "accounts_ban",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "loginName": {
+          "description": "Exact account login name.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Mandatory reason, 1-1000 characters. It's stored on the account and audited.",
+          "type": "string"
+        },
+        "until": {
+          "description": "End of the ban as ISO 8601 timestamp with offset; omit it for a permanent ban.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
+        }
+      },
+      "required": [
+        "loginName",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "accounts_banned",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "description": "Number of rows to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum rows (1 to 100).",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
     "Name": "accounts_create",
     "InputSchema": {
       "type": "object",
@@ -171,6 +232,33 @@
       "title": null,
       "destructiveHint": true,
       "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "accounts_unban",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "loginName": {
+          "description": "Exact account login name.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Mandatory audit reason, 1-1000 characters.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loginName",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": false,
       "openWorldHint": false,
       "readOnlyHint": false
     }
@@ -1582,12 +1670,21 @@
       "type": "object",
       "properties": {
         "characterName": {
-          "description": "Exact live character name.",
+          "description": "Exact character name.",
           "type": "string"
         },
         "reason": {
-          "description": "Mandatory audit reason, 1-1000 characters.",
+          "description": "Mandatory reason, 1-1000 characters. It's stored on the account and audited.",
           "type": "string"
+        },
+        "until": {
+          "description": "End of the ban as ISO 8601 timestamp with offset; omit it for a permanent ban.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
         }
       },
       "required": [

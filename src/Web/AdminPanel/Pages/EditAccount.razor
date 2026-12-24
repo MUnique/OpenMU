@@ -32,6 +32,22 @@
     }
 }
 
+@if (this.BannedAccount is { } banned)
+{
+    <div class="alert alert-danger py-2" role="status">
+        @(banned.BanUntil is { } until ? string.Format(Resources.BanEndsAt, $"{until:yyyy-MM-dd HH:mm}") : Resources.BanHasNoEnd)
+        @if (!string.IsNullOrEmpty(banned.BanReason))
+        {
+            <span>@Resources.BanReason: @banned.BanReason.</span>
+        }
+        @if (!string.IsNullOrEmpty(banned.BannedBy))
+        {
+            <span>@Resources.BannedBy: @banned.BannedBy.</span>
+        }
+        <NavLink href="@($"accounts/{Uri.EscapeDataString(banned.LoginName)}/ban")" class="alert-link">@Resources.Edit</NavLink>
+    </div>
+}
+
 <EditShell Model="@this.Model" ModelType="@this.Type" PersistenceContext="@this.PersistenceContext" IsOwningContext="@this.IsOwningContext" DownloadMarkup="@this.DownloadMarkup" EditorsMarkup="@this.GetEditorsMarkup()">
     <CascadingValue Value="@this._saveHandler" IsFixed="true">
         <fieldset disabled="@(this.State?.Presence != AccountPresence.Offline)">
@@ -51,6 +67,7 @@
     private RenderFragment GetAccountActions(Account account) => @<text>
         @{ var loginName = Uri.EscapeDataString(account.LoginName); }
         <NavLink href="@($"accounts/{loginName}/links")" class="btn btn-secondary"><span class="oi oi-link-intact" aria-hidden="true"></span> @Resources.ExternalLinks</NavLink>
+        <NavLink href="@($"accounts/{loginName}/ban")" class="btn btn-secondary"><span class="oi oi-ban" aria-hidden="true"></span> @Resources.Ban</NavLink>
         <AuthorizeView Policy="@AdminPolicies.CashShop">
             <NavLink href="@($"accounts/{loginName}/cash-shop")" class="btn btn-secondary"><span class="oi oi-dollar" aria-hidden="true"></span> @Resources.CashShopCoins</NavLink>
         </AuthorizeView>

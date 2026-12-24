@@ -1,0 +1,58 @@
+@page "/accounts/{LoginName}/ban"
+@attribute [Authorize(Policy = AdminPolicies.Operator)]
+
+@using MUnique.OpenMU.DataModel.Entities
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+@{
+    var title = string.Format(Resources.BanOf, this.LoginName);
+}
+<PageTitle>OpenMU: @title</PageTitle>
+<Breadcrumb Caption="@title" />
+<h1>@title</h1>
+
+@if (this._error is { } error)
+{
+    <div class="alert alert-warning" role="alert">@error</div>
+}
+else if (this._account is null)
+{
+    <p>@Resources.Loading</p>
+}
+else
+{
+    <BanDetails State="@this._state" Ban="@this._account["ban"]" />
+
+    <EditForm Model="@this._input" OnValidSubmit="@this.OnBanAsync" class="mb-4">
+        <DataAnnotationsValidator />
+        <p class="text-muted">@Resources.BanDescription</p>
+        <div class="mb-3">
+            <label class="form-label" for="banDuration">@Resources.BanDuration</label>
+            <InputSelect id="banDuration" class="form-select w-auto" @bind-Value="this._input.Duration">
+                @foreach (var hours in PresetHours)
+                {
+                    <option value="@hours">@(hours < 48 ? string.Format(hours == 1 ? Resources.BanOneHour : Resources.BanHours, hours) : string.Format(Resources.BanDays, hours / 24))</option>
+                }
+                <option value="@CustomDuration">@Resources.BanCustomEnd</option>
+                <option value="@PermanentDuration">@Resources.BanPermanent</option>
+            </InputSelect>
+        </div>
+        @if (this._input.Duration == CustomDuration)
+        {
+            <div class="mb-3">
+                <label class="form-label" for="banUntil">@Resources.BanUntilUtc</label>
+                <InputDate id="banUntil" class="form-control w-auto" Type="InputDateType.DateTimeLocal" @bind-Value="this._input.Until" />
+            </div>
+        }
+        <div class="mb-3">
+            <label class="form-label" for="banReason">@Resources.BanReason</label>
+            <InputText id="banReason" class="form-control" @bind-Value="this._input.Reason" />
+        </div>
+        <ValidationSummary />
+        <button type="submit" class="btn btn-danger" disabled="@this._isProcessing"><span class="oi oi-ban" aria-hidden="true"></span> @Resources.Ban</button>
+        @if (MUnique.OpenMU.GameLogic.AccountBan.IsBan(this._state))
+        {
+            <button type="button" class="btn btn-secondary ms-1" disabled="@this._isProcessing" @onclick="@this.OnUnbanAsync"><span class="oi oi-check" aria-hidden="true"></span> @Resources.Unban</button>
+        }
+    </EditForm>
+}

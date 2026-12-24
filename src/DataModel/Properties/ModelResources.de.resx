@@ -48,6 +48,15 @@
   <data name="Account_State_Caption" xml:space="preserve">
     <value>Zustand</value>
   </data>
+  <data name="Account_BanUntil_Caption" xml:space="preserve">
+    <value>Gesperrt bis</value>
+  </data>
+  <data name="Account_BanReason_Caption" xml:space="preserve">
+    <value>Sperrgrund</value>
+  </data>
+  <data name="Account_BannedBy_Caption" xml:space="preserve">
+    <value>Gesperrt von</value>
+  </data>
   <data name="Account_TimeZone_Caption" xml:space="preserve">
     <value>Zeitzone</value>
   </data>

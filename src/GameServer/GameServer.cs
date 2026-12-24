@@ -387,7 +387,7 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
         var player = this._gameContext.GetPlayerByCharacterName(playerName);
         if (player?.Account is not null)
         {
-            player.Account.State = AccountState.TemporarilyBanned;
+            AccountBan.Set(player.Account, AccountState.TemporarilyBanned, null, null, null);
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.TemporaryBanByGameMaster)).ConfigureAwait(false);
             await player.DisconnectAsync().ConfigureAwait(false);
             return true;

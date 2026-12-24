@@ -2968,6 +2968,75 @@
   <data name="EditAccountDataOnAccountsPage" xml:space="preserve">
     <value>Accounts and characters can only be saved on their own edit page. Open it from the accounts page.</value>
   </data>
+  <data name="Ban" xml:space="preserve">
+    <value>Ban</value>
+  </data>
+  <data name="Unban" xml:space="preserve">
+    <value>Unban</value>
+  </data>
+  <data name="BanOf" xml:space="preserve">
+    <value>Ban of {0}</value>
+  </data>
+  <data name="BanDescription" xml:space="preserve">
+    <value>A player who is online gets disconnected first. A temporary ban ends on its own.</value>
+  </data>
+  <data name="BanDuration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="BanOneHour" xml:space="preserve">
+    <value>{0} hour</value>
+  </data>
+  <data name="BanHours" xml:space="preserve">
+    <value>{0} hours</value>
+  </data>
+  <data name="BanDays" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="BanCustomEnd" xml:space="preserve">
+    <value>Custom end</value>
+  </data>
+  <data name="BanPermanent" xml:space="preserve">
+    <value>Permanent</value>
+  </data>
+  <data name="BanUntilUtc" xml:space="preserve">
+    <value>Banned until (UTC)</value>
+  </data>
+  <data name="BanReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="BanReasonRequired" xml:space="preserve">
+    <value>Enter a reason.</value>
+  </data>
+  <data name="BannedBy" xml:space="preserve">
+    <value>Banned by</value>
+  </data>
+  <data name="BanEndsAt" xml:space="preserve">
+    <value>The ban ends at {0} UTC.</value>
+  </data>
+  <data name="BanHasNoEnd" xml:space="preserve">
+    <value>The account is banned until somebody lifts the ban.</value>
+  </data>
+  <data name="BanUntilQuestion" xml:space="preserve">
+    <value>Ban account {0} until {1} UTC?</value>
+  </data>
+  <data name="BanPermanentlyQuestion" xml:space="preserve">
+    <value>Ban account {0} permanently?</value>
+  </data>
+  <data name="AccountBanned" xml:space="preserve">
+    <value>The account is banned.</value>
+  </data>
+  <data name="AccountUnbanned" xml:space="preserve">
+    <value>The ban is lifted.</value>
+  </data>
+  <data name="BannedAccounts" xml:space="preserve">
+    <value>Banned accounts</value>
+  </data>
+  <data name="BannedAccountsDescription" xml:space="preserve">
+    <value>Temporary bans come first, the next one to end on top.</value>
+  </data>
+  <data name="NoBannedAccounts" xml:space="preserve">
+    <value>No account is banned.</value>
+  </data>
   <data name="InitialItemsPlugInNotFound" xml:space="preserve">
     <value>The plug-in for the initial items is not part of the game configuration.</value>
   </data>

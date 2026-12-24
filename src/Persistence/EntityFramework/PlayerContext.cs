@@ -202,6 +202,36 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<DateTime?> GetAccountBanUntilAsync(string loginName, CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using var scope = this.RepositoryProvider.ContextStack.UseContext(this);
+        return await this.Context.Set<Account>().AsNoTracking()
+            .Where(a => a.LoginName == loginName)
+            .Select(a => a.BanUntil)
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<(IReadOnlyList<DataModel.Entities.Account> Accounts, int Total)> GetBannedAccountsAsync(int offset, int limit, CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using var scope = this.RepositoryProvider.ContextStack.UseContext(this);
+        var now = DateTime.UtcNow;
+        var query = this.Context.Set<Account>().AsNoTracking()
+            .Where(a => a.State == DataModel.Entities.AccountState.Banned
+                || (a.State == DataModel.Entities.AccountState.TemporarilyBanned && (a.BanUntil == null || a.BanUntil > now)));
+        var total = await query.CountAsync(cancellationToken).ConfigureAwait(false);
+        var accounts = await query
+            .OrderBy(a => a.State == DataModel.Entities.AccountState.TemporarilyBanned ? 0 : 1)
+            .ThenBy(a => a.BanUntil == null)
+            .ThenBy(a => a.BanUntil)
+            .ThenBy(a => a.LoginName)
+            .Skip(offset).Take(limit).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return (accounts, total);
+    }
+
+    /// <inheritdoc />
     public async ValueTask<AccountStatistics> GetAccountStatisticsAsync(DateTime registeredSince, CancellationToken cancellationToken = default)
     {
         using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
@@ -210,8 +240,9 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
             var accounts = this.Context.Set<Account>().AsNoTracking().Where(a => !a.IsTemplate && !a.IsBot);
             var accountCount = await accounts.CountAsync(cancellationToken).ConfigureAwait(false);
             var newAccountCount = await accounts.CountAsync(a => a.RegistrationDate >= registeredSince, cancellationToken).ConfigureAwait(false);
+            var now = DateTime.UtcNow;
             var bannedAccountCount = await accounts
-                .CountAsync(a => a.State == DataModel.Entities.AccountState.Banned || a.State == DataModel.Entities.AccountState.TemporarilyBanned, cancellationToken)
+                .CountAsync(a => a.State == DataModel.Entities.AccountState.Banned || (a.State == DataModel.Entities.AccountState.TemporarilyBanned && (a.BanUntil == null || a.BanUntil > now)), cancellationToken)
                 .ConfigureAwait(false);
             var characterCount = await accounts.SelectMany(a => a.RawCharacters).CountAsync(cancellationToken).ConfigureAwait(false);
             return new AccountStatistics(accountCount, newAccountCount, bannedAccountCount, characterCount);
