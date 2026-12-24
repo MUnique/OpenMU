@@ -2830,4 +2830,22 @@
   <data name="AgentToolGroups" xml:space="preserve">
     <value>Erlaubte MCP-Tools</value>
   </data>
+  <data name="AccountIsOffline" xml:space="preserve">
+    <value>Der Account "{0}" ist offline. Er kann sich nicht einloggen, während die Änderungen gespeichert werden.</value>
+  </data>
+  <data name="AccountIsOnline" xml:space="preserve">
+    <value>Der Account "{0}" ist auf Server {1} online. Der Game Server hält seine Daten im Speicher und würde die Änderungen überschreiben, daher kann er hier nicht bearbeitet werden. Trenne zuerst die Verbindung des Spielers.</value>
+  </data>
+  <data name="AccountIsOfflineLeveling" xml:space="preserve">
+    <value>Ein Charakter des Accounts "{0}" levelt offline auf Server {1}. Der Game Server würde die Änderungen überschreiben, daher kann er hier nicht bearbeitet werden. Trenne zuerst die Verbindung.</value>
+  </data>
+  <data name="AccountIsUnavailable" xml:space="preserve">
+    <value>Der Account "{0}" kann gerade nicht bearbeitet werden: Eine andere Bearbeitung hat ihn reserviert oder sein Login-Status ist unbekannt. In einer verteilten Installation muss sich ein neuer Account zuerst einmal einloggen.</value>
+  </data>
+  <data name="AccountChangedMeanwhile" xml:space="preserve">
+    <value>Es wurde nichts gespeichert, weil sich der Account seit dem Öffnen geändert hat, z. B. weil der Spieler im Spiel war. Lade ihn neu und wiederhole die Änderungen.</value>
+  </data>
+  <data name="EditAccountDataOnAccountsPage" xml:space="preserve">
+    <value>Accounts und Charaktere können nur auf ihrer eigenen Bearbeitungsseite gespeichert werden. Öffne sie über die Account-Seite.</value>
+  </data>
 </root>

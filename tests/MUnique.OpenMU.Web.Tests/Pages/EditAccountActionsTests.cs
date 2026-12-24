@@ -6,21 +6,25 @@ namespace MUnique.OpenMU.Web.Tests.Pages;
 
 using System.Threading;
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.InMemory;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Operations;
 using MUnique.OpenMU.Web.AdminPanel.Pages;
 using MUnique.OpenMU.Web.Shared.Components.Form;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
 using MUnique.OpenMU.Web.Shared.Services;
 using MUnique.OpenMU.Web.Tests.AdminAuth;
+using MUnique.OpenMU.Web.Tests.Mcp;
 using MUnique.OpenMU.Web.Tests.NetworkAnalyzer;
 
 /// <summary>Tests the actions of an account in the footer of its edit page.</summary>
@@ -66,17 +70,26 @@ public sealed class EditAccountActionsTests
         configurations.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(new GameConfiguration());
         using IDataSource<Account> accounts = new AccountDataSource(NullLogger<AccountDataSource>.Instance, provider, configurations.Object);
 
+        var servers = new Mock<IServerProvider>();
+        servers.SetupGet(s => s.Servers).Returns(new List<IManageableServer>());
+
         await using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
         authorize(context);
         context.Services.AddSingleton<IPersistenceContextProvider>(provider);
         context.Services.AddSingleton(configurations.Object);
         context.Services.AddSingleton(accounts);
+        var executor = AdminOperationTestServices.CreateExecutor();
+        var guard = new OfflineAccountGuard(new MUnique.OpenMU.LoginServer.LoginServer(), servers.Object, NullLogger<OfflineAccountGuard>.Instance);
+        context.Services.AddSingleton(new AccountEditOperations(provider, configurations.Object, guard, executor));
+        context.Services.AddSingleton(new PlayerWriteOperations(servers.Object, guard, provider, configurations.Object, executor));
         context.Services.AddSingleton(Mock.Of<IToastService>());
         context.Services.AddSingleton<IModalService>(new TestModalService(true));
         context.Services.AddSingleton<LoadingOverlayService>();
         context.Services.AddSingleton<NavigationHistory>();
         context.Services.AddSingleton<IChangeNotificationService, ChangeNotificationService>();
         context.ComponentFactories.AddStub<AutoFields>();
+        context.Renderer.SetRendererInfo(new RendererInfo("Server", true));
 
         var page = context.Render<EditAccount>(p => p
             .Add(e => e.AccountId, accountId)

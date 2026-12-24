@@ -66,6 +66,12 @@ public partial class ItemTable<TItem>
     public IContext PersistenceContext { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the save handler of the edit page, if it doesn't allow saving directly through the <see cref="PersistenceContext"/>.
+    /// </summary>
+    [CascadingParameter]
+    public EditorSaveHandler? EditorSave { get; set; }
+
+    /// <summary>
     /// Gets the filtered list of items based on the current search term.
     /// </summary>
     private IEnumerable<TItem> FilteredItems
@@ -185,7 +191,7 @@ public partial class ItemTable<TItem>
         {
             this.Value ??= new List<TItem>();
             this.Value.Add(item);
-            await this.PersistenceContext.SaveChangesAsync().ConfigureAwait(false);
+            await this.SaveAsync().ConfigureAwait(false);
             await this.InvokeAsync(this.StateHasChanged).ConfigureAwait(false);
         }
     }
@@ -199,6 +205,18 @@ public partial class ItemTable<TItem>
             && this.PersistenceContext.IsSupporting(typeof(TItem)))
         {
             await this.PersistenceContext.DeleteAsync(item).ConfigureAwait(false);
+            await this.SaveAsync().ConfigureAwait(false);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (this.EditorSave is { } editorSave)
+        {
+            await editorSave.SaveAsync().ConfigureAwait(false);
+        }
+        else
+        {
             await this.PersistenceContext.SaveChangesAsync().ConfigureAwait(false);
         }
     }

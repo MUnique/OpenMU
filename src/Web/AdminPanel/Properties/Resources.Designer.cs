@@ -94,6 +94,51 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Nothing was saved, because the account changed since you opened it, e.g. because the player was in the game. Reload it and repeat your changes.
+        /// </summary>
+        public static string AccountChangedMeanwhile {
+            get {
+                return ResourceManager.GetString("AccountChangedMeanwhile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The account "{0}" is offline. It can't log in while your changes are being saved.
+        /// </summary>
+        public static string AccountIsOffline {
+            get {
+                return ResourceManager.GetString("AccountIsOffline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to A character of the account "{0}" is offline leveling on server {1}. The game server would overwrite your changes, so it can't be edited here. Disconnect it first.
+        /// </summary>
+        public static string AccountIsOfflineLeveling {
+            get {
+                return ResourceManager.GetString("AccountIsOfflineLeveling", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The account "{0}" is online on server {1}. The game server holds its data in memory and would overwrite your changes, so it can't be edited here. Disconnect the player first.
+        /// </summary>
+        public static string AccountIsOnline {
+            get {
+                return ResourceManager.GetString("AccountIsOnline", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The account "{0}" can't be edited right now: another edit has reserved it, or its login state is unknown. In a distributed deployment, a new account has to log in once first.
+        /// </summary>
+        public static string AccountIsUnavailable {
+            get {
+                return ResourceManager.GetString("AccountIsUnavailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Too many failed attempts. Please try again later..
         /// </summary>
         public static string AccountLockedOut {
@@ -4989,6 +5034,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Edit {
             get {
                 return ResourceManager.GetString("Edit", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accounts and characters can only be saved on their own edit page. Open it from the accounts page.
+        /// </summary>
+        public static string EditAccountDataOnAccountsPage {
+            get {
+                return ResourceManager.GetString("EditAccountDataOnAccountsPage", resourceCulture);
             }
         }
         

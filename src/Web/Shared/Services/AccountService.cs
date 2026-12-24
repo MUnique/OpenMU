@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Web.Shared.Services;
 
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
@@ -27,6 +28,7 @@ public class AccountService : IDataService<Account>, ISupportDataChangedNotifica
     private readonly IDataSource<Account> _dataSource;
     private readonly IModalService _modalService;
     private readonly Debouncer _debouncer = new(300);
+    private readonly SemaphoreSlim _loadLock = new(1, 1);
 
     private string _searchFilter = string.Empty;
 
@@ -84,8 +86,11 @@ public class AccountService : IDataService<Account>, ISupportDataChangedNotifica
     /// <returns>A slice of the account list, defined by an offset and a count.</returns>
     public async Task<List<Account>> GetAsync(int offset, int count)
     {
+        await this._loadLock.WaitAsync().ConfigureAwait(false);
         try
         {
+            // The context would return the accounts which it already tracks without the changes of other contexts, e.g. of the editor.
+            await this._dataSource.ForceDiscardChangesAsync().ConfigureAwait(false);
             var playerContext = (IPlayerContext)await this._dataSource.GetContextAsync().ConfigureAwait(false);
             var filter = this.SearchFilter.Trim();
             if (string.IsNullOrWhiteSpace(filter))
@@ -105,6 +110,10 @@ public class AccountService : IDataService<Account>, ISupportDataChangedNotifica
         catch
         {
             return new List<Account>();
+        }
+        finally
+        {
+            this._loadLock.Release();
         }
     }
 
@@ -164,6 +173,7 @@ public class AccountService : IDataService<Account>, ISupportDataChangedNotifica
     public void Dispose()
     {
         this._debouncer.Dispose();
+        this._loadLock.Dispose();
     }
 
     private Task RaiseDataChangedAsync()

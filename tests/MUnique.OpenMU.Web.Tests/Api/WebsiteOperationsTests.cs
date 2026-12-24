@@ -528,7 +528,7 @@ public class WebsiteOperationsTests
         var configurations = new Mock<IDataSource<GameConfiguration>>();
         configurations.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(gameConfiguration);
         var executor = AdminOperationTestServices.CreateExecutor("api", actor: () => actor);
-        var accounts = new AccountWriteOperations(persistence, configurations.Object, Mock.Of<ILoginServer>(), executor);
+        var accounts = new AccountWriteOperations(persistence, configurations.Object, new OfflineAccountGuard(Mock.Of<ILoginServer>(), Mock.Of<IServerProvider>(), NullLogger<OfflineAccountGuard>.Instance), executor);
         var miniGames = new MiniGameReadOperations(persistence, configurations.Object);
         var loginServer = new Mock<ILoginServer>();
         loginServer.Setup(l => l.GetSnapshotAsync()).ReturnsAsync(new Dictionary<string, byte>());
