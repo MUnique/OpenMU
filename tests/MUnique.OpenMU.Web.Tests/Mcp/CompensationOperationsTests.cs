@@ -73,6 +73,34 @@ public sealed class CompensationOperationsTests
         Assert.That(await this._operations.GetCampaignsAsync(default).ConfigureAwait(false), Is.Empty);
     }
 
+    /// <summary>Bots and templates don't get a gift, although their characters can be in the game.</summary>
+    /// <param name="isTemplate">If set to <c>true</c>, the account is a template; otherwise, it's a bot.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task BotsAndTemplatesAreLeftOutAsync(bool isTemplate)
+    {
+        using var context = this._persistence.CreateNewPlayerContext(this._configuration);
+        var account = (await context.GetAccountByLoginNameAsync("test3").ConfigureAwait(false))!;
+        (account.IsBot, account.IsTemplate) = (!isTemplate, isTemplate);
+        await context.SaveChangesAsync().ConfigureAwait(false);
+        try
+        {
+            this._live.Setup(s => s.GetPlayerSnapshotAsync(It.IsAny<CancellationToken>())).ReturnsAsync(new[] { "test3Dk", "test1Dk" }
+                .Select(name => new LivePlayerInfo(Guid.NewGuid(), name[..5], name, 0, 0, 0, 1, 0, null, false)).ToList());
+            Assert.That(await this._operations.GetOnlineCharactersAsync(default).ConfigureAwait(false), Is.EqualTo(new[] { "test1Dk" }));
+            foreach (var request in new[] { CreateRequest("bots", Zen, "test3Dk"), CreateRequest("bots", Zen, "test3") with { AreLoginNames = true } })
+            {
+                var preview = await this._operations.SendAsync(request, false, null, default).ConfigureAwait(false);
+                Assert.That(preview.Recipients.Single().Status, Is.EqualTo(CompensationStatus.NotFound));
+            }
+        }
+        finally
+        {
+            (account.IsBot, account.IsTemplate) = (false, false);
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+    }
+
     /// <summary>Repeating a campaign, also with other cases of its name, only serves those who didn't get the gift yet.</summary>
     [Test]
     public async Task RepeatedCampaignOnlyServesMissingRecipientsAsync()

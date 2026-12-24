@@ -375,7 +375,7 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
             .GetAllAsync(cancellationToken)
             .ConfigureAwait(false);
         var nameSet = names.ToHashSet(StringComparer.OrdinalIgnoreCase);
-        return accounts.SelectMany(account => areLoginNames
+        return accounts.Where(account => !account.IsBot && !account.IsTemplate).SelectMany(account => areLoginNames
                 ? account.Characters.DefaultIfEmpty().Where(_ => nameSet.Contains(account.LoginName)).Select(character => Create(account, character))
                 : account.Characters.Where(character => nameSet.Contains(character.Name)).Select(character => Create(account, character)))
             .ToList();
