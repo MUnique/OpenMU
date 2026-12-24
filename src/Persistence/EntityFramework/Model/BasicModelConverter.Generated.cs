@@ -1915,6 +1915,7 @@ internal sealed class BasicModelConverter
         target.Name = source.Name;
         target.ItemCraftingHandlerClassName = source.ItemCraftingHandlerClassName;
         target.IntroducedIn = source.IntroducedIn;
+        target.MaximumRunCount = source.MaximumRunCount;
         target.SimpleCraftingSettings = (MUnique.OpenMU.DataModel.Configuration.ItemCrafting.SimpleCraftingSettings)this.ConvertObject(source.SimpleCraftingSettings)!;
         return target;
     }

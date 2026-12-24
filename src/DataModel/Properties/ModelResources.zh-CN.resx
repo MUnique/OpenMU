@@ -2236,6 +2236,12 @@
   <data name="ItemCrafting_ItemCraftingHandlerClassName_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="ItemCrafting_MaximumRunCount_Caption" xml:space="preserve">
+    <value>最大执行次数</value>
+  </data>
+  <data name="ItemCrafting_MaximumRunCount_Description" xml:space="preserve">
+    <value>一次可以执行该合成的次数，对话框中需放入所有次数的物品。只有发送次数的客户端才能执行多次。执行多次还需要使用普通的简单合成处理器（不设置处理器类名），结果不修改引用的物品且不是从多个结果中随机选择一个，并且每个所需物品在成功和失败时都会消失；否则该合成只执行一次。</value>
+  </data>
   <data name="ItemCrafting_SimpleCraftingSettings_Caption" xml:space="preserve">
     <value>简单合成设置</value>
   </data>

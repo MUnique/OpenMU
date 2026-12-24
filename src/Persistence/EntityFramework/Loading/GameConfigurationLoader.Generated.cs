@@ -72,7 +72,7 @@ internal sealed partial class GameConfigurationLoader
         "select \"Id\", \"AttackDelay\", \"AttackRange\", \"AttackSkillId\", \"Attribute\", \"Designation\", \"DropsNoZen\", \"GameConfigurationId\", \"IntelligenceTypeName\", \"IntroducedIn\", \"IsActive\", \"MerchantStoreId\", \"MoveDelay\", \"MoveRange\", \"NpcWindow\", \"Number\", \"NumberOfMaximumItemDrops\", \"ObjectKind\", \"RespawnDelay\", \"ViewRange\" from config.\"MonsterDefinition\"",
         "select \"Id\", \"AttributeDefinitionId\", \"MonsterDefinitionId\", \"Value\" from config.\"MonsterAttribute\"",
         "select \"Id\", \"MagicEffectDefinitionId\", \"MaximumLevel\", \"MinimumLevel\", \"MonsterDefinitionId\" from config.\"Buff\"",
-        "select \"Id\", \"IntroducedIn\", \"ItemCraftingHandlerClassName\", \"MonsterDefinitionId\", \"Name\", \"Number\", \"SimpleCraftingSettingsId\" from config.\"ItemCrafting\"",
+        "select \"Id\", \"IntroducedIn\", \"ItemCraftingHandlerClassName\", \"MaximumRunCount\", \"MonsterDefinitionId\", \"Name\", \"Number\", \"SimpleCraftingSettingsId\" from config.\"ItemCrafting\"",
         "select \"Id\", \"MaximumSuccessPercent\", \"Money\", \"MoneyPerFinalSuccessPercentage\", \"MultipleAllowed\", \"NpcPriceDivisor\", \"ResultItemExcellentOptionChance\", \"ResultItemExcellentOptionCountTableId\", \"ResultItemLevelTableId\", \"ResultItemLuckOptionChance\", \"ResultItemMaxExcOptionCount\", \"ResultItemSelect\", \"ResultItemSkillChance\", \"ResultItemSocketCountTableId\", \"SuccessPercent\", \"SuccessPercentageAdditionForAncientItem\", \"SuccessPercentageAdditionForExcellentItem\", \"SuccessPercentageAdditionForGuardianItem\", \"SuccessPercentageAdditionForLuck\", \"SuccessPercentageAdditionForSocketItem\" from config.\"SimpleCraftingSettings\"",
         "select \"Id\", \"AddPercentage\", \"FailResult\", \"LevelAfterFail\", \"MaximumAmount\", \"MaximumItemLevel\", \"MinimumAmount\", \"MinimumItemLevel\", \"NpcPriceDivisor\", \"Reference\", \"SimpleCraftingSettingsId\", \"SuccessResult\" from config.\"ItemCraftingRequiredItem\"",
         "select \"Id\", \"AddLevel\", \"Durability\", \"ExcellentOptionChance\", \"ItemDefinitionId\", \"RandomMaximumLevel\", \"RandomMinimumLevel\", \"Reference\", \"SimpleCraftingSettingsId\" from config.\"ItemCraftingResultItem\"",
@@ -1461,11 +1461,12 @@ internal sealed partial class GameConfigurationLoader
             entity.Id = reader.GetGuid(0);
             entity.IntroducedIn = (global::MUnique.OpenMU.DataModel.Configuration.GameVersion)reader.GetInt32(1);
             entity.ItemCraftingHandlerClassName = reader.GetString(2);
-            entity.Name = reader.IsDBNull(4) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(4));
-            entity.Number = reader.GetInt16(5);
-            if (!reader.IsDBNull(6)) { entity.SimpleCraftingSettingsId = reader.GetGuid(6); }
+            entity.MaximumRunCount = (global::System.Byte)reader.GetInt16(3);
+            entity.Name = reader.IsDBNull(5) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(5));
+            entity.Number = reader.GetInt16(6);
+            if (!reader.IsDBNull(7)) { entity.SimpleCraftingSettingsId = reader.GetGuid(7); }
             this._ItemCrafting[entity.Id] = entity;
-            this._ItemCraftingRows.Add((entity, reader.IsDBNull(6) ? null : reader.GetGuid(6), reader.IsDBNull(3) ? null : reader.GetGuid(3)));
+            this._ItemCraftingRows.Add((entity, reader.IsDBNull(7) ? null : reader.GetGuid(7), reader.IsDBNull(4) ? null : reader.GetGuid(4)));
         }
     }
 

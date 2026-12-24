@@ -24064,7 +24064,7 @@ public readonly struct ItemCraftingPreviewExtended
     /// <summary>
     /// Gets the initial length of this data packet. When the size is dynamic, this value may be bigger than actually needed.
     /// </summary>
-    public static int Length => 14;
+    public static int Length => 15;
 
     /// <summary>
     /// Gets the header of this packet.
@@ -24081,7 +24081,7 @@ public readonly struct ItemCraftingPreviewExtended
     }
 
     /// <summary>
-    /// Gets or sets the success rate in percent, including the crafting bonus of the character.
+    /// Gets or sets the lowest success rate in percent of the runs, including the crafting bonus of the character.
     /// </summary>
     public byte SuccessRate
     {
@@ -24090,7 +24090,7 @@ public readonly struct ItemCraftingPreviewExtended
     }
 
     /// <summary>
-    /// Gets or sets the price in zen, without the tax of the chaos machine.
+    /// Gets or sets the price in zen of all runs, without the tax of the chaos machine.
     /// </summary>
     public uint Price
     {
@@ -24105,6 +24105,15 @@ public readonly struct ItemCraftingPreviewExtended
     {
         get => ReadUInt16LittleEndian(this._data.Span[12..]);
         set => WriteUInt16LittleEndian(this._data.Span[12..], value);
+    }
+
+    /// <summary>
+    /// Gets or sets how many times the crafting can be executed with the items. The price is the one of all runs. 0, if the items don't match any crafting.
+    /// </summary>
+    public byte RunCount
+    {
+        get => this._data.Span[14];
+        set => this._data.Span[14] = value;
     }
 
     /// <summary>
