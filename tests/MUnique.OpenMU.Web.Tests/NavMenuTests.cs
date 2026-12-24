@@ -35,8 +35,9 @@ public class NavMenuTests
     [Test]
     public async Task RendersAfterServicesAreDisposed()
     {
-        using var context = CreateContext(AdminPolicies.Administrator);
-        var menu = context.Render<NavMenu>();
+        var loadingIsHeld = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var context = CreateContext(loadingIsHeld, AdminPolicies.Administrator);
+        var menu = await RenderMenuAsync(context, loadingIsHeld).ConfigureAwait(false);
         Assert.That(menu.FindAll("a[href='network-analyzer']"), Has.Count.EqualTo(1));
 
         context.Services.Dispose();
@@ -54,9 +55,9 @@ public class NavMenuTests
     [Test]
     public async Task SystemAndInspectPagesAreGrouped()
     {
-        using var context = CreateContext(AdminPolicies.Administrator);
-        var menu = context.Render<NavMenu>();
-        menu.WaitForState(() => menu.FindAll("a.nav-link[href='setup']").Count == 1);
+        var loadingIsHeld = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var context = CreateContext(loadingIsHeld, AdminPolicies.Administrator);
+        var menu = await RenderMenuAsync(context, loadingIsHeld).ConfigureAwait(false);
 
         var groups = menu.FindAll("li.dropdown");
         var system = groups[0];
@@ -80,7 +81,21 @@ public class NavMenuTests
         Assert.That(menu.FindAll("li.dropdown > div.show"), Has.Count.EqualTo(2));
     }
 
-    private static BunitContext CreateContext(params string[] policies)
+    /// <summary>
+    /// Renders the menu and waits until its background loading is held by <see cref="CreateContext"/>.
+    /// Otherwise, the menu could render again while a test disposes the services or clicks on an element.
+    /// </summary>
+    /// <param name="context">The context.</param>
+    /// <param name="loadingIsHeld">The source which is completed when the loading is held.</param>
+    /// <returns>The menu, which doesn't render anymore on its own.</returns>
+    private static async Task<IRenderedComponent<NavMenu>> RenderMenuAsync(BunitContext context, TaskCompletionSource loadingIsHeld)
+    {
+        var menu = context.Render<NavMenu>();
+        await loadingIsHeld.Task.WaitAsync(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+        return menu;
+    }
+
+    private static BunitContext CreateContext(TaskCompletionSource loadingIsHeld, params string[] policies)
     {
         var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
@@ -90,7 +105,11 @@ public class NavMenuTests
         authorization.SetPolicies(policies);
 
         var contextProvider = new Mock<IMigratableDatabaseContextProvider>();
-        contextProvider.Setup(p => p.CanConnectToDatabaseAsync(It.IsAny<CancellationToken>())).ReturnsAsync(false);
+
+        // The menu has rendered the start of the loading before it connects to the database, and it never gets an answer.
+        contextProvider.Setup(p => p.CanConnectToDatabaseAsync(It.IsAny<CancellationToken>()))
+            .Callback(() => loadingIsHeld.TrySetResult())
+            .Returns(new TaskCompletionSource<bool>().Task);
         var plugInManager = new PlugInManager(null, NullLoggerFactory.Instance, null, null);
 
         context.Services.AddSingleton(contextProvider.Object);
