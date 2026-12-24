@@ -12,7 +12,12 @@ using MUnique.OpenMU.Interfaces;
 public sealed partial class GameServerClient : IGameServerAdministration
 {
     /// <summary>Gets the unique Dapr app identifier used for confirmed live administration.</summary>
-    public string AdministrationAppId => $"game-server-{this.Id}";
+    public string AdministrationAppId => GetAdministrationAppId(this.Id);
+
+    /// <summary>Gets the unique Dapr app identifier of a game server, which is used for confirmed calls.</summary>
+    /// <param name="serverId">The identifier of the game server.</param>
+    /// <returns>The app identifier.</returns>
+    public static string GetAdministrationAppId(int serverId) => $"game-server-{serverId}";
 
     /// <inheritdoc />
     public ValueTask<IReadOnlyList<LivePlayerInfo>> GetPlayerSnapshotAsync(CancellationToken cancellationToken)

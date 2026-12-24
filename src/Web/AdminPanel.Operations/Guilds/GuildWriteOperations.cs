@@ -438,7 +438,10 @@ public sealed class GuildWriteOperations(IPersistenceContextProvider persistence
         }
 
         var player = await administration.GetPlayerAsync(characterName, cancellationToken).ConfigureAwait(false);
-        return (player, player is null ? null : (byte)serverId!.Value);
+
+        // The game server also answers without a player while the character trades or enters the game.
+        // The guild server gets the server anyway, which confirms whether it has the character.
+        return (player, (byte)serverId!.Value);
     }
 
     private async ValueTask<IReadOnlyList<string>> GetAllianceNamesAsync(GuildState guild)

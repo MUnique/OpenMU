@@ -80,7 +80,7 @@ public class GuildTestBase
     /// <param name="gameServer">The game server.</param>
     protected virtual void SetupGameServer(Mock<IGameServer> gameServer)
     {
-        // can be overwritten.
+        gameServer.Setup(server => server.AssignGuildToPlayerAsync(It.IsAny<string>(), It.IsAny<GuildMemberStatus>())).ReturnsAsync(true);
     }
 
     private Character GetGuildMaster()

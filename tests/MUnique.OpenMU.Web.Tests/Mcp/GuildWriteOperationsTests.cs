@@ -90,6 +90,7 @@ public sealed class GuildWriteOperationsTests(bool usePostgreSql)
         this._livePlayers.Clear();
         this._login = new MUnique.OpenMU.LoginServer.LoginServer();
         this._publisher = new Mock<IGuildChangePublisher>();
+        this._publisher.Setup(p => p.AssignGuildToPlayerAsync(It.IsAny<byte>(), It.IsAny<string>(), It.IsAny<GuildMemberStatus>())).ReturnsAsync(true);
         this._guildServer = new GuildServer(this._publisher.Object, this._persistence, NullLogger<GuildServer>.Instance);
         this._audit = new InMemoryAdminAuditRepository();
         this._operations = this.CreateOperations(AdminRoles.Administrator);
@@ -147,6 +148,73 @@ public sealed class GuildWriteOperationsTests(bool usePostgreSql)
         // An offline guild must not stay in the memory of the guild server.
         Assert.That(await this._guildServer.GetGuildIdByNameAsync(name).ConfigureAwait(false), isOnline ? Is.Not.Zero : Is.Zero);
         Assert.That(async () => await this._operations.AddMemberAsync(name, newMember, false, null, default).ConfigureAwait(false), Throws.InstanceOf<AdminOperationException>());
+    }
+
+    /// <summary>A character which left the game before its game server got the guild is an offline member.</summary>
+    [Test]
+    public async Task MemberWhoLeftInTheMeantimeIsOfflineAsync()
+    {
+        var (name, id) = await this.CreateGuildAsync().ConfigureAwait(false);
+        var newMember = $"{name}N";
+        await this.CreateCharacterAsync(newMember, 50).ConfigureAwait(false);
+        await this.SetOnlineAsync(newMember, 60).ConfigureAwait(false);
+        this._publisher.Setup(p => p.AssignGuildToPlayerAsync(ServerId, newMember, It.IsAny<GuildMemberStatus>())).ReturnsAsync(false);
+
+        await ApplyAsync((apply, token) => this._operations.AddMemberAsync(name, newMember, apply, token, default)).ConfigureAwait(false);
+        Assert.That((await this.ReadGuildAsync(id).ConfigureAwait(false))!.Members.Any(m => m.Id == this._characterIds[newMember]), Is.True);
+        Assert.That(await this._guildServer.GetGuildIdByNameAsync(name).ConfigureAwait(false), Is.Zero);
+    }
+
+    /// <summary>A guild which is disbanded by an admin while its master leaves is deleted once.</summary>
+    [Test]
+    public async Task DisbandWhileTheMasterLeavesDeletesOnceAsync()
+    {
+        var (name, id) = await this.CreateGuildAsync().ConfigureAwait(false);
+        var runtimeId = await this.EnterGameAsync($"{name}M").ConfigureAwait(false);
+        var blockerName = $"{name}B";
+        await this.CreateCharacterAsync(blockerName, 50).ConfigureAwait(false);
+        var isBusy = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var release = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        this._publisher.Setup(p => p.AssignGuildToPlayerAsync(ServerId, blockerName, It.IsAny<GuildMemberStatus>())).Returns(async () =>
+        {
+            isBusy.TrySetResult();
+            return await release.Task.ConfigureAwait(false);
+        });
+
+        // Another change blocks the guild server, so that both requests wait.
+        var blocker = this._guildServer.AddMemberAsync(id, this._characterIds[blockerName], blockerName, ServerId).AsTask();
+        await isBusy.Task.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+        var disband = this._guildServer.DisbandAsync(id).AsTask();
+        var kick = this._guildServer.KickMemberAsync(runtimeId, $"{name}M").AsTask();
+        release.SetResult(true);
+        await Task.WhenAll(blocker, disband, kick).WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+        this._publisher.Verify(p => p.GuildDeletedAsync(runtimeId), Times.Once);
+    }
+
+    /// <summary>A member whose removal can't be saved stays in the guild, also after later saves.</summary>
+    [Test]
+    public async Task UnsavedRemovalKeepsTheMemberAsync()
+    {
+        var (name, id) = await this.CreateGuildAsync().ConfigureAwait(false);
+        var member = $"{name}N";
+        await this.CreateCharacterAsync(member, 50).ConfigureAwait(false);
+        await ApplyAsync((apply, token) => this._operations.AddMemberAsync(name, member, apply, token, default)).ConfigureAwait(false);
+        var isRefused = false;
+        var provider = new Mock<IPersistenceContextProvider>();
+        provider.Setup(p => p.CreateNewGuildContext()).Returns(() => UnsavedContextProxy.Create(this._persistence.CreateNewGuildContext(), () => isRefused));
+        this._guildServer = new GuildServer(this._publisher.Object, provider.Object, NullLogger<GuildServer>.Instance);
+        var runtimeId = await this.EnterGameAsync($"{name}M").ConfigureAwait(false);
+
+        isRefused = true;
+        Assert.That((await this._guildServer.RemoveMemberAsync(id, this._characterIds[member]).ConfigureAwait(false)).Succeeded, Is.False);
+        isRefused = false;
+        await this._guildServer.IncreaseGuildScoreAsync(runtimeId, 1).ConfigureAwait(false);
+        Assert.That((await this.ReadGuildAsync(id).ConfigureAwait(false))!.Members.Any(m => m.Id == this._characterIds[member]), Is.True);
+        Assert.That((await this._guildServer.GetGuildListAsync(runtimeId).ConfigureAwait(false)).Any(m => m.PlayerName == member), Is.True);
+        this._publisher.Verify(p => p.GuildPlayerKickedAsync(It.IsAny<string>()), Times.Never);
+
+        Assert.That((await this._guildServer.RemoveMemberAsync(id, this._characterIds[member]).ConfigureAwait(false)).Succeeded, Is.True);
+        this._publisher.Verify(p => p.GuildPlayerKickedAsync(member), Times.Once);
     }
 
     /// <summary>The minimum level of the game applies.</summary>

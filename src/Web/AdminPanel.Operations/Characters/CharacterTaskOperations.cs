@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Operations.Characters;
 using System.Text.Json.Nodes;
 using System.Threading;
 using MUnique.OpenMU.AttributeSystem;
+using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Quests;
 using MUnique.OpenMU.DataModel.Entities;
@@ -306,9 +307,22 @@ public sealed class CharacterTaskOperations(OfflineCharacterEditor editor)
     }
 
     private static IEnumerable<SkillEntry> GetUnmet(Character character, IReadOnlyList<SkillEntry> skills)
-        => skills.Where(entry => entry.Skill?.MasterDefinition is { } master
-                                 && (!master.HasRequiredRank(skills)
-                                     || !master.HasRequiredSkills(character.CharacterClass!, skills, skill => skills.Any(e => Equals(e.Skill, skill)))));
+    {
+        var itemSkills = GetItemSkills(character).ToList();
+        return skills.Where(entry => entry.Skill?.MasterDefinition is { } master
+                                     && (!master.HasRequiredRank(skills)
+                                         || !master.HasRequiredSkills(character.CharacterClass!, skills, IsKnown)));
+
+        bool IsKnown(Skill skill) => skills.Any(e => Equals(e.Skill, skill)) || itemSkills.Contains(skill);
+    }
+
+    /// <summary>Gets the skills of the equipped items, which the character can use like learned ones in the game.</summary>
+    private static IEnumerable<Skill> GetItemSkills(Character character)
+        => (character.Inventory?.Items ?? [])
+            .Where(item => item.ItemSlot < InventoryConstants.EquippableSlotsCount && item.HasSkill && item.HasEffect(DateTime.UtcNow))
+            .Select(item => item.Definition?.Skill)
+            .OfType<Skill>()
+            .Where(skill => skill.IsAvailable() && skill.QualifiedCharacters.Contains(character.CharacterClass!));
 
     private static CharacterChange PrepareQuest(CharacterEdit edit, Guid questId, CharacterQuestStatus status)
     {
