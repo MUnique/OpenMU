@@ -173,7 +173,7 @@ internal class SkillsInitializer : SkillsInitializerBase
         this.AddAreaSkillSettings(SkillNumber.Penetration, true, 1.1f, 1.2f, 8f, useDeferredHits: true, delayPerOneDistance: TimeSpan.FromMilliseconds(50));
         this.CreateSkill(SkillNumber.FireSlash, LocalizedString.FromResource(() => SkillNames.FireSlash), CharacterClasses.AllMGs, DamageType.Physical, 80, 2, 20, 15, elementalModifier: ElementalType.Poison, skillType: SkillType.AreaSkillAutomaticHits, flagRequirements: Stats.EquippedWeaponCount);
         this.AddAreaSkillSettings(SkillNumber.FireSlash, true, 1.5f, 2, 2);
-        this.CreateSkill(SkillNumber.PowerSlash, LocalizedString.FromResource(() => SkillNames.PowerSlash), CharacterClasses.AllMGs, DamageType.Physical, distance: 5, manaConsumption: 15, skillType: SkillType.AreaSkillAutomaticHits);
+        this.CreateSkill(SkillNumber.PowerSlash, LocalizedString.FromResource(() => SkillNames.PowerSlash), CharacterClasses.AllMGs, DamageType.Physical, distance: 5, manaConsumption: 15, skillType: SkillType.AreaSkillAutomaticHits, castableOnMount: false);
         this.AddAreaSkillSettings(SkillNumber.PowerSlash, true, 1.0f, 6.0f, 6.0f);
         this.CreateSkill(SkillNumber.SpiralSlash, LocalizedString.FromResource(() => SkillNames.SpiralSlash), CharacterClasses.AllMGs, DamageType.Physical, 75, 5, 15, 20, movesToTarget: true, flagRequirements: Stats.EquippedWeaponCount);
         this.CreateSkill(SkillNumber.Force, LocalizedString.FromResource(() => SkillNames.Force), CharacterClasses.AllLords, DamageType.Physical, 10, 4, manaConsumption: 10);

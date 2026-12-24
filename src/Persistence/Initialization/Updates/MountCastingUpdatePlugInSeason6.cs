@@ -25,6 +25,7 @@ public class MountCastingUpdatePlugInSeason6 : MountCastingUpdatePlugInBase
     protected override void UpdateVersionSpecificSkills(IContext context, GameConfiguration gameConfiguration)
     {
         this.UpdateMountPets(context, gameConfiguration, 2, 3, 4, 37);
+        this.UpdateMountRestrictedSkill(gameConfiguration, (short)SkillNumber.PowerSlash);
         this.UpdateMountRestrictedSkill(gameConfiguration, (short)SkillNumber.KillingBlow);
         this.UpdateMountRestrictedSkill(gameConfiguration, (short)SkillNumber.BeastUppercut);
         this.UpdateMountRestrictedSkill(gameConfiguration, (short)SkillNumber.ChainDrive);
