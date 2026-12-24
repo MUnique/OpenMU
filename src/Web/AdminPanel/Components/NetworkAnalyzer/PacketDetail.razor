@@ -11,9 +11,32 @@
         else
         {
             <h6>@Resources.RawData</h6>
-            <pre class="packet-raw-data">@this.Packet.PacketData</pre>
+            <pre class="packet-raw-data">@this.RenderRawData()</pre>
             <h6>@Resources.ExtractedInformation</h6>
-            <pre class="packet-extracted-info">@this.ExtractedInformation</pre>
+            @if (this._structure is { } structure)
+            {
+                <div class="packet-extracted-info">
+                    <div class="fw-bold">@structure.Caption</div>
+                    <table class="table table-sm table-borderless w-auto mb-0">
+                        <tbody>
+                        @for (var i = 0; i < structure.Fields.Count; i++)
+                        {
+                            var field = structure.Fields[i];
+                            <tr>
+                                <td class="text-nowrap py-0 ps-0">
+                                    <span class="packet-field @GetFieldClass(i, field)">@field.Name</span>
+                                </td>
+                                <td class="packet-field-value font-monospace py-0 ps-3">@field.Value</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <pre class="packet-extracted-info">@this._extractionError</pre>
+            }
         }
     </div>
 </div>
