@@ -3,6 +3,22 @@
 // </copyright>
 
 /**
+ * Saves a blob as a file via a temporary anchor element.
+ * @param {string} fileName - The suggested download file name.
+ * @param {Blob} blob - The content of the file.
+ */
+function saveFile(fileName, blob) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = fileName;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+}
+
+/**
  * Triggers a click on the file input of the export/import component.
  * @param {string} id - The id of the file input.
  */
@@ -17,15 +33,16 @@ export function triggerFileInput(id) {
  */
 export function downloadFile(fileName, base64) {
     const bytes = Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
-    const blob = new Blob([bytes], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = fileName;
-    document.body.appendChild(anchor);
-    anchor.click();
-    document.body.removeChild(anchor);
-    URL.revokeObjectURL(url);
+    saveFile(fileName, new Blob([bytes], { type: "application/json" }));
+}
+
+/**
+ * Downloads a stream of the server, which is transferred in chunks, as a file.
+ * @param {string} fileName - The suggested download file name.
+ * @param {object} streamReference - The reference of the .NET stream.
+ */
+export async function downloadStream(fileName, streamReference) {
+    saveFile(fileName, new Blob([await streamReference.arrayBuffer()]));
 }
 
 /**

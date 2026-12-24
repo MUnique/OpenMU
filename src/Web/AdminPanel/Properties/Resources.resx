@@ -3037,6 +3037,141 @@
   <data name="NoBannedAccounts" xml:space="preserve">
     <value>No account is banned.</value>
   </data>
+  <data name="ReviewChange" xml:space="preserve">
+    <value>Review the change</value>
+  </data>
+  <data name="ApplyChange" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="ChangedField" xml:space="preserve">
+    <value>Field</value>
+  </data>
+  <data name="ValueBefore" xml:space="preserve">
+    <value>Before</value>
+  </data>
+  <data name="ValueAfter" xml:space="preserve">
+    <value>After</value>
+  </data>
+  <data name="ChangesPartlyApplied" xml:space="preserve">
+    <value>Only {0} of {1} changes were applied: {2}</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Revert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>Export CSV</value>
+  </data>
+  <data name="ExportText" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="FromDateUtc" xml:space="preserve">
+    <value>From (UTC)</value>
+  </data>
+  <data name="ToDateUtc" xml:space="preserve">
+    <value>To (UTC)</value>
+  </data>
+  <data name="FromUtc" xml:space="preserve">
+    <value>From (UTC)</value>
+  </data>
+  <data name="ToUtc" xml:space="preserve">
+    <value>To (UTC)</value>
+  </data>
+  <data name="AuditNoEntries" xml:space="preserve">
+    <value>No entry matches the filter.</value>
+  </data>
+  <data name="AuditCompleted" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="AuditChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="AuditResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="AuditNote" xml:space="preserve">
+    <value>What did you find out about the actual state?</value>
+  </data>
+  <data name="AuditCloseEntry" xml:space="preserve">
+    <value>Close entry</value>
+  </data>
+  <data name="AuditOutcomeSucceeded" xml:space="preserve">
+    <value>Succeeded</value>
+  </data>
+  <data name="AuditOutcomeFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="AuditOutcomePending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="AuditOutcomeRefused" xml:space="preserve">
+    <value>Refused</value>
+  </data>
+  <data name="AuditOutcomeClosed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="LogSearch" xml:space="preserve">
+    <value>Log search</value>
+  </data>
+  <data name="LogSearchDescription" xml:space="preserve">
+    <value>Searches all log files of the server, the newest entries first. IP addresses and lines with credentials are hidden.</value>
+  </data>
+  <data name="LogSearchUnavailable" xml:space="preserve">
+    <value>In a distributed deployment, search the logs in Grafana.</value>
+  </data>
+  <data name="LogSearchTruncated" xml:space="preserve">
+    <value>There are more matches than the {0} entries shown here. Narrow the search or export the result.</value>
+  </data>
+  <data name="LogText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="LogLevel" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="LogTimeRange" xml:space="preserve">
+    <value>Time range</value>
+  </data>
+  <data name="LastHour" xml:space="preserve">
+    <value>Last hour</value>
+  </data>
+  <data name="LastHours" xml:space="preserve">
+    <value>Last {0} hours</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>Last {0} days</value>
+  </data>
+  <data name="CustomTimeRange" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="LogLiveFollow" xml:space="preserve">
+    <value>Follow live</value>
+  </data>
+  <data name="GameRules" xml:space="preserve">
+    <value>Rates and game rules</value>
+  </data>
+  <data name="GameRulesDescription" xml:space="preserve">
+    <value>The settings of the game configuration which are changed most often. You see the old and new values before anything is saved.</value>
+  </data>
+  <data name="Rates" xml:space="preserve">
+    <value>Rates</value>
+  </data>
+  <data name="RatesDescription" xml:space="preserve">
+    <value>The experience of a monster is multiplied by the global rate and the rate of the game server.</value>
+  </data>
+  <data name="RulesHeader" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="MoneyRate" xml:space="preserve">
+    <value>Zen Rate</value>
+  </data>
+  <data name="ServerExperienceRate" xml:space="preserve">
+    <value>Experience Rate of {0}</value>
+  </data>
+  <data name="InvalidNumber" xml:space="preserve">
+    <value>Enter valid numbers.</value>
+  </data>
   <data name="InitialItemsPlugInNotFound" xml:space="preserve">
     <value>The plug-in for the initial items is not part of the game configuration.</value>
   </data>
