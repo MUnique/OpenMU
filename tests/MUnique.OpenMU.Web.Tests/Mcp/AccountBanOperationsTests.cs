@@ -32,6 +32,7 @@ public sealed class AccountBanOperationsTests
     private readonly MUnique.OpenMU.LoginServer.LoginServer _login = new();
     private readonly List<Action<Account>> _sessionSaves = [];
     private IPersistenceContextProvider _persistence = null!;
+    private Func<Task<bool>>? _offlineLevelingCheck;
 
     /// <summary>Creates the account.</summary>
     [SetUp]
@@ -39,6 +40,7 @@ public sealed class AccountBanOperationsTests
     {
         this._configuration = new GameConfiguration();
         this._sessionSaves.Clear();
+        this._offlineLevelingCheck = null;
         this._persistence = new InMemoryPersistenceContextProvider();
         await this.CreateAccountAsync("tester", AccountState.Normal, null).ConfigureAwait(false);
         await this._login.LogOffAsync("tester", 1).ConfigureAwait(false);
@@ -53,7 +55,7 @@ public sealed class AccountBanOperationsTests
         var until = DateTimeOffset.UtcNow.AddHours(6);
         var accounts = this.CreateOperations();
         var result = byCharacter
-            ? await new PlayerWriteOperations(Mock.Of<IServerProvider>(), this._login, accounts, AdminOperationTestServices.CreateExecutor()).BanAsync("Hero", until, "Abuse", default).ConfigureAwait(false)
+            ? await new PlayerWriteOperations(Mock.Of<IServerProvider>(), new OfflineAccountGuard(this._login, Mock.Of<IServerProvider>(), NullLogger<OfflineAccountGuard>.Instance), accounts, AdminOperationTestServices.CreateExecutor()).BanAsync("Hero", until, "Abuse", default).ConfigureAwait(false)
             : await accounts.BanAsync("tester", until, "Abuse", default).ConfigureAwait(false);
         Assert.That(result["wasOnline"]!.GetValue<bool>(), Is.False);
         var account = await this.ReadAsync("tester").ConfigureAwait(false);
@@ -74,6 +76,55 @@ public sealed class AccountBanOperationsTests
         var account = await this.ReadAsync("tester").ConfigureAwait(false);
         Assert.That(account.State, Is.EqualTo(AccountState.Banned));
         Assert.That(account.BanUntil, Is.Null);
+    }
+
+    /// <summary>The account can't log in while the ban is saved. A login just before that is disconnected, too.</summary>
+    [Test]
+    public async Task LoginDuringBanCannotOverwriteItAsync()
+    {
+        var logins = new List<bool>();
+        this._offlineLevelingCheck = async () =>
+        {
+            // The first check happens before the reservation, the next one after the login which slipped in was disconnected.
+            logins.Add(await this._login.TryLoginAsync("tester", 1).ConfigureAwait(false));
+            return false;
+        };
+        this._sessionSaves.Add(account =>
+        {
+            this._offlineLevelingCheck = null;
+            account.State = AccountState.Normal;
+        });
+        var result = await this.CreateOperations().BanAsync("tester", null, "Abuse", default).ConfigureAwait(false);
+        Assert.That(logins, Is.EqualTo(new[] { true }));
+        Assert.That(result["wasOnline"]!.GetValue<bool>(), Is.True);
+        Assert.That((await this.ReadAsync("tester").ConfigureAwait(false)).State, Is.EqualTo(AccountState.Banned));
+
+        await this.CreateAccountAsync("other", AccountState.Normal, null).ConfigureAwait(false);
+        logins.Clear();
+        var checks = 0;
+        this._offlineLevelingCheck = async () =>
+        {
+            if (++checks == 2)
+            {
+                logins.Add(await this._login.TryLoginAsync("other", 1).ConfigureAwait(false));
+            }
+
+            return false;
+        };
+        await this.CreateOperations().BanAsync("other", null, "Abuse", default).ConfigureAwait(false);
+        Assert.That(logins, Is.EqualTo(new[] { false }), "The reservation must block the login.");
+    }
+
+    /// <summary>A game server which stops answering after the save doesn't hide that the ban was saved.</summary>
+    [Test]
+    public async Task FailedCheckAfterBanIsReportedAsync()
+    {
+        var checks = 0;
+        this._offlineLevelingCheck = () => ++checks < 3 ? Task.FromResult(false) : throw new TimeoutException();
+        var error = Assert.ThrowsAsync<AdminOperationException>(async () => await this.CreateOperations().BanAsync("tester", null, "Abuse", default).ConfigureAwait(false))!;
+        Assert.That(error.Kind, Is.EqualTo(AdminOperationErrorKind.Uncertain));
+        Assert.That(error.Message, Does.StartWith("The ban was saved"));
+        Assert.That((await this.ReadAsync("tester").ConfigureAwait(false)).State, Is.EqualTo(AccountState.Banned));
     }
 
     /// <summary>A ban needs an end in the future and a reason.</summary>
@@ -171,7 +222,7 @@ public sealed class AccountBanOperationsTests
         var server = new Mock<IGameServer>();
         server.SetupGet(s => s.Id).Returns(1);
         server.SetupGet(s => s.ServerState).Returns(ServerState.Started);
-        server.As<IGameServerAdministration>().Setup(s => s.IsOfflineLevelingAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).ReturnsAsync(false);
+        server.As<IGameServerAdministration>().Setup(s => s.IsOfflineLevelingAsync(It.IsAny<string>(), It.IsAny<CancellationToken>())).Returns(async () => this._offlineLevelingCheck is { } check && await check().ConfigureAwait(false));
         server.Setup(s => s.DisconnectAccountAsync("tester")).Returns(async () =>
         {
             using var session = this._persistence.CreateNewPlayerContext(this._configuration);

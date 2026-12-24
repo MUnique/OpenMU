@@ -74,6 +74,22 @@ public sealed class OperationalPanelErrorTests
         source.Verify(s => s.GetContextAsync(It.IsAny<System.Threading.CancellationToken>()), Times.Never);
     }
 
+    /// <summary>The account list reads with a fresh context, so it shows the changes which the editor saved with its own one.</summary>
+    [Test]
+    public async Task AccountListIsNotStaleAsync()
+    {
+        var calls = new List<string>();
+        var context = new Mock<IPlayerContext>();
+        context.Setup(c => c.GetAccountsOrderedByLoginNameAsync(0, 20, It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync([]);
+        var source = new Mock<IDataSource<Account>>();
+        source.Setup(s => s.ForceDiscardChangesAsync()).Callback(() => calls.Add("discard"));
+        source.Setup(s => s.GetContextAsync(It.IsAny<System.Threading.CancellationToken>())).Callback(() => calls.Add("read")).ReturnsAsync(context.Object);
+        using var service = new AccountService(source.Object, new TestModalService(true), AdminOperationTestServices.CreateExecutor(), Mock.Of<IToastService>());
+        await service.GetAsync(0, 20).ConfigureAwait(false);
+        await service.GetAsync(0, 20).ConfigureAwait(false);
+        Assert.That(calls, Is.EqualTo(new[] { "discard", "read", "discard", "read" }));
+    }
+
     /// <summary>Bad announcement arguments become safe HTTP 400 responses and never reach a server.</summary>
     [TestCase("missing")]
     [TestCase("empty")]

@@ -11,10 +11,10 @@ using MUnique.OpenMU.Persistence.AdminAuth;
 
 /// <summary>Routes player operations to the game server which owns the live account.</summary>
 /// <param name="servers">The server registry.</param>
-/// <param name="login">The login server.</param>
+/// <param name="guard">The guard which knows the game server of an account.</param>
 /// <param name="accounts">The account operations.</param>
 /// <param name="executor">The authorization and audit service.</param>
-public sealed class PlayerWriteOperations(IServerProvider servers, ILoginServer login, AccountWriteOperations accounts, AdminOperationExecutor executor)
+public sealed class PlayerWriteOperations(IServerProvider servers, OfflineAccountGuard guard, AccountWriteOperations accounts, AdminOperationExecutor executor)
 {
     /// <summary>Disconnects an online account without changing its persisted state.</summary>
     /// <param name="loginName">The exact account login name.</param>
@@ -28,7 +28,7 @@ public sealed class PlayerWriteOperations(IServerProvider servers, ILoginServer 
             new { loginName },
             async _ =>
             {
-                var server = await this.ResolveAsync(loginName).ConfigureAwait(false);
+                var server = await this.ResolveAsync(loginName, cancellationToken).ConfigureAwait(false);
                 var disconnected = server is not null && await server.DisconnectAccountAsync(loginName).ConfigureAwait(false);
                 return AdminReadResult.From(new { loginName, disconnected });
             },
@@ -49,16 +49,16 @@ public sealed class PlayerWriteOperations(IServerProvider servers, ILoginServer 
             actor => accounts.BanAccountAsync(context => context.GetAccountByCharacterNameAsync(characterName, cancellationToken), until, reason, actor.Name, cancellationToken),
             cancellationToken);
 
-    private async ValueTask<IGameServer?> ResolveAsync(string loginName)
+    private async ValueTask<IGameServer?> ResolveAsync(string loginName, CancellationToken cancellationToken)
     {
-        var snapshot = await login.GetSnapshotAsync().ConfigureAwait(false);
-        var entry = snapshot.FirstOrDefault(e => string.Equals(e.Key, loginName, StringComparison.OrdinalIgnoreCase));
-        if (entry.Key is null)
+        // The login server doesn't know offline leveling accounts, so the guard also asks the game servers.
+        var (presence, serverId) = await guard.GetHolderAsync(loginName, cancellationToken).ConfigureAwait(false);
+        if (presence == AccountPresence.Offline)
         {
             return null;
         }
 
-        return servers.Servers.OfType<IGameServer>().SingleOrDefault(s => s.Id == entry.Value)
+        return servers.Servers.OfType<IGameServer>().SingleOrDefault(s => s.Id == serverId)
             ?? throw new AdminOperationException("The owning game server is unavailable; no player operation was executed.", AdminOperationErrorKind.Unavailable);
     }
 }

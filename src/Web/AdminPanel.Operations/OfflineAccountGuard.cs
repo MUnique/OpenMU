@@ -81,6 +81,37 @@ public sealed class OfflineAccountGuard(ILoginServer login, IServerProvider serv
         throw new AdminOperationException("The player could not be disconnected in time. Refresh players_list and retry.");
     }
 
+    /// <summary>Disconnects the account and runs an edit of its saved data before it can log in again.</summary>
+    /// <param name="loginName">The exact login name.</param>
+    /// <param name="action">The edit. It has to load the data itself.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><c>true</c>, if a game server held the account.</returns>
+    internal async ValueTask<bool> RunDisconnectedAsync(string loginName, Func<ValueTask> action, CancellationToken cancellationToken)
+    {
+        const int maximumAttempts = 3;
+        var wasHeld = false;
+        for (var attempt = 1; ; attempt++)
+        {
+            wasHeld |= await this.DisconnectAsync(loginName, cancellationToken).ConfigureAwait(false);
+            var isRunning = false;
+            try
+            {
+                return await this.RunReservedAsync(loginName, RunAsync, cancellationToken).ConfigureAwait(false);
+            }
+            catch (AdminOperationException) when (!isRunning && attempt < maximumAttempts)
+            {
+                // The player logged in again between the disconnect and the reservation.
+            }
+
+            async ValueTask<bool> RunAsync()
+            {
+                isRunning = true;
+                await action().ConfigureAwait(false);
+                return wasHeld;
+            }
+        }
+    }
+
     /// <summary>Requires that no game server holds the account, without reserving it.</summary>
     /// <param name="loginName">The exact login name.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -135,6 +166,19 @@ public sealed class OfflineAccountGuard(ILoginServer login, IServerProvider serv
         return result!;
     }
 
+    /// <summary>Determines which game server holds the account, without checking for reservations.</summary>
+    /// <param name="loginName">The exact login name.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The presence, and the identifier of the game server which holds the account.</returns>
+    internal async ValueTask<(AccountPresence Presence, int? ServerId)> GetHolderAsync(string loginName, CancellationToken cancellationToken)
+    {
+        var snapshot = await login.GetSnapshotAsync().ConfigureAwait(false);
+        var entry = snapshot.FirstOrDefault(e => string.Equals(e.Key, loginName, StringComparison.OrdinalIgnoreCase));
+        return entry.Key is not null
+            ? (AccountPresence.Online, entry.Value)
+            : await this.GetOfflineLevelingPresenceAsync(loginName, cancellationToken).ConfigureAwait(false);
+    }
+
     private static int CreateReservationId() => RandomNumberGenerator.GetInt32(byte.MaxValue + 1, int.MaxValue);
 
     private static void ThrowIfHeld(AccountPresence presence)
@@ -150,15 +194,6 @@ public sealed class OfflineAccountGuard(ILoginServer login, IServerProvider serv
             default:
                 throw new AdminOperationException("The account is online, reserved, or its login state is unavailable. Disconnect it first; in distributed deployments, log in and out once to initialize a new account's login state.");
         }
-    }
-
-    private async ValueTask<(AccountPresence Presence, int? ServerId)> GetHolderAsync(string loginName, CancellationToken cancellationToken)
-    {
-        var snapshot = await login.GetSnapshotAsync().ConfigureAwait(false);
-        var entry = snapshot.FirstOrDefault(e => string.Equals(e.Key, loginName, StringComparison.OrdinalIgnoreCase));
-        return entry.Key is not null
-            ? (AccountPresence.Online, entry.Value)
-            : await this.GetOfflineLevelingPresenceAsync(loginName, cancellationToken).ConfigureAwait(false);
     }
 
     private async ValueTask<(AccountPresence Presence, int? ServerId)> GetOfflineLevelingPresenceAsync(string loginName, CancellationToken cancellationToken)
