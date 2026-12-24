@@ -11,12 +11,12 @@ public interface ICompensationRepository
 {
     /// <summary>
     /// Reserves the delivery to a recipient before the gift is delivered. At most one caller gets the reservation, also
-    /// when several administrators send the same campaign at the same time.
+    /// when several administrators send the same campaign at the same time. All deliveries of a campaign have the same gift.
     /// </summary>
     /// <param name="delivery">The delivery.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The identifier of the stored delivery, if the gift can be delivered; <c>null</c>, if the recipient already got it or could have got it.</returns>
-    ValueTask<Guid?> TryReserveAsync(CompensationDelivery delivery, CancellationToken cancellationToken = default);
+    /// <returns>The reservation.</returns>
+    ValueTask<CompensationReservation> TryReserveAsync(CompensationDelivery delivery, CancellationToken cancellationToken = default);
 
     /// <summary>Stores the outcome of a reserved delivery.</summary>
     /// <param name="id">The identifier of the delivery.</param>

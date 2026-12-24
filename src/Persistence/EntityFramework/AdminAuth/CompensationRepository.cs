@@ -7,38 +7,48 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using System.Threading;
 using Microsoft.EntityFrameworkCore;
 using MUnique.OpenMU.Persistence.AdminAuth;
-using Npgsql;
 
 /// <summary>Stores the deliveries of campaigns in the isolated admin schema.</summary>
 /// <param name="users">The repository which owns the migrations of the admin schema.</param>
 public sealed class CompensationRepository(IAdminUserRepository users) : ICompensationRepository
 {
     /// <inheritdoc />
-    public async ValueTask<Guid?> TryReserveAsync(CompensationDelivery delivery, CancellationToken cancellationToken = default)
+    public async ValueTask<CompensationReservation> TryReserveAsync(CompensationDelivery delivery, CancellationToken cancellationToken = default)
     {
         await using var context = await this.CreateContextAsync(cancellationToken).ConfigureAwait(false);
-        context.CompensationDeliveries.Add(delivery);
-        try
+        await using var transaction = await context.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+
+        // The reservations of a campaign are made one after another, so that two overlapping campaigns with
+        // the same name can't store different gifts. The lock is released at the end of the transaction.
+        await context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({delivery.CampaignKey}, 0))", cancellationToken).ConfigureAwait(false);
+        if (await context.CompensationDeliveries.AnyAsync(d => d.CampaignKey == delivery.CampaignKey && d.GiftJson != delivery.GiftJson, cancellationToken).ConfigureAwait(false))
         {
-            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
-            return delivery.Id;
+            return new CompensationReservation(null, true);
         }
-        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+
+        var existing = await context.CompensationDeliveries.FirstOrDefaultAsync(d => d.CampaignKey == delivery.CampaignKey && d.RecipientId == delivery.RecipientId, cancellationToken).ConfigureAwait(false);
+        if (existing is null)
         {
-            // There was an attempt before. It can only be repeated if it failed, and just one caller can change it back to pending.
-            var existing = context.CompensationDeliveries.Where(d => d.CampaignKey == delivery.CampaignKey && d.RecipientId == delivery.RecipientId);
-            var updated = await existing.Where(d => d.Outcome == CompensationOutcome.Failed)
-                .ExecuteUpdateAsync(
-                    set => set.SetProperty(d => d.Outcome, CompensationOutcome.Pending)
-                        .SetProperty(d => d.Message, (string?)null)
-                        .SetProperty(d => d.RecipientName, delivery.RecipientName)
-                        .SetProperty(d => d.SentBy, delivery.SentBy)
-                        .SetProperty(d => d.StartedAt, delivery.StartedAt),
-                    cancellationToken).ConfigureAwait(false);
-            return updated == 1
-                ? await existing.Select(d => (Guid?)d.Id).SingleAsync(cancellationToken).ConfigureAwait(false)
-                : null;
+            existing = delivery;
+            context.CompensationDeliveries.Add(delivery);
         }
+        else if (existing.Outcome == CompensationOutcome.Failed)
+        {
+            // A failed attempt can be repeated.
+            existing.Outcome = CompensationOutcome.Pending;
+            existing.Message = null;
+            existing.RecipientName = delivery.RecipientName;
+            existing.SentBy = delivery.SentBy;
+            existing.StartedAt = delivery.StartedAt;
+        }
+        else
+        {
+            return new CompensationReservation(null, false);
+        }
+
+        await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        return new CompensationReservation(existing.Id, false);
     }
 
     /// <inheritdoc />

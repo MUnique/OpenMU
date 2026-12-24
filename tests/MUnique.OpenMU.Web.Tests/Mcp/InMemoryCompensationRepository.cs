@@ -15,9 +15,23 @@ public sealed class InMemoryCompensationRepository : ICompensationRepository
     /// <summary>Gets or sets a value indicating whether reservations should fail.</summary>
     public bool RejectReservations { get; set; }
 
-    /// <inheritdoc />
-    public ValueTask<Guid?> TryReserveAsync(CompensationDelivery delivery, CancellationToken cancellationToken = default)
+    /// <summary>Gets or sets an action which is executed before a reservation, e.g. to simulate an overlapping campaign.</summary>
+    public Action<CompensationDelivery>? BeforeReservation { get; set; }
+
+    /// <summary>Adds a delivery.</summary>
+    /// <param name="delivery">The delivery.</param>
+    public void Add(CompensationDelivery delivery)
     {
+        lock (this._deliveries)
+        {
+            this._deliveries.Add(delivery);
+        }
+    }
+
+    /// <inheritdoc />
+    public ValueTask<CompensationReservation> TryReserveAsync(CompensationDelivery delivery, CancellationToken cancellationToken = default)
+    {
+        this.BeforeReservation?.Invoke(delivery);
         if (this.RejectReservations)
         {
             throw new InvalidOperationException("Storage unavailable");
@@ -25,21 +39,26 @@ public sealed class InMemoryCompensationRepository : ICompensationRepository
 
         lock (this._deliveries)
         {
+            if (this._deliveries.Any(d => d.CampaignKey == delivery.CampaignKey && d.GiftJson != delivery.GiftJson))
+            {
+                return ValueTask.FromResult(new CompensationReservation(null, true));
+            }
+
             if (this._deliveries.FirstOrDefault(d => d.CampaignKey == delivery.CampaignKey && d.RecipientId == delivery.RecipientId) is not { } existing)
             {
                 this._deliveries.Add(delivery);
-                return ValueTask.FromResult<Guid?>(delivery.Id);
+                return ValueTask.FromResult(new CompensationReservation(delivery.Id, false));
             }
 
             if (existing.Outcome != CompensationOutcome.Failed)
             {
-                return ValueTask.FromResult<Guid?>(null);
+                return ValueTask.FromResult(new CompensationReservation(null, false));
             }
 
             existing.Outcome = CompensationOutcome.Pending;
             existing.Message = null;
             existing.StartedAt = delivery.StartedAt;
-            return ValueTask.FromResult<Guid?>(existing.Id);
+            return ValueTask.FromResult(new CompensationReservation(existing.Id, false));
         }
     }
 

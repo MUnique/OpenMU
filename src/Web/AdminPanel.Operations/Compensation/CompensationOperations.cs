@@ -298,11 +298,11 @@ public sealed class CompensationOperations(
 
     private async ValueTask<CompensationRecipient> SendToAsync(CompensationRequest request, CompensationTarget target, string giftJson, string sentBy, GameConfiguration configuration)
     {
-        Guid? id;
+        CompensationReservation reservation;
         using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(1));
         try
         {
-            id = await deliveries.TryReserveAsync(
+            reservation = await deliveries.TryReserveAsync(
                 new CompensationDelivery
                 {
                     Id = Guid.NewGuid(),
@@ -322,7 +322,12 @@ public sealed class CompensationOperations(
             return ToRecipient(target, CompensationStatus.Failed, "The delivery couldn't be stored, so nothing was sent.");
         }
 
-        if (id is not { } deliveryId)
+        if (reservation.HasOtherGift)
+        {
+            return ToRecipient(target, CompensationStatus.Failed, "Another gift was sent under the name of this campaign in the meantime, so nothing was sent. Use another name.");
+        }
+
+        if (reservation.DeliveryId is not { } deliveryId)
         {
             return ToRecipient(target, CompensationStatus.AlreadyHandled);
         }

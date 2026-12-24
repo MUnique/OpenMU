@@ -11,7 +11,7 @@ using MUnique.OpenMU.Persistence.AdminAuth;
 internal sealed class UnconfiguredCompensationRepository : ICompensationRepository
 {
     /// <inheritdoc />
-    public ValueTask<Guid?> TryReserveAsync(CompensationDelivery delivery, CancellationToken cancellationToken = default) => throw CreateException();
+    public ValueTask<CompensationReservation> TryReserveAsync(CompensationDelivery delivery, CancellationToken cancellationToken = default) => throw CreateException();
 
     /// <inheritdoc />
     public ValueTask CompleteAsync(Guid id, CompensationOutcome outcome, string? message, CancellationToken cancellationToken = default) => throw CreateException();

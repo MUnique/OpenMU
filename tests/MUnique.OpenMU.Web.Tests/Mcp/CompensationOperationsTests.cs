@@ -123,6 +123,22 @@ public sealed class CompensationOperationsTests
         Assert.ThrowsAsync<AdminOperationException>(async () => await this._operations.SendAsync(CreateRequest("fixed", Zen, "test2") with { AreLoginNames = true }, false, null, default).ConfigureAwait(false));
     }
 
+    /// <summary>Of two overlapping campaigns with the same name but different gifts, only the first one is sent.</summary>
+    [Test]
+    public async Task OverlappingCampaignWithOtherGiftIsNotSentAsync()
+    {
+        var before = await this.GetMoneyAsync("test1Dk").ConfigureAwait(false);
+        var otherRequest = CreateRequest("overlap", Zen with { Amount = 5 }, "test1Dk");
+        var token = (await this._operations.SendAsync(otherRequest, false, null, default).ConfigureAwait(false)).ConfirmationToken;
+        this._deliveries.BeforeReservation = delivery => this._deliveries.Add(new CompensationDelivery { Id = Guid.NewGuid(), Campaign = delivery.Campaign, CampaignKey = delivery.CampaignKey, RecipientId = Guid.NewGuid(), RecipientName = "other", GiftJson = "{}" });
+
+        var result = (await this._operations.SendAsync(otherRequest, true, token, default).ConfigureAwait(false)).Recipients.Single();
+
+        Assert.That(result.Status, Is.EqualTo(CompensationStatus.Failed));
+        Assert.That(result.Message, Does.Contain("Another gift"));
+        Assert.That(await this.GetMoneyAsync("test1Dk").ConfigureAwait(false), Is.EqualTo(before));
+    }
+
     /// <summary>An online character gets the gift from its game server, and its saved data isn't touched.</summary>
     [Test]
     public async Task OnlineCharacterGetsGiftFromItsServerAsync()
