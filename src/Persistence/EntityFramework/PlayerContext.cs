@@ -819,6 +819,8 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
     /// <returns>The query.</returns>
     internal static IQueryable<AccountCharacter> CreateAccountCharactersQuery(IQueryable<Account> accounts, IReadOnlyCollection<string> names, bool areLoginNames)
     {
+        accounts = accounts.Where(account => !account.IsBot && !account.IsTemplate);
+
         // The collation of the database may not convert all letters, so the exact names are compared as well.
         var upperNames = names.Select(name => name.ToUpperInvariant()).ToList();
         if (areLoginNames)

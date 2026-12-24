@@ -315,7 +315,7 @@ public interface IPlayerContext : IContext
 
     /// <summary>
     /// Finds characters and accounts by their names without loading the accounts. The case of the names is ignored, so
-    /// that several results are possible for one name.
+    /// that several results are possible for one name. Bots and templates are left out.
     /// </summary>
     /// <param name="names">The names.</param>
     /// <param name="areLoginNames">If set to <c>true</c>, the names are login names, and all characters of these accounts are returned;
