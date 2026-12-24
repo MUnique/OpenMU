@@ -101,6 +101,24 @@ public sealed class LogOperationsTests
         Assert.That(result["lines"]!.AsArray().Select(l => int.Parse(l!["text"]!.GetValue<string>()[^2..], CultureInfo.InvariantCulture)), Is.EqualTo(expected));
     }
 
+    /// <summary>When the newest file has more matches than requested, no older match of another file fills the remaining lines.</summary>
+    [Test]
+    public async Task OlderFilesDontFillGapsOfNewerOnesAsync()
+    {
+        var time = DateTimeOffset.UtcNow.AddMinutes(-50);
+        await WriteAsync("old.txt", 0, 3).ConfigureAwait(false);
+        File.SetLastWriteTimeUtc(Path.Combine(this._directory, "old.txt"), DateTime.UtcNow.AddMinutes(-30));
+        await WriteAsync("new.txt", 20, 23, 33).ConfigureAwait(false);
+
+        var result = await this.Create(true).SearchAsync("Hero", time.AddMinutes(-1), null, null, 10, 3, true, default).ConfigureAwait(false);
+        Assert.That(result["lines"]!.AsArray().Select(l => int.Parse(l!["text"]!.GetValue<string>()[^2..], CultureInfo.InvariantCulture)), Is.EqualTo(new[] { 36, 35, 34, 33, 32, 31, 30 }));
+        Assert.That(result["truncated"]!.GetValue<bool>(), Is.True);
+
+        Task WriteAsync(string name, int start, params int[] matches) => File.WriteAllLinesAsync(
+            Path.Combine(this._directory, name),
+            Enumerable.Range(start, 20).Select(i => time.AddMinutes(i).ToString("yyyy-MM-dd HH:mm:ss.fff zzz", CultureInfo.InvariantCulture) + $" [Information] {(matches.Contains(i) ? "Hero" : "other")} {i:00}"));
+    }
+
     /// <summary>Only minimum levels are returned, and changing them preserves secret sink configuration.</summary>
     [Test]
     public async Task LevelsExcludeSinkSecretsAsync()

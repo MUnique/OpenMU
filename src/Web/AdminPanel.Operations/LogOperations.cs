@@ -324,8 +324,9 @@ public sealed class LogOperations(LoggingConfigurationService logging, AdminLogA
             }
 
             results.AddRange(lines);
-            truncated |= fileTruncated;
-            if (budget <= 0 || results.Count >= query.Limit)
+
+            // When matches of this file are missing, older files must not fill the gap.
+            if (fileTruncated || budget <= 0 || results.Count >= query.Limit)
             {
                 truncated = true;
                 break;
