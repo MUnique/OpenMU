@@ -85,6 +85,40 @@ public sealed class LogOperationsTests
         Assert.That(lines[^1], Does.EndWith("Hero 0"));
     }
 
+    /// <summary>The newest match is never dropped in favour of its own context, and older matches are kept with their whole context.</summary>
+    /// <param name="limit">The maximum number of lines.</param>
+    /// <param name="expected">The numbers of the expected lines; the lines 3 and 10 match.</param>
+    [TestCase(1, new[] { 10 })]
+    [TestCase(3, new[] { 11, 10, 9 })]
+    [TestCase(6, new[] { 12, 11, 10, 9, 8 })]
+    [TestCase(10, new[] { 12, 11, 10, 9, 8, 5, 4, 3, 2, 1 })]
+    public async Task NewestMatchesKeepTheirContextAsync(int limit, int[] expected)
+    {
+        var time = DateTimeOffset.UtcNow.AddMinutes(-30);
+        var lines = Enumerable.Range(0, 20).Select(i => time.AddMinutes(i).ToString("yyyy-MM-dd HH:mm:ss.fff zzz", CultureInfo.InvariantCulture) + $" [Information] {(i is 3 or 10 ? "Hero" : "other")} {i:00}");
+        await File.WriteAllLinesAsync(Path.Combine(this._directory, "log.txt"), lines).ConfigureAwait(false);
+        var result = await this.Create(true).SearchAsync("Hero", time.AddMinutes(-1), null, null, limit, 2, true, default).ConfigureAwait(false);
+        Assert.That(result["lines"]!.AsArray().Select(l => int.Parse(l!["text"]!.GetValue<string>()[^2..], CultureInfo.InvariantCulture)), Is.EqualTo(expected));
+    }
+
+    /// <summary>When the newest file has more matches than requested, no older match of another file fills the remaining lines.</summary>
+    [Test]
+    public async Task OlderFilesDontFillGapsOfNewerOnesAsync()
+    {
+        var time = DateTimeOffset.UtcNow.AddMinutes(-50);
+        await WriteAsync("old.txt", 0, 3).ConfigureAwait(false);
+        File.SetLastWriteTimeUtc(Path.Combine(this._directory, "old.txt"), DateTime.UtcNow.AddMinutes(-30));
+        await WriteAsync("new.txt", 20, 23, 33).ConfigureAwait(false);
+
+        var result = await this.Create(true).SearchAsync("Hero", time.AddMinutes(-1), null, null, 10, 3, true, default).ConfigureAwait(false);
+        Assert.That(result["lines"]!.AsArray().Select(l => int.Parse(l!["text"]!.GetValue<string>()[^2..], CultureInfo.InvariantCulture)), Is.EqualTo(new[] { 36, 35, 34, 33, 32, 31, 30 }));
+        Assert.That(result["truncated"]!.GetValue<bool>(), Is.True);
+
+        Task WriteAsync(string name, int start, params int[] matches) => File.WriteAllLinesAsync(
+            Path.Combine(this._directory, name),
+            Enumerable.Range(start, 20).Select(i => time.AddMinutes(i).ToString("yyyy-MM-dd HH:mm:ss.fff zzz", CultureInfo.InvariantCulture) + $" [Information] {(matches.Contains(i) ? "Hero" : "other")} {i:00}"));
+    }
+
     /// <summary>Only minimum levels are returned, and changing them preserves secret sink configuration.</summary>
     [Test]
     public async Task LevelsExcludeSinkSecretsAsync()

@@ -149,6 +149,15 @@ public partial class LogSearch : ComponentBase, IDisposable
         {
             this.ToastService.ShowError(ex.Message);
         }
+        catch (Exception) when (this._disposeCts.IsCancellationRequested)
+        {
+            // The page was left.
+        }
+        catch (Exception ex)
+        {
+            this.Logger.LogError(ex, "Error exporting the log.");
+            this.ToastService.ShowError(string.Format(Resources.UnexpectedErrorOccurred, ex.Message));
+        }
         finally
         {
             this._isLoading = false;
