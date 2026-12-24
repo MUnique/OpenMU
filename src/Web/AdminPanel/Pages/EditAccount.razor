@@ -75,6 +75,7 @@
         {
             @this.GetCharacterLink(character.Name, character.Name)
         }
+        <DeleteAccountButton LoginName="@account.LoginName" Class="ms-auto" OnDeleted="this.OnAccountDeletedAsync" />
     </text>;
 
     private RenderFragment GetCharacterActions(Character character) => this.GetCharacterLink(character.Name, Resources.CharacterTasks);

@@ -210,6 +210,15 @@
   <data name="OnlineAccounts" xml:space="preserve">
     <value>Konti online</value>
   </data>
+  <data name="DeleteAccountTitle" xml:space="preserve">
+    <value>Slet konto</value>
+  </data>
+  <data name="DeleteAccountQuestion" xml:space="preserve">
+    <value>Vil du virkelig slette kontoen '{0}' med alle dens karakterer, genstande og bankboks? Det kan ikke fortrydes.</value>
+  </data>
+  <data name="AccountDeleted" xml:space="preserve">
+    <value>Kontoen '{0}' blev slettet.</value>
+  </data>
   <data name="Updates" xml:space="preserve">
     <value>Opdateringer</value>
   </data>

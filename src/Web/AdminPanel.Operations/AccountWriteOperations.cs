@@ -150,6 +150,34 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
             },
             cancellationToken);
 
+    /// <summary>Deletes an offline account with all its characters and items.</summary>
+    /// <param name="loginName">The exact login name.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The deleted login name and the number of deleted characters.</returns>
+    /// <remarks>
+    /// Like the deletion of a character in the game, it refuses characters which are members of a guild,
+    /// so that no guild loses its master or members without the guild server knowing it.
+    /// </remarks>
+    [AdminOperation(AdminRole.Operator, ReadOnly = false)]
+    [NotExposedToAgents("The deletion can't be undone, so it's kept to a person in the admin panel.")]
+    public ValueTask<JsonObject> DeleteAsync(string loginName, CancellationToken cancellationToken)
+        => executor.ExecuteAsync(
+            AdminRoles.Operator,
+            "accounts_delete",
+            new { loginName },
+            async _ =>
+            {
+                string savedName;
+                using (var context = persistence.CreateNewPlayerContext(await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false)))
+                {
+                    savedName = (await context.GetAccountByLoginNameAsync(loginName, cancellationToken).ConfigureAwait(false))?.LoginName
+                        ?? throw new AdminOperationException("Account not found.", AdminOperationErrorKind.InvalidInput);
+                }
+
+                return await guard.RunReservedAsync(savedName, () => this.DeleteReservedAsync(savedName, cancellationToken), cancellationToken).ConfigureAwait(false);
+            },
+            cancellationToken);
+
     /// <summary>Validates that an operational audit reason is bounded and nonempty.</summary>
     /// <param name="reason">The reason.</param>
     internal static void ValidateReason(string reason)
@@ -281,5 +309,49 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
         {
             throw new AdminOperationException("The account change could not be saved.");
         }
+    }
+
+    private async ValueTask<JsonObject> DeleteReservedAsync(string loginName, CancellationToken cancellationToken)
+    {
+        using var context = persistence.CreateNewPlayerContext(await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false));
+        var account = await context.GetAccountByLoginNameAsync(loginName, cancellationToken).ConfigureAwait(false)
+            ?? throw new AdminOperationException("Account not found.", AdminOperationErrorKind.InvalidInput);
+        if (IsPrivileged(account.State))
+        {
+            await executor.RequireAsync(AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
+        }
+
+        var guildMembers = new List<string>();
+        using (var guildContext = persistence.CreateNewGuildContext())
+        {
+            foreach (var character in account.Characters)
+            {
+                if (await guildContext.GetGuildMembershipAsync(character.Name).ConfigureAwait(false) is not null)
+                {
+                    guildMembers.Add(character.Name);
+                }
+            }
+        }
+
+        if (guildMembers.Count > 0)
+        {
+            throw new AdminOperationException(
+                $"The account can't be deleted while its characters are guild members: {string.Join(", ", guildMembers)}. Remove them from their guilds first.",
+                AdminOperationErrorKind.InvalidInput);
+        }
+
+        // The bodies of the letters are no part of the loaded account, but their foreign key would prevent the deletion of the headers.
+        foreach (var letter in account.Characters.SelectMany(character => character.Letters).ToList())
+        {
+            if (await context.GetLetterBodyByHeaderIdAsync(letter.Id, cancellationToken).ConfigureAwait(false) is { } letterBody)
+            {
+                await context.DeleteAsync(letterBody).ConfigureAwait(false);
+            }
+        }
+
+        var characterCount = account.Characters.Count;
+        await context.DeleteAsync(account).ConfigureAwait(false);
+        await SaveAsync(context, cancellationToken).ConfigureAwait(false);
+        return AdminReadResult.From(new { loginName = account.LoginName, status = "deleted", deletedCharacters = characterCount });
     }
 }

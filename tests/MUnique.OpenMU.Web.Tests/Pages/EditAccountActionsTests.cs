@@ -82,7 +82,9 @@ public sealed class EditAccountActionsTests
         var executor = AdminOperationTestServices.CreateExecutor();
         var guard = new OfflineAccountGuard(new MUnique.OpenMU.LoginServer.LoginServer(), servers.Object, NullLogger<OfflineAccountGuard>.Instance);
         context.Services.AddSingleton(new AccountEditOperations(provider, configurations.Object, guard, executor));
-        context.Services.AddSingleton(new PlayerWriteOperations(servers.Object, guard, new AccountWriteOperations(provider, configurations.Object, guard, executor), executor));
+        var accountOperations = new AccountWriteOperations(provider, configurations.Object, guard, executor);
+        context.Services.AddSingleton(accountOperations);
+        context.Services.AddSingleton(new PlayerWriteOperations(servers.Object, guard, accountOperations, executor));
         context.Services.AddSingleton(Mock.Of<IToastService>());
         context.Services.AddSingleton<IModalService>(new TestModalService(true));
         context.Services.AddSingleton<LoadingOverlayService>();
@@ -96,6 +98,7 @@ public sealed class EditAccountActionsTests
             .Add(e => e.TypeString, typeof(Account).FullName!)
             .Add(e => e.Id, accountId));
         page.WaitForState(() => page.FindAll(".form-actions").Count == 1);
+        Assert.That(page.FindAll(".form-actions button.btn-danger"), Has.Count.EqualTo(1), "The account can be deleted.");
         return page.FindAll(".form-actions a").Select(a => a.GetAttribute("href")).ToArray();
     }
 }

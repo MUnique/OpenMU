@@ -335,6 +335,22 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
     }
 
     /// <summary>
+    /// Leaves the page without asking about unsaved changes, e.g. after the edited object has been deleted.
+    /// </summary>
+    /// <param name="uri">The uri of the page to navigate to.</param>
+    protected async Task LeaveDiscardingChangesAsync(string uri)
+    {
+        this._navigationLockDisposable?.Dispose();
+        this._navigationLockDisposable = null;
+        if (await this.HasCurrentContextAsync().ConfigureAwait(true))
+        {
+            await this.EditDataSource.ForceDiscardChangesAsync().ConfigureAwait(true);
+        }
+
+        this.NavigationManager.NavigateTo(uri);
+    }
+
+    /// <summary>
     /// Gets the optional editors markup for the current type.
     /// </summary>
     /// <returns>The optional editors markup for the current type.</returns>

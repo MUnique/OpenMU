@@ -177,4 +177,6 @@ public partial class EditAccount : EditBase
     }
 
     private Task CheckAgainAsync() => this.LoadAgainAsync();
+
+    private Task OnAccountDeletedAsync() => this.LeaveDiscardingChangesAsync("accounts");
 }
