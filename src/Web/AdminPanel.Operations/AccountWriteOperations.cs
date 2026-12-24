@@ -9,6 +9,7 @@ using System.Text.Json.Nodes;
 using System.Threading;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Web.AdminPanel.API;
@@ -47,7 +48,7 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
             AdminRoles.Operator,
             "accounts_set_state",
             new { loginName, state = state.ToString(), reason },
-            async _ =>
+            async actor =>
             {
                 ValidateReason(reason);
                 if (!Enum.IsDefined(state))
@@ -64,9 +65,53 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
                     await executor.RequireAsync(AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
                 }
 
-                account.State = state;
+                AccountBan.Set(account, state, null, reason, actor.Name);
                 await SaveAsync(context, cancellationToken).ConfigureAwait(false);
                 return AdminReadResult.From(new { loginName = account.LoginName, state = state.ToString() });
+            },
+            cancellationToken);
+
+    /// <summary>Bans an account, permanently or until a point in time. A player who is online gets disconnected first.</summary>
+    /// <param name="loginName">The exact login name.</param>
+    /// <param name="until">The end of the ban (UTC); null for a permanent ban.</param>
+    /// <param name="reason">The reason, which is shown on the account and in the audit history.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The state and the end of the ban.</returns>
+    [AdminOperation(AdminRole.Operator, ReadOnly = false)]
+    public ValueTask<JsonObject> BanAsync(string loginName, DateTimeOffset? until, string reason, CancellationToken cancellationToken)
+        => executor.ExecuteAsync(
+            AdminRoles.Operator,
+            "accounts_ban",
+            new { loginName, until, reason },
+            actor => this.BanAccountAsync(context => context.GetAccountByLoginNameAsync(loginName, cancellationToken), until, reason, actor.Name, cancellationToken),
+            cancellationToken);
+
+    /// <summary>Lifts the ban of an account and removes its end time and reason.</summary>
+    /// <param name="loginName">The exact login name.</param>
+    /// <param name="reason">The audit reason.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The new state.</returns>
+    [AdminOperation(AdminRole.Operator, ReadOnly = false)]
+    public ValueTask<JsonObject> UnbanAsync(string loginName, string reason, CancellationToken cancellationToken)
+        => executor.ExecuteAsync(
+            AdminRoles.Operator,
+            "accounts_unban",
+            new { loginName, reason },
+            async _ =>
+            {
+                ValidateReason(reason);
+                using var context = persistence.CreateNewPlayerContext(await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false));
+                var account = await context.GetAccountByLoginNameAsync(loginName, cancellationToken).ConfigureAwait(false)
+                    ?? throw new AdminOperationException("Account not found.", AdminOperationErrorKind.InvalidInput);
+                if (!AccountBan.IsBan(account.State))
+                {
+                    throw new AdminOperationException("The account isn't banned.");
+                }
+
+                await guard.RequireOfflineAsync(account.LoginName, cancellationToken).ConfigureAwait(false);
+                AccountBan.Set(account, AccountState.Normal, null, null, null);
+                await SaveAsync(context, cancellationToken).ConfigureAwait(false);
+                return AdminReadResult.From(new { loginName = account.LoginName, state = account.State.ToString() });
             },
             cancellationToken);
 
@@ -113,6 +158,59 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
         {
             throw new AdminOperationException($"An audit {nameof(reason)} of 1-1000 characters is required.", AdminOperationErrorKind.InvalidInput);
         }
+    }
+
+    /// <summary>Bans an account within an already audited operation.</summary>
+    /// <param name="loadAccount">The function which loads the account.</param>
+    /// <param name="until">The end of the ban; null for a permanent ban.</param>
+    /// <param name="reason">The reason.</param>
+    /// <param name="issuer">The name of who bans the account.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The state and the end of the ban.</returns>
+    /// <remarks>
+    /// The ban is always written to the saved data, after the game server let go of the account. So it works the same way for
+    /// online, offline leveling and offline accounts, and the reason and the end can't get lost on the way to a game server.
+    /// </remarks>
+    internal async ValueTask<JsonObject> BanAccountAsync(Func<IPlayerContext, ValueTask<Account?>> loadAccount, DateTimeOffset? until, string reason, string issuer, CancellationToken cancellationToken)
+    {
+        ValidateReason(reason);
+        var untilUtc = until?.UtcDateTime;
+        if (untilUtc <= DateTime.UtcNow)
+        {
+            throw new AdminOperationException("The end of the ban must be in the future.", AdminOperationErrorKind.InvalidInput);
+        }
+
+        var config = await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+        string loginName;
+        using (var context = persistence.CreateNewPlayerContext(config))
+        {
+            var account = await loadAccount(context).ConfigureAwait(false)
+                ?? throw new AdminOperationException("Account not found.", AdminOperationErrorKind.InvalidInput);
+            if (IsPrivileged(account.State))
+            {
+                await executor.RequireAsync(AdminRoles.Administrator, cancellationToken).ConfigureAwait(false);
+            }
+
+            loginName = account.LoginName;
+        }
+
+        var wasOnline = await guard.DisconnectAsync(loginName, cancellationToken).ConfigureAwait(false);
+
+        // Load it again, because the game server saved the progress of the player in the meantime.
+        using var edit = persistence.CreateNewPlayerContext(config);
+        var banned = await edit.GetAccountByLoginNameAsync(loginName, cancellationToken).ConfigureAwait(false)
+            ?? throw new AdminOperationException("The account no longer exists.");
+        AccountBan.Set(banned, untilUtc is null ? AccountState.Banned : AccountState.TemporarilyBanned, untilUtc, reason, issuer);
+        await SaveAsync(edit, cancellationToken).ConfigureAwait(false);
+
+        // A login which happened just before the save would keep playing. It can't log in again after it's disconnected,
+        // but its session may still have overwritten the ban.
+        if (await guard.DisconnectAsync(loginName, cancellationToken).ConfigureAwait(false))
+        {
+            throw new AdminOperationException("The player logged in while the ban was saved and got disconnected. Check the account and repeat the ban if necessary.", AdminOperationErrorKind.Uncertain);
+        }
+
+        return AdminReadResult.From(new { loginName, state = banned.State.ToString(), banUntil = untilUtc, reason, wasOnline });
     }
 
     /// <summary>Creates a normal account, without checking the caller.</summary>

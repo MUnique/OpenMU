@@ -58,10 +58,11 @@ public sealed class EditAccountPageTests
         var servers = new Mock<IServerProvider>();
         servers.SetupGet(s => s.Servers).Returns(new List<IManageableServer> { server.Object });
         var executor = AdminOperationTestServices.CreateExecutor();
+        var guard = new OfflineAccountGuard(login, servers.Object, NullLogger<OfflineAccountGuard>.Instance);
         context.AddAdministratorAuthorization();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
-        context.Services.AddSingleton(new AccountEditOperations(persistence.Object, configurations.Object, new OfflineAccountGuard(login, servers.Object, NullLogger<OfflineAccountGuard>.Instance), executor));
-        context.Services.AddSingleton(new PlayerWriteOperations(servers.Object, login, persistence.Object, configurations.Object, executor));
+        context.Services.AddSingleton(new AccountEditOperations(persistence.Object, configurations.Object, guard, executor));
+        context.Services.AddSingleton(new PlayerWriteOperations(servers.Object, login, new AccountWriteOperations(persistence.Object, configurations.Object, guard, executor), executor));
         context.Services.AddSingleton<IDataSource<Account>>(new AccountDataSource(NullLogger<AccountDataSource>.Instance, persistence.Object, configurations.Object));
         context.Services.AddSingleton(configurations.Object);
         context.Services.AddSingleton(persistence.Object);

@@ -128,6 +128,50 @@ public class LoginJoinRequirementsTests
         await this.LoginAndVerifyAsync(LoginResult.Ok).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// A temporary ban which is over doesn't need anybody to lift it: the login succeeds and clears the ban.
+    /// </summary>
+    [Test]
+    public async ValueTask ExpiredBanIsClearedAsync()
+    {
+        this._hasRequirement = false;
+        this.SetUpTemporaryBan(DateTime.UtcNow.AddMinutes(-1));
+
+        await this.LoginAndVerifyAsync(LoginResult.Ok).ConfigureAwait(false);
+
+        Assert.That(this._account.State, Is.EqualTo(AccountState.Normal));
+        Assert.That(this._account.BanUntil, Is.Null);
+        Assert.That(this._account.BanReason, Is.Null);
+        Assert.That(this._account.BannedBy, Is.Null);
+    }
+
+    /// <summary>
+    /// A temporary ban is enforced until its end; without an end, somebody has to lift it.
+    /// </summary>
+    /// <param name="hasEnd">Whether the ban has an end.</param>
+    [TestCase(true)]
+    [TestCase(false)]
+    public async ValueTask ActiveBanIsRefusedAsync(bool hasEnd)
+    {
+        this._hasRequirement = false;
+        this.SetUpTemporaryBan(hasEnd ? DateTime.UtcNow.AddMinutes(5) : null);
+
+        await this.LoginAndVerifyAsync(LoginResult.TemporaryBlocked).ConfigureAwait(false);
+
+        Assert.That(this._account.State, Is.EqualTo(AccountState.TemporarilyBanned));
+    }
+
+    private void SetUpTemporaryBan(DateTime? until)
+    {
+        AccountBan.Set(this._account, AccountState.TemporarilyBanned, until, "Test", "admin");
+        this._playerContext
+            .Setup(c => c.AuthenticateAsync(LoginName, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(AccountState.TemporarilyBanned);
+        this._playerContext
+            .Setup(c => c.GetAccountBanUntilAsync(LoginName, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(until);
+    }
+
     private void AddGrant(DateTime validUntil)
     {
         this._account.AttributeGrants.Add(new Persistence.BasicModel.AccountAttributeGrant { Attribute = Vip, Value = RequiredValue, ValidUntil = validUntil });

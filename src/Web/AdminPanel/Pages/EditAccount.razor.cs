@@ -84,6 +84,9 @@ public partial class EditAccount : EditBase
         [nameof(AutoForm<object>.AdditionalActions)] = this.Model is Account account ? this.GetAccountActions(account) : null,
     };
 
+    private Account? BannedAccount
+        => this._account is { } account && MUnique.OpenMU.GameLogic.AccountBan.IsBan(MUnique.OpenMU.GameLogic.AccountBan.GetEffectiveState(account, DateTime.UtcNow)) ? account : null;
+
     private string PresenceMessage => this.State switch
     {
         { Presence: AccountPresence.Online } state => string.Format(Resources.AccountIsOnline, state.LoginName, state.ServerId),

@@ -357,7 +357,7 @@ public sealed class WebsiteOperations(
 
         // A game server which doesn't answer must not prevent the login.
         var isOfflineLeveling = await this.IsOfflineLevelingAsync(account.LoginName, cancellationToken).ConfigureAwait(false) ?? false;
-        return new WebsiteLoginResult(WebsiteLoginStatus.Succeeded, new WebsiteAccount(account.LoginName, state!.Value.ToString(), isOnline, isOfflineLeveling, characters));
+        return new WebsiteLoginResult(WebsiteLoginStatus.Succeeded, new WebsiteAccount(account.LoginName, AccountBan.GetEffectiveState(account, DateTime.UtcNow).ToString(), isOnline, isOfflineLeveling, characters));
     }
 
     /// <summary>Changes the password of a game account, after checking its current password.</summary>

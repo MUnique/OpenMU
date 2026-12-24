@@ -48,6 +48,23 @@ public interface IPlayerContext : IContext
     ValueTask<AccountState?> AuthenticateAsync(string loginName, string password, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets the UTC time until which an account is temporarily banned, without loading the account.
+    /// </summary>
+    /// <param name="loginName">The login name.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The end of the ban; or <c>null</c>, if the account has no ban which ends on its own.</returns>
+    ValueTask<DateTime?> GetAccountBanUntilAsync(string loginName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the banned accounts: first the temporary bans, ordered by their end, and then the permanent bans.
+    /// </summary>
+    /// <param name="offset">The number of accounts to skip.</param>
+    /// <param name="limit">The maximum number of accounts.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account objects without dependent data, and the total count.</returns>
+    ValueTask<(IReadOnlyList<Account> Accounts, int Total)> GetBannedAccountsAsync(int offset, int limit, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets the account by login name if the password is correct.
     /// </summary>
     /// <param name="loginName">The login name.</param>

@@ -36,15 +36,28 @@ The state of an account decides how it is treated when it logs in:
 | `GameMaster` | A game master account — this is what unlocks the game master [chat commands](chat-commands.md) |
 | `GameMasterInvisible` | Game master, invisible to players and monsters |
 | `Banned` | Permanently banned; the account cannot log in |
-| `TemporarilyBanned` | Temporarily banned |
+| `TemporarilyBanned` | Banned until the end of the ban, or until somebody lifts it when it has no end |
 
 ## Banning a player
 
-To ban an account, open it with **Edit** and set its **state** to `Banned` (or
-`TemporarilyBanned`), then save.
+**Ban** at the bottom of the edit page of an account opens its ban page. Choose a **duration** — 1, 6 or 24
+hours, 3, 7 or 30 days, a custom end (in UTC) or **permanent** — enter the
+**reason** and confirm. A player who is online or offline leveling gets
+disconnected first, so the ban can't be overwritten by the running game session.
 
-If the player is currently online, the ban does not kick them by itself — use the
-[Online accounts](online-accounts.md) page to disconnect them.
+![Ban page of an account](/img/admin-panel/account-ban.png)
+
+A temporary ban ends on its own: the first login after its end succeeds and sets
+the state back to `Normal`. **Unban** lifts a ban earlier; it needs a reason, too.
+
+The ban page and the edit page of the account show the end, the reason and who
+banned the account. **Banned accounts** above the account list shows all bans:
+first the temporary ones by their end, then the permanent ones.
+
+![Banned accounts](/img/admin-panel/banned-accounts.png)
+
+Bans by the chat commands `/banacc` and `/banchar` and by the speed hack detection
+have no end. They also record who issued them.
 
 ## Editing an account
 

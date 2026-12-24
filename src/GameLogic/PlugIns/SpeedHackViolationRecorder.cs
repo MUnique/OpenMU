@@ -88,7 +88,7 @@ internal sealed class SpeedHackViolationRecorder
             if (sanction.BanAccount && player.Account is { } account)
             {
                 player.Logger.LogError("Player {0} exceeded speedhack warning limit. Banning account {1} and disconnecting.", player.Name, account.LoginName);
-                account.State = AccountState.Banned;
+                AccountBan.Set(account, AccountState.Banned, null, "Exceeded the limit of speedhack warnings.", nameof(SpeedHackViolationRecorder));
             }
         }
 

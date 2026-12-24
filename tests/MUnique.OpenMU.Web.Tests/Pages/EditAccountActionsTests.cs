@@ -31,17 +31,17 @@ using MUnique.OpenMU.Web.Tests.NetworkAnalyzer;
 [TestFixture]
 public sealed class EditAccountActionsTests
 {
-    /// <summary>An administrator reaches the external links and the coins of the account.</summary>
+    /// <summary>An administrator reaches the external links, the ban page and the coins of the account.</summary>
     [Test]
-    public async Task AdministratorSeesLinksAndCoinsAsync()
+    public async Task AdministratorSeesAllActionsAsync()
     {
         var links = await RenderActionLinksAsync(context => context.AddAdministratorAuthorization()).ConfigureAwait(false);
-        Assert.That(links, Is.EqualTo(new[] { "accounts/my%20acc/links", "accounts/my%20acc/cash-shop" }));
+        Assert.That(links, Is.EqualTo(new[] { "accounts/my%20acc/links", "accounts/my%20acc/ban", "accounts/my%20acc/cash-shop" }));
     }
 
-    /// <summary>An operator isn't allowed to grant coins, so only the external links are shown.</summary>
+    /// <summary>An operator isn't allowed to grant coins, so only the other links are shown.</summary>
     [Test]
-    public async Task OperatorSeesOnlyLinksAsync()
+    public async Task OperatorDoesNotSeeCoinsAsync()
     {
         var links = await RenderActionLinksAsync(context =>
         {
@@ -51,7 +51,7 @@ public sealed class EditAccountActionsTests
             authorization.SetPolicies(AdminPolicies.Viewer, AdminPolicies.Operator);
             context.Services.AddScoped<AdminPolicyGuard>();
         }).ConfigureAwait(false);
-        Assert.That(links, Is.EqualTo(new[] { "accounts/my%20acc/links" }));
+        Assert.That(links, Is.EqualTo(new[] { "accounts/my%20acc/links", "accounts/my%20acc/ban" }));
     }
 
     private static async Task<string?[]> RenderActionLinksAsync(Action<BunitContext> authorize)
@@ -82,7 +82,7 @@ public sealed class EditAccountActionsTests
         var executor = AdminOperationTestServices.CreateExecutor();
         var guard = new OfflineAccountGuard(new MUnique.OpenMU.LoginServer.LoginServer(), servers.Object, NullLogger<OfflineAccountGuard>.Instance);
         context.Services.AddSingleton(new AccountEditOperations(provider, configurations.Object, guard, executor));
-        context.Services.AddSingleton(new PlayerWriteOperations(servers.Object, new MUnique.OpenMU.LoginServer.LoginServer(), provider, configurations.Object, executor));
+        context.Services.AddSingleton(new PlayerWriteOperations(servers.Object, new MUnique.OpenMU.LoginServer.LoginServer(), new AccountWriteOperations(provider, configurations.Object, guard, executor), executor));
         context.Services.AddSingleton(Mock.Of<IToastService>());
         context.Services.AddSingleton<IModalService>(new TestModalService(true));
         context.Services.AddSingleton<LoadingOverlayService>();
