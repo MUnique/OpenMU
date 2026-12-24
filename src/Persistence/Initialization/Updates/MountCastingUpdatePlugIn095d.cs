@@ -14,7 +14,7 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.MountCastingUpdatePlugIn_Name), Description = nameof(PlugInResources.MountCastingUpdatePlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("C1B84D72-6A35-4F0E-9D27-58E3A764B920")]
-public class MountCastingUpdatePlugIn095d : MountCastingUpdatePlugInBase
+public class MountCastingUpdatePlugIn095D : MountCastingUpdatePlugInBase
 {
     /// <inheritdoc />
     public override string DataInitializationKey => Version095d.DataInitialization.Id;
