@@ -57,6 +57,14 @@ public interface IGameServerAdministration : IGameServerPluginOperations
     /// <returns>The confirmed action result.</returns>
     ValueTask<GameServerAdminResult> SetLevelAsync(string characterName, Guid characterId, int level, bool master, CancellationToken cancellationToken);
 
+    /// <summary>Changes the money in the live inventory within the configured limit.</summary>
+    /// <param name="characterName">The exact character name.</param>
+    /// <param name="characterId">The expected character identifier.</param>
+    /// <param name="amount">The amount to add; a negative amount is taken away.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The confirmed action result.</returns>
+    ValueTask<GameServerAdminResult> ChangeMoneyAsync(string characterName, Guid characterId, int amount, CancellationToken cancellationToken);
+
     /// <summary>Reads the configured periodic mini game schedules.</summary>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The bounded event schedule.</returns>

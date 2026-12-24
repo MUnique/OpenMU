@@ -39,6 +39,10 @@ public sealed partial class GameServerClient : IGameServerAdministration
         => this.InvokeAdministrationAsync<GameServerAdminResult>(nameof(this.SetLevelAsync), new() { CharacterName = characterName, CharacterId = characterId, Level = level, Master = master }, cancellationToken);
 
     /// <inheritdoc />
+    public ValueTask<GameServerAdminResult> ChangeMoneyAsync(string characterName, Guid characterId, int amount, CancellationToken cancellationToken)
+        => this.InvokeAdministrationAsync<GameServerAdminResult>(nameof(this.ChangeMoneyAsync), new() { CharacterName = characterName, CharacterId = characterId, Amount = amount }, cancellationToken);
+
+    /// <inheritdoc />
     public ValueTask<IReadOnlyList<LiveEventInfo>> GetEventsAsync(CancellationToken cancellationToken)
         => this.InvokeAdministrationAsync<IReadOnlyList<LiveEventInfo>>(nameof(this.GetEventsAsync), new(), cancellationToken);
 

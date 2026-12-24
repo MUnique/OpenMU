@@ -62,7 +62,16 @@
         </TableHeader>
         <ItemTemplate Context="item">
           <td>@item.LoginName</td>
-          <td>@(item.CharacterName ?? Resources.EmptyValue)</td>
+          <td>
+            @if (item.CharacterName is { } characterName)
+            {
+              <NavLink href="@($"characters/{Uri.EscapeDataString(characterName)}")">@characterName</NavLink>
+            }
+            else
+            {
+              @Resources.EmptyValue
+            }
+          </td>
           <td>@item.Server</td>
           <td><GuildLink GuildId="@item.GuildId" GuildName="@item.GuildName" EmptyText="@Resources.EmptyValue" /></td>
           <td><PartyBadge PartyMaster="@item.PartyMaster" PartySize="@item.PartySize" /></td>
@@ -97,7 +106,16 @@
         </TableHeader>
         <ItemTemplate Context="item">
           <td>@item.LoginName</td>
-          <td>@(item.CharacterName ?? Resources.EmptyValue)</td>
+          <td>
+            @if (item.CharacterName is { } characterName)
+            {
+              <NavLink href="@($"characters/{Uri.EscapeDataString(characterName)}")">@characterName</NavLink>
+            }
+            else
+            {
+              @Resources.EmptyValue
+            }
+          </td>
           <td>@item.ServerId</td>
           <td>@(item.GuildName ?? Resources.EmptyValue)</td>
           <td><PartyBadge PartyMaster="@item.PartyMaster" PartySize="@item.PartySize" /></td>

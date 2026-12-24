@@ -116,6 +116,21 @@ public static class GameMasterActions
         return GameServerAdminResult.Success;
     }
 
+    /// <summary>Changes the money in the live inventory and notifies the client.</summary>
+    /// <param name="player">The live player.</param>
+    /// <param name="amount">The amount to add; a negative amount is taken away.</param>
+    /// <returns>The action result.</returns>
+    public static async ValueTask<GameServerAdminResult> ChangeMoneyAsync(Player player, int amount)
+    {
+        if (player.Inventory is null || !player.TryAddMoney(amount))
+        {
+            return new(false, "The inventory can't hold the resulting amount of money.");
+        }
+
+        await player.InvokeViewPlugInAsync<IUpdateMoneyPlugIn>(p => p.UpdateMoneyAsync()).ConfigureAwait(false);
+        return GameServerAdminResult.Success;
+    }
+
     /// <summary>Performs the instantaneous same-map movement used by the GM teleport command.</summary>
     /// <param name="player">The player on the current map.</param>
     /// <param name="target">The target coordinate.</param>

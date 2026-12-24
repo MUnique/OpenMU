@@ -51,7 +51,7 @@ with `-adminpanel:disabled`.
 | [Setup](setup.md) | Create, reinstall and update the database; choose the game version |
 | [Configuration updates](configuration-updates.md) | Apply configuration data updates which come with new OpenMU versions |
 | [Servers](servers.md) | Start/stop listeners, player counts, add servers, global messages |
-| [Accounts](accounts.md) | Search, create, ban and edit accounts |
+| [Accounts](accounts.md) | Search, create, ban and edit accounts, and [support tasks for characters](accounts.md#character-page) |
 | [Online accounts](online-accounts.md) | Who is logged in, disconnect players, offline sessions |
 | [Leaderboards](#leaderboards) | The best characters of Blood Castle, Devil Square, Chaos Castle and the other mini games |
 | [Game configuration](game-configuration.md) | Everything about the game world: system settings, items, monsters, skills, maps, drops, … |
@@ -159,7 +159,7 @@ Some parts of the panel depend on how the server is hosted:
 
 The panel grows with the server. Ideas which are not implemented yet:
 
-* More user-friendly configuration editors, and account/character editors which
-  know the game rules instead of showing the raw data model
+* More user-friendly configuration editors which know the game rules instead of
+  showing the raw data model
 * Expanding a server in the list to see the players who are playing on it
 * More game master functions on the [live map](live-map.md)

@@ -65,6 +65,10 @@ public sealed partial class GameServerAdministration(IGameContext context) : IGa
         => this.WithPlayerAsync(characterName, characterId, p => GameMasterActions.SetLevelAsync(p, level, master), cancellationToken);
 
     /// <inheritdoc />
+    public ValueTask<GameServerAdminResult> ChangeMoneyAsync(string characterName, Guid characterId, int amount, CancellationToken cancellationToken)
+        => this.WithPlayerAsync(characterName, characterId, p => GameMasterActions.ChangeMoneyAsync(p, amount), cancellationToken);
+
+    /// <inheritdoc />
     public async ValueTask<IReadOnlyList<LiveEventInfo>> GetEventsAsync(CancellationToken cancellationToken)
     {
         var events = new List<LiveEventInfo>();

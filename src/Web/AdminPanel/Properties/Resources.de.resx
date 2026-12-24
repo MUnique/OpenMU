@@ -3052,4 +3052,253 @@
   <data name="InvalidNumber" xml:space="preserve">
     <value>Gib gültige Zahlen ein.</value>
   </data>
+  <data name="Map" xml:space="preserve">
+    <value>Karte</value>
+  </data>
+  <data name="SelectMap" xml:space="preserve">
+    <value>Karte auswählen</value>
+  </data>
+  <data name="TileIsBlocked" xml:space="preserve">
+    <value>Blockiert</value>
+  </data>
+  <data name="TileIsSafezone" xml:space="preserve">
+    <value>Sicherheitszone</value>
+  </data>
+  <data name="TileIsWalkable" xml:space="preserve">
+    <value>Begehbar</value>
+  </data>
+  <data name="SelectTileHint" xml:space="preserve">
+    <value>Klicke auf die Karte, um ein Feld auszuwählen. Schwarze Felder sind blockiert.</value>
+  </data>
+  <data name="RescueCharacter" xml:space="preserve">
+    <value>In die Sicherheitszone retten</value>
+  </data>
+  <data name="RescueCharacterDescription" xml:space="preserve">
+    <value>Bringt einen feststeckenden Charakter an den Ort, an dem er wiederbelebt würde: {0} ({1}, {2}).</value>
+  </data>
+  <data name="NoSafePlace" xml:space="preserve">
+    <value>Es gibt keine aktive Karte mit einer Sicherheitszone.</value>
+  </data>
+  <data name="MoveCharacter" xml:space="preserve">
+    <value>Charakter bewegen</value>
+  </data>
+  <data name="CharacterOnImpossibleMap" xml:space="preserve">
+    <value>Der Charakter ist auf der Karte "{0}", die inaktiv ist oder zu einem Event gehört. Das Spiel versetzt ihn beim nächsten Login.</value>
+  </data>
+  <data name="RenameCharacter" xml:space="preserve">
+    <value>Charakter umbenennen</value>
+  </data>
+  <data name="LevelAndStats" xml:space="preserve">
+    <value>Level und Statuswerte</value>
+  </data>
+  <data name="ResetStats" xml:space="preserve">
+    <value>Statuswerte zurücksetzen</value>
+  </data>
+  <data name="ResetStatsDescription" xml:space="preserve">
+    <value>Das Zurücksetzen stellt die Grundwerte der Klasse wieder her und gibt die verteilten Punkte zurück.</value>
+  </data>
+  <data name="CharacterResets" xml:space="preserve">
+    <value>Resets</value>
+  </data>
+  <data name="Strength" xml:space="preserve">
+    <value>Stärke</value>
+  </data>
+  <data name="Agility" xml:space="preserve">
+    <value>Beweglichkeit</value>
+  </data>
+  <data name="Vitality" xml:space="preserve">
+    <value>Vitalität</value>
+  </data>
+  <data name="Energy" xml:space="preserve">
+    <value>Energie</value>
+  </data>
+  <data name="Leadership" xml:space="preserve">
+    <value>Führung</value>
+  </data>
+  <data name="LevelUpPoints" xml:space="preserve">
+    <value>Level-Up-Punkte</value>
+  </data>
+  <data name="MasterLevelUpPoints" xml:space="preserve">
+    <value>Master-Level-Up-Punkte</value>
+  </data>
+  <data name="OnlyLearnedSkills" xml:space="preserve">
+    <value>Nur erlernte Skills</value>
+  </data>
+  <data name="LearnSkill" xml:space="preserve">
+    <value>Erlernen</value>
+  </data>
+  <data name="ForgetSkill" xml:space="preserve">
+    <value>Vergessen</value>
+  </data>
+  <data name="MasterSkills" xml:space="preserve">
+    <value>Master-Skills</value>
+  </data>
+  <data name="ResetMasterSkills" xml:space="preserve">
+    <value>Master-Skills zurücksetzen</value>
+  </data>
+  <data name="SkillRank" xml:space="preserve">
+    <value>Rang {0}</value>
+  </data>
+  <data name="EvolveClassTo" xml:space="preserve">
+    <value>Zu {0} weiterentwickeln</value>
+  </data>
+  <data name="NoFurtherClass" xml:space="preserve">
+    <value>Es gibt keine aktive weitere Klasse.</value>
+  </data>
+  <data name="QuestStateDescription" xml:space="preserve">
+    <value>Das Ändern des Status nimmt weder die Voraussetzungen eines Quests noch gibt es dessen Belohnungen. Das Starten oder Abschließen eines Quests ersetzt den Status seiner ganzen Gruppe.</value>
+  </data>
+  <data name="QuestGroup" xml:space="preserve">
+    <value>Gruppe</value>
+  </data>
+  <data name="MinimumLevel" xml:space="preserve">
+    <value>Mindestlevel</value>
+  </data>
+  <data name="QuestState" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="QuestFinished" xml:space="preserve">
+    <value>Abgeschlossen</value>
+  </data>
+  <data name="QuestNotActive" xml:space="preserve">
+    <value>Nicht aktiv</value>
+  </data>
+  <data name="StartQuest" xml:space="preserve">
+    <value>Starten</value>
+  </data>
+  <data name="FinishQuest" xml:space="preserve">
+    <value>Abschließen</value>
+  </data>
+  <data name="ResetQuestGroup" xml:space="preserve">
+    <value>Gruppe zurücksetzen</value>
+  </data>
+  <data name="Vault" xml:space="preserve">
+    <value>Lager</value>
+  </data>
+  <data name="Inventory" xml:space="preserve">
+    <value>Inventar</value>
+  </data>
+  <data name="EquippedItems" xml:space="preserve">
+    <value>Ausgerüstet</value>
+  </data>
+  <data name="AddItems" xml:space="preserve">
+    <value>Items hinzufügen</value>
+  </data>
+  <data name="AddItemsDescription" xml:space="preserve">
+    <value>Sammle zuerst die Items und füge sie gemeinsam hinzu. Entweder finden alle einen Platz, oder keines wird hinzugefügt.</value>
+  </data>
+  <data name="AddToList" xml:space="preserve">
+    <value>Zur Liste hinzufügen</value>
+  </data>
+  <data name="EventItems" xml:space="preserve">
+    <value>Boxen und Event-Items</value>
+  </data>
+  <data name="AddAllShownItems" xml:space="preserve">
+    <value>Alle angezeigten Items zur Liste hinzufügen</value>
+  </data>
+  <data name="ItemCount" xml:space="preserve">
+    <value>Stückzahl</value>
+  </data>
+  <data name="AddToInventory" xml:space="preserve">
+    <value>Zum Inventar hinzufügen</value>
+  </data>
+  <data name="AddToVault" xml:space="preserve">
+    <value>Zum Lager hinzufügen</value>
+  </data>
+  <data name="SearchItemByName" xml:space="preserve">
+    <value>Item nach Namen suchen...</value>
+  </data>
+  <data name="NoItemsFound" xml:space="preserve">
+    <value>Keine Items gefunden.</value>
+  </data>
+  <data name="NoOption" xml:space="preserve">
+    <value>Keine</value>
+  </data>
+  <data name="ItemSkill" xml:space="preserve">
+    <value>Skill</value>
+  </data>
+  <data name="ItemLuck" xml:space="preserve">
+    <value>Glück</value>
+  </data>
+  <data name="ExcellentOptions" xml:space="preserve">
+    <value>Exzellente Optionen</value>
+  </data>
+  <data name="AncientSet" xml:space="preserve">
+    <value>Ancient-Set</value>
+  </data>
+  <data name="AncientSets" xml:space="preserve">
+    <value>Ancient-Sets</value>
+  </data>
+  <data name="AncientBonus" xml:space="preserve">
+    <value>Ancient-Bonus</value>
+  </data>
+  <data name="AncientBonusLevel" xml:space="preserve">
+    <value>Bonus-Stufe {0}</value>
+  </data>
+  <data name="HarmonyOption" xml:space="preserve">
+    <value>Harmony-Option</value>
+  </data>
+  <data name="Sockets" xml:space="preserve">
+    <value>Sockel</value>
+  </data>
+  <data name="NoSocket" xml:space="preserve">
+    <value>Kein Sockel</value>
+  </data>
+  <data name="EmptySocket" xml:space="preserve">
+    <value>Leerer Sockel</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Vorschau</value>
+  </data>
+  <data name="ItemOptionsInvalid" xml:space="preserve">
+    <value>Das Item erlaubt diese Kombination aus Level und Optionen nicht.</value>
+  </data>
+  <data name="OnlyOwnedSets" xml:space="preserve">
+    <value>Nur Sets mit vorhandenen Teilen</value>
+  </data>
+  <data name="NoAncientPieces" xml:space="preserve">
+    <value>Keine passenden Ancient-Sets.</value>
+  </data>
+  <data name="MissingPiece" xml:space="preserve">
+    <value>Fehlt</value>
+  </data>
+  <data name="TeleportCharacter" xml:space="preserve">
+    <value>Teleportieren</value>
+  </data>
+  <data name="SetLevel" xml:space="preserve">
+    <value>Level setzen</value>
+  </data>
+  <data name="SetMasterLevel" xml:space="preserve">
+    <value>Master-Level setzen</value>
+  </data>
+  <data name="ChangeMoney" xml:space="preserve">
+    <value>Geld ändern</value>
+  </data>
+  <data name="ChangeMoneyDescription" xml:space="preserve">
+    <value>Betrag, der hinzugefügt wird; ein negativer Betrag wird abgezogen.</value>
+  </data>
+  <data name="GiveItem" xml:space="preserve">
+    <value>Item geben</value>
+  </data>
+  <data name="LiveActions" xml:space="preserve">
+    <value>Im Spiel</value>
+  </data>
+  <data name="NameAndStats" xml:space="preserve">
+    <value>Name und Statuswerte</value>
+  </data>
+  <data name="QuestsAndClass" xml:space="preserve">
+    <value>Quests und Klasse</value>
+  </data>
+  <data name="AdvancedEditor" xml:space="preserve">
+    <value>Erweiterter Editor</value>
+  </data>
+  <data name="CharacterTasks" xml:space="preserve">
+    <value>Charakter-Aufgaben</value>
+  </data>
+  <data name="ChangesClass" xml:space="preserve">
+    <value>Klassenwechsel</value>
+  </data>
+  <data name="CharacterNotFound" xml:space="preserve">
+    <value>Es gibt keinen Charakter mit dem Namen "{0}".</value>
+  </data>
 </root>

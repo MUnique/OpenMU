@@ -43,6 +43,9 @@ public sealed class GameServerAdministrationRequest
     /// <summary>Gets or sets a value indicating whether to set master level.</summary>
     public bool Master { get; set; }
 
+    /// <summary>Gets or sets the amount of money to add.</summary>
+    public int Amount { get; set; }
+
     /// <summary>Gets or sets the structured item.</summary>
     public ItemSpecification? Item { get; set; }
 
