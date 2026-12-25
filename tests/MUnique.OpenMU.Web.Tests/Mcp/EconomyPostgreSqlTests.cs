@@ -172,6 +172,17 @@ public sealed class EconomyPostgreSqlTests
         await ExecuteAsync("""UPDATE data."Character" SET "Name" = U&'\0414\0420\0410\041A' WHERE "Name" = 'test5Dk'""").ConfigureAwait(false);
         Assert.That((await search.SearchAsync("\u0434\u0440\u0430", 5).ConfigureAwait(false)).Single().AccountName, Is.EqualTo("test5"));
 
+        // Without ICU, the names are still found, but the case of these letters could matter.
+        await ExecuteAsync("""ALTER COLLATION pg_catalog."und-x-icu" RENAME TO "hidden-icu" """).ConfigureAwait(false);
+        try
+        {
+            Assert.That((await new NameSearchRepository().SearchAsync("elan", 5).ConfigureAwait(false)).Count, Is.EqualTo(2));
+        }
+        finally
+        {
+            await ExecuteAsync("""ALTER COLLATION pg_catalog."hidden-icu" RENAME TO "und-x-icu" """).ConfigureAwait(false);
+        }
+
         await ExecuteAsync("""UPDATE data."Account" SET "LoginName" = 'atest1' WHERE "LoginName" = 'test5'""").ConfigureAwait(false);
         matches = await search.SearchAsync("test1", 5).ConfigureAwait(false);
         Assert.That(matches.Where(match => match.Kind == NameMatchKind.Account).Select(match => match.Name), Is.EqualTo(new[] { "test1", "atest1" }));
