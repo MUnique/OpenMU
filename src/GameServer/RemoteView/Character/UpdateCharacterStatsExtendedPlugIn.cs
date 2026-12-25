@@ -94,6 +94,10 @@ public class UpdateCharacterStatsExtendedPlugIn : IUpdateCharacterStatsPlugIn
 
         await connection.SendAsync(WritePacket).ConfigureAwait(false);
 
+        await connection.SendFreePointsExtendedAsync(
+            (uint)Math.Max(0, character.LevelUpPoints))
+            .ConfigureAwait(false);
+
         if (HasBaseStatAbove16Bit(attributes))
         {
             // The character information only has room for 16-bit base stats, so the full values follow.
