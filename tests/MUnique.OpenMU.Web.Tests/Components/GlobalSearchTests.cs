@@ -22,6 +22,7 @@ using MUnique.OpenMU.PlugIns;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Components.Layout;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
+using MUnique.OpenMU.Web.AdminPanel.Operations.GlobalSearch;
 using MUnique.OpenMU.Web.AdminPanel.Services;
 using MUnique.OpenMU.Web.Shared.Services;
 using MUnique.OpenMU.Web.Tests.Mcp;
@@ -207,6 +208,46 @@ public class GlobalSearchTests
     }
 
     /// <summary>
+    /// Users without the viewer role, e.g. of the cash shop, only find their pages, and that's no failure.
+    /// </summary>
+    [Test]
+    public async Task OtherRolesOnlyFindPagesAsync()
+    {
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([new NameMatch(NameMatchKind.Account, Guid.NewGuid(), "cash", null)]);
+        await using var context = await this.CreateContextAsync(AdminPolicies.CashShop).ConfigureAwait(false);
+        var (results, isComplete) = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("cash", default).ConfigureAwait(false);
+        Assert.That(isComplete, Is.True);
+        Assert.That(results.Select(result => result.Kind), Is.All.EqualTo(GlobalSearchResultKind.Page).And.Not.Empty);
+    }
+
+    /// <summary>
+    /// Unsaved changes of an administrator aren't found by others.
+    /// </summary>
+    [Test]
+    public async Task UnsavedItemsAreNotFoundAsync()
+    {
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
+        var now = DateTimeOffset.UtcNow;
+        var time = new Mock<TimeProvider>();
+        time.Setup(t => t.GetUtcNow()).Returns(() => now);
+        context.Services.AddSingleton(time.Object);
+        var hasChanges = false;
+        var edited = new Mock<IContext>();
+        edited.SetupGet(c => c.HasChanges).Returns(() => hasChanges);
+        this._configurations.Setup(s => s.GetContextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(edited.Object);
+        var configuration = await this._configurations.Object.GetOwnerAsync(Guid.Empty, default).ConfigureAwait(false);
+        var operations = context.Services.GetRequiredService<GlobalSearchOperations>();
+        Assert.That(await operations.FindItemsAsync("bless", default).ConfigureAwait(false), Has.Count.EqualTo(2));
+
+        configuration.Items.First().Name = "Secret";
+        (hasChanges, now) = (true, now.AddMinutes(1));
+        Assert.That(await operations.FindItemsAsync("secret", default).ConfigureAwait(false), Is.Empty);
+        hasChanges = false;
+        Assert.That(await operations.FindItemsAsync("secret", default).ConfigureAwait(false), Has.Count.EqualTo(1));
+    }
+
+    /// <summary>
     /// When the database fails, the pages are still found.
     /// </summary>
     [Test]
@@ -255,6 +296,9 @@ public class GlobalSearchTests
         context.Services.AddSingleton<NavigationHistory>();
         context.Services.AddScoped<AdminPolicyGuard>();
         context.Services.AddSingleton(AdminOperationTestServices.CreateExecutor());
+        context.Services.AddSingleton<IPersistenceContextProvider>(persistence);
+        context.Services.AddSingleton(TimeProvider.System);
+        context.Services.AddSingleton<ItemNameSnapshot>();
         context.Services.AddScoped<GlobalSearchOperations>();
         context.Services.AddScoped<GlobalSearchService>();
         return context;

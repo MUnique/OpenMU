@@ -76,6 +76,12 @@ public sealed class GlobalSearchService(
             return (results, true);
         }
 
+        if (!isAdministrator && !await policyGuard.IsAuthorizedAsync(AdminPolicies.Viewer).ConfigureAwait(false))
+        {
+            // Other roles, e.g. the one for the cash shop, only open their own pages.
+            return (results, true);
+        }
+
         var isComplete = configuration.IsLoaded;
         try
         {

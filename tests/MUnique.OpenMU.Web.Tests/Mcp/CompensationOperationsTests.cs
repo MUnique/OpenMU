@@ -31,6 +31,7 @@ public sealed class CompensationOperationsTests
     private Mock<IGameServerAdministration> _live = null!;
     private InMemoryCompensationRepository _deliveries = null!;
     private CompensationOperations _operations = null!;
+    private IPersistenceContextProvider _editorPersistence = null!;
     private DateTimeOffset _now;
 
     /// <summary>Creates the data of the server once.</summary>
@@ -49,6 +50,7 @@ public sealed class CompensationOperationsTests
     {
         this._login = new MUnique.OpenMU.LoginServer.LoginServer();
         this._deliveries = new InMemoryCompensationRepository();
+        this._editorPersistence = this._persistence;
         this._now = DateTimeOffset.UtcNow;
         var server = new Mock<IGameServer>();
         server.SetupGet(s => s.Id).Returns(1);
@@ -216,6 +218,21 @@ public sealed class CompensationOperationsTests
         Assert.That((await this._operations.SendAsync(request, false, null, default).ConfigureAwait(false)).Recipients.Single().Status, Is.EqualTo(CompensationStatus.Ready));
     }
 
+    /// <summary>When the time is over before the gift was written, it can be sent again.</summary>
+    [Test]
+    public async Task TimeoutBeforeSavingCanBeRepeatedAsync()
+    {
+        var editorPersistence = new Mock<IPersistenceContextProvider>();
+        editorPersistence.Setup(p => p.CreateNewPlayerContext(It.IsAny<GameConfiguration>())).Throws<OperationCanceledException>();
+        this._editorPersistence = editorPersistence.Object;
+        var operations = this.CreateOperations(Mock.Of<IGameServer>(), AdminRoles.Administrator);
+        var request = CreateRequest("timeout", Zen, "test1Dk");
+        var preview = await operations.SendAsync(request, false, null, default).ConfigureAwait(false);
+        var result = await operations.SendAsync(request, true, preview.ConfirmationToken, default).ConfigureAwait(false);
+        Assert.That(result.Recipients.Single().Status, Is.EqualTo(CompensationStatus.Failed));
+        Assert.That((await this.SendAsync(request).ConfigureAwait(false)).Recipients.Single().Status, Is.EqualTo(CompensationStatus.Delivered));
+    }
+
     /// <summary>Nothing is sent when the delivery can't be stored before.</summary>
     [Test]
     public async Task NothingIsSentWithoutStoredDeliveryAsync()
@@ -351,7 +368,7 @@ public sealed class CompensationOperationsTests
         var settings = new AdminWriteSettings { ReadOnly = false };
         var confirmations = new AdminChangeConfirmation(time.Object);
         var guard = new OfflineAccountGuard(this._login, provider.Object, NullLogger<OfflineAccountGuard>.Instance);
-        var editor = new OfflineCharacterEditor(this._persistence, source.Object, guard, executor, confirmations, settings);
+        var editor = new OfflineCharacterEditor(this._editorPersistence, source.Object, guard, executor, confirmations, settings);
         var sender = new CompensationSender(provider.Object, guard, editor, new CashShopCoinService(this._persistence, source.Object));
         return new CompensationOperations(this._persistence, source.Object, provider.Object, sender, this._deliveries, executor, confirmations, settings, time.Object, NullLogger<CompensationOperations>.Instance);
     }
