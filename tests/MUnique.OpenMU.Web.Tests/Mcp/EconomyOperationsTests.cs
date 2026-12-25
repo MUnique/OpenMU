@@ -58,8 +58,8 @@ public sealed class EconomyOperationsTests
         source.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(this._configuration);
         var time = new Mock<TimeProvider>();
         time.Setup(t => t.GetUtcNow()).Returns(() => this._now);
-        this._counter = new EconomyCounter(source.Object, this._persistence, this._repository.Object, new EconomyCensusCache(time.Object), time.Object);
-        this._operations = new EconomyOperations(this._counter, this._repository.Object, source.Object, this._persistence, AdminOperationTestServices.CreateExecutor(), time.Object);
+        this._counter = new EconomyCounter(source.Object, this._persistence, this._repository.Object, new EconomyCensusCache(), time.Object);
+        this._operations = new EconomyOperations(this._counter, this._repository.Object, source.Object, this._persistence, new DuplicateScanCache(time.Object), AdminOperationTestServices.CreateExecutor(), time.Object);
     }
 
     /// <summary>Packed jewels count with the number of their pieces, and jewels which nobody has are listed as well.</summary>
@@ -86,6 +86,41 @@ public sealed class EconomyOperationsTests
         this._now = this._now.AddMinutes(61);
         Assert.That((await this._operations.GetCensusAsync(false, default).ConfigureAwait(false)).CountedAt, Is.EqualTo(this._now.UtcDateTime));
         this._repository.Verify(r => r.CountAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()), Times.Exactly(3));
+    }
+
+    /// <summary>Requesting new counts again and again doesn't keep the database busy.</summary>
+    [Test]
+    public async Task RefreshIsLimitedAsync()
+    {
+        this.SetupCount();
+        var first = await this._operations.GetCensusAsync(true, default).ConfigureAwait(false);
+        this._now = this._now.AddMinutes(4);
+        Assert.That(await this._operations.GetCensusAsync(true, default).ConfigureAwait(false), Is.SameAs(first));
+        this._now = this._now.AddMinutes(2);
+        Assert.That(await this._operations.GetCensusAsync(true, default).ConfigureAwait(false), Is.Not.SameAs(first));
+    }
+
+    /// <summary>The pages of the duplicates come from one search, which is kept for a few minutes.</summary>
+    [Test]
+    public async Task PagesOfDuplicatesShareOneSearchAsync()
+    {
+        var sword = this.GetItem(0, 3).GetId();
+        var groups = Enumerable.Range(1, 5)
+            .Select(level => new IdenticalItems([new StoredItem(Guid.NewGuid(), sword, "test1", "Hero", ItemPlace.Inventory, 12, (byte)level, 20, false, 0, [], [])], 2))
+            .ToList();
+        this._repository.Setup(r => r.FindDuplicatesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new DuplicateScan([], 0, groups, 5, NoUnreadable));
+
+        var first = await this._operations.FindDuplicatesAsync(4, 0, 2, default).ConfigureAwait(false);
+        this._now = this._now.AddMinutes(4);
+        var last = await this._operations.FindDuplicatesAsync(4, 4, 2, default).ConfigureAwait(false);
+        Assert.That((first.Identical.Count, last.Identical.Count, last.IdenticalTotal), Is.EqualTo((2, 1, 5)));
+        Assert.That(last.Identical[0].Items[0].Description.Name, Is.EqualTo("Katache+5"));
+        this._repository.Verify(r => r.FindDuplicatesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<Guid>(), 4, 0, 500, It.IsAny<CancellationToken>()), Times.Once);
+
+        this._now = this._now.AddMinutes(2);
+        await this._operations.FindDuplicatesAsync(4, 0, 2, default).ConfigureAwait(false);
+        this._repository.Verify(r => r.FindDuplicatesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<Guid>(), 4, 0, 500, It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     /// <summary>There is one sample a day, which is used for the trend.</summary>

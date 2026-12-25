@@ -19,7 +19,7 @@
                aria-autocomplete="list"
                aria-controls="global-search-results"
                aria-expanded="@(this.IsOpen ? "true" : "false")"
-               aria-activedescendant="@(this.IsOpen && this._results.Count > 0 ? $"global-search-result-{this._selectedIndex}" : null)"
+               aria-activedescendant="@(this.IsOpen && this._results.Items.Count > 0 ? $"global-search-result-{this._selectedIndex}" : null)"
                @onfocus="this.OnSearchFocusAsync"
                @onblur="this.OnSearchBlurAsync"
                @onkeydown="this.OnSearchKeyDownAsync"
@@ -38,11 +38,11 @@
     @if (this.IsOpen)
     {
         <div class="dropdown-menu global-search__results show" id="global-search-results" role="listbox" aria-label="@Resources.Search">
-            @for (var i = 0; i < this._results.Count; i++)
+            @for (var i = 0; i < this._results.Items.Count; i++)
             {
                 var index = i;
-                var result = this._results[i];
-                if (i == 0 || this._results[i - 1].Kind != result.Kind)
+                var result = this._results.Items[i];
+                if (i == 0 || this._results.Items[i - 1].Kind != result.Kind)
                 {
                     <div class="global-search__group" role="presentation">@GetCaption(result.Kind)</div>
                 }
@@ -62,13 +62,17 @@
                     }
                 </button>
             }
-            @if (this._results.Count == 0)
+            @if (this._results.Items.Count == 0)
             {
                 <div class="px-3 py-2 text-muted">@Resources.GlobalSearchNoResults</div>
             }
-            @if (!this._isComplete)
+            @if (this._results.HasFailed)
             {
                 <div class="px-3 py-2 text-danger" role="alert">@Resources.GlobalSearchIncomplete</div>
+            }
+            @if (this._results.HasConfigurationFailed)
+            {
+                <div class="px-3 py-2 text-danger" role="alert">@Resources.GlobalSearchConfigurationIncomplete</div>
             }
         </div>
     }

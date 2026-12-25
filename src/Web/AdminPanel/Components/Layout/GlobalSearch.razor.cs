@@ -34,8 +34,7 @@ public partial class GlobalSearch : IAsyncDisposable
     /// The text to which the results belong, or <c>null</c> when no results are shown.
     /// </summary>
     private string? _searchedText;
-    private IReadOnlyList<GlobalSearchResult> _results = [];
-    private bool _isComplete = true;
+    private GlobalSearchResults _results = new([]);
     private bool _isLoading;
     private bool _isFocused;
     private int _selectedIndex;
@@ -137,10 +136,10 @@ public partial class GlobalSearch : IAsyncDisposable
                 this._searchText = string.Empty;
                 this.Close();
                 break;
-            case "ArrowDown" when this._results.Count > 0:
+            case "ArrowDown" when this._results.Items.Count > 0:
                 this.MoveSelection(1);
                 break;
-            case "ArrowUp" when this._results.Count > 0:
+            case "ArrowUp" when this._results.Items.Count > 0:
                 this.MoveSelection(-1);
                 break;
             case "Enter":
@@ -154,7 +153,7 @@ public partial class GlobalSearch : IAsyncDisposable
 
     private void MoveSelection(int offset)
     {
-        this._selectedIndex = (this._selectedIndex + this._results.Count + offset) % this._results.Count;
+        this._selectedIndex = (this._selectedIndex + this._results.Items.Count + offset) % this._results.Items.Count;
         this._hasSelectionMoved = true;
     }
 
@@ -172,9 +171,9 @@ public partial class GlobalSearch : IAsyncDisposable
             }
         }
 
-        if (this._selectedIndex < this._results.Count)
+        if (this._selectedIndex < this._results.Items.Count)
         {
-            this.NavigateTo(this._results[this._selectedIndex]);
+            this.NavigateTo(this._results.Items[this._selectedIndex]);
         }
     }
 
@@ -192,11 +191,10 @@ public partial class GlobalSearch : IAsyncDisposable
         this.StateHasChanged();
         try
         {
-            var (results, isComplete) = await this.SearchService.SearchAsync(text, cancellationToken).ConfigureAwait(true);
+            var results = await this.SearchService.SearchAsync(text, cancellationToken).ConfigureAwait(true);
             if (text == this._searchText && this._isFocused)
             {
                 this._results = results;
-                this._isComplete = isComplete;
                 this._searchedText = text;
                 this._selectedIndex = 0;
             }
@@ -215,8 +213,7 @@ public partial class GlobalSearch : IAsyncDisposable
     private void Close()
     {
         this._searchedText = null;
-        this._results = [];
-        this._isComplete = true;
+        this._results = new([]);
         this._selectedIndex = 0;
     }
 

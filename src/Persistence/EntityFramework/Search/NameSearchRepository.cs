@@ -54,10 +54,11 @@ public sealed class NameSearchRepository : INameSearchRepository
 
     /// <summary>
     /// Creates the expression of the position of the text in a name. It does the same as <see cref="SearchText.Fold"/>,
-    /// which is only expensive for the names with other characters than ASCII ones.
+    /// which is only expensive for the names with other characters than ASCII ones. The collation of the ASCII ones is
+    /// specified, because the one of the database could have its own rules, e.g. the Turkish one for the letter I.
     /// </summary>
     private static string PositionIn(string column, string collation) => $"""
-        position(@text IN CASE WHEN octet_length({column}) = char_length({column}) THEN lower({column})
+        position(@text IN CASE WHEN octet_length({column}) = char_length({column}) THEN lower({column} COLLATE "C") {collation}
             ELSE lower(regexp_replace(normalize({column}, NFD), '[\u0300-\u036f]', '', 'g') {collation}) END)
         """;
 }
