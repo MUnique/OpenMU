@@ -43,7 +43,8 @@ changed fields with their current and new values, and the added and removed
 objects. Nothing is saved for that. If your configuration already matches, it
 says so.
 
-An update which depends on other pending updates only lists its own changes.
+An update which needs other pending updates only lists its own changes, compared
+with the values after these updates.
 
 ![The changes of an optional update, with values to keep](/img/admin-panel/configuration-update-changes.png)
 

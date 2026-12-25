@@ -110,7 +110,11 @@ public class DataUpdateService
     /// <summary>
     /// Determines what an update would change, by applying it to a copy of the configuration which isn't saved.
     /// </summary>
-    /// <param name="update">The update. The changes of not installed updates on which it depends are left out.</param>
+    /// <remarks>
+    /// The updates which it needs and which aren't installed are applied to the copy before, but not saved. So an update
+    /// only finds their new objects through the <see cref="GameConfiguration"/>, and not by loading them from the context.
+    /// </remarks>
+    /// <param name="update">The update. The changes of not installed updates which it needs are left out.</param>
     /// <returns>The changes; <c>null</c>, if the persistence can't determine them.</returns>
     /// <exception cref="MissingUpdateDependencyException">The update depends on one which isn't available.</exception>
     public async ValueTask<IReadOnlyList<PendingChange>?> PreviewUpdateAsync(IConfigurationUpdatePlugIn update)
@@ -147,7 +151,8 @@ public class DataUpdateService
                 return;
             }
 
-            foreach (var dependency in current.DependsOn)
+            // A dependency which is already satisfied isn't applied together with the update either.
+            foreach (var dependency in current.DependsOn.Where(dependency => !IsDependencySatisfied(dependency, installedVersions, new Dictionary<Guid, IConfigurationUpdatePlugIn>())))
             {
                 if (pendingByKey.TryGetValue(dependency.Key, out var pending))
                 {

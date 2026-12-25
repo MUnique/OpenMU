@@ -270,18 +270,26 @@ internal class MandatoryUpdatesTest
     }
 
     /// <summary>
-    /// The changes of a pending dependency are applied and accepted before the ones of the update,
-    /// so that the preview compares with the values after the dependency.
+    /// The changes of a dependency are applied and accepted before the ones of the update, so that the preview compares
+    /// with the values after the dependency. A new version of an installed dependency is left out, unless it's required,
+    /// because the update can be applied without it.
     /// </summary>
-    [Test]
-    public async Task PreviewAcceptsChangesOfDependenciesAsync()
+    /// <param name="installedVersion">The installed version of the dependency, if it's installed.</param>
+    /// <param name="minimumVersion">The version of the dependency which the update requires.</param>
+    /// <param name="isApplied">If set to <c>true</c>, the dependency should be applied before.</param>
+    [TestCase(null, null, true)]
+    [TestCase(1, null, false)]
+    [TestCase(1, 1, false)]
+    [TestCase(1, 2, true)]
+    public async Task PreviewAcceptsChangesOfDependenciesAsync(int? installedVersion, int? minimumVersion, bool isApplied)
     {
         var steps = new List<string>();
-        var dependency = Update("dependency", 1, isMandatory: false, applied: steps);
-        var dependent = Update("dependent", 2, isMandatory: false, dependsOn: [new UpdateDependency(dependency.Key)], applied: steps);
+        var dependency = Update("dependency", 1, version: 2, isMandatory: false, applied: steps);
+        var dependent = Update("dependent", 2, isMandatory: false, dependsOn: [new UpdateDependency(dependency.Key, minimumVersion)], applied: steps);
+        ConfigurationUpdate[] installed = installedVersion is { } version ? [new ConfigurationUpdate { Key = dependency.Key, Version = version, InstalledAt = DateTime.UtcNow }] : [];
         var context = new Mock<IContext>();
         context.Setup(c => c.GetAsync<GameConfiguration>(It.IsAny<CancellationToken>())).ReturnsAsync([new Mock<GameConfiguration>().Object]);
-        context.Setup(c => c.GetAsync<ConfigurationUpdate>(It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        context.Setup(c => c.GetAsync<ConfigurationUpdate>(It.IsAny<CancellationToken>())).ReturnsAsync(installed);
         context.Setup(c => c.GetAsync<ConfigurationUpdateState>(It.IsAny<CancellationToken>())).ReturnsAsync([new ConfigurationUpdateState { InitializationKey = TestInitializationKey }]);
         context.Setup(c => c.CreateNew<ConfigurationUpdate>(It.IsAny<object?[]>())).Returns(() => new ConfigurationUpdate());
         var changes = context.As<IPendingChangesContext>();
@@ -291,7 +299,7 @@ internal class MandatoryUpdatesTest
         provider.Setup(p => p.CreateNewContext()).Returns(context.Object);
 
         await CreateService(provider.Object, dependency, dependent).PreviewUpdateAsync(dependent).ConfigureAwait(false);
-        Assert.That(steps, Is.EqualTo(new[] { "dependency", "accept", "dependent", "read" }));
+        Assert.That(steps, Is.EqualTo(isApplied ? new[] { "dependency", "accept", "dependent", "read" } : new[] { "dependent", "read" }));
     }
 
     /// <summary>
