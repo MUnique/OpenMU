@@ -151,7 +151,7 @@ internal class GensRewardItemsTest
         }
     }
 
-    private static async Task InitializeAsync(InMemoryPersistenceContextProvider provider, VersionSeasonSix.DataInitialization initialization)
+    private static async Task InitializeAsync(VersionSeasonSix.DataInitialization initialization)
     {
         await initialization.CreateInitialDataAsync(1, true).ConfigureAwait(false);
     }
@@ -159,7 +159,7 @@ internal class GensRewardItemsTest
     private static async Task<(IContext Context, GameConfiguration GameConfiguration)> CreateSeason6ConfigurationAsync()
     {
         var contextProvider = new InMemoryPersistenceContextProvider();
-        await InitializeAsync(contextProvider, new VersionSeasonSix.DataInitialization(contextProvider, new NullLoggerFactory())).ConfigureAwait(false);
+        await InitializeAsync(new VersionSeasonSix.DataInitialization(contextProvider, new NullLoggerFactory())).ConfigureAwait(false);
 
         var context = contextProvider.CreateNewContext();
         var gameConfiguration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).First();
