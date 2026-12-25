@@ -387,6 +387,15 @@
   <data name="OnlineAccounts" xml:space="preserve">
     <value>在线账号</value>
   </data>
+  <data name="DeleteAccountTitle" xml:space="preserve">
+    <value>删除账号</value>
+  </data>
+  <data name="DeleteAccountQuestion" xml:space="preserve">
+    <value>确定要删除账号“{0}”及其所有角色、物品和仓库吗？此操作无法撤销。</value>
+  </data>
+  <data name="AccountDeleted" xml:space="preserve">
+    <value>账号“{0}”已删除。</value>
+  </data>
   <data name="Updates" xml:space="preserve">
     <value>更新</value>
   </data>
