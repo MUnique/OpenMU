@@ -2113,5 +2113,14 @@ namespace MUnique.OpenMU.Web.Shared.Properties {
                 return ResourceManager.GetString("DeleteOrphanedConfigurationUpdatesQuestion", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not used for these item levels, because they have a fixed price: {0}.
+        /// </summary>
+        public static string FormulaOverriddenByFixedPrices {
+            get {
+                return ResourceManager.GetString("FormulaOverriddenByFixedPrices", resourceCulture);
+            }
+        }
     }
 }

@@ -312,9 +312,26 @@ can be shared by several items.
 
 The formula can use the variables `level`, `durability`, `maxDurability`,
 `value` (the value of the item), `dropLevel`, `optionLevel`, `optionCount`,
-`healthRecoveryOptionLevel` and `automaticPrice` (the equipment price). The game
-client calculates the prices it shows by itself, so changed prices only show up
-correctly in clients which calculate them the same way.
+`healthRecoveryOptionLevel` and `automaticPrice` (the equipment price). When some
+item levels have a fixed price, the formula field names these levels, because
+the formula isn't used for them.
+
+:::note
+The game client calculates the prices in the merchant window by itself. A
+changed price therefore only shows up correctly in clients which calculate it
+the same way, while the server charges the configured price.
+:::
+
+The **price preview** below the settings shows what the server really charges
+for each item level, what a player gets when selling the item, and whether the
+base price comes from a fixed price, the formula or the equipment price. It
+includes unsaved changes, so you can check a formula before you save it. Choose
+one of the items which use the price definition, and for stackable items and
+ammunition also the quantity. Item options and the castle siege tax of the
+merchants aren't considered. The server refuses a purchase when the price is
+negative or higher than 2,147,483,647 Zen.
+
+![Price preview of a price definition](/img/admin-panel/item-price-preview.png)
 
 ### Item stat profiles
 
