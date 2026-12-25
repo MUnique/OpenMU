@@ -88,7 +88,7 @@ public sealed class EconomyOperations(
 
     /// <summary>
     /// Finds items which could have been duplicated: items in more than one place, and excellent, ancient, socket or
-    /// harmony items of different owners with identical options.
+    /// harmony items with identical options.
     /// </summary>
     /// <param name="minimumOptions">The least number of options of identical items. Items with few options are often identical by chance.</param>
     /// <param name="offset">The number of groups of identical items to skip.</param>
@@ -114,6 +114,7 @@ public sealed class EconomyOperations(
         return new DuplicateReport(
             now,
             scan.InSeveralPlaces.Select(describer.Describe).ToList(),
+            scan.InSeveralPlacesTotal,
             scan.Identical.Select(items => new IdenticalItemGroup(items.Items.Select(describer.Describe).ToList(), items.Total)).ToList(),
             scan.IdenticalTotal,
             scan.Unreadable);

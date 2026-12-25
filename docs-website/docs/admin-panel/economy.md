@@ -42,10 +42,12 @@ The search looks for two things:
 - **Items in more than one place**: the same item, for example, in an inventory
   and in the list of waiting items of another character. The database already
   prevents that an item is in two inventories or vaults, so this list should
-  always be empty.
+  always be empty. At most 100 items are shown, each one with all of its places,
+  and a note tells if there are more.
 - **Identical rare items**: excellent, ancient, socket or harmony items with
-  identical options in inventories or vaults of different owners. The item level
-  can differ, because one of the copies could have been upgraded.
+  identical options, no matter if they belong to different players or to the same
+  one. The item level can differ, because one of the copies could have been
+  upgraded.
 
 Identical options are a hint, not a proof. Players who got an item from the same
 event or shop have identical ones as well. With few options, it's often just
