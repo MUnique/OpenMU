@@ -26,6 +26,8 @@ public partial class SessionExpiryNotice : IAsyncDisposable
     private bool _hasFailed;
     private bool _isDisposed;
     private bool _isWatching;
+    private bool _isUpdating;
+    private bool _hasUserChanged;
 
     /// <summary>
     /// The dismissed notice: <c>true</c> for the one about the ended session, <c>false</c> for the warning.
@@ -99,6 +101,30 @@ public partial class SessionExpiryNotice : IAsyncDisposable
 
     private async Task UpdateWatchingAsync()
     {
+        this._hasUserChanged = true;
+        if (this._isUpdating)
+        {
+            // Two starts at the same time would leave one which nobody stops. The running update considers the change afterwards.
+            return;
+        }
+
+        this._isUpdating = true;
+        try
+        {
+            while (this._hasUserChanged)
+            {
+                this._hasUserChanged = false;
+                await this.StartOrStopWatchingAsync().ConfigureAwait(true);
+            }
+        }
+        finally
+        {
+            this._isUpdating = false;
+        }
+    }
+
+    private async Task StartOrStopWatchingAsync()
+    {
         // Until the first user exists, the panel works without a session.
         var isAuthenticated = (await this.AuthenticationStateProvider.GetAuthenticationStateAsync().ConfigureAwait(true)).User.Identity?.IsAuthenticated is true;
         if (this._isDisposed || this._isWatching == isAuthenticated)
@@ -138,7 +164,7 @@ public partial class SessionExpiryNotice : IAsyncDisposable
 
         if (!this._isWatching)
         {
-            // It was too early to stop it when the notice was disposed, or when the user signed out.
+            // It was too early to stop it when the notice was disposed.
             await this.StopWatchingAsync().ConfigureAwait(false);
         }
     }
