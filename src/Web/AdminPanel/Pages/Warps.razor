@@ -1,0 +1,125 @@
+@page "/warps"
+
+@using System.Globalization
+@using MUnique.OpenMU.Web.AdminPanel.Operations
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+@using MUnique.OpenMU.Web.AdminPanel.Services
+
+@inject WarpOperations Operations
+@inject ReviewedChangeRunner Runner
+
+<PageTitle>OpenMU: @Resources.WarpList</PageTitle>
+<Breadcrumb IsFirstFromRoot="true" Caption="@Resources.WarpList" />
+
+<h1>@Resources.WarpList</h1>
+<p class="text-muted">@Resources.WarpsDescription</p>
+
+@if (this._entries is null)
+{
+    return;
+}
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <SearchInput Class="flex-grow-1 w-auto" @bind-Value="this._filter" />
+    <a class="btn btn-outline-secondary" href="@($"edit-config-grid/{typeof(MUnique.OpenMU.DataModel.Configuration.WarpInfo).FullName}/")">@Resources.AllWarpSettings</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+        <thead>
+        <tr>
+            <th>@Resources.Number</th>
+            <th>@Resources.Name</th>
+            <th>@Resources.Map</th>
+            <th>@Resources.PriceZen</th>
+            <th>@Resources.RequiredLevel</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var entry in this.ShownEntries)
+        {
+            var isEdited = this._editedId == entry.Id;
+            <tr @key="entry.Id">
+                <td>@entry.Index</td>
+                <td>@entry.Name @if (!entry.IsWarpable) { <span class="badge text-bg-secondary">@Resources.NotSelectable</span> }</td>
+                <td>@entry.Map</td>
+                <td>
+                    @if (isEdited)
+                    {
+                        <input type="number" class="form-control form-control-sm" min="0" aria-label="@Resources.PriceZen" @bind="this._costs" />
+                    }
+                    else
+                    {
+                        @entry.Costs.ToString("N0", CultureInfo.CurrentCulture)
+                    }
+                </td>
+                <td>
+                    @if (isEdited)
+                    {
+                        <input type="number" class="form-control form-control-sm" min="0" aria-label="@Resources.RequiredLevel" @bind="this._level" />
+                    }
+                    else
+                    {
+                        @entry.LevelRequirement
+                    }
+                </td>
+                <td class="text-nowrap text-end">
+                    <AuthorizeView Policy="@AdminPolicies.Administrator" Context="authorization">
+                        @if (isEdited)
+                        {
+                            <button type="button" class="btn btn-sm btn-primary me-1" @onclick="() => this.SaveAsync(entry)">@Resources.Save</button>
+                            <button type="button" class="btn btn-sm btn-secondary" @onclick="() => this._editedId = null">@Resources.Cancel</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => this.Edit(entry)">@Resources.Edit</button>
+                        }
+                    </AuthorizeView>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private IReadOnlyList<WarpEntry>? _entries;
+    private string _filter = string.Empty;
+    private Guid? _editedId;
+    private int _costs;
+    private int _level;
+
+    private IEnumerable<WarpEntry> ShownEntries => this._entries!.Where(entry => string.IsNullOrWhiteSpace(this._filter) || this.IsMatching(entry.Name) || this.IsMatching(entry.Map));
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Operations need an interactive circuit, so nothing can be loaded while the page is prerendered.
+        if (firstRender)
+        {
+            await this.LoadAsync().ConfigureAwait(true);
+            this.StateHasChanged();
+        }
+    }
+
+    private async Task LoadAsync() => this._entries = await this.Operations.GetWarpsAsync(default).ConfigureAwait(true);
+
+    private bool IsMatching(string? text) => text?.Contains(this._filter.Trim(), StringComparison.CurrentCultureIgnoreCase) is true;
+
+    private void Edit(WarpEntry entry)
+    {
+        this._editedId = entry.Id;
+        this._costs = entry.Costs;
+        this._level = entry.LevelRequirement;
+    }
+
+    private async Task SaveAsync(WarpEntry entry)
+    {
+        if (await this.Runner.RunAsync(entry.Name, (apply, token) => this.Operations.UpdateAsync(entry.Id, this._costs, this._level, apply, token, default)).ConfigureAwait(true) is not null)
+        {
+            this._editedId = null;
+            await this.LoadAsync().ConfigureAwait(true);
+        }
+    }
+}

@@ -1246,6 +1246,12 @@
   <data name="DropItemGroup_Monster_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="DropItemGroup_MaximumItemLevel_Caption" xml:space="preserve">
+    <value>Maximum Item Level</value>
+  </data>
+  <data name="DropItemGroup_MaximumItemLevel_Description" xml:space="preserve">
+    <value>If it is higher than the item level, the level of the dropped item is random between both.</value>
+  </data>
   <data name="DropItemGroup_ItemLevel_Caption" xml:space="preserve">
     <value>Item Level</value>
   </data>

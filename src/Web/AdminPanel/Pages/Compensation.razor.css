@@ -1,0 +1,4 @@
+.compensation-recipients {
+    max-height: 24rem;
+    overflow-y: auto;
+}

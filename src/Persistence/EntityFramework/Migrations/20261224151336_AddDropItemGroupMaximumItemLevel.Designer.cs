@@ -12,8 +12,8 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 {
     [DbContext(typeof(MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext))]
-    [Migration("20261224151523_PlugInData")]
-    partial class PlugInData
+    [Migration("20261224151336_AddDropItemGroupMaximumItemLevel")]
+    partial class AddDropItemGroupMaximumItemLevel
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -1568,6 +1568,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("ItemType")
                         .HasColumnType("integer");
 
+                    b.Property<byte?>("MaximumItemLevel")
+                        .HasColumnType("smallint");
+
                     b.Property<byte?>("MaximumMonsterLevel")
                         .HasColumnType("smallint");
 
@@ -2800,6 +2803,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<int>("ItemType")
                         .HasColumnType("integer");
+
+                    b.Property<byte?>("MaximumItemLevel")
+                        .HasColumnType("smallint");
 
                     b.Property<byte>("MaximumLevel")
                         .HasColumnType("smallint");
@@ -4150,70 +4156,6 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.HasIndex("GameConfigurationId");
 
                     b.ToTable("PlugInConfiguration", "config");
-                });
-
-            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.PlugInDataInstallation", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("DataVersion")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("InstalledAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("PlugInId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("PlugInId")
-                        .IsUnique();
-
-                    b.ToTable("PlugInDataInstallation", "config");
-                });
-
-            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.PlugInDataOwnership", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("CreationSequence")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("EntityId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EntityType")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<bool>("IsAdopted")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("LogicalKey")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("PlugInId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EntityId")
-                        .IsUnique();
-
-                    b.HasIndex("PlugInId", "LogicalKey")
-                        .IsUnique();
-
-                    b.ToTable("PlugInDataOwnership", "config");
                 });
 
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.PowerUpDefinition", b =>

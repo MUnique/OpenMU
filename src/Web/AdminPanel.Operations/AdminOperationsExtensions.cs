@@ -14,6 +14,7 @@ using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.PlugIns;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Characters;
+using MUnique.OpenMU.Web.AdminPanel.Operations.Compensation;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Guilds;
 using MUnique.OpenMU.Web.AdminPanel.Operations.ItemExchange;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Website;
@@ -81,6 +82,9 @@ public static class AdminOperationsExtensions
         services.TryAddScoped<IAdminOperationContext, UnconfiguredAdminOperationContext>();
         services.TryAddScoped<IEffectTimeDefaultsSource, UnconfiguredEffectTimeDefaultsSource>();
         services.TryAddSingleton<IAdminAuditRepository, UnconfiguredAdminAuditRepository>();
+        services.TryAddSingleton<ICompensationRepository, UnconfiguredCompensationRepository>();
+        services.AddScoped<CompensationSender>();
+        services.AddScoped<CompensationOperations>();
         services.TryAddSingleton<AdminWriteSettings>();
         services.TryAddSingleton<AdminAuditSettings>();
         services.TryAddSingleton<AdminLogAccess>();
@@ -88,6 +92,9 @@ public static class AdminOperationsExtensions
         services.AddScoped<AdminOperationExecutor>();
         services.AddScoped<ServerWriteOperations>();
         services.AddScoped<GameChannelOperations>();
+        services.AddScoped<ItemSourceOperations>();
+        services.AddScoped<RecipeOperations>();
+        services.AddScoped<WarpOperations>();
         services.AddScoped<PlayerWriteOperations>();
         services.AddScoped<LiveGameOperations>();
         services.AddScoped<PluginAdminOperations>();

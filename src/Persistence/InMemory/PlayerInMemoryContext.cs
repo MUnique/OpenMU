@@ -366,6 +366,25 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<IReadOnlyList<AccountCharacter>> FindAccountCharactersAsync(
+        IReadOnlyCollection<string> names,
+        bool areLoginNames,
+        CancellationToken cancellationToken = default)
+    {
+        var accounts = await this.Provider.GetRepository<Account>()
+            .GetAllAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var nameSet = names.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return accounts.Where(account => !account.IsBot && !account.IsTemplate).SelectMany(account => areLoginNames
+                ? account.Characters.DefaultIfEmpty().Where(_ => nameSet.Contains(account.LoginName)).Select(character => Create(account, character))
+                : account.Characters.Where(character => nameSet.Contains(character.Name)).Select(character => Create(account, character)))
+            .ToList();
+
+        static AccountCharacter Create(Account account, MUnique.OpenMU.DataModel.Entities.Character? character)
+            => new(account.Id, account.LoginName, character?.GetId(), character?.Name, character?.Experience ?? 0);
+    }
+
+    /// <inheritdoc />
     public async ValueTask<IReadOnlyList<DataModel.Entities.AccountExternalLink>> GetAccountExternalLinksAsync(
         string provider,
         IReadOnlyCollection<Guid> accountIds,
@@ -542,6 +561,19 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
             .Where(account => !account.IsBot && !account.IsTemplate)
             .SelectMany(account => account.Characters)
             .FirstOrDefault(character => character.Name == characterName && character.CharacterStatus == DataModel.Entities.CharacterStatus.Normal);
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<IReadOnlyCollection<Guid>> GetDropItemGroupIdsOfCharactersAsync(CancellationToken cancellationToken = default)
+    {
+        var accounts = await this.Provider.GetRepository<Account>()
+            .GetAllAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return accounts
+            .SelectMany(account => account.Characters)
+            .SelectMany(character => character.DropItemGroups)
+            .Select(group => group.GetId())
+            .ToHashSet();
     }
 
     /// <inheritdoc />

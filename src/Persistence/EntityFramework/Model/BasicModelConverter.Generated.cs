@@ -1140,6 +1140,7 @@ internal sealed class BasicModelConverter
         target.MaximumMonsterLevel = source.MaximumMonsterLevel;
         target.Monster = (MUnique.OpenMU.DataModel.Configuration.MonsterDefinition)this.ConvertObject(source.Monster)!;
         target.ItemLevel = source.ItemLevel;
+        target.MaximumItemLevel = source.MaximumItemLevel;
         target.ItemType = source.ItemType;
         target.ExcellentOptionsAddChance = source.ExcellentOptionsAddChance;
         target.ExcellentOptionsMaximumOptionsPerItem = source.ExcellentOptionsMaximumOptionsPerItem;
@@ -2101,6 +2102,7 @@ internal sealed class BasicModelConverter
         target.MaximumMonsterLevel = source.MaximumMonsterLevel;
         target.Monster = (MUnique.OpenMU.DataModel.Configuration.MonsterDefinition)this.ConvertObject(source.Monster)!;
         target.ItemLevel = source.ItemLevel;
+        target.MaximumItemLevel = source.MaximumItemLevel;
         target.ItemType = source.ItemType;
         target.ExcellentOptionsAddChance = source.ExcellentOptionsAddChance;
         target.ExcellentOptionsMaximumOptionsPerItem = source.ExcellentOptionsMaximumOptionsPerItem;

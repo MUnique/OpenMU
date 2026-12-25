@@ -28,6 +28,7 @@ public static class AdminAuthServiceCollectionExtensions
         services.TryAddSingleton<IAdminUserRepository, AdminUserRepository>();
         services.TryAddSingleton<IApiKeyRepository, ApiKeyRepository>();
         services.AddSingleton<IAdminAuditRepository, AdminAuditRepository>();
+        services.AddSingleton<ICompensationRepository, CompensationRepository>();
         services.TryAddScoped<AdminPanelContext>();
         services.AddOpenIddict().AddCore(options => options.UseEntityFrameworkCore().UseDbContext<AdminPanelContext>());
         return services;

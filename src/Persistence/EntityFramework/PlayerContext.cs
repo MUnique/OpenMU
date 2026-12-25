@@ -495,6 +495,21 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<IReadOnlyList<AccountCharacter>> FindAccountCharactersAsync(
+        IReadOnlyCollection<string> names,
+        bool areLoginNames,
+        CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using (this.RepositoryProvider.ContextStack.UseContext(this))
+        {
+            return await CreateAccountCharactersQuery(this.Context.Set<Account>(), names, areLoginNames)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+        }
+    }
+
+    /// <inheritdoc />
     public async ValueTask<IReadOnlyList<DataModel.Entities.AccountExternalLink>> GetAccountExternalLinksAsync(
         string provider,
         IReadOnlyCollection<Guid> accountIds,
@@ -705,6 +720,20 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<IReadOnlyCollection<Guid>> GetDropItemGroupIdsOfCharactersAsync(CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using (this.RepositoryProvider.ContextStack.UseContext(this))
+        {
+            return await this.Context.Set<CharacterDropItemGroup>()
+                .Select(join => join.DropItemGroupId)
+                .Distinct()
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+        }
+    }
+
+    /// <inheritdoc />
     public async ValueTask<DataModel.Entities.GensAbuse?> GetGensAbuseAsync(
         Guid killerId,
         Guid victimId,
@@ -779,6 +808,33 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
                from character in account.RawCharacters
                where characterNames.Contains(character.Name)
                select new CharacterAccountRow(character.Name, account.Id);
+    }
+
+    /// <summary>
+    /// Creates the query of characters and accounts by their names.
+    /// </summary>
+    /// <param name="accounts">The accounts.</param>
+    /// <param name="names">The names.</param>
+    /// <param name="areLoginNames">If set to <c>true</c>, the names are login names; otherwise, names of characters.</param>
+    /// <returns>The query.</returns>
+    internal static IQueryable<AccountCharacter> CreateAccountCharactersQuery(IQueryable<Account> accounts, IReadOnlyCollection<string> names, bool areLoginNames)
+    {
+        accounts = accounts.Where(account => !account.IsBot && !account.IsTemplate);
+
+        // The collation of the database may not convert all letters, so the exact names are compared as well.
+        var upperNames = names.Select(name => name.ToUpperInvariant()).ToList();
+        if (areLoginNames)
+        {
+            return from account in accounts
+                   where names.Contains(account.LoginName) || upperNames.Contains(account.LoginName.ToUpper())
+                   from character in account.RawCharacters.DefaultIfEmpty()
+                   select new AccountCharacter(account.Id, account.LoginName, character == null ? null : character.Id, character == null ? null : character.Name, character == null ? 0 : character.Experience);
+        }
+
+        return from account in accounts
+               from character in account.RawCharacters
+               where names.Contains(character.Name) || upperNames.Contains(character.Name.ToUpper())
+               select new AccountCharacter(account.Id, account.LoginName, character.Id, character.Name, character.Experience);
     }
 
     /// <summary>

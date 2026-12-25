@@ -9,7 +9,9 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Forms;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
+using MUnique.OpenMU.GameLogic.Drops;
 using MUnique.OpenMU.Interfaces;
+using MUnique.OpenMU.Web.AdminPanel.Operations.Drops;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 
 /// <summary>
@@ -77,12 +79,18 @@ public partial class DropItemGroupTable
     public bool WarnWhenUnassigned { get; set; }
 
     /// <summary>
+    /// Gets or sets the function which returns what is affected by a change of a group.
+    /// </summary>
+    [Parameter]
+    public Func<DropItemGroup, DropGroupUsage>? ImpactProvider { get; set; }
+
+    /// <summary>
     /// Gets or sets the callback which is called when the map assignment of a group changed.
     /// </summary>
     [Parameter]
     public EventCallback OnMapsChanged { get; set; }
 
-    private int ColumnCount => (this.IsItemBoxDrop ? 10 : 7) + (this.UsageProvider is null ? 0 : 1);
+    private int ColumnCount => (this.IsItemBoxDrop ? 11 : 8) + (this.UsageProvider is null ? 0 : 1);
 
     private static double ToPercent(double chance) => Math.Round(chance * 100.0, 8);
 
@@ -114,6 +122,13 @@ public partial class DropItemGroupTable
             .Select(item => item.GetNameForLevel(group.ItemLevel ?? 0))
             .Order(StringComparer.CurrentCultureIgnoreCase));
     }
+
+    /// <summary>
+    /// Gets the real chance of a group of a box. The groups for the same source item level share one roll.
+    /// </summary>
+    private double? GetBoxChance(ItemDropItemGroup group)
+        => DropChanceCalculator.GetBoxChances(this.Groups.OfType<ItemDropItemGroup>().Where(other => other.SourceItemLevel == group.SourceItemLevel))
+            .First(entry => entry.Group == group).Chance;
 
     private void ToggleExpanded(DropItemGroup group)
     {

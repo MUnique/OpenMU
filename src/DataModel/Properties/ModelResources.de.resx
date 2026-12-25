@@ -579,6 +579,12 @@
   <data name="DropItemGroup_MaximumMonsterLevel_Caption" xml:space="preserve">
     <value>Maximales Monsterlevel</value>
   </data>
+  <data name="DropItemGroup_MaximumItemLevel_Caption" xml:space="preserve">
+    <value>Maximales Gegenstandslevel</value>
+  </data>
+  <data name="DropItemGroup_MaximumItemLevel_Description" xml:space="preserve">
+    <value>Wenn es höher als das Gegenstandslevel ist, liegt das Level des Gegenstands zufällig dazwischen.</value>
+  </data>
   <data name="DropItemGroup_ItemLevel_Caption" xml:space="preserve">
     <value>Gegenstandslevel</value>
   </data>

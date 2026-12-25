@@ -117,7 +117,7 @@ public sealed class ConfigurationWriteOperations(IPersistenceContextProvider per
 
         if (kind == "delete" && before is not null)
         {
-            return await this.ChangeAsync("audit_revert", "create", type, id, parentType, parentId, collection, before.ToJsonString(), apply, confirmationToken, cancellationToken, null, auditId).ConfigureAwait(false);
+            return await this.ChangeAsync("audit_revert", "create", type, id, parentType, parentId, collection, ConfigurationPatch.ToPatch(before, ConfigurationPatch.Resolve(type)).ToJsonString(), apply, confirmationToken, cancellationToken, null, auditId).ConfigureAwait(false);
         }
 
         if (kind != "update" || before is null || after is null)
@@ -222,6 +222,12 @@ public sealed class ConfigurationWriteOperations(IPersistenceContextProvider per
         }
 
         var state = value.DeepClone().AsObject();
+        if (type.IsAssignableTo(typeof(DropItemGroup)) && state[nameof(DropItemGroup.MaximumItemLevel)] is null)
+        {
+            // The field was added later. As long as it's not used, the fingerprint equals the one of older audit entries.
+            state.Remove(nameof(DropItemGroup.MaximumItemLevel));
+        }
+
         foreach (var property in type.GetProperties().Where(p => p.CanRead && p.GetIndexParameters().Length == 0).OrderBy(p => p.Name, StringComparer.Ordinal))
         {
             var field = item is null ? null : property.GetValue(item);

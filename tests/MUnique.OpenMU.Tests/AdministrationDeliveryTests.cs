@@ -58,6 +58,29 @@ public sealed class AdministrationDeliveryTests
         Assert.That(calls, Is.EqualTo(1));
     }
 
+    /// <summary>When too many requests are remembered, a new one is refused before anything is changed.</summary>
+    [Test]
+    public async Task FullCacheRefusesNewDeliveriesAsync()
+    {
+        var deliveries = new AdministrationDeliveries();
+        var calls = 0;
+        ValueTask<GameServerAdminResult> ExecuteAsync()
+        {
+            calls++;
+            return new(GameServerAdminResult.Success);
+        }
+
+        var results = new List<GameServerAdminResult>();
+        for (var i = 0; i <= AdministrationDeliveries.Capacity; i++)
+        {
+            results.Add(await deliveries.RunAsync("GiveItemAsync", new GameServerAdministrationRequest { RequestId = Guid.NewGuid() }, ExecuteAsync).ConfigureAwait(false));
+        }
+
+        Assert.That(calls, Is.EqualTo(AdministrationDeliveries.Capacity));
+        Assert.That(results.Count(result => !result.Succeeded), Is.EqualTo(1));
+        Assert.That(results[^1].Error, Does.Contain("nothing was changed"));
+    }
+
     /// <summary>The controller refuses a request addressed to a different server.</summary>
     [Test]
     public void ControllerRejectsWrongOwner()

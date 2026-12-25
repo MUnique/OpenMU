@@ -1368,6 +1368,24 @@ namespace MUnique.OpenMU.Web.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Nothing can spawn here. Monsters need walkable terrain outside of the safezone.
+        /// </summary>
+        public static string SpawnAreaNotUsable {
+            get {
+                return ResourceManager.GetString("SpawnAreaNotUsable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} positions can be used. The others are blocked or in the safezone.
+        /// </summary>
+        public static string SpawnAreaPartlyUsable {
+            get {
+                return ResourceManager.GetString("SpawnAreaPartlyUsable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Spawn on All Selected Maps.
         /// </summary>
         public static string SpawnOnAllSelectedMaps {
