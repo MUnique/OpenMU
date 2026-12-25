@@ -143,6 +143,32 @@ public class SessionExpiryNoticeTests
     }
 
     /// <summary>
+    /// When the user signs out and in again while the script is still loading, the session is only watched once.
+    /// </summary>
+    [Test]
+    public async Task OverlappingStartsWatchOnceAsync()
+    {
+        var module = new Mock<IJSObjectReference>();
+        module.Setup(m => m.InvokeAsync<IJSObjectReference>("watch", It.IsAny<object?[]?>())).ReturnsAsync(Mock.Of<IJSObjectReference>(), TimeSpan.FromMilliseconds(50));
+        var loading = new TaskCompletionSource<IJSObjectReference>();
+        var runtime = new Mock<IJSRuntime>();
+        runtime.Setup(r => r.InvokeAsync<IJSObjectReference>("import", It.IsAny<object?[]?>())).Returns(() => new ValueTask<IJSObjectReference>(loading.Task));
+        await using var context = new BunitContext();
+        context.Services.AddSingleton(runtime.Object);
+        var authorization = context.AddAuthorization();
+        authorization.SetAuthorized("admin");
+        var notice = context.Render<SessionExpiryNotice>();
+        authorization.SetNotAuthorized();
+        await notice.InvokeAsync(() => { }).ConfigureAwait(false);
+        authorization.SetAuthorized("admin");
+        await notice.InvokeAsync(() => { }).ConfigureAwait(false);
+        loading.SetResult(module.Object);
+        Assert.That(() => module.Invocations.Count(invocation => invocation.Arguments[0] is "watch"), Is.EqualTo(1).After(5000, 20));
+        await Task.Delay(100).ConfigureAwait(false);
+        module.Verify(m => m.InvokeAsync<IJSObjectReference>("watch", It.IsAny<object?[]?>()), Times.Once);
+    }
+
+    /// <summary>
     /// The page is usable when the script can't be loaded.
     /// </summary>
     [Test]
