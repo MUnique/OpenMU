@@ -111,7 +111,7 @@ internal class InboxPostgreSqlTest
         var money = player.Money;
 
         var delivery = await InboxSender.SendAsync(this._contextProvider, this._configuration, this.CreateParcel("test:claim", 1000)).ConfigureAwait(false);
-        Assert.That(delivery!.Number, Is.EqualTo(1));
+        Assert.That((delivery!.Number, delivery.Letter!.ReceiverName), Is.EqualTo((1, CharacterName)));
         Assert.That(await QueryAsync<int>($"""SELECT count(*)::int AS "Value" FROM data."LetterHeader" WHERE "Id" = '{delivery.Letter!.Id}' AND "ReceiverId" = '{this._characterId}'""").ConfigureAwait(false), Is.EqualTo(1));
         var sentItem = await QueryAsync<Guid>("""SELECT i."Id" AS "Value" FROM data."Item" i JOIN data."InboxEntry" e ON e."AttachmentsId" = i."ItemStorageId" """).ConfigureAwait(false);
         var sentStorage = await QueryAsync<Guid>("""SELECT "AttachmentsId" AS "Value" FROM data."InboxEntry" """).ConfigureAwait(false);
@@ -183,7 +183,53 @@ internal class InboxPostgreSqlTest
     [Test]
     public async Task UnknownCharacterGetsNothingAsync()
     {
-        var parcel = this.CreateParcel("test:nobody", 1) with { CharacterId = Guid.NewGuid(), CharacterName = "Nobody" };
+        var parcel = this.CreateParcel("test:nobody", 1) with { CharacterId = Guid.NewGuid() };
+        Assert.That(await InboxSender.SendAsync(this._contextProvider, this._configuration, parcel).ConfigureAwait(false), Is.Null);
+    }
+
+    /// <summary>
+    /// Tests that the deletion of a character waits for a parcel which is being added at the same time and then refuses,
+    /// and that a character with letters is deleted completely when nothing waits in its inbox.
+    /// </summary>
+    [Test]
+    public async Task CharacterIsOnlyDeletedWithoutWaitingParcelsAsync()
+    {
+        const string name = "test2Dk";
+        var characterId = await QueryAsync<Guid>($"""SELECT "Id" AS "Value" FROM data."Character" WHERE "Name" = '{name}'""").ConfigureAwait(false);
+        var parcel = this.CreateParcel("test:deleted", 1) with { CharacterId = characterId };
+        await InboxSender.SendAsync(this._contextProvider, this._configuration, parcel).ConfigureAwait(false);
+        await using var sender = new EntityDataContext();
+        await sender.Database.ExecuteSqlRawAsync("""UPDATE data."InboxEntry" SET "ClaimedAt" = now() WHERE "Reference" = 'test:deleted'""").ConfigureAwait(false);
+
+        using var context = this._contextProvider.CreateNewPlayerContext(this._configuration);
+        var account = (await context.GetAccountByLoginNameAsync("test2").ConfigureAwait(false))!;
+        var character = account.Characters.Single(c => c.Name == name);
+        Assert.That(character.Letters, Has.Count.EqualTo(1));
+
+        // Another process adds an entry, but didn't commit it yet.
+        await using (var transaction = await sender.Database.BeginTransactionAsync().ConfigureAwait(false))
+        {
+            await sender.Database.ExecuteSqlAsync($"""
+                INSERT INTO data."InboxEntry" ("Id", "CharacterId", "Number", "SenderName", "Subject", "Reference", "CreatedAt")
+                VALUES ({Guid.NewGuid()}, {characterId}, 2, 'Admin', 'Test', 'test:concurrent-delete', now())
+                """).ConfigureAwait(false);
+            var deletion = Task.Run(async () => await context.TryDeleteCharacterAsync(account, character).ConfigureAwait(false));
+            await Task.Delay(500).ConfigureAwait(false);
+            Assert.That(deletion.IsCompleted, Is.False);
+            await transaction.CommitAsync().ConfigureAwait(false);
+            Assert.That(await deletion.ConfigureAwait(false), Is.False);
+        }
+
+        Assert.That(account.Characters, Does.Contain(character));
+        await sender.Database.ExecuteSqlRawAsync("""UPDATE data."InboxEntry" SET "ClaimedAt" = now() WHERE "Reference" = 'test:concurrent-delete'""").ConfigureAwait(false);
+        Assert.That(await context.TryDeleteCharacterAsync(account, character).ConfigureAwait(false), Is.True);
+
+        Assert.That(account.Characters, Does.Not.Contain(character));
+        foreach (var (table, column) in new[] { ("Character", "Id"), ("LetterHeader", "ReceiverId"), ("InboxEntry", "CharacterId") })
+        {
+            Assert.That(await QueryAsync<int>($"""SELECT count(*)::int AS "Value" FROM data."{table}" WHERE "{column}" = '{characterId}'""").ConfigureAwait(false), Is.Zero, table);
+        }
+
         Assert.That(await InboxSender.SendAsync(this._contextProvider, this._configuration, parcel).ConfigureAwait(false), Is.Null);
     }
 
@@ -199,7 +245,7 @@ internal class InboxPostgreSqlTest
         var item = new TemporaryItem { Definition = definition, Level = 7, Durability = definition.Durability };
         var luck = definition.PossibleItemOptions.SelectMany(options => options.PossibleOptions).First(option => option.OptionType == ItemOptionTypes.Luck);
         item.ItemOptions.Add(new ItemOptionLink { ItemOption = luck });
-        return new InboxParcel(this._characterId, CharacterName, null, "Test", reference, [item], money, CultureInfo.InvariantCulture);
+        return new InboxParcel(this._characterId, null, "Test", reference, [item], money, CultureInfo.InvariantCulture);
     }
 
     private async Task<Player> CreatePlayerAsync()

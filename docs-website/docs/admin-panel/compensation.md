@@ -30,6 +30,7 @@ once: zen, an item, WCoin or goblin points.
 * WCoin and goblin points go to the account, once per account.
 * A character in the game gets the gift from its game server right away. For an
   offline account, the saved data is changed.
+* A gift can't contain more zen than an inventory can hold.
 * Bots and template accounts never get a gift. They are reported as not found.
 
 ## When the gift can't be delivered directly

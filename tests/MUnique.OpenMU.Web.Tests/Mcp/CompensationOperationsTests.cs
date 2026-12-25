@@ -257,13 +257,31 @@ public sealed class CompensationOperationsTests
     {
         using var context = this._persistence.CreateNewPlayerContext(this._configuration);
         var id = (await context.GetAccountByCharacterNameAsync("test5Dk").ConfigureAwait(false))!.Characters.Single(c => c.Name == "test5Dk").Id;
-        var parcel = new InboxParcel(id, "test5Dk", null, new string('\u00fc', 90), "test:same", [], 5, System.Globalization.CultureInfo.GetCultureInfo("de"));
+        var parcel = new InboxParcel(id, null, new string('\u00fc', 90), "test:same", [], 5, System.Globalization.CultureInfo.GetCultureInfo("de"));
         var first = await InboxSender.SendAsync(this._persistence, this._configuration, parcel).ConfigureAwait(false);
         var second = await InboxSender.SendAsync(this._persistence, this._configuration, parcel).ConfigureAwait(false);
         Assert.That((second!.Number, second.Letter), Is.EqualTo((first!.Number, (LetterHeader?)null)));
         Assert.That(await context.GetUnclaimedInboxEntriesAsync(id).ConfigureAwait(false), Has.Count.EqualTo(1));
-        Assert.That(first.Letter!.Subject, Does.StartWith("#1 Geschenk: \u00fc"));
+        Assert.That(first.Letter!.ReceiverName, Is.EqualTo("test5Dk"));
+        Assert.That(first.Letter.Subject, Does.StartWith("#1 Geschenk: \u00fc"));
         Assert.That(System.Text.Encoding.UTF8.GetByteCount(first.Letter.Subject!), Is.LessThanOrEqualTo(60));
+    }
+
+    /// <summary>More money than an inventory can hold is rejected, because it could never be claimed.</summary>
+    [Test]
+    public void MoneyOverTheInventoryLimitIsRejected()
+    {
+        var limit = this._configuration.MaximumInventoryMoney;
+        this._configuration.MaximumInventoryMoney = 999;
+        try
+        {
+            var exception = Assert.ThrowsAsync<AdminOperationException>(async () => await this._operations.SendAsync(CreateRequest("limit", Zen, "test1Dk"), false, null, default).ConfigureAwait(false));
+            Assert.That(exception!.Message, Does.Contain("more than 999 Zen"));
+        }
+        finally
+        {
+            this._configuration.MaximumInventoryMoney = limit;
+        }
     }
 
     /// <summary>When players can't claim gifts, a refused gift fails and can be repeated; the saved data isn't touched.</summary>

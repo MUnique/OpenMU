@@ -51,12 +51,9 @@ public static class PlayerMoneyExtensions
     /// <returns><c>True</c>, if <see cref="TryAddMoney"/> would add the money; Otherwise, <c>false</c>.</returns>
     public static bool CanAddMoney(this Player player, int value)
     {
-        if (player.Money + value > player.GameContext?.Configuration?.MaximumInventoryMoney)
-        {
-            return false;
-        }
-
-        return player.Money + value >= 0;
+        // The sum can exceed the range of an int, when the configured maximum is near its limit.
+        var money = (long)player.Money + value;
+        return money >= 0 && money <= (player.GameContext?.Configuration?.MaximumInventoryMoney ?? int.MaxValue);
     }
 
     /// <summary>

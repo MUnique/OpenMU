@@ -202,6 +202,11 @@ public sealed class CompensationOperations(
         {
             throw new AdminOperationException("The gift needs a positive amount and no item.", AdminOperationErrorKind.InvalidInput);
         }
+        else if (gift.Type == CompensationGiftType.Zen && gift.Amount > configuration.MaximumInventoryMoney)
+        {
+            // It could never be claimed from the inbox.
+            throw new AdminOperationException($"An inventory can't hold more than {configuration.MaximumInventoryMoney} Zen.", AdminOperationErrorKind.InvalidInput);
+        }
         else
         {
             // The gift is valid.

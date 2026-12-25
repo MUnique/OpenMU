@@ -159,7 +159,7 @@ public sealed class CompensationSender(IServerProvider servers, OfflineAccountGu
         IReadOnlyList<TemporaryItem> items = gift.Item is { } item
             ? [GameMasterItemFactory.CreateItem(CharacterItemOperations.GetDefinition(configuration, item.Group, item.Number), item)]
             : [];
-        var parcel = new InboxParcel(recipient.CharacterId!.Value, recipient.CharacterName!, null, campaign, reference, items, gift.Amount, GetCulture(recipient.LanguageIsoCode));
+        var parcel = new InboxParcel(recipient.CharacterId!.Value, null, campaign, reference, items, gift.Amount, GetCulture(recipient.LanguageIsoCode));
         InboxDelivery? delivery;
         try
         {

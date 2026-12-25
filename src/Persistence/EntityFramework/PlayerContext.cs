@@ -69,6 +69,57 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<bool> TrySetLetterReceiverAsync(Interfaces.LetterHeader letterHeader, Guid characterId, CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        var name = await this.Context.Set<Character>()
+            .Where(c => c.Id == characterId)
+            .Select(c => c.Name)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (name is null || letterHeader is not Model.LetterHeader persistentHeader)
+        {
+            return false;
+        }
+
+        persistentHeader.ReceiverName = name;
+        persistentHeader.ReceiverId = characterId;
+        return true;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<bool> TryDeleteCharacterAsync(DataModel.Entities.Account account, DataModel.Entities.Character character, CancellationToken cancellationToken = default)
+    {
+        var characterId = character.GetId();
+        await using var transaction = await this.Context.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+        using (await this.LockAsync(cancellationToken).ConfigureAwait(false))
+        {
+            // Adding an inbox entry locks the row of its character by the foreign key. So, an entry which is being added is
+            // awaited here, and later ones have to wait for the end of this transaction and are rejected then.
+            await this.Context.Database.ExecuteSqlAsync($"""SELECT 1 FROM data."Character" WHERE "Id" = {characterId} FOR UPDATE""", cancellationToken).ConfigureAwait(false);
+            if (await this.Context.Set<InboxEntry>().AnyAsync(entry => entry.CharacterId == characterId && entry.ClaimedAt == null, cancellationToken).ConfigureAwait(false))
+            {
+                return false;
+            }
+        }
+
+        // The foreign key of the bodies would prevent the deletion of the letters.
+        foreach (var letter in character.Letters.ToList())
+        {
+            if (await this.GetLetterBodyByHeaderIdAsync(letter.Id, cancellationToken).ConfigureAwait(false) is { } body)
+            {
+                await this.DeleteAsync(body).ConfigureAwait(false);
+            }
+        }
+
+        account.Characters.Remove(character);
+        await this.DeleteAsync(character).ConfigureAwait(false);
+        await this.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    /// <inheritdoc />
     public async ValueTask<(Guid AccountId, string? CharacterName, string? PreviousUserId)?> TryLinkAccountAsync(
         string provider,
         string codeHash,

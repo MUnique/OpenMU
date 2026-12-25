@@ -35,6 +35,25 @@ public interface IPlayerContext : IContext
     ValueTask<bool> CanSaveLetterAsync(LetterHeader letterHeader, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Sets the receiver of a new letter by the identifier of the character, so that it arrives even if the character was renamed.
+    /// </summary>
+    /// <param name="letterHeader">The letter header.</param>
+    /// <param name="characterId">The persistent character identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><c>true</c>, if the character exists; otherwise, <c>false</c>.</returns>
+    ValueTask<bool> TrySetLetterReceiverAsync(LetterHeader letterHeader, Guid characterId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Deletes a character with its letters and saves the changes of this context, unless something waits in the inbox of the character.
+    /// Nothing can be added to the inbox between the check and the deletion.
+    /// </summary>
+    /// <param name="account">The account of the character.</param>
+    /// <param name="character">The character.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><c>true</c>, if the character was deleted; <c>false</c>, if something waits in its inbox, so nothing was changed.</returns>
+    ValueTask<bool> TryDeleteCharacterAsync(Account account, Character character, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Authenticates the account by login name and password, returning minimal account state.
     /// This is a lightweight alternative to <see cref="GetAccountByLoginNameAsync(string, string, CancellationToken)"/>
     /// that avoids loading the full account data.

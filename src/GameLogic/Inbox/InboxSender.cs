@@ -60,7 +60,7 @@ public static class InboxSender
 
             var number = await context.GetNextInboxNumberAsync(parcel.CharacterId, cancellationToken).ConfigureAwait(false);
             var letter = CreateLetter(context, configuration, parcel, number);
-            if (!await context.CanSaveLetterAsync(letter, cancellationToken).ConfigureAwait(false))
+            if (!await context.TrySetLetterReceiverAsync(letter, parcel.CharacterId, cancellationToken).ConfigureAwait(false))
             {
                 return null;
             }
@@ -101,7 +101,6 @@ public static class InboxSender
         var header = context.CreateNew<LetterHeader>();
         header.LetterDate = DateTime.UtcNow;
         header.SenderName = GetSenderName(parcel);
-        header.ReceiverName = parcel.CharacterName;
         header.Subject = Shorten(Localize(parcel, nameof(PlayerMessage.InboxLetterSubject), number, parcel.Subject));
 
         var body = context.CreateNew<LetterBody>();

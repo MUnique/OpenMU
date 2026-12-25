@@ -176,6 +176,24 @@ public class InboxTest
     }
 
     /// <summary>
+    /// Tests that money stays in the inbox when the sum would exceed the range of the money, which is also the default limit.
+    /// </summary>
+    [Test]
+    public async Task MoneyOverTheRangeStaysAsync()
+    {
+        this._player.GameContext.Configuration.MaximumInventoryMoney = int.MaxValue;
+        this._player.Money = 1_500_000_000;
+        var first = await this.AddEntryAsync(1, 1_000_000_000).ConfigureAwait(false);
+        var second = await this.AddEntryAsync(2, int.MaxValue - this._player.Money).ConfigureAwait(false);
+
+        await this.ClaimAsync("all").ConfigureAwait(false);
+
+        Assert.That(this._player.Money, Is.EqualTo(int.MaxValue));
+        Assert.That((first.ClaimedAt, first.Attachments!.Money), Is.EqualTo(((DateTime?)null, 1_000_000_000)));
+        Assert.That(second.ClaimedAt, Is.Not.Null);
+    }
+
+    /// <summary>
     /// Tests that a character can't be deleted while something waits in its inbox.
     /// </summary>
     [Test]

@@ -152,6 +152,32 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<bool> TrySetLetterReceiverAsync(Interfaces.LetterHeader letterHeader, Guid characterId, CancellationToken cancellationToken = default)
+    {
+        var accounts = await this.Provider.GetRepository<Account>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        if (accounts.SelectMany(account => account.Characters).FirstOrDefault(character => character.Id == characterId) is not { } receiver)
+        {
+            return false;
+        }
+
+        letterHeader.ReceiverName = receiver.Name;
+        return true;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<bool> TryDeleteCharacterAsync(DataModel.Entities.Account account, DataModel.Entities.Character character, CancellationToken cancellationToken = default)
+    {
+        if ((await this.GetUnclaimedInboxEntriesAsync(character.Id, cancellationToken).ConfigureAwait(false)).Count > 0)
+        {
+            return false;
+        }
+
+        account.Characters.Remove(character);
+        await this.DeleteAsync(character).ConfigureAwait(false);
+        return await this.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
     public async ValueTask<DataModel.Entities.Account?> GetAccountByCharacterNameAsync(string characterName, CancellationToken cancellationToken = default)
     {
         var allAccounts = await this.Provider.GetRepository<Account>().GetAllAsync(cancellationToken).ConfigureAwait(false);
