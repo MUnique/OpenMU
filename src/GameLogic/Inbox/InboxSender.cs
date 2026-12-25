@@ -4,7 +4,6 @@
 
 namespace MUnique.OpenMU.GameLogic.Inbox;
 
-using System.Globalization;
 using System.Text;
 using System.Threading;
 using MUnique.OpenMU.GameLogic.PlugIns.ChatCommands;
