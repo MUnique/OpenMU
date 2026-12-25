@@ -37,7 +37,7 @@ internal class GensRewardItemsTest
     public async Task ExistingDatabaseAdoptsCaseAndRestoresDropGroupsAsync()
     {
         var provider = new InMemoryPersistenceContextProvider();
-        await InitializeAsync(provider, new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory())).ConfigureAwait(false);
+        await InitializeAsync(new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory())).ConfigureAwait(false);
         var plugInId = typeof(GensFeaturePlugIn).GUID;
         Guid itemId;
         using (var context = provider.CreateNewContext())
@@ -70,7 +70,7 @@ internal class GensRewardItemsTest
     public async Task DeleteAndReinstallRestoresDataAsync()
     {
         var provider = new InMemoryPersistenceContextProvider();
-        await InitializeAsync(provider, new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory())).ConfigureAwait(false);
+        await InitializeAsync(new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory())).ConfigureAwait(false);
         var plugInId = typeof(GensFeaturePlugIn).GUID;
         var service = new PlugInDataService(provider, PlugInDataSourceDiscovery.Discover());
 
@@ -98,7 +98,7 @@ internal class GensRewardItemsTest
     public async Task ResetRestoresDefaultsAsync()
     {
         var provider = new InMemoryPersistenceContextProvider();
-        await InitializeAsync(provider, new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory())).ConfigureAwait(false);
+        await InitializeAsync(new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory())).ConfigureAwait(false);
         var plugInId = typeof(GensFeaturePlugIn).GUID;
         Guid itemId;
         string defaultNpcName;
