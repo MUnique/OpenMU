@@ -24,10 +24,22 @@ public sealed class ItemNameSnapshot(TimeProvider time)
     /// </summary>
     private static readonly TimeSpan MaximumAgeDuringChanges = TimeSpan.FromMinutes(1);
 
+    private readonly Lock _lock = new();
+
     private Snapshot? _last;
 
+    /// <summary>It changes when the names are cleared, so that names which are just loaded aren't kept.</summary>
+    private int _generation;
+
     /// <summary>Forgets the names, e.g. because the database was initialized again.</summary>
-    public void Clear() => this._last = null;
+    public void Clear()
+    {
+        lock (this._lock)
+        {
+            this._generation++;
+            this._last = null;
+        }
+    }
 
     /// <summary>Gets the names.</summary>
     /// <param name="persistence">The persistence provider.</param>
@@ -39,7 +51,14 @@ public sealed class ItemNameSnapshot(TimeProvider time)
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var last = this._last;
+            Snapshot? last;
+            int generation;
+            lock (this._lock)
+            {
+                last = this._last;
+                generation = this._generation;
+            }
+
             if (last is not null && time.GetUtcNow() - last.CreatedAt is var age
                 && (age < MaximumAge || (age < MaximumAgeDuringChanges && (await configurations.GetContextAsync(cancellationToken).ConfigureAwait(false))?.HasChanges is true)))
             {
@@ -51,9 +70,8 @@ public sealed class ItemNameSnapshot(TimeProvider time)
             try
             {
                 var items = read.Configuration.Items.Select(item => new ItemNames(item.GetId(), item.Group, item.Number, item.Name)).ToList();
-                if (!read.LoadedConfigurationChanged)
+                if (!read.LoadedConfigurationChanged && this.TryKeep(items, generation))
                 {
-                    this._last = new Snapshot(items, time.GetUtcNow());
                     return items;
                 }
             }
@@ -61,6 +79,20 @@ public sealed class ItemNameSnapshot(TimeProvider time)
             {
                 // Somebody added or removed an item in the meantime.
             }
+        }
+    }
+
+    private bool TryKeep(IReadOnlyList<ItemNames> items, int generation)
+    {
+        lock (this._lock)
+        {
+            if (generation != this._generation)
+            {
+                return false;
+            }
+
+            this._last = new Snapshot(items, time.GetUtcNow());
+            return true;
         }
     }
 

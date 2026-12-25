@@ -36,6 +36,11 @@ public partial class GlobalSearch : IAsyncDisposable
     private string? _searchedText;
     private GlobalSearchResults _results = new([]);
     private bool _isLoading;
+
+    /// <summary>
+    /// The running search. A new one replaces and cancels it, no matter if it was started by a key, the focus or the enter key.
+    /// </summary>
+    private CancellationTokenSource? _runningSearch;
     private bool _isFocused;
     private int _selectedIndex;
     private bool _hasSelectionMoved;
@@ -58,6 +63,7 @@ public partial class GlobalSearch : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         this._debouncer.Dispose();
+        this.CancelSearch();
         try
         {
             if (this._registration is not null)
@@ -187,12 +193,15 @@ public partial class GlobalSearch : IAsyncDisposable
             return;
         }
 
+        this.CancelSearch();
+        using var search = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        this._runningSearch = search;
         this._isLoading = true;
         this.StateHasChanged();
         try
         {
-            var results = await this.SearchService.SearchAsync(text, cancellationToken, first => this.InvokeAsync(() => this.ShowResults(text, first))).ConfigureAwait(true);
-            this.ShowResults(text, results);
+            var results = await this.SearchService.SearchAsync(text, search.Token, first => this.InvokeAsync(() => this.ShowResults(search, text, first))).ConfigureAwait(true);
+            this.ShowResults(search, text, results);
         }
         catch (OperationCanceledException)
         {
@@ -200,14 +209,26 @@ public partial class GlobalSearch : IAsyncDisposable
         }
         finally
         {
-            this._isLoading = false;
-            this.StateHasChanged();
+            if (this._runningSearch == search)
+            {
+                this._runningSearch = null;
+                this._isLoading = false;
+                this.StateHasChanged();
+            }
         }
     }
 
-    private void ShowResults(string text, GlobalSearchResults results)
+    private void CancelSearch()
     {
-        if (text != this._searchText || !this._isFocused)
+        var search = this._runningSearch;
+        this._runningSearch = null;
+        this._isLoading = false;
+        search?.Cancel();
+    }
+
+    private void ShowResults(CancellationTokenSource search, string text, GlobalSearchResults results)
+    {
+        if (this._runningSearch != search || text != this._searchText || !this._isFocused)
         {
             return;
         }
@@ -225,6 +246,7 @@ public partial class GlobalSearch : IAsyncDisposable
 
     private void Close()
     {
+        this.CancelSearch();
         this._searchedText = null;
         this._results = new([]);
         this._selectedIndex = 0;
