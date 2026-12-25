@@ -63,6 +63,11 @@ public class ConfigurationSearchIndexCache : IDisposable
     public bool IsLoaded => this._isLoaded;
 
     /// <summary>
+    /// Gets a value indicating whether the last try to load the cache found a database without a configuration.
+    /// </summary>
+    public bool IsNotInstalled { get; private set; }
+
+    /// <summary>
     /// Gets the cached entries.
     /// </summary>
     public IReadOnlyList<ConfigurationSearchEntry> Entries => this._entries;
@@ -75,9 +80,9 @@ public class ConfigurationSearchIndexCache : IDisposable
     }
 
     /// <summary>
-    /// Ensures the cache is populated.
+    /// Ensures the cache is populated, if there is a configuration. A failed try is repeated by the next call.
     /// </summary>
-    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="cancellationToken">The cancellation token. It only cancels waiting, because others could need the entries as well.</param>
     /// <returns>A task.</returns>
     public async Task EnsureLoadedAsync(CancellationToken cancellationToken = default)
     {
@@ -87,6 +92,11 @@ public class ConfigurationSearchIndexCache : IDisposable
         }
 
         await this._loadingLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        await this.LoadAndReleaseLockAsync().WaitAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task LoadAndReleaseLockAsync()
+    {
         try
         {
             if (this._isLoaded)
@@ -94,8 +104,13 @@ public class ConfigurationSearchIndexCache : IDisposable
                 return;
             }
 
-            this._entries = await this.LoadEntriesAsync(cancellationToken).ConfigureAwait(false);
-            this._isLoaded = true;
+            var entries = await this.LoadEntriesAsync().ConfigureAwait(false);
+            this.IsNotInstalled = entries is null;
+            if (entries is not null)
+            {
+                this._entries = entries;
+                this._isLoaded = true;
+            }
         }
         finally
         {
@@ -126,40 +141,40 @@ public class ConfigurationSearchIndexCache : IDisposable
         }
     }
 
-    private async Task<IReadOnlyList<ConfigurationSearchEntry>> LoadEntriesAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// Loads the entries.
+    /// </summary>
+    /// <returns>The entries; <c>null</c>, if no configuration is installed yet.</returns>
+    private async Task<IReadOnlyList<ConfigurationSearchEntry>?> LoadEntriesAsync()
     {
         var stopwatch = Stopwatch.StartNew();
-        try
+        if (!await this._persistenceContextProvider.CanConnectToDatabaseAsync().ConfigureAwait(false))
         {
-            if (!await this._persistenceContextProvider.CanConnectToDatabaseAsync(cancellationToken).ConfigureAwait(false)
-                || !await this._persistenceContextProvider.DatabaseExistsAsync(cancellationToken).ConfigureAwait(false))
-            {
-                return Array.Empty<ConfigurationSearchEntry>();
-            }
-
-            using var context = this._persistenceContextProvider.CreateNewConfigurationContext();
-            var gameConfigurationId = await context.GetDefaultGameConfigurationIdAsync(cancellationToken).ConfigureAwait(false);
-            if (gameConfigurationId is not { } id || id == Guid.Empty)
-            {
-                return Array.Empty<ConfigurationSearchEntry>();
-            }
-
-            var gameConfiguration = await this._configDataSource.GetOwnerAsync(id, cancellationToken).ConfigureAwait(false);
-            this._logger.LogInformation("Configuration search data loaded in {0} ms.", stopwatch.ElapsedMilliseconds);
-            stopwatch.Restart();
-
-            var result = await ConfigurationSearchIndexer.BuildSearchIndexAsync(gameConfiguration, id).ConfigureAwait(false);
-            stopwatch.Stop();
-            this._logger.LogInformation(
-                "Configuration search index loaded with {0} entries in {1} ms.",
-                result.Count,
-                stopwatch.ElapsedMilliseconds);
-            return result;
+            throw new InvalidOperationException("The database is unavailable.");
         }
-        catch (Exception ex)
+
+        if (!await this._persistenceContextProvider.DatabaseExistsAsync().ConfigureAwait(false))
         {
-            this._logger.LogError(ex, "Could not load the configuration search index.");
-            return Array.Empty<ConfigurationSearchEntry>();
+            return null;
         }
+
+        using var context = this._persistenceContextProvider.CreateNewConfigurationContext();
+        var gameConfigurationId = await context.GetDefaultGameConfigurationIdAsync(default).ConfigureAwait(false);
+        if (gameConfigurationId is not { } id || id == Guid.Empty)
+        {
+            return null;
+        }
+
+        var gameConfiguration = await this._configDataSource.GetOwnerAsync(id).ConfigureAwait(false);
+        this._logger.LogInformation("Configuration search data loaded in {0} ms.", stopwatch.ElapsedMilliseconds);
+        stopwatch.Restart();
+
+        var result = await ConfigurationSearchIndexer.BuildSearchIndexAsync(gameConfiguration, id).ConfigureAwait(false);
+        stopwatch.Stop();
+        this._logger.LogInformation(
+            "Configuration search index loaded with {0} entries in {1} ms.",
+            result.Count,
+            stopwatch.ElapsedMilliseconds);
+        return result;
     }
 }

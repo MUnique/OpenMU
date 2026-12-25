@@ -3964,7 +3964,7 @@
     <value>Opciones</value>
   </data>
   <data name="DuplicatesDescription" xml:space="preserve">
-    <value>Busca items que están en más de un lugar, e items Excellent, Ancient, con sockets y Harmony de distintos dueños con opciones idénticas. Las opciones idénticas son un indicio, no una prueba: cuantas menos opciones, más a menudo es solo casualidad.</value>
+    <value>Busca items que están en más de un lugar, e items Excellent, Ancient, con sockets y Harmony con opciones idénticas. Las opciones idénticas son un indicio, no una prueba: cuantas menos opciones, más a menudo es solo casualidad.</value>
   </data>
   <data name="MinimumOptions" xml:space="preserve">
     <value>Cantidad mínima de opciones</value>
@@ -3980,6 +3980,9 @@
   </data>
   <data name="FirstGroupsOf" xml:space="preserve">
     <value>Se muestran los primeros {0:N0} de {1:N0} grupos.</value>
+  </data>
+  <data name="FirstItemsOf" xml:space="preserve">
+    <value>Se muestran los primeros {0:N0} de {1:N0} items.</value>
   </data>
   <data name="GroupsFound" xml:space="preserve">
     <value>Grupos encontrados: {0:N0}</value>

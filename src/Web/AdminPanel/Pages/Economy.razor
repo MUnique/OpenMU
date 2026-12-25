@@ -77,7 +77,7 @@
             </div>
             @if (holders.Total > PageSize)
             {
-                <Pager CurrentPage="@this._page" TotalPages="@((holders.Total + PageSize - 1) / PageSize)" Disabled="@this._isProcessing" PageChanged="@this.LoadHoldersAsync" />
+                <Pager CurrentPage="@this._page" TotalPages="@((holders.Total + PageSize - 1) / PageSize)" Disabled="@this._isLoadingHolders" PageChanged="@this.LoadHoldersAsync" />
             }
         }
     }
@@ -102,6 +102,11 @@ else if (this.View == DuplicatesView)
         }
         else
         {
+            var shownItems = report.InSeveralPlaces.DistinctBy(item => item.Id).Count();
+            @if (report.InSeveralPlacesTotal > shownItems)
+            {
+                <p class="text-muted" id="several-places-limit">@string.Format(CultureInfo.CurrentCulture, Resources.FirstItemsOf, shownItems, report.InSeveralPlacesTotal)</p>
+            }
             <div class="table-responsive">
                 <table class="table table-sm align-middle" id="several-places">
                     <tbody>
@@ -216,8 +221,12 @@ else if (this._census is { } census)
         </div>
     </div>
 }
+else if (this._hasFailed && !this._isProcessing)
+{
+    <button id="retry" type="button" class="btn btn-outline-secondary" @onclick="@this.RefreshCensusAsync">@Resources.Refresh</button>
+}
 
-@if (this._isProcessing)
+@if (this._isProcessing || this._isLoadingHolders)
 {
     <p class="mt-3"><span class="spinner-border spinner-border-sm" role="status"></span> @Resources.Loading</p>
 }
