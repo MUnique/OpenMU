@@ -2043,6 +2043,12 @@
   <data name="LuckyCoinFeaturePlugIn_Description" xml:space="preserve">
     <value>Spieler können beim NPC Delgado Glücksmünzen registrieren oder 10, 20 oder 30 davon gegen einen Gegenstand tauschen. Die Belohnungen des Tauschs werden hier konfiguriert.</value>
   </data>
+  <data name="ItemRegistrationFeaturePlugIn_Name" xml:space="preserve">
+    <value>Gegenstandsregistrierung</value>
+  </data>
+  <data name="ItemRegistrationFeaturePlugIn_Description" xml:space="preserve">
+    <value>Spieler können Gegenstände bei Gegenstandsregistrierungs-NPCs wie dem Goldenen Bogenschützen registrieren. Die Registrierungsregeln und Belohnungen werden hier konfiguriert.</value>
+  </data>
   <data name="GladiatorsHonorConsumeHandlerPlugIn_Name" xml:space="preserve">
     <value>Verbrauch der Ehre des Gladiators</value>
   </data>
