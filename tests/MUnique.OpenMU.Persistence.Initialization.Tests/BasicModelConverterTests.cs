@@ -92,6 +92,52 @@ public class BasicModelConverterTests
         Assert.That(converted.Boost.ConstantValue.AggregateType, Is.EqualTo(AggregateType.Multiplicate));
     }
 
+    /// <summary>
+    /// Tests that the simple values of all types are converted. It fails when a property was added to the data model
+    /// without generating the converter again, so that a backup would lose its value.
+    /// </summary>
+    [Test]
+    public void SimpleValuesOfAllTypesAreConverted()
+    {
+        var missing = new List<string>();
+        var count = 0;
+        var modelTypes = typeof(BasicModelConverter).Assembly.GetTypes()
+            .Where(type => type.Namespace == typeof(BasicModelConverter).Namespace && type.GetConstructor(Type.EmptyTypes) is not null)
+            .Where(type => typeof(BasicModel.GameConfiguration).Assembly.GetType($"{typeof(BasicModel.GameConfiguration).Namespace}.{type.Name}") is not null);
+        foreach (var type in modelTypes)
+        {
+            var source = Activator.CreateInstance(type)!;
+            foreach (var property in type.BaseType!.GetProperties().Where(property => property.SetMethod is { IsPublic: true } && CreateValue(property.PropertyType) is not null))
+            {
+                property.SetValue(source, CreateValue(property.PropertyType));
+                var target = BasicModelConverter.Convert<object>(source);
+                if (!Equals(property.GetValue(source), target.GetType().GetProperty(property.Name)?.GetValue(target)))
+                {
+                    missing.Add($"{type.Name}.{property.Name}");
+                }
+
+                count++;
+            }
+        }
+
+        Assert.That(missing, Is.Empty);
+        Assert.That(count, Is.GreaterThan(100));
+    }
+
+    private static object? CreateValue(Type propertyType)
+    {
+        var type = Nullable.GetUnderlyingType(propertyType) ?? propertyType;
+        return type switch
+        {
+            _ when type == typeof(string) => "text",
+            _ when type == typeof(bool) => true,
+            _ when type == typeof(DateTime) => new DateTime(2026, 1, 2, 0, 0, 0, DateTimeKind.Utc),
+            _ when type == typeof(TimeSpan) => TimeSpan.FromSeconds(7),
+            _ when type.IsPrimitive && type != typeof(char) => System.Convert.ChangeType(7, type, System.Globalization.CultureInfo.InvariantCulture),
+            _ => null,
+        };
+    }
+
     private static T Convert<T>(object source)
         where T : class
     {

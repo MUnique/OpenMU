@@ -3790,4 +3790,67 @@
   <data name="LeaderboardLevelNumber" xml:space="preserve">
     <value>Stufe {0}</value>
   </data>
+  <data name="CurrentValue" xml:space="preserve">
+    <value>Aktueller Wert</value>
+  </data>
+  <data name="NewValue" xml:space="preserve">
+    <value>Neuer Wert</value>
+  </data>
+  <data name="ShowChanges" xml:space="preserve">
+    <value>Änderungen anzeigen</value>
+  </data>
+  <data name="HideChanges" xml:space="preserve">
+    <value>Änderungen ausblenden</value>
+  </data>
+  <data name="ChangeAdded" xml:space="preserve">
+    <value>Hinzugefügt</value>
+  </data>
+  <data name="ChangeRemoved" xml:space="preserve">
+    <value>Entfernt</value>
+  </data>
+  <data name="WithRelatedEntries" xml:space="preserve">
+    <value>mit {0} zugehörigen Einträgen</value>
+  </data>
+  <data name="ShowAllChangedObjects" xml:space="preserve">
+    <value>Alle {0} geänderten Objekte anzeigen</value>
+  </data>
+  <data name="UpdateChangesNothing" xml:space="preserve">
+    <value>Diese Aktualisierung würde an Ihrer Konfiguration nichts ändern.</value>
+  </data>
+  <data name="UncheckValuesToKeep" xml:space="preserve">
+    <value>Entfernen Sie das Häkchen bei den Werten, die diese Aktualisierung nicht ändern soll.</value>
+  </data>
+  <data name="ChangesCannotBeDetermined" xml:space="preserve">
+    <value>Die Änderungen konnten nicht ermittelt werden.</value>
+  </data>
+  <data name="RequiredUpdates" xml:space="preserve">
+    <value>Erforderliche Aktualisierungen</value>
+  </data>
+  <data name="OptionalUpdates" xml:space="preserve">
+    <value>Optionale Aktualisierungen</value>
+  </data>
+  <data name="OptionalUpdatesDescription" xml:space="preserve">
+    <value>Der Server funktioniert auch ohne diese Aktualisierungen. Sie können sich deren Änderungen ansehen und einzelne Werte beibehalten oder die ganze Aktualisierung überspringen.</value>
+  </data>
+  <data name="SkipUpdate" xml:space="preserve">
+    <value>Überspringen</value>
+  </data>
+  <data name="SkipUpdateDescription" xml:space="preserve">
+    <value>Diese Aktualisierung nicht mehr anbieten, bis es eine neue Version davon gibt.</value>
+  </data>
+  <data name="SkippedUpdates" xml:space="preserve">
+    <value>Übersprungene Aktualisierungen ({0})</value>
+  </data>
+  <data name="SkippedUpdatesDescription" xml:space="preserve">
+    <value>Sie haben entschieden, diese Aktualisierungen nicht anzuwenden.</value>
+  </data>
+  <data name="OfferAgain" xml:space="preserve">
+    <value>Wieder anbieten</value>
+  </data>
+  <data name="ByteCount" xml:space="preserve">
+    <value>{0} Bytes</value>
+  </data>
+  <data name="AppliedUpdates" xml:space="preserve">
+    <value>Angewendete Aktualisierungen: {0}. Starten Sie den Serverprozess neu, damit sie wirksam werden.</value>
+  </data>
 </root>

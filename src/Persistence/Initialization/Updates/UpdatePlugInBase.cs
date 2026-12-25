@@ -47,7 +47,10 @@ public abstract class UpdatePlugInBase : IConfigurationUpdatePlugIn
     {
         var existing = (await context.GetAsync<ConfigurationUpdate>().ConfigureAwait(false))
             .FirstOrDefault(entry => entry.Key == this.Key);
-        await this.ApplyAsync(context, gameConfiguration, existing?.Version).ConfigureAwait(false);
+
+        // An entry without the date only remembers that the update was skipped.
+        var installedVersion = existing?.InstalledAt is null ? null : existing?.Version;
+        await this.ApplyAsync(context, gameConfiguration, installedVersion).ConfigureAwait(false);
         this.AddOrUpdateEntry(context, existing);
     }
 
@@ -109,5 +112,6 @@ public abstract class UpdatePlugInBase : IConfigurationUpdatePlugIn
         entry.CreatedAt = this.CreatedAt;
         entry.UpdatedAt = this.UpdatedAt;
         entry.InstalledAt = DateTime.UtcNow;
+        entry.SkippedVersion = null;
     }
 }

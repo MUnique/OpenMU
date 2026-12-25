@@ -4086,4 +4086,67 @@
   <data name="LeaderboardLevelNumber" xml:space="preserve">
     <value>Nivel {0}</value>
   </data>
+  <data name="CurrentValue" xml:space="preserve">
+    <value>Valor actual</value>
+  </data>
+  <data name="NewValue" xml:space="preserve">
+    <value>Valor nuevo</value>
+  </data>
+  <data name="ShowChanges" xml:space="preserve">
+    <value>Mostrar cambios</value>
+  </data>
+  <data name="HideChanges" xml:space="preserve">
+    <value>Ocultar cambios</value>
+  </data>
+  <data name="ChangeAdded" xml:space="preserve">
+    <value>Agregado</value>
+  </data>
+  <data name="ChangeRemoved" xml:space="preserve">
+    <value>Eliminado</value>
+  </data>
+  <data name="WithRelatedEntries" xml:space="preserve">
+    <value>con {0} entradas relacionadas</value>
+  </data>
+  <data name="ShowAllChangedObjects" xml:space="preserve">
+    <value>Mostrar los {0} objetos modificados</value>
+  </data>
+  <data name="UpdateChangesNothing" xml:space="preserve">
+    <value>Esta actualización no cambiaría nada en tu configuración.</value>
+  </data>
+  <data name="UncheckValuesToKeep" xml:space="preserve">
+    <value>Desmarca los valores que esta actualización no debe cambiar.</value>
+  </data>
+  <data name="ChangesCannotBeDetermined" xml:space="preserve">
+    <value>No se pudieron determinar los cambios.</value>
+  </data>
+  <data name="RequiredUpdates" xml:space="preserve">
+    <value>Actualizaciones obligatorias</value>
+  </data>
+  <data name="OptionalUpdates" xml:space="preserve">
+    <value>Actualizaciones opcionales</value>
+  </data>
+  <data name="OptionalUpdatesDescription" xml:space="preserve">
+    <value>El servidor también funciona sin estas actualizaciones. Puedes ver sus cambios, conservar valores concretos u omitir la actualización completa.</value>
+  </data>
+  <data name="SkipUpdate" xml:space="preserve">
+    <value>Omitir</value>
+  </data>
+  <data name="SkipUpdateDescription" xml:space="preserve">
+    <value>No volver a ofrecer esta actualización hasta que haya una nueva versión.</value>
+  </data>
+  <data name="SkippedUpdates" xml:space="preserve">
+    <value>Actualizaciones omitidas ({0})</value>
+  </data>
+  <data name="SkippedUpdatesDescription" xml:space="preserve">
+    <value>Decidiste no aplicar estas actualizaciones.</value>
+  </data>
+  <data name="OfferAgain" xml:space="preserve">
+    <value>Ofrecer de nuevo</value>
+  </data>
+  <data name="ByteCount" xml:space="preserve">
+    <value>{0} bytes</value>
+  </data>
+  <data name="AppliedUpdates" xml:space="preserve">
+    <value>Actualizaciones aplicadas: {0}. Reinicia el proceso del servidor para que tengan efecto.</value>
+  </data>
 </root>
