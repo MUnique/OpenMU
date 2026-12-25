@@ -181,6 +181,30 @@ public class GlobalSearchTests
     }
 
     /// <summary>
+    /// The first results are shown while the configuration is still loaded.
+    /// </summary>
+    [Test]
+    public async Task PagesDoNotWaitForConfigurationAsync()
+    {
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer, AdminPolicies.Operator, AdminPolicies.Administrator).ConfigureAwait(false);
+        var configuration = await this._configurations.Object.GetOwnerAsync(Guid.Empty, default).ConfigureAwait(false);
+        var loading = new TaskCompletionSource<GameConfiguration>();
+        this._configurations.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .Returns((Guid _, CancellationToken token) => new ValueTask<GameConfiguration>(loading.Task.WaitAsync(token)));
+        var search = context.Render<GlobalSearch>();
+        await search.Find("input").InputAsync(new ChangeEventArgs { Value = "item" }).ConfigureAwait(false);
+        await search.WaitForStateAsync(() => search.FindAll("[role=option]").Count > 1).ConfigureAwait(false);
+        Assert.That(search.FindAll("[role=status]"), Has.Count.EqualTo(1));
+        await search.Find("input").KeyDownAsync(new KeyboardEventArgs { Key = "ArrowDown" }).ConfigureAwait(false);
+        var selected = search.Find("[aria-selected=true]").TextContent;
+        loading.SetResult(configuration);
+        await search.WaitForStateAsync(() => search.FindAll("[role=status]").Count == 0).ConfigureAwait(false);
+        Assert.That(search.Find("[aria-selected=true]").TextContent, Is.EqualTo(selected));
+        Assert.That(search.FindAll("[role=alert]"), Is.Empty);
+    }
+
+    /// <summary>
     /// Until a configuration is installed, only the setup is found. An unavailable database isn't mistaken for that.
     /// </summary>
     /// <param name="canConnect">If set to <c>true</c>, the database server is available.</param>
@@ -190,13 +214,13 @@ public class GlobalSearchTests
     public async Task MissingInstallationHidesPagesAsync(bool canConnect, bool isFound)
     {
         this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
-        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer, AdminPolicies.Operator, AdminPolicies.Administrator).ConfigureAwait(false);
         var database = new Mock<IMigratableDatabaseContextProvider>();
         database.Setup(d => d.CanConnectToDatabaseAsync(It.IsAny<CancellationToken>())).ReturnsAsync(canConnect);
         context.Services.AddSingleton(database.Object);
         var results = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("leaderb", default).ConfigureAwait(false);
         Assert.That(results.Items.Any(), Is.EqualTo(isFound));
-        Assert.That((results.HasFailed, results.HasConfigurationFailed), Is.EqualTo((false, false)));
+        Assert.That((results.HasFailed, results.HasConfigurationFailed), Is.EqualTo((false, !canConnect)));
     }
 
     /// <summary>
@@ -228,6 +252,8 @@ public class GlobalSearchTests
         var results = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("cash", default).ConfigureAwait(false);
         Assert.That((results.HasFailed, results.HasConfigurationFailed), Is.EqualTo((false, false)));
         Assert.That(results.Items.Select(result => result.Kind), Is.All.EqualTo(GlobalSearchResultKind.Page).And.Not.Empty);
+        results = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("account sec", default).ConfigureAwait(false);
+        Assert.That(results.Items.Select(result => result.Url), Is.EqualTo(new[] { "account/security" }));
     }
 
     /// <summary>
