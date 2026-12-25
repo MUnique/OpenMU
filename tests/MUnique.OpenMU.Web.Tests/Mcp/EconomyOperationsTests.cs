@@ -12,6 +12,7 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.Economy;
 using MUnique.OpenMU.Persistence.InMemory;
+using MUnique.OpenMU.Web.AdminPanel.Mcp;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Economy;
 
@@ -121,6 +122,42 @@ public sealed class EconomyOperationsTests
         this._now = this._now.AddMinutes(2);
         await this._operations.FindDuplicatesAsync(4, 0, 2, default).ConfigureAwait(false);
         this._repository.Verify(r => r.FindDuplicatesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<Guid>(), 4, 0, 500, It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    /// <summary>The tools never return more than 100 items at once, but all groups are reachable.</summary>
+    [Test]
+    public async Task ToolLimitsItemsOfDuplicatesAsync()
+    {
+        var sword = this.GetItem(0, 3).GetId();
+        List<StoredItem> CreateItems(int count) => Enumerable.Range(0, count).Select(_ => new StoredItem(Guid.NewGuid(), sword, "test1", "Hero", ItemPlace.Inventory, 12, 1, 20, false, 0, [], [])).ToList();
+        var groups = Enumerable.Range(0, 7).Select(_ => new IdenticalItems(CreateItems(20), 30)).ToList();
+        this._repository.Setup(r => r.FindDuplicatesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new DuplicateScan(CreateItems(100), 120, groups, 7, NoUnreadable));
+
+        var found = 0;
+        int? offset = 0;
+        while (offset is { } current)
+        {
+            var result = await EconomyReadTools.EconomyDuplicatesAsync(this._operations, default, 1, current, 100).ConfigureAwait(false);
+            var page = result["items"]!.AsArray();
+            Assert.That(page.Sum(group => group!["items"]!.AsArray().Count) + result["inSeveralPlaces"]!.AsArray().Count, Is.LessThanOrEqualTo(100));
+            Assert.That((int)result["inSeveralPlacesTotal"]!, Is.EqualTo(120));
+            found += page.Count;
+            offset = (int?)result["nextOffset"];
+        }
+
+        Assert.That(found, Is.EqualTo(7));
+    }
+
+    /// <summary>The tool returns the samples in pages.</summary>
+    [Test]
+    public async Task ToolPagesTrendAsync()
+    {
+        var today = DateOnly.FromDateTime(this._now.UtcDateTime);
+        this._samples.AddRange(Enumerable.Range(0, 150).Select(day => new EconomySample { Date = today.AddDays(day - 149), JewelsJson = "{}" }));
+        var first = await EconomyReadTools.EconomyTrendAsync(this._operations, default, 366).ConfigureAwait(false);
+        var second = await EconomyReadTools.EconomyTrendAsync(this._operations, default, 366, 100).ConfigureAwait(false);
+        Assert.That((first["items"]!.AsArray().Count, second["items"]!.AsArray().Count, (int)first["total"]!), Is.EqualTo((100, 50, 150)));
     }
 
     /// <summary>There is one sample a day, which is used for the trend.</summary>
