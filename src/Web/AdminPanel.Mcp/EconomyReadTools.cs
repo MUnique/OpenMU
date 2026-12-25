@@ -24,7 +24,7 @@ public sealed class EconomyReadTools
     /// <summary>Count the zen and jewels of all players in inventories and vaults, without bots and templates. Unreadable items make it partial.</summary>
     /// <param name="operations">The shared operations.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <param name="refresh">Whether to count again instead of returning a count of the last hour.</param>
+    /// <param name="refresh">Whether to count again instead of returning a count of the last hour. A count of the last five minutes is still returned.</param>
     /// <returns>The safe operation result.</returns>
     [McpServerTool(Name = "economy_census", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
     [Description("Count the zen and jewels of all players in inventories and vaults, without bots and templates. Unreadable items make it partial.")]
@@ -33,7 +33,7 @@ public sealed class EconomyReadTools
     public static ValueTask<JsonObject> EconomyCensusAsync(
         [FromServices] EconomyOperations operations,
         CancellationToken cancellationToken,
-        [Description("Count again, which reads all items. Otherwise, a count of the last hour is returned, see countedAt.")] bool refresh = false)
+        [Description("Count again, which reads all items, unless the last count is less than five minutes old. Otherwise, a count of the last hour is returned, see countedAt.")] bool refresh = false)
         => AdminToolExecution.ExecuteAsync(async () => AdminReadResult.From(await operations.GetCensusAsync(refresh, cancellationToken).ConfigureAwait(false)));
 
     /// <summary>Read the daily samples of the zen and jewels of all players. Jewels are keyed by item group and number.</summary>
@@ -85,7 +85,7 @@ public sealed class EconomyReadTools
     /// <param name="operations">The shared operations.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <param name="minimumOptions">Least number of options of identical items, 1-10.</param>
-    /// <param name="offset">Number of groups of identical items to skip.</param>
+    /// <param name="offset">Number of groups of identical items to skip. Only the first 500 are available.</param>
     /// <param name="limit">Maximum groups, 1-100.</param>
     /// <returns>The safe operation result.</returns>
     [McpServerTool(Name = "economy_duplicates", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
@@ -96,7 +96,7 @@ public sealed class EconomyReadTools
         [FromServices] EconomyOperations operations,
         CancellationToken cancellationToken,
         [Description("Least number of options of identical items, 1-10.")] int minimumOptions = 4,
-        [Description("Number of groups of identical items to skip.")] int offset = 0,
+        [Description("Number of groups of identical items to skip. Only the first 500 are available.")] int offset = 0,
         [Description("Maximum groups, 1-100.")] int limit = 20)
         => AdminToolExecution.ExecuteAsync(async () =>
         {

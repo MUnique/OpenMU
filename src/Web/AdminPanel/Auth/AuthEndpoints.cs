@@ -81,6 +81,11 @@ public static class AuthEndpoints
                 AdminAuthenticationDefaults.SessionEndpointPath,
                 async (HttpContext httpContext, AdminSessionService sessionService) =>
                 {
+                    if (!httpContext.Request.Headers.ContainsKey(AdminAuthenticationDefaults.SessionHeaderName))
+                    {
+                        return Results.BadRequest();
+                    }
+
                     return Results.Ok(await sessionService.ExtendAsync(httpContext, httpContext.RequestAborted).ConfigureAwait(false));
                 })
             .AllowAnonymous()

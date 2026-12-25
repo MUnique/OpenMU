@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.Web.Tests.AdminAuth;
 
+using System.Net;
 using System.Net.Http;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -106,13 +107,29 @@ public class AdminSessionTests
         this._user.IsDisabled = true;
         await this._users.UpdateAsync(this._user).ConfigureAwait(false);
         Assert.That((await this.ExtendAsync().ConfigureAwait(false)).RemainingSeconds, Is.Zero);
+
+        // The cookie isn't accepted anymore, too.
+        Assert.That((await this.GetStateAsync().ConfigureAwait(false)).RemainingSeconds, Is.Zero);
+    }
+
+    /// <summary>
+    /// Another website can only send simple requests, which don't extend the session.
+    /// </summary>
+    [Test]
+    public async Task SimpleRequestCannotExtendAsync()
+    {
+        using var response = await this._client.PostAsync(SessionPath, null).ConfigureAwait(false);
+        Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+        Assert.That(response.Headers.Contains("Set-Cookie"), Is.False);
     }
 
     private async Task<AdminSessionState> GetStateAsync() => (await this._client.GetFromJsonAsync<AdminSessionState>(SessionPath).ConfigureAwait(false))!;
 
     private async Task<AdminSessionState> ExtendAsync()
     {
-        using var response = await this._client.PostAsync(SessionPath, null).ConfigureAwait(false);
+        using var request = new HttpRequestMessage(HttpMethod.Post, SessionPath);
+        request.Headers.Add(AdminAuthenticationDefaults.SessionHeaderName, "1");
+        using var response = await this._client.SendAsync(request).ConfigureAwait(false);
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<AdminSessionState>().ConfigureAwait(false))!;
     }

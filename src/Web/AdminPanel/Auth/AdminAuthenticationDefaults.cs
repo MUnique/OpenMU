@@ -45,6 +45,12 @@ public static class AdminAuthenticationDefaults
     public static string SessionEndpointPath => "/auth/session";
 
     /// <summary>
+    /// Gets the name of the header which is required to extend the session. Another website, also one of the same domain,
+    /// can't send it, so it can't keep a session alive.
+    /// </summary>
+    public static string SessionHeaderName => "X-OpenMU-Session";
+
+    /// <summary>
     /// Gets the endpoint which answers the authentication requests of a reverse proxy.
     /// </summary>
     /// <seealso cref="ReverseProxyAuthenticationService"/>

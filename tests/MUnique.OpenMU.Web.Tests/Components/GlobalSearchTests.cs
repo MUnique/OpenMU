@@ -121,9 +121,9 @@ public class GlobalSearchTests
     {
         this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         await using var context = await this.CreateContextAsync(AdminPolicies.Viewer, AdminPolicies.Operator, AdminPolicies.Administrator).ConfigureAwait(false);
-        var (results, isComplete) = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("bless", default).ConfigureAwait(false);
-        Assert.That(isComplete, Is.True);
-        Assert.That(results.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.True);
+        var results = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("bless", default).ConfigureAwait(false);
+        Assert.That((results.HasFailed, results.HasConfigurationFailed), Is.EqualTo((false, false)));
+        Assert.That(results.Items.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.True);
     }
 
     /// <summary>
@@ -145,9 +145,9 @@ public class GlobalSearchTests
         Assert.That(async () => await cancelled.ConfigureAwait(false), Throws.InstanceOf<OperationCanceledException>());
         var search = service.SearchAsync("bless", default);
         loading.SetResult(configuration);
-        var (results, isComplete) = await search.ConfigureAwait(false);
-        Assert.That(isComplete, Is.True);
-        Assert.That(results.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.True);
+        var results = await search.ConfigureAwait(false);
+        Assert.That((results.HasFailed, results.HasConfigurationFailed), Is.EqualTo((false, false)));
+        Assert.That(results.Items.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.True);
     }
 
     /// <summary>
@@ -159,16 +159,25 @@ public class GlobalSearchTests
         this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         await using var context = await this.CreateContextAsync(AdminPolicies.Viewer, AdminPolicies.Operator, AdminPolicies.Administrator).ConfigureAwait(false);
         var configuration = await this._configurations.Object.GetOwnerAsync(Guid.Empty, default).ConfigureAwait(false);
+        var now = DateTimeOffset.UtcNow;
+        var time = new Mock<TimeProvider>();
+        time.Setup(t => t.GetUtcNow()).Returns(() => now);
+        context.Services.AddSingleton(time.Object);
         var isAvailable = false;
         this._configurations.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .Returns(() => isAvailable ? new ValueTask<GameConfiguration>(configuration) : ValueTask.FromException<GameConfiguration>(new InvalidOperationException("no database")));
         var service = context.Services.GetRequiredService<GlobalSearchService>();
-        var (results, isComplete) = await service.SearchAsync("leaderb", default).ConfigureAwait(false);
-        Assert.That(isComplete, Is.False);
-        Assert.That(results.Select(result => result.Url), Does.Contain("leaderboards"));
+        var results = await service.SearchAsync("leaderb", default).ConfigureAwait(false);
+        Assert.That((results.HasFailed, results.HasConfigurationFailed), Is.EqualTo((true, true)));
+        Assert.That(results.Items.Select(result => result.Url), Does.Contain("leaderboards"));
+
+        // The next keys don't try it again and again.
         isAvailable = true;
-        (results, _) = await service.SearchAsync("bless", default).ConfigureAwait(false);
-        Assert.That(results.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.True);
+        results = await service.SearchAsync("bless", default).ConfigureAwait(false);
+        Assert.That((results.HasFailed, results.HasConfigurationFailed), Is.EqualTo((false, true)));
+        now = now.AddMinutes(1);
+        results = await service.SearchAsync("bless", default).ConfigureAwait(false);
+        Assert.That(results.Items.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.True);
     }
 
     /// <summary>
@@ -185,9 +194,9 @@ public class GlobalSearchTests
         var database = new Mock<IMigratableDatabaseContextProvider>();
         database.Setup(d => d.CanConnectToDatabaseAsync(It.IsAny<CancellationToken>())).ReturnsAsync(canConnect);
         context.Services.AddSingleton(database.Object);
-        var (results, isComplete) = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("leaderb", default).ConfigureAwait(false);
-        Assert.That(results.Any(), Is.EqualTo(isFound));
-        Assert.That(isComplete, Is.EqualTo(canConnect));
+        var results = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("leaderb", default).ConfigureAwait(false);
+        Assert.That(results.Items.Any(), Is.EqualTo(isFound));
+        Assert.That((results.HasFailed, results.HasConfigurationFailed), Is.EqualTo((false, false)));
     }
 
     /// <summary>
@@ -197,14 +206,14 @@ public class GlobalSearchTests
     public async Task ViewerGetsAccessibleResultsAsync()
     {
         this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new NameMatch(NameMatchKind.Account, Guid.NewGuid(), "user", null)]);
+            .ReturnsAsync([new NameMatch(NameMatchKind.Account, Guid.NewGuid(), "user", null), new NameMatch(NameMatchKind.Character, Guid.NewGuid(), "Us", "zz99")]);
         await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
         var service = context.Services.GetRequiredService<GlobalSearchService>();
-        var (users, _) = await service.SearchAsync("user", default).ConfigureAwait(false);
-        Assert.That(users.Select(result => result.Url), Is.EqualTo(new[] { "accounts?search=user" }));
-        var (items, _) = await service.SearchAsync("bless", default).ConfigureAwait(false);
-        Assert.That(items.Where(result => result.Kind == GlobalSearchResultKind.Item).Select(result => (result.Caption, result.Url)), Is.EqualTo(new[] { ("Bless of Light", "item-sources?item=14-63"), ("Jewel of Bless", "item-sources?item=14-13") }));
-        Assert.That(items.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.False);
+        var users = await service.SearchAsync("user", default).ConfigureAwait(false);
+        Assert.That(users.Items.Select(result => result.Url), Is.EqualTo(new[] { "accounts?search=user", "accounts?search=zz99" }));
+        var items = await service.SearchAsync("bless", default).ConfigureAwait(false);
+        Assert.That(items.Items.Where(result => result.Kind == GlobalSearchResultKind.Item).Select(result => (result.Caption, result.Url)), Is.EqualTo(new[] { ("Bless of Light", "item-sources?item=14-63"), ("Jewel of Bless", "item-sources?item=14-13") }));
+        Assert.That(items.Items.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.False);
     }
 
     /// <summary>
@@ -216,9 +225,9 @@ public class GlobalSearchTests
         this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([new NameMatch(NameMatchKind.Account, Guid.NewGuid(), "cash", null)]);
         await using var context = await this.CreateContextAsync(AdminPolicies.CashShop).ConfigureAwait(false);
-        var (results, isComplete) = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("cash", default).ConfigureAwait(false);
-        Assert.That(isComplete, Is.True);
-        Assert.That(results.Select(result => result.Kind), Is.All.EqualTo(GlobalSearchResultKind.Page).And.Not.Empty);
+        var results = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("cash", default).ConfigureAwait(false);
+        Assert.That((results.HasFailed, results.HasConfigurationFailed), Is.EqualTo((false, false)));
+        Assert.That(results.Items.Select(result => result.Kind), Is.All.EqualTo(GlobalSearchResultKind.Page).And.Not.Empty);
     }
 
     /// <summary>
@@ -241,7 +250,7 @@ public class GlobalSearchTests
         Assert.That(await operations.FindItemsAsync("bless", default).ConfigureAwait(false), Has.Count.EqualTo(2));
 
         configuration.Items.First().Name = "Secret";
-        (hasChanges, now) = (true, now.AddMinutes(1));
+        (hasChanges, now) = (true, now.AddSeconds(50));
         Assert.That(await operations.FindItemsAsync("secret", default).ConfigureAwait(false), Is.Empty);
         hasChanges = false;
         Assert.That(await operations.FindItemsAsync("secret", default).ConfigureAwait(false), Has.Count.EqualTo(1));
@@ -255,9 +264,9 @@ public class GlobalSearchTests
     {
         this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("no database"));
         await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
-        var (results, isComplete) = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("leaderb", default).ConfigureAwait(false);
-        Assert.That(isComplete, Is.False);
-        Assert.That(results.Select(result => result.Url), Is.EqualTo(new[] { "leaderboards" }));
+        var results = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("leaderb", default).ConfigureAwait(false);
+        Assert.That((results.HasFailed, results.HasConfigurationFailed), Is.EqualTo((true, false)));
+        Assert.That(results.Items.Select(result => result.Url), Is.EqualTo(new[] { "leaderboards" }));
     }
 
     private TaskCompletionSource<IReadOnlyList<NameMatch>> SetupSlowSearch()

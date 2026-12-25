@@ -43,8 +43,15 @@ public sealed class AdminSessionService(IOptionsMonitor<CookieAuthenticationOpti
     public async Task<AdminSessionState> ExtendAsync(HttpContext httpContext, CancellationToken cancellationToken)
     {
         var result = await httpContext.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme).ConfigureAwait(false);
-        if (!result.Succeeded || !await principalValidator.IsValidAsync(result.Principal, cancellationToken).ConfigureAwait(false))
+        if (!result.Succeeded)
         {
+            return this.CreateState(TimeSpan.Zero);
+        }
+
+        if (!await principalValidator.IsValidAsync(result.Principal, cancellationToken).ConfigureAwait(false))
+        {
+            // Otherwise, the cookie would be accepted until it expires.
+            await httpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme).ConfigureAwait(false);
             return this.CreateState(TimeSpan.Zero);
         }
 

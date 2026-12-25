@@ -105,8 +105,28 @@ public class SessionExpiryNoticeTests
     {
         await using var context = new BunitContext();
         context.JSInterop.Mode = JSRuntimeMode.Loose;
-        context.AddAuthorization();
-        context.Render<SessionExpiryNotice>();
+        var authorization = context.AddAuthorization();
+        var notice = context.Render<SessionExpiryNotice>();
         Assert.That(context.JSInterop.Invocations, Is.Empty);
+
+        // The first user was created and signed in, without loading the page again.
+        authorization.SetAuthorized("admin");
+        await notice.WaitForAssertionAsync(() => Assert.That(context.JSInterop.Invocations["import"], Has.Count.EqualTo(1))).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// The page is usable when the script can't be loaded.
+    /// </summary>
+    [Test]
+    public async Task MissingScriptIsIgnoredAsync()
+    {
+        var runtime = new Mock<IJSRuntime>();
+        runtime.Setup(r => r.InvokeAsync<IJSObjectReference>("import", It.IsAny<object?[]?>())).ThrowsAsync(new JSException("not found"));
+        await using var context = new BunitContext();
+        context.Services.AddSingleton(runtime.Object);
+        context.AddAuthorization().SetAuthorized("admin");
+        var notice = context.Render<SessionExpiryNotice>();
+        await notice.WaitForAssertionAsync(() => runtime.Verify(r => r.InvokeAsync<IJSObjectReference>("import", It.IsAny<object?[]?>()), Times.Once)).ConfigureAwait(false);
+        Assert.That(notice.Markup.Trim(), Is.Empty);
     }
 }
