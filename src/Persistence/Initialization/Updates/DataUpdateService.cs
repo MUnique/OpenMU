@@ -112,8 +112,8 @@ public class DataUpdateService
     /// </summary>
     /// <remarks>
     /// The updates which it needs and which aren't installed, and the mandatory updates which are applied before it anyway,
-    /// are applied to the copy before, but not saved. So an update only finds their new objects through
-    /// the <see cref="GameConfiguration"/>, and not by loading them from the context.
+    /// are applied to the copy before, but not saved. So an update only sees their added and deleted objects through
+    /// the <see cref="GameConfiguration"/>, and not by loading objects from the context.
     /// </remarks>
     /// <param name="update">The update. The changes of the updates which are applied before it are left out.</param>
     /// <returns>The changes; <c>null</c>, if the persistence can't determine them.</returns>

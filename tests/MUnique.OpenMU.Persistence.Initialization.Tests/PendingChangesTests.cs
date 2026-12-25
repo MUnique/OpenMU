@@ -150,5 +150,37 @@ internal class PendingChangesTests
         Assert.That(this._context.Entry(this._monster).State, Is.EqualTo(EntityState.Modified));
     }
 
+    /// <summary>
+    /// A changed reference can only be kept when its previous target isn't deleted, because the changes couldn't be
+    /// saved otherwise.
+    /// </summary>
+    /// <param name="isDeleted">If set to <c>true</c>, the previous target is deleted by the same changes.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public void ReferenceToDeletedObjectCannotBeKept(bool isDeleted)
+    {
+        var previous = new Skill { Id = Guid.NewGuid(), Number = 1, Name = "Previous" };
+        var next = new Skill { Id = Guid.NewGuid(), Number = 2, Name = "Next" };
+        this._configuration.RawSkills.Add(previous);
+        this._configuration.RawSkills.Add(next);
+        this._monster.RawAttackSkill = previous;
+        this._context.ChangeTracker.DetectChanges();
+        this._context.ChangeTracker.AcceptAllChanges();
+
+        this._monster.RawAttackSkill = next;
+        this._context.ChangeTracker.DetectChanges();
+        if (isDeleted)
+        {
+            this._context.Remove(previous);
+        }
+
+        var change = this.Read().Single(change => change.Kind == PendingChangeKind.Modified);
+        Assert.That((change.Property, change.Before, change.After), Is.EqualTo((nameof(MonsterDefinition.AttackSkill), previous.GetName(), next.GetName())));
+        Assert.That(change.Key is null, Is.EqualTo(isDeleted));
+
+        PendingChangesReader.Discard(this._context, [new PendingValueKey(this._monster.Id, nameof(MonsterDefinition.AttackSkillId))]);
+        Assert.That(this._monster.AttackSkillId, Is.EqualTo(isDeleted ? next.Id : previous.Id));
+    }
+
     private IReadOnlyList<PendingChange> Read() => new PendingChangesReader(this._context).Read();
 }

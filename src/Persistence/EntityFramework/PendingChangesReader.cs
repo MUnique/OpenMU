@@ -49,20 +49,26 @@ internal sealed class PendingChangesReader
     }
 
     /// <summary>
-    /// Sets changed values back to their original ones.
+    /// Sets changed values back to their original ones, except references to objects which are deleted.
     /// </summary>
     /// <param name="context">The context.</param>
     /// <param name="keys">The keys of the values.</param>
     public static void Discard(DbContext context, IEnumerable<PendingValueKey> keys)
     {
         var propertiesById = keys.ToLookup(key => key.ObjectId, key => key.Property);
-        var changed = context.ChangeTracker.Entries()
-            .Where(entry => entry.State == EntityState.Modified && IsConfiguration(entry))
-            .ToList();
+        var entries = context.ChangeTracker.Entries().ToList();
+        var deletedIds = entries.Where(entry => entry.State == EntityState.Deleted && !IsLink(entry)).Select(entry => entry.Entity.GetId()).ToHashSet();
+        var changed = entries.Where(entry => entry.State == EntityState.Modified && IsConfiguration(entry)).ToList();
         foreach (var entry in changed)
         {
             foreach (var property in entry.Properties.Where(property => property.IsModified && propertiesById[entry.Entity.GetId()].Contains(property.Metadata.Name)).ToList())
             {
+                if (property.Metadata.IsForeignKey() && property.OriginalValue is Guid originalId && deletedIds.Contains(originalId))
+                {
+                    // The object doesn't exist anymore after saving, so the reference to it can't be kept.
+                    continue;
+                }
+
                 property.CurrentValue = property.OriginalValue;
                 property.IsModified = false;
             }
@@ -152,6 +158,7 @@ internal sealed class PendingChangesReader
         {
             var name = property.Metadata.Name;
             var (before, after) = (property.OriginalValue, property.CurrentValue);
+            var canBeKept = hasStableId && property.Metadata != propertyToParent;
             if (property.Metadata.GetContainingForeignKeys().FirstOrDefault() is { } foreignKey)
             {
                 if (after is Guid newId && this._entriesById.TryGetValue(newId, out var referenced) && referenced.State == EntityState.Added && !EntityFrameworkContextBase.IsSharedConfiguration(referenced.Entity))
@@ -159,6 +166,9 @@ internal sealed class PendingChangesReader
                     // The added object is listed itself.
                     continue;
                 }
+
+                // A reference to a deleted object can't be restored.
+                canBeKept &= !(before is Guid oldId && this._entriesById.TryGetValue(oldId, out var previous) && previous.State == EntityState.Deleted);
 
                 // The generated navigations of references have a prefix.
                 var navigation = foreignKey.DependentToPrincipal?.Name;
@@ -175,7 +185,7 @@ internal sealed class PendingChangesReader
                 ObjectType = GetModelType(entry.Entity),
                 ObjectName = entry.Entity.GetName(),
                 IsRoot = ReferenceEquals(root.Entity, entry.Entity),
-                Key = hasStableId && property.Metadata != propertyToParent ? new PendingValueKey(entry.Entity.GetId(), property.Metadata.Name) : null,
+                Key = canBeKept ? new PendingValueKey(entry.Entity.GetId(), property.Metadata.Name) : null,
                 Property = name,
                 Before = before,
                 After = after,

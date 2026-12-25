@@ -147,7 +147,8 @@ When writing the update plugin:
   `DependsOn => [new UpdateDependency(otherUpdateKey, minVersion: 2)]`.
 * Find the objects of another update through the `GameConfiguration`, and don't
   load them with `context.GetAsync<T>()`. The preview of the admin panel applies
-  the required updates without saving them, so loading wouldn't find them.
+  the required updates without saving them, so loading wouldn't find added
+  objects and would return deleted ones.
 * A released update is corrected by **versioning, not by cloning**:
   1. Keep the class and its GUID. Increase `Version` and extend `ApplyAsync`,
      so the fix stays self-contained in the original plugin. Never add a
