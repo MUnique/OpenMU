@@ -189,6 +189,8 @@ straight into the application which needs it before you close the message. If it
 gets lost, delete the key and create a new one.
 :::
 
+![The list of the API keys](/img/admin-panel/api-keys.png)
+
 The list shows each key by its name and its first characters, so you can tell
 them apart without knowing them.
 

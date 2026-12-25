@@ -13,6 +13,8 @@ game servers and the chat server — and is where you start and stop them.
 
 ## The server list
 
+![The list of the servers](/img/admin-panel/servers.png)
+
 | Column | Meaning |
 |---|---|
 | (icon) | For game servers: a link which opens the [live map](live-map.md) of that server |

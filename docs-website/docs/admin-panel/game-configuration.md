@@ -456,6 +456,8 @@ character enters the game and shows it in its warp window, so changes show up
 there after the next character selection. The original client shows the warp
 list of its data files; a warp which isn't in there can't be selected with it.
 
+![The warp list](/img/admin-panel/warps.png)
+
 *Warpable* only restricts players, and only when it's off: then the warp isn't
 in the list of the open source client, and the server refuses it when a player
 asks for it, e.g. with the move chat command. Game masters can still use it.
@@ -486,6 +488,8 @@ The jewel stacking (mix/unmix) definitions.
 ## Content activation
 
 Route `content-activation`
+
+![The content of the game with its versions](/img/admin-panel/content-activation.png)
 
 Maps, character classes, monsters, items, mini games, skills and quests can be
 deactivated without deleting them from the configuration. This is how a server
@@ -572,6 +576,8 @@ original clients only get the time of consumed items which change the attack
 speed, damage, defense, maximum health or maximum mana. Switching it off for
 such an item doesn't hide its time in MuMain: it gets 0 seconds and then shows
 the duration from its own item data instead.
+
+![The effects which send their time](/img/admin-panel/effect-times.png)
 
 The page lists all magic effects with this switch and, in the last column, the
 value of the data which the configuration was created from, e.g. Season 6 or

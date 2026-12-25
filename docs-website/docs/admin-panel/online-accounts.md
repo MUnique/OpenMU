@@ -11,35 +11,42 @@ description: See who is playing, disconnect players and stop offline sessions.
 This page answers the question "who is on my server right now?" and lets you kick
 somebody.
 
-## Logged-in accounts
+The page has a tab for each kind of player. *Off-level players* and *Bot players*
+are only shown when the plugin of the feature is active and the game servers run
+in the same process as the admin panel.
 
-The first table lists every account which is currently logged in:
+![The bots which are online](/img/admin-panel/online-accounts.png)
+
+## Players
+
+This tab lists every account which is currently logged in:
 
 | Column | Meaning |
 |---|---|
 | Login name | The account which is logged in |
+| Character | The character which is played. Click it to open its page |
 | Server id | The game server the account is playing on |
-| Action | **Disconnect** — closes the connection of that account |
+| Guild | The guild of the character. Click it to open its page |
+| Party | The leader and the size of the party. Each party has its own color |
+| Action | **Disconnect** — closes the connection of that account. **Network analyzer** — shows its traffic, if the analyzer is available |
 
 **Disconnect** is the tool of choice for a player who is misbehaving right now.
 Combine it with a ban on the [Accounts page](accounts.md) if the player should not
 come back.
 
-## Active offline players
+## Off-level players
 
-The second table lists the **offline sessions** — players who left their
-character in the game world without being connected, for example to keep a
-personal store open.
+This tab lists the **offline sessions** — players who left their character in the
+game world without being connected, for example to keep a personal store open. It
+additionally shows when the session started (UTC).
 
-| Column | Meaning |
-|---|---|
-| Login name | The account of the offline session |
-| Server id | The game server the session runs on |
-| Started at | When the offline session started (UTC) |
-| Action | **Stop** — ends the offline session |
+**Stop** ends an offline session. This removes the character from the game world,
+which also closes its store.
 
-Stopping an offline session removes that character from the game world, which
-also closes its store.
+## Bot players
+
+This tab lists the [server-side bots](../server-features/bots.md) which are
+online, with their character, guild, party and start time.
 
 :::tip[Player counts]
 The total number of connections per server is shown on the
