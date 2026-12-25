@@ -21,6 +21,12 @@ using MUnique.OpenMU.Persistence.Economy;
 /// <param name="time">The time provider.</param>
 public sealed class EconomyCounter(IDataSource<GameConfiguration> configurations, IPersistenceContextProvider persistence, IEconomyRepository repository, EconomyCensusCache cache, TimeProvider time)
 {
+    /// <summary>The time after which a count is not returned anymore.</summary>
+    private static readonly TimeSpan MaximumAge = TimeSpan.FromHours(1);
+
+    /// <summary>The time after which a count is not returned anymore when a new one is requested. It limits the load of the database.</summary>
+    private static readonly TimeSpan MaximumAgeOfRefresh = TimeSpan.FromMinutes(5);
+
     /// <summary>The jewels of configurations without jewel mixes, i.e. of the older game versions.</summary>
     private static readonly ItemIdentifier[] JewelsWithoutMix =
     [
@@ -50,7 +56,8 @@ public sealed class EconomyCounter(IDataSource<GameConfiguration> configurations
             return false;
         }
 
-        var census = await this.GetCensusAsync(true, cancellationToken).ConfigureAwait(false);
+        // The count of a sample must be of its day.
+        var census = await cache.GetAsync(today.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc), this.CountAsync, cancellationToken).ConfigureAwait(false);
         await repository.SaveSampleAsync(
             new EconomySample
             {
@@ -65,10 +72,11 @@ public sealed class EconomyCounter(IDataSource<GameConfiguration> configurations
     }
 
     /// <summary>Gets the last count of the money and jewels, or counts them if there is no recent one.</summary>
-    /// <param name="refresh">If set to <c>true</c>, they are counted again.</param>
+    /// <param name="refresh">If set to <c>true</c>, they are counted again, unless the last count is just a few minutes old.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The census.</returns>
-    internal ValueTask<EconomyCensus> GetCensusAsync(bool refresh, CancellationToken cancellationToken) => cache.GetAsync(refresh, this.CountAsync, cancellationToken);
+    internal ValueTask<EconomyCensus> GetCensusAsync(bool refresh, CancellationToken cancellationToken)
+        => cache.GetAsync(time.GetUtcNow().UtcDateTime - (refresh ? MaximumAgeOfRefresh : MaximumAge), this.CountAsync, cancellationToken);
 
     private static List<(ItemDefinition Single, ItemDefinition? Packed)> GetJewels(GameConfiguration configuration)
     {

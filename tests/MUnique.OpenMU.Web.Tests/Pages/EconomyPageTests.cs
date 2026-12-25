@@ -129,11 +129,16 @@ public class EconomyPageTests
         repository.Setup(r => r.CountAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>())).ReturnsAsync(new EconomyCount(300, 40, 1, 2, [], new UnreadableItems(0, 0, 0)));
         repository.Setup(r => r.GetSamplesAsync(It.IsAny<DateOnly>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
         await using var context = CreateContext(repository.Object, Mock.Of<IToastService>(), "Jewel of Bless");
+        var now = DateTimeOffset.UtcNow;
+        var time = new Mock<TimeProvider>();
+        time.Setup(t => t.GetUtcNow()).Returns(() => now);
+        context.Services.AddSingleton(time.Object);
         var page = context.Render<Economy>();
         await page.WaitForStateAsync(() => page.FindAll("#census").Count == 1).ConfigureAwait(false);
         await page.Find("#measure").ChangeAsync(new ChangeEventArgs { Value = "14-13" }).ConfigureAwait(false);
         Assert.That(page.Find("#trend-table td.text-end").TextContent, Is.EqualTo("0"));
         (await context.Services.GetRequiredService<IDataSource<GameConfiguration>>().GetOwnerAsync(Guid.Empty, default).ConfigureAwait(false)).Items.Clear();
+        now = now.AddMinutes(6);
         await page.Find("#refresh").ClickAsync(new MouseEventArgs()).ConfigureAwait(false);
         Assert.That(page.FindAll("#measure option"), Has.Count.EqualTo(1));
         Assert.That(page.Find("#trend-table td.text-end").TextContent, Is.EqualTo("340"));
@@ -214,6 +219,7 @@ public class EconomyPageTests
         context.Services.AddSingleton(TimeProvider.System);
         context.Services.AddSingleton(AdminOperationTestServices.CreateExecutor());
         context.Services.AddSingleton<EconomyCensusCache>();
+        context.Services.AddSingleton<DuplicateScanCache>();
         context.Services.AddSingleton<EconomyCounter>();
         context.Services.AddSingleton<EconomyOperations>();
         context.Services.AddSingleton(Mock.Of<ILoginServer>());
