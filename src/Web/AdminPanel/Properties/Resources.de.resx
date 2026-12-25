@@ -3769,4 +3769,7 @@
   <data name="FirstItemsOf" xml:space="preserve">
     <value>Die ersten {0:N0} von {1:N0} Gegenständen werden angezeigt.</value>
   </data>
+  <data name="GlobalSearchConfigurationIncomplete" xml:space="preserve">
+    <value>Die Spielkonfiguration konnte nicht durchsucht werden.</value>
+  </data>
 </root>

@@ -3940,4 +3940,7 @@
   <data name="FirstItemsOf" xml:space="preserve">
     <value>The first {0:N0} of {1:N0} items are shown.</value>
   </data>
+  <data name="GlobalSearchConfigurationIncomplete" xml:space="preserve">
+    <value>The game configuration could not be searched.</value>
+  </data>
 </root>

@@ -19,6 +19,7 @@ using MUnique.OpenMU.Web.AdminPanel.Operations.Economy;
 /// <param name="repository">The repository.</param>
 /// <param name="configurations">The active game configuration.</param>
 /// <param name="persistence">The persistence provider.</param>
+/// <param name="duplicates">Keeps the last found duplicates.</param>
 /// <param name="executor">The authorization executor.</param>
 /// <param name="time">The time provider.</param>
 public sealed class EconomyOperations(
@@ -26,6 +27,7 @@ public sealed class EconomyOperations(
     IEconomyRepository repository,
     IDataSource<GameConfiguration> configurations,
     IPersistenceContextProvider persistence,
+    DuplicateScanCache duplicates,
     AdminOperationExecutor executor,
     TimeProvider time)
 {
@@ -35,8 +37,14 @@ public sealed class EconomyOperations(
     /// <summary>The most options which can be required for identical items.</summary>
     private const int MaximumOptions = 10;
 
+    /// <summary>
+    /// The most groups of identical items which are found. They are always read together, so that requests for different
+    /// pages don't search again.
+    /// </summary>
+    private const int MaximumGroups = 500;
+
     /// <summary>Gets the money and jewels of all players. A count is kept for up to one hour.</summary>
-    /// <param name="refresh">If set to <c>true</c>, they are counted again.</param>
+    /// <param name="refresh">If set to <c>true</c>, they are counted again, unless the last count is less than five minutes old.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The money and jewels.</returns>
     [AdminOperation(AdminRole.Viewer)]
@@ -88,10 +96,10 @@ public sealed class EconomyOperations(
 
     /// <summary>
     /// Finds items which could have been duplicated: items in more than one place, and excellent, ancient, socket or
-    /// harmony items with identical options.
+    /// harmony items with identical options. The found items are kept for five minutes.
     /// </summary>
     /// <param name="minimumOptions">The least number of options of identical items. Items with few options are often identical by chance.</param>
-    /// <param name="offset">The number of groups of identical items to skip.</param>
+    /// <param name="offset">The number of groups of identical items to skip. Only the first 500 groups are available.</param>
     /// <param name="limit">The most groups of identical items.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The found items.</returns>
@@ -108,14 +116,16 @@ public sealed class EconomyOperations(
         using var read = new ConfigurationReadScope();
         await read.LoadAsync(persistence, configurations, cancellationToken).ConfigureAwait(false);
         var types = new[] { ItemOptionTypes.Excellent, ItemOptionTypes.AncientOption, ItemOptionTypes.AncientBonus, ItemOptionTypes.HarmonyOption, ItemOptionTypes.SocketOption };
-        var now = time.GetUtcNow().UtcDateTime;
-        var scan = await repository.FindDuplicatesAsync(types.Select(type => type.Id).ToList(), ItemOptionTypes.SocketOption.Id, minimumOptions, offset, limit, cancellationToken).ConfigureAwait(false);
+        var (scannedAt, scan) = await duplicates.GetAsync(
+            minimumOptions,
+            token => repository.FindDuplicatesAsync(types.Select(type => type.Id).ToList(), ItemOptionTypes.SocketOption.Id, minimumOptions, 0, MaximumGroups, token),
+            cancellationToken).ConfigureAwait(false);
         var describer = new StoredItemDescriber(read.Configuration);
         return new DuplicateReport(
-            now,
+            scannedAt,
             scan.InSeveralPlaces.Select(describer.Describe).ToList(),
             scan.InSeveralPlacesTotal,
-            scan.Identical.Select(items => new IdenticalItemGroup(items.Items.Select(describer.Describe).ToList(), items.Total)).ToList(),
+            scan.Identical.Skip(offset).Take(limit).Select(items => new IdenticalItemGroup(items.Items.Select(describer.Describe).ToList(), items.Total)).ToList(),
             scan.IdenticalTotal,
             scan.Unreadable);
     }

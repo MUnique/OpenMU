@@ -24,7 +24,8 @@ and templates are left out. Nothing is changed.
   no value. The last value is always the shown count.
 
 Counting reads all items, so a count is kept for up to an hour. The page shows
-its time (UTC). *Refresh* counts again.
+its time (UTC). *Refresh* counts again, unless the last count is less than five
+minutes old. That limits the load of the database.
 
 ## Who has this item?
 
@@ -55,7 +56,8 @@ chance, so raise the *minimum number of options* if there are too many results.
 The options include luck and the normal option. The first 100 groups are shown,
 starting with the ones with the most options.
 
-All items are read at the same moment. An item which is traded during the search
+The result is kept for five minutes, so searching again earlier shows the same
+one. All items are read at the same moment. An item which is traded during the search
 is therefore neither missing nor found twice.
 
 ## Incomplete reports

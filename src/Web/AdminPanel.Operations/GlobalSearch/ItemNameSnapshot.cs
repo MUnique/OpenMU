@@ -19,7 +19,15 @@ public sealed class ItemNameSnapshot(TimeProvider time)
     /// <summary>It's searched with nearly every key which somebody presses, so it isn't copied each time.</summary>
     private static readonly TimeSpan MaximumAge = TimeSpan.FromSeconds(10);
 
+    /// <summary>
+    /// Unsaved changes require to load a copy of the configuration, so the names are kept longer then.
+    /// </summary>
+    private static readonly TimeSpan MaximumAgeDuringChanges = TimeSpan.FromMinutes(1);
+
     private Snapshot? _last;
+
+    /// <summary>Forgets the names, e.g. because the database was initialized again.</summary>
+    public void Clear() => this._last = null;
 
     /// <summary>Gets the names.</summary>
     /// <param name="persistence">The persistence provider.</param>
@@ -32,8 +40,8 @@ public sealed class ItemNameSnapshot(TimeProvider time)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var last = this._last;
-            if (last is not null
-                && (time.GetUtcNow() - last.CreatedAt < MaximumAge || (await configurations.GetContextAsync(cancellationToken).ConfigureAwait(false))?.HasChanges is true))
+            if (last is not null && time.GetUtcNow() - last.CreatedAt is var age
+                && (age < MaximumAge || (age < MaximumAgeDuringChanges && (await configurations.GetContextAsync(cancellationToken).ConfigureAwait(false))?.HasChanges is true)))
             {
                 return last.Items;
             }

@@ -484,7 +484,7 @@
       "type": "object",
       "properties": {
         "refresh": {
-          "description": "Count again, which reads all items. Otherwise, a count of the last hour is returned, see countedAt.",
+          "description": "Count again, which reads all items, unless the last count is less than five minutes old. Otherwise, a count of the last hour is returned, see countedAt.",
           "type": "boolean",
           "default": false
         }
@@ -509,7 +509,7 @@
           "default": 4
         },
         "offset": {
-          "description": "Number of groups of identical items to skip.",
+          "description": "Number of groups of identical items to skip. Only the first 500 are available.",
           "type": "integer",
           "default": 0
         },

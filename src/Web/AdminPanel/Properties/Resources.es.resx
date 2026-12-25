@@ -4074,4 +4074,7 @@
   <data name="EconomyCountedAt" xml:space="preserve">
     <value>Contado el {0:g} (UTC)</value>
   </data>
+  <data name="GlobalSearchConfigurationIncomplete" xml:space="preserve">
+    <value>No se pudo buscar en la configuración del juego.</value>
+  </data>
 </root>

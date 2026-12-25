@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Components.Layout;
 
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 
@@ -24,6 +25,7 @@ public partial class SessionExpiryNotice : IAsyncDisposable
     private bool _isExtending;
     private bool _hasFailed;
     private bool _isDisposed;
+    private bool _isWatching;
 
     /// <summary>
     /// The dismissed notice: <c>true</c> for the one about the ended session, <c>false</c> for the warning.
@@ -35,6 +37,9 @@ public partial class SessionExpiryNotice : IAsyncDisposable
 
     [Inject]
     private IJSRuntime JS { get; set; } = null!;
+
+    [Inject]
+    private ILogger<SessionExpiryNotice> Logger { get; set; } = null!;
 
     private bool HasEnded => this._state?.RemainingSeconds is 0;
 
@@ -69,52 +74,91 @@ public partial class SessionExpiryNotice : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         this._isDisposed = true;
+        this._isWatching = false;
+        this.AuthenticationStateProvider.AuthenticationStateChanged -= this.OnAuthenticationStateChanged;
         await this.StopWatchingAsync().ConfigureAwait(false);
     }
 
     /// <inheritdoc />
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            this.AuthenticationStateProvider.AuthenticationStateChanged += this.OnAuthenticationStateChanged;
+            await this.UpdateWatchingAsync().ConfigureAwait(true);
+        }
+    }
+
+    /// <summary>
+    /// The user can sign in without loading the page again, e.g. after the first user was created.
+    /// </summary>
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> state) => _ = this.InvokeAsync(this.UpdateWatchingAsync);
+
+    private async Task UpdateWatchingAsync()
+    {
         // Until the first user exists, the panel works without a session.
-        if (!firstRender || (await this.AuthenticationStateProvider.GetAuthenticationStateAsync().ConfigureAwait(true)).User.Identity?.IsAuthenticated is not true || this._isDisposed)
+        var isAuthenticated = (await this.AuthenticationStateProvider.GetAuthenticationStateAsync().ConfigureAwait(true)).User.Identity?.IsAuthenticated is true;
+        if (this._isDisposed || this._isWatching == isAuthenticated)
         {
             return;
         }
 
-        this._reference = DotNetObjectReference.Create(this);
+        this._isWatching = isAuthenticated;
+        if (isAuthenticated)
+        {
+            await this.StartWatchingAsync().ConfigureAwait(true);
+        }
+        else
+        {
+            await this.StopWatchingAsync().ConfigureAwait(true);
+            this._state = null;
+            this.StateHasChanged();
+        }
+    }
+
+    private async Task StartWatchingAsync()
+    {
+        this._reference ??= DotNetObjectReference.Create(this);
         try
         {
-            this._jsModule = await this.JS.InvokeAsync<IJSObjectReference>("import", JsModulePath).ConfigureAwait(true);
-            if (!this._isDisposed)
+            this._jsModule ??= await this.JS.InvokeAsync<IJSObjectReference>("import", JsModulePath).ConfigureAwait(true);
+            if (this._isWatching && this._watcher is null)
             {
                 this._watcher = await this._jsModule.InvokeAsync<IJSObjectReference>("watch", this._reference).ConfigureAwait(true);
             }
         }
-        catch (Exception ex) when (this._isDisposed && ex is (JSDisconnectedException or OperationCanceledException or ObjectDisposedException))
+        catch (Exception ex) when (ex is JSDisconnectedException or OperationCanceledException or ObjectDisposedException)
         {
             // The page was closed in the meantime.
         }
-
-        if (this._isDisposed)
+        catch (JSException ex)
         {
-            // It was too early to stop it when the notice was disposed.
+            // The page is usable without the notice.
+            this.Logger.LogWarning(ex, "The end of the session can't be watched.");
+        }
+
+        if (!this._isWatching)
+        {
+            // It was too early to stop it when the notice was disposed, or when the user signed out.
             await this.StopWatchingAsync().ConfigureAwait(false);
         }
     }
 
     private async ValueTask StopWatchingAsync()
     {
+        var (watcher, module, reference) = (this._watcher, this._jsModule, this._reference);
+        (this._watcher, this._jsModule, this._reference) = (null, null, null);
         try
         {
-            if (this._watcher is not null)
+            if (watcher is not null)
             {
-                await this._watcher.InvokeVoidAsync("dispose").ConfigureAwait(false);
-                await this._watcher.DisposeAsync().ConfigureAwait(false);
+                await watcher.InvokeVoidAsync("dispose").ConfigureAwait(false);
+                await watcher.DisposeAsync().ConfigureAwait(false);
             }
 
-            if (this._jsModule is not null)
+            if (module is not null)
             {
-                await this._jsModule.DisposeAsync().ConfigureAwait(false);
+                await module.DisposeAsync().ConfigureAwait(false);
             }
         }
         catch (JSDisconnectedException)
@@ -122,7 +166,7 @@ public partial class SessionExpiryNotice : IAsyncDisposable
             // The browser tab was closed.
         }
 
-        this._reference?.Dispose();
+        reference?.Dispose();
     }
 
     private async Task ExtendAsync()
