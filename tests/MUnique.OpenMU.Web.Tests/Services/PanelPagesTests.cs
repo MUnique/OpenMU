@@ -42,13 +42,13 @@ public class PanelPagesTests
     [Test]
     public void RequiresPolicyOfPage()
     {
-        var policies = Routes.DistinctBy(route => route.Route).ToDictionary(route => route.Route, route => route.Type.GetCustomAttributes<AuthorizeAttribute>().Select(attribute => attribute.Policy).FirstOrDefault(policy => policy is not null) ?? AdminPolicies.Viewer);
+        var policies = Routes.DistinctBy(route => route.Route).ToDictionary(route => route.Route, route => route.Type.GetCustomAttributes<AuthorizeAttribute>().Select(attribute => attribute.Policy).FirstOrDefault(policy => policy is not null));
         foreach (var page in PanelPages.All)
         {
             var route = page.Url.StartsWith("edit-config-grid", StringComparison.Ordinal) ? "/edit-config-grid/{typeString}"
                 : page.Url.StartsWith("edit-config/", StringComparison.Ordinal) ? "/edit-config/{typeString}/"
                 : "/" + page.Url;
-            Assert.That(page.Policy, Is.EqualTo(policies[route]), page.Url);
+            Assert.That(page.Policy, policies[route] is { } policy ? Is.EqualTo(policy) : Is.Null.Or.EqualTo(AdminPolicies.Viewer), page.Url);
             Assert.That(page.GetCaption(), Is.Not.Empty, page.Url);
         }
     }

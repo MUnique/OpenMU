@@ -13,26 +13,31 @@ using Npgsql;
 public sealed class NameSearchRepository : INameSearchRepository
 {
     /// <summary>
-    /// Knows the case of all letters, while the default collation of the database could only know the ASCII ones.
-    /// It's missing when PostgreSQL was built without ICU.
+    /// The collations which know the case of all letters, while the default collation of the database could only know the
+    /// ASCII ones. The first one is missing when PostgreSQL was built without ICU, and the others in older versions.
     /// </summary>
-    private const string UnicodeCollation = "und-x-icu";
+    private static readonly string[] UnicodeCollations = ["und-x-icu", "pg_c_utf8", "C.utf8"];
 
     /// <summary>Somebody waits for the result while typing, so a slow query isn't worth to be finished.</summary>
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
-    private bool? _hasUnicodeCollation;
+    /// <summary>The collation expression of the queries. It's empty when there is no suitable collation.</summary>
+    private string? _collation;
 
     /// <inheritdoc />
     public async ValueTask<IReadOnlyList<NameMatch>> SearchAsync(string text, int limit, CancellationToken cancellationToken = default)
     {
         await using var context = new EntityDataContext();
         context.Database.SetCommandTimeout(Timeout);
-        this._hasUnicodeCollation ??= (await context.Database.SqlQuery<bool>($"""SELECT EXISTS (SELECT 1 FROM pg_collation WHERE collname = {UnicodeCollation}) AS "Value" """)
-            .ToListAsync(cancellationToken).ConfigureAwait(false)).Single();
+        this._collation ??= (await context.Database.SqlQuery<string>($"""
+                SELECT collname::text AS "Value" FROM pg_collation
+                WHERE collname = ANY({UnicodeCollations}) AND collencoding IN (-1, pg_char_to_encoding(getdatabaseencoding()))
+                ORDER BY array_position({UnicodeCollations}, collname::text) LIMIT 1
+                """)
+            .ToListAsync(cancellationToken).ConfigureAwait(false)).Select(name => $"COLLATE \"{name}\"").SingleOrDefault() ?? string.Empty;
         var rows = await context.Database.SqlQueryRaw<NameMatchRow>(
-            CreateQuery(this._hasUnicodeCollation is true ? $"COLLATE \"{UnicodeCollation}\"" : string.Empty),
-            new NpgsqlParameter("text", SearchText.Fold(text.Trim())),
+            CreateQuery(this._collation),
+            new NpgsqlParameter("text", SearchText.RemoveAccents(text.Trim())),
             new NpgsqlParameter("limit", limit)).ToListAsync(cancellationToken).ConfigureAwait(false);
         return rows.OrderBy(row => row.Kind).Select(row => new NameMatch((NameMatchKind)row.Kind, row.Id, row.Name, row.AccountName)).ToList();
     }
@@ -58,7 +63,15 @@ public sealed class NameSearchRepository : INameSearchRepository
     /// specified, because the one of the database could have its own rules, e.g. the Turkish one for the letter I.
     /// </summary>
     private static string PositionIn(string column, string collation) => $"""
-        position(@text IN CASE WHEN octet_length({column}) = char_length({column}) THEN lower({column} COLLATE "C") {collation}
+        position({Lower("@text", collation)} IN CASE WHEN octet_length({column}) = char_length({column}) THEN lower({column} COLLATE "C") {collation}
             ELSE lower(regexp_replace(normalize({column}, NFD), '[\u0300-\u036f]', '', 'g') {collation}) END)
+        """;
+
+    /// <summary>
+    /// The database changes the case of the searched text as well, because without a suitable collation, it would do it
+    /// differently than .NET.
+    /// </summary>
+    private static string Lower(string text, string collation) => $"""
+        CASE WHEN octet_length({text}) = char_length({text}) THEN lower({text} COLLATE "C") {collation} ELSE lower({text} {collation}) END
         """;
 }

@@ -17,6 +17,7 @@ using MUnique.OpenMU.Web.AdminPanel.Properties;
 /// </summary>
 /// <remarks>
 /// A test checks that no page is missing, and that the policies are the same as the ones of the pages.
+/// Most pages without an own policy require a viewer, because their data does.
 /// </remarks>
 public static class PanelPages
 {
@@ -30,7 +31,7 @@ public static class PanelPages
     /// </summary>
     public static IReadOnlyList<PanelPage> All { get; } =
     [
-        new(string.Empty, () => Resources.Home, AdminPolicies.Viewer),
+        new(string.Empty, () => Resources.Home, null),
         new("servers", () => Resources.Servers, AdminPolicies.Viewer),
         new("accounts", () => Resources.Accounts, AdminPolicies.Viewer),
         new("banned-accounts", () => Resources.BannedAccounts, AdminPolicies.Viewer),
@@ -59,7 +60,7 @@ public static class PanelPages
         new("config-captions", () => Resources.Captions, AdminPolicies.Administrator),
         new("users", () => Resources.Users, AdminPolicies.Administrator),
         new("api-keys", () => Resources.ApiKeys, AdminPolicies.Administrator),
-        new("account/security", () => Resources.AccountSecurity, AdminPolicies.Viewer),
+        new("account/security", () => Resources.AccountSecurity, null),
         new("create-game-server", () => Resources.CreateGameServer, AdminPolicies.Administrator),
         new("create-connect-server", () => Resources.CreateConnectServer, AdminPolicies.Administrator),
         new("agent-connections", () => AgentConnectionResources.Connections, AdminPolicies.Viewer, services => services.GetService(typeof(IAgentConnectionService)) is not null),

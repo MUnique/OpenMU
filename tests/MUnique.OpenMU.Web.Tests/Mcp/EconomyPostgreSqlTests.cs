@@ -177,6 +177,7 @@ public sealed class EconomyPostgreSqlTests
         try
         {
             Assert.That((await new NameSearchRepository().SearchAsync("elan", 5).ConfigureAwait(false)).Count, Is.EqualTo(2));
+            Assert.That((await new NameSearchRepository().SearchAsync("\u0414\u0420\u0410", 5).ConfigureAwait(false)).Single().AccountName, Is.EqualTo("test5"));
         }
         finally
         {
