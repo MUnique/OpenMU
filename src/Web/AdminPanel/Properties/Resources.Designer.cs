@@ -11383,6 +11383,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Needed by: {0}.
+        /// </summary>
+        public static string UpdateNeededBy {
+            get {
+                return ResourceManager.GetString("UpdateNeededBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Update required.
         /// </summary>
         public static string UpdateRequired {

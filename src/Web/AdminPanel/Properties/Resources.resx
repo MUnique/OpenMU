@@ -4054,6 +4054,9 @@
   <data name="SkipUpdate" xml:space="preserve">
     <value>Skip</value>
   </data>
+  <data name="UpdateNeededBy" xml:space="preserve">
+    <value>Needed by: {0}</value>
+  </data>
   <data name="SkipUpdateDescription" xml:space="preserve">
     <value>Don't offer this update anymore, until there is a new version of it.</value>
   </data>

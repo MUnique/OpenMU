@@ -150,14 +150,7 @@ internal class ItemPriceDefinitions : InitializerBase
             this.GetOrCreateDefinition(price);
         }
 
-        var specialPrices = GetSpecialPrices();
-        foreach (var item in this.GameConfiguration.Items.Where(item => item.PriceDefinition is null))
-        {
-            if (GetPrice(item, specialPrices) is { } price)
-            {
-                item.PriceDefinition = this.GetOrCreateDefinition(price);
-            }
-        }
+        this.AssignPrices(this.GameConfiguration.Items);
     }
 
     /// <summary>
@@ -182,6 +175,23 @@ internal class ItemPriceDefinitions : InitializerBase
                 {
                     item.PriceDefinition = definition;
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Assigns the price definitions to items which an update adds and which have none yet. A missing definition is
+    /// created, because older databases don't have the ones which were added later.
+    /// </summary>
+    /// <param name="items">The added items.</param>
+    public void AssignPrices(IEnumerable<ItemDefinition> items)
+    {
+        var specialPrices = GetSpecialPrices();
+        foreach (var item in items.Where(item => item.PriceDefinition is null))
+        {
+            if (GetPrice(item, specialPrices) is { } price)
+            {
+                item.PriceDefinition = this.GetOrCreateDefinition(price);
             }
         }
     }
