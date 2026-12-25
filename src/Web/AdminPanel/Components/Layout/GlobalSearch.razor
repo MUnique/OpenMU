@@ -62,7 +62,7 @@
                     }
                 </button>
             }
-            @if (this._results.Items.Count == 0)
+            @if (this._results.Items.Count == 0 && !this._isLoading)
             {
                 <div class="px-3 py-2 text-muted">@Resources.GlobalSearchNoResults</div>
             }
