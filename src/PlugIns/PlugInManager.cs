@@ -114,6 +114,17 @@ public class PlugInManager
     }
 
     /// <summary>
+    /// Loads an external plugin assembly from the <see cref="ExternalPlugInsDirectoryName"/> directory of the
+    /// application.
+    /// </summary>
+    /// <param name="assemblyName">The file name of the assembly, as configured by <see cref="PlugInConfiguration.ExternalAssemblyName"/>.</param>
+    /// <returns>The loaded assembly.</returns>
+    public static Assembly LoadExternalAssembly(string assemblyName)
+    {
+        return Assembly.LoadFile(GetExternalAssemblyPath(assemblyName));
+    }
+
+    /// <summary>
     /// Reads the given plugin configurations and applies them to the known plugins.
     /// It can be called again later, e.g. when the configurations became available
     /// after the database has been initialized. In this case, the previously read
@@ -521,7 +532,7 @@ public class PlugInManager
 
                 try
                 {
-                    var assembly = Assembly.LoadFile(GetExternalAssemblyPath(configuration.ExternalAssemblyName));
+                    var assembly = LoadExternalAssembly(configuration.ExternalAssemblyName);
                     this.DiscoverAndRegisterPlugIns(assembly);
                 }
                 catch (Exception e)

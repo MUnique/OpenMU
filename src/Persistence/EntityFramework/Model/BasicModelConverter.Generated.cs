@@ -141,6 +141,8 @@ internal sealed class BasicModelConverter
             MonsterDefinition value => this.Convert(value),
             MonsterSpawnArea value => this.Convert(value),
             PlugInConfiguration value => this.Convert(value),
+            PlugInDataInstallation value => this.Convert(value),
+            PlugInDataOwnership value => this.Convert(value),
             PowerUpDefinition value => this.Convert(value),
             PowerUpDefinitionValue value => this.Convert(value),
             QuestDefinition value => this.Convert(value),
@@ -2959,6 +2961,42 @@ internal sealed class BasicModelConverter
         target.ExternalAssemblyName = source.ExternalAssemblyName;
         target.CustomConfiguration = source.CustomConfiguration;
         // Name has no setter.
+        return target;
+    }
+
+    private BasicModel.PlugInDataInstallation Convert(PlugInDataInstallation source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.PlugInDataInstallation)converted;
+        }
+
+        var target = new BasicModel.PlugInDataInstallation();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.PlugInId = source.PlugInId;
+        target.DataVersion = source.DataVersion;
+        target.InstalledAt = source.InstalledAt;
+        target.Name = source.Name;
+        return target;
+    }
+
+    private BasicModel.PlugInDataOwnership Convert(PlugInDataOwnership source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.PlugInDataOwnership)converted;
+        }
+
+        var target = new BasicModel.PlugInDataOwnership();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.PlugInId = source.PlugInId;
+        target.LogicalKey = source.LogicalKey;
+        target.EntityType = source.EntityType;
+        target.EntityId = source.EntityId;
+        target.CreationSequence = source.CreationSequence;
+        target.IsAdopted = source.IsAdopted;
         return target;
     }
 

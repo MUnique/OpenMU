@@ -143,6 +143,35 @@ public class BackupServiceTests
     }
 
     /// <summary>
+    /// Tests that the plug-in data ownership survives a backup restore and can still reset and delete the data.
+    /// </summary>
+    [Test]
+    public async Task PluginDataOwnershipSurvivesRestoreAsync()
+    {
+        var sourceProvider = new InMemoryPersistenceContextProvider();
+        await new VersionSeasonSix.DataInitialization(sourceProvider, new NullLoggerFactory())
+            .CreateInitialDataAsync(1, false).ConfigureAwait(false);
+        using var backupStream = new MemoryStream();
+        await new BackupService(sourceProvider, new InMemoryAdminUserRepository()).CreateBackupAsync(backupStream).ConfigureAwait(false);
+
+        backupStream.Position = 0;
+        var targetProvider = new InMemoryPersistenceContextProvider();
+        await new BackupService(targetProvider, new InMemoryAdminUserRepository()).RestoreBackupAsync(backupStream).ConfigureAwait(false);
+        var plugInId = typeof(MUnique.OpenMU.GameLogic.PlugIns.MossMerchant.MossMerchantPlugIn).GUID;
+        var service = new PlugInDataService(targetProvider, PlugInDataSourceDiscovery.Discover());
+
+        Assert.That(await service.GetOwnedRowsAsync(plugInId).ConfigureAwait(false), Is.Not.Empty);
+        await service.ResetAsync(plugInId).ConfigureAwait(false);
+
+        var orphanService = new PlugInDataService(targetProvider, []);
+        await orphanService.DeleteAsync(plugInId).ConfigureAwait(false);
+        using var verifyContext = targetProvider.CreateNewContext();
+        var configuration = (await verifyContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+        Assert.That(configuration.Items.Any(item => item.Group == 13 && item.Number is >= 71 and <= 75), Is.False);
+        Assert.That(await verifyContext.GetAsync<PlugInDataOwnership>().ConfigureAwait(false), Is.Empty);
+    }
+
+    /// <summary>
     /// Tests if a file which is no backup archive is detected as such, so that the database isn't dropped for nothing.
     /// </summary>
     [Test]

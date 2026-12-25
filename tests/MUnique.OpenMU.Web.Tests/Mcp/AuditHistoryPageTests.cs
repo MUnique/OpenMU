@@ -169,7 +169,7 @@ public sealed class AuditHistoryPageTests
         var confirmations = new AdminChangeConfirmation(TimeProvider.System);
         var persistence = Mock.Of<IPersistenceContextProvider>();
         var configurations = Mock.Of<IDataSource<GameConfiguration>>();
-        var plugins = new PluginWriteOperations(persistence, configurations, new PlugInManager([], NullLoggerFactory.Instance, null, null), executor, confirmations, new AdminWriteSettings());
+        var plugins = new PluginWriteOperations(persistence, configurations, new PlugInManager([], NullLoggerFactory.Instance, null, null), new PlugInDataService(persistence, []), executor, confirmations, new AdminWriteSettings());
         context.Services.AddSingleton(new AuditReadOperations(executor, audit));
         context.Services.AddSingleton(CreateWrites(audit, executor));
         context.Services.AddSingleton(new ConfigurationWriteOperations(persistence, configurations, executor, confirmations, new AdminWriteSettings(), audit, plugins));

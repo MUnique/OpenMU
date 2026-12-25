@@ -12,7 +12,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForTradeCont
     public partial class TradeContextModel
     {
         private TradeContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("6760cfe4-8933-498b-a30c-df05bb3a9a97"), entityTypeCount: 50)
+            : base(skipDetectChanges: false, modelId: new Guid("34ea7d4b-b161-45f9-8501-bf57c25fa1a2"), entityTypeCount: 50)
         {
         }
 

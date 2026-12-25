@@ -1,4 +1,4 @@
-// <copyright file="Plugins.razor.cs" company="MUnique">
+﻿// <copyright file="Plugins.razor.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -13,14 +13,56 @@ using MUnique.OpenMU.Web.Shared.Services;
 /// </summary>
 public partial class Plugins
 {
+    private bool _isDataLoading = true;
+    private Tab _activeTab = Tab.PlugIns;
+
     /// <summary>
-    /// Gets or sets the plug-in identifier.
+    /// The tabs of the page.
+    /// </summary>
+    internal enum Tab
+    {
+        /// <summary>
+        /// The list of plugins.
+        /// </summary>
+        PlugIns,
+
+        /// <summary>
+        /// The data installed by plugins.
+        /// </summary>
+        InstalledData,
+
+        /// <summary>
+        /// The data and configurations whose plugin is gone.
+        /// </summary>
+        Orphaned,
+    }
+
+    /// <summary>
+    /// Gets or sets the plugin identifier.
     /// </summary>
     [SupplyParameterFromQuery(Name = "id")]
     public string? PlugInId { get; set; }
 
     [Inject]
     private PlugInController PlugInController { get; set; } = null!;
+
+    [Inject]
+    private PlugInDataController PlugInDataController { get; set; } = null!;
+
+    /// <inheritdoc />
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync().ConfigureAwait(true);
+
+        try
+        {
+            await this.PlugInDataController.LoadDataAsync().ConfigureAwait(true);
+        }
+        finally
+        {
+            this._isDataLoading = false;
+        }
+    }
 
     /// <inheritdoc />
     protected override async Task OnParametersSetAsync()
@@ -37,6 +79,7 @@ public partial class Plugins
                 this.PlugInController.TypeFilter = string.Empty;
                 this.PlugInController.PointFilter = Guid.Empty;
                 this.PlugInController.ActiveFilter = PlugInActiveFilter.All;
+                this._activeTab = Tab.PlugIns;
 
                 if (plugin.ConfigurationType is { })
                 {

@@ -35,6 +35,8 @@ public class BackupService : IBackupService
         ("GameServerDefinition_", typeof(BasicModel.GameServerDefinition)),
         ("ConfigurationUpdate_", typeof(BasicModel.ConfigurationUpdate)),
         ("ConfigurationUpdateState_", typeof(BasicModel.ConfigurationUpdateState)),
+        ("PlugInDataInstallation_", typeof(BasicModel.PlugInDataInstallation)),
+        ("PlugInDataOwnership_", typeof(BasicModel.PlugInDataOwnership)),
         ("Account_", typeof(BasicModel.Account)),
         ("GensMember_", typeof(BasicModel.GensMember)),
         ("GensAbuse_", typeof(BasicModel.GensAbuse)),
@@ -86,6 +88,10 @@ public class BackupService : IBackupService
         // The applied updates are exported, too. Otherwise, they would be applied again on the restored data.
         await ExportAsync<ConfigurationUpdate, BasicModel.ConfigurationUpdate>(archive, "ConfigurationUpdate_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
         await ExportAsync<ConfigurationUpdateState, BasicModel.ConfigurationUpdateState>(archive, "ConfigurationUpdateState_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
+
+        // The plug-in data registry keeps the ownership of configuration rows, so it has to survive a restore.
+        await ExportAsync<PlugInDataInstallation, BasicModel.PlugInDataInstallation>(archive, "PlugInDataInstallation_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
+        await ExportAsync<PlugInDataOwnership, BasicModel.PlugInDataOwnership>(archive, "PlugInDataOwnership_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
 
         if (options.IncludeAccounts)
         {
@@ -258,6 +264,16 @@ public class BackupService : IBackupService
         if (basicModelType == typeof(BasicModel.ConfigurationUpdateState))
         {
             return deserializer.Deserialize<BasicModel.ConfigurationUpdateState>(ms, referenceHandler);
+        }
+
+        if (basicModelType == typeof(BasicModel.PlugInDataInstallation))
+        {
+            return deserializer.Deserialize<BasicModel.PlugInDataInstallation>(ms, referenceHandler);
+        }
+
+        if (basicModelType == typeof(BasicModel.PlugInDataOwnership))
+        {
+            return deserializer.Deserialize<BasicModel.PlugInDataOwnership>(ms, referenceHandler);
         }
 
         if (basicModelType == typeof(BasicModel.Account))

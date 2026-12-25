@@ -7,9 +7,14 @@ namespace MUnique.OpenMU.Web.AdminPanel.Operations;
 using System.IO;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.GameLogic.PlugIns;
+using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.Economy;
 using MUnique.OpenMU.Persistence.Search;
+using MUnique.OpenMU.PlugIns;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Characters;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Compensation;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Economy;
@@ -18,6 +23,7 @@ using MUnique.OpenMU.Web.AdminPanel.Operations.Guilds;
 using MUnique.OpenMU.Web.AdminPanel.Operations.ItemExchange;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Website;
 using MUnique.OpenMU.Web.AdminPanel.Services;
+using Nito.AsyncEx.Synchronous;
 
 /// <summary>Registers UI independent admin read operations.</summary>
 public static class AdminOperationsExtensions
@@ -31,6 +37,34 @@ public static class AdminOperationsExtensions
         services.TryAddSingleton<AdminChangeConfirmation>();
         services.AddScoped<ConfigurationWriteOperations>();
         services.AddScoped<PluginWriteOperations>();
+        services.TryAddScoped(sp =>
+        {
+            var contextProvider = sp.GetRequiredService<IPersistenceContextProvider>();
+            var logger = sp.GetService<ILoggerFactory>()?.CreateLogger<PlugInDataService>();
+            ICollection<PlugInConfiguration>? configurations = null;
+            if (sp.GetService<IDataSource<GameConfiguration>>() is { } configurationSource)
+            {
+                try
+                {
+                    configurations = configurationSource.GetOwnerAsync().AsTask().WaitAndUnwrapException().PlugInConfigurations;
+                }
+                catch (Exception exception)
+                {
+                    logger?.LogDebug(exception, "Could not load the plugin configurations for external assembly discovery.");
+                }
+            }
+
+            var discovery = PlugInDataSourceDiscovery.DiscoverWithReport(
+                configurations,
+                (exception, assemblyName) => logger?.LogWarning(exception, "Could not load external plugin assembly {AssemblyName}.", assemblyName));
+            return new PlugInDataService(
+                contextProvider,
+                discovery.DataSources,
+                logger,
+                new PlugInConfigurationDefaults(),
+                failedExternalAssemblies: discovery.FailedExternalAssemblies);
+        });
+        services.AddScoped<PlugInDataOperations>();
         services.AddScoped<ContentActivationOperations>();
         services.AddScoped<EffectTimeOperations>();
         services.AddScoped<ConfigurationTaskOperations>();

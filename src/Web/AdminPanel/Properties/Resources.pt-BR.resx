@@ -319,13 +319,13 @@
     <value>Ponto de Extensão</value>
   </data>
   <data name="PluginName" xml:space="preserve">
-    <value>Nome do plug-in</value>
+    <value>Nome do plugin</value>
   </data>
   <data name="PluginType" xml:space="preserve">
-    <value>Tipo de plug-in</value>
+    <value>Tipo de plugin</value>
   </data>
   <data name="Plugins" xml:space="preserve">
-    <value>Plug-ins</value>
+    <value>Plugins</value>
   </data>
   <data name="Deactivate" xml:space="preserve">
     <value>Desativar</value>
@@ -1252,7 +1252,7 @@
     <value>O gerenciamento do Castle Siege requer uma implantação de servidor de jogo tudo-em-um.</value>
   </data>
   <data name="CastleSiegeErrorPlugInInactive" xml:space="preserve">
-    <value>O plug-in Castle Siege não está ativo neste servidor de jogo.</value>
+    <value>O plugin Castle Siege não está ativo neste servidor de jogo.</value>
   </data>
   <data name="CastleSiegeErrorUnexpected" xml:space="preserve">
     <value>A operação Castle Siege falhou inesperadamente. Verifique o log do servidor para obter detalhes.</value>
@@ -2629,7 +2629,7 @@
   <data name="DiscordConfirmDiscard" xml:space="preserve"><value>Descartar todas as configurações não salvas nesta página?</value></data>
   <data name="DiscordNavigationBlocked" xml:space="preserve"><value>Salve ou descarte suas alterações antes de sair desta página.</value></data>
   <data name="DiscordPublisherStaged" xml:space="preserve"><value>As alterações na publicação de eventos do jogo são aplicadas com Salvar e aplicar. A seleção de eventos está disponível ao lado de cada categoria de notificação.</value></data>
-  <data name="DiscordPublisherMissing" xml:space="preserve"><value>A configuração do Game Event Publisher está ausente. Configure-o na página de plug-ins.</value></data>
+  <data name="DiscordPublisherMissing" xml:space="preserve"><value>A configuração do Game Event Publisher está ausente. Configure-o na página de plugins.</value></data>
   <data name="DiscordSecretStaged" xml:space="preserve"><value>Deixe o campo vazio para manter o token salvo. As substituições e remoções entram em vigor quando você salva.</value></data>
   <data name="DiscordProvisioningChanges" xml:space="preserve"><value>Os canais e funções existentes são adotados pelo nome. Suas permissões de acesso poderão ser atualizadas. Nada é excluído. Os canais privados da equipe serão ignorados se as funções ou permissões exigidas estiverem ausentes.</value></data>
   <data name="DiscordShowWebhookFallbacks" xml:space="preserve"><value>Mostrar destinos de webhook opcionais</value></data>
@@ -2811,5 +2811,53 @@
   </data>
   <data name="Quests" xml:space="preserve">
     <value>Missões</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Ajuda</value>
+  </data>
+  <data name="PlugInData" xml:space="preserve">
+    <value>Dados do plugin</value>
+  </data>
+  <data name="DataVersion" xml:space="preserve">
+    <value>Versão dos dados</value>
+  </data>
+  <data name="InstalledAt" xml:space="preserve">
+    <value>Instalado em</value>
+  </data>
+  <data name="OwnedRows" xml:space="preserve">
+    <value>Linhas pertencentes</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>Redefinir para os padrões</value>
+  </data>
+  <data name="Orphaned" xml:space="preserve">
+    <value>Órfãos</value>
+  </data>
+  <data name="OrphanedPlugInData" xml:space="preserve">
+    <value>Dados órfãos de plugins</value>
+  </data>
+  <data name="RemovedPlugIn" xml:space="preserve">
+    <value>Plugin removido</value>
+  </data>
+  <data name="OrphanedPlugInConfigurations" xml:space="preserve">
+    <value>Configurações órfãs de plugins</value>
+  </data>
+  <data name="DeleteAll" xml:space="preserve">
+    <value>Excluir todos</value>
+  </data>
+  <data name="PlugInTypeId" xml:space="preserve">
+    <value>ID do tipo de plugin</value>
+  </data>
+  <data name="UpdateKey" xml:space="preserve">
+    <value>Chave de atualização</value>
+  </data>
+  <data name="PlugInDataRestartHint" xml:space="preserve">
+    <value>Reinicie os servidores de jogo para aplicar as alterações dos dados do plugin nos servidores em execução.</value>
+  </data>
+  <data name="OrphanedConfigurationUpdates" xml:space="preserve">
+    <value>Atualizações de configuração órfãs</value>
+  </data>
+  <data name="NoOrphanedPlugInData" xml:space="preserve">
+    <value>Nenhum dado ou configuração órfã de plugin.</value>
   </data>
 </root>

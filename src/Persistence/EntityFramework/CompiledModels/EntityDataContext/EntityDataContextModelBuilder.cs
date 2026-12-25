@@ -12,7 +12,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
     public partial class EntityDataContextModel
     {
         private EntityDataContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("6f029c92-9e35-4cc4-b9f8-8d00d1f0d597"), entityTypeCount: 135)
+            : base(skipDetectChanges: false, modelId: new Guid("e602253a-071a-4b78-9dad-ca425a03a2dc"), entityTypeCount: 137)
         {
         }
 
@@ -130,6 +130,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             var monsterDefinitionDropItemGroup = MonsterDefinitionDropItemGroupEntityType.Create(this);
             var monsterSpawnArea = MonsterSpawnAreaEntityType.Create(this);
             var plugInConfiguration = PlugInConfigurationEntityType.Create(this);
+            var plugInDataInstallation = PlugInDataInstallationEntityType.Create(this);
+            var plugInDataOwnership = PlugInDataOwnershipEntityType.Create(this);
             var powerUpDefinition = PowerUpDefinitionEntityType.Create(this);
             var powerUpDefinitionValue = PowerUpDefinitionValueEntityType.Create(this);
             var questDefinition = QuestDefinitionEntityType.Create(this);
@@ -537,6 +539,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             MonsterDefinitionDropItemGroupEntityType.CreateAnnotations(monsterDefinitionDropItemGroup);
             MonsterSpawnAreaEntityType.CreateAnnotations(monsterSpawnArea);
             PlugInConfigurationEntityType.CreateAnnotations(plugInConfiguration);
+            PlugInDataInstallationEntityType.CreateAnnotations(plugInDataInstallation);
+            PlugInDataOwnershipEntityType.CreateAnnotations(plugInDataOwnership);
             PowerUpDefinitionEntityType.CreateAnnotations(powerUpDefinition);
             PowerUpDefinitionValueEntityType.CreateAnnotations(powerUpDefinitionValue);
             QuestDefinitionEntityType.CreateAnnotations(questDefinition);

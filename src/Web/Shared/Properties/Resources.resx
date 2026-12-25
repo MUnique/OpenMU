@@ -769,6 +769,30 @@ Level: {2} - {3}</value>
   <data name="DeactivatePlugInQuestion" xml:space="preserve">
     <value>Do you want to deactivate the plugin "{0}"?</value>
   </data>
+  <data name="ResetPlugInDataTitle" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="ResetPlugInDataQuestion" xml:space="preserve">
+    <value>Reset the data of {0}? Customizations of its owned rows are lost.</value>
+  </data>
+  <data name="DeleteOrphanedPlugInDataTitle" xml:space="preserve">
+    <value>Delete orphaned data</value>
+  </data>
+  <data name="DeleteOrphanedPlugInDataQuestion" xml:space="preserve">
+    <value>Delete the orphaned data of {0}?</value>
+  </data>
+  <data name="DeleteOrphanedPlugInConfigurationsTitle" xml:space="preserve">
+    <value>Delete orphaned plug-in configurations</value>
+  </data>
+  <data name="DeleteOrphanedPlugInConfigurationsQuestion" xml:space="preserve">
+    <value>Delete all orphaned plug-in configuration rows?</value>
+  </data>
+  <data name="DeleteOrphanedConfigurationUpdatesTitle" xml:space="preserve">
+    <value>Delete orphaned configuration updates</value>
+  </data>
+  <data name="DeleteOrphanedConfigurationUpdatesQuestion" xml:space="preserve">
+    <value>Delete all orphaned configuration update rows?</value>
+  </data>
   <data name="SpawnAreaNotUsable" xml:space="preserve">
     <value>Nothing can spawn here. Monsters need walkable terrain outside of the safezone.</value>
   </data>

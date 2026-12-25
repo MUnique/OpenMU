@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!--
     Microsoft ResX Schema
@@ -2866,5 +2866,53 @@
   </data>
   <data name="Quests" xml:space="preserve">
     <value>任务</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>帮助</value>
+  </data>
+  <data name="PlugInData" xml:space="preserve">
+    <value>插件数据</value>
+  </data>
+  <data name="DataVersion" xml:space="preserve">
+    <value>数据版本</value>
+  </data>
+  <data name="InstalledAt" xml:space="preserve">
+    <value>安装时间</value>
+  </data>
+  <data name="OwnedRows" xml:space="preserve">
+    <value>拥有的行</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>重置为默认值</value>
+  </data>
+  <data name="Orphaned" xml:space="preserve">
+    <value>孤立项</value>
+  </data>
+  <data name="OrphanedPlugInData" xml:space="preserve">
+    <value>孤立的插件数据</value>
+  </data>
+  <data name="RemovedPlugIn" xml:space="preserve">
+    <value>已移除的插件</value>
+  </data>
+  <data name="OrphanedPlugInConfigurations" xml:space="preserve">
+    <value>孤立的插件配置</value>
+  </data>
+  <data name="DeleteAll" xml:space="preserve">
+    <value>全部删除</value>
+  </data>
+  <data name="PlugInTypeId" xml:space="preserve">
+    <value>插件类型 ID</value>
+  </data>
+  <data name="UpdateKey" xml:space="preserve">
+    <value>更新键</value>
+  </data>
+  <data name="PlugInDataRestartHint" xml:space="preserve">
+    <value>重启游戏服务器以将插件数据更改应用到正在运行的服务器。</value>
+  </data>
+  <data name="OrphanedConfigurationUpdates" xml:space="preserve">
+    <value>孤立的配置更新</value>
+  </data>
+  <data name="NoOrphanedPlugInData" xml:space="preserve">
+    <value>没有孤立的插件数据或配置。</value>
   </data>
 </root>

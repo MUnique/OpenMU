@@ -637,6 +637,30 @@ Stufe: {2} - {3}</value>
   <data name="DeactivatePlugInQuestion" xml:space="preserve">
     <value>Möchtest du das Plugin "{0}" deaktivieren?</value>
   </data>
+  <data name="ResetPlugInDataTitle" xml:space="preserve">
+    <value>Auf Standard zurücksetzen</value>
+  </data>
+  <data name="ResetPlugInDataQuestion" xml:space="preserve">
+    <value>Daten von {0} zurücksetzen? Anpassungen der eigenen Zeilen gehen verloren.</value>
+  </data>
+  <data name="DeleteOrphanedPlugInDataTitle" xml:space="preserve">
+    <value>Verwaiste Daten löschen</value>
+  </data>
+  <data name="DeleteOrphanedPlugInDataQuestion" xml:space="preserve">
+    <value>Verwaiste Daten von {0} löschen?</value>
+  </data>
+  <data name="DeleteOrphanedPlugInConfigurationsTitle" xml:space="preserve">
+    <value>Verwaiste Plugin-Konfigurationen löschen</value>
+  </data>
+  <data name="DeleteOrphanedPlugInConfigurationsQuestion" xml:space="preserve">
+    <value>Alle verwaisten Plugin-Konfigurationszeilen löschen?</value>
+  </data>
+  <data name="DeleteOrphanedConfigurationUpdatesTitle" xml:space="preserve">
+    <value>Verwaiste Konfigurationsaktualisierungen löschen</value>
+  </data>
+  <data name="DeleteOrphanedConfigurationUpdatesQuestion" xml:space="preserve">
+    <value>Alle verwaisten Konfigurationsaktualisierungszeilen löschen?</value>
+  </data>
   <data name="SpawnAreaNotUsable" xml:space="preserve">
     <value>Hier kann nichts erscheinen. Monster brauchen begehbares Gelände außerhalb der Sicherheitszone.</value>
   </data>

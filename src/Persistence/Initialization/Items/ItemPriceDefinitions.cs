@@ -150,12 +150,10 @@ internal class ItemPriceDefinitions : InitializerBase
             this.GetOrCreateDefinition(price);
         }
 
-        var specialPrices = SpecialPrices.Concat(RentalPrices)
-            .SelectMany(price => price.Items.Select(item => (Key: GetKey(item.Group, item.Number), Price: price)))
-            .ToDictionary(entry => entry.Key, entry => entry.Price);
+        var specialPrices = GetSpecialPrices();
         foreach (var item in this.GameConfiguration.Items.Where(item => item.PriceDefinition is null))
         {
-            if (this.GetPrice(item, specialPrices) is { } price)
+            if (GetPrice(item, specialPrices) is { } price)
             {
                 item.PriceDefinition = this.GetOrCreateDefinition(price);
             }
@@ -188,6 +186,38 @@ internal class ItemPriceDefinitions : InitializerBase
         }
     }
 
+    /// <summary>
+    /// Assigns the existing price definition which the shared rules select for the item, if there is one.
+    /// </summary>
+    /// <remarks>
+    /// Data sources call it for the items they create, so that their items get the same price definition as the items
+    /// of a new database, independent of the installation order. It only assigns existing definitions, so a data
+    /// source never creates or owns the shared price definitions.
+    /// </remarks>
+    /// <param name="configuration">The game configuration with the price definitions.</param>
+    /// <param name="item">The item definition.</param>
+    internal static void AssignPriceDefinition(GameConfiguration configuration, ItemDefinition item)
+    {
+        if (item.PriceDefinition is not null)
+        {
+            return;
+        }
+
+        if (GetPrice(item, GetSpecialPrices()) is { } price)
+        {
+            item.PriceDefinition = FindDefinition(configuration, price)
+                ?? throw new InvalidOperationException(
+                    $"The price definition '{price.Name}' for item {item.Group}/{item.Number} is missing. Initialize the item price definitions before the plug-in data.");
+        }
+    }
+
+    private static Dictionary<int, SpecialPrice> GetSpecialPrices()
+    {
+        return SpecialPrices.Concat(RentalPrices)
+            .SelectMany(price => price.Items.Select(item => (Key: GetKey(item.Group, item.Number), Price: price)))
+            .ToDictionary(entry => entry.Key, entry => entry.Price);
+    }
+
     private static int GetKey(byte group, short number) => (number << 8) + group;
 
     private static bool IsPotion(ItemDefinition item) => item.Group == 14 && item.Number <= 8;
@@ -201,7 +231,7 @@ internal class ItemPriceDefinitions : InitializerBase
 
     private static SpecialPrice GetGeneralPrice(string name) => GeneralPrices.First(price => price.Name == name);
 
-    private SpecialPrice? GetPrice(ItemDefinition item, Dictionary<int, SpecialPrice> specialPrices)
+    private static SpecialPrice? GetPrice(ItemDefinition item, Dictionary<int, SpecialPrice> specialPrices)
     {
         if (item.Value > 0 && (item.Group == 15 || item.Group == 12))
         {
@@ -239,14 +269,21 @@ internal class ItemPriceDefinitions : InitializerBase
         };
     }
 
-    private ItemPriceDefinition GetOrCreateDefinition(SpecialPrice price)
+    private static ItemPriceDefinition? FindDefinition(GameConfiguration configuration, SpecialPrice price)
     {
         var name = ItemPriceDefinitionNames.ResourceManager.GetLocalizedString(price.Name);
-        if (this.GameConfiguration.ItemPriceDefinitions.FirstOrDefault(definition =>
-                definition.Name.SourceKey == name.SourceKey || definition.Name.ValueInNeutralLanguage == name.ValueInNeutralLanguage) is { } existingDefinition)
+        return configuration.ItemPriceDefinitions.FirstOrDefault(definition =>
+            definition.Name.SourceKey == name.SourceKey || definition.Name.ValueInNeutralLanguage == name.ValueInNeutralLanguage);
+    }
+
+    private ItemPriceDefinition GetOrCreateDefinition(SpecialPrice price)
+    {
+        if (FindDefinition(this.GameConfiguration, price) is { } existingDefinition)
         {
             return existingDefinition;
         }
+
+        var name = ItemPriceDefinitionNames.ResourceManager.GetLocalizedString(price.Name);
 
         var number = (short)(AllPrices.ToList().IndexOf(price) + 1);
         var definition = this.Context.CreateNew<ItemPriceDefinition>();
