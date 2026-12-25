@@ -3943,4 +3943,13 @@
   <data name="GlobalSearchConfigurationIncomplete" xml:space="preserve">
     <value>The game configuration could not be searched.</value>
   </data>
+  <data name="LeaderboardLevel" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="LeaderboardAllLevels" xml:space="preserve">
+    <value>All levels</value>
+  </data>
+  <data name="LeaderboardLevelNumber" xml:space="preserve">
+    <value>Level {0}</value>
+  </data>
 </root>

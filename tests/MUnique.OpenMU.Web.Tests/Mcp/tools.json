@@ -805,6 +805,14 @@
             "null"
           ],
           "default": null
+        },
+        "level": {
+          "description": "Optional level of the mini game; empty to combine all levels.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null
         }
       }
     },

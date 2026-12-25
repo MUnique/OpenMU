@@ -3772,4 +3772,13 @@
   <data name="GlobalSearchConfigurationIncomplete" xml:space="preserve">
     <value>Die Spielkonfiguration konnte nicht durchsucht werden.</value>
   </data>
+  <data name="LeaderboardLevel" xml:space="preserve">
+    <value>Stufe</value>
+  </data>
+  <data name="LeaderboardAllLevels" xml:space="preserve">
+    <value>Alle Stufen</value>
+  </data>
+  <data name="LeaderboardLevelNumber" xml:space="preserve">
+    <value>Stufe {0}</value>
+  </data>
 </root>

@@ -407,7 +407,7 @@ can't use the rest of the API or [MCP](mcp.md).
 | Login with game accounts | `POST /api/website/login` |
 | Change account passwords | `PUT /api/website/accounts/{account}/password` |
 | Character ranking | `GET /api/website/ranking?count=10&class=` |
-| Mini game rankings | `GET /api/website/minigames/ranking?type=BloodCastle&days=` |
+| Mini game rankings | `GET /api/website/minigames/ranking?type=BloodCastle&level=&days=` |
 | Character profiles | `GET /api/website/characters/{name}` |
 | Event schedule | `GET /api/website/events` |
 | Grant cash shop coins | `POST /api/website/accounts/{account}/cash-shop/grants` |
@@ -461,7 +461,9 @@ configuration; the website translates them if needed.
 * **Mini game rankings** are the [leaderboards](overview.md#leaderboards) of
   the admin panel. `type` is the mini game type (`BloodCastle`, `DevilSquare`,
   `ChaosCastle`, …); without it, the first one with a leaderboard is returned.
-  The answer lists the types which have a leaderboard.
+  The answer lists the types which have a leaderboard. `level` limits it to one
+  level of the mini game (`availableLevels`); without it, all levels are
+  combined.
 * **Character profiles** return the name, class, levels, resets, guild and the
   equipped items with their group and number, level, sockets, whether they are
   excellent or ancient, the file name of their picture (`image`, as in the item
