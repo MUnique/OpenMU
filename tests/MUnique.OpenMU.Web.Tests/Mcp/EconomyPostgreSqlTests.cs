@@ -117,6 +117,11 @@ public sealed class EconomyPostgreSqlTests
         Assert.That(group.Items[0].Options, Has.Count.EqualTo(3));
         Assert.That((await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 4, 0, 100).ConfigureAwait(false)).Identical.SelectMany(items => items.Items).Any(item => item.Id == original), Is.False);
 
+        // A copy is found as well when both belong to the same character.
+        await ExecuteAsync($"""UPDATE data."Item" SET "ItemStorageId" = {string.Format(InventoryOf, "test1Dk")}, "ItemSlot" = 63 WHERE "Id" = '{copy}'""").ConfigureAwait(false);
+        var sameOwner = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
+        Assert.That(sameOwner.Identical.Single(items => items.Items.Any(item => item.Id == original)).Items.Select(item => item.CharacterName), Is.EqualTo(new[] { "test1Dk", "test1Dk" }));
+
         // Each group is on one page, and the total is known after the last one, too.
         var pages = new List<DuplicateScan>();
         for (var offset = 0; offset <= scan.IdenticalTotal; offset++)
@@ -146,6 +151,7 @@ public sealed class EconomyPostgreSqlTests
         await ExecuteAsync($"""INSERT INTO data."WaitingItem" ("Id", "ItemId", "CharacterId", "Reason", "AddedAt") SELECT gen_random_uuid(), '{item}', "Id", 0, now() FROM data."Character" WHERE "Name" = 'test2Dk'""").ConfigureAwait(false);
         var scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 1).ConfigureAwait(false);
         Assert.That(scan.InSeveralPlaces.Select(place => (place.Id, place.CharacterName, place.Place)), Is.EqualTo(new[] { (item, "test1Dk", ItemPlace.Inventory), (item, "test2Dk", ItemPlace.Waiting) }));
+        Assert.That(scan.InSeveralPlacesTotal, Is.EqualTo(1));
     }
 
     /// <summary>A second sample of a day replaces the first one.</summary>

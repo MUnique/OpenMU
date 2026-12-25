@@ -6,7 +6,8 @@ namespace MUnique.OpenMU.Persistence.Economy;
 
 /// <summary>The result of a search for duplicated items.</summary>
 /// <param name="InSeveralPlaces">The items which are in more than one place, once for each place.</param>
+/// <param name="InSeveralPlacesTotal">The number of all items which are in more than one place.</param>
 /// <param name="Identical">The groups of identical rare items, starting with the ones with the most options.</param>
 /// <param name="IdenticalTotal">The number of all groups of identical rare items.</param>
 /// <param name="Unreadable">The items which couldn't be compared.</param>
-public sealed record DuplicateScan(IReadOnlyList<StoredItem> InSeveralPlaces, IReadOnlyList<IdenticalItems> Identical, int IdenticalTotal, UnreadableItems Unreadable);
+public sealed record DuplicateScan(IReadOnlyList<StoredItem> InSeveralPlaces, int InSeveralPlacesTotal, IReadOnlyList<IdenticalItems> Identical, int IdenticalTotal, UnreadableItems Unreadable);

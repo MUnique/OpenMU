@@ -81,7 +81,7 @@ public sealed class EconomyReadTools
             return result;
         });
 
-    /// <summary>Find items which could have been duplicated: items in more than one place, and excellent, ancient, socket or harmony items of different owners with identical options. Identical items are a hint, no proof.</summary>
+    /// <summary>Find items which could have been duplicated: items in more than one place, and excellent, ancient, socket or harmony items with identical options. Identical items are a hint, no proof.</summary>
     /// <param name="operations">The shared operations.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <param name="minimumOptions">Least number of options of identical items, 1-10.</param>
@@ -89,7 +89,7 @@ public sealed class EconomyReadTools
     /// <param name="limit">Maximum groups, 1-100.</param>
     /// <returns>The safe operation result.</returns>
     [McpServerTool(Name = "economy_duplicates", ReadOnly = true, Destructive = false, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Find items which could have been duplicated: items in more than one place, and excellent, ancient, socket or harmony items of different owners with identical options. Identical items are a hint, no proof.")]
+    [Description("Find items which could have been duplicated: items in more than one place, and excellent, ancient, socket or harmony items with identical options. Identical items are a hint, no proof.")]
     [Authorize(Roles = "Viewer")]
     [ExposesOperation(typeof(EconomyOperations), nameof(EconomyOperations.FindDuplicatesAsync))]
     public static ValueTask<JsonObject> EconomyDuplicatesAsync(
@@ -103,8 +103,9 @@ public sealed class EconomyReadTools
             var report = await operations.FindDuplicatesAsync(minimumOptions, offset, limit, cancellationToken).ConfigureAwait(false);
             var groups = report.Identical.Select(group => new { group.Total, items = group.Items.Select(Describe) });
             var result = AdminReadResult.Page(groups, report.IdenticalTotal, offset, limit);
-            var details = AdminReadResult.From(new { inSeveralPlaces = report.InSeveralPlaces.Select(Describe), report.Unreadable });
+            var details = AdminReadResult.From(new { inSeveralPlaces = report.InSeveralPlaces.Select(Describe), report.InSeveralPlacesTotal, report.Unreadable });
             result["inSeveralPlaces"] = details["inSeveralPlaces"]?.DeepClone();
+            result["inSeveralPlacesTotal"] = details["inSeveralPlacesTotal"]?.DeepClone();
             result["unreadable"] = details["unreadable"]?.DeepClone();
             return result;
         });

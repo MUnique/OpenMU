@@ -3830,7 +3830,7 @@
     <value>Options</value>
   </data>
   <data name="DuplicatesDescription" xml:space="preserve">
-    <value>Searches for items in more than one place, and for excellent, ancient, socket and harmony items of different owners with identical options. Identical options are a hint, not a proof: the fewer options, the more often it's just chance.</value>
+    <value>Searches for items in more than one place, and for excellent, ancient, socket and harmony items with identical options. Identical options are a hint, not a proof: the fewer options, the more often it's just chance.</value>
   </data>
   <data name="MinimumOptions" xml:space="preserve">
     <value>Minimum number of options</value>
@@ -3900,5 +3900,8 @@
   </data>
   <data name="EconomyCountedAt" xml:space="preserve">
     <value>Counted on {0:g} (UTC)</value>
+  </data>
+  <data name="FirstItemsOf" xml:space="preserve">
+    <value>The first {0:N0} of {1:N0} items are shown.</value>
   </data>
 </root>

@@ -5947,7 +5947,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Searches for items in more than one place, and for excellent, ancient, socket and harmony items of different owners with identical options. Identical options are a hint, not a proof: the fewer options, the more often it's just chance.
+        ///   Looks up a localized string similar to Searches for items in more than one place, and for excellent, ancient, socket and harmony items with identical options. Identical options are a hint, not a proof: the fewer options, the more often it's just chance.
         /// </summary>
         public static string DuplicatesDescription {
             get {
@@ -6465,6 +6465,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string FirstGroupsOf {
             get {
                 return ResourceManager.GetString("FirstGroupsOf", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The first {0:N0} of {1:N0} items are shown.
+        /// </summary>
+        public static string FirstItemsOf {
+            get {
+                return ResourceManager.GetString("FirstItemsOf", resourceCulture);
             }
         }
         

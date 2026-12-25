@@ -16,6 +16,9 @@ public interface IEconomyRepository
     /// <summary>Gets the most items which are returned of a group of identical items.</summary>
     static int MaximumItemsPerGroup => 20;
 
+    /// <summary>Gets the most items in more than one place which are returned, each one with all of its places.</summary>
+    static int MaximumItemsInSeveralPlaces => 100;
+
     /// <summary>Counts the money and the specified items of all inventories and vaults.</summary>
     /// <param name="definitionIds">The identifiers of the item definitions to count.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -31,7 +34,7 @@ public interface IEconomyRepository
     /// <returns>The items.</returns>
     ValueTask<StoredItemPage> FindItemsAsync(Guid definitionId, byte minimumLevel, int offset, int limit, CancellationToken cancellationToken = default);
 
-    /// <summary>Finds items in more than one place, and identical rare items of different owners.</summary>
+    /// <summary>Finds items in more than one place, and different rare items which are identical.</summary>
     /// <param name="rareOptionTypeIds">The identifiers of the option types which make an item rare. The pieces of ancient sets are rare as well.</param>
     /// <param name="socketOptionTypeId">The identifier of the type of the socket options, of which the order matters.</param>
     /// <param name="minimumOptions">The least number of options which an identical item needs to have.</param>
