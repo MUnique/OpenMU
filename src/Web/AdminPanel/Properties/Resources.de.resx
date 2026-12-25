@@ -3886,6 +3886,9 @@
   <data name="SkipUpdate" xml:space="preserve">
     <value>Überspringen</value>
   </data>
+  <data name="UpdateNeededBy" xml:space="preserve">
+    <value>Benötigt von: {0}</value>
+  </data>
   <data name="SkipUpdateDescription" xml:space="preserve">
     <value>Diese Aktualisierung nicht mehr anbieten, bis es eine neue Version davon gibt.</value>
   </data>

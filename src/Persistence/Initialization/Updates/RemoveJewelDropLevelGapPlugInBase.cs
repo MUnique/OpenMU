@@ -29,7 +29,7 @@ public abstract class RemoveJewelDropLevelGapPlugInBase : UpdatePlugInBase
     public override string Description => PlugInDescription;
 
     /// <inheritdoc />
-    public override bool IsMandatory => true;
+    public override bool IsMandatory => false;
 
     /// <inheritdoc />
     public override DateTime CreatedAt => new(2026, 3, 5, 16, 0, 0, DateTimeKind.Utc);
@@ -38,7 +38,12 @@ public abstract class RemoveJewelDropLevelGapPlugInBase : UpdatePlugInBase
     protected override async ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
     {
         var jewelsDropGroupId = new Guid("00000200-0004-0000-0000-000000000000");
-        var jewelsDropGroup = gameConfiguration.DropItemGroups.First(x => x.GetId() == jewelsDropGroupId);
+        if (gameConfiguration.DropItemGroups.FirstOrDefault(x => x.GetId() == jewelsDropGroupId) is not { } jewelsDropGroup)
+        {
+            // Older databases only have the group if the optional update which adds it was applied.
+            return;
+        }
+
         jewelsDropGroup.ItemType = SpecialItemType.Jewel;
 
         Dictionary<ItemGroups, List<int>> itemGroupToItemNumbers = new()
@@ -49,7 +54,7 @@ public abstract class RemoveJewelDropLevelGapPlugInBase : UpdatePlugInBase
         foreach (var entry in itemGroupToItemNumbers)
         {
             var items = gameConfiguration.Items.Where(i => i.Group == (int)entry.Key && entry.Value.Contains(i.Number));
-            foreach (var item in items)
+            foreach (var item in items.Where(item => !jewelsDropGroup.PossibleItems.Contains(item)))
             {
                 jewelsDropGroup.PossibleItems.Add(item);
             }

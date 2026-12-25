@@ -4131,6 +4131,9 @@
   <data name="SkipUpdate" xml:space="preserve">
     <value>Omitir</value>
   </data>
+  <data name="UpdateNeededBy" xml:space="preserve">
+    <value>La necesitan: {0}</value>
+  </data>
   <data name="SkipUpdateDescription" xml:space="preserve">
     <value>No volver a ofrecer esta actualización hasta que haya una nueva versión.</value>
   </data>

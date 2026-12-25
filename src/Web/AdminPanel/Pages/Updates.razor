@@ -106,7 +106,9 @@ else
 
 @code {
     private RenderFragment RenderUpdate(UpdateViewModel update)
-        => @<div @key="update.Key" class="alert @(update.State == UpdateState.Failed ? "alert-warning" : update.Selected ? "alert-primary" : "alert-secondary")">
+    {
+        var neededBy = this._availableUpdates.Where(other => other.Needs(update)).Select(other => other.Name).ToList();
+        return @<div @key="update.Key" class="alert @(update.State == UpdateState.Failed ? "alert-warning" : update.Selected ? "alert-primary" : "alert-secondary")">
             <div class="d-flex align-items-start">
                 @if (update.State == UpdateState.Started)
                 {
@@ -124,7 +126,7 @@ else
                 }
                 else
                 {
-                    <InputCheckbox class="form-check-input flex-shrink-0" id="@($"update-{update.Key}")" @bind-Value="@update.Selected" disabled="@update.IsMandatory"></InputCheckbox>
+                    <InputCheckbox class="form-check-input flex-shrink-0" id="@($"update-{update.Key}")" @bind-Value="@update.Selected" @bind-Value:after="@(() => this.OnSelectionChanged(update))" disabled="@(update.IsMandatory || this.IsNeededByMandatoryUpdate(update))"></InputCheckbox>
                 }
                 <div class="ms-2 flex-grow-1">
                     <label for="@($"update-{update.Key}")">@update.Name@update.VersionLabel</label>
@@ -141,11 +143,15 @@ else
                     </button>
                     @if (!update.IsMandatory)
                     {
-                        <button type="button" class="btn btn-sm btn-secondary" title="@Resources.SkipUpdateDescription" disabled="@this._isBusy" @onclick="@(() => this.OnSkipClickAsync(update))">@Resources.SkipUpdate</button>
+                        <button type="button" class="btn btn-sm btn-secondary" title="@Resources.SkipUpdateDescription" disabled="@(this._isBusy || neededBy.Count > 0)" @onclick="@(() => this.OnSkipClickAsync(update))">@Resources.SkipUpdate</button>
                     }
                 </div>
             </div>
             <p class="mt-2 mb-0">@update.Description</p>
+            @if (neededBy.Count > 0)
+            {
+                <small class="d-block mt-1">@string.Format(Resources.UpdateNeededBy, string.Join(", ", neededBy))</small>
+            }
             @if (update.InstalledAt.HasValue)
             {
                 <small>@string.Format(Resources.InstalledOn, update.InstalledAt.Value.ToString("yyyy-MM-dd HH:mm"))</small>
@@ -166,4 +172,5 @@ else
                 </div>
             }
         </div>;
+    }
 }
