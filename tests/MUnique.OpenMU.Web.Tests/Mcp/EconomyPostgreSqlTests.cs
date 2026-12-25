@@ -130,7 +130,7 @@ public sealed class EconomyPostgreSqlTests
         }
 
         Assert.That(pages.Select(page => page.IdenticalTotal), Is.All.EqualTo(scan.IdenticalTotal));
-        Assert.That(pages.SelectMany(page => page.Identical).Select(items => items.Items[0].Id), Is.EqualTo(scan.Identical.Select(items => items.Items[0].Id)));
+        Assert.That(pages.SelectMany(page => page.Identical).Select(items => items.Items[0].Id), Is.EqualTo(sameOwner.Identical.Select(items => items.Items[0].Id)));
         Assert.That(pages[^1].Identical, Is.Empty);
 
         // An option which doesn't exist anymore makes the item unreadable instead of equal to others.
