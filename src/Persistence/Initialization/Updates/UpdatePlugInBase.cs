@@ -109,5 +109,6 @@ public abstract class UpdatePlugInBase : IConfigurationUpdatePlugIn
         entry.CreatedAt = this.CreatedAt;
         entry.UpdatedAt = this.UpdatedAt;
         entry.InstalledAt = DateTime.UtcNow;
+        entry.SkippedVersion = null;
     }
 }

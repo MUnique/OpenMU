@@ -3799,4 +3799,64 @@
   <data name="DropGroupIsDeleted" xml:space="preserve">
     <value>Will be deleted</value>
   </data>
+  <data name="CurrentValue" xml:space="preserve">
+    <value>Current value</value>
+  </data>
+  <data name="NewValue" xml:space="preserve">
+    <value>New value</value>
+  </data>
+  <data name="ShowChanges" xml:space="preserve">
+    <value>Show changes</value>
+  </data>
+  <data name="HideChanges" xml:space="preserve">
+    <value>Hide changes</value>
+  </data>
+  <data name="ChangeAdded" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="ChangeRemoved" xml:space="preserve">
+    <value>Removed</value>
+  </data>
+  <data name="WithRelatedEntries" xml:space="preserve">
+    <value>with {0} related entries</value>
+  </data>
+  <data name="ShowAllChangedObjects" xml:space="preserve">
+    <value>Show all {0} changed objects</value>
+  </data>
+  <data name="UpdateChangesNothing" xml:space="preserve">
+    <value>This update wouldn't change anything in your configuration.</value>
+  </data>
+  <data name="UncheckValuesToKeep" xml:space="preserve">
+    <value>Uncheck the values which you want to keep as they are.</value>
+  </data>
+  <data name="ChangesCannotBeDetermined" xml:space="preserve">
+    <value>The changes couldn't be determined.</value>
+  </data>
+  <data name="RequiredUpdates" xml:space="preserve">
+    <value>Required updates</value>
+  </data>
+  <data name="OptionalUpdates" xml:space="preserve">
+    <value>Optional updates</value>
+  </data>
+  <data name="OptionalUpdatesDescription" xml:space="preserve">
+    <value>The server also works without these updates. You can look at their changes, and keep single values or skip the whole update.</value>
+  </data>
+  <data name="SkipUpdate" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="SkipUpdateDescription" xml:space="preserve">
+    <value>Don't offer this update anymore, until there is a new version of it.</value>
+  </data>
+  <data name="SkippedUpdates" xml:space="preserve">
+    <value>Skipped updates ({0})</value>
+  </data>
+  <data name="SkippedUpdatesDescription" xml:space="preserve">
+    <value>You decided not to apply these updates.</value>
+  </data>
+  <data name="OfferAgain" xml:space="preserve">
+    <value>Offer again</value>
+  </data>
+  <data name="ByteCount" xml:space="preserve">
+    <value>{0} bytes</value>
+  </data>
 </root>

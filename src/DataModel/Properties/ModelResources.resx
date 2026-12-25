@@ -967,6 +967,12 @@
   <data name="ConfigurationUpdate_InstalledAt_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="ConfigurationUpdate_SkippedVersion_Caption" xml:space="preserve">
+    <value>Skipped Version</value>
+  </data>
+  <data name="ConfigurationUpdate_SkippedVersion_Description" xml:space="preserve">
+    <value>The version of the optional update which the operator decided not to install.</value>
+  </data>
   <data name="ConfigurationUpdateState_TypeCaption" xml:space="preserve">
     <value>Configuration Update State</value>
   </data>

@@ -193,6 +193,73 @@ internal class MandatoryUpdatesTest
     }
 
     /// <summary>
+    /// A skipped update isn't offered anymore, until it's offered again on request or has a new version.
+    /// </summary>
+    [Test]
+    public async Task SkippedUpdateIsNotOfferedAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var optional = Update("optional", 1, isMandatory: false);
+        var service = CreateService(provider, optional);
+
+        await service.SkipUpdateAsync(optional).ConfigureAwait(false);
+        Assert.That(await service.DetermineAvailableUpdatesAsync().ConfigureAwait(false), Is.Empty);
+        Assert.That(await service.DetermineSkippedUpdatesAsync().ConfigureAwait(false), Is.EqualTo(new[] { optional }));
+        Assert.That(await service.GetInstalledUpdatesAsync().ConfigureAwait(false), Is.Empty);
+
+        await service.OfferSkippedUpdateAsync(optional).ConfigureAwait(false);
+        Assert.That(await service.DetermineAvailableUpdatesAsync().ConfigureAwait(false), Is.EqualTo(new[] { optional }));
+        Assert.That(await service.DetermineSkippedUpdatesAsync().ConfigureAwait(false), Is.Empty);
+    }
+
+    /// <summary>
+    /// Skipping one version doesn't skip the next one.
+    /// </summary>
+    [Test]
+    public async Task NewVersionOfSkippedUpdateIsOfferedAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var extended = Update("extended", 1, version: 3, isMandatory: false);
+        AddInstalledEntry(provider, extended.Key, 1);
+        using (var context = provider.CreateNewContext())
+        {
+            (await context.GetAsync<ConfigurationUpdate>().ConfigureAwait(false)).Single().SkippedVersion = 2;
+        }
+
+        var service = CreateService(provider, extended);
+        Assert.That(await service.DetermineAvailableUpdatesAsync().ConfigureAwait(false), Is.EqualTo(new[] { extended }));
+    }
+
+    /// <summary>
+    /// A skipped update is offered again when an available one can't be installed without it.
+    /// </summary>
+    [Test]
+    public async Task RequiredSkippedUpdateIsOfferedAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var first = Update("first", 1, isMandatory: false);
+        var second = Update("second", 2, isMandatory: false, dependsOn: [new UpdateDependency(first.Key)]);
+        var service = CreateService(provider, first, second);
+
+        await service.SkipUpdateAsync(first).ConfigureAwait(false);
+        Assert.That(await service.DetermineAvailableUpdatesAsync().ConfigureAwait(false), Is.EqualTo(new[] { first, second }));
+
+        await service.SkipUpdateAsync(second).ConfigureAwait(false);
+        Assert.That(await service.DetermineAvailableUpdatesAsync().ConfigureAwait(false), Is.Empty);
+    }
+
+    /// <summary>
+    /// A mandatory update can't be skipped.
+    /// </summary>
+    [Test]
+    public void MandatoryUpdateCannotBeSkipped()
+    {
+        var mandatory = Update("mandatory", 1);
+        var service = CreateService(new InMemoryPersistenceContextProvider(), mandatory);
+        Assert.That(async () => await service.SkipUpdateAsync(mandatory).ConfigureAwait(false), Throws.ArgumentException);
+    }
+
+    /// <summary>
     /// An update of these tests, by default a mandatory one of the test initialization, dated on the given day of
     /// April 2026.
     /// </summary>

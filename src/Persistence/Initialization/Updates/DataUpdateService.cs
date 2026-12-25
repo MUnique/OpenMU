@@ -28,13 +28,13 @@ public class DataUpdateService
     }
 
     /// <summary>
-    /// Occurs when updates have been installed.
+    /// Occurs when updates have been installed, or when the decision to skip an update changed.
     /// </summary>
     public event AsyncEventHandler? UpdatesInstalled;
 
     /// <summary>
     /// Determines the available updates which are not installed yet,
-    /// or which are installed in a previous version.
+    /// or which are installed in a previous version. The skipped ones are left out (see <see cref="SkipUpdateAsync"/>).
     /// </summary>
     /// <returns>The available plugins.</returns>
     /// <exception cref="System.InvalidOperationException">The plugin manager is not initialized.</exception>
@@ -43,7 +43,116 @@ public class DataUpdateService
         using var context = this._contextProvider.CreateNewContext();
         var installedVersions = await GetInstalledVersionsAsync(context).ConfigureAwait(false);
         var pending = await this.DeterminePendingUpdatesAsync(context, installedVersions).ConfigureAwait(false);
-        return OrderByDependencies(pending, installedVersions);
+        var skipped = await DetermineSkippedKeysAsync(context, pending, installedVersions).ConfigureAwait(false);
+        return OrderByDependencies(pending.Where(update => !skipped.Contains(update.Key)).ToList(), installedVersions);
+    }
+
+    /// <summary>
+    /// Determines the optional updates which the operator decided not to install.
+    /// </summary>
+    /// <returns>The skipped updates.</returns>
+    public async ValueTask<IReadOnlyList<IConfigurationUpdatePlugIn>> DetermineSkippedUpdatesAsync()
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        var installedVersions = await GetInstalledVersionsAsync(context).ConfigureAwait(false);
+        var pending = await this.DeterminePendingUpdatesAsync(context, installedVersions).ConfigureAwait(false);
+        var skipped = await DetermineSkippedKeysAsync(context, pending, installedVersions).ConfigureAwait(false);
+        return pending.Where(update => skipped.Contains(update.Key)).OrderBy(update => update.UpdatedAt).ToList();
+    }
+
+    /// <summary>
+    /// Remembers that an optional update should not be installed, so that it isn't offered anymore.
+    /// It's offered again when it has a new version, or when another available update depends on it.
+    /// </summary>
+    /// <param name="update">The update.</param>
+    /// <exception cref="ArgumentException">The update is mandatory.</exception>
+    public async ValueTask SkipUpdateAsync(IConfigurationUpdatePlugIn update)
+    {
+        if (update.IsMandatory)
+        {
+            throw new ArgumentException("A mandatory update can't be skipped.", nameof(update));
+        }
+
+        using var context = this._contextProvider.CreateNewContext();
+        var entry = (await context.GetAsync<ConfigurationUpdate>().ConfigureAwait(false)).FirstOrDefault(entry => entry.Key == update.Key);
+        if (entry is null)
+        {
+            entry = context.CreateNew<ConfigurationUpdate>();
+            entry.Key = update.Key;
+            entry.Version = update.Version;
+            entry.Name = update.Name;
+            entry.Description = update.Description;
+            entry.CreatedAt = update.CreatedAt;
+            entry.UpdatedAt = update.UpdatedAt;
+        }
+
+        entry.SkippedVersion = update.Version;
+        await context.SaveChangesAsync().ConfigureAwait(false);
+        this.UpdatesInstalled?.SafeInvokeAsync();
+    }
+
+    /// <summary>
+    /// Offers a skipped update again.
+    /// </summary>
+    /// <param name="update">The update.</param>
+    public async ValueTask OfferSkippedUpdateAsync(IConfigurationUpdatePlugIn update)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        foreach (var entry in (await context.GetAsync<ConfigurationUpdate>().ConfigureAwait(false)).Where(entry => entry.Key == update.Key))
+        {
+            entry.SkippedVersion = null;
+        }
+
+        await context.SaveChangesAsync().ConfigureAwait(false);
+        this.UpdatesInstalled?.SafeInvokeAsync();
+    }
+
+    /// <summary>
+    /// Determines what an update would change, by applying it to a copy of the configuration which isn't saved.
+    /// </summary>
+    /// <param name="update">The update. The changes of not installed updates on which it depends are left out.</param>
+    /// <returns>The changes; <c>null</c>, if the persistence can't determine them.</returns>
+    /// <exception cref="MissingUpdateDependencyException">The update depends on one which isn't available.</exception>
+    public async ValueTask<IReadOnlyList<PendingChange>?> PreviewUpdateAsync(IConfigurationUpdatePlugIn update)
+    {
+        using var context = this._contextProvider.CreateNewContext();
+        if (context is not IPendingChangesContext changes)
+        {
+            // Without it, the context may work directly on the objects of the server.
+            return null;
+        }
+
+        var installedVersions = await GetInstalledVersionsAsync(context).ConfigureAwait(false);
+        var pendingByKey = (await this.DeterminePendingUpdatesAsync(context, installedVersions).ConfigureAwait(false)).ToDictionary(pending => pending.Key);
+        var required = new Dictionary<Guid, IConfigurationUpdatePlugIn>();
+        AddWithDependencies(update);
+        var ordered = OrderByDependencies(required.Values, installedVersions);
+
+        var gameConfiguration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).First();
+        foreach (var dependency in ordered.Where(dependency => dependency.Key != update.Key))
+        {
+            await dependency.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+        }
+
+        var changesOfDependencies = required.Count > 1 ? changes.GetPendingChanges().ToHashSet() : [];
+        await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+        return changes.GetPendingChanges().Where(change => !changesOfDependencies.Contains(change)).ToList();
+
+        void AddWithDependencies(IConfigurationUpdatePlugIn current)
+        {
+            if (!required.TryAdd(current.Key, current))
+            {
+                return;
+            }
+
+            foreach (var dependency in current.DependsOn)
+            {
+                if (pendingByKey.TryGetValue(dependency.Key, out var pending))
+                {
+                    AddWithDependencies(pending);
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -98,7 +207,8 @@ public class DataUpdateService
     /// </summary>
     /// <param name="updates">The updates. They are validated and ordered by their dependencies before anything is applied, so callers may pass a partial or unordered selection.</param>
     /// <param name="progress">The progress provider. Reports the progress back to the caller.</param>
-    public async ValueTask ApplyUpdatesAsync(IReadOnlyList<IConfigurationUpdatePlugIn> updates, IProgress<(Guid CurrentUpdatingKey, bool IsCompleted)> progress)
+    /// <param name="valuesToKeep">The values which optional updates should not change, by the key of the update.</param>
+    public async ValueTask ApplyUpdatesAsync(IReadOnlyList<IConfigurationUpdatePlugIn> updates, IProgress<(Guid CurrentUpdatingKey, bool IsCompleted)> progress, IReadOnlyDictionary<Guid, IReadOnlyCollection<PendingValueKey>>? valuesToKeep = null)
     {
         using var context = this._contextProvider.CreateNewContext();
         var installedVersions = await GetInstalledVersionsAsync(context).ConfigureAwait(false);
@@ -111,6 +221,11 @@ public class DataUpdateService
         {
             progress.Report((update.Key, false));
             await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+            if (!update.IsMandatory && valuesToKeep?.GetValueOrDefault(update.Key) is { Count: > 0 } keys && context is IPendingChangesContext changes)
+            {
+                changes.DiscardPendingValues(keys);
+            }
+
             updateState.InitializationKey = update.DataInitializationKey;
             await context.SaveChangesAsync().ConfigureAwait(false);
             progress.Report((update.Key, true));
@@ -226,6 +341,37 @@ public class DataUpdateService
                 && (dependency.MinVersion is null || installedVersion >= dependency.MinVersion))
             || (pendingByKey.TryGetValue(dependency.Key, out var pending)
                 && (dependency.MinVersion is null || pending.Version >= dependency.MinVersion));
+    }
+
+    /// <summary>
+    /// Determines the keys of the pending updates which are skipped. A skipped update on which another available one
+    /// depends is offered again, because the other one can't be installed without it.
+    /// </summary>
+    private static async ValueTask<IReadOnlySet<Guid>> DetermineSkippedKeysAsync(IContext context, IReadOnlyList<IConfigurationUpdatePlugIn> pending, IReadOnlyDictionary<Guid, int> installedVersions)
+    {
+        var skippedVersions = (await context.GetAsync<ConfigurationUpdate>().ConfigureAwait(false))
+            .Where(entry => entry.SkippedVersion is not null)
+            .GroupBy(entry => entry.Key)
+            .ToDictionary(group => group.Key, group => group.Max(entry => entry.SkippedVersion));
+        var skipped = pending
+            .Where(update => !update.IsMandatory && skippedVersions.TryGetValue(update.Key, out var version) && version >= update.Version)
+            .Select(update => update.Key)
+            .ToHashSet();
+        var available = new Queue<IConfigurationUpdatePlugIn>(pending.Where(update => !skipped.Contains(update.Key)));
+        var pendingByKey = pending.ToDictionary(update => update.Key);
+        while (available.TryDequeue(out var update))
+        {
+            foreach (var dependency in update.DependsOn.Where(dependency => skipped.Contains(dependency.Key)))
+            {
+                if (!IsDependencySatisfied(dependency, installedVersions, new Dictionary<Guid, IConfigurationUpdatePlugIn>()))
+                {
+                    skipped.Remove(dependency.Key);
+                    available.Enqueue(pendingByKey[dependency.Key]);
+                }
+            }
+        }
+
+        return skipped;
     }
 
     private static async ValueTask<IReadOnlyDictionary<Guid, int>> GetInstalledVersionsAsync(IContext context)

@@ -22,7 +22,7 @@ using Nito.Disposables;
 /// <summary>
 /// Abstract base class for an <see cref="IContext"/> which uses an <see cref="DbContext"/>.
 /// </summary>
-internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext
+internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext, IPendingChangesContext
 {
     /// <summary>
     /// The types whose objects are held by a collection of the <see cref="GameConfiguration"/>.
@@ -93,6 +93,20 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext
         }
 
         this._configurationEditTransaction = await this.Context.Database.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public IReadOnlyList<PendingChange> GetPendingChanges()
+    {
+        using var gate = this._lock.Lock();
+        return new PendingChangesReader(this.Context).Read();
+    }
+
+    /// <inheritdoc />
+    public void DiscardPendingValues(IEnumerable<PendingValueKey> keys)
+    {
+        using var gate = this._lock.Lock();
+        PendingChangesReader.Discard(this.Context, keys);
     }
 
     /// <inheritdoc/>
@@ -354,6 +368,36 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext
         => entityType.GetSchema() == SchemaNames.Configuration;
 
     /// <summary>
+    /// Finds the property which holds the identifier of the parent of an entity.
+    /// </summary>
+    /// <param name="entityType">The type of the entity.</param>
+    /// <returns>The property, if the entity type has one.</returns>
+    internal static IProperty? FindPropertyToParent(IEntityType entityType)
+        => PropertyToParentByEntityType.GetOrAdd(
+            entityType,
+            static type => type.GetProperties()
+                .FirstOrDefault(p => p.IsForeignKey()
+                                     && (p.IsShadowProperty() || p.PropertyInfo?.GetCustomAttribute<IsLinkToParentAttribute>() is not null)));
+
+    /// <summary>
+    /// Determines whether an object is held by a collection of the <see cref="GameConfiguration"/>.
+    /// </summary>
+    /// <param name="member">The object.</param>
+    /// <returns><c>true</c>, if it is.</returns>
+    internal static bool IsSharedConfiguration(object member)
+    {
+        for (Type? type = member.GetType(); type is not null; type = type.BaseType)
+        {
+            if (SharedConfigurationTypes.Contains(type))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
     /// Determines whether the exception is a transient conflict caused by a concurrent entity mutation
     /// racing this save, and is therefore worth retrying.
     /// </summary>
@@ -454,19 +498,6 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext
 
         return type.GetInterfaces()
             .FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(ICollection<>));
-    }
-
-    private static bool IsSharedConfiguration(object member)
-    {
-        for (Type? type = member.GetType(); type is not null; type = type.BaseType)
-        {
-            if (SharedConfigurationTypes.Contains(type))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private async ValueTask<bool> SaveChangesCoreAsync(CancellationToken cancellationToken)
@@ -847,11 +878,7 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext
 
     private (object? Parent, INavigationBase? ParentCollectionNavigation) GetParentInformation(EntityEntry entry, IReadOnlyDictionary<Guid, EntityEntry> trackedEntriesById)
     {
-        var propertyToParentMetadata = PropertyToParentByEntityType.GetOrAdd(
-            entry.Metadata,
-            entityType => entityType.GetProperties()
-                .FirstOrDefault(p => p.IsForeignKey()
-                                     && (p.IsShadowProperty() || p.PropertyInfo?.GetCustomAttribute<IsLinkToParentAttribute>() is not null)));
+        var propertyToParentMetadata = FindPropertyToParent(entry.Metadata);
         var propertyToParent = propertyToParentMetadata is null ? null : entry.Property(propertyToParentMetadata);
 
         var parentId = (Guid?)(propertyToParent?.CurrentValue ?? propertyToParent?.OriginalValue);

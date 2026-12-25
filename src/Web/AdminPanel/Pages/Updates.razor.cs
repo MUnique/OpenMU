@@ -5,9 +5,11 @@
 namespace MUnique.OpenMU.Web.AdminPanel.Pages;
 
 using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
+using MUnique.OpenMU.Web.AdminPanel.Properties;
 
 /// <summary>
 /// The set-up page.
@@ -21,6 +23,10 @@ public partial class Updates
     private UpdateState _overallState;
 
     private List<UpdateViewModel> _availableUpdates = new();
+
+    private IReadOnlyList<IConfigurationUpdatePlugIn> _skippedUpdates = [];
+
+    private bool _isBusy;
 
     private enum UpdateState
     {
@@ -51,6 +57,9 @@ public partial class Updates
     [Inject]
     public IJSRuntime JsRuntime { get; set; } = null!;
 
+    [Inject]
+    private ILogger<Updates> Logger { get; set; } = null!;
+
     /// <inheritdoc />
     protected override async Task OnInitializedAsync()
     {
@@ -65,15 +74,73 @@ public partial class Updates
             var updates = await this.UpdateService.DetermineAvailableUpdatesAsync().ConfigureAwait(false);
             var installedUpdates = await this.UpdateService.GetInstalledUpdatesAsync().ConfigureAwait(false);
             this._availableUpdates = updates.Select(up => new UpdateViewModel(up, installedUpdates.TryGetValue(up.Key, out var installed) ? installed.Version : null, installed.InstalledAt)).ToList();
+            this._skippedUpdates = await this.UpdateService.DetermineSkippedUpdatesAsync().ConfigureAwait(false);
+        }
+    }
+
+    private async Task OnShowChangesClickAsync(UpdateViewModel update)
+    {
+        update.IsExpanded = !update.IsExpanded;
+        if (!update.IsExpanded || update.Changes is not null)
+        {
+            return;
+        }
+
+        (this._isBusy, update.IsLoadingChanges, update.ChangesError) = (true, true, null);
+        try
+        {
+            // It loads and compares the whole configuration, which must not block the page.
+            update.Changes = await Task.Run(() => this.UpdateService.PreviewUpdateAsync(update.UpdatePlugIn).AsTask()).ConfigureAwait(true);
+            update.ChangesError = update.Changes is null ? Resources.ChangesCannotBeDetermined : null;
+        }
+        catch (Exception ex)
+        {
+            this.Logger.LogWarning(ex, "The changes of the configuration update {Key} couldn't be determined.", update.Key);
+            update.ChangesError = $"{Resources.ChangesCannotBeDetermined} {ex.Message}";
+        }
+        finally
+        {
+            (this._isBusy, update.IsLoadingChanges) = (false, false);
+        }
+    }
+
+    private Task OnSkipClickAsync(UpdateViewModel update)
+        => this.ChangeOfferAsync(() => this.UpdateService.SkipUpdateAsync(update.UpdatePlugIn));
+
+    private Task OnOfferAgainClickAsync(IConfigurationUpdatePlugIn update)
+        => this.ChangeOfferAsync(() => this.UpdateService.OfferSkippedUpdateAsync(update));
+
+    private async Task ChangeOfferAsync(Func<ValueTask> changeAsync)
+    {
+        this._isBusy = true;
+        this._exception = null;
+        try
+        {
+            await changeAsync().ConfigureAwait(true);
+
+            // The other updates keep what the user selected.
+            var previous = this._availableUpdates;
+            await this.DetermineUpdatesAsync().ConfigureAwait(true);
+            this._availableUpdates = this._availableUpdates.Select(update => previous.FirstOrDefault(old => old.Key == update.Key) ?? update).ToList();
+        }
+        catch (Exception ex)
+        {
+            this._exception = ex;
+        }
+        finally
+        {
+            this._isBusy = false;
         }
     }
 
     private async Task OnUpdateClickAsync()
     {
+        this._isBusy = true;
         this._exception = null;
         this._overallState = UpdateState.Started;
         this.StateHasChanged();
         var selectedUpdates = this._availableUpdates.Where(up => up.Selected).Select(up => up.UpdatePlugIn).ToList();
+        var valuesToKeep = this._availableUpdates.ToDictionary(up => up.Key, up => (IReadOnlyCollection<PendingValueKey>)up.KeptValues);
         var progress = new Progress<(Guid CurrentUpdatingKey, bool IsCompleted)>();
         progress.ProgressChanged += this.OnUpdateProgressChanged;
         var currentUpdateKey = Guid.Empty;
@@ -81,7 +148,7 @@ public partial class Updates
 
         try
         {
-            await this.UpdateService.ApplyUpdatesAsync(selectedUpdates, progress).ConfigureAwait(true);
+            await this.UpdateService.ApplyUpdatesAsync(selectedUpdates, progress, valuesToKeep).ConfigureAwait(true);
             await this.DetermineUpdatesAsync().ConfigureAwait(true);
             this._overallState = UpdateState.Installed;
         }
@@ -96,6 +163,7 @@ public partial class Updates
         }
         finally
         {
+            this._isBusy = false;
             this.StateHasChanged();
         }
     }
@@ -193,6 +261,16 @@ public partial class Updates
         public string Description => this._updatePlugIn.Description;
 
         public bool IsMandatory => this._updatePlugIn.IsMandatory;
+
+        public bool IsExpanded { get; set; }
+
+        public bool IsLoadingChanges { get; set; }
+
+        public string? ChangesError { get; set; }
+
+        public IReadOnlyList<PendingChange>? Changes { get; set; }
+
+        public HashSet<PendingValueKey> KeptValues { get; } = new();
 
         public IConfigurationUpdatePlugIn UpdatePlugIn => this._updatePlugIn;
     }

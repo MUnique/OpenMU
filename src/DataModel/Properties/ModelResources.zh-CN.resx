@@ -916,6 +916,12 @@
   <data name="ConfigurationUpdate_InstalledAt_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="ConfigurationUpdate_SkippedVersion_Caption" xml:space="preserve">
+    <value>已跳过的版本</value>
+  </data>
+  <data name="ConfigurationUpdate_SkippedVersion_Description" xml:space="preserve">
+    <value>管理员决定不安装的可选更新的版本。</value>
+  </data>
   <data name="ConfigurationUpdateState_TypeCaption" xml:space="preserve">
     <value>配置更新状态</value>
   </data>

@@ -1291,6 +1291,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to {0} bytes.
+        /// </summary>
+        public static string ByteCount {
+            get {
+                return ResourceManager.GetString("ByteCount", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Campaign.
         /// </summary>
         public static string Campaign {
@@ -2920,6 +2929,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Added.
+        /// </summary>
+        public static string ChangeAdded {
+            get {
+                return ResourceManager.GetString("ChangeAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Field.
         /// </summary>
         public static string ChangedField {
@@ -2965,11 +2983,29 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Removed.
+        /// </summary>
+        public static string ChangeRemoved {
+            get {
+                return ResourceManager.GetString("ChangeRemoved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Changes affect.
         /// </summary>
         public static string ChangesAffect {
             get {
                 return ResourceManager.GetString("ChangesAffect", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The changes couldn't be determined.
+        /// </summary>
+        public static string ChangesCannotBeDetermined {
+            get {
+                return ResourceManager.GetString("ChangesCannotBeDetermined", resourceCulture);
             }
         }
         
@@ -3609,6 +3645,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string CurrentState {
             get {
                 return ResourceManager.GetString("CurrentState", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Current value.
+        /// </summary>
+        public static string CurrentValue {
+            get {
+                return ResourceManager.GetString("CurrentValue", resourceCulture);
             }
         }
         
@@ -6748,6 +6793,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Hide changes.
+        /// </summary>
+        public static string HideChanges {
+            get {
+                return ResourceManager.GetString("HideChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Hide entry form.
         /// </summary>
         public static string HideEntryForm {
@@ -8116,6 +8170,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to New value.
+        /// </summary>
+        public static string NewValue {
+            get {
+                return ResourceManager.GetString("NewValue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to No matching ancient sets.
         /// </summary>
         public static string NoAncientPieces {
@@ -8233,6 +8296,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Offer again.
+        /// </summary>
+        public static string OfferAgain {
+            get {
+                return ResourceManager.GetString("OfferAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Only learned skills.
         /// </summary>
         public static string OnlyLearnedSkills {
@@ -8247,6 +8319,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string OnlyOwnedSets {
             get {
                 return ResourceManager.GetString("OnlyOwnedSets", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Optional updates.
+        /// </summary>
+        public static string OptionalUpdates {
+            get {
+                return ResourceManager.GetString("OptionalUpdates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The server also works without these updates. You can look at their changes, and keep single values or skip the whole update.
+        /// </summary>
+        public static string OptionalUpdatesDescription {
+            get {
+                return ResourceManager.GetString("OptionalUpdatesDescription", resourceCulture);
             }
         }
         
@@ -9547,6 +9637,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Required updates.
+        /// </summary>
+        public static string RequiredUpdates {
+            get {
+                return ResourceManager.GetString("RequiredUpdates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Rescue to safe zone.
         /// </summary>
         public static string RescueCharacter {
@@ -10213,6 +10312,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Show all {0} changed objects.
+        /// </summary>
+        public static string ShowAllChangedObjects {
+            get {
+                return ResourceManager.GetString("ShowAllChangedObjects", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Show changes.
+        /// </summary>
+        public static string ShowChanges {
+            get {
+                return ResourceManager.GetString("ShowChanges", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Show entry form.
         /// </summary>
         public static string ShowEntryForm {
@@ -10281,6 +10398,42 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Skills {
             get {
                 return ResourceManager.GetString("Skills", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Skipped updates ({0}).
+        /// </summary>
+        public static string SkippedUpdates {
+            get {
+                return ResourceManager.GetString("SkippedUpdates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You decided not to apply these updates.
+        /// </summary>
+        public static string SkippedUpdatesDescription {
+            get {
+                return ResourceManager.GetString("SkippedUpdatesDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Skip.
+        /// </summary>
+        public static string SkipUpdate {
+            get {
+                return ResourceManager.GetString("SkipUpdate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Don't offer this update anymore, until there is a new version of it.
+        /// </summary>
+        public static string SkipUpdateDescription {
+            get {
+                return ResourceManager.GetString("SkipUpdateDescription", resourceCulture);
             }
         }
         
@@ -10690,6 +10843,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Uncheck the values which you want to keep as they are.
+        /// </summary>
+        public static string UncheckValuesToKeep {
+            get {
+                return ResourceManager.GetString("UncheckValuesToKeep", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to An unexpected error occurred: {0}. See logs for more details..
         /// </summary>
         public static string UnexpectedErrorCheckLogs {
@@ -10731,6 +10893,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Update {
             get {
                 return ResourceManager.GetString("Update", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This update wouldn't change anything in your configuration.
+        /// </summary>
+        public static string UpdateChangesNothing {
+            get {
+                return ResourceManager.GetString("UpdateChangesNothing", resourceCulture);
             }
         }
         
@@ -10992,6 +11163,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string WelcomeMessage {
             get {
                 return ResourceManager.GetString("WelcomeMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to with {0} related entries.
+        /// </summary>
+        public static string WithRelatedEntries {
+            get {
+                return ResourceManager.GetString("WithRelatedEntries", resourceCulture);
             }
         }
         
