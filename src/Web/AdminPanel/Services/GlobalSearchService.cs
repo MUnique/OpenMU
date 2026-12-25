@@ -37,71 +37,81 @@ public sealed class GlobalSearchService(
     /// </summary>
     /// <param name="text">The text.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="showAsync">The function which shows the first results. Loading the configuration takes some time after the start of the server.</param>
     /// <returns>The results.</returns>
-    public async Task<GlobalSearchResults> SearchAsync(string text, CancellationToken cancellationToken)
+    public async Task<GlobalSearchResults> SearchAsync(string text, CancellationToken cancellationToken, Func<GlobalSearchResults, Task>? showAsync = null)
     {
-        var term = Normalize(text);
+        var name = string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        var term = SearchText.Fold(name);
         if (term.Length < GlobalSearchOperations.MinimumLength)
         {
             return new([]);
         }
 
-        try
-        {
-            // It's usually loaded by the start of the server, but that could be still running or have failed.
-            await configuration.EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
-        }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
-        {
-            // The cache logs it once.
-            logger.LogDebug(ex, "The global search couldn't load the configuration.");
-        }
-
         var isAdministrator = await policyGuard.IsAuthorizedAsync(AdminPolicies.Administrator).ConfigureAwait(false);
-        var results = new List<GlobalSearchResult>();
-        foreach (var (page, caption) in this.FindPages(term))
+        var results = await this.FindAccessiblePagesAsync(term, isAdministrator).ConfigureAwait(false);
+        if (configuration.IsNotInstalled && isAdministrator)
         {
-            if (isAdministrator || await policyGuard.IsAuthorizedAsync(page.Policy).ConfigureAwait(false))
-            {
-                results.Add(new(GlobalSearchResultKind.Page, caption, null, page.Url));
-            }
-
-            if (results.Count == MaximumPages)
-            {
-                break;
-            }
+            // It could be installed in the meantime.
+            await this.TryLoadConfigurationAsync(cancellationToken).ConfigureAwait(false);
+            results = await this.FindAccessiblePagesAsync(term, isAdministrator).ConfigureAwait(false);
         }
 
-        if (configuration.IsNotInstalled)
+        // Other roles, e.g. the one for the cash shop, only open their own pages.
+        if (configuration.IsNotInstalled
+            || (!isAdministrator && !await policyGuard.IsAuthorizedAsync(AdminPolicies.Viewer).ConfigureAwait(false)))
         {
-            return new(results);
-        }
-
-        if (!isAdministrator && !await policyGuard.IsAuthorizedAsync(AdminPolicies.Viewer).ConfigureAwait(false))
-        {
-            // Other roles, e.g. the one for the cash shop, only open their own pages.
             return new(results);
         }
 
         var hasFailed = false;
-        try
+        async Task SearchObjectsAsync(Func<Task> searchAsync)
+        {
+            try
+            {
+                await searchAsync().ConfigureAwait(false);
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                // The other results are still useful, e.g. to find the setup.
+                logger.LogWarning(ex, "The global search couldn't search for accounts, characters, guilds and items.");
+                hasFailed = true;
+            }
+        }
+
+        await SearchObjectsAsync(async () =>
         {
             var isOperator = isAdministrator || await policyGuard.IsAuthorizedAsync(AdminPolicies.Operator).ConfigureAwait(false);
-            var names = await operations.FindNamesAsync(term, cancellationToken).ConfigureAwait(false);
+            var names = await operations.FindNamesAsync(name, cancellationToken).ConfigureAwait(false);
             results.AddRange(names.Select(match => Create(match, isOperator)));
+        }).ConfigureAwait(false);
+
+        if (!configuration.IsLoaded)
+        {
+            if (showAsync is not null)
+            {
+                await showAsync(new(results.ToList())).ConfigureAwait(false);
+            }
+
+            if (isAdministrator)
+            {
+                await this.TryLoadConfigurationAsync(cancellationToken).ConfigureAwait(false);
+                if (configuration.IsNotInstalled)
+                {
+                    return new(await this.FindAccessiblePagesAsync(term, isAdministrator).ConfigureAwait(false));
+                }
+            }
+        }
+
+        await SearchObjectsAsync(async () =>
+        {
             var items = await operations.FindItemsAsync(term, cancellationToken).ConfigureAwait(false);
             results.AddRange(items.Select(item => new GlobalSearchResult(
                 GlobalSearchResultKind.Item,
                 item.Name,
                 $"({item.Group}, {item.Number})",
                 isAdministrator ? $"edit-config/{typeof(ItemDefinition).FullName}/{item.Id}" : $"item-sources?item={item.Group}-{item.Number}")));
-        }
-        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
-        {
-            // The pages are still useful, e.g. to find the setup.
-            logger.LogWarning(ex, "The global search couldn't search for accounts, characters, guilds and items.");
-            hasFailed = true;
-        }
+        }).ConfigureAwait(false);
 
         cancellationToken.ThrowIfCancellationRequested();
         if (isAdministrator)
@@ -111,8 +121,6 @@ public sealed class GlobalSearchService(
 
         return new(results, hasFailed, isAdministrator && !configuration.IsLoaded);
     }
-
-    private static string Normalize(string text) => SearchText.Fold(string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
 
     private static GlobalSearchResult Create(NameMatch match, bool isOperator) => match.Kind switch
     {
@@ -145,6 +153,39 @@ public sealed class GlobalSearchService(
         }
 
         return score + (entry.Path.Length / 64);
+    }
+
+    private async Task TryLoadConfigurationAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            // It's usually loaded by the start of the server, but that could be still running or have failed.
+            await configuration.EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            // The cache logs it once.
+            logger.LogDebug(ex, "The global search couldn't load the configuration.");
+        }
+    }
+
+    private async Task<List<GlobalSearchResult>> FindAccessiblePagesAsync(string term, bool isAdministrator)
+    {
+        var results = new List<GlobalSearchResult>();
+        foreach (var (page, caption) in this.FindPages(term))
+        {
+            if (isAdministrator || page.Policy is null || await policyGuard.IsAuthorizedAsync(page.Policy).ConfigureAwait(false))
+            {
+                results.Add(new(GlobalSearchResultKind.Page, caption, null, page.Url));
+            }
+
+            if (results.Count == MaximumPages)
+            {
+                break;
+            }
+        }
+
+        return results;
     }
 
     private IEnumerable<(PanelPage Page, string Caption)> FindPages(string term)

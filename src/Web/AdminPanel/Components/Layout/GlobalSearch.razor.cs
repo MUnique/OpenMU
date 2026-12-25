@@ -191,13 +191,8 @@ public partial class GlobalSearch : IAsyncDisposable
         this.StateHasChanged();
         try
         {
-            var results = await this.SearchService.SearchAsync(text, cancellationToken).ConfigureAwait(true);
-            if (text == this._searchText && this._isFocused)
-            {
-                this._results = results;
-                this._searchedText = text;
-                this._selectedIndex = 0;
-            }
+            var results = await this.SearchService.SearchAsync(text, cancellationToken, first => this.InvokeAsync(() => this.ShowResults(text, first))).ConfigureAwait(true);
+            this.ShowResults(text, results);
         }
         catch (OperationCanceledException)
         {
@@ -208,6 +203,24 @@ public partial class GlobalSearch : IAsyncDisposable
             this._isLoading = false;
             this.StateHasChanged();
         }
+    }
+
+    private void ShowResults(string text, GlobalSearchResults results)
+    {
+        if (text != this._searchText || !this._isFocused)
+        {
+            return;
+        }
+
+        if (this._searchedText != text || this._selectedIndex >= results.Items.Count)
+        {
+            // Otherwise, only more results are added, so the user can already select one.
+            this._selectedIndex = 0;
+        }
+
+        this._results = results;
+        this._searchedText = text;
+        this.StateHasChanged();
     }
 
     private void Close()

@@ -15,7 +15,12 @@ public static class SearchText
     /// <summary>Removes the accents and upper case letters of a text.</summary>
     /// <param name="text">The text.</param>
     /// <returns>The comparable text.</returns>
-    public static string Fold(string? text)
+    public static string Fold(string? text) => RemoveAccents(text).ToLowerInvariant();
+
+    /// <summary>Removes the accents of a text.</summary>
+    /// <param name="text">The text.</param>
+    /// <returns>The text without accents.</returns>
+    public static string RemoveAccents(string? text)
     {
         if (string.IsNullOrEmpty(text))
         {
@@ -24,7 +29,7 @@ public static class SearchText
 
         if (Ascii.IsValid(text))
         {
-            return text.ToLowerInvariant();
+            return text;
         }
 
         var builder = new StringBuilder(text.Length);
@@ -36,6 +41,6 @@ public static class SearchText
             }
         }
 
-        return builder.ToString().ToLowerInvariant();
+        return builder.ToString();
     }
 }
