@@ -13,6 +13,7 @@ using MUnique.OpenMU.Persistence.Search;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Characters;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Compensation;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Economy;
+using MUnique.OpenMU.Web.AdminPanel.Operations.GlobalSearch;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Guilds;
 using MUnique.OpenMU.Web.AdminPanel.Operations.ItemExchange;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Website;
@@ -57,6 +58,7 @@ public static class AdminOperationsExtensions
         services.AddSingleton<EconomyCensusCache>();
         services.AddScoped<EconomyCounter>();
         services.AddScoped<EconomyOperations>();
+        services.AddSingleton<ItemNameSnapshot>();
         services.AddScoped<GlobalSearchOperations>();
         services.AddScoped<CompensationSender>();
         services.AddScoped<CompensationOperations>();
