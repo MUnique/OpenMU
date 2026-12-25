@@ -141,11 +141,26 @@ public class AutoFields : ComponentBase
     /// <inheritdoc />
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        // GroupBy keeps the order of the first appearance. Fields without a group come first,
-        // because they would look like a part of the previous group otherwise.
-        foreach (var group in this.Properties.GroupBy(GetGroupName).OrderBy(g => g.Key is not null))
+        var properties = this.Properties.ToList();
+        if (properties.Count == 0)
         {
-            if (group.Key is { } groupName)
+            return;
+        }
+
+        // It depends on all properties of the type, so that a field doesn't move when others are filtered out.
+        var hasGroups = CachedProperties.GetOrAdd(this.Context.Model.GetType(), CreatePropertyMetadata)
+            .Any(p => GetGroupName(p.Property) is not null);
+
+        // GroupBy keeps the order of the first appearance. Fields without a group come first, because they would look
+        // like a part of the previous group otherwise. Sections without a group come last, so that they don't push the
+        // groups down.
+        var groups = properties
+            .GroupBy(p => (Name: GetGroupName(p), IsTrailing: hasGroups && GetGroupName(p) is null && IsSection(p)))
+            .OrderBy(g => g.Key.IsTrailing)
+            .ThenBy(g => g.Key.Name is not null);
+        foreach (var group in groups)
+        {
+            if (group.Key.Name is { } groupName)
             {
                 builder.OpenElement(0, "fieldset");
                 builder.SetKey(groupName);
@@ -153,12 +168,12 @@ public class AutoFields : ComponentBase
                 builder.OpenElement(2, "legend");
                 builder.AddContent(3, groupName);
                 builder.CloseElement();
-                this.BuildGrid(builder, group);
+                this.BuildGrid(builder, group, group.Key.IsTrailing);
                 builder.CloseElement();
             }
             else
             {
-                this.BuildGrid(builder, group);
+                this.BuildGrid(builder, group, group.Key.IsTrailing);
             }
         }
     }
@@ -168,6 +183,9 @@ public class AutoFields : ComponentBase
 
     private static IComponentBuilder? GetBuilder(PropertyInfo propertyInfo)
         => Builders.FirstOrDefault(b => b.CanBuildComponent(propertyInfo));
+
+    private static bool IsSection(PropertyInfo propertyInfo)
+        => propertyInfo.PropertyType != typeof(string) && GetBuilder(propertyInfo)?.IsFullWidth(propertyInfo) is true;
 
     private static IReadOnlyList<PropertyMetadata> CreatePropertyMetadata(Type type)
     {
@@ -183,13 +201,14 @@ public class AutoFields : ComponentBase
                 p.PropertyType.IsGenericType,
                 p.PropertyType == typeof(string),
                 p.PropertyType.IsValueType,
-                p.PropertyType != typeof(string) && GetBuilder(p)?.IsFullWidth(p) is true))
+                IsSection(p)))
             .ToList();
     }
 
-    private void BuildGrid(RenderTreeBuilder builder, IEnumerable<PropertyInfo> properties)
+    private void BuildGrid(RenderTreeBuilder builder, IEnumerable<PropertyInfo> properties, bool isTrailing)
     {
         builder.OpenElement(4, "div");
+        builder.SetKey(isTrailing);
         builder.AddAttribute(5, "class", "auto-fields");
         foreach (var propertyInfo in properties)
         {

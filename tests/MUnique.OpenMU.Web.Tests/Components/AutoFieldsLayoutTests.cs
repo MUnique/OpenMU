@@ -54,17 +54,33 @@ public class AutoFieldsLayoutTests
     }
 
     /// <summary>
-    /// Tables use the full width and follow after the fields which are shown side by side.
+    /// Tables without a group use the full width and follow after the other fields, including the ones with a group.
     /// </summary>
     [Test]
     public void ShowsTablesInFullWidthAfterSimpleFields()
     {
         var form = this.RenderForm();
 
-        var fields = form.Find(".auto-form > .auto-fields").Children;
+        var parts = form.FindAll(".auto-form > .auto-fields, .auto-form > fieldset");
 
-        Assert.That(fields.Select(f => f.ClassList.Contains("auto-fields__full")), Is.EqualTo(new[] { false, false, true }));
-        Assert.That(fields[2].QuerySelector("table"), Is.Not.Null);
+        Assert.That(parts.Select(p => p.LocalName), Is.EqualTo(new[] { "div", "fieldset", "fieldset", "div" }));
+        Assert.That(parts[0].QuerySelector(".auto-fields__full"), Is.Null);
+        var table = parts[3].Children.Single();
+        Assert.That(table.ClassList.Contains("auto-fields__full"), Is.True);
+        Assert.That(table.QuerySelector("table"), Is.Not.Null);
+    }
+
+    /// <summary>
+    /// Without any group, a table with a lower order stays before the other fields.
+    /// </summary>
+    [Test]
+    public void KeepsOrderOfTableWithoutGroups()
+    {
+        var form = this._context.Render<AutoForm<OrderedModel>>(p => p.Add(f => f.Model, new OrderedModel()));
+
+        var fields = form.FindAll(".auto-form > .auto-fields").Single().Children;
+
+        Assert.That(fields.Select(f => f.ClassList.Contains("auto-fields__full")), Is.EqualTo(new[] { true, false }));
     }
 
     /// <summary>
@@ -123,6 +139,20 @@ public class AutoFieldsLayoutTests
 
         /// <summary>Gets or sets a formula.</summary>
         public string TestFormula { get; set; } = string.Empty;
+    }
+
+    /// <summary>
+    /// A model with a table which is ordered before a simple field.
+    /// </summary>
+    public class OrderedModel
+    {
+        /// <summary>Gets or sets a table.</summary>
+        [Display(Order = 1)]
+        public IList<int> Table { get; set; } = [1, 2];
+
+        /// <summary>Gets or sets a number.</summary>
+        [Display(Order = 2)]
+        public int Number { get; set; }
     }
 
     /// <summary>
