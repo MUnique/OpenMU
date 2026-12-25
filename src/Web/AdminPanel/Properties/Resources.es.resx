@@ -1,0 +1,4152 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Create" xml:space="preserve">
+    <value>Crear</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Recargar</value>
+  </data>
+  <data name="AdminUsers" xml:space="preserve">
+    <value>Usuarios administradores</value>
+  </data>
+  <data name="Actions" xml:space="preserve">
+    <value>Acciones</value>
+  </data>
+  <data name="ChangePassword" xml:space="preserve">
+    <value>Cambiar contraseña</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="Duplicate" xml:space="preserve">
+    <value>Duplicar</value>
+  </data>
+  <data name="DuplicatedSuccessfully" xml:space="preserve">
+    <value>Se duplicó '{0}' correctamente.</value>
+  </data>
+  <data name="CouldNotFindToDuplicate" xml:space="preserve">
+    <value>No se encontró '{0}' para duplicarlo.</value>
+  </data>
+  <data name="TypeDoesNotSupportCloning" xml:space="preserve">
+    <value>El tipo '{0}' no admite la clonación.</value>
+  </data>
+  <data name="FailedToClone" xml:space="preserve">
+    <value>No se pudo clonar '{0}'.</value>
+  </data>
+  <data name="ErrorDuplicating" xml:space="preserve">
+    <value>Error al duplicar '{0}': {1}</value>
+  </data>
+  <data name="CreateUser" xml:space="preserve">
+    <value>Crear usuario</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Cargando ...</value>
+  </data>
+  <data name="CreateConnectServer" xml:space="preserve">
+    <value>Crear servidor de conexión</value>
+  </data>
+  <data name="CreateGameServer" xml:space="preserve">
+    <value>Crear servidor de juego</value>
+  </data>
+  <data name="ServerWithIdAlreadyExists" xml:space="preserve">
+    <value>Ya existe un servidor con el id {0}. Usa otro valor.</value>
+  </data>
+  <data name="ServerWithPortAlreadyExists" xml:space="preserve">
+    <value>Ya existe un servidor con el puerto TCP {0}. Usa otro puerto TCP.</value>
+  </data>
+  <data name="CreatingConfigurationInfo" xml:space="preserve">
+    <value>Creando la configuración ...</value>
+  </data>
+  <data name="SavingConfigurationInfo" xml:space="preserve">
+    <value>Guardando la configuración ...</value>
+  </data>
+  <data name="ConnectionServerConfigurationSaved" xml:space="preserve">
+    <value>Se guardó la configuración del servidor de conexión. Inicializando el servidor de conexión ...</value>
+  </data>
+  <data name="InitializingConnectServerInfo" xml:space="preserve">
+    <value>Inicializando el servidor de conexión ...</value>
+  </data>
+  <data name="NoChangesSaved" xml:space="preserve">
+    <value>No se guardó ningún cambio.</value>
+  </data>
+  <data name="UnexpectedErrorOccurred" xml:space="preserve">
+    <value>Ocurrió un error inesperado: {0}.</value>
+  </data>
+  <data name="GameServerConfigurationSavedInfo" xml:space="preserve">
+    <value>Se guardó la configuración del servidor de juego. Inicializando el servidor de juego ...</value>
+  </data>
+  <data name="InitializingGameServerInfo" xml:space="preserve">
+    <value>Inicializando el servidor de juego ...</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="SavedChanges" xml:space="preserve">
+    <value>Se guardaron los cambios.</value>
+  </data>
+  <data name="ItemsWithoutDefinitionNotSaved" xml:space="preserve">
+    <value>No se guardaron {0} item(s) porque no tienen una definición de item elegida.</value>
+  </data>
+  <data name="NoChangesToSave" xml:space="preserve">
+    <value>No había cambios que guardar.</value>
+  </data>
+  <data name="FailedByUninitializedContext" xml:space="preserve">
+    <value>Error: el contexto no está inicializado</value>
+  </data>
+  <data name="UnsavedChangesQuestion" xml:space="preserve">
+    <value>Hay cambios sin guardar. ¿Seguro que quieres descartarlos?</value>
+  </data>
+  <data name="DownloadAsJson" xml:space="preserve">
+    <value>Descargar como JSON</value>
+  </data>
+  <data name="LoadingErrorCheckLog" xml:space="preserve">
+    <value>No se pudieron cargar los datos. Consulta los detalles en los registros.</value>
+  </data>
+  <data name="Error" xml:space="preserve">
+    <value>Error</value>
+  </data>
+  <data name="MapEditor" xml:space="preserve">
+    <value>Editor de mapas</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="AddNew" xml:space="preserve">
+    <value>Agregar</value>
+  </data>
+  <data name="CouldNotLoadMapDataCheckTheLogs" xml:space="preserve">
+    <value>No se pudieron cargar los datos del mapa. Consulta los detalles en los registros.</value>
+  </data>
+  <data name="UnexpectedErrorCheckLogs" xml:space="preserve">
+    <value>Ocurrió un error inesperado: {0}. Consulta los registros para más detalles.</value>
+  </data>
+  <data name="UnhandledErrorOccurred" xml:space="preserve">
+    <value>Ocurrió un error no controlado.</value>
+  </data>
+  <data name="DevelopmentEnvironmentWarning" xml:space="preserve">
+    <value>&lt;strong&gt;El entorno Development no debería estar activado en aplicaciones publicadas.&lt;/strong&gt;
+    Puede mostrar a los usuarios finales información sensible de las excepciones.
+    Para depurar localmente, activa el entorno &lt;strong&gt;Development&lt;/strong&gt; asignando el valor &lt;strong&gt;Development&lt;/strong&gt; a la variable de entorno &lt;strong&gt;ASPNETCORE_ENVIRONMENT&lt;/strong&gt;
+    y reinicia la aplicación.</value>
+  </data>
+  <data name="SwappingToDevForMoreInformation" xml:space="preserve">
+    <value>Al cambiar al entorno &lt;strong&gt;Development&lt;/strong&gt; se muestra información más detallada sobre el error.</value>
+  </data>
+  <data name="AnErrorOccurredWhileProcessingYourRequest" xml:space="preserve">
+    <value>Ocurrió un error al procesar tu solicitud</value>
+  </data>
+  <data name="DevelopmentMode" xml:space="preserve">
+    <value>Modo de desarrollo</value>
+  </data>
+  <data name="GameServer" xml:space="preserve">
+    <value>Servidor de juego</value>
+  </data>
+  <data name="WelcomeMessage" xml:space="preserve">
+    <value>Bienvenido al panel de administración de OpenMU.</value>
+  </data>
+  <data name="OpenMUAdminPanel" xml:space="preserve">
+    <value>Panel de administración de OpenMU</value>
+  </data>
+  <data name="About" xml:space="preserve">
+    <value>Acerca de</value>
+  </data>
+  <data name="LogFiles" xml:space="preserve">
+    <value>Archivos de registro</value>
+  </data>
+  <data name="Logs" xml:space="preserve">
+    <value>Registros</value>
+  </data>
+  <data name="Metrics" xml:space="preserve">
+    <value>Métricas</value>
+  </data>
+  <data name="Tracing" xml:space="preserve">
+    <value>Trazas</value>
+  </data>
+  <data name="FileName" xml:space="preserve">
+    <value>Nombre del archivo</value>
+  </data>
+  <data name="LastUpdate" xml:space="preserve">
+    <value>Última modificación</value>
+  </data>
+  <data name="Size" xml:space="preserve">
+    <value>Tamaño</value>
+  </data>
+  <data name="ServerID" xml:space="preserve">
+    <value>ID del servidor</value>
+  </data>
+  <data name="Disconnect" xml:space="preserve">
+    <value>Desconectar</value>
+  </data>
+  <data name="LiveMap" xml:space="preserve">
+    <value>Mapa en vivo</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="Merchants" xml:space="preserve">
+    <value>Comerciantes</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Atrás</value>
+  </data>
+  <data name="DiscardChanges" xml:space="preserve">
+    <value>Descartar cambios</value>
+  </data>
+  <data name="SaveChanges" xml:space="preserve">
+    <value>Guardar cambios</value>
+  </data>
+  <data name="ExtensionPoint" xml:space="preserve">
+    <value>Punto de extensión</value>
+  </data>
+  <data name="PluginName" xml:space="preserve">
+    <value>Nombre del plugin</value>
+  </data>
+  <data name="PluginType" xml:space="preserve">
+    <value>Tipo de plugin</value>
+  </data>
+  <data name="Plugins" xml:space="preserve">
+    <value>Plugins</value>
+  </data>
+  <data name="Deactivate" xml:space="preserve">
+    <value>Desactivar</value>
+  </data>
+  <data name="Activate" xml:space="preserve">
+    <value>Activar</value>
+  </data>
+  <data name="Servers" xml:space="preserve">
+    <value>Servidores</value>
+  </data>
+  <data name="ServerName" xml:space="preserve">
+    <value>Nombre del servidor</value>
+  </data>
+  <data name="PlayerCount" xml:space="preserve">
+    <value>Jugadores</value>
+  </data>
+  <data name="CurrentState" xml:space="preserve">
+    <value>Estado actual</value>
+  </data>
+  <data name="ConnectServer" xml:space="preserve">
+    <value>Servidor de conexión</value>
+  </data>
+  <data name="ReloadConfigurationAndRestartAllGameServers" xml:space="preserve">
+    <value>Recargar la configuración y reiniciar todos los servidores de juego</value>
+  </data>
+  <data name="DatabaseStatus" xml:space="preserve">
+    <value>Estado de la base de datos</value>
+  </data>
+  <data name="CantConnectToTheDatabaseProbablyNotCreatedYet" xml:space="preserve">
+    <value>No se puede conectar a la base de datos. Probablemente todavía no se creó.</value>
+  </data>
+  <data name="InitializedGameVersion" xml:space="preserve">
+    <value>Versión del juego inicializada</value>
+  </data>
+  <data name="NoInitializedDataFound" xml:space="preserve">
+    <value>¡No se encontraron datos inicializados!</value>
+  </data>
+  <data name="ReInstall" xml:space="preserve">
+    <value>Reinstalar</value>
+  </data>
+  <data name="Update" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="UpToDate" xml:space="preserve">
+    <value>Actualizado</value>
+  </data>
+  <data name="NotCreated" xml:space="preserve">
+    <value>No creada</value>
+  </data>
+  <data name="UpdateRequired" xml:space="preserve">
+    <value>Actualización necesaria</value>
+  </data>
+  <data name="Setup" xml:space="preserve">
+    <value>Instalación</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="Accounts" xml:space="preserve">
+    <value>Cuentas</value>
+  </data>
+  <data name="OnlineAccounts" xml:space="preserve">
+    <value>Cuentas en línea</value>
+  </data>
+  <data name="Updates" xml:space="preserve">
+    <value>Actualizaciones</value>
+  </data>
+  <data name="AvailableUpdates" xml:space="preserve">
+    <value>actualizaciones disponibles</value>
+  </data>
+  <data name="Users" xml:space="preserve">
+    <value>Usuarios</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="GameClients" xml:space="preserve">
+    <value>Clientes del juego</value>
+  </data>
+  <data name="Monsters" xml:space="preserve">
+    <value>Monstruos</value>
+  </data>
+  <data name="MerchantStores" xml:space="preserve">
+    <value>Tiendas de comerciantes</value>
+  </data>
+  <data name="CharacterClasses" xml:space="preserve">
+    <value>Clases de personaje</value>
+  </data>
+  <data name="Skills" xml:space="preserve">
+    <value>Habilidades</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="DropItemGroups" xml:space="preserve">
+    <value>Grupos de drop</value>
+  </data>
+  <data name="GameMaps" xml:space="preserve">
+    <value>Mapas del juego</value>
+  </data>
+  <data name="MiniGames" xml:space="preserve">
+    <value>Minijuegos</value>
+  </data>
+  <data name="WarpList" xml:space="preserve">
+    <value>Lista de warps</value>
+  </data>
+  <data name="JewelMixes" xml:space="preserve">
+    <value>Combinaciones de jewels</value>
+  </data>
+  <data name="General" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="FullConfiguration" xml:space="preserve">
+    <value>Configuración completa</value>
+  </data>
+  <data name="GameConfiguration" xml:space="preserve">
+    <value>Configuración del juego</value>
+  </data>
+  <data name="ReinstallConfirmation" xml:space="preserve">
+    <value>¿Seguro? Se eliminarán todos los datos actuales y se instalarán de nuevo.</value>
+  </data>
+  <data name="PleaseFirstInstallTheDatabaseUpdatesOnTheSetupPage" xml:space="preserve">
+    <value>Primero instala las actualizaciones de la base de datos en la página de instalación.</value>
+  </data>
+  <data name="InstalledOn" xml:space="preserve">
+    <value>Instalada el {0}.</value>
+  </data>
+  <data name="NoConfigurationDataUpdateAvailable" xml:space="preserve">
+    <value>No hay actualizaciones de los datos de configuración.</value>
+  </data>
+  <data name="NewConfigurationUpdatesAvailable" xml:space="preserve">
+    <value>Hay nuevas actualizaciones de los datos de configuración. Puedes elegir cuáles se aplican a tu configuración.</value>
+  </data>
+  <data name="MandatoryUpdatesAreAlwaysAppliedAndCannotBeDeselected" xml:space="preserve">
+    <value>Las actualizaciones obligatorias siempre se aplican y no se pueden desmarcar.</value>
+  </data>
+  <data name="TheUpdatesRequireARestartOfTheServerProcessToTakeEffect" xml:space="preserve">
+    <value>Las actualizaciones tienen efecto después de reiniciar el proceso del servidor.</value>
+  </data>
+  <data name="Updating" xml:space="preserve">
+    <value>Actualizando...</value>
+  </data>
+  <data name="ApplyingUpdates" xml:space="preserve">
+    <value>Aplicando actualizaciones ...</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>¡La actualización falló!</value>
+  </data>
+  <data name="ApplySelectedUpdates" xml:space="preserve">
+    <value>Aplicar las actualizaciones seleccionadas</value>
+  </data>
+  <data name="PatchVersion" xml:space="preserve">
+    <value>Versión del parche</value>
+  </data>
+  <data name="MajorVersion" xml:space="preserve">
+    <value>Mayor</value>
+  </data>
+  <data name="PatchAddress" xml:space="preserve">
+    <value>Dirección del parche</value>
+  </data>
+  <data name="Seconds" xml:space="preserve">
+    <value>segundos</value>
+  </data>
+  <data name="MinorVersion" xml:space="preserve">
+    <value>Menor</value>
+  </data>
+  <data name="Patch" xml:space="preserve">
+    <value>Parche</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="InstallingPleaseWait" xml:space="preserve">
+    <value>Instalando, espera un momento ...</value>
+  </data>
+  <data name="PleaseRestartTheConnectAndGameServerContainers" xml:space="preserve">
+    <value>Reinicia los contenedores del servidor central y de los servidores de juego.</value>
+  </data>
+  <data name="FinishedHaveFun" xml:space="preserve">
+    <value>¡Listo! Que te diviertas :)</value>
+  </data>
+  <data name="FirstCloseAllConnectionsToTheServer" xml:space="preserve">
+    <value>Primero cierra todas las conexiones con el servidor.</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="SelectTheGameVersion" xml:space="preserve">
+    <value>Elige la versión del juego</value>
+  </data>
+  <data name="HowManyGameServersQuestion" xml:space="preserve">
+    <value>¿Cuántos servidores de juego quieres?</value>
+  </data>
+  <data name="TestAccountsQuestion" xml:space="preserve">
+    <value>¿Quieres cuentas de prueba?</value>
+  </data>
+  <data name="YesCreateTestAccounts" xml:space="preserve">
+    <value>Sí, crear cuentas de prueba</value>
+  </data>
+  <data name="StartInstall" xml:space="preserve">
+    <value>Iniciar instalación</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Sí</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="Start" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="RemoveServer" xml:space="preserve">
+    <value>Eliminar servidor</value>
+  </data>
+  <data name="ServerDeleteProceedQuestion" xml:space="preserve">
+    <value>El servidor se eliminará de la base de datos. ¿Seguro que quieres continuar?</value>
+  </data>
+  <data name="ServerControl" xml:space="preserve">
+    <value>Control del servidor</value>
+  </data>
+  <data name="TotalPlayers" xml:space="preserve">
+    <value>Total de jugadores</value>
+  </data>
+  <data name="SocketNumber" xml:space="preserve">
+    <value>Socket {0}</value>
+  </data>
+  <data name="Action" xml:space="preserve">
+    <value>Acción</value>
+  </data>
+  <data name="GameServerCount" xml:space="preserve">
+    <value>Cantidad de servidores de juego</value>
+  </data>
+  <data name="JsonBackup" xml:space="preserve">
+    <value>Copia de seguridad JSON (¡lenta!)</value>
+  </data>
+  <data name="ExportJsonBackup" xml:space="preserve">
+    <value>Exportar copia de seguridad JSON</value>
+  </data>
+  <data name="ImportJsonBackup" xml:space="preserve">
+    <value>Importar copia de seguridad JSON</value>
+  </data>
+  <data name="ImportingBackupPleaseWait" xml:space="preserve">
+    <value>Importando la copia de seguridad, espera un momento ...</value>
+  </data>
+  <data name="BackupImportSucceeded" xml:space="preserve">
+    <value>Se importó la copia de seguridad. Reinicia el proceso del servidor para aplicar los cambios.</value>
+  </data>
+  <data name="BackupImportFailed" xml:space="preserve">
+    <value>No se pudo importar la copia de seguridad.</value>
+  </data>
+  <data name="SelectZipFileToRestore" xml:space="preserve">
+    <value>Elige un archivo .zip de copia de seguridad para restaurarlo</value>
+  </data>
+  <data name="SelectedFileIsNoBackup" xml:space="preserve">
+    <value>El archivo elegido no es una copia de seguridad. La base de datos no se modificó.</value>
+  </data>
+  <data name="DatabaseSnapshot" xml:space="preserve">
+    <value>Instantánea de la base de datos</value>
+  </data>
+  <data name="DatabaseSnapshotDescription" xml:space="preserve">
+    <value>Una instantánea contiene todos los datos de la base de datos y se crea y restaura mucho más rápido. Se puede restaurar con esta versión del servidor o una más nueva, que aplica sus actualizaciones de la base de datos a los datos restaurados. Para pasar los datos a una versión más antigua, usa la copia de seguridad de arriba.</value>
+  </data>
+  <data name="ExportSnapshot" xml:space="preserve">
+    <value>Exportar instantánea</value>
+  </data>
+  <data name="SelectZipFileToRestoreSnapshot" xml:space="preserve">
+    <value>Elige un archivo .zip de instantánea para restaurarlo</value>
+  </data>
+  <data name="IncludeAccounts" xml:space="preserve">
+    <value>Incluir las cuentas (tarda más)</value>
+  </data>
+  <data name="Character" xml:space="preserve">
+    <value>Personaje</value>
+  </data>
+  <data name="StartedAt" xml:space="preserve">
+    <value>Iniciado</value>
+  </data>
+  <data name="ActiveOfflinePlayer" xml:space="preserve">
+    <value>Jugador offline activo</value>
+  </data>
+  <data name="CouldNotFindToDelete" xml:space="preserve">
+    <value>No se encontró '{0}' para eliminarlo.</value>
+  </data>
+  <data name="DeleteFailedReferenced" xml:space="preserve">
+    <value>No se pudo eliminar '{0}', probablemente porque otro objeto hace referencia a él. Consulta los detalles en el registro</value>
+  </data>
+  <data name="CreatedSuccessfully" xml:space="preserve">
+    <value>El nuevo objeto se creó correctamente.</value>
+  </data>
+  <data name="ShowEntryForm" xml:space="preserve">
+    <value>Mostrar formulario</value>
+  </data>
+  <data name="HideEntryForm" xml:space="preserve">
+    <value>Ocultar formulario</value>
+  </data>
+  <data name="AllGameServers" xml:space="preserve">
+    <value>Todos los servidores de juego</value>
+  </data>
+  <data name="GlobalMessage" xml:space="preserve">
+    <value>Mensaje global</value>
+  </data>
+  <data name="GlobalMessageNoTarget" xml:space="preserve">
+    <value>No hay ningún servidor de juego en ejecución al que enviar el mensaje.</value>
+  </data>
+  <data name="GlobalMessageSendFailed" xml:space="preserve">
+    <value>No se pudo enviar el mensaje a {0}: {1}</value>
+  </data>
+  <data name="GlobalMessageSent" xml:space="preserve">
+    <value>Mensaje enviado.</value>
+  </data>
+  <data name="MessagePlaceholder" xml:space="preserve">
+    <value>Escribe un mensaje...</value>
+  </data>
+  <data name="MessageType" xml:space="preserve">
+    <value>Tipo de mensaje</value>
+  </data>
+  <data name="MessageTypeGolden" xml:space="preserve">
+    <value>Dorado (centro)</value>
+  </data>
+  <data name="MessageTypeBlue" xml:space="preserve">
+    <value>Azul (sistema)</value>
+  </data>
+  <data name="MessageTypeSlide" xml:space="preserve">
+    <value>Deslizante (banda superior)</value>
+  </data>
+  <data name="OnlineCount" xml:space="preserve">
+    <value>{0} en línea</value>
+  </data>
+  <data name="Send" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Destino</value>
+  </data>
+  <data name="LogViewer" xml:space="preserve">
+    <value>Visor de registros</value>
+  </data>
+  <data name="Live" xml:space="preserve">
+    <value>En vivo</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="FilterLogEntries" xml:space="preserve">
+    <value>Filtrar entradas del registro...</value>
+  </data>
+  <data name="NoLogEntriesFound" xml:space="preserve">
+    <value>No se encontraron entradas en el registro.</value>
+  </data>
+  <data name="NoLogEntriesMatchFilter" xml:space="preserve">
+    <value>Ninguna entrada del registro coincide con el filtro.</value>
+  </data>
+  <data name="ShowingXOfYLines" xml:space="preserve">
+    <value>Se muestran {0} de {1} líneas (cargadas las últimas {2} líneas).</value>
+  </data>
+  <data name="ScrollToBottom" xml:space="preserve">
+    <value>Ir al final</value>
+  </data>
+  <data name="ReloadFileList" xml:space="preserve">
+    <value>Recargar lista de archivos</value>
+  </data>
+  <data name="DownloadFile" xml:space="preserve">
+    <value>Descargar archivo</value>
+  </data>
+  <data name="ChatCommands" xml:space="preserve">
+    <value>Comandos de chat</value>
+  </data>
+  <data name="CommandColumn" xml:space="preserve">
+    <value>Comando</value>
+  </data>
+  <data name="CommandDescription" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="CommandUsage" xml:space="preserve">
+    <value>Uso</value>
+  </data>
+  <data name="MinimumCharacterStatus" xml:space="preserve">
+    <value>Estado necesario</value>
+  </data>
+  <data name="NoParameters" xml:space="preserve">
+    <value>Este comando no tiene parámetros.</value>
+  </data>
+  <data name="ParameterName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="ParameterShortName" xml:space="preserve">
+    <value>Nombre corto</value>
+  </data>
+  <data name="ParameterType" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="ParameterValidValues" xml:space="preserve">
+    <value>Valores válidos</value>
+  </data>
+  <data name="ParametersOf" xml:space="preserve">
+    <value>Parámetros de {0}</value>
+  </data>
+  <data name="Required" xml:space="preserve">
+    <value>Obligatorio</value>
+  </data>
+  <data name="Login" xml:space="preserve">
+    <value>Entrar</value>
+  </data>
+  <data name="Logout" xml:space="preserve">
+    <value>Cerrar sesión</value>
+  </data>
+  <data name="LoginName" xml:space="preserve">
+    <value>Nombre de usuario</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Contraseña</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Iniciar sesión</value>
+  </data>
+  <data name="SignedInAs" xml:space="preserve">
+    <value>Sesión iniciada como</value>
+  </data>
+  <data name="RememberMe" xml:space="preserve">
+    <value>Mantener la sesión iniciada</value>
+  </data>
+  <data name="InvalidCredentials" xml:space="preserve">
+    <value>El nombre de usuario o la contraseña no son correctos.</value>
+  </data>
+  <data name="AccountLockedOut" xml:space="preserve">
+    <value>Demasiados intentos fallidos. Inténtalo de nuevo más tarde.</value>
+  </data>
+  <data name="TwoFactorTitle" xml:space="preserve">
+    <value>Autenticación de dos factores</value>
+  </data>
+  <data name="TwoFactorPrompt" xml:space="preserve">
+    <value>Escribe el código de tu aplicación de autenticación.</value>
+  </data>
+  <data name="AuthenticatorCode" xml:space="preserve">
+    <value>Código de autenticación</value>
+  </data>
+  <data name="RecoveryCode" xml:space="preserve">
+    <value>Código de recuperación</value>
+  </data>
+  <data name="UseRecoveryCode" xml:space="preserve">
+    <value>Usar un código de recuperación</value>
+  </data>
+  <data name="UseAuthenticatorCode" xml:space="preserve">
+    <value>Usar un código de autenticación</value>
+  </data>
+  <data name="InvalidTwoFactorCode" xml:space="preserve">
+    <value>El código no es válido.</value>
+  </data>
+  <data name="Verify" xml:space="preserve">
+    <value>Verificar</value>
+  </data>
+  <data name="AccessDenied" xml:space="preserve">
+    <value>Acceso denegado</value>
+  </data>
+  <data name="AccessDeniedDescription" xml:space="preserve">
+    <value>Tu cuenta no tiene permiso para abrir esta página.</value>
+  </data>
+  <data name="ChangeNotPermitted" xml:space="preserve">
+    <value>Tu cuenta no tiene permiso para hacer este cambio.</value>
+  </data>
+  <data name="AccountSecurity" xml:space="preserve">
+    <value>Seguridad de la cuenta</value>
+  </data>
+  <data name="TwoFactorAuthentication" xml:space="preserve">
+    <value>Autenticación de dos factores</value>
+  </data>
+  <data name="TwoFactorEnabled" xml:space="preserve">
+    <value>La autenticación de dos factores está activada.</value>
+  </data>
+  <data name="TwoFactorDisabled" xml:space="preserve">
+    <value>La autenticación de dos factores todavía no está configurada.</value>
+  </data>
+  <data name="SetUpAuthenticator" xml:space="preserve">
+    <value>Configurar aplicación de autenticación</value>
+  </data>
+  <data name="DisableTwoFactor" xml:space="preserve">
+    <value>Desactivar la autenticación de dos factores</value>
+  </data>
+  <data name="ScanQrCode" xml:space="preserve">
+    <value>Escanea este código QR con tu aplicación de autenticación, por ejemplo Microsoft Authenticator.</value>
+  </data>
+  <data name="ManualKeyHint" xml:space="preserve">
+    <value>¿No puedes escanearlo? Escribe esta clave a mano:</value>
+  </data>
+  <data name="ConfirmSetupHint" xml:space="preserve">
+    <value>Para terminar, escribe el código que muestra ahora tu aplicación.</value>
+  </data>
+  <data name="RecoveryCodes" xml:space="preserve">
+    <value>Códigos de recuperación</value>
+  </data>
+  <data name="RecoveryCodesHint" xml:space="preserve">
+    <value>Guarda estos códigos en un lugar seguro. Cada uno sirve una vez para iniciar sesión cuando no tengas tu aplicación de autenticación. Solo se muestran ahora.</value>
+  </data>
+  <data name="RemainingRecoveryCodes" xml:space="preserve">
+    <value>Códigos de recuperación restantes</value>
+  </data>
+  <data name="GenerateNewRecoveryCodes" xml:space="preserve">
+    <value>Generar nuevos códigos de recuperación</value>
+  </data>
+  <data name="TwoFactorRequiredTitle" xml:space="preserve">
+    <value>La autenticación de dos factores es obligatoria</value>
+  </data>
+  <data name="TwoFactorRequiredDescription" xml:space="preserve">
+    <value>La configuración del servidor exige un segundo factor a todos los usuarios del panel de administración. Configura tu aplicación de autenticación para continuar.</value>
+  </data>
+  <data name="Roles" xml:space="preserve">
+    <value>Roles</value>
+  </data>
+  <data name="Role" xml:space="preserve">
+    <value>Rol</value>
+  </data>
+  <data name="TwoFactor" xml:space="preserve">
+    <value>Segundo factor</value>
+  </data>
+  <data name="LastLogin" xml:space="preserve">
+    <value>Último inicio de sesión</value>
+  </data>
+  <data name="Enabled" xml:space="preserve">
+    <value>Activado</value>
+  </data>
+  <data name="Disabled" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="NoAdminUserWarning" xml:space="preserve">
+    <value>Todavía no existe ningún usuario del panel de administración, así que ahora se puede entrar sin iniciar sesión. Crea el primer usuario en cuanto la base de datos esté instalada, o configura un usuario inicial.</value>
+  </data>
+  <data name="CreateFirstUser" xml:space="preserve">
+    <value>Crear el primer usuario</value>
+  </data>
+  <data name="UserCreated" xml:space="preserve">
+    <value>Se creó el usuario.</value>
+  </data>
+  <data name="UserDeleted" xml:space="preserve">
+    <value>Se eliminó el usuario.</value>
+  </data>
+  <data name="PasswordChanged" xml:space="preserve">
+    <value>Se cambió la contraseña.</value>
+  </data>
+  <data name="TwoFactorResetForUser" xml:space="preserve">
+    <value>Se restableció el segundo factor del usuario.</value>
+  </data>
+  <data name="ResetTwoFactor" xml:space="preserve">
+    <value>Restablecer el segundo factor</value>
+  </data>
+  <data name="CannotDeleteLastUser" xml:space="preserve">
+    <value>No se puede eliminar el último usuario que queda.</value>
+  </data>
+  <data name="CannotModifyBootstrapUser" xml:space="preserve">
+    <value>El usuario inicial se define en la configuración y no se puede cambiar aquí.</value>
+  </data>
+  <data name="ApiKeys" xml:space="preserve">
+    <value>Claves de API</value>
+  </data>
+  <data name="ApiKeysDescription" xml:space="preserve">
+    <value>Las aplicaciones externas, como un launcher del juego o un sitio web, se identifican con una de estas claves en la API pública, en /api. Dale a cada aplicación su propia clave para poder revocarla por separado.</value>
+  </data>
+  <data name="ApiKeyName" xml:space="preserve">
+    <value>Aplicación</value>
+  </data>
+  <data name="ApiKeyPrefix" xml:space="preserve">
+    <value>Clave</value>
+  </data>
+  <data name="CreateApiKey" xml:space="preserve">
+    <value>Crear clave de API</value>
+  </data>
+  <data name="DeleteApiKey" xml:space="preserve">
+    <value>Eliminar clave de API</value>
+  </data>
+  <data name="DeleteApiKeyQuestion" xml:space="preserve">
+    <value>¿Seguro que quieres eliminar la clave de API de '{0}'? La aplicación que la usa deja de funcionar de inmediato.</value>
+  </data>
+  <data name="ApiKeyCreated" xml:space="preserve">
+    <value>Se creó la clave de API.</value>
+  </data>
+  <data name="ApiKeyDeleted" xml:space="preserve">
+    <value>Se eliminó la clave de API.</value>
+  </data>
+  <data name="ApiKeyEnabled" xml:space="preserve">
+    <value>Se activó la clave de API.</value>
+  </data>
+  <data name="ApiKeyDisabled" xml:space="preserve">
+    <value>Se desactivó la clave de API.</value>
+  </data>
+  <data name="ApiKeyShownOnce" xml:space="preserve">
+    <value>Copia esta clave ahora</value>
+  </data>
+  <data name="ApiKeyShownOnceDescription" xml:space="preserve">
+    <value>Solo se guarda el hash de la clave, así que esta es la única vez que se muestra. Si se pierde, elimina la clave y crea una nueva.</value>
+  </data>
+  <data name="ApiKeyNeedsAUser" xml:space="preserve">
+    <value>Crea el primer usuario del panel de administración antes que una clave de API: hasta entonces, cualquiera que llegue al panel podría crear una clave, y seguiría funcionando después.</value>
+  </data>
+  <data name="ApiKeyCreatedBeforeFirstUser" xml:space="preserve">
+    <value>Creada antes del primer usuario</value>
+  </data>
+  <data name="ApiKeysCreatedBeforeFirstUserHint" xml:space="preserve">
+    <value>Las claves marcadas con “Creada antes del primer usuario” se crearon cuando el panel de administración no tenía usuarios y cualquiera que llegara a él podía crear claves. Se desactivaron una vez. Activa una clave así solo si la creaste tú; es mejor reemplazarla: crea una clave nueva, ponla en la aplicación y elimina la antigua.</value>
+  </data>
+  <data name="ApiKeysOfSetupModeDisabled" xml:space="preserve">
+    <value>Se desactivaron {0} clave(s) de API: se crearon cuando el panel de administración no tenía usuarios y cualquiera que llegara a él podía crear claves. En la página de claves de API, activa solo las claves que creaste tú.</value>
+  </data>
+  <data name="NoApiKeys" xml:space="preserve">
+    <value>Todavía no se creó ninguna clave de API.</value>
+  </data>
+  <data name="Enable" xml:space="preserve">
+    <value>Activar</value>
+  </data>
+  <data name="Disable" xml:space="preserve">
+    <value>Desactivar</value>
+  </data>
+  <data name="CopyToClipboard" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="CopiedToClipboard" xml:space="preserve">
+    <value>La clave de API se copió al portapapeles.</value>
+  </data>
+  <data name="CopyToClipboardFailed" xml:space="preserve">
+    <value>No se pudo copiar la clave de API. Selecciónala y cópiala a mano.</value>
+  </data>
+  <data name="NetworkAnalyzer" xml:space="preserve">
+    <value>Analizador de red</value>
+  </data>
+  <data name="ChatServer" xml:space="preserve">
+    <value>Servidor de chat</value>
+  </data>
+  <data name="Connections" xml:space="preserve">
+    <value>Conexiones</value>
+  </data>
+  <data name="NoConnectionsFound" xml:space="preserve">
+    <value>No se encontraron conexiones.</value>
+  </data>
+  <data name="SelectAConnection" xml:space="preserve">
+    <value>Elige una conexión para ver su tráfico de red.</value>
+  </data>
+  <data name="NetworkAnalyzerNotAvailable" xml:space="preserve">
+    <value>El analizador de red solo está disponible en la instalación todo en uno, porque necesita que los servidores estén en el mismo proceso.</value>
+  </data>
+  <data name="CapturedPackets" xml:space="preserve">
+    <value>Paquetes capturados</value>
+  </data>
+  <data name="Timestamp" xml:space="preserve">
+    <value>Marca de tiempo</value>
+  </data>
+  <data name="Direction" xml:space="preserve">
+    <value>Dirección</value>
+  </data>
+  <data name="PacketCode" xml:space="preserve">
+    <value>Código</value>
+  </data>
+  <data name="PacketMessage" xml:space="preserve">
+    <value>Mensaje</value>
+  </data>
+  <data name="PacketDetails" xml:space="preserve">
+    <value>Detalles del paquete</value>
+  </data>
+  <data name="ExtractedInformation" xml:space="preserve">
+    <value>Información extraída</value>
+  </data>
+  <data name="RawData" xml:space="preserve">
+    <value>Datos sin procesar</value>
+  </data>
+  <data name="ClearPackets" xml:space="preserve">
+    <value>Limpiar</value>
+  </data>
+  <data name="ToServer" xml:space="preserve">
+    <value>Al servidor</value>
+  </data>
+  <data name="ToClient" xml:space="preserve">
+    <value>Al cliente</value>
+  </data>
+  <data name="FilterPackets" xml:space="preserve">
+    <value>Filtrar por código o mensaje</value>
+  </data>
+  <data name="NoPacketsCaptured" xml:space="preserve">
+    <value>Todavía no se capturaron paquetes.</value>
+  </data>
+  <data name="SelectAPacket" xml:space="preserve">
+    <value>Elige un paquete para ver su contenido.</value>
+  </data>
+  <data name="FollowNewPackets" xml:space="preserve">
+    <value>Seguir</value>
+  </data>
+  <data name="AnalyzeTraffic" xml:space="preserve">
+    <value>Analizar el tráfico de red</value>
+  </data>
+  <data name="ConnectionNotFound" xml:space="preserve">
+    <value>La conexión solicitada no está disponible (o ya no lo está). Elige una de las conexiones de la lista.</value>
+  </data>
+  <data name="FollowNewPacketsHint" xml:space="preserve">
+    <value>Muestra los paquetes más nuevos y se desplaza hasta ellos. Se desactiva mientras te desplazas hacia arriba, para que la vista no se mueva.</value>
+  </data>
+  <data name="CastleSiege" xml:space="preserve">
+    <value>Castle Siege</value>
+  </data>
+  <data name="CastleSiegeAllInOneHint" xml:space="preserve">
+    <value>La administración de Castle Siege solo está disponible cuando el panel de administración y un servidor de juego se ejecutan en el mismo proceso.</value>
+  </data>
+  <data name="CastleSiegeManualRefreshHint" xml:space="preserve">
+    <value>La página muestra una instantánea. Usa Actualizar para cargar el estado actual de Castle Siege.</value>
+  </data>
+  <data name="CastleSiegeStatus" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="CastleSiegeState" xml:space="preserve">
+    <value>Fase</value>
+  </data>
+  <data name="CastleSiegeStartedUtc" xml:space="preserve">
+    <value>Inicio (UTC)</value>
+  </data>
+  <data name="CastleSiegeEndsUtc" xml:space="preserve">
+    <value>Fin (UTC)</value>
+  </data>
+  <data name="CastleSiegeOwner" xml:space="preserve">
+    <value>Dueño</value>
+  </data>
+  <data name="CastleSiegeUnoccupied" xml:space="preserve">
+    <value>Sin dueño</value>
+  </data>
+  <data name="CastleSiegeRegistrations" xml:space="preserve">
+    <value>Inscripciones</value>
+  </data>
+  <data name="CastleSiegeEconomy" xml:space="preserve">
+    <value>Economía</value>
+  </data>
+  <data name="CastleSiegeChaosMachineTax" xml:space="preserve">
+    <value>Impuesto de la Chaos Machine</value>
+  </data>
+  <data name="CastleSiegePersonalStoreTax" xml:space="preserve">
+    <value>Impuesto de tiendas personales</value>
+  </data>
+  <data name="CastleSiegeLandOfTrialsFee" xml:space="preserve">
+    <value>Tarifa de la Tierra de las Pruebas</value>
+  </data>
+  <data name="CastleSiegeTribute" xml:space="preserve">
+    <value>Tributo</value>
+  </data>
+  <data name="CastleSiegeStateAndOwner" xml:space="preserve">
+    <value>Fase y dueño</value>
+  </data>
+  <data name="CastleSiegeForceState" xml:space="preserve">
+    <value>Forzar fase</value>
+  </data>
+  <data name="CastleSiegeForce" xml:space="preserve">
+    <value>Forzar</value>
+  </data>
+  <data name="CastleSiegeForceStateHint" xml:space="preserve">
+    <value>El cambio se procesa en el próximo ciclo del temporizador de Castle Siege.</value>
+  </data>
+  <data name="CastleSiegeChangeOwner" xml:space="preserve">
+    <value>Cambiar dueño</value>
+  </data>
+  <data name="CastleSiegeGuildName" xml:space="preserve">
+    <value>Nombre de la guild</value>
+  </data>
+  <data name="CastleSiegeChangeOwnerHint" xml:space="preserve">
+    <value>Al cambiar el dueño comienza un nuevo mandato y se borran los impuestos, el tributo y el acceso a la Tierra de las Pruebas anteriores.</value>
+  </data>
+  <data name="CastleSiegeResetCycle" xml:space="preserve">
+    <value>Borrar inscripciones y volver a Idle1</value>
+  </data>
+  <data name="CastleSiegeTaxesAndTribute" xml:space="preserve">
+    <value>Impuestos y tributo</value>
+  </data>
+  <data name="CastleSiegeChaosTaxPercent" xml:space="preserve">
+    <value>Impuesto de Chaos (%)</value>
+  </data>
+  <data name="CastleSiegeStoreTaxPercent" xml:space="preserve">
+    <value>Impuesto de tiendas (%)</value>
+  </data>
+  <data name="CastleSiegeHuntFee" xml:space="preserve">
+    <value>Tarifa de caza</value>
+  </data>
+  <data name="CastleSiegeSaveTaxes" xml:space="preserve">
+    <value>Guardar impuestos</value>
+  </data>
+  <data name="CastleSiegeClearTribute" xml:space="preserve">
+    <value>Borrar tributo</value>
+  </data>
+  <data name="CastleSiegeRegisteredGuilds" xml:space="preserve">
+    <value>Guilds inscritas</value>
+  </data>
+  <data name="CastleSiegeNoRegisteredGuilds" xml:space="preserve">
+    <value>No hay guilds inscritas.</value>
+  </data>
+  <data name="CastleSiegeName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="CastleSiegeGuildDeleted" xml:space="preserve">
+    <value>Guild eliminada</value>
+  </data>
+  <data name="CastleSiegeMarks" xml:space="preserve">
+    <value>Marcas</value>
+  </data>
+  <data name="CastleSiegeRegistrationOrder" xml:space="preserve">
+    <value>Orden de inscripción</value>
+  </data>
+  <data name="CastleSiegeNpcStatus" xml:space="preserve">
+    <value>Estado de los NPC</value>
+  </data>
+  <data name="CastleSiegeMonster" xml:space="preserve">
+    <value>Monstruo</value>
+  </data>
+  <data name="CastleSiegeInstance" xml:space="preserve">
+    <value>Instancia</value>
+  </data>
+  <data name="CastleSiegeDefense" xml:space="preserve">
+    <value>Defensa</value>
+  </data>
+  <data name="CastleSiegeRegeneration" xml:space="preserve">
+    <value>Regeneración</value>
+  </data>
+  <data name="CastleSiegeLife" xml:space="preserve">
+    <value>Vida</value>
+  </data>
+  <data name="CastleSiegeHitPoints" xml:space="preserve">
+    <value>HP</value>
+  </data>
+  <data name="CastleSiegeAlive" xml:space="preserve">
+    <value>Vivo</value>
+  </data>
+  <data name="CastleSiegePersistent" xml:space="preserve">
+    <value>Persistente</value>
+  </data>
+  <data name="CastleSiegeConfirmOwnerTitle" xml:space="preserve">
+    <value>¿Cambiar el dueño de Castle Siege?</value>
+  </data>
+  <data name="CastleSiegeConfirmOwner" xml:space="preserve">
+    <value>¿Asignar el castillo a '{0}'? Se borran los impuestos, el tributo y el acceso a la Tierra de las Pruebas anteriores.</value>
+  </data>
+  <data name="CastleSiegeConfirmResetTitle" xml:space="preserve">
+    <value>¿Reiniciar el ciclo de Castle Siege?</value>
+  </data>
+  <data name="CastleSiegeConfirmReset" xml:space="preserve">
+    <value>¿Borrar todas las inscripciones y guilds seleccionadas, quitar los NPC de Castle Siege y programar Idle1?</value>
+  </data>
+  <data name="CastleSiegeConfirmClearTributeTitle" xml:space="preserve">
+    <value>¿Borrar el tributo de Castle Siege?</value>
+  </data>
+  <data name="CastleSiegeConfirmClearTribute" xml:space="preserve">
+    <value>¿Borrar definitivamente todo el tributo acumulado de Castle Siege?</value>
+  </data>
+  <data name="CastleSiegeConfirmRemoveRegistrationTitle" xml:space="preserve">
+    <value>¿Quitar la inscripción de la guild?</value>
+  </data>
+  <data name="CastleSiegeConfirmRemoveRegistration" xml:space="preserve">
+    <value>¿Quitar la inscripción de '{0}' en Castle Siege?</value>
+  </data>
+  <data name="CastleSiegeStateScheduled" xml:space="preserve">
+    <value>Se programó el cambio de fase de Castle Siege.</value>
+  </data>
+  <data name="CastleSiegeOwnerUpdated" xml:space="preserve">
+    <value>Se cambió el dueño de Castle Siege.</value>
+  </data>
+  <data name="CastleSiegeCycleReset" xml:space="preserve">
+    <value>Se borraron las inscripciones de Castle Siege y se programó Idle1.</value>
+  </data>
+  <data name="CastleSiegeTaxesUpdated" xml:space="preserve">
+    <value>Se cambiaron los impuestos de Castle Siege.</value>
+  </data>
+  <data name="CastleSiegeTributeCleared" xml:space="preserve">
+    <value>Se borró el tributo de Castle Siege.</value>
+  </data>
+  <data name="CastleSiegeRegistrationRemoved" xml:space="preserve">
+    <value>Se quitó la inscripción de la guild.</value>
+  </data>
+  <data name="CastleSiegeErrorInvalidState" xml:space="preserve">
+    <value>La fase de Castle Siege elegida no es válida.</value>
+  </data>
+  <data name="CastleSiegeErrorNotInitialized" xml:space="preserve">
+    <value>Castle Siege no está inicializado en este servidor de juego.</value>
+  </data>
+  <data name="CastleSiegeErrorGuildNameRequired" xml:space="preserve">
+    <value>Escribe el nombre de una guild.</value>
+  </data>
+  <data name="CastleSiegeErrorGameServerContextRequired" xml:space="preserve">
+    <value>Para cambiar el dueño se necesita el contexto de un servidor de juego.</value>
+  </data>
+  <data name="CastleSiegeErrorGuildNotFound" xml:space="preserve">
+    <value>No se encontró la guild.</value>
+  </data>
+  <data name="CastleSiegeErrorOwnerChangeDuringBattle" xml:space="preserve">
+    <value>No se puede cambiar el dueño mientras se libra la batalla del asedio.</value>
+  </data>
+  <data name="CastleSiegeErrorResetDuringActiveSiege" xml:space="preserve">
+    <value>No se puede reiniciar el ciclo de Castle Siege durante la preparación, la batalla o el procesamiento del resultado.</value>
+  </data>
+  <data name="CastleSiegeErrorTaxOutOfRange" xml:space="preserve">
+    <value>Uno o más impuestos están fuera del rango permitido.</value>
+  </data>
+  <data name="CastleSiegeErrorTaxChangeDuringBattle" xml:space="preserve">
+    <value>No se pueden cambiar los impuestos mientras se libra la batalla del asedio.</value>
+  </data>
+  <data name="CastleSiegeErrorTributeClearDuringBattle" xml:space="preserve">
+    <value>No se puede borrar el tributo mientras se libra la batalla del asedio.</value>
+  </data>
+  <data name="CastleSiegeErrorRegistrationChangeOutsideRegistration" xml:space="preserve">
+    <value>Las inscripciones de guilds solo se pueden cambiar durante una fase de inscripción.</value>
+  </data>
+  <data name="CastleSiegeErrorRegistrationMissing" xml:space="preserve">
+    <value>La inscripción ya no existe.</value>
+  </data>
+  <data name="CastleSiegeErrorGameServerUnavailable" xml:space="preserve">
+    <value>El servidor de juego elegido ya no está disponible.</value>
+  </data>
+  <data name="CastleSiegeErrorAllInOneDeploymentRequired" xml:space="preserve">
+    <value>La administración de Castle Siege requiere una instalación todo en uno del servidor de juego.</value>
+  </data>
+  <data name="CastleSiegeErrorPlugInInactive" xml:space="preserve">
+    <value>El plugin de Castle Siege no está activo en este servidor de juego.</value>
+  </data>
+  <data name="CastleSiegeErrorUnexpected" xml:space="preserve">
+    <value>La operación de Castle Siege falló de forma inesperada. Consulta los detalles en el registro del servidor.</value>
+  </data>
+  <data name="ArchivedSessions" xml:space="preserve">
+    <value>Sesiones archivadas</value>
+  </data>
+  <data name="NoArchivedSessions" xml:space="preserve">
+    <value>No hay sesiones archivadas.</value>
+  </data>
+  <data name="ArchivedSession" xml:space="preserve">
+    <value>Archivo</value>
+  </data>
+  <data name="SessionIsRunning" xml:space="preserve">
+    <value>En curso</value>
+  </data>
+  <data name="ObserveAccount" xml:space="preserve">
+    <value>Observar</value>
+  </data>
+  <data name="ObserveAccountHint" xml:space="preserve">
+    <value>Archiva el tráfico de cada sesión de esta cuenta, hasta que se vuelva a desactivar.</value>
+  </data>
+  <data name="DeleteArchivedSession" xml:space="preserve">
+    <value>Eliminar la sesión archivada</value>
+  </data>
+  <data name="DeleteArchivedSessionQuestion" xml:space="preserve">
+    <value>Vas a eliminar la sesión archivada '{0}'. ¿Seguro?</value>
+  </data>
+  <data name="DownloadArchivedSession" xml:space="preserve">
+    <value>Descargar la sesión archivada</value>
+  </data>
+  <data name="Players" xml:space="preserve">
+    <value>Jugadores</value>
+  </data>
+  <data name="OffLevelPlayers" xml:space="preserve">
+    <value>Jugadores en leveo offline</value>
+  </data>
+  <data name="BotPlayers" xml:space="preserve">
+    <value>Bots</value>
+  </data>
+  <data name="Party" xml:space="preserve">
+    <value>Party</value>
+  </data>
+  <data name="CreateGameServer_ServerId" xml:space="preserve">
+    <value>ID del servidor</value>
+  </data>
+  <data name="CreateGameServer_Description" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="CreateGameServer_ExperienceRate" xml:space="preserve">
+    <value>Tasa de experiencia</value>
+  </data>
+  <data name="CreateGameServer_PvpEnabled" xml:space="preserve">
+    <value>Activar PvP</value>
+  </data>
+  <data name="CreateGameServer_ServerConfiguration" xml:space="preserve">
+    <value>Configuración del servidor</value>
+  </data>
+  <data name="CreateGameServer_Client" xml:space="preserve">
+    <value>Cliente</value>
+  </data>
+  <data name="CreateGameServer_NetworkPort" xml:space="preserve">
+    <value>Puerto de escucha</value>
+  </data>
+  <data name="CreateConnectServer_ServerId" xml:space="preserve">
+    <value>ID del servidor</value>
+  </data>
+  <data name="CreateConnectServer_Description" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="CreateConnectServer_Client" xml:space="preserve">
+    <value>Cliente</value>
+  </data>
+  <data name="CreateConnectServer_NetworkPort" xml:space="preserve">
+    <value>Puerto de escucha</value>
+  </data>
+  <data name="PageNotFound" xml:space="preserve">
+    <value>No encontrado</value>
+  </data>
+  <data name="PageNotFoundDescription" xml:space="preserve">
+    <value>El contenido que buscas no existe.</value>
+  </data>
+  <data name="PartySummary" xml:space="preserve">
+    <value>Party de {0}: {1} miembros</value>
+  </data>
+  <data name="DeletedSuccessfully" xml:space="preserve">
+    <value>Se eliminó '{0}' correctamente.</value>
+  </data>
+  <data name="InvalidCloneMethod" xml:space="preserve">
+    <value>El tipo '{0}' debe tener un método Clone que reciba '{1}' y devuelva '{0}'.</value>
+  </data>
+  <data name="ConfigurationEntryName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="LogReadError" xml:space="preserve">
+    <value>Error al leer el archivo de registro: {0}</value>
+  </data>
+  <data name="CouldNotSaveEntry" xml:space="preserve">
+    <value>No se pudo guardar la nueva entrada: {0}</value>
+  </data>
+  <data name="ConfirmDelete" xml:space="preserve">
+    <value>Confirmar eliminación</value>
+  </data>
+  <data name="ConfirmDeleteEntry" xml:space="preserve">
+    <value>Vas a eliminar '{0}'. ¿Seguro?</value>
+  </data>
+  <data name="CreateEntry" xml:space="preserve">
+    <value>Crear {0}</value>
+  </data>
+  <data name="DuplicateEntry" xml:space="preserve">
+    <value>Duplicar '{0}'</value>
+  </data>
+  <data name="ReconnectJoining" xml:space="preserve">
+    <value>Volviendo a conectar con el servidor...</value>
+  </data>
+  <data name="ReconnectRetryBefore" xml:space="preserve">
+    <value>No se pudo volver a conectar... nuevo intento en </value>
+  </data>
+  <data name="ReconnectRetryAfter" xml:space="preserve">
+    <value> segundos.</value>
+  </data>
+  <data name="ReconnectFailed" xml:space="preserve">
+    <value>No se pudo volver a conectar. Inténtalo de nuevo o recarga la página.</value>
+  </data>
+  <data name="ReconnectRetry" xml:space="preserve">
+    <value>Reintentar</value>
+  </data>
+  <data name="ReconnectPaused" xml:space="preserve">
+    <value>El servidor pausó la sesión.</value>
+  </data>
+  <data name="ReconnectResume" xml:space="preserve">
+    <value>Reanudar</value>
+  </data>
+  <data name="ReconnectResumeFailed" xml:space="preserve">
+    <value>No se pudo reanudar la sesión. Recarga la página.</value>
+  </data>
+  <data name="RoleAdministrator" xml:space="preserve">
+    <value>Administrador</value>
+  </data>
+  <data name="RoleOperator" xml:space="preserve">
+    <value>Operador</value>
+  </data>
+  <data name="RoleViewer" xml:space="preserve">
+    <value>Solo lectura</value>
+  </data>
+  <data name="RoleCashShop" xml:space="preserve">
+    <value>Solo monedas del Cash Shop</value>
+  </data>
+  <data name="RoleLoginTicket" xml:space="preserve">
+    <value>Solo tickets de inicio de sesión</value>
+  </data>
+  <data name="Guilds" xml:space="preserve">
+    <value>Guilds</value>
+  </data>
+  <data name="Guild" xml:space="preserve">
+    <value>Guild</value>
+  </data>
+  <data name="Alliance" xml:space="preserve">
+    <value>Alianza</value>
+  </data>
+  <data name="Members" xml:space="preserve">
+    <value>Miembros</value>
+  </data>
+  <data name="Score" xml:space="preserve">
+    <value>Puntuación</value>
+  </data>
+  <data name="Notice" xml:space="preserve">
+    <value>Aviso</value>
+  </data>
+  <data name="Position" xml:space="preserve">
+    <value>Posición</value>
+  </data>
+  <data name="CharacterClass" xml:space="preserve">
+    <value>Clase de personaje</value>
+  </data>
+  <data name="Level" xml:space="preserve">
+    <value>Nivel</value>
+  </data>
+  <data name="MasterLevel" xml:space="preserve">
+    <value>Master Level</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>Cuenta</value>
+  </data>
+  <data name="GuildNotFound" xml:space="preserve">
+    <value>No se encontró la guild. Es posible que se haya eliminado.</value>
+  </data>
+  <data name="EmptyValue" xml:space="preserve">
+    <value>—</value>
+  </data>
+  <data name="PartyBadgeTitle" xml:space="preserve">
+    <value>Party de {0}: {1} miembros</value>
+  </data>
+  <data name="AddChancePercent" xml:space="preserve">
+    <value>Probabilidad de agregarse (%)</value>
+  </data>
+  <data name="AddDropItemGroup" xml:space="preserve">
+    <value>Agregar grupo de drop</value>
+  </data>
+  <data name="AddDropsForItem" xml:space="preserve">
+    <value>Agregar drops de otro item (p. ej. una caja)</value>
+  </data>
+  <data name="AddDropsForMonster" xml:space="preserve">
+    <value>Agregar drops de otro monstruo</value>
+  </data>
+  <data name="AddsRandomly" xml:space="preserve">
+    <value>Se agrega al azar</value>
+  </data>
+  <data name="AreYouSure" xml:space="preserve">
+    <value>¿Seguro?</value>
+  </data>
+  <data name="AssignToAllMaps" xml:space="preserve">
+    <value>Asignar a todos los mapas</value>
+  </data>
+  <data name="AssignedMaps" xml:space="preserve">
+    <value>Mapas asignados</value>
+  </data>
+  <data name="ChanceHint" xml:space="preserve">
+    <value>La probabilidad de que se elija este grupo para un drop, de 0 a 100 %. Con un 100 %, el grupo siempre da un drop, además de los grupos basados en probabilidad.</value>
+  </data>
+  <data name="ChancePercent" xml:space="preserve">
+    <value>Probabilidad (%)</value>
+  </data>
+  <data name="DeleteDropItemGroupQuestion" xml:space="preserve">
+    <value>Vas a eliminar el grupo de drop '{0}'. ¿Seguro?</value>
+  </data>
+  <data name="Description" xml:space="preserve">
+    <value>Descripción</value>
+  </data>
+  <data name="DropEffect" xml:space="preserve">
+    <value>Efecto del drop</value>
+  </data>
+  <data name="DropItemGroupStillUsed" xml:space="preserve">
+    <value>No se puede eliminar el grupo de drop '{0}', porque todavía lo usan: {1}</value>
+  </data>
+  <data name="DropLevel" xml:space="preserve">
+    <value>Nivel de drop</value>
+  </data>
+  <data name="DropLevelHint" xml:space="preserve">
+    <value>El nivel de monstruo mínimo con el que el item puede caer al azar.</value>
+  </data>
+  <data name="DropsFromMonsters" xml:space="preserve">
+    <value>Cae de monstruos</value>
+  </data>
+  <data name="EditDetails" xml:space="preserve">
+    <value>Editar detalles</value>
+  </data>
+  <data name="ExcellentItemDropLevelDelta" xml:space="preserve">
+    <value>Diferencia de nivel para items Excellent</value>
+  </data>
+  <data name="ExcellentItemDropLevelDeltaHint" xml:space="preserve">
+    <value>Un monstruo debe superar al menos en esta cantidad de niveles el nivel de drop de un item para que pueda caer como item Excellent.</value>
+  </data>
+  <data name="GameMap" xml:space="preserve">
+    <value>Mapa</value>
+  </data>
+  <data name="GeneralDropSettings" xml:space="preserve">
+    <value>Ajustes generales</value>
+  </data>
+  <data name="GuaranteedDrops" xml:space="preserve">
+    <value>Drops garantizados</value>
+  </data>
+  <data name="Item" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="ItemBoxDrops" xml:space="preserve">
+    <value>Drops de cajas</value>
+  </data>
+  <data name="ItemBoxDropsDescription" xml:space="preserve">
+    <value>Define qué cae cuando un jugador tira un item como una caja (p. ej. Box of Luck, Box of Kundun). Se elige, según su probabilidad, uno de los grupos que corresponden al nivel del item de origen.</value>
+  </data>
+  <data name="ItemDropDurationSeconds" xml:space="preserve">
+    <value>Duración de los items en el suelo (segundos)</value>
+  </data>
+  <data name="ItemDrops" xml:space="preserve">
+    <value>Drops de items</value>
+  </data>
+  <data name="ItemDropsPageDescription" xml:space="preserve">
+    <value>Configura todos los drops de items en una sola página. Los cambios solo se aplican después de guardar.</value>
+  </data>
+  <data name="ItemLevel" xml:space="preserve">
+    <value>Nivel del item</value>
+  </data>
+  <data name="ItemLevelHint" xml:space="preserve">
+    <value>El nivel que recibe el item que cae. Si está vacío, en los items al azar depende del nivel del monstruo.</value>
+  </data>
+  <data name="ItemOption" xml:space="preserve">
+    <value>Opción de item</value>
+  </data>
+  <data name="ItemOptionDropChances" xml:space="preserve">
+    <value>Probabilidades de opciones de item</value>
+  </data>
+  <data name="ItemOptionDropChancesDescription" xml:space="preserve">
+    <value>Las probabilidades de que los items que caen reciban opciones al azar.</value>
+  </data>
+  <data name="ItemType" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="MapDropItemGroups" xml:space="preserve">
+    <value>Grupos de drop de mapas</value>
+  </data>
+  <data name="MapDropItemGroupsDescription" xml:space="preserve">
+    <value>Grupos de drop que valen para los monstruos de los mapas asignados. Los grupos que no están asignados a ningún mapa no dan drops.</value>
+  </data>
+  <data name="NotAssignedToAnyMap" xml:space="preserve">
+    <value>No asignado a ningún mapa</value>
+  </data>
+  <data name="MaximumDropLevel" xml:space="preserve">
+    <value>Nivel de drop máximo</value>
+  </data>
+  <data name="MaximumDropLevelHint" xml:space="preserve">
+    <value>El nivel de monstruo máximo con el que el item puede caer al azar. Si está vacío, no hay límite superior.</value>
+  </data>
+  <data name="MaximumItemLevel" xml:space="preserve">
+    <value>Nivel máx. del item</value>
+  </data>
+  <data name="MaximumItemOptionLevelDrop" xml:space="preserve">
+    <value>Nivel máximo de la opción de item</value>
+  </data>
+  <data name="MaximumItemOptionLevelDropHint" xml:space="preserve">
+    <value>El nivel máximo de la opción de item (p. ej. +4, +8, +12, +16) que puede recibir un item que cae.</value>
+  </data>
+  <data name="MaximumMonsterLevel" xml:space="preserve">
+    <value>Nivel máx. del monstruo</value>
+  </data>
+  <data name="MaximumOptionsPerItem" xml:space="preserve">
+    <value>Máximo de opciones por item</value>
+  </data>
+  <data name="MiniGameUsage" xml:space="preserve">
+    <value>Minijuego '{0}'</value>
+  </data>
+  <data name="MinimumItemLevel" xml:space="preserve">
+    <value>Nivel mín. del item</value>
+  </data>
+  <data name="MinimumMonsterLevel" xml:space="preserve">
+    <value>Nivel mín. del monstruo</value>
+  </data>
+  <data name="Money" xml:space="preserve">
+    <value>Zen</value>
+  </data>
+  <data name="MoneyAmount" xml:space="preserve">
+    <value>Cantidad de zen</value>
+  </data>
+  <data name="MonsterDrops" xml:space="preserve">
+    <value>Drops de monstruos</value>
+  </data>
+  <data name="MonsterDropsDescription" xml:space="preserve">
+    <value>Grupos de drop de monstruos concretos. Se tienen en cuenta, además de los grupos de drop del mapa, cuando muere el monstruo.</value>
+  </data>
+  <data name="NewDropItemGroup" xml:space="preserve">
+    <value>Nuevo grupo de drop</value>
+  </data>
+  <data name="NewDropItemGroupOf" xml:space="preserve">
+    <value>Drop de {0}</value>
+  </data>
+  <data name="NoDropChance" xml:space="preserve">
+    <value>Sin drop</value>
+  </data>
+  <data name="NoDropItemGroups" xml:space="preserve">
+    <value>No hay grupos de drop.</value>
+  </data>
+  <data name="NoItems" xml:space="preserve">
+    <value>Sin items</value>
+  </data>
+  <data name="NumberOfMaximumItemDrops" xml:space="preserve">
+    <value>Máximo de drops</value>
+  </data>
+  <data name="NumberOfMaximumItemDropsHint" xml:space="preserve">
+    <value>La cantidad máxima de items que deja caer este monstruo al morir.</value>
+  </data>
+  <data name="OnlyForMonster" xml:space="preserve">
+    <value>Solo para el monstruo</value>
+  </data>
+  <data name="PossibleItems" xml:space="preserve">
+    <value>Items posibles</value>
+  </data>
+  <data name="PossibleItemsHint" xml:space="preserve">
+    <value>Si no se elige ningún item, caen items al azar según el tipo y el nivel del monstruo.</value>
+  </data>
+  <data name="QuestAndEventDropItemGroups" xml:space="preserve">
+    <value>Grupos de drop de misiones y eventos</value>
+  </data>
+  <data name="QuestAndEventDropItemGroupsDescription" xml:space="preserve">
+    <value>Grupos de drop que usan las misiones o las recompensas de minijuegos.</value>
+  </data>
+  <data name="QuestUsage" xml:space="preserve">
+    <value>Misión '{0}'</value>
+  </data>
+  <data name="RandomAncientItems" xml:space="preserve">
+    <value>Items Ancient al azar</value>
+  </data>
+  <data name="RandomItemsByMonsterLevel" xml:space="preserve">
+    <value>Items al azar por nivel de monstruo</value>
+  </data>
+  <data name="RandomlyDroppedItems" xml:space="preserve">
+    <value>Items que caen al azar</value>
+  </data>
+  <data name="RandomlyDroppedItemsDescription" xml:space="preserve">
+    <value>Define qué items pueden caer al azar (p. ej. por los grupos de drop normal y Excellent) y con qué niveles de monstruo.</value>
+  </data>
+  <data name="RemoveFromAllMaps" xml:space="preserve">
+    <value>Quitar de todos los mapas</value>
+  </data>
+  <data name="RemoveFromMonster" xml:space="preserve">
+    <value>Quitar del monstruo</value>
+  </data>
+  <data name="RequiredCharacterLevel" xml:space="preserve">
+    <value>Nivel de personaje necesario</value>
+  </data>
+  <data name="ShouldDropMoney" xml:space="preserve">
+    <value>Dejar caer el zen (en lugar de agregarlo directamente al inventario)</value>
+  </data>
+  <data name="ShowOnlyDroppableItems" xml:space="preserve">
+    <value>Mostrar solo items que caen de monstruos</value>
+  </data>
+  <data name="SourceItemLevel" xml:space="preserve">
+    <value>Nivel del item de origen</value>
+  </data>
+  <data name="SourceItemLevelHint" xml:space="preserve">
+    <value>El nivel del item tirado (p. ej. la caja) para el que vale este grupo.</value>
+  </data>
+  <data name="TotalChance" xml:space="preserve">
+    <value>Probabilidad total</value>
+  </data>
+  <data name="TotalChanceExceedsHint" xml:space="preserve">
+    <value>La probabilidad total supera el 100 %. Las probabilidades se reducen en proporción.</value>
+  </data>
+  <data name="UsedBy" xml:space="preserve">
+    <value>Usado por</value>
+  </data>
+  <data name="Monster" xml:space="preserve">
+    <value>Monstruo</value>
+  </data>
+  <data name="MonsterLevel" xml:space="preserve">
+    <value>Nivel</value>
+  </data>
+  <data name="MonsterDropChanceOverview" xml:space="preserve">
+    <value>Resumen de probabilidades de drop por monstruo</value>
+  </data>
+  <data name="MonsterDropChanceOverviewDescription" xml:space="preserve">
+    <value>Las probabilidades de drop de cada monstruo que aparece en un mapa, teniendo en cuenta los límites de nivel de monstruo de los grupos de drop del mapa y los grupos de drop propios del monstruo. Las probabilidades valen para cada tirada; un monstruo tira hasta su máximo de drops. No se incluyen los drops de items de misiones. Si la probabilidad total supera el 100 %, las probabilidades se reducen en proporción y siempre hay un drop.</value>
+  </data>
+  <data name="ContentActivation" xml:space="preserve">
+    <value>Activación de contenido</value>
+  </data>
+  <data name="ContentActivationDescription" xml:space="preserve">
+    <value>Activa o desactiva mapas, clases de personaje, monstruos, items, minijuegos, habilidades y misiones, p. ej. para limitar el juego al contenido de una temporada. Las entradas inactivas se quedan en la configuración, pero no están disponibles en el juego. Los monstruos que ya aparecieron se quedan hasta que se reinicie el servidor de juego.</value>
+  </data>
+  <data name="ContentType" xml:space="preserve">
+    <value>Contenido</value>
+  </data>
+  <data name="ActivateAllShown" xml:space="preserve">
+    <value>Activar todo lo mostrado</value>
+  </data>
+  <data name="DeactivateAllShown" xml:space="preserve">
+    <value>Desactivar todo lo mostrado</value>
+  </data>
+  <data name="ActiveCountFormat" xml:space="preserve">
+    <value>{0} de {1} activos</value>
+  </data>
+  <data name="Active" xml:space="preserve">
+    <value>Activo</value>
+  </data>
+  <data name="Inactive" xml:space="preserve">
+    <value>Inactivo</value>
+  </data>
+  <data name="Number" xml:space="preserve">
+    <value>Número</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="AllEntries" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="OnlyActive" xml:space="preserve">
+    <value>Solo activos</value>
+  </data>
+  <data name="OnlyInactive" xml:space="preserve">
+    <value>Solo inactivos</value>
+  </data>
+  <data name="IntroducedIn" xml:space="preserve">
+    <value>Introducido en</value>
+  </data>
+  <data name="GameVersionUnknown" xml:space="preserve">
+    <value>Desconocida</value>
+  </data>
+  <data name="GameVersionFormat" xml:space="preserve">
+    <value>Versión {0}</value>
+  </data>
+  <data name="SeasonFormat" xml:space="preserve">
+    <value>Season {0}</value>
+  </data>
+  <data name="SeasonEpisodeFormat" xml:space="preserve">
+    <value>Season {0} Episode {1}</value>
+  </data>
+  <data name="RestrictToGameVersion" xml:space="preserve">
+    <value>Limitar a una versión del juego</value>
+  </data>
+  <data name="RestrictToGameVersionHint" xml:space="preserve">
+    <value>Activa todo el contenido introducido hasta la versión del juego elegida y desactiva el que se introdujo después. El contenido de versión desconocida no cambia. Los cambios se aplican después de guardar.</value>
+  </data>
+  <data name="Captions" xml:space="preserve">
+    <value>Textos</value>
+  </data>
+  <data name="CaptionsDescription" xml:space="preserve">
+    <value>Compara los textos de la configuración, p. ej. los nombres de mapas y monstruos, con sus fuentes incluidas. Las traducciones nuevas y actualizadas están seleccionadas; los textos personalizados solo cambian si los seleccionas.</value>
+  </data>
+  <data name="AllLocalizationsInPlace" xml:space="preserve">
+    <value>Todas las traducciones disponibles están aplicadas.</value>
+  </data>
+  <data name="CaptionsLoading" xml:space="preserve">
+    <value>Comparando los textos con sus fuentes ...</value>
+  </data>
+  <data name="CaptionLanguageSummary" xml:space="preserve">
+    <value>{0}: {1} cambios</value>
+  </data>
+  <data name="CaptionAllLanguages" xml:space="preserve">
+    <value>Todos los idiomas</value>
+  </data>
+  <data name="CaptionAllKinds" xml:space="preserve">
+    <value>Todos los tipos de cambio</value>
+  </data>
+  <data name="CaptionNeutralText" xml:space="preserve">
+    <value>Neutral (inglés)</value>
+  </data>
+  <data name="CaptionObject" xml:space="preserve">
+    <value>Objeto</value>
+  </data>
+  <data name="CaptionProperty" xml:space="preserve">
+    <value>Propiedad</value>
+  </data>
+  <data name="CaptionLanguage" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="CaptionChange" xml:space="preserve">
+    <value>Cambio</value>
+  </data>
+  <data name="CaptionCurrentText" xml:space="preserve">
+    <value>Texto actual</value>
+  </data>
+  <data name="CaptionSourceText" xml:space="preserve">
+    <value>Texto nuevo</value>
+  </data>
+  <data name="CaptionChangeKind_Missing" xml:space="preserve">
+    <value>Nuevo</value>
+  </data>
+  <data name="CaptionChangeKind_Updated" xml:space="preserve">
+    <value>Actualizado</value>
+  </data>
+  <data name="CaptionChangeKind_Removed" xml:space="preserve">
+    <value>Quitado</value>
+  </data>
+  <data name="CaptionChangeKind_Customized" xml:space="preserve">
+    <value>Personalizado</value>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Seleccionar todo</value>
+  </data>
+  <data name="SelectRecommended" xml:space="preserve">
+    <value>Seleccionar lo recomendado</value>
+  </data>
+  <data name="SelectNone" xml:space="preserve">
+    <value>No seleccionar nada</value>
+  </data>
+  <data name="ApplySelectedChanges" xml:space="preserve">
+    <value>Aplicar los cambios seleccionados</value>
+  </data>
+  <data name="ApplyingChanges" xml:space="preserve">
+    <value>Aplicando los cambios ...</value>
+  </data>
+  <data name="AppliedCaptionChanges" xml:space="preserve">
+    <value>Se aplicaron {0} cambios.</value>
+  </data>
+  <data name="LinkBuiltInCaptions" xml:space="preserve">
+    <value>Vincular textos incluidos</value>
+  </data>
+  <data name="LinkBuiltInCaptionsDescription" xml:space="preserve">
+    <value>Las configuraciones creadas con una versión anterior todavía no conocen las fuentes de sus textos incluidos, así que no pueden recibir traducciones nuevas. Al vincular, se ejecuta la inicialización de datos en memoria y se vinculan los textos coincidentes con sus fuentes. No cambia ningún texto.</value>
+  </data>
+  <data name="LinkingBuiltInCaptions" xml:space="preserve">
+    <value>Vinculando los textos incluidos ...</value>
+  </data>
+  <data name="LinkedBuiltInCaptions" xml:space="preserve">
+    <value>Se vincularon {0} textos con sus fuentes. Se omitieron {1} textos porque su texto neutral está personalizado.</value>
+  </data>
+  <data name="CaptionsUnresolvedSources" xml:space="preserve">
+    <value>{0} fuentes de textos no están disponibles en esta versión, así que esos textos no se pueden comparar, p. ej. {1}.</value>
+  </data>
+  <data name="CaptionsNotLinkedTitle" xml:space="preserve">
+    <value>Vincula los textos incluidos</value>
+  </data>
+  <data name="CaptionsNotLinkedDescription" xml:space="preserve">
+    <value>Los textos de esta configuración todavía no conocen sus fuentes. Es el caso de las configuraciones creadas con una versión anterior de OpenMU. Solo hay que vincularlos una vez; después, esta página muestra qué traducciones se pueden agregar o actualizar.</value>
+  </data>
+  <data name="CaptionsLinkedCount" xml:space="preserve">
+    <value>{0} textos están vinculados con sus fuentes.</value>
+  </data>
+  <data name="CaptionsReviewTitle" xml:space="preserve">
+    <value>Revisa y aplica los cambios</value>
+  </data>
+  <data name="CaptionsReviewDescription" xml:space="preserve">
+    <value>Los siguientes textos difieren de sus fuentes. Los cambios recomendados ya están seleccionados. Los textos personalizados solo cambian si los seleccionas.</value>
+  </data>
+  <data name="CaptionChangeKind_Missing_Description" xml:space="preserve">
+    <value>Hay una traducción disponible, pero falta en la configuración o solo es una copia del texto en inglés.</value>
+  </data>
+  <data name="CaptionChangeKind_Updated_Description" xml:space="preserve">
+    <value>El texto incluido cambió, y el texto configurado sigue siendo el que se tomó originalmente.</value>
+  </data>
+  <data name="CaptionChangeKind_Removed_Description" xml:space="preserve">
+    <value>La traducción incluida ya no existe, y el texto configurado sigue siendo el que se tomó originalmente.</value>
+  </data>
+  <data name="CaptionChangeKind_Customized_Description" xml:space="preserve">
+    <value>El texto configurado es distinto, porque se cambió o su origen es desconocido. Solo se sobrescribe si lo seleccionas.</value>
+  </data>
+  <data name="CaptionsLinkAgainTitle" xml:space="preserve">
+    <value>Volver a vincular los textos</value>
+  </data>
+  <data name="CaptionsLinkAgainDescription" xml:space="preserve">
+    <value>Vincula los textos incluidos que todavía no están vinculados, por ejemplo después de que las actualizaciones de la configuración agregaran objetos. Los textos ya vinculados y su contenido no cambian.</value>
+  </data>
+  <data name="CaptionsNextStepReview" xml:space="preserve">
+    <value>Revisa los cambios de abajo y aplica los seleccionados.</value>
+  </data>
+  <data name="CaptionLinkStep_LoadingConfiguration" xml:space="preserve">
+    <value>Cargando la configuración</value>
+  </data>
+  <data name="CaptionLinkStep_CreatingReferenceConfiguration" xml:space="preserve">
+    <value>Creando la configuración de referencia (la inicialización de datos se ejecuta en memoria)</value>
+  </data>
+  <data name="CaptionLinkStep_LinkingCaptions" xml:space="preserve">
+    <value>Vinculando los textos</value>
+  </data>
+  <data name="CaptionLinkStep_Saving" xml:space="preserve">
+    <value>Guardando los cambios</value>
+  </data>
+  <data name="CaptionsLinkingHint" xml:space="preserve">
+    <value>Vincular puede tardar un poco, sobre todo porque la inicialización de datos se ejecuta en memoria. Deja esta página abierta.</value>
+  </data>
+  <data name="CaptionsLinkingElapsed" xml:space="preserve">
+    <value>Tiempo transcurrido: {0}</value>
+  </data>
+  <data name="CaptionsLinkableTitle" xml:space="preserve">
+    <value>Vincular los nuevos textos incluidos</value>
+  </data>
+  <data name="CaptionsLinkableDescription" xml:space="preserve">
+    <value>{0} textos incluidos todavía no están vinculados con sus fuentes, así que aquí no se pueden revisar sus traducciones: {1}. Suele pasar cuando una actualización de OpenMU agrega traducciones, p. ej. de nombres de items. Vincular no cambia ningún texto.</value>
+  </data>
+  <data name="CaptionsCheckingLinkable" xml:space="preserve">
+    <value>Buscando textos incluidos que todavía no están vinculados ...</value>
+  </data>
+  <data name="CashShopCoinsOf" xml:space="preserve">
+    <value>Monedas del Cash Shop de {0}</value>
+  </data>
+  <data name="CashShopCoinsDescription" xml:space="preserve">
+    <value>Los saldos son los últimos que se guardaron. Las monedas otorgadas quedan pendientes hasta que el servidor de juego las aplica, la próxima vez que el jugador abra el Cash Shop.</value>
+  </data>
+  <data name="CashShopCoinsAccountNotFound" xml:space="preserve">
+    <value>La cuenta no existe.</value>
+  </data>
+  <data name="CashShopGrantCoins" xml:space="preserve">
+    <value>Otorgar monedas</value>
+  </data>
+  <data name="CashShopCoinType" xml:space="preserve">
+    <value>Moneda</value>
+  </data>
+  <data name="CashShopAmount" xml:space="preserve">
+    <value>Cantidad</value>
+  </data>
+  <data name="CashShopGrants" xml:space="preserve">
+    <value>Monedas otorgadas</value>
+  </data>
+  <data name="CashShopGrantedBy" xml:space="preserve">
+    <value>Otorgadas por</value>
+  </data>
+  <data name="CashShopReference" xml:space="preserve">
+    <value>Referencia</value>
+  </data>
+  <data name="CashShopAppliedAt" xml:space="preserve">
+    <value>Aplicadas</value>
+  </data>
+  <data name="CashShopPending" xml:space="preserve">
+    <value>Pendiente</value>
+  </data>
+  <data name="CashShopPendingAmount" xml:space="preserve">
+    <value>{0} pendientes</value>
+  </data>
+  <data name="CashShopNoGrants" xml:space="preserve">
+    <value>Todavía no se otorgaron monedas.</value>
+  </data>
+  <data name="CashShopAmountMustNotBeZero" xml:space="preserve">
+    <value>La cantidad no puede ser cero. Usa una cantidad negativa para quitar monedas.</value>
+  </data>
+  <data name="CashShopCoinsGranted" xml:space="preserve">
+    <value>Se otorgaron las monedas.</value>
+  </data>
+  <data name="CashShopCoins" xml:space="preserve">
+    <value>Monedas</value>
+  </data>
+  <data name="CashShopCatalog" xml:space="preserve">
+    <value>Cash Shop</value>
+  </data>
+  <data name="CashShopCatalogDescription" xml:space="preserve">
+    <value>El cliente del juego muestra los paquetes, nombres, precios y periodos de su propio script del Cash Shop. Aquí editas la parte del servidor: qué paquetes están a la venta, qué items se entregan y qué precios se cobran. Los paquetes y productos se identifican por los números del script del cliente, así que deben ser los mismos que en el script de la versión configurada; el cliente no muestra un precio distinto.</value>
+  </data>
+  <data name="CashShopNotConfigured" xml:space="preserve">
+    <value>El Cash Shop no está configurado. Instala la actualización de la configuración 'Add cash shop' para agregar el catálogo del cliente del juego.</value>
+  </data>
+  <data name="CashShopVersions" xml:space="preserve">
+    <value>Versiones del script del cliente</value>
+  </data>
+  <data name="CashShopScriptVersion" xml:space="preserve">
+    <value>Script</value>
+  </data>
+  <data name="CashShopBannerVersion" xml:space="preserve">
+    <value>Banner</value>
+  </data>
+  <data name="CashShopSaleZone" xml:space="preserve">
+    <value>Zona de venta</value>
+  </data>
+  <data name="CashShopYear" xml:space="preserve">
+    <value>Año</value>
+  </data>
+  <data name="CashShopYearId" xml:space="preserve">
+    <value>Id dentro del año</value>
+  </data>
+  <data name="CashShopPackages" xml:space="preserve">
+    <value>Paquetes</value>
+  </data>
+  <data name="CashShopOnlyForSale" xml:space="preserve">
+    <value>Solo paquetes a la venta</value>
+  </data>
+  <data name="CashShopPackageSequence" xml:space="preserve">
+    <value>Secuencia</value>
+  </data>
+  <data name="CashShopProductSequence" xml:space="preserve">
+    <value>Número de producto</value>
+  </data>
+  <data name="CashShopPriceSequence" xml:space="preserve">
+    <value>Número de precio</value>
+  </data>
+  <data name="CashShopPrice" xml:space="preserve">
+    <value>Precio</value>
+  </data>
+  <data name="CashShopBundlePrice" xml:space="preserve">
+    <value>Precio del lote</value>
+  </data>
+  <data name="CashShopForSale" xml:space="preserve">
+    <value>A la venta</value>
+  </data>
+  <data name="CashShopGiftable" xml:space="preserve">
+    <value>Se puede regalar</value>
+  </data>
+  <data name="CashShopBundle" xml:space="preserve">
+    <value>Lote</value>
+  </data>
+  <data name="CashShopSellable" xml:space="preserve">
+    <value>Se puede vender</value>
+  </data>
+  <data name="CashShopProducts" xml:space="preserve">
+    <value>Productos</value>
+  </data>
+  <data name="CashShopBundleProductsDescription" xml:space="preserve">
+    <value>Un lote entrega todos sus productos por el precio del lote.</value>
+  </data>
+  <data name="CashShopPriceOptionsDescription" xml:space="preserve">
+    <value>Los productos son opciones de precio; el jugador compra una de ellas por su precio.</value>
+  </data>
+  <data name="CashShopItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="CashShopItemLevel" xml:space="preserve">
+    <value>Nivel</value>
+  </data>
+  <data name="CashShopQuantity" xml:space="preserve">
+    <value>Cantidad</value>
+  </data>
+  <data name="CashShopDurationHours" xml:space="preserve">
+    <value>Duración (horas)</value>
+  </data>
+  <data name="CashShopAddPackage" xml:space="preserve">
+    <value>Agregar paquete</value>
+  </data>
+  <data name="CashShopAddProduct" xml:space="preserve">
+    <value>Agregar producto</value>
+  </data>
+  <data name="CashShopDeletePackage" xml:space="preserve">
+    <value>Eliminar paquete</value>
+  </data>
+  <data name="CashShopDeletePackageQuestion" xml:space="preserve">
+    <value>¿Seguro que quieres eliminar este paquete?</value>
+  </data>
+  <data name="CashShopIssueNoProducts" xml:space="preserve">
+    <value>El paquete no tiene productos.</value>
+  </data>
+  <data name="CashShopIssueDuplicatePackageSequence" xml:space="preserve">
+    <value>Otro paquete tiene el número {0}.</value>
+  </data>
+  <data name="CashShopIssueDuplicatePriceSequence" xml:space="preserve">
+    <value>Varios productos tienen el número de precio {0}.</value>
+  </data>
+  <data name="CashShopIssueMissingItem" xml:space="preserve">
+    <value>El producto {0} no tiene item.</value>
+  </data>
+  <data name="CashShopIssueTimeLimited" xml:space="preserve">
+    <value>El producto {0} es temporal, pero su item no puede caducar: solo puede hacerlo un item que se equipa, que no se consume y que se puede tirar o vender a un NPC cuando caduca.</value>
+  </data>
+  <data name="CashShopIssueNegativeBundlePrice" xml:space="preserve">
+    <value>El precio del lote es negativo.</value>
+  </data>
+  <data name="CashShopIssueNegativePrice" xml:space="preserve">
+    <value>El producto {0} tiene un precio negativo.</value>
+  </data>
+  <data name="CashShopIssueInvalidQuantity" xml:space="preserve">
+    <value>El producto {0} tiene una cantidad menor que 1.</value>
+  </data>
+  <data name="TerrainEditor" xml:space="preserve">
+    <value>Editor de terreno</value>
+  </data>
+  <data name="LoggingConfiguration" xml:space="preserve">
+    <value>Configuración del registro</value>
+  </data>
+  <data name="LoggingConfigurationDescription" xml:space="preserve">
+    <value>El registro del servidor se configura en el archivo {0}. Al guardar, los niveles cambiados se aplican enseguida. Las fuentes agregadas o quitadas y los demás ajustes tienen efecto después de reiniciar el servidor.</value>
+  </data>
+  <data name="LoggingConfigurationNotAvailable" xml:space="preserve">
+    <value>La configuración del registro solo se puede editar cuando el panel de administración se ejecuta en el proceso del servidor (instalación todo en uno).</value>
+  </data>
+  <data name="LogLevels" xml:space="preserve">
+    <value>Niveles de registro</value>
+  </data>
+  <data name="DefaultLogLevel" xml:space="preserve">
+    <value>Nivel predeterminado</value>
+  </data>
+  <data name="LogLevelOverrides" xml:space="preserve">
+    <value>Niveles por fuente</value>
+  </data>
+  <data name="LogLevelOverridesDescription" xml:space="preserve">
+    <value>Una fuente es el nombre de un logger, normalmente el nombre completo de una clase, o un espacio de nombres que incluye todos sus loggers. Gana la fuente más específica.</value>
+  </data>
+  <data name="LogSource" xml:space="preserve">
+    <value>Fuente</value>
+  </data>
+  <data name="AdvancedJson" xml:space="preserve">
+    <value>Avanzado (JSON)</value>
+  </data>
+  <data name="AdvancedLoggingJsonDescription" xml:space="preserve">
+    <value>Aquí puedes editar toda la sección Serilog del archivo de configuración, por ejemplo para agregar destinos o filtros. Los ajustes disponibles están en la documentación de Serilog.</value>
+  </data>
+  <data name="LoggingConfigurationSaved" xml:space="preserve">
+    <value>Se guardó la configuración del registro.</value>
+  </data>
+  <data name="LoggingConfigurationLoadError" xml:space="preserve">
+    <value>No se pudo cargar la configuración del registro: {0}</value>
+  </data>
+  <data name="LoggingConfigurationSaveError" xml:space="preserve">
+    <value>No se pudo guardar la configuración del registro: {0}</value>
+  </data>
+  <data name="LoggingConfigurationInvalidJson" xml:space="preserve">
+    <value>El JSON no es válido: {0}</value>
+  </data>
+  <data name="LogLevelOverridesInvalid" xml:space="preserve">
+    <value>Cada fuente necesita un nombre, y cada nombre solo se puede usar una vez.</value>
+  </data>
+  <data name="Dashboard" xml:space="preserve">
+    <value>Resumen</value>
+  </data>
+  <data name="DashboardPlayersOnline" xml:space="preserve">
+    <value>Jugadores en línea</value>
+  </data>
+  <data name="DashboardPlayerCapacity" xml:space="preserve">
+    <value>de {0} plazas en los servidores de juego en ejecución</value>
+  </data>
+  <data name="DashboardServersRunning" xml:space="preserve">
+    <value>Servidores en ejecución</value>
+  </data>
+  <data name="DashboardServersNotRunning" xml:space="preserve">
+    <value>{0} detenidos</value>
+  </data>
+  <data name="DashboardAllServersRunning" xml:space="preserve">
+    <value>Todos los servidores están en ejecución</value>
+  </data>
+  <data name="DashboardNewAccounts" xml:space="preserve">
+    <value>+{0} registradas en los últimos 7 días</value>
+  </data>
+  <data name="DashboardBannedAccounts" xml:space="preserve">
+    <value>{0} baneadas</value>
+  </data>
+  <data name="DashboardAlliances" xml:space="preserve">
+    <value>{0} alianzas</value>
+  </data>
+  <data name="DashboardCharacters" xml:space="preserve">
+    <value>{0} personajes</value>
+  </data>
+  <data name="DashboardNotAvailable" xml:space="preserve">
+    <value>No disponible</value>
+  </data>
+  <data name="DashboardOnlineHistory" xml:space="preserve">
+    <value>Jugadores en línea en las últimas 24 horas</value>
+  </data>
+  <data name="DashboardOnlineHistoryDescription" xml:space="preserve">
+    <value>Gráfico de los jugadores en línea en las últimas 24 horas. Ahora {0}, máximo {1}, mínimo {2}.</value>
+  </data>
+  <data name="DashboardSampleInterval" xml:space="preserve">
+    <value>medido cada {0} minutos</value>
+  </data>
+  <data name="DashboardCollectingData" xml:space="preserve">
+    <value>Recopilando datos. El historial empieza cuando se inicia el panel de administración.</value>
+  </data>
+  <data name="DashboardHoursAgo" xml:space="preserve">
+    <value>hace {0} h</value>
+  </data>
+  <data name="DashboardNow" xml:space="preserve">
+    <value>ahora</value>
+  </data>
+  <data name="DashboardCurrent" xml:space="preserve">
+    <value>Ahora</value>
+  </data>
+  <data name="DashboardPeak" xml:space="preserve">
+    <value>Máximo</value>
+  </data>
+  <data name="DashboardLow" xml:space="preserve">
+    <value>Mínimo</value>
+  </data>
+  <data name="DashboardManageServers" xml:space="preserve">
+    <value>Administrar servidores</value>
+  </data>
+  <data name="DashboardConnections" xml:space="preserve">
+    <value>{0} conexiones</value>
+  </data>
+  <data name="DashboardAdministratorsOnly" xml:space="preserve">
+    <value>Solo administradores</value>
+  </data>
+  <data name="DashboardUptime" xml:space="preserve">
+    <value>Tiempo en marcha</value>
+  </data>
+  <data name="DashboardUptimeValue" xml:space="preserve">
+    <value>{0} d {1} h {2} min</value>
+  </data>
+  <data name="DashboardMemory" xml:space="preserve">
+    <value>Memoria</value>
+  </data>
+  <data name="DashboardMemoryValue" xml:space="preserve">
+    <value>{0:N0} MB en uso</value>
+  </data>
+  <data name="DashboardVersion" xml:space="preserve">
+    <value>Versión</value>
+  </data>
+  <data name="DashboardDatabase" xml:space="preserve">
+    <value>Base de datos</value>
+  </data>
+  <data name="DashboardDatabaseConnected" xml:space="preserve">
+    <value>Conectada</value>
+  </data>
+  <data name="DashboardDatabaseNotReachable" xml:space="preserve">
+    <value>Sin conexión</value>
+  </data>
+  <data name="DashboardConfigurationUpdates" xml:space="preserve">
+    <value>Actualizaciones de la configuración</value>
+  </data>
+  <data name="DashboardUpdatesAvailable" xml:space="preserve">
+    <value>actualizaciones disponibles para la configuración de tu juego.</value>
+  </data>
+  <data name="DashboardNoUpdates" xml:space="preserve">
+    <value>La configuración de tu juego está al día.</value>
+  </data>
+  <data name="DashboardReviewUpdates" xml:space="preserve">
+    <value>Revisar actualizaciones</value>
+  </data>
+  <data name="DashboardQuickActions" xml:space="preserve">
+    <value>Acciones rápidas</value>
+  </data>
+  <data name="DashboardOpen" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="ExternalLinks" xml:space="preserve">
+    <value>Vínculos</value>
+  </data>
+  <data name="ExternalLinksOf" xml:space="preserve">
+    <value>Vínculos de {0}</value>
+  </data>
+  <data name="ExternalLinksDescription" xml:space="preserve">
+    <value>Los usuarios de servicios externos, como Discord, vinculados con la cuenta. Los jugadores vinculan su cuenta en el juego con /discord link.</value>
+  </data>
+  <data name="ExternalLinksAccountNotFound" xml:space="preserve">
+    <value>No se encontró la cuenta.</value>
+  </data>
+  <data name="ExternalLinksNone" xml:space="preserve">
+    <value>La cuenta no está vinculada.</value>
+  </data>
+  <data name="ExternalLinkService" xml:space="preserve">
+    <value>Servicio</value>
+  </data>
+  <data name="ExternalLinkUser" xml:space="preserve">
+    <value>Usuario</value>
+  </data>
+  <data name="ExternalLinkCharacter" xml:space="preserve">
+    <value>Aparece como</value>
+  </data>
+  <data name="ExternalLinkLinkedAt" xml:space="preserve">
+    <value>Vinculado el</value>
+  </data>
+  <data name="ExternalLinkPending" xml:space="preserve">
+    <value>Código válido hasta {0}</value>
+  </data>
+  <data name="ExternalLinkRemoved" xml:space="preserve">
+    <value>Se quitó el vínculo.</value>
+  </data>
+  <data name="Discord" xml:space="preserve">
+    <value>Discord</value>
+  </data>
+  <data name="DiscordDescription" xml:space="preserve">
+    <value>Lleva el juego a tu servidor de Discord: notificaciones de eventos, un bot con comandos, cuentas vinculadas y el puente de chat. Sigue los pasos de arriba abajo. Los ajustes se guardan en {0}, y la integración de Discord se reinicia con ellos enseguida.</value>
+  </data>
+  <data name="DiscordNotAvailable" xml:space="preserve">
+    <value>Esta página solo está disponible cuando el panel de administración se ejecuta en el proceso del servidor. En la instalación distribuida, la integración de Discord se ejecuta en su propio contenedor, que se configura con variables de entorno; consulta la documentación.</value>
+  </data>
+  <data name="DiscordLoadError" xml:space="preserve">
+    <value>No se pudieron cargar los ajustes de {0}: {1}</value>
+  </data>
+  <data name="DiscordSaveError" xml:space="preserve">
+    <value>No se pudieron guardar los ajustes: {0}</value>
+  </data>
+  <data name="DiscordSaved" xml:space="preserve">
+    <value>Ajustes guardados y aplicados. Prueba el envío para comprobar los destinos.</value>
+  </data>
+  <data name="DiscordInvalidId" xml:space="preserve">
+    <value>'{0}' no es un identificador de Discord válido.</value>
+  </data>
+  <data name="DiscordDefinedElsewhere" xml:space="preserve">
+    <value>Definido por una variable de entorno u otra fuente de configuración, que tiene prioridad sobre esta página.</value>
+  </data>
+  <data name="DiscordSecretSet" xml:space="preserve">
+    <value>Definido - déjalo vacío para conservarlo</value>
+  </data>
+  <data name="DiscordStatus" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="DiscordStatusNotConfigured" xml:space="preserve">
+    <value>El bot todavía no está configurado. Empieza por el paso 1.</value>
+  </data>
+  <data name="DiscordStatusConnected" xml:space="preserve">
+    <value>El bot está conectado como {0} y está en {1} servidores de Discord.</value>
+  </data>
+  <data name="DiscordStatusConnecting" xml:space="preserve">
+    <value>El bot se está conectando a Discord...</value>
+  </data>
+  <data name="DiscordStatusStopped" xml:space="preserve">
+    <value>El bot no está en ejecución. Puedes iniciarlo en la página de servidores.</value>
+  </data>
+  <data name="DiscordProblemTokenRejected" xml:space="preserve">
+    <value>Discord rechazó el token. Cópialo de nuevo del portal de desarrolladores (Bot → Reset Token).</value>
+  </data>
+  <data name="DiscordProblemIntentNotEnabled" xml:space="preserve">
+    <value>Discord no permite que el bot lea mensajes. Activa Message Content en Bot → Privileged Gateway Intents, en el portal de desarrolladores, o desactiva Leer mensajes en el paso 5.</value>
+  </data>
+  <data name="DiscordProblemStartFailed" xml:space="preserve">
+    <value>No se pudo iniciar el bot. El archivo de registro indica el motivo.</value>
+  </data>
+  <data name="DiscordSettingsError" xml:space="preserve">
+    <value>No se pudieron aplicar los ajustes: {0}</value>
+  </data>
+  <data name="DiscordWebhooksOnly" xml:space="preserve">
+    <value>Sin el bot, los webhooks del paso 4 publican las notificaciones.</value>
+  </data>
+  <data name="DiscordPublisherInactive" xml:space="preserve">
+    <value>El plugin Game Event Publisher está inactivo, así que en Discord no pasa nada cuando pasa algo en el juego.</value>
+  </data>
+  <data name="DiscordPublisherActive" xml:space="preserve">
+    <value>El plugin Game Event Publisher está activo. En la página de plugins eliges qué publica.</value>
+  </data>
+  <data name="DiscordStep1Title" xml:space="preserve">
+    <value>1. Crea el bot</value>
+  </data>
+  <data name="DiscordStep1Text" xml:space="preserve">
+    <value>En el portal de desarrolladores de Discord, crea una New Application con el nombre de tu servidor. En Bot, haz clic en Reset Token y pega aquí el token. Trátalo como una contraseña: se guarda en el archivo de configuración del servidor, no en la base de datos.</value>
+  </data>
+  <data name="DiscordOpenDeveloperPortal" xml:space="preserve">
+    <value>Abrir el portal de desarrolladores de Discord</value>
+  </data>
+  <data name="DiscordToken" xml:space="preserve">
+    <value>Token del bot</value>
+  </data>
+  <data name="DiscordSkipBot" xml:space="preserve">
+    <value>Puedes omitir el bot y publicar solo notificaciones con webhooks; consulta el paso 4.</value>
+  </data>
+  <data name="DiscordStep2Title" xml:space="preserve">
+    <value>2. Invita al bot</value>
+  </data>
+  <data name="DiscordStep2Text" xml:space="preserve">
+    <value>Invita al bot a tu servidor de Discord. El enlace pide los permisos que necesita el bot.</value>
+  </data>
+  <data name="DiscordInviteBot" xml:space="preserve">
+    <value>Invitar al bot</value>
+  </data>
+  <data name="DiscordInviteNeedsToken" xml:space="preserve">
+    <value>Primero escribe el token.</value>
+  </data>
+  <data name="DiscordStep3Title" xml:space="preserve">
+    <value>3. Prepara tu servidor de Discord</value>
+  </data>
+  <data name="DiscordStep3Text" xml:space="preserve">
+    <value>Elige el servidor de Discord cuyos canales reciben las notificaciones y el estado. En él, los comandos del bot están disponibles de inmediato.</value>
+  </data>
+  <data name="DiscordServer" xml:space="preserve">
+    <value>Servidor de Discord</value>
+  </data>
+  <data name="DiscordServerNone" xml:space="preserve">
+    <value>(el único en el que está el bot)</value>
+  </data>
+  <data name="DiscordServerId" xml:space="preserve">
+    <value>Identificador del servidor de Discord</value>
+  </data>
+  <data name="DiscordServerIdHint" xml:space="preserve">
+    <value>Cuando el bot está conectado, puedes elegir aquí el servidor de Discord. Si no, activa el modo de desarrollador en los ajustes avanzados de Discord, haz clic derecho en el servidor y elige Copiar ID del servidor.</value>
+  </data>
+  <data name="DiscordSetUpServer" xml:space="preserve">
+    <value>Crear canales y roles</value>
+  </data>
+  <data name="DiscordSetUpServerText" xml:space="preserve">
+    <value>Crea los roles, categorías y canales que usa el bot, como /openmu setup en Discord. Lo que ya existe se conserva, así que puedes repetirlo cuando quieras. Para ello, el bot necesita los permisos Gestionar canales y Gestionar roles.</value>
+  </data>
+  <data name="DiscordSetUpServerNeedsBot" xml:space="preserve">
+    <value>El bot tiene que estar conectado y en el servidor de Discord.</value>
+  </data>
+  <data name="DiscordSetUpCreated" xml:space="preserve">
+    <value>Creados: {0}</value>
+  </data>
+  <data name="DiscordSetUpAdopted" xml:space="preserve">
+    <value>Ya existían: {0}</value>
+  </data>
+  <data name="DiscordSetUpFailed" xml:space="preserve">
+    <value>Fallidos: {0}</value>
+  </data>
+  <data name="DiscordSetUpPublic" xml:space="preserve">
+    <value>Visibles para todos, porque faltan sus roles: {0}</value>
+  </data>
+  <data name="DiscordSetUpRoleHint" xml:space="preserve">
+    <value>En la lista de roles del servidor de Discord, mueve el rol del bot por encima de Linked Player, para que el bot pueda dar este rol a los jugadores vinculados.</value>
+  </data>
+  <data name="DiscordStep4Title" xml:space="preserve">
+    <value>4. Notificaciones</value>
+  </data>
+  <data name="DiscordStep4Text" xml:space="preserve">
+    <value>Elige un canal por su nombre. Si no eliges ninguno, vale el predeterminado del diseño; mientras el bot está conectado, su canal tiene preferencia sobre el webhook.</value>
+  </data>
+  <data name="DiscordCategory" xml:space="preserve">
+    <value>Categoría</value>
+  </data>
+  <data name="DiscordChannelId" xml:space="preserve">
+    <value>Canal del bot</value>
+  </data>
+  <data name="DiscordWebhookUrl" xml:space="preserve">
+    <value>URL del webhook</value>
+  </data>
+  <data name="DiscordCategory_Events" xml:space="preserve">
+    <value>Minijuegos, invasiones y sus ganadores</value>
+  </data>
+  <data name="DiscordCategory_CastleSiege" xml:space="preserve">
+    <value>El Castle Siege</value>
+  </data>
+  <data name="DiscordCategory_WorldNews" xml:space="preserve">
+    <value>Muertes de jefes, drops raros y niveles destacados</value>
+  </data>
+  <data name="DiscordCategory_Notices" xml:space="preserve">
+    <value>Avisos de Game Masters</value>
+  </data>
+  <data name="DiscordCategory_StaffAlerts" xml:space="preserve">
+    <value>Comandos que usaron los Game Masters en Discord</value>
+  </data>
+  <data name="DiscordLanguage" xml:space="preserve">
+    <value>Idioma</value>
+  </data>
+  <data name="DiscordEventAnnouncingServers" xml:space="preserve">
+    <value>Servidores de juego que anuncian eventos</value>
+  </data>
+  <data name="DiscordEventAnnouncingServersHint" xml:space="preserve">
+    <value>Identificadores separados por comas. Vacío: todos. Si varios servidores de juego tienen los mismos eventos, elige uno de ellos para evitar mensajes duplicados.</value>
+  </data>
+  <data name="DiscordStep5Title" xml:space="preserve">
+    <value>5. Puente de chat (opcional)</value>
+  </data>
+  <data name="DiscordStep5Text" xml:space="preserve">
+    <value>Elige dónde se pueden conectar los chats de guild y si los mensajes de Discord se reenvían al juego. Para reenviar mensajes en la otra dirección, activa abajo la publicación del chat del juego.</value>
+  </data>
+  <data name="DiscordBindingMode" xml:space="preserve">
+    <value>Dónde pueden conectar su chat las guilds</value>
+  </data>
+  <data name="DiscordBindingMode_Both" xml:space="preserve">
+    <value>En tu servidor de Discord y en los de las guilds</value>
+  </data>
+  <data name="DiscordBindingMode_HostedOnly" xml:space="preserve">
+    <value>Solo en tu servidor de Discord</value>
+  </data>
+  <data name="DiscordBindingMode_GuildOwnedOnly" xml:space="preserve">
+    <value>Solo en los servidores de Discord de las guilds</value>
+  </data>
+  <data name="DiscordAllowedServers" xml:space="preserve">
+    <value>Servidores de Discord de guilds permitidos</value>
+  </data>
+  <data name="DiscordAllowedServersHint" xml:space="preserve">
+    <value>Identificadores separados por comas. Vacío: todos.</value>
+  </data>
+  <data name="DiscordReadMessages" xml:space="preserve">
+    <value>Leer mensajes</value>
+  </data>
+  <data name="DiscordReadMessagesHint" xml:space="preserve">
+    <value>Los mensajes normales de los canales conectados se envían al juego. Requiere el intent privilegiado Message Content (portal de desarrolladores → Bot → Privileged Gateway Intents). Sin él, los jugadores escriben con /say.</value>
+  </data>
+  <data name="DiscordMaximumMessageLength" xml:space="preserve">
+    <value>Longitud máxima de un mensaje de Discord</value>
+  </data>
+  <data name="DiscordMaximumMessagesPerMinute" xml:space="preserve">
+    <value>Máximo de mensajes por minuto de un usuario de Discord</value>
+  </data>
+  <data name="DiscordStep6Title" xml:space="preserve">
+    <value>Avanzado</value>
+  </data>
+  <data name="DiscordStatusChannelId" xml:space="preserve">
+    <value>Canal del mensaje de estado</value>
+  </data>
+  <data name="DiscordStatusUpdateInterval" xml:space="preserve">
+    <value>Intervalo de actualización del estado (segundos)</value>
+  </data>
+  <data name="DiscordLayoutFile" xml:space="preserve">
+    <value>Archivo de diseño</value>
+  </data>
+  <data name="DiscordLayoutFilePlaceholder" xml:space="preserve">
+    <value>el diseño predeterminado</value>
+  </data>
+  <data name="DiscordCreateScheduledEvents" xml:space="preserve">
+    <value>Crear un evento de Discord para el próximo Castle Siege</value>
+  </data>
+  <data name="DiscordMaximumQueuedMessages" xml:space="preserve">
+    <value>Máximo de mensajes en espera por canal</value>
+  </data>
+  <data name="DiscordTest" xml:space="preserve">
+    <value>Enviar mensaje de prueba</value>
+  </data>
+  <data name="DiscordTestHint" xml:space="preserve">
+    <value>La prueba publica un mensaje con los ajustes guardados, igual que las notificaciones de la categoría: el bot en su canal o, si no, el webhook. Guarda primero tus cambios.</value>
+  </data>
+  <data name="DiscordTest_SentByBot" xml:space="preserve">
+    <value>Publicado en {0} por el bot.</value>
+  </data>
+  <data name="DiscordTest_SentByWebhook" xml:space="preserve">
+    <value>Publicado por el webhook.</value>
+  </data>
+  <data name="DiscordTest_NoChannel" xml:space="preserve">
+    <value>No publicado: no hay ni un canal del bot ni un webhook.</value>
+  </data>
+  <data name="DiscordTest_ChannelUnavailable" xml:space="preserve">
+    <value>El bot no ve el canal {0}. ¿Se eliminó?</value>
+  </data>
+  <data name="DiscordTest_MissingPermissions" xml:space="preserve">
+    <value>El bot no puede publicar en {0}. Revisa los permisos del canal.</value>
+  </data>
+  <data name="DiscordTest_WebhookInvalid" xml:space="preserve">
+    <value>Discord no conoce el webhook. Copia su URL de nuevo.</value>
+  </data>
+  <data name="DiscordTest_Failed" xml:space="preserve">
+    <value>Falló: {0}</value>
+  </data>
+  <data name="DiscordCheckServer" xml:space="preserve">
+    <value>Revisar permisos y canales</value>
+  </data>
+  <data name="DiscordCheckServerText" xml:space="preserve">
+    <value>Revisa los permisos del bot, el rol de jugadores vinculados y los canales del servidor de Discord elegido, con los ajustes guardados.</value>
+  </data>
+  <data name="DiscordCheckServerNeedsServer" xml:space="preserve">
+    <value>El bot tiene que estar conectado, y el servidor de Discord tiene que estar elegido y guardado.</value>
+  </data>
+  <data name="DiscordCheckServerName" xml:space="preserve">
+    <value>Servidor de Discord {0}:</value>
+  </data>
+  <data name="DiscordCheckPermissionsOk" xml:space="preserve">
+    <value>El bot tiene todos los permisos que necesita.</value>
+  </data>
+  <data name="DiscordCheckPermissionsMissing" xml:space="preserve">
+    <value>Al bot le faltan estos permisos: {0}. Invítalo de nuevo con el enlace del paso 2, o dáselos a su rol.</value>
+  </data>
+  <data name="DiscordCheckLinkedRole_Assignable" xml:space="preserve">
+    <value>El bot puede dar el rol de jugadores vinculados.</value>
+  </data>
+  <data name="DiscordCheckLinkedRole_Missing" xml:space="preserve">
+    <value>El rol de jugadores vinculados no existe. Crea los canales y roles.</value>
+  </data>
+  <data name="DiscordCheckLinkedRole_AboveBot" xml:space="preserve">
+    <value>El rol de jugadores vinculados está por encima del rol del bot, así que el bot no puede darlo. Mueve el rol del bot por encima en la lista de roles.</value>
+  </data>
+  <data name="DiscordCheckChannelsOk" xml:space="preserve">
+    <value>Cada categoría de notificaciones tiene un canal del bot.</value>
+  </data>
+  <data name="DiscordCheckChannelsMissing" xml:space="preserve">
+    <value>Estas categorías no tienen un canal del bot: {0}. Solo las publica un webhook.</value>
+  </data>
+  <data name="DiscordCheckStatusChannelOk" xml:space="preserve">
+    <value>El bot muestra el estado en su canal de estado.</value>
+  </data>
+  <data name="DiscordCheckStatusChannelMissing" xml:space="preserve">
+    <value>No hay un canal de estado, así que el bot no muestra el estado.</value>
+  </data>
+  <data name="DiscordPublisherActivated" xml:space="preserve">
+    <value>El Game Event Publisher está activo ahora. En la página de plugins eliges qué publica.</value>
+  </data>
+  <data name="DiscordPublisherSwitch" xml:space="preserve">
+    <value>Publicar los eventos del juego (plugin Game Event Publisher)</value>
+  </data>
+  <data name="DiscordPublisherDeactivated" xml:space="preserve">
+    <value>El Game Event Publisher está inactivo ahora, así que ya no se publica nada del juego en Discord.</value>
+  </data>
+  <data name="DiscordDefaultChannel" xml:space="preserve">
+    <value>Predeterminado: #{0}</value>
+  </data>
+  <data name="DiscordNoDefaultChannel" xml:space="preserve">
+    <value>No se publica</value>
+  </data>
+  <data name="DiscordStep4WebhookText" xml:space="preserve">
+    <value>Sin el bot, un webhook de su canal publica cada categoría: en Discord, abre los ajustes del canal, Integraciones → Webhooks, crea un webhook y pega aquí su URL. Trátala como una contraseña.</value>
+  </data>
+  <data name="DiscordStep4WebhookFallbackText" xml:space="preserve">
+    <value>Un webhook solo publica una categoría que no tiene un canal del bot. Con el bot no los necesitas y puedes quitarlos.</value>
+  </data>
+  <data name="DiscordStepDone" xml:space="preserve">
+    <value>Comprobado</value>
+  </data>
+  <data name="DiscordStepProblem" xml:space="preserve">
+    <value>Revisa esto</value>
+  </data>
+  <data name="DiscordUnsavedChanges" xml:space="preserve">
+    <value>Hay cambios sin guardar. Guárdalos primero: las pruebas y la preparación del servidor de Discord usan los ajustes guardados.</value>
+  </data>
+  <data name="DiscordTestAll" xml:space="preserve">
+    <value>Enviar mensajes de prueba de las categorías activadas</value>
+  </data>
+  <data name="DiscordLayoutPreview" xml:space="preserve">
+    <value>Qué se crea</value>
+  </data>
+  <data name="DiscordLayoutRoles" xml:space="preserve">
+    <value>Roles: {0}</value>
+  </data>
+  <data name="DiscordLayoutVisibleTo" xml:space="preserve">
+    <value>solo visible para {0}</value>
+  </data>
+  <data name="DiscordChatBindings" xml:space="preserve">
+    <value>Chats conectados</value>
+  </data>
+  <data name="DiscordChatBindingsNone" xml:space="preserve">
+    <value>Todavía no hay ningún chat de guild o alianza conectado.</value>
+  </data>
+  <data name="DiscordChatBindingsNeedBot" xml:space="preserve">
+    <value>Los chats conectados se muestran cuando el bot está conectado.</value>
+  </data>
+  <data name="DiscordChatBindingGuild" xml:space="preserve">
+    <value>Guild</value>
+  </data>
+  <data name="DiscordChatBindingChannel" xml:space="preserve">
+    <value>Canal</value>
+  </data>
+  <data name="DiscordChatBindingBoundBy" xml:space="preserve">
+    <value>Conectado por</value>
+  </data>
+  <data name="DiscordChatBindingUnknownChannel" xml:space="preserve">
+    <value>canal desconocido {0}</value>
+  </data>
+  <data name="DiscordChatBindingRemoved" xml:space="preserve">
+    <value>Se quitó la conexión. El canal de Discord se conserva.</value>
+  </data>
+  <data name="DiscordScope_Guild" xml:space="preserve">
+    <value>guild</value>
+  </data>
+  <data name="DiscordScope_Alliance" xml:space="preserve">
+    <value>alianza</value>
+  </data>
+  <data name="DiscordOverview" xml:space="preserve">
+    <value>Configura las notificaciones de Discord, la vinculación de cuentas y el chat. Guarda y aplica tus cambios antes de probar el envío.</value>
+  </data>
+  <data name="DiscordConfigurationSource" xml:space="preserve">
+    <value>Fuente de la configuración</value>
+  </data>
+  <data name="DiscordConfigurationSourcesHint" xml:space="preserve">
+    <value>Los ajustes del archivo se pueden editar aquí. Las variables de entorno y otras fuentes con prioridad se administran fuera; los valores secretos se mantienen ocultos.</value>
+  </data>
+  <data name="DiscordMode" xml:space="preserve">
+    <value>Modo de integración</value>
+  </data>
+  <data name="DiscordModeBot" xml:space="preserve">
+    <value>Bot de Discord: notificaciones, comandos y chat</value>
+  </data>
+  <data name="DiscordModeWebhooks" xml:space="preserve">
+    <value>Webhooks: solo notificaciones</value>
+  </data>
+  <data name="DiscordModeHint" xml:space="preserve">
+    <value>Elige las funciones que necesitas. El modo solo con webhooks detiene el bot al guardar y conserva su token para más adelante.</value>
+  </data>
+  <data name="DiscordWebhooksModeReady" xml:space="preserve">
+    <value>Modo webhooks: no se necesita la conexión de un bot. Configura los destinos abajo.</value>
+  </data>
+  <data name="DiscordConfigured" xml:space="preserve">
+    <value>Configurado · sin comprobar</value>
+  </data>
+  <data name="DiscordApplying" xml:space="preserve">
+    <value>Aplicando los cambios…</value>
+  </data>
+  <data name="DiscordApplied" xml:space="preserve">
+    <value>Ajustes aplicados. Prueba el envío para comprobar esta configuración.</value>
+  </data>
+  <data name="DiscordSaveApply" xml:space="preserve">
+    <value>Guardar y aplicar</value>
+  </data>
+  <data name="DiscordDiscardChanges" xml:space="preserve">
+    <value>Descartar cambios</value>
+  </data>
+  <data name="DiscordKeepEditing" xml:space="preserve">
+    <value>Seguir editando</value>
+  </data>
+  <data name="DiscordConfirmDiscard" xml:space="preserve">
+    <value>¿Descartar todos los ajustes sin guardar de esta página?</value>
+  </data>
+  <data name="DiscordNavigationBlocked" xml:space="preserve">
+    <value>Guarda o descarta tus cambios antes de salir de esta página.</value>
+  </data>
+  <data name="DiscordPublisherStaged" xml:space="preserve">
+    <value>Los cambios en la publicación de eventos del juego se aplican con Guardar y aplicar. Los eventos se eligen junto a cada categoría de notificaciones.</value>
+  </data>
+  <data name="DiscordPublisherMissing" xml:space="preserve">
+    <value>Falta la configuración del Game Event Publisher. Configúralo en la página de plugins.</value>
+  </data>
+  <data name="DiscordSecretStaged" xml:space="preserve">
+    <value>Deja el campo vacío para conservar el token guardado. Los reemplazos y eliminaciones tienen efecto al guardar.</value>
+  </data>
+  <data name="DiscordProvisioningChanges" xml:space="preserve">
+    <value>Los canales y roles que ya existen se reconocen por su nombre. Es posible que se actualicen sus permisos de acceso. No se elimina nada. Los canales privados del equipo se omiten si faltan los roles o permisos necesarios.</value>
+  </data>
+  <data name="DiscordShowWebhookFallbacks" xml:space="preserve">
+    <value>Mostrar los destinos opcionales de webhooks</value>
+  </data>
+  <data name="DiscordSourceEvents" xml:space="preserve">
+    <value>Eventos del juego que se publican</value>
+  </data>
+  <data name="DiscordOff" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="DiscordRouteBot" xml:space="preserve">
+    <value>Bot → #{0}</value>
+  </data>
+  <data name="DiscordRouteWebhook" xml:space="preserve">
+    <value>Webhook configurado</value>
+  </data>
+  <data name="DiscordRouteNone" xml:space="preserve">
+    <value>Sin destino disponible</value>
+  </data>
+  <data name="DiscordCategoryName_Events" xml:space="preserve">
+    <value>Eventos</value>
+  </data>
+  <data name="DiscordCategoryName_CastleSiege" xml:space="preserve">
+    <value>Castle Siege</value>
+  </data>
+  <data name="DiscordCategoryName_WorldNews" xml:space="preserve">
+    <value>Noticias del mundo</value>
+  </data>
+  <data name="DiscordCategoryName_Notices" xml:space="preserve">
+    <value>Anuncios de GM</value>
+  </data>
+  <data name="DiscordCategoryName_StaffAlerts" xml:space="preserve">
+    <value>Registro de auditoría del equipo</value>
+  </data>
+  <data name="DiscordDeliveryOnly" xml:space="preserve">
+    <value>Publica un mensaje en Discord y solo comprueba el envío. No demuestra que la publicación de eventos del juego esté activada.</value>
+  </data>
+  <data name="DiscordLastChecked" xml:space="preserve">
+    <value>Última comprobación: {0} (UTC)</value>
+  </data>
+  <data name="DiscordEventFilters" xml:space="preserve">
+    <value>Filtros de jefes y niveles destacados</value>
+  </data>
+  <data name="DiscordFilterHint" xml:space="preserve">
+    <value>Escribe números separados por comas. Con la lista de jefes vacía no se anuncian muertes de jefes; con la lista de niveles vacía no se anuncian niveles destacados.</value>
+  </data>
+  <data name="DiscordChatSetup" xml:space="preserve">
+    <value>Vincula tu cuenta en el juego, canjea el código en Discord y, si hace falta, elige con /character tu personaje que es Guild Master. Usa /guildchat create en el servidor de Discord principal, o /guildchat bind en un canal que administres en el servidor de tu guild.</value>
+  </data>
+  <data name="DiscordForwardNormalMessages" xml:space="preserve">
+    <value>Reenviar al juego los mensajes normales del canal (si no, se usa /say)</value>
+  </data>
+  <data name="DiscordBindingRemovalImmediate" xml:space="preserve">
+    <value>La desconexión se aplica de inmediato y detiene el reenvío del chat. El canal de Discord se conserva.</value>
+  </data>
+  <data name="DiscordConfirmUnbind" xml:space="preserve">
+    <value>¿Dejar de reenviar ahora este chat de guild o alianza? El canal y sus mensajes se conservan.</value>
+  </data>
+  <data name="DiscordUnbindChat" xml:space="preserve">
+    <value>Desconectar el chat ahora</value>
+  </data>
+  <data name="DiscordManagedKey" xml:space="preserve">
+    <value>Se administra fuera. Clave de configuración: {0}</value>
+  </data>
+  <data name="DiscordMinimum" xml:space="preserve">
+    <value>Escribe un valor de al menos {0}.</value>
+  </data>
+  <data name="DiscordSavedConnectionFailed" xml:space="preserve">
+    <value>Ajustes guardados, pero el bot no pudo conectarse. Resuelve el problema de conexión que se muestra arriba.</value>
+  </data>
+  <data name="DiscordNotConfigured" xml:space="preserve">
+    <value>Sin configurar</value>
+  </data>
+  <data name="DiscordChooseServer" xml:space="preserve">
+    <value>Elige un servidor de Discord</value>
+  </data>
+  <data name="DiscordStaffPrivacy" xml:space="preserve">
+    <value>Elige un canal privado del equipo. Los mensajes de auditoría de GM pueden contener información sensible.</value>
+  </data>
+  <data name="AuditHistory" xml:space="preserve">
+    <value>Historial de auditoría</value>
+  </data>
+  <data name="AuditPendingExplanation" xml:space="preserve">
+    <value>El resultado de las entradas pendientes es desconocido. Revisa el estado actual antes de repetir una acción.</value>
+  </data>
+  <data name="AuditUnavailable" xml:space="preserve">
+    <value>No se pudo cargar el historial de auditoría. Revisa la conexión con la base de datos del panel.</value>
+  </data>
+  <data name="AuditTime" xml:space="preserve">
+    <value>Hora (UTC)</value>
+  </data>
+  <data name="AuditPrincipal" xml:space="preserve">
+    <value>Autor</value>
+  </data>
+  <data name="AuditFrontend" xml:space="preserve">
+    <value>Origen</value>
+  </data>
+  <data name="AuditOperation" xml:space="preserve">
+    <value>Operación</value>
+  </data>
+  <data name="AuditArguments" xml:space="preserve">
+    <value>Argumentos</value>
+  </data>
+  <data name="AuditOutcome" xml:space="preserve">
+    <value>Resultado</value>
+  </data>
+  <data name="Leaderboards" xml:space="preserve">
+    <value>Clasificaciones</value>
+  </data>
+  <data name="LeaderboardMiniGame_DevilSquare" xml:space="preserve">
+    <value>Devil Square</value>
+  </data>
+  <data name="LeaderboardMiniGame_BloodCastle" xml:space="preserve">
+    <value>Blood Castle</value>
+  </data>
+  <data name="LeaderboardMiniGame_ChaosCastle" xml:space="preserve">
+    <value>Chaos Castle</value>
+  </data>
+  <data name="LeaderboardMiniGame_IllusionTemple" xml:space="preserve">
+    <value>Illusion Temple</value>
+  </data>
+  <data name="LeaderboardMiniGame_Doppelganger" xml:space="preserve">
+    <value>Doppelganger</value>
+  </data>
+  <data name="LeaderboardMiniGame_Kanturu" xml:space="preserve">
+    <value>Kanturu</value>
+  </data>
+  <data name="LeaderboardMiniGame_ImperialGuardian" xml:space="preserve">
+    <value>Imperial Guardian</value>
+  </data>
+  <data name="LeaderboardsDescription" xml:space="preserve">
+    <value>Los mejores personajes de los minijuegos que guardan sus estadísticas de clasificación, ordenados por la suma de sus puntuaciones. No se incluyen bots.</value>
+  </data>
+  <data name="LeaderboardsNoMiniGames" xml:space="preserve">
+    <value>Ningún minijuego guarda sus estadísticas de clasificación. Activa "Save Ranking Statistics" en un minijuego para ver su clasificación.</value>
+  </data>
+  <data name="LeaderboardNoEntries" xml:space="preserve">
+    <value>Todavía no hay partidas terminadas.</value>
+  </data>
+  <data name="LeaderboardPeriod" xml:space="preserve">
+    <value>Periodo</value>
+  </data>
+  <data name="LeaderboardPeriodAllTime" xml:space="preserve">
+    <value>Desde siempre</value>
+  </data>
+  <data name="LeaderboardPeriodLast30Days" xml:space="preserve">
+    <value>Últimos 30 días</value>
+  </data>
+  <data name="LeaderboardPeriodLast7Days" xml:space="preserve">
+    <value>Últimos 7 días</value>
+  </data>
+  <data name="LeaderboardTotalScore" xml:space="preserve">
+    <value>Puntuación total</value>
+  </data>
+  <data name="LeaderboardBestScore" xml:space="preserve">
+    <value>Mejor puntuación</value>
+  </data>
+  <data name="LeaderboardGames" xml:space="preserve">
+    <value>Partidas</value>
+  </data>
+  <data name="AllowedMcpTools" xml:space="preserve">
+    <value>Herramientas MCP permitidas (separadas por comas; vacío permite todas las del rol)</value>
+  </data>
+  <data name="EditorContextChanged" xml:space="preserve">
+    <value>La configuración cambió mientras este editor estaba abierto. Copia los cambios sin guardar y usa Actualizar para cargar los datos actuales antes de guardar.</value>
+  </data>
+  <data name="DiscordAutoCreateHostedChannels" xml:space="preserve">
+    <value>Crear canales de guild automáticamente</value>
+  </data>
+  <data name="DiscordAutoCreateHostedChannelsHint" xml:space="preserve">
+    <value>En cuanto se vincula un Guild Master, el bot crea el canal de la guild en la categoría GUILDS de tu servidor de Discord y conecta con él el chat de la guild. Solo lo ven los miembros vinculados de la guild, y el Guild Master puede moderar sus mensajes. Las guilds cuyo chat ya está conectado conservan su canal. Las guilds nuevas y los nuevos Guild Masters se detectan en unos diez minutos.</value>
+  </data>
+  <data name="ContentActivationConfirmFormat" xml:space="preserve">
+    <value>Se activarán {0} entradas y se desactivarán {1}. ¿Continuar?</value>
+  </data>
+  <data name="SaveOrDiscardChangesFirst" xml:space="preserve">
+    <value>Primero guarda o descarta los cambios pendientes.</value>
+  </data>
+  <data name="Inspect" xml:space="preserve">
+    <value>Inspeccionar</value>
+  </data>
+  <data name="ExcellentOptionsChance" xml:space="preserve">
+    <value>Probabilidad de opciones Excellent (%)</value>
+  </data>
+  <data name="ExcellentOptionsMaximumOptionsPerItem" xml:space="preserve">
+    <value>Máximo de opciones Excellent por item</value>
+  </data>
+  <data name="ExcellentOptionsHint" xml:space="preserve">
+    <value>Vacío significa que vale el valor de la definición de opciones Excellent del item. La primera opción siempre se agrega, sin probabilidad.</value>
+  </data>
+  <data name="ExportShop" xml:space="preserve">
+    <value>Exportar tienda</value>
+  </data>
+  <data name="ImportShop" xml:space="preserve">
+    <value>Importar tienda</value>
+  </data>
+  <data name="ShopImportQuestion" xml:space="preserve">
+    <value>La importación reemplaza todos los items de la tienda de "{0}". ¿Continuar?</value>
+  </data>
+  <data name="ShopImported" xml:space="preserve">
+    <value>Se importaron {0} item(s) a la tienda. Usa "Guardar cambios" para aplicarlos.</value>
+  </data>
+  <data name="ShopImportInvalidFile" xml:space="preserve">
+    <value>El archivo no es una exportación válida de una tienda.</value>
+  </data>
+  <data name="ShopImportSelectionChanged" xml:space="preserve">
+    <value>Se canceló la importación, porque entretanto cambió el comerciante elegido o la sesión de edición.</value>
+  </data>
+  <data name="ShopImportFailed" xml:space="preserve">
+    <value>La importación falló. Es posible que la tienda haya cambiado en parte; usa "Descartar cambios" para deshacer los cambios sin guardar.</value>
+  </data>
+  <data name="ShopImportRejected" xml:space="preserve">
+    <value>La tienda no cambió, porque el archivo contiene entradas que no se pueden importar: {0}</value>
+  </data>
+  <data name="EffectTimes" xml:space="preserve">
+    <value>Duración de efectos</value>
+  </data>
+  <data name="EffectTimesDescription" xml:space="preserve">
+    <value>Elige qué efectos mágicos envían al cliente el tiempo que les queda, para que los jugadores vean cuánto duran. Si los jugadores deben saberlo es una decisión de diseño del juego. Los datos de Season 6 lo envían para los efectos de items consumidos, ya que el juego original no muestra el tiempo de los efectos de habilidades. El cliente de código abierto muestra el tiempo de todos los efectos que lo envían; los clientes originales solo lo reciben para items consumidos que cambian la velocidad de ataque, el daño, la defensa, la vida máxima o el maná máximo. Desactivarlo para un item así no oculta su tiempo en MuMain: entonces muestra la duración de sus propios datos de items.</value>
+  </data>
+  <data name="SendsTime" xml:space="preserve">
+    <value>Enviar tiempo</value>
+  </data>
+  <data name="AllOn" xml:space="preserve">
+    <value>Activar todos</value>
+  </data>
+  <data name="AllOff" xml:space="preserve">
+    <value>Desactivar todos</value>
+  </data>
+  <data name="AllShownEffectsHint" xml:space="preserve">
+    <value>Vale para todos los efectos mostrados. Los cambios se aplican después de guardar.</value>
+  </data>
+  <data name="DefaultsFormat" xml:space="preserve">
+    <value>Valores predeterminados de {0}</value>
+  </data>
+  <data name="DefaultsHintFormat" xml:space="preserve">
+    <value>Deja cada efecto mostrado como en los datos de {0}; los efectos que {0} no conoce no cambian. Los cambios se aplican después de guardar.</value>
+  </data>
+  <data name="DefaultsLoading" xml:space="preserve">
+    <value>Cargando los valores predeterminados...</value>
+  </data>
+  <data name="DefaultsNotAvailable" xml:space="preserve">
+    <value>No están disponibles los valores predeterminados de los datos con los que se creó la configuración; el registro indica el motivo en el primer intento después del inicio.</value>
+  </data>
+  <data name="SendingCountFormat" xml:space="preserve">
+    <value>{0} de {1} efectos envían su tiempo.</value>
+  </data>
+  <data name="EffectTimesConfirmFormat" xml:space="preserve">
+    <value>Estos {0} efectos enviarán su tiempo: {1}. Estos {2} efectos no: {3}. ¿Continuar?</value>
+  </data>
+  <data name="EffectTimesHint" xml:space="preserve">
+    <value>Qué efectos mágicos muestran a los jugadores el tiempo que les queda:</value>
+  </data>
+  <data name="RoleWebManager" xml:space="preserve">
+    <value>Sitio web (solo funciones elegidas)</value>
+  </data>
+  <data name="WebsitePermissions" xml:space="preserve">
+    <value>Funciones del sitio web</value>
+  </data>
+  <data name="WebsitePermissionStatus" xml:space="preserve">
+    <value>Estado del servidor</value>
+  </data>
+  <data name="WebsitePermissionRegister" xml:space="preserve">
+    <value>Registrar cuentas</value>
+  </data>
+  <data name="WebsitePermissionRanking" xml:space="preserve">
+    <value>Clasificación de personajes</value>
+  </data>
+  <data name="WebsitePermissionMiniGameRanking" xml:space="preserve">
+    <value>Clasificaciones de minijuegos</value>
+  </data>
+  <data name="WebsitePermissionEvents" xml:space="preserve">
+    <value>Calendario de eventos</value>
+  </data>
+  <data name="WebsitePermissionCharacter" xml:space="preserve">
+    <value>Perfiles de personajes (items equipados)</value>
+  </data>
+  <data name="WebsitePermissionLogin" xml:space="preserve">
+    <value>Inicio de sesión con cuentas del juego (comprueba contraseñas)</value>
+  </data>
+  <data name="WebsitePermissionChangePassword" xml:space="preserve">
+    <value>Cambiar contraseñas de cuentas (requiere la contraseña actual)</value>
+  </data>
+  <data name="WebsitePermissionCashShopGrant" xml:space="preserve">
+    <value>Otorgar monedas del Cash Shop</value>
+  </data>
+  <data name="SocketCountTable" xml:space="preserve">
+    <value>Tabla de cantidad de sockets</value>
+  </data>
+  <data name="SocketCountTableHint" xml:space="preserve">
+    <value>Determina la cantidad de sockets de los items con sockets que da este grupo, también por encima de los tres de un drop normal, hasta el máximo de sockets del item. Vacío significa que vale la tabla del item.</value>
+  </data>
+  <data name="Configure" xml:space="preserve">
+    <value>Configurar</value>
+  </data>
+  <data name="Quests" xml:space="preserve">
+    <value>Misiones</value>
+  </data>
+  <data name="ApiKeyValidForDays" xml:space="preserve">
+    <value>Válida durante (días, 0 = no caduca)</value>
+  </data>
+  <data name="ApiKeyOwnerLoginName" xml:space="preserve">
+    <value>Propietario (nombre de un usuario administrador, opcional)</value>
+  </data>
+  <data name="ApiKeyOwnerNotFound" xml:space="preserve">
+    <value>No existe ningún usuario administrador con el nombre '{0}'.</value>
+  </data>
+  <data name="ApiKeyOwnerLacksRole" xml:space="preserve">
+    <value>El usuario administrador '{0}' no tiene el rol de la clave. Una clave no puede tener más permisos que su propietario.</value>
+  </data>
+  <data name="ApiKeyOwner" xml:space="preserve">
+    <value>Propietario</value>
+  </data>
+  <data name="ApiKeyExpiresAt" xml:space="preserve">
+    <value>Caduca</value>
+  </data>
+  <data name="ApiKeyNeverExpires" xml:space="preserve">
+    <value>Nunca</value>
+  </data>
+  <data name="ApiKeyExpired" xml:space="preserve">
+    <value>Caducada</value>
+  </data>
+  <data name="ApiKeyExpiresSoon" xml:space="preserve">
+    <value>Caduca pronto</value>
+  </data>
+  <data name="ApiKeyExpiringKeysHint" xml:space="preserve">
+    <value>Algunas claves caducaron o caducan en los próximos 14 días. Crea a tiempo una clave nueva para la aplicación y elimina después la antigua.</value>
+  </data>
+  <data name="AgentConnections" xml:space="preserve">
+    <value>Conexiones de agentes</value>
+  </data>
+  <data name="AgentConnectionsDescription" xml:space="preserve">
+    <value>Agentes de IA conectados al panel de administración con la cuenta de un usuario. Un agente puede usar las herramientas MCP con el rol que recibió, hasta que la conexión caduque o se revoque.</value>
+  </data>
+  <data name="AgentConnectionsHint" xml:space="preserve">
+    <value>Los agentes de IA, como Claude, se pueden conectar al panel de administración con tu cuenta. Aquí los ves y los revocas.</value>
+  </data>
+  <data name="AgentNoConnections" xml:space="preserve">
+    <value>No hay ningún agente conectado.</value>
+  </data>
+  <data name="AgentClient" xml:space="preserve">
+    <value>Agente</value>
+  </data>
+  <data name="AgentUser" xml:space="preserve">
+    <value>Usuario</value>
+  </data>
+  <data name="AgentRole" xml:space="preserve">
+    <value>Rol</value>
+  </data>
+  <data name="AgentAllTools" xml:space="preserve">
+    <value>Todas las herramientas del rol</value>
+  </data>
+  <data name="AgentConnectedAt" xml:space="preserve">
+    <value>Conectado</value>
+  </data>
+  <data name="AgentExpiresAt" xml:space="preserve">
+    <value>Caduca</value>
+  </data>
+  <data name="AgentRevoke" xml:space="preserve">
+    <value>Revocar</value>
+  </data>
+  <data name="AgentRevokeQuestion" xml:space="preserve">
+    <value>¿Revocar la conexión de {0}? El agente ya no podrá acceder al panel de administración.</value>
+  </data>
+  <data name="AgentRevoked" xml:space="preserve">
+    <value>Se revocó la conexión.</value>
+  </data>
+  <data name="AgentConsentTitle" xml:space="preserve">
+    <value>Conectar un agente de IA</value>
+  </data>
+  <data name="AgentConsentQuestion" xml:space="preserve">
+    <value>{0} quiere acceder a este panel de administración en tu nombre.</value>
+  </data>
+  <data name="AgentConsentClientId" xml:space="preserve">
+    <value>ID del cliente</value>
+  </data>
+  <data name="AgentConsentRedirect" xml:space="preserve">
+    <value>Después de tu decisión, se te redirigirá a</value>
+  </data>
+  <data name="AgentConsentWarning" xml:space="preserve">
+    <value>Permítelo solo si acabas de iniciar tú la conexión en este agente. El agente puede usar las herramientas permitidas con el rol elegido, hasta que la conexión caduque o la revoques en la página de conexiones de agentes.</value>
+  </data>
+  <data name="AgentConsentRole" xml:space="preserve">
+    <value>Rol del agente</value>
+  </data>
+  <data name="AgentConsentAllow" xml:space="preserve">
+    <value>Permitir</value>
+  </data>
+  <data name="AgentConsentDeny" xml:space="preserve">
+    <value>Rechazar</value>
+  </data>
+  <data name="AgentConsentInvalid" xml:space="preserve">
+    <value>La solicitud de autorización no es válida o caducó. Vuelve a iniciar la conexión en tu agente.</value>
+  </data>
+  <data name="AgentConsentTwoFactorRequired" xml:space="preserve">
+    <value>Tienes que configurar la autenticación de dos factores antes de conectar un agente.</value>
+  </data>
+  <data name="AgentConsentNotAStoredUser" xml:space="preserve">
+    <value>Este usuario no puede conectar agentes. Inicia sesión con un usuario que se administre en el panel de administración.</value>
+  </data>
+  <data name="AgentConsentNoGrantableRole" xml:space="preserve">
+    <value>Tu usuario no tiene ningún rol que pueda acceder al endpoint de MCP.</value>
+  </data>
+  <data name="AgentToolGroups" xml:space="preserve">
+    <value>Herramientas MCP permitidas</value>
+  </data>
+  <data name="AccountIsOffline" xml:space="preserve">
+    <value>La cuenta "{0}" está desconectada. No puede entrar mientras se guardan tus cambios.</value>
+  </data>
+  <data name="AccountIsOnline" xml:space="preserve">
+    <value>La cuenta "{0}" está en línea en el servidor {1}. El servidor de juego tiene sus datos en memoria y sobrescribiría tus cambios, así que no se puede editar aquí. Desconecta primero al jugador.</value>
+  </data>
+  <data name="AccountIsOfflineLeveling" xml:space="preserve">
+    <value>Un personaje de la cuenta "{0}" está en leveo offline en el servidor {1}. El servidor de juego sobrescribiría tus cambios, así que no se puede editar aquí. Desconéctalo primero.</value>
+  </data>
+  <data name="AccountIsUnavailable" xml:space="preserve">
+    <value>La cuenta "{0}" no se puede editar ahora: está reservada por otra edición, o su estado de conexión es desconocido. En una instalación distribuida, una cuenta nueva tiene que haber entrado una vez.</value>
+  </data>
+  <data name="AccountChangedMeanwhile" xml:space="preserve">
+    <value>No se guardó nada, porque la cuenta cambió desde que la abriste, p. ej. porque el jugador estuvo en el juego. Recárgala y repite tus cambios.</value>
+  </data>
+  <data name="EditAccountDataOnAccountsPage" xml:space="preserve">
+    <value>Las cuentas y los personajes solo se pueden guardar en su propia página de edición. Ábrela desde la página de cuentas.</value>
+  </data>
+  <data name="Ban" xml:space="preserve">
+    <value>Banear</value>
+  </data>
+  <data name="Unban" xml:space="preserve">
+    <value>Quitar ban</value>
+  </data>
+  <data name="BanOf" xml:space="preserve">
+    <value>Ban de {0}</value>
+  </data>
+  <data name="BanDescription" xml:space="preserve">
+    <value>Si el jugador está en línea, primero se desconecta. Un ban temporal termina solo.</value>
+  </data>
+  <data name="BanDuration" xml:space="preserve">
+    <value>Duración</value>
+  </data>
+  <data name="BanOneHour" xml:space="preserve">
+    <value>{0} hora</value>
+  </data>
+  <data name="BanHours" xml:space="preserve">
+    <value>{0} horas</value>
+  </data>
+  <data name="BanDays" xml:space="preserve">
+    <value>{0} días</value>
+  </data>
+  <data name="BanCustomEnd" xml:space="preserve">
+    <value>Fin personalizado</value>
+  </data>
+  <data name="BanPermanent" xml:space="preserve">
+    <value>Permanente</value>
+  </data>
+  <data name="BanUntilUtc" xml:space="preserve">
+    <value>Baneada hasta (UTC)</value>
+  </data>
+  <data name="BanReason" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
+  <data name="BanReasonRequired" xml:space="preserve">
+    <value>Escribe un motivo.</value>
+  </data>
+  <data name="BannedBy" xml:space="preserve">
+    <value>Baneada por</value>
+  </data>
+  <data name="BanEndsAt" xml:space="preserve">
+    <value>El ban termina el {0} UTC.</value>
+  </data>
+  <data name="BanHasNoEnd" xml:space="preserve">
+    <value>La cuenta está baneada hasta que alguien quite el ban.</value>
+  </data>
+  <data name="BanUntilQuestion" xml:space="preserve">
+    <value>¿Banear la cuenta {0} hasta el {1} UTC?</value>
+  </data>
+  <data name="BanPermanentlyQuestion" xml:space="preserve">
+    <value>¿Banear la cuenta {0} permanentemente?</value>
+  </data>
+  <data name="AccountBanned" xml:space="preserve">
+    <value>La cuenta está baneada.</value>
+  </data>
+  <data name="AccountUnbanned" xml:space="preserve">
+    <value>Se quitó el ban.</value>
+  </data>
+  <data name="BannedAccounts" xml:space="preserve">
+    <value>Cuentas baneadas</value>
+  </data>
+  <data name="BannedAccountsDescription" xml:space="preserve">
+    <value>Primero aparecen los bans temporales; arriba, el que termina antes.</value>
+  </data>
+  <data name="NoBannedAccounts" xml:space="preserve">
+    <value>No hay ninguna cuenta baneada.</value>
+  </data>
+  <data name="ReviewChange" xml:space="preserve">
+    <value>Revisar el cambio</value>
+  </data>
+  <data name="ApplyChange" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="ChangedField" xml:space="preserve">
+    <value>Campo</value>
+  </data>
+  <data name="ValueBefore" xml:space="preserve">
+    <value>Antes</value>
+  </data>
+  <data name="ValueAfter" xml:space="preserve">
+    <value>Después</value>
+  </data>
+  <data name="ChangesPartlyApplied" xml:space="preserve">
+    <value>Solo se aplicaron {0} de {1} cambios: {2}</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Detalles</value>
+  </data>
+  <data name="Revert" xml:space="preserve">
+    <value>Revertir</value>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>Exportar CSV</value>
+  </data>
+  <data name="ExportText" xml:space="preserve">
+    <value>Exportar</value>
+  </data>
+  <data name="FromDateUtc" xml:space="preserve">
+    <value>Desde (UTC)</value>
+  </data>
+  <data name="ToDateUtc" xml:space="preserve">
+    <value>Hasta (UTC)</value>
+  </data>
+  <data name="FromUtc" xml:space="preserve">
+    <value>Desde (UTC)</value>
+  </data>
+  <data name="ToUtc" xml:space="preserve">
+    <value>Hasta (UTC)</value>
+  </data>
+  <data name="AuditNoEntries" xml:space="preserve">
+    <value>Ninguna entrada coincide con el filtro.</value>
+  </data>
+  <data name="AuditCompleted" xml:space="preserve">
+    <value>Terminado</value>
+  </data>
+  <data name="AuditChange" xml:space="preserve">
+    <value>Cambio</value>
+  </data>
+  <data name="AuditResult" xml:space="preserve">
+    <value>Resultado</value>
+  </data>
+  <data name="AuditNote" xml:space="preserve">
+    <value>¿Qué averiguaste sobre el estado real?</value>
+  </data>
+  <data name="AuditCloseEntry" xml:space="preserve">
+    <value>Cerrar entrada</value>
+  </data>
+  <data name="AuditOutcomeSucceeded" xml:space="preserve">
+    <value>Correcto</value>
+  </data>
+  <data name="AuditOutcomeFailed" xml:space="preserve">
+    <value>Fallido</value>
+  </data>
+  <data name="AuditOutcomePending" xml:space="preserve">
+    <value>Pendiente</value>
+  </data>
+  <data name="AuditOutcomeRefused" xml:space="preserve">
+    <value>Rechazado</value>
+  </data>
+  <data name="AuditOutcomeClosed" xml:space="preserve">
+    <value>Cerrado</value>
+  </data>
+  <data name="LogSearch" xml:space="preserve">
+    <value>Búsqueda en registros</value>
+  </data>
+  <data name="LogSearchDescription" xml:space="preserve">
+    <value>Busca en todos los archivos de registro del servidor, primero las entradas más nuevas. Las direcciones IP y las líneas con credenciales están ocultas.</value>
+  </data>
+  <data name="LogSearchUnavailable" xml:space="preserve">
+    <value>En una instalación distribuida, busca los registros en Grafana.</value>
+  </data>
+  <data name="LogSearchTruncated" xml:space="preserve">
+    <value>Hay más coincidencias que las {0} entradas que se muestran aquí. Limita la búsqueda o exporta el resultado.</value>
+  </data>
+  <data name="LogText" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="LogLevel" xml:space="preserve">
+    <value>Nivel</value>
+  </data>
+  <data name="LogTimeRange" xml:space="preserve">
+    <value>Intervalo de tiempo</value>
+  </data>
+  <data name="LastHour" xml:space="preserve">
+    <value>Última hora</value>
+  </data>
+  <data name="LastHours" xml:space="preserve">
+    <value>Últimas {0} horas</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>Últimos {0} días</value>
+  </data>
+  <data name="CustomTimeRange" xml:space="preserve">
+    <value>Personalizado</value>
+  </data>
+  <data name="LogLiveFollow" xml:space="preserve">
+    <value>Seguir en vivo</value>
+  </data>
+  <data name="GameRules" xml:space="preserve">
+    <value>Tasas y reglas del juego</value>
+  </data>
+  <data name="GameRulesDescription" xml:space="preserve">
+    <value>Los ajustes de la configuración del juego que se cambian más a menudo. Ves los valores anteriores y nuevos antes de guardar.</value>
+  </data>
+  <data name="Rates" xml:space="preserve">
+    <value>Tasas</value>
+  </data>
+  <data name="RatesDescription" xml:space="preserve">
+    <value>La experiencia de un monstruo se multiplica por la tasa global y la tasa del servidor de juego.</value>
+  </data>
+  <data name="RulesHeader" xml:space="preserve">
+    <value>Reglas</value>
+  </data>
+  <data name="MoneyRate" xml:space="preserve">
+    <value>Tasa de zen</value>
+  </data>
+  <data name="ServerExperienceRate" xml:space="preserve">
+    <value>Tasa de experiencia de {0}</value>
+  </data>
+  <data name="InvalidNumber" xml:space="preserve">
+    <value>Escribe números válidos.</value>
+  </data>
+  <data name="Map" xml:space="preserve">
+    <value>Mapa</value>
+  </data>
+  <data name="SelectMap" xml:space="preserve">
+    <value>Elige un mapa</value>
+  </data>
+  <data name="TileIsBlocked" xml:space="preserve">
+    <value>Bloqueado</value>
+  </data>
+  <data name="TileIsSafezone" xml:space="preserve">
+    <value>Zona segura</value>
+  </data>
+  <data name="TileIsWalkable" xml:space="preserve">
+    <value>Transitable</value>
+  </data>
+  <data name="SelectTileHint" xml:space="preserve">
+    <value>Haz clic en el mapa para elegir una casilla. Las casillas negras están bloqueadas.</value>
+  </data>
+  <data name="RescueCharacter" xml:space="preserve">
+    <value>Rescatar a la zona segura</value>
+  </data>
+  <data name="RescueCharacterDescription" xml:space="preserve">
+    <value>Mueve un personaje atascado al lugar donde reaparecería: {0} ({1}, {2}).</value>
+  </data>
+  <data name="NoSafePlace" xml:space="preserve">
+    <value>No hay ningún mapa activo con zona segura.</value>
+  </data>
+  <data name="MoveCharacter" xml:space="preserve">
+    <value>Mover personaje</value>
+  </data>
+  <data name="CharacterOnImpossibleMap" xml:space="preserve">
+    <value>El personaje está en el mapa "{0}", que está inactivo o pertenece a un evento. El juego lo saca de allí la próxima vez que entre.</value>
+  </data>
+  <data name="RenameCharacter" xml:space="preserve">
+    <value>Renombrar personaje</value>
+  </data>
+  <data name="LevelAndStats" xml:space="preserve">
+    <value>Nivel y stats</value>
+  </data>
+  <data name="ResetStats" xml:space="preserve">
+    <value>Resetear stats</value>
+  </data>
+  <data name="ResetStatsDescription" xml:space="preserve">
+    <value>El reset deja los stats en los valores base de la clase y devuelve los puntos gastados.</value>
+  </data>
+  <data name="CharacterResets" xml:space="preserve">
+    <value>Resets</value>
+  </data>
+  <data name="Strength" xml:space="preserve">
+    <value>Fuerza</value>
+  </data>
+  <data name="Agility" xml:space="preserve">
+    <value>Agilidad</value>
+  </data>
+  <data name="Vitality" xml:space="preserve">
+    <value>Vitalidad</value>
+  </data>
+  <data name="Energy" xml:space="preserve">
+    <value>Energía</value>
+  </data>
+  <data name="Leadership" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="LevelUpPoints" xml:space="preserve">
+    <value>Puntos de nivel</value>
+  </data>
+  <data name="MasterLevelUpPoints" xml:space="preserve">
+    <value>Puntos de Master Level</value>
+  </data>
+  <data name="OnlyLearnedSkills" xml:space="preserve">
+    <value>Solo habilidades aprendidas</value>
+  </data>
+  <data name="LearnSkill" xml:space="preserve">
+    <value>Aprender</value>
+  </data>
+  <data name="ForgetSkill" xml:space="preserve">
+    <value>Olvidar</value>
+  </data>
+  <data name="MasterSkills" xml:space="preserve">
+    <value>Habilidades Master</value>
+  </data>
+  <data name="ResetMasterSkills" xml:space="preserve">
+    <value>Resetear habilidades Master</value>
+  </data>
+  <data name="SkillRank" xml:space="preserve">
+    <value>Rango {0}</value>
+  </data>
+  <data name="EvolveClassTo" xml:space="preserve">
+    <value>Evolucionar a {0}</value>
+  </data>
+  <data name="NoFurtherClass" xml:space="preserve">
+    <value>No hay ninguna clase siguiente activa.</value>
+  </data>
+  <data name="QuestStateDescription" xml:space="preserve">
+    <value>Cambiar el estado no quita los requisitos de una misión ni da sus recompensas. Iniciar o terminar una misión reemplaza el estado de todo su grupo.</value>
+  </data>
+  <data name="QuestGroup" xml:space="preserve">
+    <value>Grupo</value>
+  </data>
+  <data name="MinimumLevel" xml:space="preserve">
+    <value>Nivel mínimo</value>
+  </data>
+  <data name="QuestState" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="QuestFinished" xml:space="preserve">
+    <value>Terminada</value>
+  </data>
+  <data name="QuestNotActive" xml:space="preserve">
+    <value>No activa</value>
+  </data>
+  <data name="StartQuest" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
+  <data name="FinishQuest" xml:space="preserve">
+    <value>Terminar</value>
+  </data>
+  <data name="ResetQuestGroup" xml:space="preserve">
+    <value>Reiniciar grupo</value>
+  </data>
+  <data name="Vault" xml:space="preserve">
+    <value>Baúl</value>
+  </data>
+  <data name="Inventory" xml:space="preserve">
+    <value>Inventario</value>
+  </data>
+  <data name="EquippedItems" xml:space="preserve">
+    <value>Equipado</value>
+  </data>
+  <data name="AddItems" xml:space="preserve">
+    <value>Agregar items</value>
+  </data>
+  <data name="AddItemsDescription" xml:space="preserve">
+    <value>Reúne primero los items y agrégalos juntos. O todos encuentran un lugar, o no se agrega ninguno.</value>
+  </data>
+  <data name="AddToList" xml:space="preserve">
+    <value>Agregar a la lista</value>
+  </data>
+  <data name="EventItems" xml:space="preserve">
+    <value>Cajas e items de eventos</value>
+  </data>
+  <data name="AddAllShownItems" xml:space="preserve">
+    <value>Agregar a la lista todos los items mostrados</value>
+  </data>
+  <data name="ItemCount" xml:space="preserve">
+    <value>Cantidad de piezas</value>
+  </data>
+  <data name="AddToInventory" xml:space="preserve">
+    <value>Agregar al inventario</value>
+  </data>
+  <data name="AddToVault" xml:space="preserve">
+    <value>Agregar al baúl</value>
+  </data>
+  <data name="SearchItemByName" xml:space="preserve">
+    <value>Buscar un item por su nombre...</value>
+  </data>
+  <data name="NoItemsFound" xml:space="preserve">
+    <value>No se encontraron items.</value>
+  </data>
+  <data name="NoOption" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="ItemSkill" xml:space="preserve">
+    <value>Skill</value>
+  </data>
+  <data name="ItemLuck" xml:space="preserve">
+    <value>Luck</value>
+  </data>
+  <data name="ExcellentOptions" xml:space="preserve">
+    <value>Opciones Excellent</value>
+  </data>
+  <data name="AncientSet" xml:space="preserve">
+    <value>Set Ancient</value>
+  </data>
+  <data name="AncientSets" xml:space="preserve">
+    <value>Sets Ancient</value>
+  </data>
+  <data name="AncientBonus" xml:space="preserve">
+    <value>Bonus Ancient</value>
+  </data>
+  <data name="AncientBonusLevel" xml:space="preserve">
+    <value>Bonus de nivel {0}</value>
+  </data>
+  <data name="HarmonyOption" xml:space="preserve">
+    <value>Opción Harmony</value>
+  </data>
+  <data name="Sockets" xml:space="preserve">
+    <value>Sockets</value>
+  </data>
+  <data name="NoSocket" xml:space="preserve">
+    <value>Sin socket</value>
+  </data>
+  <data name="EmptySocket" xml:space="preserve">
+    <value>Socket vacío</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Vista previa</value>
+  </data>
+  <data name="ItemOptionsInvalid" xml:space="preserve">
+    <value>El item no permite esta combinación de nivel y opciones.</value>
+  </data>
+  <data name="OnlyOwnedSets" xml:space="preserve">
+    <value>Solo sets con piezas que tiene</value>
+  </data>
+  <data name="NoAncientPieces" xml:space="preserve">
+    <value>No hay sets Ancient que coincidan.</value>
+  </data>
+  <data name="MissingPiece" xml:space="preserve">
+    <value>Falta</value>
+  </data>
+  <data name="TeleportCharacter" xml:space="preserve">
+    <value>Teletransportar</value>
+  </data>
+  <data name="SetLevel" xml:space="preserve">
+    <value>Cambiar nivel</value>
+  </data>
+  <data name="SetMasterLevel" xml:space="preserve">
+    <value>Cambiar Master Level</value>
+  </data>
+  <data name="ChangeMoney" xml:space="preserve">
+    <value>Cambiar zen</value>
+  </data>
+  <data name="ChangeMoneyDescription" xml:space="preserve">
+    <value>Cantidad que se agrega; una cantidad negativa se quita.</value>
+  </data>
+  <data name="GiveItem" xml:space="preserve">
+    <value>Dar item</value>
+  </data>
+  <data name="LiveActions" xml:space="preserve">
+    <value>En el juego</value>
+  </data>
+  <data name="NameAndStats" xml:space="preserve">
+    <value>Nombre y stats</value>
+  </data>
+  <data name="QuestsAndClass" xml:space="preserve">
+    <value>Misiones y clase</value>
+  </data>
+  <data name="AdvancedEditor" xml:space="preserve">
+    <value>Editor avanzado</value>
+  </data>
+  <data name="CharacterTasks" xml:space="preserve">
+    <value>Tareas del personaje</value>
+  </data>
+  <data name="ChangesClass" xml:space="preserve">
+    <value>Cambio de clase</value>
+  </data>
+  <data name="CharacterNotFound" xml:space="preserve">
+    <value>No existe ningún personaje con el nombre "{0}".</value>
+  </data>
+  <data name="InitialItemsPlugInNotFound" xml:space="preserve">
+    <value>El plugin de los items iniciales no forma parte de la configuración del juego.</value>
+  </data>
+  <data name="InitialItemsAllClasses" xml:space="preserve">
+    <value>Todas las clases</value>
+  </data>
+  <data name="InitialItemsFirstFreeSlot" xml:space="preserve">
+    <value>Primero libre</value>
+  </data>
+  <data name="InitialItemsDefault" xml:space="preserve">
+    <value>Predeterminado</value>
+  </data>
+  <data name="InitialItemsInvalidItem" xml:space="preserve">
+    <value>El item no tiene definición o sus opciones no le corresponden, así que el plugin lo omite.</value>
+  </data>
+  <data name="InitialItemsMoveUp" xml:space="preserve">
+    <value>Subir</value>
+  </data>
+  <data name="InitialItemsMoveDown" xml:space="preserve">
+    <value>Bajar</value>
+  </data>
+  <data name="InitialItemsDuplicate" xml:space="preserve">
+    <value>Duplicar</value>
+  </data>
+  <data name="InitialItemsOrderHint" xml:space="preserve">
+    <value>Los items se dan en este orden a los personajes nuevos, primero los que tienen un espacio asignado. Un item sin espacio va al primer lugar libre del inventario. Los cambios se aplican después de guardar.</value>
+  </data>
+  <data name="InitialItemsSelectItemFirst" xml:space="preserve">
+    <value>Elige primero el item; las opciones disponibles dependen de él.</value>
+  </data>
+  <data name="InitialItemsNone" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="InitialItemsDays" xml:space="preserve">
+    <value>d</value>
+  </data>
+  <data name="InitialItemsHours" xml:space="preserve">
+    <value>h</value>
+  </data>
+  <data name="InitialItemsMinutes" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="InitialItemsPermanent" xml:space="preserve">
+    <value>Permanente</value>
+  </data>
+  <data name="InitialItemsPermanentHint" xml:space="preserve">
+    <value>0 significa que el item no caduca.</value>
+  </data>
+  <data name="InitialItemsCantExpire" xml:space="preserve">
+    <value>Este item no puede caducar, así que se da sin caducidad: como en el Cash Shop, solo puede ser temporal un item que se equipa, que no se consume y que se puede tirar o vender a un NPC cuando caduca.</value>
+  </data>
+  <data name="Rival" xml:space="preserve">
+    <value>Rival</value>
+  </data>
+  <data name="DisbandGuild" xml:space="preserve">
+    <value>Disolver guild</value>
+  </data>
+  <data name="AddGuildToAlliance" xml:space="preserve">
+    <value>Agregar una guild a la alianza</value>
+  </data>
+  <data name="FoundAllianceWithGuild" xml:space="preserve">
+    <value>Fundar una alianza con una guild</value>
+  </data>
+  <data name="DissolveAlliance" xml:space="preserve">
+    <value>Disolver alianza</value>
+  </data>
+  <data name="LeaveAlliance" xml:space="preserve">
+    <value>Salir de la alianza</value>
+  </data>
+  <data name="EndRivalry" xml:space="preserve">
+    <value>Terminar rivalidad</value>
+  </data>
+  <data name="GuildName" xml:space="preserve">
+    <value>Nombre de la guild</value>
+  </data>
+  <data name="CharacterName" xml:space="preserve">
+    <value>Nombre del personaje</value>
+  </data>
+  <data name="AddMember" xml:space="preserve">
+    <value>Agregar miembro</value>
+  </data>
+  <data name="MakeGuildMaster" xml:space="preserve">
+    <value>Nombrar Guild Master</value>
+  </data>
+  <data name="RemoveMember" xml:space="preserve">
+    <value>Quitar al miembro {0}</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Agregar</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>Más acciones</value>
+  </data>
+  <data name="RestartGameServer" xml:space="preserve">
+    <value>Reiniciar</value>
+  </data>
+  <data name="ReloadConfiguration" xml:space="preserve">
+    <value>Recargar configuración</value>
+  </data>
+  <data name="ReloadDropRules" xml:space="preserve">
+    <value>Recargar reglas de drop</value>
+  </data>
+  <data name="PauseLogins" xml:space="preserve">
+    <value>Pausar entradas</value>
+  </data>
+  <data name="AllowLogins" xml:space="preserve">
+    <value>Permitir entradas</value>
+  </data>
+  <data name="LoginsPaused" xml:space="preserve">
+    <value>Entradas en pausa</value>
+  </data>
+  <data name="RestartAllGameServersQuestion" xml:space="preserve">
+    <value>Esto desconecta a los {0} jugadores de todos los servidores de juego. ¿Quieres continuar?</value>
+  </data>
+  <data name="ItemSources" xml:space="preserve">
+    <value>Origen de items</value>
+  </data>
+  <data name="ItemSourcesDescription" xml:space="preserve">
+    <value>Muestra de dónde viene un item, y qué items da un monstruo, una caja o un NPC. Las probabilidades se calculan con las reglas del generador de drops, para la configuración guardada. No se incluyen los drops de misiones activas ni los bonus de drop de un jugador.</value>
+  </data>
+  <data name="ByItem" xml:space="preserve">
+    <value>Por item</value>
+  </data>
+  <data name="BySource" xml:space="preserve">
+    <value>Por origen</value>
+  </data>
+  <data name="SearchItem" xml:space="preserve">
+    <value>Buscar un item...</value>
+  </data>
+  <data name="SearchItemSource" xml:space="preserve">
+    <value>Buscar un monstruo, mapa, caja o NPC...</value>
+  </data>
+  <data name="NoItemSources" xml:space="preserve">
+    <value>Este item no se obtiene de ningún sitio.</value>
+  </data>
+  <data name="ItemSourceKind" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="ItemSource" xml:space="preserve">
+    <value>Origen</value>
+  </data>
+  <data name="EffectiveChance" xml:space="preserve">
+    <value>Probabilidad real</value>
+  </data>
+  <data name="EffectiveChanceHint" xml:space="preserve">
+    <value>La probabilidad por muerte, caja abierta o recompensa de que caiga al menos uno.</value>
+  </data>
+  <data name="ChancePerRoll" xml:space="preserve">
+    <value>Probabilidad por tirada</value>
+  </data>
+  <data name="DropRolls" xml:space="preserve">
+    <value>Tiradas</value>
+  </data>
+  <data name="IgnoredDropGroupsHint" xml:space="preserve">
+    <value>Los grupos con una probabilidad real de 0 % nunca dan nada, porque los otros grupos con una probabilidad de 100 % gastan todos los drops del monstruo. Aumenta su máximo de drops.</value>
+  </data>
+  <data name="ChancesNotComputable" xml:space="preserve">
+    <value>No se pueden calcular las probabilidades, porque un grupo de drop tiene una probabilidad no válida.</value>
+  </data>
+  <data name="ItemBox" xml:space="preserve">
+    <value>Caja</value>
+  </data>
+  <data name="ItemBoxes" xml:space="preserve">
+    <value>Cajas</value>
+  </data>
+  <data name="Merchant" xml:space="preserve">
+    <value>Comerciante</value>
+  </data>
+  <data name="CashShopSource" xml:space="preserve">
+    <value>Cash Shop</value>
+  </data>
+  <data name="CraftingResult" xml:space="preserve">
+    <value>Crafteo</value>
+  </data>
+  <data name="CraftingIngredient" xml:space="preserve">
+    <value>Ingrediente</value>
+  </data>
+  <data name="QuestReward" xml:space="preserve">
+    <value>Recompensa de misión</value>
+  </data>
+  <data name="MiniGameReward" xml:space="preserve">
+    <value>Recompensa de evento</value>
+  </data>
+  <data name="CraftingRecipes" xml:space="preserve">
+    <value>Recetas de crafteo</value>
+  </data>
+  <data name="CraftingRecipesDescription" xml:space="preserve">
+    <value>El precio y la tasa de éxito de las recetas, y cuántos intentos necesitan. El planificador usa la tasa base, sin items que la aumenten.</value>
+  </data>
+  <data name="Recipe" xml:space="preserve">
+    <value>Receta</value>
+  </data>
+  <data name="RequiredItems" xml:space="preserve">
+    <value>Items necesarios</value>
+  </data>
+  <data name="CraftingResults" xml:space="preserve">
+    <value>Resultados</value>
+  </data>
+  <data name="BasePriceZen" xml:space="preserve">
+    <value>Precio base (zen)</value>
+  </data>
+  <data name="BaseSuccessRate" xml:space="preserve">
+    <value>Tasa de éxito base</value>
+  </data>
+  <data name="BaseSuccessRateHint" xml:space="preserve">
+    <value>El juego saca un número de 0 a 99 y lo acepta hasta la tasa de éxito. Por eso la probabilidad real es un punto porcentual mayor, y el planificador lo tiene en cuenta.</value>
+  </data>
+  <data name="RateByPrice" xml:space="preserve">
+    <value>Según el precio del item</value>
+  </data>
+  <data name="AverageAttempts" xml:space="preserve">
+    <value>Intentos de media</value>
+  </data>
+  <data name="TargetProbability" xml:space="preserve">
+    <value>Probabilidad deseada</value>
+  </data>
+  <data name="TargetProbabilityHint" xml:space="preserve">
+    <value>La probabilidad de que la cantidad de intentos planificada tenga éxito al menos una vez.</value>
+  </data>
+  <data name="AttemptsForTarget" xml:space="preserve">
+    <value>Intentos para {0} %</value>
+  </data>
+  <data name="CostsForTarget" xml:space="preserve">
+    <value>Zen para estos intentos</value>
+  </data>
+  <data name="CostsForTargetHint" xml:space="preserve">
+    <value>Sin el valor de los items necesarios.</value>
+  </data>
+  <data name="WarpsDescription" xml:space="preserve">
+    <value>El precio y el nivel necesario de los warps de la lista de warps del juego (tecla M).</value>
+  </data>
+  <data name="PriceZen" xml:space="preserve">
+    <value>Precio (zen)</value>
+  </data>
+  <data name="RequiredLevel" xml:space="preserve">
+    <value>Nivel necesario</value>
+  </data>
+  <data name="NotSelectable" xml:space="preserve">
+    <value>No se puede elegir</value>
+  </data>
+  <data name="RealChance" xml:space="preserve">
+    <value>Probabilidad real</value>
+  </data>
+  <data name="RealChanceHint" xml:space="preserve">
+    <value>Los grupos para el mismo nivel del item de origen comparten una tirada. Si sus probabilidades suman más de 100 %, los que tienen la mayor probabilidad se eligen con menos frecuencia.</value>
+  </data>
+  <data name="MaximumItemLevelHint" xml:space="preserve">
+    <value>Si es mayor que el nivel del item, el nivel del item que cae es al azar entre ambos. No disponible para misiones y eventos.</value>
+  </data>
+  <data name="ChangesAffect" xml:space="preserve">
+    <value>Los cambios afectan a</value>
+  </data>
+  <data name="NothingUsesDropGroup" xml:space="preserve">
+    <value>Nada usa este grupo de drop.</value>
+  </data>
+  <data name="DropChangeReview" xml:space="preserve">
+    <value>¿A qué afectan estos cambios?</value>
+  </data>
+  <data name="DropChangeReviewDescription" xml:space="preserve">
+    <value>Cambiaste los siguientes grupos de drop. Afecta a todo lo que los usa.</value>
+  </data>
+  <data name="DeleteUnusedDropGroups" xml:space="preserve">
+    <value>Eliminar grupos sin uso</value>
+  </data>
+  <data name="NoUnusedDropGroups" xml:space="preserve">
+    <value>No hay grupos de drop sin uso.</value>
+  </data>
+  <data name="DeleteUnusedDropGroupsQuestion" xml:space="preserve">
+    <value>¿Eliminar {0} grupos de drop que no usa ningún mapa, monstruo, misión, evento, plugin o personaje? {1}</value>
+  </data>
+  <data name="AllWarpSettings" xml:space="preserve">
+    <value>Todos los ajustes</value>
+  </data>
+  <data name="Compensation" xml:space="preserve">
+    <value>Compensación</value>
+  </data>
+  <data name="CompensationDescription" xml:space="preserve">
+    <value>Envía zen, un item o monedas a muchos jugadores a la vez, estén o no en línea.</value>
+  </data>
+  <data name="Campaign" xml:space="preserve">
+    <value>Campaña</value>
+  </data>
+  <data name="Campaigns" xml:space="preserve">
+    <value>Campañas</value>
+  </data>
+  <data name="CampaignHint" xml:space="preserve">
+    <value>Nadie recibe dos veces el regalo de una campaña. Usa el mismo nombre para repetir una campaña para quienes faltan, y un nombre nuevo para otro regalo.</value>
+  </data>
+  <data name="Gift" xml:space="preserve">
+    <value>Regalo</value>
+  </data>
+  <data name="AmountPerRecipient" xml:space="preserve">
+    <value>Cantidad por destinatario</value>
+  </data>
+  <data name="Recipients" xml:space="preserve">
+    <value>Destinatarios</value>
+  </data>
+  <data name="Recipient" xml:space="preserve">
+    <value>Destinatario</value>
+  </data>
+  <data name="CharacterNames" xml:space="preserve">
+    <value>Nombres de personajes</value>
+  </data>
+  <data name="LoginNames" xml:space="preserve">
+    <value>Nombres de usuario</value>
+  </data>
+  <data name="InsertOnlineCharacters" xml:space="preserve">
+    <value>Insertar personajes en línea</value>
+  </data>
+  <data name="RecipientsHint" xml:space="preserve">
+    <value>Un nombre por línea, o separados por comas o espacios. El zen y los items van al inventario del personaje; las monedas, a su cuenta.</value>
+  </data>
+  <data name="RecipientsAccountHint" xml:space="preserve">
+    <value>Un nombre por línea, o separados por comas o espacios. Recibe el regalo el personaje que está en el juego o, si no hay ninguno, el que tiene más experiencia.</value>
+  </data>
+  <data name="CheckRecipients" xml:space="preserve">
+    <value>Revisar destinatarios</value>
+  </data>
+  <data name="SendingGifts" xml:space="preserve">
+    <value>Se están enviando los regalos. Deja esta página abierta.</value>
+  </data>
+  <data name="CompensationReview" xml:space="preserve">
+    <value>Revisión</value>
+  </data>
+  <data name="CompensationResult" xml:space="preserve">
+    <value>Resultado</value>
+  </data>
+  <data name="SendGiftTo" xml:space="preserve">
+    <value>Enviar {0} a {1} destinatarios</value>
+  </data>
+  <data name="GiftReady" xml:space="preserve">
+    <value>Listo</value>
+  </data>
+  <data name="GiftDelivered" xml:space="preserve">
+    <value>Entregado</value>
+  </data>
+  <data name="GiftAlreadyHandled" xml:space="preserve">
+    <value>Ya enviado</value>
+  </data>
+  <data name="GiftFailed" xml:space="preserve">
+    <value>No entregado</value>
+  </data>
+  <data name="GiftUnclear" xml:space="preserve">
+    <value>Sin confirmar</value>
+  </data>
+  <data name="RecipientNotFound" xml:space="preserve">
+    <value>No encontrado</value>
+  </data>
+  <data name="RecipientAmbiguous" xml:space="preserve">
+    <value>Ambiguo: revisa mayúsculas y minúsculas</value>
+  </data>
+  <data name="NoCampaigns" xml:space="preserve">
+    <value>Todavía no se envió nada.</value>
+  </data>
+  <data name="LastSent" xml:space="preserve">
+    <value>Último envío</value>
+  </data>
+  <data name="HasGift" xml:space="preserve">
+    <value>Tiene el regalo</value>
+  </data>
+  <data name="AllowRetry" xml:space="preserve">
+    <value>Permitir reintento</value>
+  </data>
+  <data name="NobodyOnline" xml:space="preserve">
+    <value>No hay nadie en el juego.</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
+  <data name="Zen" xml:space="preserve">
+    <value>Zen</value>
+  </data>
+  <data name="DropGroupIsDeleted" xml:space="preserve">
+    <value>Se eliminará</value>
+  </data>
+  <data name="Economy" xml:space="preserve">
+    <value>Economía</value>
+  </data>
+  <data name="EconomyDescription" xml:space="preserve">
+    <value>El zen y los items de todos los jugadores, según se guardaron por última vez. No se incluyen bots ni cuentas plantilla.</value>
+  </data>
+  <data name="ZenAndJewels" xml:space="preserve">
+    <value>Zen y jewels</value>
+  </data>
+  <data name="WhoHasItem" xml:space="preserve">
+    <value>¿Quién tiene este item?</value>
+  </data>
+  <data name="Duplicates" xml:space="preserve">
+    <value>Duplicados</value>
+  </data>
+  <data name="FoundItems" xml:space="preserve">
+    <value>Items encontrados: {0:N0}</value>
+  </data>
+  <data name="TotalPieces" xml:space="preserve">
+    <value>{0:N0} piezas</value>
+  </data>
+  <data name="StoragePlace" xml:space="preserve">
+    <value>Lugar</value>
+  </data>
+  <data name="WaitingForSpace" xml:space="preserve">
+    <value>Esperando espacio</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Opciones</value>
+  </data>
+  <data name="DuplicatesDescription" xml:space="preserve">
+    <value>Busca items que están en más de un lugar, e items Excellent, Ancient, con sockets y Harmony con opciones idénticas. Las opciones idénticas son un indicio, no una prueba: cuantas menos opciones, más a menudo es solo casualidad.</value>
+  </data>
+  <data name="MinimumOptions" xml:space="preserve">
+    <value>Cantidad mínima de opciones</value>
+  </data>
+  <data name="SearchDuplicates" xml:space="preserve">
+    <value>Buscar duplicados</value>
+  </data>
+  <data name="ItemsInSeveralPlaces" xml:space="preserve">
+    <value>Items en más de un lugar</value>
+  </data>
+  <data name="IdenticalRareItems" xml:space="preserve">
+    <value>Items raros idénticos</value>
+  </data>
+  <data name="FirstGroupsOf" xml:space="preserve">
+    <value>Se muestran los primeros {0:N0} de {1:N0} grupos.</value>
+  </data>
+  <data name="FirstItemsOf" xml:space="preserve">
+    <value>Se muestran los primeros {0:N0} de {1:N0} items.</value>
+  </data>
+  <data name="GroupsFound" xml:space="preserve">
+    <value>Grupos encontrados: {0:N0}</value>
+  </data>
+  <data name="TotalZen" xml:space="preserve">
+    <value>Zen total</value>
+  </data>
+  <data name="ZenInInventories" xml:space="preserve">
+    <value>Zen en inventarios</value>
+  </data>
+  <data name="ZenInVaults" xml:space="preserve">
+    <value>Zen en baúles</value>
+  </data>
+  <data name="CharacterCount" xml:space="preserve">
+    <value>{0:N0} personajes</value>
+  </data>
+  <data name="AccountCount" xml:space="preserve">
+    <value>{0:N0} cuentas</value>
+  </data>
+  <data name="Jewels" xml:space="preserve">
+    <value>Jewels</value>
+  </data>
+  <data name="Trend" xml:space="preserve">
+    <value>Evolución</value>
+  </data>
+  <data name="ShownValue" xml:space="preserve">
+    <value>Valor mostrado</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Periodo</value>
+  </data>
+  <data name="ShowAsTable" xml:space="preserve">
+    <value>Mostrar como tabla</value>
+  </data>
+  <data name="TrendNeedsSamples" xml:space="preserve">
+    <value>La evolución se muestra en cuanto haya recuentos de dos días. Cada día se guarda uno.</value>
+  </data>
+  <data name="TrendDescription" xml:space="preserve">
+    <value>{0}: de {1} el {2:d} a {3} el {4:d}</value>
+  </data>
+  <data name="ReportIsPartial" xml:space="preserve">
+    <value>Este informe está incompleto.</value>
+  </data>
+  <data name="ItemsWithoutOwner" xml:space="preserve">
+    <value>{0:N0} items de la base de datos no pertenecen a ningún personaje ni baúl, y no se incluyen.</value>
+  </data>
+  <data name="ItemsWithoutDefinition" xml:space="preserve">
+    <value>{0:N0} items de jugadores no tienen definición de item, y no se incluyen.</value>
+  </data>
+  <data name="ItemsWithIncompleteOptions" xml:space="preserve">
+    <value>{0:N0} items de jugadores tienen una opción que ya no existe. No se pueden comparar con otros.</value>
+  </data>
+  <data name="GlobalSearchPlaceholder" xml:space="preserve">
+    <value>Buscar páginas, cuentas, personajes, guilds e items...</value>
+  </data>
+  <data name="GlobalSearchNoResults" xml:space="preserve">
+    <value>No se encontró nada.</value>
+  </data>
+  <data name="GlobalSearchIncomplete" xml:space="preserve">
+    <value>No se pudieron buscar cuentas, personajes, guilds e items.</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Páginas</value>
+  </data>
+  <data name="Characters" xml:space="preserve">
+    <value>Personajes</value>
+  </data>
+  <data name="SessionEndsSoon" xml:space="preserve">
+    <value>Tu sesión termina en {0} min.</value>
+  </data>
+  <data name="SessionEndsSoonHint" xml:space="preserve">
+    <value>Mantén la sesión iniciada, o guarda primero tus cambios.</value>
+  </data>
+  <data name="SessionEnded" xml:space="preserve">
+    <value>Tu sesión terminó.</value>
+  </data>
+  <data name="SessionEndedHint" xml:space="preserve">
+    <value>Todavía puedes guardar tus cambios en esta página. Inicia sesión de nuevo antes de recargarla.</value>
+  </data>
+  <data name="SessionExtendFailed" xml:space="preserve">
+    <value>No se pudo prolongar la sesión. Inténtalo de nuevo.</value>
+  </data>
+  <data name="StaySignedIn" xml:space="preserve">
+    <value>Mantener la sesión iniciada</value>
+  </data>
+  <data name="SignInNewTab" xml:space="preserve">
+    <value>Iniciar sesión en una pestaña nueva</value>
+  </data>
+  <data name="EconomyCountedAt" xml:space="preserve">
+    <value>Contado el {0:g} (UTC)</value>
+  </data>
+  <data name="GlobalSearchConfigurationIncomplete" xml:space="preserve">
+    <value>No se pudo buscar en la configuración del juego.</value>
+  </data>
+  <data name="LeaderboardLevel" xml:space="preserve">
+    <value>Nivel</value>
+  </data>
+  <data name="LeaderboardAllLevels" xml:space="preserve">
+    <value>Todos los niveles</value>
+  </data>
+  <data name="LeaderboardLevelNumber" xml:space="preserve">
+    <value>Nivel {0}</value>
+  </data>
+  <data name="CurrentValue" xml:space="preserve">
+    <value>Valor actual</value>
+  </data>
+  <data name="NewValue" xml:space="preserve">
+    <value>Valor nuevo</value>
+  </data>
+  <data name="ShowChanges" xml:space="preserve">
+    <value>Mostrar cambios</value>
+  </data>
+  <data name="HideChanges" xml:space="preserve">
+    <value>Ocultar cambios</value>
+  </data>
+  <data name="ChangeAdded" xml:space="preserve">
+    <value>Agregado</value>
+  </data>
+  <data name="ChangeRemoved" xml:space="preserve">
+    <value>Eliminado</value>
+  </data>
+  <data name="WithRelatedEntries" xml:space="preserve">
+    <value>con {0} entradas relacionadas</value>
+  </data>
+  <data name="ShowAllChangedObjects" xml:space="preserve">
+    <value>Mostrar los {0} objetos modificados</value>
+  </data>
+  <data name="UpdateChangesNothing" xml:space="preserve">
+    <value>Esta actualización no cambiaría nada en tu configuración.</value>
+  </data>
+  <data name="UncheckValuesToKeep" xml:space="preserve">
+    <value>Desmarca los valores que quieras dejar como están.</value>
+  </data>
+  <data name="ChangesCannotBeDetermined" xml:space="preserve">
+    <value>No se pudieron determinar los cambios.</value>
+  </data>
+  <data name="RequiredUpdates" xml:space="preserve">
+    <value>Actualizaciones obligatorias</value>
+  </data>
+  <data name="OptionalUpdates" xml:space="preserve">
+    <value>Actualizaciones opcionales</value>
+  </data>
+  <data name="OptionalUpdatesDescription" xml:space="preserve">
+    <value>El servidor también funciona sin estas actualizaciones. Puedes ver sus cambios, conservar valores concretos u omitir la actualización completa.</value>
+  </data>
+  <data name="SkipUpdate" xml:space="preserve">
+    <value>Omitir</value>
+  </data>
+  <data name="SkipUpdateDescription" xml:space="preserve">
+    <value>No volver a ofrecer esta actualización hasta que haya una nueva versión.</value>
+  </data>
+  <data name="SkippedUpdates" xml:space="preserve">
+    <value>Actualizaciones omitidas ({0})</value>
+  </data>
+  <data name="SkippedUpdatesDescription" xml:space="preserve">
+    <value>Decidiste no aplicar estas actualizaciones.</value>
+  </data>
+  <data name="OfferAgain" xml:space="preserve">
+    <value>Ofrecer de nuevo</value>
+  </data>
+  <data name="ByteCount" xml:space="preserve">
+    <value>{0} bytes</value>
+  </data>
+  <data name="AppliedUpdates" xml:space="preserve">
+    <value>Actualizaciones aplicadas: {0}. Reinicia el proceso del servidor para que tengan efecto.</value>
+  </data>
+</root>

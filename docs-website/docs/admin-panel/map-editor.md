@@ -18,6 +18,8 @@ the map editor lets you place them on the rendered terrain of the map instead.
 The drop-down at the top selects the map to edit. Next to it are the buttons to
 export and import a map, see [below](#export-and-import).
 
+![The map editor with the spawn areas and gates of Lorencia](/img/admin-panel/map-editor.png)
+
 ## What you can create
 
 | Object | Purpose |

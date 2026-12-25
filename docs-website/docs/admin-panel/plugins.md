@@ -17,6 +17,8 @@ This page lists every plugin the server knows and lets you turn it on and off.
 
 ## The list
 
+![The list of the plugins](/img/admin-panel/plugins.png)
+
 | Column | Meaning |
 |---|---|
 | Extension point | The interface this plugin implements. Hover for its description. |
@@ -210,6 +212,8 @@ By default, these are the weapons, shields and arrows of the classes which start
 with some, and the *Rings of Warrior* which every character gets, as far as they
 exist in the game version. Its ⚙ button opens a page with the list of the items,
 where they can be added, edited, duplicated, reordered and removed.
+
+![The items of new characters](/img/admin-panel/initial-items.png)
 
 | Field | Meaning |
 |---|---|

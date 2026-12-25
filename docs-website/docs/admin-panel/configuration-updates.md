@@ -22,6 +22,8 @@ is shown beside *System*.
 
 ## Applying updates
 
+![An available update](/img/admin-panel/configuration-updates.png)
+
 The page lists every update which has not been applied to your database yet, with
 its description. An update can also reappear with a new version (shown as
 `v1 → v2`) when a previously installed update was extended — applying it brings

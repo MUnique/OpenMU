@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Services;
 
 using System.Threading;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
+using MUnique.OpenMU.Persistence.Search;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
 
 /// <summary>Adapts the panel's existing search cache and dashboard data for read operations.</summary>
@@ -20,10 +21,19 @@ public sealed class AdminReadModel(ConfigurationSearchIndexCache search, OnlineP
     /// <inheritdoc />
     public async ValueTask<IReadOnlyList<ConfigurationSearchHit>> SearchConfigurationAsync(string text, CancellationToken cancellationToken)
     {
-        await search.EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
-        var terms = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        try
+        {
+            await search.EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (InvalidOperationException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            // An empty result would look like there is no such configuration.
+            throw new AdminOperationException("The configuration can't be searched, because it couldn't be loaded. Try again later.", AdminOperationErrorKind.Unavailable, ex);
+        }
+
+        var terms = SearchText.Fold(text).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         return search.Entries.Where(e => !e.Url.StartsWith("/plugins", StringComparison.OrdinalIgnoreCase)
-                && terms.All(term => e.NormalizedHaystack.Contains(term, StringComparison.OrdinalIgnoreCase)))
+                && terms.All(term => e.NormalizedHaystack.Contains(term, StringComparison.Ordinal)))
             .OrderBy(e => e.Caption, StringComparer.OrdinalIgnoreCase).ThenBy(e => e.Url, StringComparer.Ordinal)
             .Select(e => new ConfigurationSearchHit(e.Caption, e.Path, e.Url)).ToArray();
     }

@@ -32,7 +32,7 @@ public class MiniGameReadOperationsTests
         this._persistenceContextProvider = new InMemoryPersistenceContextProvider();
         this._gameConfiguration = new Persistence.BasicModel.GameConfiguration();
         this.AddMiniGame(MiniGameType.BloodCastle, saveRanking: true);
-        this.AddMiniGame(MiniGameType.BloodCastle, saveRanking: true);
+        this.AddMiniGame(MiniGameType.BloodCastle, saveRanking: true, level: 2);
         this.AddMiniGame(MiniGameType.DevilSquare, saveRanking: false);
 
         var characterClass = new Persistence.BasicModel.CharacterClass { Name = "Dark Knight" };
@@ -52,7 +52,7 @@ public class MiniGameReadOperationsTests
     [Test]
     public async Task OnlyMiniGamesWhichSaveTheirRankingAreListedAsync()
     {
-        var leaderboard = await this._operations.LeaderboardAsync(null, null, CancellationToken.None).ConfigureAwait(false);
+        var leaderboard = await this._operations.LeaderboardAsync(null, null, null, CancellationToken.None).ConfigureAwait(false);
 
         Assert.That(leaderboard.AvailableTypes, Is.EqualTo(new[] { MiniGameType.BloodCastle }));
         Assert.That(leaderboard.MiniGameType, Is.EqualTo(MiniGameType.BloodCastle));
@@ -66,11 +66,11 @@ public class MiniGameReadOperationsTests
     [TestCase(MiniGameReadOperations.MaximumDays + 1)]
     public void InvalidDaysAreRejected(int days)
     {
-        Assert.ThrowsAsync<ArgumentException>(async () => await this._operations.LeaderboardAsync(MiniGameType.BloodCastle, days, CancellationToken.None).ConfigureAwait(false));
+        Assert.ThrowsAsync<ArgumentException>(async () => await this._operations.LeaderboardAsync(MiniGameType.BloodCastle, null, days, CancellationToken.None).ConfigureAwait(false));
     }
 
     /// <summary>
-    /// The leaderboard sums up the scores of all levels of a mini game type, ranks the characters and shows their class.
+    /// The leaderboard sums up the scores of all levels of a mini game type, ranks the characters and shows their class. It can be limited to a level.
     /// </summary>
     [Test]
     public async Task LeaderboardCombinesAllLevelsAsync()
@@ -94,13 +94,18 @@ public class MiniGameReadOperationsTests
             await context.SaveChangesAsync().ConfigureAwait(false);
         }
 
-        var leaderboard = await this._operations.LeaderboardAsync(MiniGameType.BloodCastle, 7, CancellationToken.None).ConfigureAwait(false);
+        var leaderboard = await this._operations.LeaderboardAsync(MiniGameType.BloodCastle, null, 7, CancellationToken.None).ConfigureAwait(false);
+        var second = await this._operations.LeaderboardAsync(MiniGameType.BloodCastle, 2, 7, CancellationToken.None).ConfigureAwait(false);
+        var unknown = await this._operations.LeaderboardAsync(MiniGameType.BloodCastle, 3, 7, CancellationToken.None).ConfigureAwait(false);
 
         Assert.That(leaderboard.Entries, Is.EqualTo(new[]
         {
             new MiniGameLeaderboardEntry(1, "Knight", "Dark Knight", 350, 250, 2),
             new MiniGameLeaderboardEntry(2, "Newbie", string.Empty, 200, 200, 1),
         }));
+        Assert.That(leaderboard.AvailableLevels, Is.EqualTo(new[] { 1, 2 }));
+        Assert.That(second.Entries, Is.EqualTo(new[] { new MiniGameLeaderboardEntry(1, "Knight", "Dark Knight", 250, 250, 1) }));
+        Assert.That(unknown.Entries, Is.Empty);
     }
 
     /// <summary>
@@ -109,7 +114,7 @@ public class MiniGameReadOperationsTests
     [Test]
     public async Task UnknownMiniGameTypeHasEmptyLeaderboardAsync()
     {
-        var leaderboard = await this._operations.LeaderboardAsync(MiniGameType.ChaosCastle, null, CancellationToken.None).ConfigureAwait(false);
+        var leaderboard = await this._operations.LeaderboardAsync(MiniGameType.ChaosCastle, null, null, CancellationToken.None).ConfigureAwait(false);
 
         Assert.That(leaderboard.Entries, Is.Empty);
     }
@@ -124,12 +129,13 @@ public class MiniGameReadOperationsTests
         entry.GameInstanceId = Guid.NewGuid();
     }
 
-    private void AddMiniGame(MiniGameType type, bool saveRanking)
+    private void AddMiniGame(MiniGameType type, bool saveRanking, byte level = 1)
     {
         this._gameConfiguration.MiniGameDefinitions.Add(new Persistence.BasicModel.MiniGameDefinition
         {
             Id = Guid.NewGuid(),
             Type = type,
+            GameLevel = level,
             SaveRankingStatistics = saveRanking,
         });
     }

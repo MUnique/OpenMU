@@ -314,10 +314,10 @@ public sealed class CompensationOperations(
             SentBy = sentBy,
             StartedAt = time.GetUtcNow().UtcDateTime,
         };
-        using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(1));
+        using var reserveTimeout = new CancellationTokenSource(TimeSpan.FromMinutes(1));
         try
         {
-            reservation = await deliveries.TryReserveAsync(attempt, timeout.Token).ConfigureAwait(false);
+            reservation = await deliveries.TryReserveAsync(attempt, reserveTimeout.Token).ConfigureAwait(false);
         }
         catch (Exception exception)
         {
@@ -338,6 +338,8 @@ public sealed class CompensationOperations(
         CompensationRecipient result;
         try
         {
+            // The reservation could have waited for the one of another administrator, which must not shorten this time.
+            using var timeout = new CancellationTokenSource(TimeSpan.FromMinutes(1));
             await sender.SendAsync(target, request.Gift, request.Campaign, deliveryId, sentBy, configuration, timeout.Token).ConfigureAwait(false);
             result = ToRecipient(target, CompensationStatus.Delivered);
         }

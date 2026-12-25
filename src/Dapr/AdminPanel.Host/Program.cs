@@ -36,7 +36,8 @@ services.AddPeristenceProvider(true)
     .AddSingleton<IConnectServerInstanceManager, DockerConnectServerInstanceManager>()
     .AddSingleton<IBackupService, BackupService>()
     .AddSingleton<IDatabaseSnapshotService, DatabaseSnapshotService>()
-    .AddAdminUserRepository();
+    .AddAdminUserRepository()
+    .AddGameDatabaseQueries();
 
 builder.AddAdminPanel();
 builder.Services.AddAdminMcp(builder.Configuration);

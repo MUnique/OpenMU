@@ -1,0 +1,79 @@
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+@using MUnique.OpenMU.Web.AdminPanel.Services
+
+<div class="global-search" role="search">
+    <div class="input-group global-search-container">
+        <span class="input-group-text">
+            <span class="oi oi-magnifying-glass" aria-hidden="true"></span>
+        </span>
+        <input @ref="this._input"
+               type="search"
+               class="form-control global-search__input"
+               placeholder="@Resources.GlobalSearchPlaceholder"
+               @bind-value="this._searchText"
+               @bind-value:event="oninput"
+               @bind-value:after="this.OnSearchInput"
+               aria-label="@Resources.Search"
+               aria-keyshortcuts="Control+K Meta+K"
+               role="combobox"
+               aria-autocomplete="list"
+               aria-controls="global-search-results"
+               aria-expanded="@(this.IsOpen ? "true" : "false")"
+               aria-activedescendant="@(this.IsOpen && this._results.Items.Count > 0 ? $"global-search-result-{this._selectedIndex}" : null)"
+               @onfocus="this.OnSearchFocusAsync"
+               @onblur="this.OnSearchBlurAsync"
+               @onkeydown="this.OnSearchKeyDownAsync"
+               autocomplete="off" />
+        <span class="input-group-text">
+            @if (this._isLoading)
+            {
+                <span class="spinner-border spinner-border-sm text-muted" role="status"></span>
+            }
+            else
+            {
+                <kbd class="global-search__shortcut">Ctrl K</kbd>
+            }
+        </span>
+    </div>
+    @if (this.IsOpen)
+    {
+        <div class="dropdown-menu global-search__results show" id="global-search-results" role="listbox" aria-label="@Resources.Search">
+            @for (var i = 0; i < this._results.Items.Count; i++)
+            {
+                var index = i;
+                var result = this._results.Items[i];
+                if (i == 0 || this._results.Items[i - 1].Kind != result.Kind)
+                {
+                    <div class="global-search__group" role="presentation">@GetCaption(result.Kind)</div>
+                }
+
+                <button type="button"
+                        id="global-search-result-@index"
+                        role="option"
+                        tabindex="-1"
+                        aria-selected="@(index == this._selectedIndex ? "true" : "false")"
+                        class="dropdown-item global-search__result@(index == this._selectedIndex ? " global-search__result--selected" : string.Empty)"
+                        @onmousedown="@(() => this.NavigateTo(result))"
+                        @onmousedown:preventDefault="true">
+                    <span class="global-search__result-caption">@result.Caption</span>
+                    @if (!string.IsNullOrEmpty(result.Details))
+                    {
+                        <span class="global-search__result-path">@result.Details</span>
+                    }
+                </button>
+            }
+            @if (this._results.Items.Count == 0 && !this._isLoading)
+            {
+                <div class="px-3 py-2 text-muted">@Resources.GlobalSearchNoResults</div>
+            }
+            @if (this._results.HasFailed)
+            {
+                <div class="px-3 py-2 text-danger" role="alert">@Resources.GlobalSearchIncomplete</div>
+            }
+            @if (this._results.HasConfigurationFailed)
+            {
+                <div class="px-3 py-2 text-danger" role="alert">@Resources.GlobalSearchConfigurationIncomplete</div>
+            }
+        </div>
+    }
+</div>

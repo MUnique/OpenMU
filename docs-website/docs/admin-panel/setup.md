@@ -14,6 +14,8 @@ the navigation menu when no usable configuration exists yet.
 
 ## Database status
 
+![The setup page of an installed server](/img/admin-panel/setup.png)
+
 The page starts by telling you the state of the database:
 
 | Status | Meaning | What to do |
