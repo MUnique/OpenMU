@@ -15,7 +15,9 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Inbox;
+using MUnique.OpenMU.GameLogic.PlayerActions.Character;
 using MUnique.OpenMU.GameLogic.Views;
+using MUnique.OpenMU.GameLogic.Views.Character;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.EntityFramework;
@@ -201,9 +203,8 @@ internal class InboxPostgreSqlTest
         await using var sender = new EntityDataContext();
         await sender.Database.ExecuteSqlRawAsync("""UPDATE data."InboxEntry" SET "ClaimedAt" = now() WHERE "Reference" = 'test:deleted'""").ConfigureAwait(false);
 
-        using var context = this._contextProvider.CreateNewPlayerContext(this._configuration);
-        var account = (await context.GetAccountByLoginNameAsync("test2").ConfigureAwait(false))!;
-        var character = account.Characters.Single(c => c.Name == name);
+        await using var player = await this.CreatePlayerInCharacterSelectionAsync("test2").ConfigureAwait(false);
+        var character = player.Account!.Characters.Single(c => c.Name == name);
         Assert.That(character.Letters, Has.Count.EqualTo(1));
 
         // Another process adds an entry, but didn't commit it yet.
@@ -213,25 +214,72 @@ internal class InboxPostgreSqlTest
                 INSERT INTO data."InboxEntry" ("Id", "CharacterId", "Number", "SenderName", "Subject", "Reference", "CreatedAt")
                 VALUES ({Guid.NewGuid()}, {characterId}, 2, 'Admin', 'Test', 'test:concurrent-delete', now())
                 """).ConfigureAwait(false);
-            var deletion = Task.Run(async () => await context.TryDeleteCharacterAsync(account, character).ConfigureAwait(false));
+            var deletion = Task.Run(async () => await DeleteAsync(player, name).ConfigureAwait(false));
             await Task.Delay(500).ConfigureAwait(false);
             Assert.That(deletion.IsCompleted, Is.False);
             await transaction.CommitAsync().ConfigureAwait(false);
-            Assert.That(await deletion.ConfigureAwait(false), Is.False);
+            await deletion.ConfigureAwait(false);
         }
 
-        Assert.That(account.Characters, Does.Contain(character));
+        VerifyResult(player, CharacterDeleteResult.Unsuccessful, 1);
+        Assert.That(player.Account.Characters, Does.Contain(character));
         await sender.Database.ExecuteSqlRawAsync("""UPDATE data."InboxEntry" SET "ClaimedAt" = now() WHERE "Reference" = 'test:concurrent-delete'""").ConfigureAwait(false);
-        Assert.That(await context.TryDeleteCharacterAsync(account, character).ConfigureAwait(false), Is.True);
 
-        Assert.That(account.Characters, Does.Not.Contain(character));
-        foreach (var (table, column) in new[] { ("Character", "Id"), ("LetterHeader", "ReceiverId"), ("InboxEntry", "CharacterId") })
-        {
-            Assert.That(await QueryAsync<int>($"""SELECT count(*)::int AS "Value" FROM data."{table}" WHERE "{column}" = '{characterId}'""").ConfigureAwait(false), Is.Zero, table);
-        }
+        // After a failure of the database, the next save of the player doesn't delete it.
+        await sender.Database.ExecuteSqlRawAsync("""
+            CREATE FUNCTION data.fail() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'test'; END $$;
+            CREATE TRIGGER fail BEFORE DELETE ON data."Character" FOR EACH ROW EXECUTE FUNCTION data.fail();
+            """).ConfigureAwait(false);
+        await DeleteAsync(player, name).ConfigureAwait(false);
+        await sender.Database.ExecuteSqlRawAsync("DROP FUNCTION data.fail() CASCADE").ConfigureAwait(false);
+        VerifyResult(player, CharacterDeleteResult.Unsuccessful, 2);
+        Assert.That(player.Account.Characters, Does.Contain(character));
+        Assert.That(await player.SaveProgressAsync().ConfigureAwait(false), Is.True);
+        Assert.That(await CountAsync("Character", "Id", characterId).ConfigureAwait(false), Is.EqualTo(1));
 
+        await DeleteAsync(player, name).ConfigureAwait(false);
+
+        VerifyResult(player, CharacterDeleteResult.Successful, 1);
+        Assert.That(player.Account.Characters, Does.Not.Contain(character));
+        Assert.That(await CountAsync("Character", "Id", characterId).ConfigureAwait(false), Is.Zero);
+        Assert.That(await CountAsync("LetterHeader", "ReceiverId", characterId).ConfigureAwait(false), Is.Zero);
+        Assert.That(await CountAsync("InboxEntry", "CharacterId", characterId).ConfigureAwait(false), Is.Zero);
+        Assert.That(await CountAsync("Item", "ItemStorageId", character.Inventory!.GetId()).ConfigureAwait(false), Is.Zero);
+
+        // The context of the player doesn't know the character anymore, so other changes are still saved.
+        player.Account.EMail = "changed";
+        Assert.That(await player.SaveProgressAsync().ConfigureAwait(false), Is.True);
+        Assert.That(await QueryAsync<int>("""SELECT count(*)::int AS "Value" FROM data."Account" WHERE "LoginName" = 'test2' AND "EMail" = 'changed'""").ConfigureAwait(false), Is.EqualTo(1));
         Assert.That(await InboxSender.SendAsync(this._contextProvider, this._configuration, parcel).ConfigureAwait(false), Is.Null);
     }
+
+    /// <summary>
+    /// Tests that the items of an entry are deleted with it, no matter how the character is deleted.
+    /// </summary>
+    [Test]
+    public async Task AttachmentsAreDeletedWithTheEntryAsync()
+    {
+        var characterId = await QueryAsync<Guid>("""SELECT "Id" AS "Value" FROM data."Character" WHERE "Name" = 'test3Dk'""").ConfigureAwait(false);
+        await InboxSender.SendAsync(this._contextProvider, this._configuration, this.CreateParcel("test:cascade", 1) with { CharacterId = characterId }).ConfigureAwait(false);
+        var storageId = await QueryAsync<Guid>("""SELECT "AttachmentsId" AS "Value" FROM data."InboxEntry" WHERE "Reference" = 'test:cascade'""").ConfigureAwait(false);
+        Assert.That(await CountAsync("Item", "ItemStorageId", storageId).ConfigureAwait(false), Is.EqualTo(1));
+
+        await using var context = new EntityDataContext();
+        await context.Database.ExecuteSqlAsync($"""DELETE FROM data."LetterBody" WHERE "HeaderId" IN (SELECT "Id" FROM data."LetterHeader" WHERE "ReceiverId" = {characterId})""").ConfigureAwait(false);
+        await context.Database.ExecuteSqlAsync($"""DELETE FROM data."Character" WHERE "Id" = {characterId}""").ConfigureAwait(false);
+
+        Assert.That(await CountAsync("ItemStorage", "Id", storageId).ConfigureAwait(false), Is.Zero);
+        Assert.That(await CountAsync("Item", "ItemStorageId", storageId).ConfigureAwait(false), Is.Zero);
+    }
+
+    private static ValueTask DeleteAsync(Player player, string characterName)
+        => new DeleteCharacterAction().DeleteCharacterAsync(player, characterName, player.Account!.LoginName);
+
+    private static void VerifyResult(Player player, CharacterDeleteResult result, int count)
+        => Mock.Get(player.ViewPlugIns.GetPlugIn<IShowCharacterDeleteResponsePlugIn>()!).Verify(p => p.ShowCharacterDeleteResponseAsync(result), Times.Exactly(count));
+
+    private static Task<int> CountAsync(string table, string column, Guid id)
+        => QueryAsync<int>($"""SELECT count(*)::int AS "Value" FROM data."{table}" WHERE "{column}" = '{id}'""");
 
     private static async Task<T> QueryAsync<T>(string sql)
     {
@@ -248,17 +296,23 @@ internal class InboxPostgreSqlTest
         return new InboxParcel(this._characterId, null, "Test", reference, [item], money, CultureInfo.InvariantCulture);
     }
 
-    private async Task<Player> CreatePlayerAsync()
+    private async Task<Player> CreatePlayerInCharacterSelectionAsync(string loginName)
     {
         var mapInitializer = new MapInitializer(this._configuration, new NullLogger<MapInitializer>(), NullDropGenerator.Instance, null);
         var gameContext = new GameContext(this._configuration, this._contextProvider, mapInitializer, new NullLoggerFactory(), new PlugInManager(null, new NullLoggerFactory(), null, null), NullDropGenerator.Instance, new ConfigurationChangeMediator());
         mapInitializer.PlugInManager = gameContext.PlugInManager;
         mapInitializer.PathFinderPool = gameContext.PathFinderPool;
         var player = new DatabasePlayer(gameContext);
-        player.Account = await player.PersistenceContext.GetAccountByLoginNameAsync(LoginName).ConfigureAwait(false);
+        player.Account = await player.PersistenceContext.GetAccountByLoginNameAsync(loginName).ConfigureAwait(false);
         await player.PlayerState.TryAdvanceToAsync(PlayerState.LoginScreen).ConfigureAwait(false);
         await player.PlayerState.TryAdvanceToAsync(PlayerState.Authenticated).ConfigureAwait(false);
         await player.PlayerState.TryAdvanceToAsync(PlayerState.CharacterSelection).ConfigureAwait(false);
+        return player;
+    }
+
+    private async Task<Player> CreatePlayerAsync()
+    {
+        var player = await this.CreatePlayerInCharacterSelectionAsync(LoginName).ConfigureAwait(false);
         await player.SetSelectedCharacterAsync(player.Account!.Characters.Single(character => character.Name == CharacterName)).ConfigureAwait(false);
         await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
 

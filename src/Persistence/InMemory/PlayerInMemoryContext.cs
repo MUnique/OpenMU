@@ -165,16 +165,22 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
     }
 
     /// <inheritdoc />
-    public async ValueTask<bool> TryDeleteCharacterAsync(DataModel.Entities.Account account, DataModel.Entities.Character character, CancellationToken cancellationToken = default)
+    public async ValueTask<bool> TryDeleteCharacterAsync(Guid characterId, CancellationToken cancellationToken = default)
     {
-        if ((await this.GetUnclaimedInboxEntriesAsync(character.Id, cancellationToken).ConfigureAwait(false)).Count > 0)
+        if ((await this.GetUnclaimedInboxEntriesAsync(characterId, cancellationToken).ConfigureAwait(false)).Count > 0)
         {
             return false;
         }
 
-        account.Characters.Remove(character);
-        await this.DeleteAsync(character).ConfigureAwait(false);
-        return await this.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        var accounts = await this.Provider.GetRepository<Account>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        if (accounts.FirstOrDefault(account => account.Characters.Any(character => character.Id == characterId)) is { } owner)
+        {
+            var character = owner.Characters.First(c => c.Id == characterId);
+            owner.Characters.Remove(character);
+            await this.DeleteAsync(character).ConfigureAwait(false);
+        }
+
+        return true;
     }
 
     /// <inheritdoc />

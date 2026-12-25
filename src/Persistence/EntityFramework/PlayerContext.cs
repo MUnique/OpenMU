@@ -88,33 +88,47 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
     }
 
     /// <inheritdoc />
-    public async ValueTask<bool> TryDeleteCharacterAsync(DataModel.Entities.Account account, DataModel.Entities.Character character, CancellationToken cancellationToken = default)
+    public async ValueTask<bool> TryDeleteCharacterAsync(Guid characterId, CancellationToken cancellationToken = default)
     {
-        var characterId = character.GetId();
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using var c = this.RepositoryProvider.ContextStack.UseContext(this);
         await using var transaction = await this.Context.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
-        using (await this.LockAsync(cancellationToken).ConfigureAwait(false))
+
+        // Adding an inbox entry locks the row of its character by the foreign key. So, an entry which is being added is
+        // awaited here, and later ones have to wait for the end of this transaction and are rejected then.
+        await this.Context.Database.ExecuteSqlAsync($"""SELECT 1 FROM data."Character" WHERE "Id" = {characterId} FOR UPDATE""", cancellationToken).ConfigureAwait(false);
+        if (await this.Context.Set<InboxEntry>().AnyAsync(entry => entry.CharacterId == characterId && entry.ClaimedAt == null, cancellationToken).ConfigureAwait(false))
         {
-            // Adding an inbox entry locks the row of its character by the foreign key. So, an entry which is being added is
-            // awaited here, and later ones have to wait for the end of this transaction and are rejected then.
-            await this.Context.Database.ExecuteSqlAsync($"""SELECT 1 FROM data."Character" WHERE "Id" = {characterId} FOR UPDATE""", cancellationToken).ConfigureAwait(false);
-            if (await this.Context.Set<InboxEntry>().AnyAsync(entry => entry.CharacterId == characterId && entry.ClaimedAt == null, cancellationToken).ConfigureAwait(false))
-            {
-                return false;
-            }
+            return false;
+        }
+
+        var accountId = await this.Context.Set<Account>()
+            .Where(account => account.RawCharacters.Any(character => character.Id == characterId))
+            .Select(account => account.Id)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var accounts = this.RepositoryProvider.GetRepository<Account, AccountRepository>() ?? throw new InvalidOperationException("The account repository is missing.");
+        var letters = this.RepositoryProvider.GetRepository<LetterBody, LetterBodyRepository>() ?? throw new InvalidOperationException("The letter repository is missing.");
+        if (accountId == Guid.Empty
+            || await accounts.GetByIdAsync(accountId, cancellationToken).ConfigureAwait(false) is not { } owner
+            || owner.Characters.FirstOrDefault(character => character.GetId() == characterId) is not { } deletedCharacter)
+        {
+            // It was never saved, or it's deleted already.
+            return true;
         }
 
         // The foreign key of the bodies would prevent the deletion of the letters.
-        foreach (var letter in character.Letters.ToList())
+        foreach (var letter in deletedCharacter.Letters.ToList())
         {
-            if (await this.GetLetterBodyByHeaderIdAsync(letter.Id, cancellationToken).ConfigureAwait(false) is { } body)
+            if (await letters.GetBodyByHeaderIdAsync(letter.Id, cancellationToken).ConfigureAwait(false) is { } body)
             {
-                await this.DeleteAsync(body).ConfigureAwait(false);
+                this.DeleteInternal(body);
             }
         }
 
-        account.Characters.Remove(character);
-        await this.DeleteAsync(character).ConfigureAwait(false);
-        await this.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        owner.Characters.Remove(deletedCharacter);
+        this.DeleteInternal(deletedCharacter);
+        await this.Context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }

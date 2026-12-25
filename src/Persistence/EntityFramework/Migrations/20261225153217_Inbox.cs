@@ -66,6 +66,20 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                 table: "InboxEntry",
                 column: "Reference",
                 unique: true);
+
+            // The foreign key runs from the entry to its storage, so a cascade can't delete the storage. It's deferred to the
+            // end of the transaction, because the application may delete the storage itself after the entry.
+            migrationBuilder.Sql("""
+                CREATE FUNCTION data.delete_inbox_attachments() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    DELETE FROM data."ItemStorage" WHERE "Id" = OLD."AttachmentsId";
+                    RETURN NULL;
+                END $$;
+                """);
+            migrationBuilder.Sql("""
+                CREATE CONSTRAINT TRIGGER "TR_InboxEntry_DeleteAttachments" AFTER DELETE ON data."InboxEntry"
+                DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION data.delete_inbox_attachments();
+                """);
         }
 
         /// <inheritdoc />
@@ -74,6 +88,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
             migrationBuilder.DropTable(
                 name: "InboxEntry",
                 schema: "data");
+
+            migrationBuilder.Sql("DROP FUNCTION data.delete_inbox_attachments();");
         }
     }
 }

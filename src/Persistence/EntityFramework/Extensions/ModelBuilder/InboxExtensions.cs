@@ -27,7 +27,8 @@ internal static class InboxExtensions
             .HasForeignKey(entry => entry.CharacterId)
             .OnDelete(DeleteBehavior.Cascade);
 
-        // When everything is claimed, the storage is deleted, but not the entry.
+        // When everything is claimed, the storage is deleted, but not the entry. The other way around, a trigger of the
+        // database deletes the storage of a deleted entry, also when the entry is deleted with its character.
         builder.HasOne(entry => entry.RawAttachments).WithOne().OnDelete(DeleteBehavior.SetNull);
     }
 }
