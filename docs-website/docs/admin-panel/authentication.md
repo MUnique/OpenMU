@@ -37,6 +37,15 @@ don't lose what you had open.
 Check *Keep me signed in* to stay signed in after closing the browser. Without
 it, the session ends when the browser does.
 
+A session ends after eight hours without a request to the panel. You can change
+that with `AdminPanel:Auth:SessionTimeout`, e.g. `04:00:00`. Five minutes before
+the end, the panel shows a notice:
+
+![The notice before a session ends](/img/admin-panel/session-expiry.png)
+
+*Stay signed in* starts the time again. The page isn't left when the session
+ends, so you can still save your changes, and then sign in again in another tab.
+
 A session is only created once **everything** checked out, so an active session
 always means the second factor was used when your account has one.
 
@@ -500,6 +509,9 @@ The location can be changed with `AdminPanel:Auth:DataProtectionKeyPath`.
   [Traefik](../deployment/all-in-one-traefik.md#option-b--with-https)).
 * Don't expose the admin panel port to the whole internet if you can reach it
   through a VPN or an SSH tunnel instead.
+* Only run applications you trust on the same host name and port as the panel,
+  e.g. under another path of the same reverse proxy. The browser treats them as
+  a part of the panel, so they could act with your session.
 * Remember that admin panel access means full access to your players' account
   data.
 

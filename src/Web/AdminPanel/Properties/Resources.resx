@@ -3913,6 +3913,27 @@
   <data name="Characters" xml:space="preserve">
     <value>Characters</value>
   </data>
+  <data name="SessionEndsSoon" xml:space="preserve">
+    <value>Your session ends in {0} min.</value>
+  </data>
+  <data name="SessionEndsSoonHint" xml:space="preserve">
+    <value>Stay signed in, or save your changes first.</value>
+  </data>
+  <data name="SessionEnded" xml:space="preserve">
+    <value>Your session has ended.</value>
+  </data>
+  <data name="SessionEndedHint" xml:space="preserve">
+    <value>You can still save your changes on this page. Sign in again before you reload it.</value>
+  </data>
+  <data name="SessionExtendFailed" xml:space="preserve">
+    <value>The session could not be extended. Please try again.</value>
+  </data>
+  <data name="StaySignedIn" xml:space="preserve">
+    <value>Stay signed in</value>
+  </data>
+  <data name="SignInNewTab" xml:space="preserve">
+    <value>Sign in in a new tab</value>
+  </data>
   <data name="EconomyCountedAt" xml:space="preserve">
     <value>Counted on {0:g} (UTC)</value>
   </data>
