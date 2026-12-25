@@ -76,7 +76,6 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
         new Jewelery(this.Context, this.GameConfiguration).Initialize();
         new AncientSets(this.Context, this.GameConfiguration).Initialize();
         new BoxOfLuck(this.Context, this.GameConfiguration).Initialize();
-        new GensRewardItems(this.Context, this.GameConfiguration).Initialize();
         new GoblinBoxItems(this.Context, this.GameConfiguration).Initialize();
         SkillBehaviours.Apply(this.Context, this.GameConfiguration);
         this.CreateJewelMixes();

@@ -50,11 +50,9 @@ internal class Noria : Version095d.Maps.Noria
         yield return this.CreateMonsterSpawn(5, this.NpcDictionary[240], 172, 96, Direction.SouthEast);
         yield return this.CreateMonsterSpawn(6, this.NpcDictionary[238], 180, 103, Direction.SouthWest);
         yield return this.CreateMonsterSpawn(7, this.NpcDictionary[237], 171, 105, Direction.SouthEast); // Charon (Devil Square)
-        yield return this.CreateMonsterSpawn(10, this.NpcDictionary[544], 167, 100, Direction.South);
         yield return this.CreateMonsterSpawn(11, this.NpcDictionary[257], 167, 118, Direction.SouthWest);
         yield return this.CreateMonsterSpawn(12, this.NpcDictionary[450], 179, 126, Direction.SouthWest);
         yield return this.CreateMonsterSpawn(13, this.NpcDictionary[451], 179, 129, Direction.SouthEast);
-        yield return this.CreateMonsterSpawn(14, this.NpcDictionary[229], 169, 88, Direction.SouthEast, SpawnTrigger.Wandering); // Marlon
         yield return this.CreateMonsterSpawn(15, this.NpcDictionary[257], 166, 85, Direction.South);
         yield return this.CreateMonsterSpawn(16, this.NpcDictionary[257], 201, 129, Direction.South);
     }

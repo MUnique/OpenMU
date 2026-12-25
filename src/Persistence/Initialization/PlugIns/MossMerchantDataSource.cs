@@ -10,7 +10,6 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlugIns.MossMerchant;
 using MUnique.OpenMU.Interfaces;
-using MUnique.OpenMU.Persistence.Initialization.Items;
 using MUnique.OpenMU.Persistence.Initialization.Properties;
 using MUnique.OpenMU.PlugIns;
 
@@ -70,10 +69,11 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
         {
             scope.CancellationToken.ThrowIfCancellationRequested();
             var identifier = definition.Identifier;
-            var item = scope.EnsureIn(
-                configuration.Items,
+            var item = PlugInDataDefaults.EnsureItem(
+                scope,
+                identifier.Group,
+                identifier.Number!.Value,
                 $"item:{identifier.Group}:{identifier.Number}",
-                existing => existing.Group == identifier.Group && existing.Number == identifier.Number,
                 created => ApplyItemDefaults(configuration, created, identifier, definition.NameFactory()));
             items.Add(item);
         }
@@ -122,7 +122,6 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
         item.Height = ItemHeight;
         item.StatProfile = configuration.ItemStatProfiles.FirstOrDefault(profile => profile.Name == ItemStatProfile.DefaultName)
             ?? throw new InvalidOperationException("The default item stat profile is missing. Initialize the item stat profiles before the plug-in data.");
-        ItemPriceDefinitions.AssignPriceDefinition(configuration, item);
     }
 
     private static void ApplyMerchantDefaults(MonsterDefinition merchant)

@@ -254,8 +254,6 @@
   <data name="FinishElfMasterTreePlugIn_Description" xml:space="preserve"><value>This update completes the elf master tree and fixes some of its skill values. It also adds the missing extra projectile (4th) on some higher level (cross)bows.</value></data>
   <data name="ScopeExtraProjectilesPlugIn_Name" xml:space="preserve"><value>Scope extra projectiles per skill</value></data>
   <data name="ScopeExtraProjectilesPlugIn_Description" xml:space="preserve"><value>Makes the extra projectile of the triple shot mastery apply to the triple shot skill only, while equipping certain (cross)bows keeps boosting every multi-projectile skill.</value></data>
-  <data name="AddItemRegistrationAttributesUpdatePlugIn_Name" xml:space="preserve"><value>Add Item Registration Attributes</value></data>
-  <data name="AddItemRegistrationAttributesUpdatePlugIn_Description" xml:space="preserve"><value>This update adds data for the item registration attributes.</value></data>
   <data name="FixWingsDmgRatesUpdatePlugInBase_Name" xml:space="preserve"><value>Fix Wings Damage Rates</value></data>
   <data name="FixWingsDmgRatesUpdatePlugInBase_Description" xml:space="preserve"><value>This update fixes the wings damage absorption and increase bonus level tables values.</value></data>
   <data name="FixLifeSwellEffectUpdatePlugIn_Name" xml:space="preserve"><value>Fixed life swell effect</value></data>
@@ -314,8 +312,6 @@
   <data name="FixChaosMixesPlugInSeason6_Description" xml:space="preserve"><value>This update fixes the Chaos Weapon, First Wings, Dinorant, Item Level Upgrade, Second Wings, Third Wings, Cape, SD Potions, Guardian Option, and Secromicon crafting settings; Blue Fenrir (Protect) damage decrease option value; Wizard's Ring wizardry option; lvl 380 item guardian options for Summoner and Rage Fighter.</value></data>
   <data name="AddFenrirMaterialDropGroupsUpdateSeason6_Name" xml:space="preserve"><value>Add Fenrir Material Drop Groups</value></data>
   <data name="AddFenrirMaterialDropGroupsUpdateSeason6_Description" xml:space="preserve"><value>Adds the drops of Splinter of Armor (5 %), Bless of Guardian (2 %) and Claw of Beast (0.5 %) to all monsters of Crywolf. Materials which already drop on Crywolf by another group are skipped.</value></data>
-  <data name="AddGensRewardItemsUpdatePlugIn_Name" xml:space="preserve"><value>Add the gens reward items</value></data>
-  <data name="AddGensRewardItemsUpdatePlugIn_Description" xml:space="preserve"><value>This update adds the jewellery cases (14/141 to 14/144), which the gens members get as monthly reward.</value></data>
   <data name="FixVulcanusWarpIndexUpdatePlugIn_Name" xml:space="preserve"><value>Fix Vulcanus warp index</value></data>
   <data name="FixVulcanusWarpIndexUpdatePlugIn_Description" xml:space="preserve"><value>This update corrects the index of the warp entry of Vulcanus to 42, which the season 6 game client requests.</value></data>
   <data name="FixFireScreamRequirementsUpdatePlugIn_Name" xml:space="preserve"><value>Fix Fire Scream requirements</value></data>
@@ -424,8 +420,8 @@
   <data name="FixCrywolfGateTerrainUpdatePlugIn_Description" xml:space="preserve"><value>Makes the south entry of the gate to Crywolf Fortress in Valley of Loren walkable, which players use outside of Castle Siege. The north entry and all other tiles are kept.</value></data>
   <data name="AddTalismanOfResurrectionUpdatePlugIn_Name" xml:space="preserve"><value>Add the Talisman of Resurrection</value></data>
   <data name="AddTalismanOfResurrectionUpdatePlugIn_Description" xml:space="preserve"><value>This update adds the Talisman of Resurrection, which respawns a dead player at the place of its death. The packages of the in-game shop which contain it are put on sale.</value></data>
-  <data name="AddLuckyCoinUpdatePlugIn_Name" xml:space="preserve"><value>Add the lucky coin</value></data>
-  <data name="AddLuckyCoinUpdatePlugIn_Description" xml:space="preserve"><value>This update adds the lucky coin, which is registered or exchanged for items at the NPC Delgado in Devias, and opens his lucky coin dialog.</value></data>
+  <data name="AddLuckyCoinUpdatePlugIn_Name" xml:space="preserve"><value>Fix the lucky coin dialog of Delgado</value></data>
+  <data name="AddLuckyCoinUpdatePlugIn_Description" xml:space="preserve"><value>This update opens the lucky coin dialog at the NPC Delgado in Devias if it is not configured yet.</value></data>
   <data name="AddGladiatorsHonorUpdatePlugIn_Name" xml:space="preserve">
     <value>Add the Gladiator's Honor</value>
   </data>

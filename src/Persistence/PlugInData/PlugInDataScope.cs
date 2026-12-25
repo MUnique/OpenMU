@@ -4,11 +4,7 @@
 
 namespace MUnique.OpenMU.Persistence;
 
-using System.Collections;
-using System.Collections.Concurrent;
-using System.Reflection;
 using System.Threading;
-using MUnique.OpenMU.DataModel.Composition;
 using MUnique.OpenMU.DataModel.Configuration;
 
 /// <summary>
@@ -16,16 +12,13 @@ using MUnique.OpenMU.DataModel.Configuration;
 /// </summary>
 internal sealed class PlugInDataScope : IPlugInDataScope
 {
-    private static readonly ConcurrentDictionary<Type, PropertyInfo[]> AggregateCollectionPropertiesByType = new();
-
     private readonly Guid _plugInId;
     private readonly Dictionary<string, PlugInDataOwnership> _ownershipByLogicalKey;
     private readonly Dictionary<Guid, PlugInDataOwnership> _ownershipByEntityId;
     private readonly Dictionary<string, object> _ensuredEntitiesByLogicalKey = new(StringComparer.Ordinal);
-    private readonly HashSet<object> _ensuredEntities = new(ReferenceEqualityComparer.Instance);
     private readonly HashSet<string> _defaultsApplied = new(StringComparer.Ordinal);
     private readonly HashSet<string> _ensuredLogicalKeys = new(StringComparer.Ordinal);
-    private readonly Dictionary<object, TrackedCollection> _trackedCollections = new(ReferenceEqualityComparer.Instance);
+    private readonly PlugInDataScopeCollectionTracker _collectionTracker;
     private readonly bool _reset;
     private readonly bool _preview;
     private readonly CancellationToken _cancellationToken;
@@ -73,6 +66,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
             .GroupBy(entry => entry.EntityId)
             .ToDictionary(group => group.Key, group => group.First());
         this._nextSequence = ownershipEntries.Count == 0 ? 1 : ownershipEntries.Max(entry => entry.CreationSequence) + 1;
+        this._collectionTracker = new PlugInDataScopeCollectionTracker(context, configuration, this.IsOwnedByAnotherPlugIn, reset);
     }
 
     /// <inheritdoc />
@@ -83,6 +77,9 @@ internal sealed class PlugInDataScope : IPlugInDataScope
 
     /// <inheritdoc />
     public CancellationToken CancellationToken => this._cancellationToken;
+
+    /// <inheritdoc />
+    public bool IsPreview => this._preview;
 
     /// <summary>
     /// Gets the ownership entries which were created by this scope.
@@ -130,40 +127,24 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         Action<T> applyDefaults)
         where T : class
     {
-        ArgumentNullException.ThrowIfNull(parent);
-        ArgumentException.ThrowIfNullOrWhiteSpace(logicalKey);
-        ArgumentNullException.ThrowIfNull(applyDefaults);
-        this.EnsureNotApplyingDefaults();
-        this.MarkLogicalKeyEnsured(logicalKey);
+        return this.EnsureInCore(parent, logicalKey, null, adopt, applyDefaults);
+    }
 
-        var entry = this.GetEntry(logicalKey);
-        var owned = entry is null
-            ? null
-            : parent.FirstOrDefault(item => item is IIdentifiable identifiable && identifiable.Id == entry.EntityId);
-        if (entry is not null && owned is null && this.FindInConfiguration<T>(entry.EntityId) is not null)
+    /// <inheritdoc />
+    public T EnsureIn<T>(
+        ICollection<T> parent,
+        string logicalKey,
+        Guid entityId,
+        Func<T, bool>? adopt,
+        Action<T> applyDefaults)
+        where T : class
+    {
+        if (entityId == Guid.Empty)
         {
-            throw new InvalidOperationException(
-                $"The row owned under logical key '{logicalKey}' is not in the given collection. A data source must not move a row to another collection under the same logical key.");
+            throw new ArgumentException("A nonempty identity is required.", nameof(entityId));
         }
 
-        var result = this.EnsureCore(
-            logicalKey,
-            entry,
-            owned,
-            adopt is null ? null : () => FindAdopted(parent, adopt, logicalKey),
-            () =>
-            {
-                var created = this.CreateNew<T>();
-                if (!this._preview)
-                {
-                    parent.Add(created);
-                }
-
-                return created;
-            },
-            applyDefaults);
-        this.TrackEnsured(parent, logicalKey, result);
-        return result;
+        return this.EnsureInCore(parent, logicalKey, entityId, adopt, applyDefaults);
     }
 
     /// <inheritdoc />
@@ -201,18 +182,10 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     /// also kept.
     /// </remarks>
     /// <param name="cancellationToken">The cancellation token.</param>
-    public async ValueTask RemoveUnownedRowsAsync(CancellationToken cancellationToken = default)
+    /// <returns>The task.</returns>
+    public ValueTask RemoveUnownedRowsAsync(CancellationToken cancellationToken = default)
     {
-        if (!this._reset)
-        {
-            return;
-        }
-
-        foreach (var tracked in this.GetOwnedTrackedCollections())
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            await tracked.RemoveUnownedAsync().ConfigureAwait(false);
-        }
+        return this._collectionTracker.RemoveUnownedRowsAsync(cancellationToken);
     }
 
     /// <summary>
@@ -226,19 +199,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     /// <returns>The rows which a reset would remove from owned collections.</returns>
     public IReadOnlyList<object> GetUnownedRows(CancellationToken cancellationToken = default)
     {
-        if (!this._reset)
-        {
-            return [];
-        }
-
-        var result = new List<object>();
-        foreach (var tracked in this.GetOwnedTrackedCollections())
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            result.AddRange(tracked.GetUnowned());
-        }
-
-        return result;
+        return this._collectionTracker.GetUnownedRows(cancellationToken);
     }
 
     private static Guid GetId(object entity)
@@ -257,18 +218,6 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         }
 
         return matches.FirstOrDefault();
-    }
-
-    private static PropertyInfo[] GetAggregateCollectionProperties(Type type)
-    {
-        return AggregateCollectionPropertiesByType.GetOrAdd(
-            type,
-            static t => t.GetProperties(BindingFlags.FlattenHierarchy | BindingFlags.Public | BindingFlags.Instance)
-                .Where(property => property.GetCustomAttribute<MemberOfAggregateAttribute>() is not null
-                                   && property.PropertyType != typeof(string)
-                                   && typeof(IEnumerable).IsAssignableFrom(property.PropertyType)
-                                   && property.GetMethod is not null)
-                .ToArray());
     }
 
     private async ValueTask<T?> GetEnsuredEntityAsync<T>(string logicalKey, PlugInDataOwnership entry)
@@ -310,10 +259,59 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         return this.UseCreated(logicalKey, create(), entry, applyDefaults);
     }
 
+    private T EnsureInCore<T>(
+        ICollection<T> parent,
+        string logicalKey,
+        Guid? entityId,
+        Func<T, bool>? adopt,
+        Action<T> applyDefaults)
+        where T : class
+    {
+        ArgumentNullException.ThrowIfNull(parent);
+        ArgumentException.ThrowIfNullOrWhiteSpace(logicalKey);
+        ArgumentNullException.ThrowIfNull(applyDefaults);
+        this.EnsureNotApplyingDefaults();
+        this.MarkLogicalKeyEnsured(logicalKey);
+
+        var entry = this.GetEntry(logicalKey);
+        var owned = entry is null
+            ? null
+            : parent.FirstOrDefault(item => item is IIdentifiable identifiable && identifiable.Id == entry.EntityId);
+        if (entry is not null && owned is null && this.FindInConfiguration<T>(entry.EntityId) is not null)
+        {
+            throw new InvalidOperationException(
+                $"The row owned under logical key '{logicalKey}' is not in the given collection. A data source must not move a row to another collection under the same logical key.");
+        }
+
+        var result = this.EnsureCore(
+            logicalKey,
+            entry,
+            owned,
+            adopt is null ? null : () => FindAdopted(parent, adopt, logicalKey),
+            () =>
+            {
+                var created = entityId.HasValue ? this.CreateNew<T>(entityId.Value) : this.CreateNew<T>();
+                if (!this._preview)
+                {
+                    parent.Add(created);
+                }
+
+                return created;
+            },
+            applyDefaults);
+        this._collectionTracker.TrackEnsured(parent, result);
+        return result;
+    }
+
     private T CreateNew<T>()
         where T : class
     {
-        var id = GuidV7.NewGuid();
+        return this.CreateNew<T>(GuidV7.NewGuid());
+    }
+
+    private T CreateNew<T>(Guid id)
+        where T : class
+    {
         return (T)this.Context.CreateNewWithId(typeof(T), id);
     }
 
@@ -372,7 +370,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         }
 
         this._ensuredEntitiesByLogicalKey[logicalKey] = entity;
-        this._ensuredEntities.Add(entity);
+        this._collectionTracker.TrackEntity(entity);
     }
 
     private void MarkLogicalKeyEnsured(string logicalKey)
@@ -419,26 +417,36 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         var entityType = entity.GetType().FullName ?? entity.GetType().Name;
         if (existingEntry is not null)
         {
-            var previousId = existingEntry.EntityId;
-            if (previousId != Guid.Empty
-                && previousId != entityId
-                && this._ownershipByEntityId.TryGetValue(previousId, out var previousOwner)
-                && ReferenceEquals(previousOwner, existingEntry))
-            {
-                this._ownershipByEntityId.Remove(previousId);
-            }
+            this.UpdateOwnershipEntry(existingEntry, entityId, entityType, adopted);
+        }
+        else
+        {
+            this.CreateOwnershipEntry(logicalKey, entityId, entityType, adopted);
+        }
+    }
 
-            existingEntry.EntityId = entityId;
-            existingEntry.EntityType = entityType;
-            existingEntry.IsAdopted = adopted;
-            if (entityId != Guid.Empty)
-            {
-                this._ownershipByEntityId[entityId] = existingEntry;
-            }
-
-            return;
+    private void UpdateOwnershipEntry(PlugInDataOwnership entry, Guid entityId, string entityType, bool adopted)
+    {
+        var previousId = entry.EntityId;
+        if (previousId != Guid.Empty
+            && previousId != entityId
+            && this._ownershipByEntityId.TryGetValue(previousId, out var previousOwner)
+            && ReferenceEquals(previousOwner, entry))
+        {
+            this._ownershipByEntityId.Remove(previousId);
         }
 
+        entry.EntityId = entityId;
+        entry.EntityType = entityType;
+        entry.IsAdopted = adopted;
+        if (entityId != Guid.Empty)
+        {
+            this._ownershipByEntityId[entityId] = entry;
+        }
+    }
+
+    private void CreateOwnershipEntry(string logicalKey, Guid entityId, string entityType, bool adopted)
+    {
         var entry = this.Context.CreateNew<PlugInDataOwnership>();
         entry.PlugInId = this._plugInId;
         entry.LogicalKey = logicalKey;
@@ -490,108 +498,9 @@ internal sealed class PlugInDataScope : IPlugInDataScope
         }
     }
 
-    private void TrackEnsured<T>(ICollection<T> parent, string logicalKey, T entity)
-        where T : class
-    {
-        this._ensuredLogicalKeys.Add(logicalKey);
-        if (!this._reset)
-        {
-            return;
-        }
-
-        if (!this._trackedCollections.TryGetValue(parent, out var tracked))
-        {
-            var ensuredIds = new HashSet<Guid>();
-            tracked = new TrackedCollection(
-                ensuredIds,
-                this.IsOwnedAggregateCollection(parent),
-                () => this.GetUnownedItems(parent, ensuredIds),
-                () => this.RemoveUnownedRowsAsync(parent, ensuredIds));
-            this._trackedCollections.Add(parent, tracked);
-        }
-
-        var id = GetId(entity);
-        if (id != Guid.Empty)
-        {
-            tracked.EnsuredIds.Add(id);
-        }
-    }
-
-    private IEnumerable<TrackedCollection> GetOwnedTrackedCollections()
-    {
-        return this._trackedCollections.Values.Where(tracked => tracked.IsOwnedAggregate);
-    }
-
-    private IReadOnlyList<object> GetUnownedItems<T>(IEnumerable<T> collection, IReadOnlySet<Guid> ensuredIds)
-        where T : class
-    {
-        return collection
-            .Where(item => item is IIdentifiable identifiable
-                           && !ensuredIds.Contains(identifiable.Id)
-                           && !this.IsOwnedByAnotherPlugIn(identifiable.Id))
-            .Cast<object>()
-            .ToList();
-    }
-
     private bool IsOwnedByAnotherPlugIn(Guid entityId)
     {
         return this._ownershipByEntityId.TryGetValue(entityId, out var owner)
                && owner.PlugInId != this._plugInId;
-    }
-
-    private bool IsOwnedAggregateCollection(object collection)
-    {
-        foreach (var entity in this._ensuredEntities)
-        {
-            foreach (var property in GetAggregateCollectionProperties(entity.GetType()))
-            {
-                if (ReferenceEquals(property.GetValue(entity), collection))
-                {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    private async ValueTask RemoveUnownedRowsAsync<T>(ICollection<T> collection, IReadOnlySet<Guid> ensuredIds)
-        where T : class
-    {
-        var removedItems = collection
-            .Where(item => item is IIdentifiable identifiable
-                           && !ensuredIds.Contains(identifiable.Id)
-                           && !this.IsOwnedByAnotherPlugIn(identifiable.Id))
-            .ToList();
-        if (removedItems.Count == 0)
-        {
-            return;
-        }
-
-        foreach (var item in removedItems)
-        {
-            collection.Remove(item);
-        }
-
-        ConfigurationGraphReferences.RemoveRange(this.Configuration, removedItems);
-        foreach (var item in removedItems)
-        {
-            await this.Context.DeleteAsync(item).ConfigureAwait(false);
-        }
-    }
-
-    private sealed class TrackedCollection(
-        HashSet<Guid> ensuredIds,
-        bool isOwnedAggregate,
-        Func<IReadOnlyList<object>> getUnowned,
-        Func<ValueTask> removeUnowned)
-    {
-        public HashSet<Guid> EnsuredIds { get; } = ensuredIds;
-
-        public bool IsOwnedAggregate { get; } = isOwnedAggregate;
-
-        public ValueTask RemoveUnownedAsync() => removeUnowned();
-
-        public IReadOnlyList<object> GetUnowned() => getUnowned();
     }
 }

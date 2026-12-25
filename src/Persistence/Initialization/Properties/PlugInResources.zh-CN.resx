@@ -213,8 +213,6 @@
   <data name="FinishElfMasterTreePlugIn_Description" xml:space="preserve"><value>补全弓箭手大师技能树并修正部分技能数值，为部分高级弓弩补充缺失的第 4 支箭。</value></data>
   <data name="ScopeExtraProjectilesPlugIn_Name" xml:space="preserve"><value>按技能限定额外箭矢</value></data>
   <data name="ScopeExtraProjectilesPlugIn_Description" xml:space="preserve"><value>使三连射精通的额外箭矢只对三连射技能生效，而装备特定弓弩仍会增强所有多重射击技能。</value></data>
-  <data name="AddItemRegistrationAttributesUpdatePlugIn_Name" xml:space="preserve"><value>添加物品登记属性</value></data>
-  <data name="AddItemRegistrationAttributesUpdatePlugIn_Description" xml:space="preserve"><value>添加物品登记功能所需的属性数据。</value></data>
   <data name="FixWingsDmgRatesUpdatePlugInBase_Name" xml:space="preserve"><value>修正翅膀伤害比例</value></data>
   <data name="FixWingsDmgRatesUpdatePlugInBase_Description" xml:space="preserve"><value>修正翅膀伤害吸收与伤害增加的等级加成表。</value></data>
   <data name="FixLifeSwellEffectUpdatePlugIn_Name" xml:space="preserve"><value>修正生命之光效果</value></data>
@@ -464,10 +462,10 @@
     <value>此更新添加复活护身符，使死亡的玩家在死亡地点复活。包含它的游戏内商城礼包将开始出售。</value>
   </data>
   <data name="AddLuckyCoinUpdatePlugIn_Name" xml:space="preserve">
-    <value>添加幸运币</value>
+    <value>修复德尔加多的幸运币对话框</value>
   </data>
   <data name="AddLuckyCoinUpdatePlugIn_Description" xml:space="preserve">
-    <value>此更新添加幸运币，可在德维亚斯的NPC德尔加多处登记或兑换物品，并打开他的幸运币对话框。</value>
+    <value>如果尚未配置，此更新会打开德维亚斯NPC德尔加多的幸运币对话框。</value>
   </data>
   <data name="AddGladiatorsHonorUpdatePlugIn_Name" xml:space="preserve">
     <value>添加角斗士的荣耀</value>

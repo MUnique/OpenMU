@@ -41,9 +41,14 @@ adoption, reset and the admin panel.
 ## Scope rules
 
 * Use a stable logical key per row.
-* Use natural keys in the `adopt` predicate (numbers, names), never IDs.
+* Use natural keys in the `adopt` predicate (numbers, names), not arbitrary IDs.
+  Rows whose ID is part of the contract, such as attribute definitions in
+  `Stats`, use the fixed-identity overload of `EnsureIn` and adopt by that ID.
 * Orphan deletion is blocked while an external plug-in assembly failed to
   load. The reset preview lists extra rows which a reset removes.
+* The scope reports a read-only reset preview. Do not change existing rows
+  outside `applyDefaults`; post-ensure work such as assigning price
+  definitions must skip the preview.
 * Apply defaults only through the supplied callback. The scope calls it for
   new rows and on reset, but never for an adopted row on install.
 * Do not change the ID of a row in the defaults (for example with
