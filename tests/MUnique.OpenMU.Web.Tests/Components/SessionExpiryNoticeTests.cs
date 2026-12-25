@@ -6,6 +6,9 @@ namespace MUnique.OpenMU.Web.Tests.Components;
 
 using Bunit;
 using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
+using Moq;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Components.Layout;
 
@@ -52,6 +55,46 @@ public class SessionExpiryNoticeTests
         Assert.That(notice.Markup.Trim(), Is.Empty);
         await notice.Instance.ShowStateAsync(new AdminSessionState(0, WarningSeconds)).ConfigureAwait(false);
         Assert.That(notice.Find("a").GetAttribute("href"), Is.EqualTo("login"));
+    }
+
+    /// <summary>
+    /// When the session couldn't be extended, there is nothing to try again after its end.
+    /// </summary>
+    [Test]
+    public async Task EndHidesFailureAsync()
+    {
+        await using var context = new BunitContext();
+        context.JSInterop.Mode = JSRuntimeMode.Loose;
+        context.AddAuthorization().SetAuthorized("admin");
+        var notice = context.Render<SessionExpiryNotice>();
+        await notice.Instance.ShowStateAsync(new AdminSessionState(60, WarningSeconds)).ConfigureAwait(false);
+        await notice.Find(".btn-primary").ClickAsync(new MouseEventArgs()).ConfigureAwait(false);
+        Assert.That(notice.FindAll("p"), Has.Count.EqualTo(3));
+        await notice.Instance.ShowStateAsync(new AdminSessionState(0, WarningSeconds)).ConfigureAwait(false);
+        Assert.That(notice.FindAll("p"), Has.Count.EqualTo(2));
+    }
+
+    /// <summary>
+    /// The browser stops watching, even if the notice was disposed before that was started.
+    /// </summary>
+    [Test]
+    public async Task LateWatcherIsDisposedAsync()
+    {
+        var watcher = new Mock<IJSObjectReference>();
+        var starting = new TaskCompletionSource<IJSObjectReference>();
+        var module = new Mock<IJSObjectReference>();
+        module.Setup(m => m.InvokeAsync<IJSObjectReference>("watch", It.IsAny<object?[]?>())).Returns(new ValueTask<IJSObjectReference>(starting.Task));
+        var runtime = new Mock<IJSRuntime>();
+        runtime.Setup(r => r.InvokeAsync<IJSObjectReference>("import", It.IsAny<object?[]?>())).ReturnsAsync(module.Object);
+        await using var context = new BunitContext();
+        context.Services.AddSingleton(runtime.Object);
+        context.AddAuthorization().SetAuthorized("admin");
+        var notice = context.Render<SessionExpiryNotice>();
+        await notice.WaitForAssertionAsync(() => module.Verify(m => m.InvokeAsync<IJSObjectReference>("watch", It.IsAny<object?[]?>()), Times.Once)).ConfigureAwait(false);
+        await notice.InvokeAsync(() => notice.Instance.DisposeAsync().AsTask()).ConfigureAwait(false);
+        await notice.InvokeAsync(() => starting.SetResult(watcher.Object)).ConfigureAwait(false);
+        await notice.WaitForAssertionAsync(() => watcher.Verify(w => w.DisposeAsync(), Times.Once)).ConfigureAwait(false);
+        Assert.That(watcher.Invocations[0].Arguments[0], Is.EqualTo("dispose"));
     }
 
     /// <summary>
