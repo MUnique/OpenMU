@@ -7,6 +7,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MUnique.OpenMU.Persistence.AdminAuth;
+using MUnique.OpenMU.Persistence.Economy;
+using MUnique.OpenMU.Persistence.EntityFramework.Economy;
 
 /// <summary>
 /// Extensions to register the persistence of the admin panel users.
@@ -31,6 +33,18 @@ public static class AdminAuthServiceCollectionExtensions
         services.AddSingleton<ICompensationRepository, CompensationRepository>();
         services.TryAddScoped<AdminPanelContext>();
         services.AddOpenIddict().AddCore(options => options.UseEntityFrameworkCore().UseDbContext<AdminPanelContext>());
+        return services;
+    }
+
+    /// <summary>
+    /// Adds the reports which query the database of the game directly. They must not be added when the game doesn't
+    /// use this database, e.g. in the demo mode.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <returns>The same instance, to allow chaining of further calls.</returns>
+    public static IServiceCollection AddGameDatabaseReports(this IServiceCollection services)
+    {
+        services.AddSingleton<IEconomyRepository, EconomyRepository>();
         return services;
     }
 }

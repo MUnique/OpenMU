@@ -3799,4 +3799,109 @@
   <data name="DropGroupIsDeleted" xml:space="preserve">
     <value>Will be deleted</value>
   </data>
+  <data name="Economy" xml:space="preserve">
+    <value>Economy</value>
+  </data>
+  <data name="EconomyDescription" xml:space="preserve">
+    <value>The zen and items of all players, as they were last saved. Bots and template accounts are left out.</value>
+  </data>
+  <data name="ZenAndJewels" xml:space="preserve">
+    <value>Zen and jewels</value>
+  </data>
+  <data name="WhoHasItem" xml:space="preserve">
+    <value>Who has this item?</value>
+  </data>
+  <data name="Duplicates" xml:space="preserve">
+    <value>Duplicates</value>
+  </data>
+  <data name="FoundItems" xml:space="preserve">
+    <value>Found items: {0:N0}</value>
+  </data>
+  <data name="TotalPieces" xml:space="preserve">
+    <value>{0:N0} pieces</value>
+  </data>
+  <data name="StoragePlace" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="WaitingForSpace" xml:space="preserve">
+    <value>Waiting for space</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="DuplicatesDescription" xml:space="preserve">
+    <value>Searches for items in more than one place, and for excellent, ancient, socket and harmony items with identical options. Identical options are a hint, not a proof: the fewer options, the more often it's just chance.</value>
+  </data>
+  <data name="MinimumOptions" xml:space="preserve">
+    <value>Minimum number of options</value>
+  </data>
+  <data name="SearchDuplicates" xml:space="preserve">
+    <value>Search duplicates</value>
+  </data>
+  <data name="ItemsInSeveralPlaces" xml:space="preserve">
+    <value>Items in more than one place</value>
+  </data>
+  <data name="IdenticalRareItems" xml:space="preserve">
+    <value>Identical rare items</value>
+  </data>
+  <data name="FirstGroupsOf" xml:space="preserve">
+    <value>The first {0:N0} of {1:N0} groups are shown.</value>
+  </data>
+  <data name="GroupsFound" xml:space="preserve">
+    <value>Found groups: {0:N0}</value>
+  </data>
+  <data name="TotalZen" xml:space="preserve">
+    <value>Total zen</value>
+  </data>
+  <data name="ZenInInventories" xml:space="preserve">
+    <value>Zen in inventories</value>
+  </data>
+  <data name="ZenInVaults" xml:space="preserve">
+    <value>Zen in vaults</value>
+  </data>
+  <data name="CharacterCount" xml:space="preserve">
+    <value>{0:N0} characters</value>
+  </data>
+  <data name="AccountCount" xml:space="preserve">
+    <value>{0:N0} accounts</value>
+  </data>
+  <data name="Jewels" xml:space="preserve">
+    <value>Jewels</value>
+  </data>
+  <data name="Trend" xml:space="preserve">
+    <value>Trend</value>
+  </data>
+  <data name="ShownValue" xml:space="preserve">
+    <value>Shown value</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="ShowAsTable" xml:space="preserve">
+    <value>Show as table</value>
+  </data>
+  <data name="TrendNeedsSamples" xml:space="preserve">
+    <value>The trend is shown as soon as there are counts of two days. One is stored each day.</value>
+  </data>
+  <data name="TrendDescription" xml:space="preserve">
+    <value>{0}: from {1} on {2:d} to {3} on {4:d}</value>
+  </data>
+  <data name="ReportIsPartial" xml:space="preserve">
+    <value>This report is incomplete.</value>
+  </data>
+  <data name="ItemsWithoutOwner" xml:space="preserve">
+    <value>{0:N0} items in the database belong to no character or vault, and are left out.</value>
+  </data>
+  <data name="ItemsWithoutDefinition" xml:space="preserve">
+    <value>{0:N0} items of players have no item definition, and are left out.</value>
+  </data>
+  <data name="ItemsWithIncompleteOptions" xml:space="preserve">
+    <value>{0:N0} items of players have an option which doesn't exist anymore. They can't be compared with others.</value>
+  </data>
+  <data name="EconomyCountedAt" xml:space="preserve">
+    <value>Counted on {0:g} (UTC)</value>
+  </data>
+  <data name="FirstItemsOf" xml:space="preserve">
+    <value>The first {0:N0} of {1:N0} items are shown.</value>
+  </data>
 </root>

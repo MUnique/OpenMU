@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using MUnique.OpenMU.Persistence.AdminAuth;
+using MUnique.OpenMU.Persistence.Economy;
 
 /// <summary>
 /// The context which holds the users of the admin panel.
@@ -35,6 +36,9 @@ public class AdminPanelContext : DbContext
 
     /// <summary>Gets or sets the deliveries of the compensation campaigns.</summary>
     public DbSet<CompensationDelivery> CompensationDeliveries { get; set; } = null!;
+
+    /// <summary>Gets or sets the daily samples of the economy.</summary>
+    public DbSet<EconomySample> EconomySamples { get; set; } = null!;
 
     /// <inheritdoc />
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -105,6 +109,13 @@ public class AdminPanelContext : DbContext
             entity.Property(d => d.Outcome).HasConversion<string>().IsRequired().HasMaxLength(16);
             entity.Property(d => d.Message).HasMaxLength(500);
             entity.HasIndex(d => new { d.CampaignKey, d.RecipientId }).IsUnique();
+        });
+
+        modelBuilder.Entity<EconomySample>(entity =>
+        {
+            entity.ToTable(nameof(EconomySample), SchemaNames.AdminPanel);
+            entity.HasKey(s => s.Date);
+            entity.Property(s => s.JewelsJson).IsRequired().HasMaxLength(4000);
         });
 
         // The applications, authorizations and tokens of the OAuth authorization server,
