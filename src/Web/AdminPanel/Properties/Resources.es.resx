@@ -4114,7 +4114,7 @@
     <value>Esta actualización no cambiaría nada en tu configuración.</value>
   </data>
   <data name="UncheckValuesToKeep" xml:space="preserve">
-    <value>Desmarca los valores que quieras dejar como están.</value>
+    <value>Desmarca los valores que esta actualización no debe cambiar.</value>
   </data>
   <data name="ChangesCannotBeDetermined" xml:space="preserve">
     <value>No se pudieron determinar los cambios.</value>

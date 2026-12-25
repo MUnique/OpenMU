@@ -11266,7 +11266,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Uncheck the values which you want to keep as they are.
+        ///   Looks up a localized string similar to Uncheck the values which this update should not change.
         /// </summary>
         public static string UncheckValuesToKeep {
             get {

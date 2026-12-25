@@ -286,20 +286,25 @@ internal class MandatoryUpdatesTest
         var steps = new List<string>();
         var dependency = Update("dependency", 1, version: 2, isMandatory: false, applied: steps);
         var dependent = Update("dependent", 2, isMandatory: false, dependsOn: [new UpdateDependency(dependency.Key, minimumVersion)], applied: steps);
-        ConfigurationUpdate[] installed = installedVersion is { } version ? [new ConfigurationUpdate { Key = dependency.Key, Version = version, InstalledAt = DateTime.UtcNow }] : [];
-        var context = new Mock<IContext>();
-        context.Setup(c => c.GetAsync<GameConfiguration>(It.IsAny<CancellationToken>())).ReturnsAsync([new Mock<GameConfiguration>().Object]);
-        context.Setup(c => c.GetAsync<ConfigurationUpdate>(It.IsAny<CancellationToken>())).ReturnsAsync(installed);
-        context.Setup(c => c.GetAsync<ConfigurationUpdateState>(It.IsAny<CancellationToken>())).ReturnsAsync([new ConfigurationUpdateState { InitializationKey = TestInitializationKey }]);
-        context.Setup(c => c.CreateNew<ConfigurationUpdate>(It.IsAny<object?[]>())).Returns(() => new ConfigurationUpdate());
-        var changes = context.As<IPendingChangesContext>();
-        changes.Setup(c => c.AcceptPendingChanges()).Callback(() => steps.Add("accept"));
-        changes.Setup(c => c.GetPendingChanges()).Callback(() => steps.Add("read")).Returns([]);
-        var provider = new Mock<IPersistenceContextProvider>();
-        provider.Setup(p => p.CreateNewContext()).Returns(context.Object);
-
-        await CreateService(provider.Object, dependency, dependent).PreviewUpdateAsync(dependent).ConfigureAwait(false);
+        await PreviewAsync(steps, dependent, installedVersion is { } version ? [new ConfigurationUpdate { Key = dependency.Key, Version = version, InstalledAt = DateTime.UtcNow }] : [], dependency, dependent).ConfigureAwait(false);
         Assert.That(steps, Is.EqualTo(isApplied ? new[] { "dependency", "accept", "dependent", "read" } : new[] { "dependent", "read" }));
+    }
+
+    /// <summary>
+    /// The mandatory updates which are applied before the update are part of the preview, because they're always applied.
+    /// Later ones and other optional ones are not.
+    /// </summary>
+    [Test]
+    public async Task PreviewAppliesPreviousMandatoryUpdatesAsync()
+    {
+        var steps = new List<string>();
+        var previousMandatory = Update("previous mandatory", 1, applied: steps);
+        var previousOptional = Update("previous optional", 2, isMandatory: false, applied: steps);
+        var optional = Update("optional", 3, isMandatory: false, applied: steps);
+        var laterMandatory = Update("later mandatory", 4, applied: steps);
+
+        await PreviewAsync(steps, optional, [], previousMandatory, previousOptional, optional, laterMandatory).ConfigureAwait(false);
+        Assert.That(steps, Is.EqualTo(new[] { "previous mandatory", "accept", "optional", "read" }));
     }
 
     /// <summary>
@@ -311,6 +316,25 @@ internal class MandatoryUpdatesTest
         var mandatory = Update("mandatory", 1);
         var service = CreateService(new InMemoryPersistenceContextProvider(), mandatory);
         Assert.That(async () => await service.SkipUpdateAsync(mandatory).ConfigureAwait(false), Throws.ArgumentException);
+    }
+
+    /// <summary>
+    /// Previews an update with a mocked context, which adds its calls to the steps.
+    /// </summary>
+    private static async Task PreviewAsync(List<string> steps, TestUpdatePlugIn previewed, ConfigurationUpdate[] installed, params TestUpdatePlugIn[] updates)
+    {
+        var context = new Mock<IContext>();
+        context.Setup(c => c.GetAsync<GameConfiguration>(It.IsAny<CancellationToken>())).ReturnsAsync([new Mock<GameConfiguration>().Object]);
+        context.Setup(c => c.GetAsync<ConfigurationUpdate>(It.IsAny<CancellationToken>())).ReturnsAsync(installed);
+        context.Setup(c => c.GetAsync<ConfigurationUpdateState>(It.IsAny<CancellationToken>())).ReturnsAsync([new ConfigurationUpdateState { InitializationKey = TestInitializationKey }]);
+        context.Setup(c => c.CreateNew<ConfigurationUpdate>(It.IsAny<object?[]>())).Returns(() => new ConfigurationUpdate());
+        var changes = context.As<IPendingChangesContext>();
+        changes.Setup(c => c.AcceptPendingChanges()).Callback(() => steps.Add("accept"));
+        changes.Setup(c => c.GetPendingChanges()).Callback(() => steps.Add("read")).Returns([]);
+        var provider = new Mock<IPersistenceContextProvider>();
+        provider.Setup(p => p.CreateNewContext()).Returns(context.Object);
+
+        await CreateService(provider.Object, updates).PreviewUpdateAsync(previewed).ConfigureAwait(false);
     }
 
     /// <summary>

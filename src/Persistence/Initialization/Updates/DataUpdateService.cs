@@ -111,10 +111,11 @@ public class DataUpdateService
     /// Determines what an update would change, by applying it to a copy of the configuration which isn't saved.
     /// </summary>
     /// <remarks>
-    /// The updates which it needs and which aren't installed are applied to the copy before, but not saved. So an update
-    /// only finds their new objects through the <see cref="GameConfiguration"/>, and not by loading them from the context.
+    /// The updates which it needs and which aren't installed, and the mandatory updates which are applied before it anyway,
+    /// are applied to the copy before, but not saved. So an update only finds their new objects through
+    /// the <see cref="GameConfiguration"/>, and not by loading them from the context.
     /// </remarks>
-    /// <param name="update">The update. The changes of not installed updates which it needs are left out.</param>
+    /// <param name="update">The update. The changes of the updates which are applied before it are left out.</param>
     /// <returns>The changes; <c>null</c>, if the persistence can't determine them.</returns>
     /// <exception cref="MissingUpdateDependencyException">The update depends on one which isn't available.</exception>
     public async ValueTask<IReadOnlyList<PendingChange>?> PreviewUpdateAsync(IConfigurationUpdatePlugIn update)
@@ -130,12 +131,17 @@ public class DataUpdateService
         var pendingByKey = (await this.DeterminePendingUpdatesAsync(context, installedVersions).ConfigureAwait(false)).ToDictionary(pending => pending.Key);
         var required = new Dictionary<Guid, IConfigurationUpdatePlugIn>();
         AddWithDependencies(update);
+        foreach (var mandatory in pendingByKey.Values.Where(pending => pending.IsMandatory))
+        {
+            AddWithDependencies(mandatory);
+        }
+
         var ordered = OrderByDependencies(required.Values, installedVersions);
 
         var gameConfiguration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).First();
-        foreach (var dependency in ordered.Where(dependency => dependency.Key != update.Key))
+        foreach (var previous in ordered.TakeWhile(previous => previous.Key != update.Key))
         {
-            await dependency.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+            await previous.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
 
             // The changes of the update are the ones which come on top.
             changes.AcceptPendingChanges();

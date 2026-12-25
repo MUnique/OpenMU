@@ -3980,7 +3980,7 @@
     <value>This update wouldn't change anything in your configuration.</value>
   </data>
   <data name="UncheckValuesToKeep" xml:space="preserve">
-    <value>Uncheck the values which you want to keep as they are.</value>
+    <value>Uncheck the values which this update should not change.</value>
   </data>
   <data name="ChangesCannotBeDetermined" xml:space="preserve">
     <value>The changes couldn't be determined.</value>

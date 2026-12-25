@@ -43,15 +43,16 @@ changed fields with their current and new values, and the added and removed
 objects. Nothing is saved for that. If your configuration already matches, it
 says so.
 
-An update which needs other pending updates only lists its own changes, compared
-with the values after these updates.
+Each update only lists its own changes. The current values are the ones after the
+required updates which are applied before it, and after other updates it needs.
 
 ![The changes of an optional update, with values to keep](/img/admin-panel/configuration-update-changes.png)
 
 ### Keep single values
 
 In the changes of an optional update, clear the check box of each value you want
-to keep. The update then changes everything else. An update runs only once, so a
+to keep. The update then changes everything else. If another selected update
+changes the same value, that change still applies. An update runs only once, so a
 kept value isn't offered again until the update has a new version.
 
 Values without a check box can't be kept. These are for example the values of an

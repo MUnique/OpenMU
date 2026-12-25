@@ -3809,7 +3809,7 @@
     <value>Diese Aktualisierung würde an Ihrer Konfiguration nichts ändern.</value>
   </data>
   <data name="UncheckValuesToKeep" xml:space="preserve">
-    <value>Entfernen Sie das Häkchen bei den Werten, die unverändert bleiben sollen.</value>
+    <value>Entfernen Sie das Häkchen bei den Werten, die diese Aktualisierung nicht ändern soll.</value>
   </data>
   <data name="ChangesCannotBeDetermined" xml:space="preserve">
     <value>Die Änderungen konnten nicht ermittelt werden.</value>
