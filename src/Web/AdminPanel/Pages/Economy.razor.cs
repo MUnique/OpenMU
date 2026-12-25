@@ -35,6 +35,8 @@ public partial class Economy : ComponentBase
     private int _minimumLevel;
     private int _page = 1;
     private ItemHolders? _holders;
+    private bool _isLoadingHolders;
+    private int _holdersRequest;
 
     private int _minimumOptions = 4;
     private DuplicateReport? _duplicates;
@@ -61,7 +63,9 @@ public partial class Economy : ComponentBase
 
     private bool IsCensus => this.View is not (ItemsView or DuplicatesView);
 
-    private string MeasureName => this._census?.Jewels.FirstOrDefault(jewel => EconomyCounter.GetKey(jewel.Group, jewel.Number) == this._measure)?.Name ?? Resources.TotalZen;
+    private JewelAmount? SelectedJewel => this._census?.Jewels.FirstOrDefault(jewel => EconomyCounter.GetKey(jewel.Group, jewel.Number) == this._measure);
+
+    private string MeasureName => this.SelectedJewel?.Name ?? Resources.TotalZen;
 
     /// <summary>
     /// Gets the values of the selected measure. The current count takes the place of the sample of today.
@@ -72,13 +76,13 @@ public partial class Economy : ComponentBase
         {
             var today = this._census is { } census ? DateOnly.FromDateTime(census.CountedAt) : default;
             var values = this._trend.Where(point => point.Date != today)
-                .Select(point => (point.Date, Value: this._measure.Length == 0 ? point.InventoryZen + point.VaultZen : point.Jewels.TryGetValue(this._measure, out var pieces) ? pieces : (long?)null))
+                .Select(point => (point.Date, Value: this.SelectedJewel is null ? point.InventoryZen + point.VaultZen : point.Jewels.TryGetValue(this._measure, out var pieces) ? pieces : (long?)null))
                 .Where(point => point.Value is not null)
                 .Select(point => (point.Date, Value: point.Value!.Value))
                 .ToList();
             if (this._census is { } current)
             {
-                values.Add((today, this._measure.Length == 0 ? current.InventoryZen + current.VaultZen : current.Jewels.First(jewel => EconomyCounter.GetKey(jewel.Group, jewel.Number) == this._measure).Pieces));
+                values.Add((today, this.SelectedJewel?.Pieces ?? (current.InventoryZen + current.VaultZen)));
             }
 
             return values.OrderBy(value => value.Date).ToList();
@@ -103,6 +107,11 @@ public partial class Economy : ComponentBase
     {
         this.StateHasChanged();
         this._census = await this.Operations.GetCensusAsync(refresh, default).ConfigureAwait(true);
+        if (this.SelectedJewel is null)
+        {
+            // The jewel could have been removed from the configuration.
+            this._measure = string.Empty;
+        }
 
         // The count is shown even if the trend can't be loaded.
         this.StateHasChanged();
@@ -134,21 +143,37 @@ public partial class Economy : ComponentBase
         this._item = item;
         this._search = string.Empty;
         this._matches = null;
+        this._holders = null;
         return this.LoadHoldersAsync(1);
     }
 
     private Task ChangeMinimumLevelAsync(int level)
     {
         this._minimumLevel = Math.Clamp(level, 0, 15);
+        this._holders = null;
         return this._item is null ? Task.CompletedTask : this.LoadHoldersAsync(1);
     }
 
-    private Task LoadHoldersAsync(int page) => this.RunAsync(async () =>
+    private async Task LoadHoldersAsync(int page)
     {
+        // Another item or level can be selected in the meantime. Only the result of the last selection is shown.
+        var request = ++this._holdersRequest;
         var item = this._item!;
-        this._holders = await this.Operations.FindHoldersAsync(item.Group, item.Number, (byte)this._minimumLevel, (page - 1) * PageSize, PageSize, default).ConfigureAwait(true);
-        this._page = page;
-    });
+        this._isLoadingHolders = true;
+        await this.TryAsync(async () =>
+        {
+            var holders = await this.Operations.FindHoldersAsync(item.Group, item.Number, (byte)this._minimumLevel, (page - 1) * PageSize, PageSize, default).ConfigureAwait(true);
+            if (request == this._holdersRequest)
+            {
+                this._holders = holders;
+                this._page = page;
+            }
+        }).ConfigureAwait(true);
+        if (request == this._holdersRequest)
+        {
+            this._isLoadingHolders = false;
+        }
+    }
 
     private Task ScanAsync() => this.RunAsync(async () =>
     {

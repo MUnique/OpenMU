@@ -32,8 +32,6 @@ public sealed class GlobalSearchService(
     private const int MaximumPages = 5;
     private const int MaximumConfigurationEntries = 10;
 
-    private bool IsNotInstalled => configuration.IsLoaded && configuration.Entries.Count == 0;
-
     /// <summary>
     /// Searches for the text.
     /// </summary>
@@ -73,7 +71,7 @@ public sealed class GlobalSearchService(
             }
         }
 
-        if (this.IsNotInstalled)
+        if (configuration.IsNotInstalled)
         {
             return (results, true);
         }
@@ -144,7 +142,7 @@ public sealed class GlobalSearchService(
 
     private IEnumerable<(PanelPage Page, string Caption)> FindPages(string term)
         => PanelPages.All
-            .Where(page => (!this.IsNotInstalled || page.Url == PanelPages.SetupUrl) && page.IsAvailable?.Invoke(services) is not false)
+            .Where(page => (!configuration.IsNotInstalled || page.Url == PanelPages.SetupUrl) && page.IsAvailable?.Invoke(services) is not false)
             .Select(page => (Page: page, Caption: page.GetCaption()))
             .Select(page => (page.Page, page.Caption, Position: SearchText.Fold(page.Caption).IndexOf(term, StringComparison.Ordinal)))
             .Where(page => page.Position >= 0)

@@ -33,6 +33,7 @@ using MUnique.OpenMU.Web.Tests.Mcp;
 public class GlobalSearchTests
 {
     private readonly Mock<INameSearchRepository> _names = new();
+    private readonly Mock<IDataSource<GameConfiguration>> _configurations = new();
 
     /// <summary>
     /// The keyboard selects a result of another kind and opens it.
@@ -125,6 +126,70 @@ public class GlobalSearchTests
     }
 
     /// <summary>
+    /// A search which was cancelled by the next key doesn't cancel the load of the configuration.
+    /// </summary>
+    [Test]
+    public async Task CancelledSearchKeepsLoadingConfigurationAsync()
+    {
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer, AdminPolicies.Operator, AdminPolicies.Administrator).ConfigureAwait(false);
+        var configuration = await this._configurations.Object.GetOwnerAsync(Guid.Empty, default).ConfigureAwait(false);
+        var loading = new TaskCompletionSource<GameConfiguration>();
+        this._configurations.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .Returns((Guid _, CancellationToken token) => new ValueTask<GameConfiguration>(loading.Task.WaitAsync(token)));
+        var service = context.Services.GetRequiredService<GlobalSearchService>();
+        using var nextKey = new CancellationTokenSource();
+        var cancelled = service.SearchAsync("bles", nextKey.Token);
+        await nextKey.CancelAsync().ConfigureAwait(false);
+        Assert.That(async () => await cancelled.ConfigureAwait(false), Throws.InstanceOf<OperationCanceledException>());
+        var search = service.SearchAsync("bless", default);
+        loading.SetResult(configuration);
+        var (results, isComplete) = await search.ConfigureAwait(false);
+        Assert.That(isComplete, Is.True);
+        Assert.That(results.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.True);
+    }
+
+    /// <summary>
+    /// A failed load of the configuration is reported, doesn't hide the pages, and is repeated by the next search.
+    /// </summary>
+    [Test]
+    public async Task FailedLoadIsRepeatedAsync()
+    {
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer, AdminPolicies.Operator, AdminPolicies.Administrator).ConfigureAwait(false);
+        var configuration = await this._configurations.Object.GetOwnerAsync(Guid.Empty, default).ConfigureAwait(false);
+        var isAvailable = false;
+        this._configurations.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .Returns(() => isAvailable ? new ValueTask<GameConfiguration>(configuration) : ValueTask.FromException<GameConfiguration>(new InvalidOperationException("no database")));
+        var service = context.Services.GetRequiredService<GlobalSearchService>();
+        var (results, isComplete) = await service.SearchAsync("leaderb", default).ConfigureAwait(false);
+        Assert.That(isComplete, Is.False);
+        Assert.That(results.Select(result => result.Url), Does.Contain("leaderboards"));
+        isAvailable = true;
+        (results, _) = await service.SearchAsync("bless", default).ConfigureAwait(false);
+        Assert.That(results.Any(result => result.Kind == GlobalSearchResultKind.Configuration), Is.True);
+    }
+
+    /// <summary>
+    /// Until a configuration is installed, only the setup is found. An unavailable database isn't mistaken for that.
+    /// </summary>
+    /// <param name="canConnect">If set to <c>true</c>, the database server is available.</param>
+    /// <param name="isFound">If set to <c>true</c>, other pages are found.</param>
+    [TestCase(true, false)]
+    [TestCase(false, true)]
+    public async Task MissingInstallationHidesPagesAsync(bool canConnect, bool isFound)
+    {
+        this._names.Setup(n => n.SearchAsync(It.IsAny<string>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
+        var database = new Mock<IMigratableDatabaseContextProvider>();
+        database.Setup(d => d.CanConnectToDatabaseAsync(It.IsAny<CancellationToken>())).ReturnsAsync(canConnect);
+        context.Services.AddSingleton(database.Object);
+        var (results, isComplete) = await context.Services.GetRequiredService<GlobalSearchService>().SearchAsync("leaderb", default).ConfigureAwait(false);
+        Assert.That(results.Any(), Is.EqualTo(isFound));
+        Assert.That(isComplete, Is.EqualTo(canConnect));
+    }
+
+    /// <summary>
     /// A viewer only gets results which can be opened.
     /// </summary>
     [Test]
@@ -180,9 +245,8 @@ public class GlobalSearchTests
         }
 
         await setup.SaveChangesAsync().ConfigureAwait(false);
-        var source = new Mock<IDataSource<GameConfiguration>>();
-        source.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(configuration);
-        context.Services.AddSingleton(source.Object);
+        this._configurations.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(configuration);
+        context.Services.AddSingleton(this._configurations.Object);
         context.Services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
         context.Services.AddSingleton<IMigratableDatabaseContextProvider>(persistence);
         context.Services.AddSingleton(new SetupService(persistence, new PlugInManager(null, NullLoggerFactory.Instance, null, null)));

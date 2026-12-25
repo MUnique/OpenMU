@@ -23,6 +23,7 @@ public partial class SessionExpiryNotice : IAsyncDisposable
     private AdminSessionState? _state;
     private bool _isExtending;
     private bool _hasFailed;
+    private bool _isDisposed;
 
     /// <summary>
     /// The dismissed notice: <c>true</c> for the one about the ended session, <c>false</c> for the warning.
@@ -53,6 +54,11 @@ public partial class SessionExpiryNotice : IAsyncDisposable
         if (state.RemainingSeconds > state.WarningSeconds)
         {
             this._dismissed = null;
+        }
+
+        if (state.RemainingSeconds > state.WarningSeconds || this.HasEnded)
+        {
+            // There is nothing to try again.
             this._hasFailed = false;
         }
 
@@ -61,6 +67,42 @@ public partial class SessionExpiryNotice : IAsyncDisposable
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
+    {
+        this._isDisposed = true;
+        await this.StopWatchingAsync().ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Until the first user exists, the panel works without a session.
+        if (!firstRender || (await this.AuthenticationStateProvider.GetAuthenticationStateAsync().ConfigureAwait(true)).User.Identity?.IsAuthenticated is not true || this._isDisposed)
+        {
+            return;
+        }
+
+        this._reference = DotNetObjectReference.Create(this);
+        try
+        {
+            this._jsModule = await this.JS.InvokeAsync<IJSObjectReference>("import", JsModulePath).ConfigureAwait(true);
+            if (!this._isDisposed)
+            {
+                this._watcher = await this._jsModule.InvokeAsync<IJSObjectReference>("watch", this._reference).ConfigureAwait(true);
+            }
+        }
+        catch (Exception ex) when (this._isDisposed && ex is (JSDisconnectedException or OperationCanceledException or ObjectDisposedException))
+        {
+            // The page was closed in the meantime.
+        }
+
+        if (this._isDisposed)
+        {
+            // It was too early to stop it when the notice was disposed.
+            await this.StopWatchingAsync().ConfigureAwait(false);
+        }
+    }
+
+    private async ValueTask StopWatchingAsync()
     {
         try
         {
@@ -83,18 +125,6 @@ public partial class SessionExpiryNotice : IAsyncDisposable
         this._reference?.Dispose();
     }
 
-    /// <inheritdoc />
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        // Until the first user exists, the panel works without a session.
-        if (firstRender && (await this.AuthenticationStateProvider.GetAuthenticationStateAsync().ConfigureAwait(true)).User.Identity?.IsAuthenticated is true)
-        {
-            this._reference = DotNetObjectReference.Create(this);
-            this._jsModule = await this.JS.InvokeAsync<IJSObjectReference>("import", JsModulePath).ConfigureAwait(true);
-            this._watcher = await this._jsModule.InvokeAsync<IJSObjectReference>("watch", this._reference).ConfigureAwait(true);
-        }
-    }
-
     private async Task ExtendAsync()
     {
         if (this._watcher is null)
@@ -105,7 +135,7 @@ public partial class SessionExpiryNotice : IAsyncDisposable
         this._isExtending = true;
         try
         {
-            this._hasFailed = !await this._watcher.InvokeAsync<bool>("extend").ConfigureAwait(true);
+            this._hasFailed = !await this._watcher.InvokeAsync<bool>("extend").ConfigureAwait(true) && !this.HasEnded;
         }
         finally
         {

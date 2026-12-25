@@ -27,19 +27,37 @@ export function watch(component) {
         }
     };
 
-    const update = async state => {
-        const untilWarning = (state.remainingSeconds - state.warningSeconds) * 1000;
-        schedule(Math.min(Math.max(untilWarning, retryInterval), maximumInterval));
-        await component.invokeMethodAsync('ShowStateAsync', state);
+    const show = async state => {
+        const hasEnded = state.remainingSeconds === 0;
+        if (hasEnded) {
+            // Only a login in another tab changes it. It's checked when the user comes back to this one.
+            clearTimeout(timer);
+        } else {
+            const untilWarning = (state.remainingSeconds - state.warningSeconds) * 1000;
+            schedule(Math.min(Math.max(untilWarning, retryInterval), maximumInterval));
+        }
+
+        try {
+            await component.invokeMethodAsync('ShowStateAsync', state);
+        } catch {
+            // The connection of the page is interrupted, but the state of the session is known.
+            if (!hasEnded) {
+                schedule(retryInterval);
+            }
+        }
     };
 
     const check = async () => {
+        let state;
         try {
-            await update(await request('GET'));
+            state = await request('GET');
         } catch {
             // The server or the connection to it is unavailable.
             schedule(retryInterval);
+            return;
         }
+
+        await show(state);
     };
 
     // The timers don't run while the computer sleeps.
@@ -50,20 +68,25 @@ export function watch(component) {
     };
 
     document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
     schedule(0);
     return {
         extend: async () => {
+            let state;
             try {
-                await update(await request('POST'));
-                return true;
+                state = await request('POST');
             } catch {
                 return false;
             }
+
+            await show(state);
+            return true;
         },
         dispose: () => {
             isDisposed = true;
             clearTimeout(timer);
             document.removeEventListener('visibilitychange', onVisible);
+            window.removeEventListener('focus', onVisible);
         }
     };
 }

@@ -141,13 +141,17 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
             {
                 var severalPlaces = await context.Database.SqlQueryRaw<EconomyItemRow>(
                     $"""
-                    {Places}
-                    SELECT {ItemColumns}, {OptionColumns}, 0::bigint AS "GroupNumber", 0::bigint AS "GroupSize", 0::bigint AS "GroupCount"
-                    FROM place p JOIN data."Item" i ON i."Id" = p.item
-                    WHERE i."DefinitionId" IS NOT NULL AND p.item IN (SELECT item FROM place GROUP BY item HAVING count(*) > 1)
-                    ORDER BY i."Id", p.place, p.login, p.name
-                    LIMIT 200
-                    """).ToListAsync(cancellationToken).ConfigureAwait(false);
+                    {Places}, several AS (
+                        SELECT item, row_number() OVER (ORDER BY item) AS number, count(*) AS size, count(*) OVER () AS total
+                        FROM place WHERE item IN (SELECT "Id" FROM data."Item" WHERE "DefinitionId" IS NOT NULL)
+                        GROUP BY item HAVING count(*) > 1
+                    )
+                    SELECT {ItemColumns}, {OptionColumns}, s.number AS "GroupNumber", s.size AS "GroupSize", s.total AS "GroupCount"
+                    FROM several s JOIN place p ON p.item = s.item JOIN data."Item" i ON i."Id" = s.item
+                    WHERE s.number <= @items
+                    ORDER BY s.number, p.place, p.login, p.name
+                    """,
+                    new NpgsqlParameter("items", IEconomyRepository.MaximumItemsInSeveralPlaces)).ToListAsync(cancellationToken).ConfigureAwait(false);
 
                 // The level is not compared, because one of the copies could have been upgraded.
                 // The first group is always read, because the rows contain the number of all groups.
@@ -176,7 +180,7 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
                     ), duplicate AS (
                         SELECT signature, max(options) AS options, count(DISTINCT item) AS size
                         FROM candidate GROUP BY signature
-                        HAVING count(DISTINCT item) > 1 AND count(DISTINCT (login, name)) > 1
+                        HAVING count(DISTINCT item) > 1
                     ), ranked AS (
                         SELECT signature, size, row_number() OVER (ORDER BY options DESC, size DESC, signature) AS number, count(*) OVER () AS total
                         FROM duplicate
@@ -199,6 +203,7 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
                     new NpgsqlParameter("items", IEconomyRepository.MaximumItemsPerGroup)).ToListAsync(cancellationToken).ConfigureAwait(false);
                 return new DuplicateScan(
                     severalPlaces.Select(row => row.ToItem()).ToList(),
+                    (int)(severalPlaces.FirstOrDefault()?.GroupCount ?? 0),
                     identical.Where(row => row.GroupNumber > offset).GroupBy(row => row.GroupNumber).Select(rows => new IdenticalItems(rows.Select(row => row.ToItem()).ToList(), (int)rows.First().GroupSize)).ToList(),
                     (int)(identical.FirstOrDefault()?.GroupCount ?? 0),
                     await CountUnreadableAsync(context, cancellationToken).ConfigureAwait(false));

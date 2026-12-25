@@ -3659,7 +3659,7 @@
     <value>Optionen</value>
   </data>
   <data name="DuplicatesDescription" xml:space="preserve">
-    <value>Sucht Gegenstände, die an mehr als einem Ort liegen, sowie exzellente, Ancient-, Sockel- und Harmony-Gegenstände verschiedener Besitzer mit identischen Optionen. Identische Optionen sind ein Hinweis, kein Beweis: Je weniger Optionen, desto öfter ist es nur Zufall.</value>
+    <value>Sucht Gegenstände, die an mehr als einem Ort liegen, sowie exzellente, Ancient-, Sockel- und Harmony-Gegenstände mit identischen Optionen. Identische Optionen sind ein Hinweis, kein Beweis: Je weniger Optionen, desto öfter ist es nur Zufall.</value>
   </data>
   <data name="MinimumOptions" xml:space="preserve">
     <value>Mindestanzahl der Optionen</value>
@@ -3765,5 +3765,8 @@
   </data>
   <data name="EconomyCountedAt" xml:space="preserve">
     <value>Gezählt am {0:g} (UTC)</value>
+  </data>
+  <data name="FirstItemsOf" xml:space="preserve">
+    <value>Die ersten {0:N0} von {1:N0} Gegenständen werden angezeigt.</value>
   </data>
 </root>
