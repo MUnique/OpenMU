@@ -53,6 +53,10 @@ In the changes of an optional update, clear the check box of each value you want
 to keep. The update then changes everything else. An update runs only once, so a
 kept value isn't offered again until the update has a new version.
 
+Values without a check box can't be kept. These are for example the values of an
+object which is added by another pending update. Apply that one first, then you
+can keep them.
+
 ### Skip an update
 
 If you don't want an optional update at all, *Skip* it. It's not counted in the

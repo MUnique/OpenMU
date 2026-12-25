@@ -107,13 +107,31 @@ internal class PendingChangesTests
     {
         this._monster.RespawnDelay = TimeSpan.FromSeconds(5);
         this._attribute.Value = 45;
-        this._context.ChangeTracker.DetectChanges();
-        this._context.ChangeTracker.AcceptAllChanges();
+        PendingChangesReader.Accept(this._context, new HashSet<object>());
         Assert.That(this.Read(), Is.Empty);
 
         this._monster.RespawnDelay = TimeSpan.FromSeconds(10);
         var change = this.Read().Single();
         Assert.That((change.Before, change.After), Is.EqualTo((TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10))));
+    }
+
+    /// <summary>
+    /// The values of an object which was added by a dependency can't be kept, because it gets another identifier when
+    /// the dependency is really applied. The ones of existing objects can.
+    /// </summary>
+    [Test]
+    public void ValuesOfAcceptedAdditionsCannotBeKept()
+    {
+        var added = new MonsterDefinition { Id = Guid.NewGuid(), Number = 4, Designation = "Hound" };
+        this._configuration.RawMonsters.Add(added);
+        this._context.Add(added);
+        var additions = new HashSet<object>();
+        PendingChangesReader.Accept(this._context, additions);
+
+        added.RespawnDelay = TimeSpan.FromSeconds(10);
+        this._monster.RespawnDelay = TimeSpan.FromSeconds(10);
+        var changes = new PendingChangesReader(this._context, additions).Read();
+        Assert.That(changes.Select(change => (change.RootId, change.Kind, change.Key is not null)), Is.EquivalentTo(new[] { (added.Id, PendingChangeKind.Modified, false), (this._monster.Id, PendingChangeKind.Modified, true) }));
     }
 
     /// <summary>

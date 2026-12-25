@@ -46,6 +46,7 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext,
     private readonly IConfigurationChangeListener? _changeListener;
     private readonly AsyncLock _lock = new();
     private readonly ILogger _logger;
+    private readonly HashSet<object> _acceptedAdditions = new(ReferenceEqualityComparer.Instance);
     private IDbContextTransaction? _configurationEditTransaction;
     private bool _isDisposed;
     private int _notificationSuspensions;
@@ -99,15 +100,14 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext,
     public IReadOnlyList<PendingChange> GetPendingChanges()
     {
         using var gate = this._lock.Lock();
-        return new PendingChangesReader(this.Context).Read();
+        return new PendingChangesReader(this.Context, this._acceptedAdditions).Read();
     }
 
     /// <inheritdoc />
     public void AcceptPendingChanges()
     {
         using var gate = this._lock.Lock();
-        this.Context.ChangeTracker.DetectChanges();
-        this.Context.ChangeTracker.AcceptAllChanges();
+        PendingChangesReader.Accept(this.Context, this._acceptedAdditions);
     }
 
     /// <inheritdoc />

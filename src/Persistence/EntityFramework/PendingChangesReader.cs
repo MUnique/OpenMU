@@ -15,6 +15,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 internal sealed class PendingChangesReader
 {
     private readonly IReadOnlyList<EntityEntry> _entries;
+    private readonly IReadOnlySet<object> _acceptedAdditions;
     private readonly Dictionary<Guid, EntityEntry> _entriesById = new();
     private readonly Dictionary<IForeignKey, Dictionary<Guid, EntityEntry>> _entriesByReference = new();
     private readonly Dictionary<object, EntityEntry?> _owners = new(ReferenceEqualityComparer.Instance);
@@ -23,14 +24,28 @@ internal sealed class PendingChangesReader
     /// Initializes a new instance of the <see cref="PendingChangesReader"/> class.
     /// </summary>
     /// <param name="context">The context.</param>
-    public PendingChangesReader(DbContext context)
+    /// <param name="acceptedAdditions">The objects which were added by changes which are accepted, but not saved.</param>
+    public PendingChangesReader(DbContext context, IReadOnlySet<object>? acceptedAdditions = null)
     {
+        this._acceptedAdditions = acceptedAdditions ?? new HashSet<object>();
+
         // This detects the changes, too.
         this._entries = context.ChangeTracker.Entries().ToList();
         foreach (var entry in this._entries.Where(entry => !IsLink(entry)))
         {
             this._entriesById.TryAdd(entry.Entity.GetId(), entry);
         }
+    }
+
+    /// <summary>
+    /// Handles the current changes as if they were saved.
+    /// </summary>
+    /// <param name="context">The context.</param>
+    /// <param name="additions">The set to which the added objects are added.</param>
+    public static void Accept(DbContext context, ISet<object> additions)
+    {
+        additions.UnionWith(context.ChangeTracker.Entries().Where(entry => entry.State == EntityState.Added).Select(entry => entry.Entity));
+        context.ChangeTracker.AcceptAllChanges();
     }
 
     /// <summary>
@@ -130,6 +145,9 @@ internal sealed class PendingChangesReader
     {
         var root = this.GetRoot(entry);
         var propertyToParent = EntityFrameworkContextBase.FindPropertyToParent(entry.Metadata);
+
+        // An object which isn't saved yet is created again with another identifier, so its values couldn't be found.
+        var hasStableId = !this._acceptedAdditions.Contains(entry.Entity);
         foreach (var property in entry.Properties.Where(property => property.IsModified && !Equals(property.OriginalValue, property.CurrentValue)))
         {
             var name = property.Metadata.Name;
@@ -157,7 +175,7 @@ internal sealed class PendingChangesReader
                 ObjectType = GetModelType(entry.Entity),
                 ObjectName = entry.Entity.GetName(),
                 IsRoot = ReferenceEquals(root.Entity, entry.Entity),
-                Key = property.Metadata == propertyToParent ? null : new PendingValueKey(entry.Entity.GetId(), property.Metadata.Name),
+                Key = hasStableId && property.Metadata != propertyToParent ? new PendingValueKey(entry.Entity.GetId(), property.Metadata.Name) : null,
                 Property = name,
                 Before = before,
                 After = after,
