@@ -19,4 +19,8 @@ public class TextFieldBuilder : BaseComponentBuilder, IComponentBuilder
 
     /// <inheritdoc/>
     public bool CanBuildComponent(PropertyInfo propertyInfo) => propertyInfo.PropertyType == typeof(string);
+
+    /// <inheritdoc/>
+    /// <remarks>Formulas are usually too long to be readable in a column.</remarks>
+    public bool IsFullWidth(PropertyInfo propertyInfo) => propertyInfo.Name.EndsWith("Formula", StringComparison.Ordinal);
 }

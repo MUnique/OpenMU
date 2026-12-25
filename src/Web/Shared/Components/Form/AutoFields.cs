@@ -87,6 +87,10 @@ public class AutoFields : ComponentBase
     /// Gets the properties which should be shown in this component.
     /// </summary>
     /// <returns>The properties which should be shown in this component.</returns>
+    /// <remarks>
+    /// Sections, e.g. tables and nested forms, follow after the other fields of the same order,
+    /// so that they don't leave gaps between fields which are shown side by side.
+    /// </remarks>
     protected virtual IEnumerable<PropertyInfo> Properties
     {
         get
@@ -106,6 +110,7 @@ public class AutoFields : ComponentBase
                     .Where(p => !this.HideCollections || !p.IsGenericType)
                     .Where(this.IsMatch)
                     .OrderBy(p => p.DisplayAttribute?.GetOrder())
+                    .ThenBy(p => p.IsSection)
                     .ThenByDescending(p => p.IsString)
                     .ThenByDescending(p => p.IsValueType)
                     .ThenByDescending(p => !p.IsGenericType)
@@ -136,25 +141,33 @@ public class AutoFields : ComponentBase
     /// <inheritdoc />
     protected override void BuildRenderTree(RenderTreeBuilder builder)
     {
-        int i = 0;
-        foreach (var propertyInfo in this.Properties)
+        // GroupBy keeps the order of the first appearance. Fields without a group come first,
+        // because they would look like a part of the previous group otherwise.
+        foreach (var group in this.Properties.GroupBy(GetGroupName).OrderBy(g => g.Key is not null))
         {
-            IComponentBuilder? componentBuilder = null;
-            try
+            if (group.Key is { } groupName)
             {
-                componentBuilder = Builders.FirstOrDefault(b => b.CanBuildComponent(propertyInfo));
-                if (componentBuilder != null)
-                {
-                    // TODO: Build something around groups (same DisplayAttribute.GroupName)
-                    i = componentBuilder.BuildComponent(this.Context.Model, propertyInfo, builder, i, this.NotificationService);
-                }
+                builder.OpenElement(0, "fieldset");
+                builder.SetKey(groupName);
+                builder.AddAttribute(1, "class", "auto-fields-group");
+                builder.OpenElement(2, "legend");
+                builder.AddContent(3, groupName);
+                builder.CloseElement();
+                this.BuildGrid(builder, group);
+                builder.CloseElement();
             }
-            catch (Exception ex)
+            else
             {
-                this.Logger.LogError(ex, $"Error building component for property {this.Context.Model.GetType().Name}.{propertyInfo.Name} with component builder {componentBuilder}: {ex.Message}{Environment.NewLine}{ex.StackTrace}");
+                this.BuildGrid(builder, group);
             }
         }
     }
+
+    private static string? GetGroupName(PropertyInfo propertyInfo)
+        => propertyInfo.GetCustomAttribute<DisplayAttribute>()?.GetGroupName() is { Length: > 0 } groupName ? groupName : null;
+
+    private static IComponentBuilder? GetBuilder(PropertyInfo propertyInfo)
+        => Builders.FirstOrDefault(b => b.CanBuildComponent(propertyInfo));
 
     private static IReadOnlyList<PropertyMetadata> CreatePropertyMetadata(Type type)
     {
@@ -169,8 +182,42 @@ public class AutoFields : ComponentBase
                 p.GetCustomAttribute<DisplayAttribute>(),
                 p.PropertyType.IsGenericType,
                 p.PropertyType == typeof(string),
-                p.PropertyType.IsValueType))
+                p.PropertyType.IsValueType,
+                p.PropertyType != typeof(string) && GetBuilder(p)?.IsFullWidth(p) is true))
             .ToList();
+    }
+
+    private void BuildGrid(RenderTreeBuilder builder, IEnumerable<PropertyInfo> properties)
+    {
+        builder.OpenElement(4, "div");
+        builder.AddAttribute(5, "class", "auto-fields");
+        foreach (var propertyInfo in properties)
+        {
+            if (GetBuilder(propertyInfo) is not { } componentBuilder)
+            {
+                continue;
+            }
+
+            builder.OpenElement(6, "div");
+
+            // With the key, a field keeps its state when others are filtered out by the search.
+            builder.SetKey(propertyInfo);
+            builder.AddAttribute(7, "class", componentBuilder.IsFullWidth(propertyInfo) ? "auto-fields__full" : null);
+            builder.OpenRegion(8);
+            try
+            {
+                componentBuilder.BuildComponent(this.Context.Model, propertyInfo, builder, 0, this.NotificationService);
+            }
+            catch (Exception ex)
+            {
+                this.Logger.LogError(ex, "Error building component for property {ModelType}.{PropertyName} with component builder {ComponentBuilder}", this.Context.Model.GetType().Name, propertyInfo.Name, componentBuilder);
+            }
+
+            builder.CloseRegion();
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
     }
 
     private bool IsMatch(PropertyMetadata metadata)
@@ -189,5 +236,6 @@ public class AutoFields : ComponentBase
         DisplayAttribute? DisplayAttribute,
         bool IsGenericType,
         bool IsString,
-        bool IsValueType);
+        bool IsValueType,
+        bool IsSection);
 }
