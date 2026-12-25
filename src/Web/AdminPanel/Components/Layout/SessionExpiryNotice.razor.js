@@ -8,7 +8,7 @@ const maximumInterval = 3600000;
 
 async function request(method) {
     // The url is relative, so that it also works when the admin panel runs under a sub path.
-    // Extending requires the header, which other websites can't send.
+    // Extending requires the header, which websites of another origin can't send.
     const response = await fetch('auth/session', { method: method, credentials: 'same-origin', cache: 'no-store', headers: { 'X-OpenMU-Session': '1' } });
     if (!response.ok) {
         throw new Error(`The state of the session is unavailable (${response.status}).`);
