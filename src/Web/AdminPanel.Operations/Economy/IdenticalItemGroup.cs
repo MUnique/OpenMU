@@ -4,7 +4,7 @@
 
 namespace MUnique.OpenMU.Web.AdminPanel.Operations.Economy;
 
-/// <summary>Rare items of different owners with identical options.</summary>
+/// <summary>Rare items with identical options.</summary>
 /// <param name="Items">The items; not more than 20.</param>
 /// <param name="Total">The number of all items of the group.</param>
 public sealed record IdenticalItemGroup(IReadOnlyList<HeldItem> Items, int Total);
