@@ -3859,4 +3859,7 @@
   <data name="ByteCount" xml:space="preserve">
     <value>{0} bytes</value>
   </data>
+  <data name="AppliedUpdates" xml:space="preserve">
+    <value>Applied updates: {0}. Restart the server process, so that they take effect.</value>
+  </data>
 </root>

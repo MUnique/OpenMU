@@ -28,6 +28,8 @@ public partial class Updates
 
     private bool _isBusy;
 
+    private int _appliedCount;
+
     private enum UpdateState
     {
         NotStarted,
@@ -149,6 +151,7 @@ public partial class Updates
         try
         {
             await this.UpdateService.ApplyUpdatesAsync(selectedUpdates, progress, valuesToKeep).ConfigureAwait(true);
+            this._appliedCount += selectedUpdates.Count;
             await this.DetermineUpdatesAsync().ConfigureAwait(true);
             this._overallState = UpdateState.Installed;
         }

@@ -50,14 +50,19 @@ public partial class UpdateChanges
 
     private static string GetCaption(PendingChange change)
     {
-        var property = change.Property is { } name ? change.ObjectType.GetPropertyCaption(name) : null;
+        var property = change.Property is { } propertyName ? change.ObjectType.GetPropertyCaption(propertyName) : null;
         if (change.IsRoot)
         {
             return property ?? change.ObjectType.GetTypeCaption();
         }
 
+        // The names of e.g. attributes end with their new value, which has its own column.
+        var suffix = $": {change.After}";
+        var name = change.Kind == PendingChangeKind.Modified && change.ObjectName.EndsWith(suffix, StringComparison.Ordinal)
+            ? change.ObjectName[..^suffix.Length]
+            : change.ObjectName;
         var type = change.ObjectType.GetTypeCaption();
-        var target = string.IsNullOrWhiteSpace(change.ObjectName) || change.ObjectName == change.ObjectType.FullName ? type : $"{type}: {change.ObjectName}";
+        var target = string.IsNullOrWhiteSpace(name) || name == change.ObjectType.FullName ? type : $"{type}: {name}";
         return property is null ? target : $"{target} – {property}";
     }
 

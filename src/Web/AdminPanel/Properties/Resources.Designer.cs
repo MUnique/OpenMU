@@ -733,6 +733,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Applied updates: {0}. Restart the server process, so that they take effect.
+        /// </summary>
+        public static string AppliedUpdates {
+            get {
+                return ResourceManager.GetString("AppliedUpdates", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Apply.
         /// </summary>
         public static string ApplyChange {

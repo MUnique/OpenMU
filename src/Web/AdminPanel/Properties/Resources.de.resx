@@ -3688,4 +3688,7 @@
   <data name="ByteCount" xml:space="preserve">
     <value>{0} Bytes</value>
   </data>
+  <data name="AppliedUpdates" xml:space="preserve">
+    <value>Angewendete Aktualisierungen: {0}. Starten Sie den Serverprozess neu, damit sie wirksam werden.</value>
+  </data>
 </root>

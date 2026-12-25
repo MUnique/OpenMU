@@ -14,6 +14,10 @@
     <div class="alert alert-info" role="alert"><NavLink href="setup">@Resources.PleaseFirstInstallTheDatabaseUpdatesOnTheSetupPage</NavLink></div>
     return;
 }
+@if (this._appliedCount > 0)
+{
+    <div class="alert alert-success" role="status" id="applied-updates">@string.Format(Resources.AppliedUpdates, this._appliedCount)</div>
+}
 @if (this._availableUpdates.Count == 0)
 {
     <div class="alert alert-success" role="alert">@Resources.NoConfigurationDataUpdateAvailable</div>
@@ -131,7 +135,7 @@ else
                     <button type="button" class="btn btn-sm btn-secondary" aria-expanded="@(update.IsExpanded ? "true" : "false")" disabled="@this._isBusy" @onclick="@(() => this.OnShowChangesClickAsync(update))">
                         @if (update.IsLoadingChanges)
                         {
-                            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
                         }
                         @(update.IsExpanded ? Resources.HideChanges : Resources.ShowChanges)
                     </button>
@@ -146,7 +150,7 @@ else
             {
                 <small>@string.Format(Resources.InstalledOn, update.InstalledAt.Value.ToString("yyyy-MM-dd HH:mm"))</small>
             }
-            @if (update.IsExpanded)
+            @if (update.IsExpanded && !update.IsLoadingChanges)
             {
                 <div class="card mt-2">
                     <div class="card-body">

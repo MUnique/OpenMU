@@ -27,13 +27,45 @@ its description. An update can also reappear with a new version (shown as
 `v1 → v2`) when a previously installed update was extended — applying it brings
 your database to the current state without duplicating anything.
 
-* **Mandatory updates** are always applied and cannot be deselected — the server
-  requires them.
-* **Optional updates** can be selected or deselected individually, which lets you
-  keep your own customizations where an update would overwrite them.
+The updates are listed in two sections:
 
-After the run, each update is marked as applied or, when something went wrong,
-as failed.
+* **Required** updates are always applied and cannot be deselected — the server
+  needs them.
+* **Optional** updates change defaults, for example monster stats, or add content.
+  You decide about each of them, so you can keep your own customizations.
+
+### See what an update changes
+
+*Show changes* lists what the update would change in *your* configuration: the
+changed fields with their current and new values, and the added and removed
+objects. Nothing is saved for that. If your configuration already matches, it
+says so.
+
+An update which depends on other pending updates only lists its own changes.
+
+![The changes of an optional update, with values to keep](/img/admin-panel/configuration-update-changes.png)
+
+### Keep single values
+
+In the changes of an optional update, clear the check box of each value you want
+to keep. The update then changes everything else. An update runs only once, so a
+kept value isn't offered again until the update has a new version.
+
+### Skip an update
+
+If you don't want an optional update at all, *Skip* it. It's not counted in the
+menu anymore and moves to the list of skipped updates at the end of the page,
+where *Offer again* brings it back. It also comes back by itself when it has a new
+version, or when another available update needs it.
+
+### Apply
+
+*Apply selected updates* installs the selected ones in the order of their
+dependencies.
+
+Afterwards, the page tells how many were applied and lists the remaining ones.
+When something goes wrong, the failed update is marked, and the ones before it
+stay applied.
 
 :::warning[A restart is required]
 The updates take effect after a restart of the server process. Until then, the
@@ -108,7 +140,6 @@ applied on top of a current schema.
 
 * Take a backup of your PostgreSQL database before applying updates to a server
   which has players on it.
-* Read the descriptions. If an update touches something you customized (drop
-  rates, monster stats), you may want to deselect it and merge the change
-  yourself in the [game configuration](game-configuration.md).
+* Look at the changes of the optional updates. If one touches something you
+  customized (drop rates, monster stats), keep these values.
 * Apply updates during a maintenance window, since a restart is needed anyway.
