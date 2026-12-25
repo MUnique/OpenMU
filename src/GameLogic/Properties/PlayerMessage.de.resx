@@ -1072,6 +1072,45 @@ Inventarerweiterungen: {18}</value>
   <data name="MoreWaitingItemsNotNamed" xml:space="preserve">
     <value>... und {0} weitere.</value>
   </data>
+  <data name="InboxIsEmpty" xml:space="preserve">
+    <value>In Ihrem Posteingang wartet nichts.</value>
+  </data>
+  <data name="InboxEntriesWait" xml:space="preserve">
+    <value>Geschenke in Ihrem Posteingang: {0}. Mit /claim und der Nummer nehmen Sie eines an, mit /claim all alle.</value>
+  </data>
+  <data name="InboxEntryLine" xml:space="preserve">
+    <value>#{0} {1}, von {2}</value>
+  </data>
+  <data name="InboxEntryNotFound" xml:space="preserve">
+    <value>Nr. {0} gibt es in Ihrem Posteingang nicht.</value>
+  </data>
+  <data name="InboxClaimed" xml:space="preserve">
+    <value>Aus Nr. {0} entnommen: {1}.</value>
+  </data>
+  <data name="InboxNoSpace" xml:space="preserve">
+    <value>Kein Platz in Ihrem Inventar. Das bleibt als Nr. {0} in Ihrem Posteingang: {1}.</value>
+  </data>
+  <data name="InboxCantClaimNow" xml:space="preserve">
+    <value>Sie können jetzt nichts aus Ihrem Posteingang nehmen. Schließen Sie offene Fenster, z. B. einen Handel oder das Lager, und versuchen Sie es erneut.</value>
+  </data>
+  <data name="InboxClaimUsage" xml:space="preserve">
+    <value>/claim listet Ihren Posteingang auf, /claim 3 nimmt Nr. 3 an, und /claim all nimmt alles an.</value>
+  </data>
+  <data name="InboxAdminSender" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="InboxLetterSubject" xml:space="preserve">
+    <value>#{0} Geschenk: {1}</value>
+  </data>
+  <data name="InboxLetterGift" xml:space="preserve">
+    <value>{0} hat Ihnen ein Geschenk geschickt: {1}</value>
+  </data>
+  <data name="InboxLetterClaim" xml:space="preserve">
+    <value>Geben Sie {0} im Chat ein, um es anzunehmen.</value>
+  </data>
+  <data name="CantDeleteCharacterWithInboxEntries" xml:space="preserve">
+    <value>Ein Charakter, in dessen Posteingang Geschenke warten, kann nicht gelöscht werden. Betreten Sie zuerst mit ihm das Spiel und nehmen Sie sie mit /claim an.</value>
+  </data>
   <data name="CantDeleteCharacterWithUndeliverableWaitingItems" xml:space="preserve">
     <value>Ein Charakter, für den Gegenstände warten, deren Gegenstandsart es nicht mehr gibt, kann nicht gelöscht werden. Bitte wenden Sie sich an einen Admin.</value>
   </data>

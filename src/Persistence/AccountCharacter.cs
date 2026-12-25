@@ -10,4 +10,5 @@ namespace MUnique.OpenMU.Persistence;
 /// <param name="CharacterId">The identifier of the character; <c>null</c>, if the account has none.</param>
 /// <param name="CharacterName">The name of the character; <c>null</c>, if the account has none.</param>
 /// <param name="Experience">The experience of the character.</param>
-public sealed record AccountCharacter(Guid AccountId, string LoginName, Guid? CharacterId, string? CharacterName, long Experience);
+/// <param name="LanguageIsoCode">The ISO code of the language of the account.</param>
+public sealed record AccountCharacter(Guid AccountId, string LoginName, Guid? CharacterId, string? CharacterName, long Experience, string LanguageIsoCode);

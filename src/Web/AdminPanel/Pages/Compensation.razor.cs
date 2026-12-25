@@ -73,6 +73,7 @@ public partial class Compensation : ComponentBase
     {
         CompensationStatus.Ready => Resources.GiftReady,
         CompensationStatus.Delivered => Resources.GiftDelivered,
+        CompensationStatus.Inbox => Resources.GiftInInbox,
         CompensationStatus.AlreadyHandled => Resources.GiftAlreadyHandled,
         CompensationStatus.Failed => Resources.GiftFailed,
         CompensationStatus.Unclear => Resources.GiftUnclear,
@@ -84,6 +85,7 @@ public partial class Compensation : ComponentBase
     {
         CompensationStatus.Ready => "text-bg-primary",
         CompensationStatus.Delivered => "text-bg-success",
+        CompensationStatus.Inbox => "text-bg-info",
         CompensationStatus.AlreadyHandled => "text-bg-secondary",
         CompensationStatus.Failed => "text-bg-danger",
         _ => "text-bg-warning",

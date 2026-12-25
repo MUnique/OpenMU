@@ -125,6 +125,7 @@ public sealed class McpIntegrationTests : System.IDisposable
         login.Setup(l => l.GetSnapshotAsync()).ReturnsAsync(new Dictionary<string, byte> { ["tester"] = 4 });
         builder.Services.AddSingleton(login.Object);
         builder.Services.AddSingleton(Mock.Of<IGuildServer>());
+        builder.Services.AddSingleton(Mock.Of<IFriendServer>());
         var servers = new Mock<IServerProvider>();
         servers.SetupGet(s => s.Servers).Returns(new List<IManageableServer>());
         builder.Services.AddSingleton(servers.Object);

@@ -16,9 +16,11 @@ and templates are left out. Nothing is changed.
 
 ![The zen and jewels of all players, and their trend](/img/admin-panel/economy.png)
 
-- **Zen** is the money in all inventories and vaults.
+- **Zen** is the money in all inventories and vaults. The money which waits in
+  inboxes counts as money in inventories.
 - **Jewels** count as single pieces: a packed jewel counts as 10, 20 or 30.
-  Items which wait for space in the inventory are included.
+  Items which wait for space in the inventory or in an
+  [inbox](../server-features/inbox.md) are included.
 - The **trend** shows the total zen or one of the jewels. The server counts once
   a day (UTC) while the admin panel is running, so a day on which it was off has
   no value. The last value is always the shown count.
@@ -30,9 +32,9 @@ minutes old. That limits the load of the database.
 ## Who has this item?
 
 Search an item by its name, and optionally set a minimum level. The list shows
-the options, the character or account, and whether the item is in the inventory
-or the vault. The highest levels come first. For stackable items, the total
-number of pieces is shown as well.
+the options, the character or account, and whether the item is in the inventory,
+the vault or the inbox. The highest levels come first. For stackable items, the
+total number of pieces is shown as well.
 
 ## Duplicates
 

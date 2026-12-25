@@ -1985,6 +1985,123 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Nothing waits in your inbox..
+        /// </summary>
+        public static string InboxIsEmpty {
+            get {
+                return ResourceManager.GetString("InboxIsEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gifts in your inbox: {0}. Take one with /claim and its number, or everything with /claim all..
+        /// </summary>
+        public static string InboxEntriesWait {
+            get {
+                return ResourceManager.GetString("InboxEntriesWait", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to #{0} {1}, from {2}.
+        /// </summary>
+        public static string InboxEntryLine {
+            get {
+                return ResourceManager.GetString("InboxEntryLine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is no #{0} in your inbox..
+        /// </summary>
+        public static string InboxEntryNotFound {
+            get {
+                return ResourceManager.GetString("InboxEntryNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Taken from #{0}: {1}..
+        /// </summary>
+        public static string InboxClaimed {
+            get {
+                return ResourceManager.GetString("InboxClaimed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No space in your inventory. This stays in your inbox as #{0}: {1}..
+        /// </summary>
+        public static string InboxNoSpace {
+            get {
+                return ResourceManager.GetString("InboxNoSpace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't take anything from your inbox now. Close open windows, e.g. a trade or the vault, and try again..
+        /// </summary>
+        public static string InboxCantClaimNow {
+            get {
+                return ResourceManager.GetString("InboxCantClaimNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use /claim to list your inbox, /claim 3 to take #3, or /claim all to take everything..
+        /// </summary>
+        public static string InboxClaimUsage {
+            get {
+                return ResourceManager.GetString("InboxClaimUsage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Admin.
+        /// </summary>
+        public static string InboxAdminSender {
+            get {
+                return ResourceManager.GetString("InboxAdminSender", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to #{0} Gift: {1}.
+        /// </summary>
+        public static string InboxLetterSubject {
+            get {
+                return ResourceManager.GetString("InboxLetterSubject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} sent you a gift: {1}.
+        /// </summary>
+        public static string InboxLetterGift {
+            get {
+                return ResourceManager.GetString("InboxLetterGift", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Type {0} in the chat to take it..
+        /// </summary>
+        public static string InboxLetterClaim {
+            get {
+                return ResourceManager.GetString("InboxLetterClaim", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't delete a character while gifts wait in its inbox. Enter the game with it and take them with /claim first..
+        /// </summary>
+        public static string CantDeleteCharacterWithInboxEntries {
+            get {
+                return ResourceManager.GetString("CantDeleteCharacterWithInboxEntries", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to You have been moved by the game master..
         /// </summary>
         public static string MovedByGameMaster {

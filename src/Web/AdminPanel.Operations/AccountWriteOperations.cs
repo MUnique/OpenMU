@@ -349,6 +349,15 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
             }
         }
 
+        // The same goes for the inboxes, whose items would be left behind without an owner.
+        foreach (var character in account.Characters)
+        {
+            foreach (var entry in await context.GetUnclaimedInboxEntriesAsync(character.Id, cancellationToken).ConfigureAwait(false))
+            {
+                await context.DeleteAsync(entry).ConfigureAwait(false);
+            }
+        }
+
         var characterCount = account.Characters.Count;
         await context.DeleteAsync(account).ConfigureAwait(false);
         await SaveAsync(context, cancellationToken).ConfigureAwait(false);

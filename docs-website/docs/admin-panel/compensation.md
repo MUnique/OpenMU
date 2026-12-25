@@ -30,10 +30,22 @@ once: zen, an item, WCoin or goblin points.
 * WCoin and goblin points go to the account, once per account.
 * A character in the game gets the gift from its game server right away. For an
   offline account, the saved data is changed.
+* A gift can't contain more zen than an inventory can hold.
 * Bots and template accounts never get a gift. They are reported as not found.
 
-A gift isn't delivered when the inventory is full, or when the account is online
-with another character. Send the same campaign again later.
+## When the gift can't be delivered directly
+
+The inventory can be full, the character can be trading, or the player can be in
+the game with another character. Then, zen and items are put into the
+[inbox](../server-features/inbox.md) of the character. A letter tells the player
+about it, and the player takes the gift with the chat command `/claim`. The
+result shows **In the inbox** for these recipients, and they count as delivered.
+
+![A result with gifts in the inbox](/img/admin-panel/compensation-inbox.png)
+
+When the plugin **Claim chat command** is deactivated, such a gift fails
+instead. It also fails when a server or the database isn't available. Send the
+same campaign again later.
 
 ## Campaigns
 

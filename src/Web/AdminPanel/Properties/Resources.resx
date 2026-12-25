@@ -4072,4 +4072,10 @@
   <data name="AppliedUpdates" xml:space="preserve">
     <value>Applied updates: {0}. Restart the server process, so that they take effect.</value>
   </data>
+  <data name="Inbox" xml:space="preserve">
+    <value>Inbox</value>
+  </data>
+  <data name="GiftInInbox" xml:space="preserve">
+    <value>In the inbox</value>
+  </data>
 </root>

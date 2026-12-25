@@ -99,6 +99,7 @@ internal sealed class BasicModelConverter
             GensMember value => this.Convert(value),
             GuildChatBinding value => this.Convert(value),
             GuildMember value => this.Convert(value),
+            InboxEntry value => this.Convert(value),
             Item value => this.Convert(value),
             ItemAppearance value => this.Convert(value),
             ItemBasePowerUpDefinition value => this.Convert(value),
@@ -1797,6 +1798,28 @@ internal sealed class BasicModelConverter
         target.Id = source.Id;
         target.GuildId = source.GuildId;
         target.Status = source.Status;
+        return target;
+    }
+
+    private BasicModel.InboxEntry Convert(InboxEntry source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.InboxEntry)converted;
+        }
+
+        var target = new BasicModel.InboxEntry();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.CharacterId = source.CharacterId;
+        target.Number = source.Number;
+        target.SenderName = source.SenderName;
+        target.Subject = source.Subject;
+        target.Reference = source.Reference;
+        target.LetterId = source.LetterId;
+        target.CreatedAt = source.CreatedAt;
+        target.ClaimedAt = source.ClaimedAt;
+        target.Attachments = (MUnique.OpenMU.DataModel.Entities.ItemStorage)this.ConvertObject(source.Attachments)!;
         return target;
     }
 

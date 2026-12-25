@@ -93,6 +93,32 @@ public sealed class EconomyPostgreSqlTests
         Assert.That((await this._repository.FindItemsAsync(bless, 0, expected - 1, 100).ConfigureAwait(false)).Items, Has.Count.EqualTo(1));
     }
 
+    /// <summary>What waits in the inbox of a character belongs to its account, and claimed entries have no storage anymore.</summary>
+    [Test]
+    [Order(2)]
+    public async Task CountsInboxesAsync()
+    {
+        var bless = await QueryAsync<Guid>("""SELECT "Id" AS "Value" FROM config."ItemDefinition" WHERE "Group" = 14 AND "Number" = 13""").ConfigureAwait(false);
+        var before = await this._repository.CountAsync([bless]).ConfigureAwait(false);
+        var storage = Guid.NewGuid();
+        await ExecuteAsync($"""
+            INSERT INTO data."ItemStorage" ("Id", "Money") VALUES ('{storage}', 50);
+            INSERT INTO data."InboxEntry" ("Id", "CharacterId", "Number", "SenderName", "Subject", "CreatedAt", "AttachmentsId")
+                SELECT gen_random_uuid(), "Id", 1, 'Admin', 'Test', now(), '{storage}' FROM data."Character" WHERE "Name" = 'test1Dk';
+            INSERT INTO data."InboxEntry" ("Id", "CharacterId", "Number", "SenderName", "Subject", "CreatedAt", "ClaimedAt")
+                SELECT gen_random_uuid(), "Id", 2, 'Admin', 'Test', now(), now() FROM data."Character" WHERE "Name" = 'test1Dk';
+            """).ConfigureAwait(false);
+        var item = await InsertItemAsync(bless, "test1Dk", 0).ConfigureAwait(false);
+        await ExecuteAsync($"""UPDATE data."Item" SET "ItemStorageId" = '{storage}' WHERE "Id" = '{item}'""").ConfigureAwait(false);
+
+        var count = await this._repository.CountAsync([bless]).ConfigureAwait(false);
+        Assert.That((count.InventoryZen, count.VaultZen), Is.EqualTo((before.InventoryZen + 50, before.VaultZen)));
+        Assert.That(count.Items.Sum(i => i.Items), Is.EqualTo(before.Items.Sum(i => i.Items) + 1));
+        Assert.That(count.Unreadable, Is.EqualTo(before.Unreadable));
+        var page = await this._repository.FindItemsAsync(bless, 0, 0, 10000).ConfigureAwait(false);
+        Assert.That(page.Items.Count(i => i is { Place: ItemPlace.Inbox, CharacterName: "test1Dk", LoginName: "test1" }), Is.EqualTo(1));
+    }
+
     /// <summary>A copied rare item is found, even if it was upgraded. An item without the same options is not.</summary>
     [Test]
     [Order(2)]

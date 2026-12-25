@@ -152,6 +152,38 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<bool> TrySetLetterReceiverAsync(Interfaces.LetterHeader letterHeader, Guid characterId, CancellationToken cancellationToken = default)
+    {
+        var accounts = await this.Provider.GetRepository<Account>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        if (accounts.SelectMany(account => account.Characters).FirstOrDefault(character => character.Id == characterId) is not { } receiver)
+        {
+            return false;
+        }
+
+        letterHeader.ReceiverName = receiver.Name;
+        return true;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<bool> TryDeleteCharacterAsync(Guid characterId, CancellationToken cancellationToken = default)
+    {
+        if ((await this.GetUnclaimedInboxEntriesAsync(characterId, cancellationToken).ConfigureAwait(false)).Count > 0)
+        {
+            return false;
+        }
+
+        var accounts = await this.Provider.GetRepository<Account>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        if (accounts.FirstOrDefault(account => account.Characters.Any(character => character.Id == characterId)) is { } owner)
+        {
+            var character = owner.Characters.First(c => c.Id == characterId);
+            owner.Characters.Remove(character);
+            await this.DeleteAsync(character).ConfigureAwait(false);
+        }
+
+        return true;
+    }
+
+    /// <inheritdoc />
     public async ValueTask<DataModel.Entities.Account?> GetAccountByCharacterNameAsync(string characterName, CancellationToken cancellationToken = default)
     {
         var allAccounts = await this.Provider.GetRepository<Account>().GetAllAsync(cancellationToken).ConfigureAwait(false);
@@ -189,6 +221,29 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
             .OrderBy(item => item.AddedAt)
             .ThenBy(item => item.Id)
             .ToList();
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<IReadOnlyList<DataModel.Entities.InboxEntry>> GetUnclaimedInboxEntriesAsync(
+        Guid characterId,
+        CancellationToken cancellationToken = default)
+    {
+        var entries = await this.Provider.GetRepository<InboxEntry>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        return entries.Where(entry => entry.CharacterId == characterId && entry.ClaimedAt is null).OrderBy(entry => entry.Number).ToList();
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<int?> GetInboxEntryNumberAsync(string reference, CancellationToken cancellationToken = default)
+    {
+        var entries = await this.Provider.GetRepository<InboxEntry>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        return entries.FirstOrDefault(entry => entry.Reference == reference)?.Number;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<int> GetNextInboxNumberAsync(Guid characterId, CancellationToken cancellationToken = default)
+    {
+        var entries = await this.Provider.GetRepository<InboxEntry>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        return entries.Where(entry => entry.CharacterId == characterId).Select(entry => entry.Number).DefaultIfEmpty().Max() + 1;
     }
 
     /// <inheritdoc />
@@ -381,7 +436,7 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
             .ToList();
 
         static AccountCharacter Create(Account account, MUnique.OpenMU.DataModel.Entities.Character? character)
-            => new(account.Id, account.LoginName, character?.GetId(), character?.Name, character?.Experience ?? 0);
+            => new(account.Id, account.LoginName, character?.GetId(), character?.Name, character?.Experience ?? 0, account.LanguageIsoCode);
     }
 
     /// <inheritdoc />

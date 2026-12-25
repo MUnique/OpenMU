@@ -2193,6 +2193,18 @@
   <data name="WaitingItemsCommandConfiguration_ItemsNamed_Description" xml:space="preserve">
     <value>The number of waiting items which are named, one per message.</value>
   </data>
+  <data name="ClaimChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Claim chat command</value>
+  </data>
+  <data name="ClaimChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Handles the chat command '/claim'. Lists the gifts in the inbox of the character and moves them to the inventory. When it's deactivated, the compensation page doesn't put gifts into inboxes.</value>
+  </data>
+  <data name="ClaimCommandConfiguration_EntriesListed_Name" xml:space="preserve">
+    <value>Listed gifts</value>
+  </data>
+  <data name="ClaimCommandConfiguration_EntriesListed_Description" xml:space="preserve">
+    <value>The number of gifts in the inbox which are listed, one per message.</value>
+  </data>
   <data name="ItemExpirationPlugIn_Name" xml:space="preserve">
     <value>Expiration of time-limited items</value>
   </data>
