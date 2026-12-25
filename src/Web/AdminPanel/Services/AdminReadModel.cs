@@ -21,7 +21,16 @@ public sealed class AdminReadModel(ConfigurationSearchIndexCache search, OnlineP
     /// <inheritdoc />
     public async ValueTask<IReadOnlyList<ConfigurationSearchHit>> SearchConfigurationAsync(string text, CancellationToken cancellationToken)
     {
-        await search.EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await search.EnsureLoadedAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (InvalidOperationException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            // An empty result would look like there is no such configuration.
+            throw new AdminOperationException("The configuration can't be searched, because it couldn't be loaded. Try again later.", AdminOperationErrorKind.Unavailable, ex);
+        }
+
         var terms = SearchText.Fold(text).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         return search.Entries.Where(e => !e.Url.StartsWith("/plugins", StringComparison.OrdinalIgnoreCase)
                 && terms.All(term => e.NormalizedHaystack.Contains(term, StringComparison.Ordinal)))

@@ -37,13 +37,13 @@ public sealed class GlobalSearchService(
     /// </summary>
     /// <param name="text">The text.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>A few results of each kind, and a value indicating whether all kinds could be searched.</returns>
-    public async Task<(IReadOnlyList<GlobalSearchResult> Results, bool IsComplete)> SearchAsync(string text, CancellationToken cancellationToken)
+    /// <returns>The results.</returns>
+    public async Task<GlobalSearchResults> SearchAsync(string text, CancellationToken cancellationToken)
     {
         var term = Normalize(text);
         if (term.Length < GlobalSearchOperations.MinimumLength)
         {
-            return ([], true);
+            return new([]);
         }
 
         try
@@ -53,7 +53,8 @@ public sealed class GlobalSearchService(
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
-            logger.LogWarning(ex, "The global search couldn't load the configuration.");
+            // The cache logs it once.
+            logger.LogDebug(ex, "The global search couldn't load the configuration.");
         }
 
         var isAdministrator = await policyGuard.IsAuthorizedAsync(AdminPolicies.Administrator).ConfigureAwait(false);
@@ -73,16 +74,16 @@ public sealed class GlobalSearchService(
 
         if (configuration.IsNotInstalled)
         {
-            return (results, true);
+            return new(results);
         }
 
         if (!isAdministrator && !await policyGuard.IsAuthorizedAsync(AdminPolicies.Viewer).ConfigureAwait(false))
         {
             // Other roles, e.g. the one for the cash shop, only open their own pages.
-            return (results, true);
+            return new(results);
         }
 
-        var isComplete = configuration.IsLoaded;
+        var hasFailed = false;
         try
         {
             var isOperator = isAdministrator || await policyGuard.IsAuthorizedAsync(AdminPolicies.Operator).ConfigureAwait(false);
@@ -99,7 +100,7 @@ public sealed class GlobalSearchService(
         {
             // The pages are still useful, e.g. to find the setup.
             logger.LogWarning(ex, "The global search couldn't search for accounts, characters, guilds and items.");
-            isComplete = false;
+            hasFailed = true;
         }
 
         cancellationToken.ThrowIfCancellationRequested();
@@ -108,7 +109,7 @@ public sealed class GlobalSearchService(
             results.AddRange(this.FindConfiguration(term));
         }
 
-        return (results, isComplete);
+        return new(results, hasFailed, isAdministrator && !configuration.IsLoaded);
     }
 
     private static string Normalize(string text) => SearchText.Fold(string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)));
@@ -116,7 +117,7 @@ public sealed class GlobalSearchService(
     private static GlobalSearchResult Create(NameMatch match, bool isOperator) => match.Kind switch
     {
         NameMatchKind.Guild => new(GlobalSearchResultKind.Guild, match.Name, null, $"guild/{match.Id}"),
-        NameMatchKind.Character => new(GlobalSearchResultKind.Character, match.Name, match.AccountName, isOperator ? $"characters/{Uri.EscapeDataString(match.Name)}" : AccountListUrl(match.Name)),
+        NameMatchKind.Character => new(GlobalSearchResultKind.Character, match.Name, match.AccountName, isOperator ? $"characters/{Uri.EscapeDataString(match.Name)}" : AccountListUrl(match.AccountName ?? match.Name)),
         _ => new(GlobalSearchResultKind.Account, match.Name, null, isOperator ? $"edit-account/{match.Id}/{typeof(Account).FullName}/{match.Id}" : AccountListUrl(match.Name)),
     };
 

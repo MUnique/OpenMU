@@ -6784,6 +6784,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The game configuration could not be searched.
+        /// </summary>
+        public static string GlobalSearchConfigurationIncomplete {
+            get {
+                return ResourceManager.GetString("GlobalSearchConfigurationIncomplete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Accounts, characters, guilds and items could not be searched.
         /// </summary>
         public static string GlobalSearchIncomplete {
