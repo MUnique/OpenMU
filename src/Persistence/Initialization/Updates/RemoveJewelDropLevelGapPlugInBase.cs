@@ -40,7 +40,7 @@ public abstract class RemoveJewelDropLevelGapPlugInBase : UpdatePlugInBase
         var jewelsDropGroupId = new Guid("00000200-0004-0000-0000-000000000000");
         if (gameConfiguration.DropItemGroups.FirstOrDefault(x => x.GetId() == jewelsDropGroupId) is not { } jewelsDropGroup)
         {
-            // Older databases only have the group if the optional update which adds it was applied.
+            // The updates on which this one depends add the group, so the operator removed it afterwards.
             return;
         }
 

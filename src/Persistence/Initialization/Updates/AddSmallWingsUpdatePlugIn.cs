@@ -59,6 +59,7 @@ public class AddSmallWingsUpdatePlugIn : UpdatePlugInBase
         // As an optional update, it may be applied after the updates which set these values on all items.
         IntroducedGameVersions.Apply(addedItems);
         ItemStatProfiles.AssignExistingProfiles(gameConfiguration, addedItems);
+        new ItemPriceDefinitions(context, gameConfiguration).AssignPrices(addedItems);
         return ValueTask.CompletedTask;
     }
 }

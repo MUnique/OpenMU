@@ -90,8 +90,46 @@ internal class OptionalUpdatesTest
     }
 
     /// <summary>
-    /// The update of the jewel drops doesn't fail when the drop item group is missing, which only an optional
-    /// update adds to older databases.
+    /// The small wings get their price definition without the update of the rented items, also when the database
+    /// doesn't have that definition yet.
+    /// </summary>
+    [Test]
+    public async Task SmallWingsHavePriceWithoutRentalUpdateAsync()
+    {
+        var (context, gameConfiguration) = await CreateSeason6ConfigurationAsync().ConfigureAwait(false);
+        using var _ = context;
+        var originals = gameConfiguration.Items.Where(item => IsShopItem(item) && item.Group == 12).ToList();
+        originals.ForEach(item => gameConfiguration.Items.Remove(item));
+        var definition = originals.Select(item => item.PriceDefinition).Distinct().Single()!;
+        gameConfiguration.ItemPriceDefinitions.Remove(definition);
+
+        await new AddSmallWingsUpdatePlugIn().ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+
+        var added = gameConfiguration.Items.Where(item => IsShopItem(item) && item.Group == 12).ToList();
+        Assert.That(added, Has.Count.EqualTo(originals.Count));
+        Assert.That(added.Select(item => item.PriceDefinition?.BasePriceFormula), Is.All.EqualTo(definition.BasePriceFormula));
+        Assert.That(gameConfiguration.ItemPriceDefinitions.Count(price => price.BasePriceFormula == definition.BasePriceFormula && price.Name.ValueInNeutralLanguage == definition.Name.ValueInNeutralLanguage), Is.EqualTo(1));
+    }
+
+    /// <summary>
+    /// The updates of the jewel drops need the ones which add the drop item group to older databases. Otherwise they'd
+    /// be marked as installed without an effect, and never be offered again.
+    /// </summary>
+    /// <param name="updateType">The type of the update.</param>
+    /// <param name="groupUpdateType">The type of the update which adds the drop item group.</param>
+    [TestCase(typeof(RemoveJewelDropLevelGapPlugIn075), typeof(AddItemDropGroupForJewelsUpdate075))]
+    [TestCase(typeof(RemoveJewelDropLevelGapPlugIn095D), typeof(AddItemDropGroupForJewelsUpdate095D))]
+    [TestCase(typeof(RemoveJewelDropLevelGapPlugInSeason6), typeof(AddItemDropGroupForJewelsUpdateSeason6))]
+    public void JewelDropUpdateNeedsDropItemGroup(Type updateType, Type groupUpdateType)
+    {
+        var update = (IConfigurationUpdatePlugIn)Activator.CreateInstance(updateType)!;
+        var groupUpdate = (IConfigurationUpdatePlugIn)Activator.CreateInstance(groupUpdateType)!;
+        Assert.That(update.DependsOn.Select(dependency => dependency.Key), Is.EqualTo(new[] { groupUpdate.Key }));
+        Assert.That(update.DataInitializationKey, Is.EqualTo(groupUpdate.DataInitializationKey));
+    }
+
+    /// <summary>
+    /// The update of the jewel drops doesn't fail when the operator removed the drop item group.
     /// </summary>
     [Test]
     public async Task JewelDropUpdateWorksWithoutDropItemGroupAsync()
