@@ -31,9 +31,20 @@ public static class AdminAuthServiceCollectionExtensions
         services.TryAddSingleton<IApiKeyRepository, ApiKeyRepository>();
         services.AddSingleton<IAdminAuditRepository, AdminAuditRepository>();
         services.AddSingleton<ICompensationRepository, CompensationRepository>();
-        services.AddSingleton<IEconomyRepository, EconomyRepository>();
         services.TryAddScoped<AdminPanelContext>();
         services.AddOpenIddict().AddCore(options => options.UseEntityFrameworkCore().UseDbContext<AdminPanelContext>());
+        return services;
+    }
+
+    /// <summary>
+    /// Adds the reports which query the database of the game directly. They must not be added when the game doesn't
+    /// use this database, e.g. in the demo mode.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <returns>The same instance, to allow chaining of further calls.</returns>
+    public static IServiceCollection AddGameDatabaseReports(this IServiceCollection services)
+    {
+        services.AddSingleton<IEconomyRepository, EconomyRepository>();
         return services;
     }
 }
