@@ -513,6 +513,9 @@ The location can be changed with `AdminPanel:Auth:DataProtectionKeyPath`.
   [Traefik](../deployment/all-in-one-traefik.md#option-b--with-https)).
 * Don't expose the admin panel port to the whole internet if you can reach it
   through a VPN or an SSH tunnel instead.
+* Only run applications you trust on the same host name and port as the panel,
+  e.g. under another path of the same reverse proxy. The browser treats them as
+  a part of the panel, so they could act with your session.
 * Remember that admin panel access means full access to your players' account
   data.
 
