@@ -155,7 +155,7 @@ public class AutoFields : ComponentBase
         // like a part of the previous group otherwise. Sections without a group come last, so that they don't push the
         // groups down.
         var groups = properties
-            .GroupBy(p => (Name: GetGroupName(p), IsTrailing: hasGroups && GetGroupName(p) is null && IsSection(p)))
+            .GroupBy(p => (Name: GetGroupName(p), IsTrailing: hasGroups && GetGroupName(p) is null && NeedsOwnSection(p)))
             .OrderBy(g => g.Key.IsTrailing)
             .ThenBy(g => g.Key.Name is not null);
         foreach (var group in groups)
@@ -184,7 +184,7 @@ public class AutoFields : ComponentBase
     private static IComponentBuilder? GetBuilder(PropertyInfo propertyInfo)
         => Builders.FirstOrDefault(b => b.CanBuildComponent(propertyInfo));
 
-    private static bool IsSection(PropertyInfo propertyInfo)
+    private static bool NeedsOwnSection(PropertyInfo propertyInfo)
         => propertyInfo.PropertyType != typeof(string) && GetBuilder(propertyInfo)?.IsFullWidth(propertyInfo) is true;
 
     private static IReadOnlyList<PropertyMetadata> CreatePropertyMetadata(Type type)
@@ -201,7 +201,7 @@ public class AutoFields : ComponentBase
                 p.PropertyType.IsGenericType,
                 p.PropertyType == typeof(string),
                 p.PropertyType.IsValueType,
-                IsSection(p)))
+                NeedsOwnSection(p)))
             .ToList();
     }
 
