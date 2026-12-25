@@ -93,9 +93,10 @@ example the [server-side AI bots](../server-features/bots.md).
   follows the color scheme of the operating system and is the default. The
   choice is applied immediately, without reloading the page, and is remembered
   in a cookie.
-* **Language selector** — the panel's texts come from resource files. English is
-  included; further languages can be added as satellite resource files and appear
-  in this selector automatically.
+* **Language selector** — the panel is available in English, German, Spanish,
+  Portuguese and Chinese, and partly in Danish. A text without a translation is
+  shown in English. The texts come from resource files, so further languages can be
+  added as satellite resource files and appear in this selector automatically.
 
 ## Dashboard
 
