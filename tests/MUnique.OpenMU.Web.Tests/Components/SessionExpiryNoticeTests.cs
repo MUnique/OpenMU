@@ -115,6 +115,34 @@ public class SessionExpiryNoticeTests
     }
 
     /// <summary>
+    /// When the browser doesn't answer, the user can try to extend the session again, and signing out hides the notice.
+    /// </summary>
+    [Test]
+    public async Task MissingAnswerKeepsPageUsableAsync()
+    {
+        var watcher = new Mock<IJSObjectReference>();
+        watcher.Setup(w => w.InvokeAsync<bool>("extend", It.IsAny<object?[]?>())).ThrowsAsync(new TaskCanceledException());
+        watcher.Setup(w => w.DisposeAsync()).Throws(new JSException("gone"));
+        var module = new Mock<IJSObjectReference>();
+        module.Setup(m => m.InvokeAsync<IJSObjectReference>("watch", It.IsAny<object?[]?>())).ReturnsAsync(watcher.Object);
+        var runtime = new Mock<IJSRuntime>();
+        runtime.Setup(r => r.InvokeAsync<IJSObjectReference>("import", It.IsAny<object?[]?>())).ReturnsAsync(module.Object);
+        await using var context = new BunitContext();
+        context.Services.AddSingleton(runtime.Object);
+        var authorization = context.AddAuthorization();
+        authorization.SetAuthorized("admin");
+        var notice = context.Render<SessionExpiryNotice>();
+        await notice.WaitForAssertionAsync(() => module.Verify(m => m.InvokeAsync<IJSObjectReference>("watch", It.IsAny<object?[]?>()), Times.Once)).ConfigureAwait(false);
+        await notice.Instance.ShowStateAsync(new AdminSessionState(60, WarningSeconds)).ConfigureAwait(false);
+        await notice.Find(".btn-primary").ClickAsync(new MouseEventArgs()).ConfigureAwait(false);
+        Assert.That(notice.FindAll("p"), Has.Count.EqualTo(3));
+        Assert.That(notice.Find(".btn-primary").HasAttribute("disabled"), Is.False);
+
+        authorization.SetNotAuthorized();
+        await notice.WaitForAssertionAsync(() => Assert.That(notice.Markup.Trim(), Is.Empty)).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// The page is usable when the script can't be loaded.
     /// </summary>
     [Test]

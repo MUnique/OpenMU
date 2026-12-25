@@ -89,6 +89,9 @@ public partial class SessionExpiryNotice : IAsyncDisposable
         }
     }
 
+    private static bool IsInteropFailure(Exception exception)
+        => exception is JSException or JSDisconnectedException or OperationCanceledException or ObjectDisposedException;
+
     /// <summary>
     /// The user can sign in without loading the page again, e.g. after the first user was created.
     /// </summary>
@@ -127,14 +130,10 @@ public partial class SessionExpiryNotice : IAsyncDisposable
                 this._watcher = await this._jsModule.InvokeAsync<IJSObjectReference>("watch", this._reference).ConfigureAwait(true);
             }
         }
-        catch (Exception ex) when (ex is JSDisconnectedException or OperationCanceledException or ObjectDisposedException)
+        catch (Exception ex) when (IsInteropFailure(ex))
         {
-            // The page was closed in the meantime.
-        }
-        catch (JSException ex)
-        {
-            // The page is usable without the notice.
-            this.Logger.LogWarning(ex, "The end of the session can't be watched.");
+            // The page is usable without the notice, or was closed in the meantime.
+            this.Logger.Log(this._isDisposed ? LogLevel.Debug : LogLevel.Warning, ex, "The end of the session can't be watched.");
         }
 
         if (!this._isWatching)
@@ -161,9 +160,10 @@ public partial class SessionExpiryNotice : IAsyncDisposable
                 await module.DisposeAsync().ConfigureAwait(false);
             }
         }
-        catch (JSDisconnectedException)
+        catch (Exception ex) when (IsInteropFailure(ex))
         {
-            // The browser tab was closed.
+            // The browser tab was closed, or doesn't answer anymore. There is nothing left to stop then.
+            this.Logger.LogDebug(ex, "The browser couldn't stop watching the session.");
         }
 
         reference?.Dispose();
@@ -180,6 +180,12 @@ public partial class SessionExpiryNotice : IAsyncDisposable
         try
         {
             this._hasFailed = !await this._watcher.InvokeAsync<bool>("extend").ConfigureAwait(true) && !this.HasEnded;
+        }
+        catch (Exception ex) when (IsInteropFailure(ex))
+        {
+            // The user can try it again. An unhandled exception would end the page with its unsaved changes.
+            this.Logger.LogWarning(ex, "The session couldn't be extended.");
+            this._hasFailed = !this.HasEnded;
         }
         finally
         {
