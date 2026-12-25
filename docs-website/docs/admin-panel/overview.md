@@ -95,8 +95,8 @@ example the [server-side AI bots](../server-features/bots.md).
   in a cookie.
 * **Language selector** — the panel is available in English, German, Spanish,
   Portuguese and Chinese, and partly in Danish. A text without a translation is
-  shown in English. The texts come from resource files, so further languages can be
-  added as satellite resource files and appear in this selector automatically.
+  shown in English. The texts come from resource files, so further languages can
+  be added as satellite resource files and appear in this selector automatically.
 
 ## Dashboard
 
