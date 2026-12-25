@@ -400,8 +400,9 @@ internal sealed class Program : IDisposable
             });
             if (!args.Contains("-demo"))
             {
-                // A snapshot of the database is only possible when there is a real database.
+                // Snapshots and reports of the database are only possible when there is a real database.
                 builder.Services.AddSingleton<IDatabaseSnapshotService, DatabaseSnapshotService>();
+                builder.Services.AddGameDatabaseQueries();
             }
 
             builder.Services.AddSingleton(new MUnique.OpenMU.Web.AdminPanel.Operations.AdminAuditSettings { IsDemo = args.Contains("-demo") });

@@ -37,6 +37,15 @@ don't lose what you had open.
 Check *Keep me signed in* to stay signed in after closing the browser. Without
 it, the session ends when the browser does.
 
+A session ends after eight hours without a request to the panel. You can change
+that with `AdminPanel:Auth:SessionTimeout`, e.g. `04:00:00`. Five minutes before
+the end, the panel shows a notice:
+
+![The notice before a session ends](/img/admin-panel/session-expiry.png)
+
+*Stay signed in* starts the time again. The page isn't left when the session
+ends, so you can still save your changes, and then sign in again in another tab.
+
 A session is only created once **everything** checked out, so an active session
 always means the second factor was used when your account has one.
 
@@ -179,6 +188,8 @@ Only a hash of the key is stored, the same way recovery codes are. Copy it
 straight into the application which needs it before you close the message. If it
 gets lost, delete the key and create a new one.
 :::
+
+![The list of the API keys](/img/admin-panel/api-keys.png)
 
 The list shows each key by its name and its first characters, so you can tell
 them apart without knowing them.
@@ -396,7 +407,7 @@ can't use the rest of the API or [MCP](mcp.md).
 | Login with game accounts | `POST /api/website/login` |
 | Change account passwords | `PUT /api/website/accounts/{account}/password` |
 | Character ranking | `GET /api/website/ranking?count=10&class=` |
-| Mini game rankings | `GET /api/website/minigames/ranking?type=BloodCastle&days=` |
+| Mini game rankings | `GET /api/website/minigames/ranking?type=BloodCastle&level=&days=` |
 | Character profiles | `GET /api/website/characters/{name}` |
 | Event schedule | `GET /api/website/events` |
 | Grant cash shop coins | `POST /api/website/accounts/{account}/cash-shop/grants` |
@@ -450,7 +461,9 @@ configuration; the website translates them if needed.
 * **Mini game rankings** are the [leaderboards](overview.md#leaderboards) of
   the admin panel. `type` is the mini game type (`BloodCastle`, `DevilSquare`,
   `ChaosCastle`, …); without it, the first one with a leaderboard is returned.
-  The answer lists the types which have a leaderboard.
+  The answer lists the types which have a leaderboard. `level` limits it to one
+  level of the mini game (`availableLevels`); without it, all levels are
+  combined.
 * **Character profiles** return the name, class, levels, resets, guild and the
   equipped items with their group and number, level, sockets, whether they are
   excellent or ancient, the file name of their picture (`image`, as in the item
@@ -500,6 +513,9 @@ The location can be changed with `AdminPanel:Auth:DataProtectionKeyPath`.
   [Traefik](../deployment/all-in-one-traefik.md#option-b--with-https)).
 * Don't expose the admin panel port to the whole internet if you can reach it
   through a VPN or an SSH tunnel instead.
+* Only run applications you trust on the same host name and port as the panel,
+  e.g. under another path of the same reverse proxy. The browser treats them as
+  a part of the panel, so they could act with your session.
 * Remember that admin panel access means full access to your players' account
   data.
 

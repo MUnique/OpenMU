@@ -60,7 +60,15 @@ public sealed class CompensationSender(IServerProvider servers, OfflineAccountGu
             throw new AdminOperationException("The account has no character.");
         }
 
-        await editor.ApplyAsync(configuration, target.LoginName, target.Characters[0].CharacterId!.Value, PrepareAsync, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await editor.ApplyAsync(configuration, target.LoginName, target.Characters[0].CharacterId!.Value, PrepareAsync, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception exception) when (exception is not AdminOperationException)
+        {
+            // A failure while saving has its own exception, so nothing was written yet.
+            throw new AdminOperationException("The character couldn't be loaded, so nothing was sent. Retry it later.", AdminOperationErrorKind.Unavailable, exception);
+        }
 
         ValueTask<CharacterChange> PrepareAsync(CharacterEdit edit) => gift.Item is { } item
             ? CharacterItemOperations.PrepareItemsAsync(edit, [new CharacterItemRequest(item)], false)

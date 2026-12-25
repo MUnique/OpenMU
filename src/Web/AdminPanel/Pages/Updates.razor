@@ -2,6 +2,7 @@
 @attribute [Authorize(Policy = AdminPolicies.Administrator)]
 @using MUnique.OpenMU.DataModel
 @using MUnique.OpenMU.DataModel.Configuration
+@using MUnique.OpenMU.Web.AdminPanel.Components.ConfigurationUpdates
 @using MUnique.OpenMU.Web.AdminPanel.Properties
 
 <PageTitle>OpenMU: @typeof(ConfigurationUpdate).GetPluralizedTypeCaption()</PageTitle>
@@ -13,84 +14,82 @@
     <div class="alert alert-info" role="alert"><NavLink href="setup">@Resources.PleaseFirstInstallTheDatabaseUpdatesOnTheSetupPage</NavLink></div>
     return;
 }
-@if (!this._availableUpdates.Any())
+@if (this._appliedCount > 0)
+{
+    <div class="alert alert-success" role="status" id="applied-updates">@string.Format(Resources.AppliedUpdates, this._appliedCount)</div>
+}
+@if (this._availableUpdates.Count == 0)
 {
     <div class="alert alert-success" role="alert">@Resources.NoConfigurationDataUpdateAvailable</div>
-    return;
-}
-
-<div class="alert alert-light">
-    <p>@Resources.NewConfigurationUpdatesAvailable</p>
-    <p>@Resources.MandatoryUpdatesAreAlwaysAppliedAndCannotBeDeselected</p>
-    <p>@Resources.TheUpdatesRequireARestartOfTheServerProcessToTakeEffect</p>
-</div>
-
-@foreach (var update in this._availableUpdates)
-{
-    <div class="alert @(update.State == UpdateState.Failed ? "alert-warning" : update.Selected ? "alert-primary" : "alert-secondary")" role="alert">
-        <div class="d-flex align-items-start">
-            @if (update.State == UpdateState.Started)
-            {
-                <div class="spinner-border text-secondary spinner-border-sm" role="status">
-                    <span class="visually-hidden">@Resources.Updating</span>
-                </div>
-            }
-            else if (update.State == UpdateState.Failed)
-            {
-                <span class="oi oi-bolt"></span>
-            }
-            else if (update.State == UpdateState.Installed)
-            {
-                <span class="oi oi-check"></span>
-            }
-            else if (update.IsMandatory)
-            {
-                <InputCheckbox class="form-check-input" @bind-Value="@update.Selected" disabled="disabled"></InputCheckbox>
-            }
-            else
-            {
-                <InputCheckbox class="form-check-input" @bind-Value="@update.Selected"></InputCheckbox>
-            }
-            <div class="ms-2">
-                <span>@update.Name@update.VersionLabel</span>
-                <br />
-                <span>@update.UpdatePlugIn.UpdatedAt.ToString("yyyy-MM-dd HH:mm")</span>
-            </div>
-        </div>
-        <hr/>
-        <div class="alert alert-secondary">
-            <span>@update.Description</span>
-        </div>
-        @if (update.InstalledAt.HasValue)
-        {
-            <div>
-                <span>@string.Format(Resources.InstalledOn, update.InstalledAt.Value.ToString("yyyy-MM-dd HH:mm"))</span>
-            </div>
-        }
-    </div>
-}
-
-@if (this._overallState == UpdateState.Started)
-{
-    <button class="btn btn-primary" type="button" disabled>
-        <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-        @Resources.ApplyingUpdates
-    </button>
-}
-else if (this._overallState == UpdateState.Failed)
-{
-    <button class="btn btn-primary" type="button" disabled>
-        <span class="oi oi-bolt" role="status" aria-hidden="true"></span>
-        @Resources.UpdateFailed
-    </button>
-}
-else if (this._availableUpdates.Any(u => u.Selected))
-{
-    <button class="btn btn-primary" type="button" @onclick="this.OnUpdateClickAsync">@Resources.ApplySelectedUpdates</button>
 }
 else
 {
-    <button class="btn btn-primary" type="button" disabled>@Resources.ApplySelectedUpdates</button>
+    <div class="alert alert-light">
+        <p>@Resources.NewConfigurationUpdatesAvailable</p>
+        <p class="mb-0">@Resources.TheUpdatesRequireARestartOfTheServerProcessToTakeEffect</p>
+    </div>
+    @if (this._availableUpdates.Any(update => update.IsMandatory))
+    {
+        <h4>@Resources.RequiredUpdates</h4>
+        <p>@Resources.MandatoryUpdatesAreAlwaysAppliedAndCannotBeDeselected</p>
+        @foreach (var update in this._availableUpdates.Where(update => update.IsMandatory))
+        {
+            @this.RenderUpdate(update)
+        }
+    }
+
+    @if (this._availableUpdates.Any(update => !update.IsMandatory))
+    {
+        <h4>@Resources.OptionalUpdates</h4>
+        <p>@Resources.OptionalUpdatesDescription</p>
+        @foreach (var update in this._availableUpdates.Where(update => !update.IsMandatory))
+        {
+            @this.RenderUpdate(update)
+        }
+    }
+
+    @if (this._overallState == UpdateState.Started)
+    {
+        <button class="btn btn-primary" type="button" disabled>
+            <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+            @Resources.ApplyingUpdates
+        </button>
+    }
+    else if (this._overallState == UpdateState.Failed)
+    {
+        <button class="btn btn-primary" type="button" disabled>
+            <span class="oi oi-bolt" role="status" aria-hidden="true"></span>
+            @Resources.UpdateFailed
+        </button>
+    }
+    else if (this._availableUpdates.Any(u => u.Selected))
+    {
+        <button class="btn btn-primary" type="button" disabled="@this._isBusy" @onclick="this.OnUpdateClickAsync">@Resources.ApplySelectedUpdates</button>
+    }
+    else
+    {
+        <button class="btn btn-primary" type="button" disabled>@Resources.ApplySelectedUpdates</button>
+    }
+}
+
+@if (this._skippedUpdates.Count > 0)
+{
+    <details class="mt-4" id="skipped-updates">
+        <summary>@string.Format(Resources.SkippedUpdates, this._skippedUpdates.Count)</summary>
+        <p class="mt-2">@Resources.SkippedUpdatesDescription</p>
+        <ul class="list-group">
+            @foreach (var update in this._skippedUpdates)
+            {
+                <li class="list-group-item d-flex justify-content-between align-items-start gap-3">
+                    <div>
+                        <div>@update.Name</div>
+                        <small class="text-muted">@update.Description</small>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-secondary flex-shrink-0" disabled="@this._isBusy" @onclick="@(() => this.OnOfferAgainClickAsync(update))">@Resources.OfferAgain</button>
+                </li>
+            }
+        </ul>
+    </details>
 }
 
 @if (this._exception is { } exception)
@@ -103,4 +102,68 @@ else
         <hr/>
         <span>@exception.StackTrace</span>
     </div>
+}
+
+@code {
+    private RenderFragment RenderUpdate(UpdateViewModel update)
+        => @<div @key="update.Key" class="alert @(update.State == UpdateState.Failed ? "alert-warning" : update.Selected ? "alert-primary" : "alert-secondary")">
+            <div class="d-flex align-items-start">
+                @if (update.State == UpdateState.Started)
+                {
+                    <div class="spinner-border text-secondary spinner-border-sm" role="status">
+                        <span class="visually-hidden">@Resources.Updating</span>
+                    </div>
+                }
+                else if (update.State == UpdateState.Failed)
+                {
+                    <span class="oi oi-bolt" aria-hidden="true"></span>
+                }
+                else if (update.State == UpdateState.Installed)
+                {
+                    <span class="oi oi-check" aria-hidden="true"></span>
+                }
+                else
+                {
+                    <InputCheckbox class="form-check-input flex-shrink-0" id="@($"update-{update.Key}")" @bind-Value="@update.Selected" disabled="@update.IsMandatory"></InputCheckbox>
+                }
+                <div class="ms-2 flex-grow-1">
+                    <label for="@($"update-{update.Key}")">@update.Name@update.VersionLabel</label>
+                    <br />
+                    <small>@update.UpdatePlugIn.UpdatedAt.ToString("yyyy-MM-dd HH:mm")</small>
+                </div>
+                <div class="d-flex flex-wrap gap-2 justify-content-end">
+                    <button type="button" class="btn btn-sm btn-secondary" aria-expanded="@(update.IsExpanded ? "true" : "false")" disabled="@this._isBusy" @onclick="@(() => this.OnShowChangesClickAsync(update))">
+                        @if (update.IsLoadingChanges)
+                        {
+                            <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                        }
+                        @(update.IsExpanded ? Resources.HideChanges : Resources.ShowChanges)
+                    </button>
+                    @if (!update.IsMandatory)
+                    {
+                        <button type="button" class="btn btn-sm btn-secondary" title="@Resources.SkipUpdateDescription" disabled="@this._isBusy" @onclick="@(() => this.OnSkipClickAsync(update))">@Resources.SkipUpdate</button>
+                    }
+                </div>
+            </div>
+            <p class="mt-2 mb-0">@update.Description</p>
+            @if (update.InstalledAt.HasValue)
+            {
+                <small>@string.Format(Resources.InstalledOn, update.InstalledAt.Value.ToString("yyyy-MM-dd HH:mm"))</small>
+            }
+            @if (update.IsExpanded && !update.IsLoadingChanges)
+            {
+                <div class="card mt-2">
+                    <div class="card-body">
+                        @if (update.ChangesError is { } error)
+                        {
+                            <p class="text-danger mb-0" role="alert">@error</p>
+                        }
+                        else if (update.Changes is { } changes)
+                        {
+                            <UpdateChanges Changes="@changes" CanKeepValues="@(!update.IsMandatory)" KeptValues="@update.KeptValues" />
+                        }
+                    </div>
+                </div>
+            }
+        </div>;
 }

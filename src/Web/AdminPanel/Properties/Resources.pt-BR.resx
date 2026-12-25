@@ -390,6 +390,15 @@
   <data name="OnlineAccounts" xml:space="preserve">
     <value>Contas on-line</value>
   </data>
+  <data name="DeleteAccountTitle" xml:space="preserve">
+    <value>Excluir conta</value>
+  </data>
+  <data name="DeleteAccountQuestion" xml:space="preserve">
+    <value>Deseja realmente excluir a conta '{0}' com todos os seus personagens, itens e o baú? Isso não pode ser desfeito.</value>
+  </data>
+  <data name="AccountDeleted" xml:space="preserve">
+    <value>A conta '{0}' foi excluída.</value>
+  </data>
   <data name="Updates" xml:space="preserve">
     <value>Atualizações</value>
   </data>

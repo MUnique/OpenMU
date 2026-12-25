@@ -378,6 +378,15 @@
   <data name="OnlineAccounts" xml:space="preserve">
     <value>Online-Konten</value>
   </data>
+  <data name="DeleteAccountTitle" xml:space="preserve">
+    <value>Account löschen</value>
+  </data>
+  <data name="DeleteAccountQuestion" xml:space="preserve">
+    <value>Möchtest du den Account '{0}' mit allen Charakteren, Gegenständen und der Truhe wirklich löschen? Das kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="AccountDeleted" xml:space="preserve">
+    <value>Der Account '{0}' wurde gelöscht.</value>
+  </data>
   <data name="Updates" xml:space="preserve">
     <value>Aktualisierungen</value>
   </data>
@@ -3678,5 +3687,221 @@
   </data>
   <data name="DropGroupIsDeleted" xml:space="preserve">
     <value>Wird gelöscht</value>
+  </data>
+  <data name="Economy" xml:space="preserve">
+    <value>Wirtschaft</value>
+  </data>
+  <data name="EconomyDescription" xml:space="preserve">
+    <value>Zen und Gegenstände aller Spieler, wie sie zuletzt gespeichert wurden. Bots und Vorlagenkonten zählen nicht mit.</value>
+  </data>
+  <data name="ZenAndJewels" xml:space="preserve">
+    <value>Zen und Juwelen</value>
+  </data>
+  <data name="WhoHasItem" xml:space="preserve">
+    <value>Wer hat diesen Gegenstand?</value>
+  </data>
+  <data name="Duplicates" xml:space="preserve">
+    <value>Duplikate</value>
+  </data>
+  <data name="FoundItems" xml:space="preserve">
+    <value>Gefundene Gegenstände: {0:N0}</value>
+  </data>
+  <data name="TotalPieces" xml:space="preserve">
+    <value>{0:N0} Stück</value>
+  </data>
+  <data name="StoragePlace" xml:space="preserve">
+    <value>Ort</value>
+  </data>
+  <data name="WaitingForSpace" xml:space="preserve">
+    <value>Wartet auf Platz</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Optionen</value>
+  </data>
+  <data name="DuplicatesDescription" xml:space="preserve">
+    <value>Sucht Gegenstände, die an mehr als einem Ort liegen, sowie exzellente, Ancient-, Sockel- und Harmony-Gegenstände mit identischen Optionen. Identische Optionen sind ein Hinweis, kein Beweis: Je weniger Optionen, desto öfter ist es nur Zufall.</value>
+  </data>
+  <data name="MinimumOptions" xml:space="preserve">
+    <value>Mindestanzahl der Optionen</value>
+  </data>
+  <data name="SearchDuplicates" xml:space="preserve">
+    <value>Duplikate suchen</value>
+  </data>
+  <data name="ItemsInSeveralPlaces" xml:space="preserve">
+    <value>Gegenstände an mehr als einem Ort</value>
+  </data>
+  <data name="IdenticalRareItems" xml:space="preserve">
+    <value>Identische seltene Gegenstände</value>
+  </data>
+  <data name="FirstGroupsOf" xml:space="preserve">
+    <value>Die ersten {0:N0} von {1:N0} Gruppen werden angezeigt.</value>
+  </data>
+  <data name="GroupsFound" xml:space="preserve">
+    <value>Gefundene Gruppen: {0:N0}</value>
+  </data>
+  <data name="TotalZen" xml:space="preserve">
+    <value>Zen gesamt</value>
+  </data>
+  <data name="ZenInInventories" xml:space="preserve">
+    <value>Zen in Inventaren</value>
+  </data>
+  <data name="ZenInVaults" xml:space="preserve">
+    <value>Zen in Tresoren</value>
+  </data>
+  <data name="CharacterCount" xml:space="preserve">
+    <value>{0:N0} Charaktere</value>
+  </data>
+  <data name="AccountCount" xml:space="preserve">
+    <value>{0:N0} Konten</value>
+  </data>
+  <data name="Jewels" xml:space="preserve">
+    <value>Juwelen</value>
+  </data>
+  <data name="Trend" xml:space="preserve">
+    <value>Verlauf</value>
+  </data>
+  <data name="ShownValue" xml:space="preserve">
+    <value>Angezeigter Wert</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Zeitraum</value>
+  </data>
+  <data name="ShowAsTable" xml:space="preserve">
+    <value>Als Tabelle anzeigen</value>
+  </data>
+  <data name="TrendNeedsSamples" xml:space="preserve">
+    <value>Der Verlauf wird angezeigt, sobald es Zählungen von zwei Tagen gibt. Jeden Tag wird eine gespeichert.</value>
+  </data>
+  <data name="TrendDescription" xml:space="preserve">
+    <value>{0}: von {1} am {2:d} bis {3} am {4:d}</value>
+  </data>
+  <data name="ReportIsPartial" xml:space="preserve">
+    <value>Dieser Bericht ist unvollständig.</value>
+  </data>
+  <data name="ItemsWithoutOwner" xml:space="preserve">
+    <value>{0:N0} Gegenstände in der Datenbank gehören zu keinem Charakter oder Tresor und fehlen hier.</value>
+  </data>
+  <data name="ItemsWithoutDefinition" xml:space="preserve">
+    <value>{0:N0} Gegenstände von Spielern haben keine Definition und fehlen hier.</value>
+  </data>
+  <data name="ItemsWithIncompleteOptions" xml:space="preserve">
+    <value>{0:N0} Gegenstände von Spielern haben eine Option, die es nicht mehr gibt. Sie können nicht mit anderen verglichen werden.</value>
+  </data>
+  <data name="GlobalSearchPlaceholder" xml:space="preserve">
+    <value>Seiten, Accounts, Charaktere, Gilden und Items suchen...</value>
+  </data>
+  <data name="GlobalSearchNoResults" xml:space="preserve">
+    <value>Nichts gefunden.</value>
+  </data>
+  <data name="GlobalSearchIncomplete" xml:space="preserve">
+    <value>Accounts, Charaktere, Gilden und Items konnten nicht durchsucht werden.</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Seiten</value>
+  </data>
+  <data name="Characters" xml:space="preserve">
+    <value>Charaktere</value>
+  </data>
+  <data name="SessionEndsSoon" xml:space="preserve">
+    <value>Ihre Sitzung endet in {0} Min.</value>
+  </data>
+  <data name="SessionEndsSoonHint" xml:space="preserve">
+    <value>Bleiben Sie angemeldet, oder speichern Sie zuerst Ihre Änderungen.</value>
+  </data>
+  <data name="SessionEnded" xml:space="preserve">
+    <value>Ihre Sitzung ist abgelaufen.</value>
+  </data>
+  <data name="SessionEndedHint" xml:space="preserve">
+    <value>Sie können Ihre Änderungen auf dieser Seite noch speichern. Melden Sie sich wieder an, bevor Sie sie neu laden.</value>
+  </data>
+  <data name="SessionExtendFailed" xml:space="preserve">
+    <value>Die Sitzung konnte nicht verlängert werden. Bitte versuchen Sie es noch einmal.</value>
+  </data>
+  <data name="StaySignedIn" xml:space="preserve">
+    <value>Angemeldet bleiben</value>
+  </data>
+  <data name="SignInNewTab" xml:space="preserve">
+    <value>In neuem Tab anmelden</value>
+  </data>
+  <data name="EconomyCountedAt" xml:space="preserve">
+    <value>Gezählt am {0:g} (UTC)</value>
+  </data>
+  <data name="FirstItemsOf" xml:space="preserve">
+    <value>Die ersten {0:N0} von {1:N0} Gegenständen werden angezeigt.</value>
+  </data>
+  <data name="GlobalSearchConfigurationIncomplete" xml:space="preserve">
+    <value>Die Spielkonfiguration konnte nicht durchsucht werden.</value>
+  </data>
+  <data name="LeaderboardLevel" xml:space="preserve">
+    <value>Stufe</value>
+  </data>
+  <data name="LeaderboardAllLevels" xml:space="preserve">
+    <value>Alle Stufen</value>
+  </data>
+  <data name="LeaderboardLevelNumber" xml:space="preserve">
+    <value>Stufe {0}</value>
+  </data>
+  <data name="CurrentValue" xml:space="preserve">
+    <value>Aktueller Wert</value>
+  </data>
+  <data name="NewValue" xml:space="preserve">
+    <value>Neuer Wert</value>
+  </data>
+  <data name="ShowChanges" xml:space="preserve">
+    <value>Änderungen anzeigen</value>
+  </data>
+  <data name="HideChanges" xml:space="preserve">
+    <value>Änderungen ausblenden</value>
+  </data>
+  <data name="ChangeAdded" xml:space="preserve">
+    <value>Hinzugefügt</value>
+  </data>
+  <data name="ChangeRemoved" xml:space="preserve">
+    <value>Entfernt</value>
+  </data>
+  <data name="WithRelatedEntries" xml:space="preserve">
+    <value>mit {0} zugehörigen Einträgen</value>
+  </data>
+  <data name="ShowAllChangedObjects" xml:space="preserve">
+    <value>Alle {0} geänderten Objekte anzeigen</value>
+  </data>
+  <data name="UpdateChangesNothing" xml:space="preserve">
+    <value>Diese Aktualisierung würde an Ihrer Konfiguration nichts ändern.</value>
+  </data>
+  <data name="UncheckValuesToKeep" xml:space="preserve">
+    <value>Entfernen Sie das Häkchen bei den Werten, die diese Aktualisierung nicht ändern soll.</value>
+  </data>
+  <data name="ChangesCannotBeDetermined" xml:space="preserve">
+    <value>Die Änderungen konnten nicht ermittelt werden.</value>
+  </data>
+  <data name="RequiredUpdates" xml:space="preserve">
+    <value>Erforderliche Aktualisierungen</value>
+  </data>
+  <data name="OptionalUpdates" xml:space="preserve">
+    <value>Optionale Aktualisierungen</value>
+  </data>
+  <data name="OptionalUpdatesDescription" xml:space="preserve">
+    <value>Der Server funktioniert auch ohne diese Aktualisierungen. Sie können sich deren Änderungen ansehen und einzelne Werte beibehalten oder die ganze Aktualisierung überspringen.</value>
+  </data>
+  <data name="SkipUpdate" xml:space="preserve">
+    <value>Überspringen</value>
+  </data>
+  <data name="SkipUpdateDescription" xml:space="preserve">
+    <value>Diese Aktualisierung nicht mehr anbieten, bis es eine neue Version davon gibt.</value>
+  </data>
+  <data name="SkippedUpdates" xml:space="preserve">
+    <value>Übersprungene Aktualisierungen ({0})</value>
+  </data>
+  <data name="SkippedUpdatesDescription" xml:space="preserve">
+    <value>Sie haben entschieden, diese Aktualisierungen nicht anzuwenden.</value>
+  </data>
+  <data name="OfferAgain" xml:space="preserve">
+    <value>Wieder anbieten</value>
+  </data>
+  <data name="ByteCount" xml:space="preserve">
+    <value>{0} Bytes</value>
+  </data>
+  <data name="AppliedUpdates" xml:space="preserve">
+    <value>Angewendete Aktualisierungen: {0}. Starten Sie den Serverprozess neu, damit sie wirksam werden.</value>
   </data>
 </root>

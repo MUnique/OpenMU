@@ -14,6 +14,8 @@ their documentation and their switchboard.
 
 ## The list
 
+![The list of the chat commands](/img/admin-panel/chat-commands.png)
+
 | Column | Meaning |
 |---|---|
 | Command | The command itself, e.g. `/post` |

@@ -144,8 +144,9 @@ public sealed class WebsiteOperations(
         return ranking.Take(count).ToList();
     }
 
-    /// <summary>Reads the leaderboard of a mini game type, with all its levels combined.</summary>
+    /// <summary>Reads the leaderboard of a mini game type, of one level or with all levels combined.</summary>
     /// <param name="miniGameType">The type of the mini game; <c>null</c> for the first one which has a leaderboard.</param>
+    /// <param name="level">The level of the mini game; <c>null</c> to combine all levels.</param>
     /// <param name="days">The number of past days of which finished games are counted; <c>null</c> for all time.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The leaderboard, and the mini game types which have one.</returns>
@@ -155,13 +156,13 @@ public sealed class WebsiteOperations(
     /// </remarks>
     [AdminOperation("WebManager")]
     [NotExposedToAgents("Public projection for websites; agents use minigames_leaderboard.")]
-    public async ValueTask<WebsiteMiniGameRanking> MiniGameRankingAsync(MiniGameType? miniGameType, int? days, CancellationToken cancellationToken)
+    public async ValueTask<WebsiteMiniGameRanking> MiniGameRankingAsync(MiniGameType? miniGameType, int? level, int? days, CancellationToken cancellationToken)
     {
         await executor.RequireOperationAsync(AdminRoles.WebManager, WebsitePermissions.MiniGameRanking, cancellationToken).ConfigureAwait(false);
         MiniGameLeaderboard leaderboard;
         try
         {
-            leaderboard = await miniGames.LeaderboardAsync(miniGameType, days, cancellationToken).ConfigureAwait(false);
+            leaderboard = await miniGames.LeaderboardAsync(miniGameType, level, days, cancellationToken).ConfigureAwait(false);
         }
         catch (ArgumentException error)
         {
@@ -176,6 +177,8 @@ public sealed class WebsiteOperations(
         return new WebsiteMiniGameRanking(
             leaderboard.MiniGameType?.ToString(),
             leaderboard.AvailableTypes.Select(type => type.ToString()).ToList(),
+            leaderboard.Level,
+            leaderboard.AvailableLevels,
             leaderboard.Days,
             leaderboard.Entries.Select(entry => entry with { ClassName = englishClassNames.GetValueOrDefault(entry.ClassName, entry.ClassName) }).ToList());
     }

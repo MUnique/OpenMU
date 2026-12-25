@@ -54,6 +54,7 @@ with `-adminpanel:disabled`.
 | [Accounts](accounts.md) | Search, create, ban and edit accounts, and [support tasks for characters](accounts.md#character-page) |
 | [Online accounts](online-accounts.md) | Who is logged in, disconnect players, offline sessions |
 | [Guilds](guilds.md) | See and change guilds: notice, members, alliances and rivalries |
+| [Economy](economy.md) | The zen and jewels of all players and their trend, who has an item, possible duplicates |
 | [Compensation](compensation.md) | Send zen, an item or coins to many players at once, but never twice |
 | [Leaderboards](#leaderboards) | The best characters of Blood Castle, Devil Square, Chaos Castle and the other mini games |
 | [Game configuration](game-configuration.md) | Everything about the game world: system settings, items, monsters, skills, maps, drops, … |
@@ -76,6 +77,14 @@ example the [server-side AI bots](../server-features/bots.md).
   Setup, Updates, Captions, Users, API keys and Discord, and the *Inspect* group
   holds Log files, Log search, Logging configuration and the Network analyzer.
   Click a group to expand or collapse it.
+* **Search** (top, `Ctrl`+`K`) — finds pages, accounts, characters, guilds, item
+  definitions and configuration properties by a part of their name. Upper and
+  lower case and accents don't matter, and names which start with the text come
+  first. Choose a result with the arrow keys and `Enter`. You only get results
+  which your role can open.
+
+  ![The search finds pages, items and configuration objects](/img/admin-panel/global-search.png)
+
 * **Breadcrumb** (top) — the generic edit pages can nest deeply into the
   configuration; the breadcrumb is how you get back out.
 * **Configuration search** — a search box which finds configuration objects by
@@ -84,11 +93,15 @@ example the [server-side AI bots](../server-features/bots.md).
   follows the color scheme of the operating system and is the default. The
   choice is applied immediately, without reloading the page, and is remembered
   in a cookie.
-* **Language selector** — the panel's texts come from resource files. English is
-  included; further languages can be added as satellite resource files and appear
-  in this selector automatically.
+* **Language selector** — the panel is available in English, German, Spanish,
+  Portuguese and Chinese, and partly in Danish. A text without a translation is
+  shown in English. The texts come from resource files, so further languages can
+  be added as satellite resource files and appear in this selector
+  automatically.
 
 ## Dashboard
+
+![The dashboard](/img/admin-panel/dashboard.png)
 
 The start page shows the state of the server at a glance, as cards:
 
@@ -116,9 +129,12 @@ opened; reload the page to update them.
 
 ## Leaderboards
 
+![The leaderboard of the Devil Square](/img/admin-panel/leaderboards.png)
+
 The *Leaderboards* page ranks the characters by their results in the mini games,
 like Blood Castle, Devil Square and Chaos Castle. There is a tab for each mini
-game type, and all levels of a type (e.g. Blood Castle 1 to 8) are combined.
+game type. All levels of a type (e.g. Blood Castle 1 to 8) are combined, unless
+one of them is selected.
 
 For each character it shows the sum of the scores, the best score of a single
 game and the number of played games, ordered by the sum of the scores. The

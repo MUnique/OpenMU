@@ -52,6 +52,12 @@ public class ConfigurationUpdate
     /// </summary>
     public DateTime? InstalledAt { get; set; }
 
+    /// <summary>
+    /// Gets or sets the version of the optional update which the operator decided not to install.
+    /// It isn't offered anymore, until the plug-in code has a higher version.
+    /// </summary>
+    public int? SkippedVersion { get; set; }
+
     /// <inheritdoc />
     public override string ToString()
     {

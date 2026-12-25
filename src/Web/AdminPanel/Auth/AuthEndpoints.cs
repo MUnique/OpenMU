@@ -69,6 +69,29 @@ public static class AuthEndpoints
             .DisableAntiforgery();
 
         endpoints.MapGet(
+                AdminAuthenticationDefaults.SessionEndpointPath,
+                async (HttpContext httpContext, AdminSessionService sessionService) =>
+                {
+                    httpContext.Response.Headers.CacheControl = "no-store";
+                    return Results.Ok(await sessionService.GetStateAsync(httpContext).ConfigureAwait(false));
+                })
+            .AllowAnonymous();
+
+        endpoints.MapPost(
+                AdminAuthenticationDefaults.SessionEndpointPath,
+                async (HttpContext httpContext, AdminSessionService sessionService) =>
+                {
+                    if (!httpContext.Request.Headers.ContainsKey(AdminAuthenticationDefaults.SessionHeaderName))
+                    {
+                        return Results.BadRequest();
+                    }
+
+                    return Results.Ok(await sessionService.ExtendAsync(httpContext, httpContext.RequestAborted).ConfigureAwait(false));
+                })
+            .AllowAnonymous()
+            .DisableAntiforgery();
+
+        endpoints.MapGet(
                 AdminAuthenticationDefaults.ReverseProxyAuthenticationEndpointPath,
                 async (HttpContext httpContext, ReverseProxyAuthenticationService authenticationService) =>
                 {

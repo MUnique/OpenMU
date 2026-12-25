@@ -169,6 +169,11 @@ public class AccountService : IDataService<Account>, ISupportDataChangedNotifica
         }
     }
 
+    /// <summary>
+    /// Reloads the account list, e.g. after an account has been deleted.
+    /// </summary>
+    public Task RefreshAsync() => this.RaiseDataChangedAsync();
+
     /// <inheritdoc />
     public void Dispose()
     {

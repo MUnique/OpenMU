@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 {
     [DbContext(typeof(MUnique.OpenMU.Persistence.EntityFramework.EntityDataContext))]
-    [Migration("20261225013756_PlugInData")]
+    [Migration("20261225114846_PlugInData")]
     partial class PlugInData
     {
         /// <inheritdoc />
@@ -1396,6 +1396,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<int?>("SkippedVersion")
+                        .HasColumnType("integer");
 
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");

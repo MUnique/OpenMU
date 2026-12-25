@@ -11,6 +11,8 @@ description: Edit guild notices, members, alliances and rivalries, and disband g
 The list shows all guilds with their score, members and alliance. A click on a
 guild opens its page.
 
+![The list of the guilds](/img/admin-panel/guilds.png)
+
 ## Guild page
 
 ![The page of a guild](/img/admin-panel/guild.png)

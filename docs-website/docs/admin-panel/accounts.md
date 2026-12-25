@@ -249,6 +249,19 @@ new password, use the account edit page and set a new password there.
 
 ## Deleting accounts
 
-Accounts can be deleted from the generic edit page. Consider banning instead —
-a banned account keeps the character names reserved and keeps the history of what
-happened on your server.
+**Delete** in the account list, or at the bottom of the edit page of an account,
+deletes the account after a confirmation, with all its characters, items, letters
+and its vault. This can't be undone. It's refused as long as
+
+* the player is online or offline leveling — disconnect them first, on the edit
+  page or on the [Online accounts](online-accounts.md) page,
+* one of the characters is a member of a guild — remove it from the
+  [guild](guilds.md) first.
+
+The player can't log in while the account is being deleted.
+
+Deleting a game master or spectator account needs the administrator role. Every
+deletion is recorded in the audit history.
+
+Consider banning instead — a banned account keeps the character names reserved and
+keeps the history of what happened on your server.

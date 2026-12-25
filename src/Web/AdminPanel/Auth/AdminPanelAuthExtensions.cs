@@ -87,6 +87,7 @@ public static class AdminPanelAuthExtensions
         services.AddScoped<AuthenticatorSetupService>();
         services.AddScoped<CurrentAdminUserService>();
         services.AddScoped<AdminPolicyGuard>();
+        services.AddSingleton<AdminSessionService>();
 
         services.AddIdentityCore<AdminUser>(options =>
             {
@@ -116,6 +117,13 @@ public static class AdminPanelAuthExtensions
                 options.LoginPath = AdminAuthenticationDefaults.LoginPath;
                 options.LogoutPath = AdminAuthenticationDefaults.SignOutEndpointPath;
                 options.AccessDeniedPath = AdminAuthenticationDefaults.AccessDeniedPath;
+
+                // Asking for the remaining time must not extend the session.
+                options.Events.OnCheckSlidingExpiration = context =>
+                {
+                    context.ShouldRenew &= !context.HttpContext.Request.Path.StartsWithSegments(AdminAuthenticationDefaults.SessionEndpointPath);
+                    return Task.CompletedTask;
+                };
 
                 // An API client can't do anything with the login page, so it gets a status code
                 // instead of a redirect to it.

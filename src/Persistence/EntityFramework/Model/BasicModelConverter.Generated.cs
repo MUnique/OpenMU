@@ -1044,6 +1044,7 @@ internal sealed class BasicModelConverter
         target.CreatedAt = source.CreatedAt;
         target.UpdatedAt = source.UpdatedAt;
         target.InstalledAt = source.InstalledAt;
+        target.SkippedVersion = source.SkippedVersion;
         return target;
     }
 

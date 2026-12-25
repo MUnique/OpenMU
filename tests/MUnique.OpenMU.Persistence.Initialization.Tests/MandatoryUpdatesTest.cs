@@ -5,7 +5,9 @@
 namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 
 using System.Runtime.InteropServices;
+using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.Persistence.InMemory;
@@ -193,6 +195,149 @@ internal class MandatoryUpdatesTest
     }
 
     /// <summary>
+    /// A skipped update isn't offered anymore, until it's offered again on request or has a new version.
+    /// </summary>
+    [Test]
+    public async Task SkippedUpdateIsNotOfferedAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var optional = Update("optional", 1, isMandatory: false);
+        var service = CreateService(provider, optional);
+
+        await service.SkipUpdateAsync(optional).ConfigureAwait(false);
+        Assert.That(await service.DetermineAvailableUpdatesAsync().ConfigureAwait(false), Is.Empty);
+        Assert.That(await service.DetermineSkippedUpdatesAsync().ConfigureAwait(false), Is.EqualTo(new[] { optional }));
+        Assert.That(await service.GetInstalledUpdatesAsync().ConfigureAwait(false), Is.Empty);
+
+        await service.OfferSkippedUpdateAsync(optional).ConfigureAwait(false);
+        Assert.That(await service.DetermineAvailableUpdatesAsync().ConfigureAwait(false), Is.EqualTo(new[] { optional }));
+        Assert.That(await service.DetermineSkippedUpdatesAsync().ConfigureAwait(false), Is.Empty);
+    }
+
+    /// <summary>
+    /// Skipping one version doesn't skip the next one.
+    /// </summary>
+    [Test]
+    public async Task NewVersionOfSkippedUpdateIsOfferedAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var extended = Update("extended", 1, version: 3, isMandatory: false);
+        AddInstalledEntry(provider, extended.Key, 1);
+        using (var context = provider.CreateNewContext())
+        {
+            (await context.GetAsync<ConfigurationUpdate>().ConfigureAwait(false)).Single().SkippedVersion = 2;
+        }
+
+        var service = CreateService(provider, extended);
+        Assert.That(await service.DetermineAvailableUpdatesAsync().ConfigureAwait(false), Is.EqualTo(new[] { extended }));
+    }
+
+    /// <summary>
+    /// A skipped update is offered again when an available one can't be installed without it.
+    /// </summary>
+    [Test]
+    public async Task RequiredSkippedUpdateIsOfferedAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var first = Update("first", 1, isMandatory: false);
+        var second = Update("second", 2, isMandatory: false, dependsOn: [new UpdateDependency(first.Key)]);
+        var service = CreateService(provider, first, second);
+
+        await service.SkipUpdateAsync(first).ConfigureAwait(false);
+        Assert.That(await service.DetermineAvailableUpdatesAsync().ConfigureAwait(false), Is.EqualTo(new[] { first, second }));
+
+        await service.SkipUpdateAsync(second).ConfigureAwait(false);
+        Assert.That(await service.DetermineAvailableUpdatesAsync().ConfigureAwait(false), Is.Empty);
+    }
+
+    /// <summary>
+    /// An update which was only skipped isn't handled as installed when it's applied later, because it could apply just
+    /// the difference to its installed version.
+    /// </summary>
+    [Test]
+    public async Task SkippedVersionIsNotTheInstalledOneAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var service = CreateService(provider);
+        var update = new DeltaUpdatePlugIn();
+        await service.SkipUpdateAsync(update).ConfigureAwait(false);
+        await service.OfferSkippedUpdateAsync(update).ConfigureAwait(false);
+
+        var progress = new Progress<(Guid CurrentUpdatingKey, bool IsCompleted)>();
+        await service.ApplyUpdatesAsync([update], progress).ConfigureAwait(false);
+        await service.ApplyUpdatesAsync([update], progress).ConfigureAwait(false);
+        Assert.That(update.InstalledVersions, Is.EqualTo(new int?[] { null, 2 }));
+    }
+
+    /// <summary>
+    /// The changes of a dependency are applied and accepted before the ones of the update, so that the preview compares
+    /// with the values after the dependency. A new version of an installed dependency is left out, unless it's required,
+    /// because the update can be applied without it.
+    /// </summary>
+    /// <param name="installedVersion">The installed version of the dependency, if it's installed.</param>
+    /// <param name="minimumVersion">The version of the dependency which the update requires.</param>
+    /// <param name="isApplied">If set to <c>true</c>, the dependency should be applied before.</param>
+    [TestCase(null, null, true)]
+    [TestCase(1, null, false)]
+    [TestCase(1, 1, false)]
+    [TestCase(1, 2, true)]
+    public async Task PreviewAcceptsChangesOfDependenciesAsync(int? installedVersion, int? minimumVersion, bool isApplied)
+    {
+        var steps = new List<string>();
+        var dependency = Update("dependency", 1, version: 2, isMandatory: false, applied: steps);
+        var dependent = Update("dependent", 2, isMandatory: false, dependsOn: [new UpdateDependency(dependency.Key, minimumVersion)], applied: steps);
+        await PreviewAsync(steps, dependent, installedVersion is { } version ? [new ConfigurationUpdate { Key = dependency.Key, Version = version, InstalledAt = DateTime.UtcNow }] : [], dependency, dependent).ConfigureAwait(false);
+        Assert.That(steps, Is.EqualTo(isApplied ? new[] { "dependency", "accept", "dependent", "read" } : new[] { "dependent", "read" }));
+    }
+
+    /// <summary>
+    /// The mandatory updates which are applied before the update are part of the preview, because they're always applied.
+    /// Later ones and other optional ones are not.
+    /// </summary>
+    [Test]
+    public async Task PreviewAppliesPreviousMandatoryUpdatesAsync()
+    {
+        var steps = new List<string>();
+        var previousMandatory = Update("previous mandatory", 1, applied: steps);
+        var previousOptional = Update("previous optional", 2, isMandatory: false, applied: steps);
+        var optional = Update("optional", 3, isMandatory: false, applied: steps);
+        var laterMandatory = Update("later mandatory", 4, applied: steps);
+
+        await PreviewAsync(steps, optional, [], previousMandatory, previousOptional, optional, laterMandatory).ConfigureAwait(false);
+        Assert.That(steps, Is.EqualTo(new[] { "previous mandatory", "accept", "optional", "read" }));
+    }
+
+    /// <summary>
+    /// A mandatory update can't be skipped.
+    /// </summary>
+    [Test]
+    public void MandatoryUpdateCannotBeSkipped()
+    {
+        var mandatory = Update("mandatory", 1);
+        var service = CreateService(new InMemoryPersistenceContextProvider(), mandatory);
+        Assert.That(async () => await service.SkipUpdateAsync(mandatory).ConfigureAwait(false), Throws.ArgumentException);
+    }
+
+    /// <summary>
+    /// Previews an update with a mocked context, which adds its calls to the steps.
+    /// </summary>
+    private static async Task PreviewAsync(List<string> steps, TestUpdatePlugIn previewed, ConfigurationUpdate[] installed, params TestUpdatePlugIn[] updates)
+    {
+        var context = new Mock<IContext>();
+        context.Setup(c => c.GetAsync<GameConfiguration>(It.IsAny<CancellationToken>())).ReturnsAsync([new Mock<GameConfiguration>().Object]);
+        context.Setup(c => c.GetAsync<ConfigurationUpdate>(It.IsAny<CancellationToken>())).ReturnsAsync(installed);
+        context.Setup(c => c.GetAsync<ConfigurationUpdateState>(It.IsAny<CancellationToken>())).ReturnsAsync([new ConfigurationUpdateState { InitializationKey = TestInitializationKey }]);
+        context.Setup(c => c.CreateNew<ConfigurationUpdate>(It.IsAny<object?[]>())).Returns(() => new ConfigurationUpdate());
+        var changes = context.As<IPendingChangesContext>();
+        changes.Setup(c => c.AcceptPendingChanges()).Callback(() => steps.Add("accept"));
+        changes.Setup(c => c.GetPendingChanges()).Callback(() => steps.Add("read")).Returns([]);
+        var provider = new Mock<IPersistenceContextProvider>();
+        provider.Setup(p => p.CreateNewContext()).Returns(context.Object);
+
+        await CreateService(provider.Object, updates).PreviewUpdateAsync(previewed).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// An update of these tests, by default a mandatory one of the test initialization, dated on the given day of
     /// April 2026.
     /// </summary>
@@ -214,6 +359,11 @@ internal class MandatoryUpdatesTest
             state.InitializationKey = TestInitializationKey;
         }
 
+        return CreateService((IPersistenceContextProvider)provider, updates);
+    }
+
+    private static DataUpdateService CreateService(IPersistenceContextProvider provider, params TestUpdatePlugIn[] updates)
+    {
         var manager = new PlugInManager(null, new NullLoggerFactory(), null, null);
         foreach (var update in updates)
         {
@@ -240,6 +390,32 @@ internal class MandatoryUpdatesTest
         using var context = provider.CreateNewContext();
         return (await context.GetAsync<ConfigurationUpdate>().ConfigureAwait(false))
             .FirstOrDefault(entry => entry.Key == key && entry.InstalledAt is not null)?.Version;
+    }
+
+    [Guid("0B4C6A0E-6A2F-4C0B-9E63-6B1B0B7D1C55")]
+    private sealed class DeltaUpdatePlugIn : UpdatePlugInBase
+    {
+        public List<int?> InstalledVersions { get; } = [];
+
+        public override string DataInitializationKey => TestInitializationKey;
+
+        public override string Name => "delta";
+
+        public override string Description => "An update which depends on its installed version.";
+
+        public override DateTime CreatedAt => new(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        public override bool IsMandatory => false;
+
+        public override int Version => 2;
+
+        protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration, int? installedVersion)
+        {
+            this.InstalledVersions.Add(installedVersion);
+            return ValueTask.CompletedTask;
+        }
+
+        protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration) => ValueTask.CompletedTask;
     }
 
     /// <summary>
