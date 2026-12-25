@@ -3904,4 +3904,10 @@
   <data name="AppliedUpdates" xml:space="preserve">
     <value>Angewendete Aktualisierungen: {0}. Starten Sie den Serverprozess neu, damit sie wirksam werden.</value>
   </data>
+  <data name="Inbox" xml:space="preserve">
+    <value>Posteingang</value>
+  </data>
+  <data name="GiftInInbox" xml:space="preserve">
+    <value>Im Posteingang</value>
+  </data>
 </root>

@@ -75,6 +75,12 @@ public class DeleteCharacterAction
             return CharacterDeleteResult.Unsuccessful;
         }
 
+        if ((await player.PersistenceContext.GetUnclaimedInboxEntriesAsync(character.Id).ConfigureAwait(false)).Count > 0)
+        {
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.CantDeleteCharacterWithInboxEntries)).ConfigureAwait(false);
+            return CharacterDeleteResult.Unsuccessful;
+        }
+
         player.Account.Characters.Remove(character);
         player.GameContext.PlugInManager.GetPlugInPoint<ICharacterDeletedPlugIn>()?.CharacterDeleted(player, character);
         await player.PersistenceContext.DeleteAsync(character).ConfigureAwait(false);

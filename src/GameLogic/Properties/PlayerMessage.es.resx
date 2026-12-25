@@ -1222,6 +1222,45 @@ Extensiones de inventario: {18}</value>
   <data name="MoreWaitingItemsNotNamed" xml:space="preserve">
     <value>... y {0} más.</value>
   </data>
+  <data name="InboxIsEmpty" xml:space="preserve">
+    <value>No hay nada esperando en tu buzón.</value>
+  </data>
+  <data name="InboxEntriesWait" xml:space="preserve">
+    <value>Regalos en tu buzón: {0}. Toma uno con /claim y su número, o todos con /claim all.</value>
+  </data>
+  <data name="InboxEntryLine" xml:space="preserve">
+    <value>#{0} {1}, de {2}</value>
+  </data>
+  <data name="InboxEntryNotFound" xml:space="preserve">
+    <value>No hay ningún n.º {0} en tu buzón.</value>
+  </data>
+  <data name="InboxClaimed" xml:space="preserve">
+    <value>Tomado del n.º {0}: {1}.</value>
+  </data>
+  <data name="InboxNoSpace" xml:space="preserve">
+    <value>No hay espacio en tu inventario. Esto queda en tu buzón con el n.º {0}: {1}.</value>
+  </data>
+  <data name="InboxCantClaimNow" xml:space="preserve">
+    <value>Ahora no puedes tomar nada de tu buzón. Cierra las ventanas abiertas, p. ej. un comercio o el baúl, e inténtalo de nuevo.</value>
+  </data>
+  <data name="InboxClaimUsage" xml:space="preserve">
+    <value>Usa /claim para ver tu buzón, /claim 3 para tomar el n.º 3 o /claim all para tomar todo.</value>
+  </data>
+  <data name="InboxAdminSender" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="InboxLetterSubject" xml:space="preserve">
+    <value>#{0} Regalo: {1}</value>
+  </data>
+  <data name="InboxLetterGift" xml:space="preserve">
+    <value>{0} te envió un regalo: {1}</value>
+  </data>
+  <data name="InboxLetterClaim" xml:space="preserve">
+    <value>Escribe {0} en el chat para tomarlo.</value>
+  </data>
+  <data name="CantDeleteCharacterWithInboxEntries" xml:space="preserve">
+    <value>No se puede borrar un personaje mientras haya regalos en su buzón. Entra al juego con él y tómalos primero con /claim.</value>
+  </data>
   <data name="CantDeleteCharacterWithUndeliverableWaitingItems" xml:space="preserve">
     <value>No se puede borrar un personaje mientras lo esperan items cuyo tipo ya no existe. Pídele ayuda a un administrador.</value>
   </data>

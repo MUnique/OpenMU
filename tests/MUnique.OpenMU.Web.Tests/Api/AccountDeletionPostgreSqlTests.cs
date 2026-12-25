@@ -24,7 +24,7 @@ using MUnique.OpenMU.Web.Tests.Mcp;
 [NonParallelizable]
 public sealed class AccountDeletionPostgreSqlTests
 {
-    private static readonly string[] Tables = ["Account", "Character", "ItemStorage", "Item", "WaitingItem", "LetterHeader", "LetterBody", "AppearanceData"];
+    private static readonly string[] Tables = ["Account", "Character", "ItemStorage", "Item", "WaitingItem", "LetterHeader", "LetterBody", "AppearanceData", "InboxEntry"];
 
     /// <summary>The vault, the inventories, the waiting items and the received letters are deleted with the account.</summary>
     [Test]
@@ -91,6 +91,12 @@ public sealed class AccountDeletionPostgreSqlTests
         waitingItem.Item = CreateItem(context, definition);
         waitingItem.AddedAt = DateTime.UtcNow;
         character.WaitingItems.Add(waitingItem);
+
+        var inboxEntry = context.CreateNew<InboxEntry>();
+        inboxEntry.CharacterId = character.Id;
+        inboxEntry.Number = 1;
+        inboxEntry.Attachments = context.CreateNew<ItemStorage>();
+        inboxEntry.Attachments.Items.Add(CreateItem(context, definition));
 
         var letter = context.CreateNew<LetterHeader>();
         letter.SenderName = "Friend";

@@ -11,7 +11,7 @@
     }
     <td>@if (this.Item.CharacterName is { } character) { <a href="characters/@Uri.EscapeDataString(character)">@character</a> }</td>
     <td>@this.Item.LoginName</td>
-    <td>@(this.Item.Place switch { ItemPlace.Vault => Resources.Vault, ItemPlace.Waiting => Resources.WaitingForSpace, _ => Resources.Inventory })</td>
+    <td>@(this.Item.Place switch { ItemPlace.Vault => Resources.Vault, ItemPlace.Waiting => Resources.WaitingForSpace, ItemPlace.Inbox => Resources.Inbox, _ => Resources.Inventory })</td>
 </tr>
 
 @code {

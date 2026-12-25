@@ -35,6 +35,7 @@ internal class NonCachingRepositoryProvider : RepositoryProvider
         this.RegisterRepository(new GameConfigurationRepository(this._parent ?? this, this.LoggerFactory, this.ChangeListener));
 
         this.RegisterRepository(new AccountRepository(this._parent ?? this, this.LoggerFactory)); // never cache accounts, so we pass this
+        this.RegisterRepository(new InboxEntryRepository(this._parent ?? this, this.LoggerFactory)); // never cache the entries, so we pass this
         this.RegisterRepository(new LetterBodyRepository(this._parent ?? this, this.LoggerFactory)); // never cache letters, so we pass this
 
         this.RegisterMissingRepositoriesAsGeneric();

@@ -328,6 +328,59 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<IReadOnlyList<DataModel.Entities.InboxEntry>> GetUnclaimedInboxEntriesAsync(
+        Guid characterId,
+        CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using (this.RepositoryProvider.ContextStack.UseContext(this))
+        {
+            var ids = await this.Context.Set<InboxEntry>()
+                .Where(entry => entry.CharacterId == characterId && entry.ClaimedAt == null)
+                .OrderBy(entry => entry.Number)
+                .Select(entry => entry.Id)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            var entries = new List<DataModel.Entities.InboxEntry>(ids.Count);
+            var repository = this.RepositoryProvider.GetRepository<InboxEntry>();
+            foreach (var id in ids)
+            {
+                // The repository loads the items as well. An entry which was claimed in this context, but
+                // couldn't be saved yet, is still tracked with its new state, so it must be left out here.
+                if (repository is not null
+                    && await repository.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) is { ClaimedAt: null } entry)
+                {
+                    entries.Add(entry);
+                }
+            }
+
+            return entries;
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<int?> GetInboxEntryNumberAsync(string reference, CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        return await this.Context.Set<InboxEntry>()
+            .Where(entry => entry.Reference == reference)
+            .Select(entry => (int?)entry.Number)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<int> GetNextInboxNumberAsync(Guid characterId, CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        var last = await this.Context.Set<InboxEntry>()
+            .Where(entry => entry.CharacterId == characterId)
+            .MaxAsync(entry => (int?)entry.Number, cancellationToken)
+            .ConfigureAwait(false);
+        return (last ?? 0) + 1;
+    }
+
+    /// <inheritdoc />
     public async ValueTask<IReadOnlyList<DataModel.Entities.CashShopCoinGrant>> GetPendingCashShopCoinGrantsAsync(
         Guid accountId,
         CancellationToken cancellationToken = default)
@@ -828,13 +881,13 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
             return from account in accounts
                    where names.Contains(account.LoginName) || upperNames.Contains(account.LoginName.ToUpper())
                    from character in account.RawCharacters.DefaultIfEmpty()
-                   select new AccountCharacter(account.Id, account.LoginName, character == null ? null : character.Id, character == null ? null : character.Name, character == null ? 0 : character.Experience);
+                   select new AccountCharacter(account.Id, account.LoginName, character == null ? null : character.Id, character == null ? null : character.Name, character == null ? 0 : character.Experience, account.LanguageIsoCode);
         }
 
         return from account in accounts
                from character in account.RawCharacters
                where names.Contains(character.Name) || upperNames.Contains(character.Name.ToUpper())
-               select new AccountCharacter(account.Id, account.LoginName, character.Id, character.Name, character.Experience);
+               select new AccountCharacter(account.Id, account.LoginName, character.Id, character.Name, character.Experience, account.LanguageIsoCode);
     }
 
     /// <summary>

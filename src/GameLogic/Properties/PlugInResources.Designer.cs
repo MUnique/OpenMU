@@ -9223,6 +9223,42 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Claim chat command.
+        /// </summary>
+        public static string ClaimChatCommandPlugIn_Name {
+            get {
+                return ResourceManager.GetString("ClaimChatCommandPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the chat command '/claim'. Lists the gifts in the inbox of the character and moves them to the inventory. When it's deactivated, the compensation page doesn't put gifts into inboxes..
+        /// </summary>
+        public static string ClaimChatCommandPlugIn_Description {
+            get {
+                return ResourceManager.GetString("ClaimChatCommandPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Listed gifts.
+        /// </summary>
+        public static string ClaimCommandConfiguration_EntriesListed_Name {
+            get {
+                return ResourceManager.GetString("ClaimCommandConfiguration_EntriesListed_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The number of gifts in the inbox which are listed, one per message..
+        /// </summary>
+        public static string ClaimCommandConfiguration_EntriesListed_Description {
+            get {
+                return ResourceManager.GetString("ClaimCommandConfiguration_EntriesListed_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Named items.
         /// </summary>
         public static string WaitingItemsCommandConfiguration_ItemsNamed_Name {

@@ -192,6 +192,29 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<IReadOnlyList<DataModel.Entities.InboxEntry>> GetUnclaimedInboxEntriesAsync(
+        Guid characterId,
+        CancellationToken cancellationToken = default)
+    {
+        var entries = await this.Provider.GetRepository<InboxEntry>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        return entries.Where(entry => entry.CharacterId == characterId && entry.ClaimedAt is null).OrderBy(entry => entry.Number).ToList();
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<int?> GetInboxEntryNumberAsync(string reference, CancellationToken cancellationToken = default)
+    {
+        var entries = await this.Provider.GetRepository<InboxEntry>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        return entries.FirstOrDefault(entry => entry.Reference == reference)?.Number;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<int> GetNextInboxNumberAsync(Guid characterId, CancellationToken cancellationToken = default)
+    {
+        var entries = await this.Provider.GetRepository<InboxEntry>().GetAllAsync(cancellationToken).ConfigureAwait(false);
+        return entries.Where(entry => entry.CharacterId == characterId).Select(entry => entry.Number).DefaultIfEmpty().Max() + 1;
+    }
+
+    /// <inheritdoc />
     public async ValueTask<IReadOnlyList<DataModel.Entities.CashShopCoinGrant>> GetPendingCashShopCoinGrantsAsync(
         Guid accountId,
         CancellationToken cancellationToken = default)
@@ -381,7 +404,7 @@ public class PlayerInMemoryContext : InMemoryContext, IPlayerContext
             .ToList();
 
         static AccountCharacter Create(Account account, MUnique.OpenMU.DataModel.Entities.Character? character)
-            => new(account.Id, account.LoginName, character?.GetId(), character?.Name, character?.Experience ?? 0);
+            => new(account.Id, account.LoginName, character?.GetId(), character?.Name, character?.Experience ?? 0, account.LanguageIsoCode);
     }
 
     /// <inheritdoc />

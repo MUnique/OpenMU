@@ -8,11 +8,15 @@ using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.GameLogic.Inbox;
+using MUnique.OpenMU.GameLogic.PlugIns.ChatCommands;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.InMemory;
+using MUnique.OpenMU.PlugIns;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Characters;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Compensation;
@@ -32,6 +36,8 @@ public sealed class CompensationOperationsTests
     private InMemoryCompensationRepository _deliveries = null!;
     private CompensationOperations _operations = null!;
     private IPersistenceContextProvider _editorPersistence = null!;
+    private PlugInConfiguration _claimCommand = null!;
+    private Mock<IFriendServer> _friends = null!;
     private DateTimeOffset _now;
 
     /// <summary>Creates the data of the server once.</summary>
@@ -42,6 +48,7 @@ public sealed class CompensationOperationsTests
         await new MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.DataInitialization(this._persistence, NullLoggerFactory.Instance).CreateInitialDataAsync(1, true).ConfigureAwait(false);
         using var context = this._persistence.CreateNewContext();
         this._configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).First();
+        this._claimCommand = this._configuration.PlugInConfigurations.Single(plugIn => plugIn.TypeId == typeof(ClaimChatCommandPlugIn).GUID);
     }
 
     /// <summary>Creates the operations with an empty delivery store and a started game server.</summary>
@@ -51,6 +58,8 @@ public sealed class CompensationOperationsTests
         this._login = new MUnique.OpenMU.LoginServer.LoginServer();
         this._deliveries = new InMemoryCompensationRepository();
         this._editorPersistence = this._persistence;
+        this._claimCommand.IsActive = true;
+        this._friends = new Mock<IFriendServer>();
         this._now = DateTimeOffset.UtcNow;
         var server = new Mock<IGameServer>();
         server.SetupGet(s => s.Id).Returns(1);
@@ -181,10 +190,87 @@ public sealed class CompensationOperationsTests
         Assert.That(await this.GetMoneyAsync("test1Dk").ConfigureAwait(false), Is.EqualTo(before));
     }
 
-    /// <summary>A refused gift can be repeated; an online account whose character isn't played fails without touching the saved data.</summary>
+    /// <summary>When a game server refuses the gift, or another character of the account is played, it's put into the inbox and isn't sent again.</summary>
+    [Test]
+    public async Task RefusedGiftGoesToInboxAsync()
+    {
+        var before = await this.GetMoneyAsync("test1Dl").ConfigureAwait(false);
+        await this.SetOnlineAsync("test1", "test1Dk").ConfigureAwait(false);
+        this._live.Setup(s => s.ChangeMoneyAsync(It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(new GameServerAdminResult(false, "Full"));
+        var letters = new List<LetterHeader>();
+        this._friends.Setup(f => f.ForwardLetterAsync(It.IsAny<LetterHeader>())).Callback(letters.Add);
+        var request = CreateRequest("Server crash", Zen, "test1Dk", "test1Dl");
+
+        var result = await this.SendAsync(request).ConfigureAwait(false);
+
+        Assert.That(result.Recipients.Select(r => r.Status), Is.All.EqualTo(CompensationStatus.Inbox));
+        Assert.That(await this.GetMoneyAsync("test1Dl").ConfigureAwait(false), Is.EqualTo(before));
+        foreach (var name in request.Recipients)
+        {
+            var (entry, letter, body) = await this.GetInboxEntryAsync(name, "Server crash").ConfigureAwait(false);
+            Assert.That((entry.SenderName, entry.Attachments!.Money, entry.ClaimedAt), Is.EqualTo(("Admin", 1000, (DateTime?)null)));
+            Assert.That(letter.Subject, Is.EqualTo($"#{entry.Number} Gift: Server crash"));
+            Assert.That(body.Message, Does.Contain("- 1,000 Zen").And.Contain($"Type /claim {entry.Number} in the chat to take it."));
+            Assert.That(letters.Count(l => l.Id == entry.LetterId && l.ReceiverName == name), Is.EqualTo(1));
+        }
+
+        var repeated = await this._operations.SendAsync(request, false, null, default).ConfigureAwait(false);
+        Assert.That(repeated.Recipients.Select(r => r.Status), Is.All.EqualTo(CompensationStatus.AlreadyHandled));
+        Assert.That((await this._operations.GetCampaignsAsync(default).ConfigureAwait(false)).Single().Delivered, Is.EqualTo(2));
+    }
+
+    /// <summary>An item for a full inventory of an offline character goes to the inbox with its options, even if the letter can't be forwarded.</summary>
+    [Test]
+    public async Task ItemForFullInventoryGoesToInboxAsync()
+    {
+        this._friends.Setup(f => f.ForwardLetterAsync(It.IsAny<LetterHeader>())).Throws<TimeoutException>();
+        using (var context = this._persistence.CreateNewPlayerContext(this._configuration))
+        {
+            var inventory = (await context.GetAccountByCharacterNameAsync("test4Dk").ConfigureAwait(false))!.Characters.Single(c => c.Name == "test4Dk").Inventory!;
+            var used = inventory.Items.Select(item => item.ItemSlot).ToHashSet();
+            foreach (var slot in Enumerable.Range(12, 64).Where(slot => !used.Contains((byte)slot)))
+            {
+                var filler = context.CreateNew<Item>();
+                filler.Definition = this._configuration.Items.First(item => item is { Group: 14, Number: 13 });
+                filler.ItemSlot = (byte)slot;
+                filler.Durability = 1;
+                inventory.Items.Add(filler);
+            }
+
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var gift = new CompensationGift(CompensationGiftType.Item, 0, new ItemSpecification(0, 3, 9, Skill: true, Luck: true));
+        var result = await this.SendAsync(CreateRequest("armory", gift, "test4Dk")).ConfigureAwait(false);
+
+        Assert.That(result.Recipients.Single().Status, Is.EqualTo(CompensationStatus.Inbox));
+        var (entry, _, body) = await this.GetInboxEntryAsync("test4Dk", "armory").ConfigureAwait(false);
+        var item = entry.Attachments!.Items.Single();
+        Assert.That((item.Definition!.Number, item.Level, item.HasSkill), Is.EqualTo(((short)3, (byte)9, true)));
+        Assert.That(item.ItemOptions.Single().ItemOption!.OptionType, Is.EqualTo(ItemOptionTypes.Luck));
+        Assert.That(body.Message, Does.Contain("+9").And.Contain("+Luck"));
+    }
+
+    /// <summary>When the gift is already in the inbox, although the result was unknown, a repeated delivery doesn't add it again.</summary>
+    [Test]
+    public async Task SameReferenceIsAddedOnceAsync()
+    {
+        using var context = this._persistence.CreateNewPlayerContext(this._configuration);
+        var id = (await context.GetAccountByCharacterNameAsync("test5Dk").ConfigureAwait(false))!.Characters.Single(c => c.Name == "test5Dk").Id;
+        var parcel = new InboxParcel(id, "test5Dk", null, new string('\u00fc', 90), "test:same", [], 5, System.Globalization.CultureInfo.GetCultureInfo("de"));
+        var first = await InboxSender.SendAsync(this._persistence, this._configuration, parcel).ConfigureAwait(false);
+        var second = await InboxSender.SendAsync(this._persistence, this._configuration, parcel).ConfigureAwait(false);
+        Assert.That((second!.Number, second.Letter), Is.EqualTo((first!.Number, (LetterHeader?)null)));
+        Assert.That(await context.GetUnclaimedInboxEntriesAsync(id).ConfigureAwait(false), Has.Count.EqualTo(1));
+        Assert.That(first.Letter!.Subject, Does.StartWith("#1 Geschenk: \u00fc"));
+        Assert.That(System.Text.Encoding.UTF8.GetByteCount(first.Letter.Subject!), Is.LessThanOrEqualTo(60));
+    }
+
+    /// <summary>When players can't claim gifts, a refused gift fails and can be repeated; the saved data isn't touched.</summary>
     [Test]
     public async Task RefusedGiftCanBeRepeatedAsync()
     {
+        this._claimCommand.IsActive = false;
         var before = await this.GetMoneyAsync("test1Dl").ConfigureAwait(false);
         await this.SetOnlineAsync("test1", "test1Dk").ConfigureAwait(false);
         this._live.Setup(s => s.ChangeMoneyAsync(It.IsAny<string>(), It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<CancellationToken>())).ReturnsAsync(new GameServerAdminResult(false, "Full"));
@@ -347,6 +433,15 @@ public sealed class CompensationOperationsTests
         return account!.Characters.Single(c => c.Name == characterName).Inventory!.Money;
     }
 
+    private async Task<(InboxEntry Entry, LetterHeader Letter, LetterBody Body)> GetInboxEntryAsync(string characterName, string subject)
+    {
+        using var context = this._persistence.CreateNewPlayerContext(this._configuration);
+        var character = (await context.GetAccountByCharacterNameAsync(characterName).ConfigureAwait(false))!.Characters.Single(c => c.Name == characterName);
+        var entry = (await context.GetUnclaimedInboxEntriesAsync(character.Id).ConfigureAwait(false)).Single(e => e.Subject == subject);
+        var body = (await context.GetLetterBodyByHeaderIdAsync(entry.LetterId!.Value).ConfigureAwait(false))!;
+        return (entry, body.Header!, body);
+    }
+
     private async Task<Guid> SetOnlineAsync(string loginName, string characterName)
     {
         using var context = this._persistence.CreateNewPlayerContext(this._configuration);
@@ -369,7 +464,7 @@ public sealed class CompensationOperationsTests
         var confirmations = new AdminChangeConfirmation(time.Object);
         var guard = new OfflineAccountGuard(this._login, provider.Object, NullLogger<OfflineAccountGuard>.Instance);
         var editor = new OfflineCharacterEditor(this._editorPersistence, source.Object, guard, executor, confirmations, settings);
-        var sender = new CompensationSender(provider.Object, guard, editor, new CashShopCoinService(this._persistence, source.Object));
+        var sender = new CompensationSender(provider.Object, guard, editor, new CashShopCoinService(this._persistence, source.Object), this._persistence, this._friends.Object, NullLogger<CompensationSender>.Instance);
         return new CompensationOperations(this._persistence, source.Object, provider.Object, sender, this._deliveries, executor, confirmations, settings, time.Object, NullLogger<CompensationOperations>.Instance);
     }
 }

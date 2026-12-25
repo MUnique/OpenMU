@@ -22,7 +22,7 @@ public sealed class CompensationWriteTools
     {
     }
 
-    /// <summary>Preview or send a gift to up to 1000 characters or accounts, online or offline. Nobody gets the gift of a campaign twice, so repeating a campaign only serves the missing recipients.</summary>
+    /// <summary>Preview or send a gift to up to 1000 characters or accounts, online or offline. Nobody gets the gift of a campaign twice, so repeating a campaign only serves the missing recipients. A gift which does not fit into the inventory, or whose character cannot get it now, waits in the inbox of the character until the player claims it.</summary>
     /// <param name="operations">The shared operations.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <param name="campaign">Name of the campaign, at most 100 characters.</param>
@@ -35,7 +35,7 @@ public sealed class CompensationWriteTools
     /// <param name="confirmationToken">Single-use token from the preview; expires after five minutes.</param>
     /// <returns>The safe operation result.</returns>
     [McpServerTool(Name = "compensation_send", ReadOnly = false, Destructive = true, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Preview or send a gift to up to 1000 characters or accounts, online or offline. Nobody gets the gift of a campaign twice, so repeating a campaign only serves the missing recipients.")]
+    [Description("Preview or send a gift to up to 1000 characters or accounts, online or offline. Nobody gets the gift of a campaign twice, so repeating a campaign only serves the missing recipients. A gift which does not fit into the inventory, or whose character cannot get it now, waits in the inbox of the character until the player claims it.")]
     [Authorize(Roles = "Administrator")]
     [ExposesOperation(typeof(CompensationOperations), nameof(CompensationOperations.SendAsync))]
     public static ValueTask<JsonObject> CompensationSendAsync(

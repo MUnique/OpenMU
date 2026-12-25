@@ -6802,6 +6802,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to In the inbox.
+        /// </summary>
+        public static string GiftInInbox {
+            get {
+                return ResourceManager.GetString("GiftInInbox", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ready.
         /// </summary>
         public static string GiftReady {
@@ -7059,6 +7068,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Inactive {
             get {
                 return ResourceManager.GetString("Inactive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inbox.
+        /// </summary>
+        public static string Inbox {
+            get {
+                return ResourceManager.GetString("Inbox", resourceCulture);
             }
         }
         

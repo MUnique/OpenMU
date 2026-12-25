@@ -178,6 +178,30 @@ public interface IPlayerContext : IContext
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Gets the entries of the inbox of a character which aren't completely claimed yet, with their items, ordered by their number.
+    /// </summary>
+    /// <param name="characterId">The persistent character identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The unclaimed entries of the inbox.</returns>
+    ValueTask<IReadOnlyList<InboxEntry>> GetUnclaimedInboxEntriesAsync(Guid characterId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the number of the inbox entry with the given reference, no matter if it's claimed.
+    /// </summary>
+    /// <param name="reference">The unique reference of the sender.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The number of the entry in the inbox of its character; <c>null</c>, if there is none.</returns>
+    ValueTask<int?> GetInboxEntryNumberAsync(string reference, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the number for the next entry of the inbox of a character. The numbers of claimed entries aren't used again.
+    /// </summary>
+    /// <param name="characterId">The persistent character identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The next number.</returns>
+    ValueTask<int> GetNextInboxNumberAsync(Guid characterId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Gets the grants of cash shop coins to an account which are not applied yet, ordered by the time they were granted.
     /// </summary>
     /// <param name="accountId">The persistent account identifier.</param>
