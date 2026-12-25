@@ -57,11 +57,19 @@ internal class WanderingMerchantsDataTest
         var provider = new InMemoryPersistenceContextProvider();
         var configuration = await CreateConfigurationAsync(provider, new Version075.DataInitialization(provider, new NullLoggerFactory())).ConfigureAwait(false);
 
-        Assert.That(configuration.Monsters.Any(monster => monster.Number == 248), Is.True);
-        Assert.That(configuration.Monsters.Any(monster => monster.Number == 250), Is.True);
-        Assert.That(configuration.Monsters.Any(monster => monster.Number is 229 or 568), Is.False);
-        AssertStores(configuration);
-        AssertSpawns(configuration, [(0, 248, 6, 145, Direction.SouthEast), (0, 250, 183, 137, Direction.South)]);
+        AssertOldVersionData(configuration);
+    }
+
+    /// <summary>
+    /// Tests that a new 0.95d database contains only the merchants and spawns of that version.
+    /// </summary>
+    [Test]
+    public async Task Version095dDataIsCompleteAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var configuration = await CreateConfigurationAsync(provider, new Version095d.DataInitialization(provider, new NullLoggerFactory())).ConfigureAwait(false);
+
+        AssertOldVersionData(configuration);
     }
 
     /// <summary>
@@ -179,6 +187,47 @@ internal class WanderingMerchantsDataTest
     }
 
     /// <summary>
+    /// Tests that the reset preview handles a missing store item without changing the data.
+    /// </summary>
+    [Test]
+    public async Task ResetPreviewHandlesMissingStoreItemAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        await new VersionSeasonSix.DataInitialization(provider, new NullLoggerFactory()).CreateInitialDataAsync(1, true).ConfigureAwait(false);
+        var plugInId = typeof(WanderingMerchantsPlugIn).GUID;
+        const short merchantNumber = 248;
+        byte itemSlot;
+        using (var context = provider.CreateNewContext())
+        {
+            var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            var store = configuration.Monsters.Single(monster => monster.Number == merchantNumber).MerchantStore!;
+            var missingItem = store.Items.OrderBy(item => item.ItemSlot).First();
+            itemSlot = missingItem.ItemSlot;
+            store.Items.Remove(missingItem);
+
+            var logicalKeyPrefix = $"store:{merchantNumber}:item:{itemSlot}";
+            var ownership = (await context.GetAsync<PlugInDataOwnership>().ConfigureAwait(false))
+                .Where(entry => entry.PlugInId == plugInId && entry.LogicalKey.StartsWith(logicalKeyPrefix, StringComparison.Ordinal))
+                .ToList();
+            foreach (var entry in ownership)
+            {
+                await context.DeleteAsync(entry).ConfigureAwait(false);
+            }
+
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        var service = new PlugInDataService(provider, PlugInDataSourceDiscovery.Discover());
+        var preview = await service.GetResetPreviewAsync(plugInId).ConfigureAwait(false);
+
+        Assert.That(preview, Is.Empty);
+        using var verifyContext = provider.CreateNewContext();
+        var verifyConfiguration = (await verifyContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+        var verifyStore = verifyConfiguration.Monsters.Single(monster => monster.Number == merchantNumber).MerchantStore!;
+        Assert.That(verifyStore.Items.Any(item => item.ItemSlot == itemSlot), Is.False);
+    }
+
+    /// <summary>
     /// Tests that the reset preview lists extra store items without changing the data.
     /// </summary>
     [Test]
@@ -216,6 +265,15 @@ internal class WanderingMerchantsDataTest
         await dataInitialization.CreateInitialDataAsync(1, true).ConfigureAwait(false);
         using var context = provider.CreateNewContext();
         return (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+    }
+
+    private static void AssertOldVersionData(GameConfiguration configuration)
+    {
+        Assert.That(configuration.Monsters.Any(monster => monster.Number == 248), Is.True);
+        Assert.That(configuration.Monsters.Any(monster => monster.Number == 250), Is.True);
+        Assert.That(configuration.Monsters.Any(monster => monster.Number is 229 or 568), Is.False);
+        AssertStores(configuration);
+        AssertSpawns(configuration, [(0, 248, 6, 145, Direction.SouthEast), (0, 250, 183, 137, Direction.South)]);
     }
 
     private static void AssertStores(GameConfiguration configuration)

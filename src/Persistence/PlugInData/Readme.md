@@ -13,8 +13,11 @@ adoption, reset and the admin panel.
   or lose no longer defined rows by installing again. Install never
   overwrites values of existing rows; reset does. A changed default value on
   an existing row therefore needs a reset or a versioned data source.
-* `IsApplicable` limits the data to the configurations it belongs to, for
-  example a game version with a specific map.
+* `IsApplicable` limits the data to the configurations it belongs to. Check
+  `PlugInDataContext.InitializationKey` for the game version instead of
+  inferring it from mutable configuration rows such as maps or monsters. The
+  scope exposes the same resolved key to `DefineAsync` for data which only
+  exists in some of the supported versions.
 * `DependsOn` lists the plug-in IDs whose data must exist before this data.
   A missing dependency data source is an error.
 * `DefineAsync` uses the scope to ensure each owned row. Every owned row

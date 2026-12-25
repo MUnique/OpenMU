@@ -4,7 +4,6 @@
 
 namespace MUnique.OpenMU.Persistence.Initialization.PlugIns;
 
-using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.PlugIns.ItemRegistration;
 
@@ -14,8 +13,6 @@ using MUnique.OpenMU.GameLogic.PlugIns.ItemRegistration;
 /// </summary>
 internal sealed class ItemRegistrationDataSource : IPlugInDataSource
 {
-    private const short GoldenArcherNumber = 236;
-
     /// <inheritdoc />
     public Guid PlugInId => typeof(ItemRegistrationFeaturePlugIn).GUID;
 
@@ -23,9 +20,11 @@ internal sealed class ItemRegistrationDataSource : IPlugInDataSource
     public int DataVersion => 1;
 
     /// <inheritdoc />
-    public bool IsApplicable(GameConfiguration configuration)
+    public bool IsApplicable(PlugInDataContext context)
     {
-        return configuration.Monsters.Any(monster => monster.Number == GoldenArcherNumber);
+        // The Golden Archer NPC was introduced in version 0.94, so the feature exists in 0.95d and Season 6.
+        return context.InitializationKey == Version095d.DataInitialization.Id
+            || context.InitializationKey == VersionSeasonSix.DataInitialization.Id;
     }
 
     /// <inheritdoc />

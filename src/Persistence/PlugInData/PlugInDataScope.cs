@@ -30,6 +30,9 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     /// </summary>
     /// <param name="context">The persistence context.</param>
     /// <param name="configuration">The game configuration.</param>
+    /// <param name="initializationKey">
+    /// The key of the data initialization which defines the configuration, or <c>null</c> if it is unknown.
+    /// </param>
     /// <param name="plugInId">The identifier of the plug-in which owns the data.</param>
     /// <param name="ownershipEntries">The existing ownership entries of the plug-in.</param>
     /// <param name="reset"><c>true</c> to re-apply the defaults to existing rows.</param>
@@ -45,6 +48,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     public PlugInDataScope(
         IContext context,
         GameConfiguration configuration,
+        string? initializationKey,
         Guid plugInId,
         IReadOnlyCollection<PlugInDataOwnership> ownershipEntries,
         bool reset,
@@ -54,6 +58,7 @@ internal sealed class PlugInDataScope : IPlugInDataScope
     {
         this.Context = context;
         this.Configuration = configuration;
+        this.InitializationKey = initializationKey;
         this._plugInId = plugInId;
         this._reset = reset;
         this._preview = preview;
@@ -74,6 +79,9 @@ internal sealed class PlugInDataScope : IPlugInDataScope
 
     /// <inheritdoc />
     public GameConfiguration Configuration { get; }
+
+    /// <inheritdoc />
+    public string? InitializationKey { get; }
 
     /// <inheritdoc />
     public CancellationToken CancellationToken => this._cancellationToken;

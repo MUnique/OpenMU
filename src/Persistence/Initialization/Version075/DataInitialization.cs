@@ -32,7 +32,7 @@ public class DataInitialization : DataInitializationBase
     /// <summary>
     /// Gets the identifier, by which the initialization is selected.
     /// </summary>
-    public static string Id => "0.75";
+    public static string Id => DataInitializationKeyResolver.Version075;
 
     /// <inheritdoc />
     public override string Key => Id;

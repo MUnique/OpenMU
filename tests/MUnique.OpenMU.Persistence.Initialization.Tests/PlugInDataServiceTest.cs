@@ -999,9 +999,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1046,9 +1046,9 @@ internal class PlugInDataServiceTest
 
         public bool Applicable { get; set; }
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return this.Applicable;
         }
 
@@ -1084,9 +1084,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1127,9 +1127,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1155,9 +1155,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1190,9 +1190,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1229,9 +1229,9 @@ internal class PlugInDataServiceTest
 
         public IEnumerable<Guid> DependsOn => [Guid.Parse("6E1B9E4A-3E42-4D5D-9A42-3F1F7A8B9C11")];
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1252,9 +1252,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1283,9 +1283,9 @@ internal class PlugInDataServiceTest
 
         public IEnumerable<Guid> DependsOn => [TestPlugInId];
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 

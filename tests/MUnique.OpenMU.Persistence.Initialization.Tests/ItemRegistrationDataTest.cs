@@ -58,6 +58,31 @@ internal class ItemRegistrationDataTest
     }
 
     /// <summary>
+    /// Tests that the data source applies to 0.95d, because the Golden Archer NPC was introduced in version 0.94.
+    /// The attributes exist as core rows in that version and are adopted by the data source.
+    /// </summary>
+    [Test]
+    public async Task Version095dInstallsAndOwnsAttributesAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        await new Version095d.DataInitialization(provider, new NullLoggerFactory()).CreateInitialDataAsync(1, true).ConfigureAwait(false);
+        using var context = provider.CreateNewContext();
+        var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+        var plugInId = typeof(ItemRegistrationFeaturePlugIn).GUID;
+
+        Assert.That(configuration.Monsters.Any(monster => monster.Number == 236), Is.True);
+        AssertAttributes(configuration);
+        Assert.That(
+            (await context.GetAsync<PlugInDataInstallation>().ConfigureAwait(false)).Any(installation => installation.PlugInId == plugInId),
+            Is.True);
+        var ownedRows = (await context.GetAsync<PlugInDataOwnership>().ConfigureAwait(false))
+            .Where(entry => entry.PlugInId == plugInId)
+            .ToList();
+        Assert.That(ownedRows, Has.Count.EqualTo(2));
+        Assert.That(ownedRows.All(entry => entry.IsAdopted), Is.True);
+    }
+
+    /// <summary>
     /// Tests that resetting restores the default texts and keeps the fixed IDs.
     /// </summary>
     [Test]

@@ -27,8 +27,6 @@ internal sealed class LuckyCoinDataSource : IPlugInDataSource
     /// </summary>
     internal const short ItemNumber = 100;
 
-    private const short DelgadoNumber = 478;
-
     /// <inheritdoc />
     public Guid PlugInId => typeof(LuckyCoinFeaturePlugIn).GUID;
 
@@ -36,25 +34,26 @@ internal sealed class LuckyCoinDataSource : IPlugInDataSource
     public int DataVersion => 1;
 
     /// <inheritdoc />
-    public bool IsApplicable(GameConfiguration configuration)
+    public bool IsApplicable(PlugInDataContext context)
     {
-        return configuration.Monsters.Any(monster => monster.Number == DelgadoNumber);
+        return context.InitializationKey == VersionSeasonSix.DataInitialization.Id;
     }
 
     /// <inheritdoc />
     public ValueTask DefineAsync(IPlugInDataScope scope)
     {
+        var configuration = scope.Configuration;
         PlugInDataDefaults.EnsureAttribute(scope, Stats.RegisteredLuckyCoins);
         PlugInDataDefaults.EnsureItem(
             scope,
             ItemGroup,
             ItemNumber,
             $"item:{ItemGroup}:{ItemNumber}",
-            ApplyItemDefaults);
+            created => ApplyItemDefaults(configuration, created));
         return default;
     }
 
-    private static void ApplyItemDefaults(ItemDefinition item)
+    private static void ApplyItemDefaults(GameConfiguration configuration, ItemDefinition item)
     {
         item.Group = ItemGroup;
         item.Number = ItemNumber;
@@ -63,5 +62,7 @@ internal sealed class LuckyCoinDataSource : IPlugInDataSource
         item.Durability = 255;
         item.Width = 1;
         item.Height = 1;
+        item.StatProfile = configuration.ItemStatProfiles.FirstOrDefault(profile => profile.Name == ItemStatProfile.DefaultName)
+            ?? throw new InvalidOperationException("The default item stat profile is missing. Initialize the item stat profiles before the plug-in data.");
     }
 }

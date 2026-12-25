@@ -73,7 +73,6 @@ internal sealed class WanderingMerchantsDataSource : IPlugInDataSource
     [
         new(LorenciaMapNumber, MartinNumber, 6, 145, Direction.SouthEast),
         new(LorenciaMapNumber, HaroldNumber, 183, 137, Direction.South),
-        new(CrywolfMapNumber, MartinNumber, 99, 40, Direction.SouthEast),
     ];
 
     private static readonly SpawnDefinition[] SeasonSixSpawns =
@@ -84,6 +83,7 @@ internal sealed class WanderingMerchantsDataSource : IPlugInDataSource
         new(DeviasMapNumber, ZyroNumber, 225, 52, Direction.South),
         new(AtlansMapNumber, MarlonNumber, 17, 25, Direction.South),
         new(NoriaMapNumber, MarlonNumber, 169, 88, Direction.SouthEast),
+        new(CrywolfMapNumber, MartinNumber, 99, 40, Direction.SouthEast),
         new(ElvenlandMapNumber, ZyroNumber, 55, 199, Direction.South),
     ];
 
@@ -94,20 +94,33 @@ internal sealed class WanderingMerchantsDataSource : IPlugInDataSource
     public int DataVersion => 1;
 
     /// <inheritdoc />
-    public bool IsApplicable(GameConfiguration configuration)
+    public bool IsApplicable(PlugInDataContext context)
     {
-        return configuration.Maps.Any(map => map.Number == LorenciaMapNumber);
+        return context.InitializationKey == Version075.DataInitialization.Id
+            || context.InitializationKey == Version095d.DataInitialization.Id
+            || context.InitializationKey == VersionSeasonSix.DataInitialization.Id;
     }
 
     /// <inheritdoc />
     public async ValueTask DefineAsync(IPlugInDataScope scope)
     {
         var configuration = scope.Configuration;
-        var isSeasonSix = await PlugInDataVersion.IsInitializationAsync(scope, VersionSeasonSix.DataInitialization.Id).ConfigureAwait(false);
-        var martin = EnsureMerchant(scope, MartinNumber, () => LocalizedString.FromResource(() => MerchantNames.WanderingMerchantMartin));
-        var harold = EnsureMerchant(scope, HaroldNumber, () => LocalizedString.FromResource(() => MerchantNames.WanderingMerchantHarold));
-        await EnsureStoreAsync(scope, martin).ConfigureAwait(false);
-        await EnsureStoreAsync(scope, harold).ConfigureAwait(false);
+        var martinStore = await EnsureStoreAsync(scope, MartinNumber).ConfigureAwait(false);
+        var haroldStore = await EnsureStoreAsync(scope, HaroldNumber).ConfigureAwait(false);
+        var martin = PlugInDataDefaults.EnsureNpc(
+            scope,
+            MartinNumber,
+            () => LocalizedString.FromResource(() => MerchantNames.WanderingMerchantMartin),
+            NpcWindow.Merchant,
+            GameVersion.Version075,
+            martinStore);
+        var harold = PlugInDataDefaults.EnsureNpc(
+            scope,
+            HaroldNumber,
+            () => LocalizedString.FromResource(() => MerchantNames.WanderingMerchantHarold),
+            NpcWindow.Merchant,
+            GameVersion.Version075,
+            haroldStore);
 
         var merchants = new Dictionary<short, MonsterDefinition>
         {
@@ -115,50 +128,25 @@ internal sealed class WanderingMerchantsDataSource : IPlugInDataSource
             [HaroldNumber] = harold,
         };
         EnsureSpawns(scope, configuration, merchants, CommonSpawns);
-        if (!isSeasonSix)
+        if (scope.InitializationKey == VersionSeasonSix.DataInitialization.Id)
         {
-            return;
+            merchants[ZyroNumber] = PlugInDataDefaults.EnsureNpc(
+                scope,
+                ZyroNumber,
+                () => LocalizedString.FromResource(() => MonsterNames.WanderingMerchantZyro),
+                NpcWindow.NpcDialog);
+            EnsureSpawns(scope, configuration, merchants, SeasonSixSpawns);
         }
-
-        merchants[ZyroNumber] = EnsureMerchant(
-            scope,
-            ZyroNumber,
-            () => LocalizedString.FromResource(() => MonsterNames.WanderingMerchantZyro),
-            NpcWindow.NpcDialog);
-        EnsureSpawns(scope, configuration, merchants, SeasonSixSpawns);
     }
 
-    private static MonsterDefinition EnsureMerchant(
-        IPlugInDataScope scope,
-        short number,
-        Func<LocalizedString> nameFactory,
-        NpcWindow npcWindow = NpcWindow.Merchant)
-    {
-        return scope.EnsureIn(
-            scope.Configuration.Monsters,
-            $"monster:{number}",
-            existing => existing.Number == number,
-            created =>
-            {
-                created.Number = number;
-                created.Designation = nameFactory();
-                created.NpcWindow = npcWindow;
-                created.ObjectKind = NpcObjectKind.PassiveNpc;
-            });
-    }
-
-    private static async ValueTask EnsureStoreAsync(IPlugInDataScope scope, MonsterDefinition merchant)
+    private static async ValueTask<ItemStorage> EnsureStoreAsync(IPlugInDataScope scope, short merchantNumber)
     {
         var store = await scope.EnsureAsync<ItemStorage>(
-            $"store:{merchant.Number}",
-            configuration => configuration.Monsters.FirstOrDefault(monster => monster.Number == merchant.Number)?.MerchantStore,
+            $"store:{merchantNumber}",
+            configuration => configuration.Monsters.FirstOrDefault(monster => monster.Number == merchantNumber)?.MerchantStore,
             _ => { }).ConfigureAwait(false);
-        if (!scope.IsPreview)
-        {
-            merchant.MerchantStore = store;
-        }
-
-        EnsureStoreItems(scope, store, merchant.Number);
+        EnsureStoreItems(scope, store, merchantNumber);
+        return store;
     }
 
     private static void EnsureStoreItems(IPlugInDataScope scope, ItemStorage store, short merchantNumber)
@@ -172,7 +160,7 @@ internal sealed class WanderingMerchantsDataSource : IPlugInDataSource
                 $"store:{merchantNumber}:item:{storeItem.Slot}",
                 existing => existing.ItemSlot == storeItem.Slot,
                 created => ApplyStoreItemDefaults(created, definition, storeItem));
-            EnsureStoreItemOptions(scope, item, merchantNumber, storeItem.Slot);
+            EnsureStoreItemOptions(scope, item, definition, merchantNumber, storeItem.Slot);
         }
     }
 
@@ -193,11 +181,20 @@ internal sealed class WanderingMerchantsDataSource : IPlugInDataSource
         item.HasSkill = false;
     }
 
-    private static void EnsureStoreItemOptions(IPlugInDataScope scope, Item item, short merchantNumber, byte slot)
+    private static void EnsureStoreItemOptions(
+        IPlugInDataScope scope,
+        Item item,
+        ItemDefinition definition,
+        short merchantNumber,
+        byte slot)
     {
-        var options = item.Definition!.PossibleItemOptions.SelectMany(group => group.PossibleOptions).ToList();
-        var option = options.First(candidate => candidate.OptionType == ItemOptionTypes.Option);
-        var luck = options.First(candidate => candidate.OptionType == ItemOptionTypes.Luck);
+        var options = definition.PossibleItemOptions.SelectMany(group => group.PossibleOptions).ToList();
+        var option = options.FirstOrDefault(candidate => candidate.OptionType == ItemOptionTypes.Option)
+            ?? throw new InvalidOperationException(
+                $"The item definition {definition.Group}/{definition.Number} for the wandering merchant store has no option.");
+        var luck = options.FirstOrDefault(candidate => candidate.OptionType == ItemOptionTypes.Luck)
+            ?? throw new InvalidOperationException(
+                $"The item definition {definition.Group}/{definition.Number} for the wandering merchant store has no luck option.");
         scope.EnsureIn(
             item.ItemOptions,
             $"store:{merchantNumber}:item:{slot}:option",
@@ -223,34 +220,19 @@ internal sealed class WanderingMerchantsDataSource : IPlugInDataSource
         foreach (var spawnDefinition in spawnDefinitions)
         {
             scope.CancellationToken.ThrowIfCancellationRequested();
-            var map = configuration.Maps.FirstOrDefault(map => map.Number == spawnDefinition.MapNumber);
             var npc = ownedMerchants.GetValueOrDefault(spawnDefinition.NpcNumber)
-                ?? configuration.Monsters.FirstOrDefault(monster => monster.Number == spawnDefinition.NpcNumber);
-            if (map is null || npc is null)
-            {
-                continue;
-            }
-
-            scope.EnsureIn(
-                map.MonsterSpawns,
-                $"spawn:{spawnDefinition.MapNumber}:{spawnDefinition.NpcNumber}",
-                existing => existing.MonsterDefinition?.Number == spawnDefinition.NpcNumber,
-                created => ApplySpawnDefaults(created, map, npc, spawnDefinition));
+                ?? configuration.Monsters.FirstOrDefault(monster => monster.Number == spawnDefinition.NpcNumber)
+                ?? throw new InvalidOperationException(
+                    $"The monster definition {spawnDefinition.NpcNumber} for the wandering merchant spawn is missing. Initialize the monsters before the plug-in data.");
+            PlugInDataDefaults.EnsureSpawn(
+                scope,
+                spawnDefinition.MapNumber,
+                npc,
+                spawnDefinition.X,
+                spawnDefinition.Y,
+                spawnDefinition.Direction,
+                SpawnTrigger.Wandering);
         }
-    }
-
-    private static void ApplySpawnDefaults(MonsterSpawnArea spawn, GameMapDefinition map, MonsterDefinition npc, SpawnDefinition spawnDefinition)
-    {
-        spawn.GameMap = map;
-        spawn.MonsterDefinition = npc;
-        spawn.Quantity = 1;
-        spawn.Direction = spawnDefinition.Direction;
-        spawn.SpawnTrigger = SpawnTrigger.Wandering;
-        spawn.X1 = spawnDefinition.X;
-        spawn.X2 = spawnDefinition.X;
-        spawn.Y1 = spawnDefinition.Y;
-        spawn.Y2 = spawnDefinition.Y;
-        spawn.WaveNumber = 0;
     }
 
     private sealed record StoreItemDefinition(byte Slot, ItemGroups Group, byte Number, byte Level);

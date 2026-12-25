@@ -56,9 +56,9 @@ internal sealed class GensDataSource : IPlugInDataSource
     public int DataVersion => 1;
 
     /// <inheritdoc />
-    public bool IsApplicable(GameConfiguration configuration)
+    public bool IsApplicable(PlugInDataContext context)
     {
-        return configuration.Maps.Any(map => map.Number == VersionSeasonSix.Maps.Vulcanus.Number);
+        return context.InitializationKey == VersionSeasonSix.DataInitialization.Id;
     }
 
     /// <inheritdoc />
@@ -72,10 +72,20 @@ internal sealed class GensDataSource : IPlugInDataSource
             EnsureCase(scope, jewelleryCase, possibleJewels);
         }
 
-        var duprian = EnsureNpc(scope, DuprianNumber, () => LocalizedString.FromResource(() => MonsterNames.GensDuprian));
-        var vanert = EnsureNpc(scope, VanertNumber, () => LocalizedString.FromResource(() => MonsterNames.GensVanert));
-        EnsureSpawn(scope, configuration, LorenciaMapNumber, duprian, 144, 127, Direction.South);
-        EnsureSpawn(scope, configuration, NoriaMapNumber, vanert, 167, 100, Direction.South);
+        var duprian = PlugInDataDefaults.EnsureNpc(
+            scope,
+            DuprianNumber,
+            () => LocalizedString.FromResource(() => MonsterNames.GensDuprian),
+            NpcWindow.NpcDialog,
+            GameVersion.Season5Episode2);
+        var vanert = PlugInDataDefaults.EnsureNpc(
+            scope,
+            VanertNumber,
+            () => LocalizedString.FromResource(() => MonsterNames.GensVanert),
+            NpcWindow.NpcDialog,
+            GameVersion.Season5Episode2);
+        PlugInDataDefaults.EnsureSpawn(scope, LorenciaMapNumber, duprian, 144, 127, Direction.South, SpawnTrigger.Automatic);
+        PlugInDataDefaults.EnsureSpawn(scope, NoriaMapNumber, vanert, 167, 100, Direction.South, SpawnTrigger.Automatic);
         return default;
     }
 
@@ -86,16 +96,13 @@ internal sealed class GensDataSource : IPlugInDataSource
             ItemGroup,
             jewelleryCase.Number,
             $"item:{ItemGroup}:{jewelleryCase.Number}",
-            created => ApplyCaseDefaults(created, jewelleryCase));
+            created => ApplyCaseDefaults(scope.Configuration, created, jewelleryCase));
 
-        if (possibleJewels.Count > 0)
-        {
-            scope.EnsureIn(
-                item.DropItems,
-                $"item:{ItemGroup}:{jewelleryCase.Number}:drop:jewels",
-                existing => existing.ItemType == SpecialItemType.RandomItem,
-                created => ApplyJewelsDefaults(created, jewelleryCase, possibleJewels));
-        }
+        scope.EnsureIn(
+            item.DropItems,
+            $"item:{ItemGroup}:{jewelleryCase.Number}:drop:jewels",
+            existing => existing.ItemType == SpecialItemType.RandomItem,
+            created => ApplyJewelsDefaults(created, jewelleryCase, possibleJewels));
 
         scope.EnsureIn(
             item.DropItems,
@@ -104,7 +111,7 @@ internal sealed class GensDataSource : IPlugInDataSource
             created => ApplyMoneyDefaults(created, jewelleryCase));
     }
 
-    private static void ApplyCaseDefaults(ItemDefinition item, JewelleryCase jewelleryCase)
+    private static void ApplyCaseDefaults(GameConfiguration configuration, ItemDefinition item, JewelleryCase jewelleryCase)
     {
         item.Group = ItemGroup;
         item.Number = jewelleryCase.Number;
@@ -113,6 +120,9 @@ internal sealed class GensDataSource : IPlugInDataSource
         item.Height = 1;
         item.Durability = 1;
         item.DropsFromMonsters = false;
+        item.IntroducedIn = GameVersion.Season5Episode2;
+        item.StatProfile = configuration.ItemStatProfiles.FirstOrDefault(profile => profile.Name == ItemStatProfile.DefaultName)
+            ?? throw new InvalidOperationException("The default item stat profile is missing. Initialize the item stat profiles before the plug-in data.");
     }
 
     private static void ApplyJewelsDefaults(
@@ -142,58 +152,10 @@ internal sealed class GensDataSource : IPlugInDataSource
     private static IReadOnlyList<ItemDefinition> GetPossibleJewels(GameConfiguration configuration)
     {
         return JewelIdentifiers
-            .Select(identifier => configuration.Items.FirstOrDefault(item => item.Group == identifier.Group && item.Number == identifier.Number))
-            .OfType<ItemDefinition>()
+            .Select(identifier => configuration.Items.FirstOrDefault(item => item.Group == identifier.Group && item.Number == identifier.Number)
+                ?? throw new InvalidOperationException(
+                    $"The jewel item definition {identifier.Group}/{identifier.Number} for the gens reward cases is missing. Initialize the items before the plug-in data."))
             .ToList();
-    }
-
-    private static MonsterDefinition EnsureNpc(IPlugInDataScope scope, short number, Func<LocalizedString> nameFactory)
-    {
-        return scope.EnsureIn(
-            scope.Configuration.Monsters,
-            $"monster:{number}",
-            existing => existing.Number == number,
-            created =>
-            {
-                created.Number = number;
-                created.Designation = nameFactory();
-                created.NpcWindow = NpcWindow.NpcDialog;
-                created.ObjectKind = NpcObjectKind.PassiveNpc;
-            });
-    }
-
-    private static void EnsureSpawn(
-        IPlugInDataScope scope,
-        GameConfiguration configuration,
-        byte mapNumber,
-        MonsterDefinition npc,
-        byte x,
-        byte y,
-        Direction direction)
-    {
-        var map = configuration.Maps.FirstOrDefault(map => map.Number == mapNumber);
-        if (map is null)
-        {
-            return;
-        }
-
-        scope.EnsureIn(
-            map.MonsterSpawns,
-            $"spawn:{mapNumber}:{npc.Number}",
-            existing => existing.MonsterDefinition?.Number == npc.Number,
-            created =>
-            {
-                created.GameMap = map;
-                created.MonsterDefinition = npc;
-                created.Quantity = 1;
-                created.Direction = direction;
-                created.SpawnTrigger = SpawnTrigger.Automatic;
-                created.X1 = x;
-                created.X2 = x;
-                created.Y1 = y;
-                created.Y2 = y;
-                created.WaveNumber = 0;
-            });
     }
 
     private sealed record JewelleryCase(

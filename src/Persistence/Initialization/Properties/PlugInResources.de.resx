@@ -402,7 +402,7 @@
     <value>Korrekturen der Spawnpunkte</value>
   </data>
   <data name="SpawnFixesUpdatePlugIn_Description" xml:space="preserve">
-    <value>Diese Aktualisierung korrigiert die Spawnpunkte von NPCs. 1) Die Crywolf-Statuen werden korrigiert. 2) Wanderhändler und Marlon. 3) Spawn-Auslöser in Chaos Castle 1</value>
+    <value>Diese Aktualisierung korrigiert die Spawn-Auslöser vorhandener NPC-Spawns. 1) Crywolf-Statuen. 2) Wanderhändler und Marlon. 3) Spawn-Auslöser in Chaos Castle 1</value>
   </data>
   <data name="FixJeweleryPetsDamageCalcsPlugInSeason6_Name" xml:space="preserve">
     <value>Korrektur der Schadensberechnungen von Schmuck und Haustieren</value>

@@ -7,10 +7,12 @@ namespace MUnique.OpenMU.Persistence.Initialization.PlugIns;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
+using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.Initialization.Items;
 
 /// <summary>
-/// Shared helpers for data sources which ensure item definitions and attribute definitions.
+/// Shared helpers for data sources which ensure configuration rows.
 /// </summary>
 internal static class PlugInDataDefaults
 {
@@ -64,6 +66,90 @@ internal static class PlugInDataDefaults
             {
                 created.Designation = prototype.Designation;
                 created.Description = prototype.Description;
+            });
+    }
+
+    /// <summary>
+    /// Ensures a passive NPC definition.
+    /// </summary>
+    /// <param name="scope">The scope.</param>
+    /// <param name="number">The monster number.</param>
+    /// <param name="nameFactory">Creates the default designation.</param>
+    /// <param name="npcWindow">The default NPC window.</param>
+    /// <param name="introducedIn">The game version which introduced the NPC, if it is known.</param>
+    /// <param name="merchantStore">The default store of a merchant.</param>
+    /// <returns>The ensured monster definition.</returns>
+    internal static MonsterDefinition EnsureNpc(
+        IPlugInDataScope scope,
+        short number,
+        Func<LocalizedString> nameFactory,
+        NpcWindow npcWindow,
+        GameVersion? introducedIn = null,
+        ItemStorage? merchantStore = null)
+    {
+        return scope.EnsureIn(
+            scope.Configuration.Monsters,
+            $"monster:{number}",
+            existing => existing.Number == number,
+            created =>
+            {
+                created.Number = number;
+                created.Designation = nameFactory();
+                created.NpcWindow = npcWindow;
+                created.ObjectKind = NpcObjectKind.PassiveNpc;
+                if (introducedIn is { } version)
+                {
+                    created.IntroducedIn = version;
+                }
+
+                if (merchantStore is not null)
+                {
+                    created.MerchantStore = merchantStore;
+                }
+            });
+    }
+
+    /// <summary>
+    /// Ensures a monster spawn on the specified map.
+    /// </summary>
+    /// <param name="scope">The scope.</param>
+    /// <param name="mapNumber">The map number.</param>
+    /// <param name="npc">The spawned monster definition.</param>
+    /// <param name="x">The spawn x coordinate.</param>
+    /// <param name="y">The spawn y coordinate.</param>
+    /// <param name="direction">The spawn direction.</param>
+    /// <param name="spawnTrigger">The spawn trigger.</param>
+    /// <param name="logicalKey">An optional logical key; defaults to the map and monster number.</param>
+    /// <returns>The ensured spawn area.</returns>
+    internal static MonsterSpawnArea EnsureSpawn(
+        IPlugInDataScope scope,
+        byte mapNumber,
+        MonsterDefinition npc,
+        byte x,
+        byte y,
+        Direction direction,
+        SpawnTrigger spawnTrigger,
+        string? logicalKey = null)
+    {
+        var map = scope.Configuration.Maps.FirstOrDefault(map => map.Number == mapNumber)
+            ?? throw new InvalidOperationException(
+                $"The map {mapNumber} for the spawn of monster {npc.Number} is missing. Initialize the maps before the plug-in data.");
+        return scope.EnsureIn(
+            map.MonsterSpawns,
+            logicalKey ?? $"spawn:{mapNumber}:{npc.Number}",
+            existing => existing.MonsterDefinition?.Number == npc.Number,
+            created =>
+            {
+                created.GameMap = map;
+                created.MonsterDefinition = npc;
+                created.Quantity = 1;
+                created.Direction = direction;
+                created.SpawnTrigger = spawnTrigger;
+                created.X1 = x;
+                created.X2 = x;
+                created.Y1 = y;
+                created.Y2 = y;
+                created.WaveNumber = 0;
             });
     }
 }

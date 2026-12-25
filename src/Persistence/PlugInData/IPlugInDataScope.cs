@@ -29,6 +29,12 @@ public interface IPlugInDataScope
     GameConfiguration Configuration { get; }
 
     /// <summary>
+    /// Gets the key of the data initialization which defines the configuration, or <c>null</c> if it could not be
+    /// determined.
+    /// </summary>
+    string? InitializationKey { get; }
+
+    /// <summary>
     /// Gets the cancellation token of the current operation.
     /// </summary>
     CancellationToken CancellationToken { get; }

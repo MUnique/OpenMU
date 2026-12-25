@@ -180,7 +180,7 @@
   <data name="FixWarriorMorningStarPlugIn_Name" xml:space="preserve"><value>修正战士套装武器</value></data>
   <data name="FixWarriorMorningStarPlugIn_Description" xml:space="preserve"><value>将战士套装武器由手斧改为流星锤。</value></data>
   <data name="SpawnFixesUpdatePlugIn_Name" xml:space="preserve"><value>修正 NPC 刷新点</value></data>
-  <data name="SpawnFixesUpdatePlugIn_Description" xml:space="preserve"><value>修正狼魂要塞石像、流浪商人及摩伦的刷新点，以及赤色要塞 1 层的刷新触发方式。</value></data>
+  <data name="SpawnFixesUpdatePlugIn_Description" xml:space="preserve"><value>修正现有 NPC 刷新点的刷新触发方式，包括狼魂要塞石像、流浪商人及摩伦，以及赤色要塞 1 层。</value></data>
   <data name="FixJeweleryPetsDamageCalcsPlugInSeason6_Name" xml:space="preserve"><value>修正首饰和宠物伤害计算</value></data>
   <data name="FixJeweleryPetsDamageCalcsPlugInSeason6_Description" xml:space="preserve"><value>修正首饰与宠物的伤害相关属性，以及首饰抗性数值。</value></data>
   <data name="RemoveDuplicateStatAttributesPlugInBase_Name" xml:space="preserve"><value>移除重复的角色属性</value></data>

@@ -85,6 +85,7 @@ public sealed class PlugInDataService
     public async ValueTask<IReadOnlyList<Guid>> InstallActiveAsync(CancellationToken cancellationToken = default)
     {
         IReadOnlyList<IPlugInDataSource> ordered;
+        string? initializationKey;
         var failedPlugInIds = new HashSet<Guid>();
         using (var context = this._contextProvider.CreateNewContext())
         {
@@ -94,12 +95,14 @@ public sealed class PlugInDataService
                 return [];
             }
 
+            var dataContext = await CreateDataContextAsync(context, configuration, cancellationToken).ConfigureAwait(false);
+            initializationKey = dataContext.InitializationKey;
             var activePlugInIds = configuration.PlugInConfigurations
                 .Where(plugInConfiguration => plugInConfiguration.IsActive)
                 .Select(plugInConfiguration => plugInConfiguration.TypeId)
                 .ToHashSet();
             var roots = this._dataSources.Values
-                .Where(dataSource => activePlugInIds.Contains(dataSource.PlugInId) && dataSource.IsApplicable(configuration))
+                .Where(dataSource => activePlugInIds.Contains(dataSource.PlugInId) && dataSource.IsApplicable(dataContext))
                 .ToList();
             if (roots.Count == 0)
             {
@@ -112,7 +115,7 @@ public sealed class PlugInDataService
                 cancellationToken.ThrowIfCancellationRequested();
                 try
                 {
-                    foreach (var dataSource in this.OrderWithDependencies([root], configuration))
+                    foreach (var dataSource in this.OrderWithDependencies([root], dataContext))
                     {
                         orderedById.TryAdd(dataSource.PlugInId, dataSource);
                     }
@@ -150,7 +153,7 @@ public sealed class PlugInDataService
 
             try
             {
-                if (await this.InstallIfOutdatedAsync(dataSource, cancellationToken).ConfigureAwait(false))
+                if (await this.InstallIfOutdatedAsync(dataSource, initializationKey, cancellationToken).ConfigureAwait(false))
                 {
                     result.Add(dataSource.PlugInId);
                 }
@@ -182,13 +185,14 @@ public sealed class PlugInDataService
 
         using var context = this._contextProvider.CreateNewContext();
         var configuration = await GetConfigurationAsync(context, cancellationToken).ConfigureAwait(false);
-        if (!dataSource.IsApplicable(configuration))
+        var dataContext = await CreateDataContextAsync(context, configuration, cancellationToken).ConfigureAwait(false);
+        if (!dataSource.IsApplicable(dataContext))
         {
             return;
         }
 
         var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
-        var ordered = this.OrderWithDependencies([dataSource], configuration);
+        var ordered = this.OrderWithDependencies([dataSource], dataContext);
         foreach (var dependency in ordered)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -198,7 +202,7 @@ public sealed class PlugInDataService
                 continue;
             }
 
-            await this.InstallInSessionAsync(context, configuration, dependency, session, cancellationToken).ConfigureAwait(false);
+            await this.InstallInSessionAsync(context, dataContext, dependency, session, cancellationToken).ConfigureAwait(false);
         }
 
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
@@ -227,13 +231,14 @@ public sealed class PlugInDataService
             throw new InvalidOperationException($"No data source is registered for plug-in {plugInId}.");
         }
 
-        if (!dataSource.IsApplicable(configuration))
+        var dataContext = await CreateDataContextAsync(context, configuration, cancellationToken).ConfigureAwait(false);
+        if (!dataSource.IsApplicable(dataContext))
         {
             return [];
         }
 
         var session = await this.LoadSessionAsync(context, cancellationToken).ConfigureAwait(false);
-        var ordered = this.OrderWithDependencies([dataSource], configuration);
+        var ordered = this.OrderWithDependencies([dataSource], dataContext);
         var result = new List<Guid>();
         foreach (var dependency in ordered)
         {
@@ -244,7 +249,7 @@ public sealed class PlugInDataService
                 continue;
             }
 
-            await this.InstallInSessionAsync(context, configuration, dependency, session, cancellationToken).ConfigureAwait(false);
+            await this.InstallInSessionAsync(context, dataContext, dependency, session, cancellationToken).ConfigureAwait(false);
             result.Add(dependency.PlugInId);
         }
 
@@ -272,7 +277,8 @@ public sealed class PlugInDataService
 
         using var context = this._contextProvider.CreateNewContext();
         var configuration = await GetConfigurationAsync(context, cancellationToken).ConfigureAwait(false);
-        if (!dataSource.IsApplicable(configuration))
+        var dataContext = await CreateDataContextAsync(context, configuration, cancellationToken).ConfigureAwait(false);
+        if (!dataSource.IsApplicable(dataContext))
         {
             return;
         }
@@ -282,6 +288,7 @@ public sealed class PlugInDataService
         var scope = new PlugInDataScope(
             context,
             configuration,
+            dataContext.InitializationKey,
             plugInId,
             ownership,
             reset: true,
@@ -357,10 +364,11 @@ public sealed class PlugInDataService
             return [];
         }
 
+        var dataContext = await CreateDataContextAsync(context, configuration, cancellationToken).ConfigureAwait(false);
         var snapshot = await this._registry.LoadAsync(context, cancellationToken).ConfigureAwait(false);
         return snapshot.Installations
             .Where(installation => this._dataSources.TryGetValue(installation.PlugInId, out var dataSource)
-                                   && dataSource.IsApplicable(configuration))
+                                   && dataSource.IsApplicable(dataContext))
             .GroupBy(installation => installation.PlugInId)
             .Select(group => group.OrderByDescending(installation => installation.InstalledAt).First())
             .OrderBy(installation => installation.Name)
@@ -433,7 +441,8 @@ public sealed class PlugInDataService
 
         using var context = this._contextProvider.CreateNewContext();
         var configuration = await GetConfigurationAsync(context, cancellationToken).ConfigureAwait(false);
-        if (!dataSource.IsApplicable(configuration))
+        var dataContext = await CreateDataContextAsync(context, configuration, cancellationToken).ConfigureAwait(false);
+        if (!dataSource.IsApplicable(dataContext))
         {
             return [];
         }
@@ -443,6 +452,7 @@ public sealed class PlugInDataService
         var scope = new PlugInDataScope(
             context,
             configuration,
+            dataContext.InitializationKey,
             plugInId,
             ownership,
             reset: true,
@@ -591,6 +601,15 @@ public sealed class PlugInDataService
             ?? throw new InvalidOperationException("No game configuration exists.");
     }
 
+    private static async ValueTask<PlugInDataContext> CreateDataContextAsync(
+        IContext context,
+        GameConfiguration configuration,
+        CancellationToken cancellationToken)
+    {
+        var initializationKey = await DataInitializationKeyResolver.TryResolveAsync(context, cancellationToken).ConfigureAwait(false);
+        return new PlugInDataContext(configuration, initializationKey);
+    }
+
     private void ThrowIfExternalAssemblyLoadFailed()
     {
         if (this._failedExternalAssemblies.Count > 0)
@@ -606,13 +625,18 @@ public sealed class PlugInDataService
     /// Used by the startup installation, which isolates failures of one data source from the other data sources.
     /// </remarks>
     /// <param name="dataSource">The data source to install.</param>
+    /// <param name="initializationKey">The resolved initialization key of the configuration.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns><c>true</c> if the data was installed; <c>false</c> if it was up to date.</returns>
-    private async ValueTask<bool> InstallIfOutdatedAsync(IPlugInDataSource dataSource, CancellationToken cancellationToken)
+    private async ValueTask<bool> InstallIfOutdatedAsync(
+        IPlugInDataSource dataSource,
+        string? initializationKey,
+        CancellationToken cancellationToken)
     {
         using var context = this._contextProvider.CreateNewContext();
         var configuration = await GetConfigurationAsync(context, cancellationToken).ConfigureAwait(false);
-        if (!dataSource.IsApplicable(configuration))
+        var dataContext = new PlugInDataContext(configuration, initializationKey);
+        if (!dataSource.IsApplicable(dataContext))
         {
             return false;
         }
@@ -631,7 +655,7 @@ public sealed class PlugInDataService
                 dataSource.PlugInId);
         }
 
-        await this.InstallInSessionAsync(context, configuration, dataSource, session, cancellationToken).ConfigureAwait(false);
+        await this.InstallInSessionAsync(context, dataContext, dataSource, session, cancellationToken).ConfigureAwait(false);
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         return true;
     }
@@ -662,7 +686,7 @@ public sealed class PlugInDataService
 
     private async ValueTask InstallInSessionAsync(
         IContext context,
-        GameConfiguration configuration,
+        PlugInDataContext dataContext,
         IPlugInDataSource dataSource,
         InstallSession session,
         CancellationToken cancellationToken)
@@ -670,7 +694,8 @@ public sealed class PlugInDataService
         var ownership = session.Ownership.Where(entry => entry.PlugInId == dataSource.PlugInId).ToList();
         var scope = new PlugInDataScope(
             context,
-            configuration,
+            dataContext.Configuration,
+            dataContext.InitializationKey,
             dataSource.PlugInId,
             ownership,
             reset: false,
@@ -678,7 +703,7 @@ public sealed class PlugInDataService
             cancellationToken: cancellationToken);
         await dataSource.DefineAsync(scope).ConfigureAwait(false);
         session.AddOwnership(scope.NewOwnershipEntries);
-        var staleCount = await this.CleanupStaleAsync(context, configuration, scope, session, cancellationToken).ConfigureAwait(false);
+        var staleCount = await this.CleanupStaleAsync(context, dataContext.Configuration, scope, session, cancellationToken).ConfigureAwait(false);
         this._registry.UpsertInstallation(context, session.Installations, dataSource, this._typeCatalog);
         this.LogReport(dataSource.PlugInId, "installed", scope, staleCount);
     }
@@ -698,7 +723,7 @@ public sealed class PlugInDataService
 
     private IReadOnlyList<IPlugInDataSource> OrderWithDependencies(
         IReadOnlyCollection<IPlugInDataSource> roots,
-        GameConfiguration configuration)
+        PlugInDataContext context)
     {
         var byId = this._dataSources;
         var result = new List<IPlugInDataSource>();
@@ -725,7 +750,7 @@ public sealed class PlugInDataService
                         $"The data source of plug-in {dataSource.PlugInId} depends on plug-in {dependency}, but no data source is registered for it.");
                 }
 
-                if (dependencyDataSource.IsApplicable(configuration))
+                if (dependencyDataSource.IsApplicable(context))
                 {
                     Visit(dependencyDataSource);
                 }
