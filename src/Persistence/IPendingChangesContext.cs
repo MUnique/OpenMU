@@ -17,6 +17,12 @@ public interface IPendingChangesContext
     IReadOnlyList<PendingChange> GetPendingChanges();
 
     /// <summary>
+    /// Handles the current changes as if they were saved, without saving them. The next changes are compared with them,
+    /// and only the next ones could still be saved, so it's only meant for contexts which are never saved.
+    /// </summary>
+    void AcceptPendingChanges();
+
+    /// <summary>
     /// Sets changed values back to the ones of the database, so that they aren't saved.
     /// </summary>
     /// <param name="keys">The keys of the values. The ones which didn't change are ignored.</param>

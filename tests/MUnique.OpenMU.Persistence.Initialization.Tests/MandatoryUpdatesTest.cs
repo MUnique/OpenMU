@@ -5,7 +5,9 @@
 namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 
 using System.Runtime.InteropServices;
+using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.Persistence.InMemory;
@@ -249,6 +251,50 @@ internal class MandatoryUpdatesTest
     }
 
     /// <summary>
+    /// An update which was only skipped isn't handled as installed when it's applied later, because it could apply just
+    /// the difference to its installed version.
+    /// </summary>
+    [Test]
+    public async Task SkippedVersionIsNotTheInstalledOneAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        var service = CreateService(provider);
+        var update = new DeltaUpdatePlugIn();
+        await service.SkipUpdateAsync(update).ConfigureAwait(false);
+        await service.OfferSkippedUpdateAsync(update).ConfigureAwait(false);
+
+        var progress = new Progress<(Guid CurrentUpdatingKey, bool IsCompleted)>();
+        await service.ApplyUpdatesAsync([update], progress).ConfigureAwait(false);
+        await service.ApplyUpdatesAsync([update], progress).ConfigureAwait(false);
+        Assert.That(update.InstalledVersions, Is.EqualTo(new int?[] { null, 2 }));
+    }
+
+    /// <summary>
+    /// The changes of a pending dependency are applied and accepted before the ones of the update,
+    /// so that the preview compares with the values after the dependency.
+    /// </summary>
+    [Test]
+    public async Task PreviewAcceptsChangesOfDependenciesAsync()
+    {
+        var steps = new List<string>();
+        var dependency = Update("dependency", 1, isMandatory: false, applied: steps);
+        var dependent = Update("dependent", 2, isMandatory: false, dependsOn: [new UpdateDependency(dependency.Key)], applied: steps);
+        var context = new Mock<IContext>();
+        context.Setup(c => c.GetAsync<GameConfiguration>(It.IsAny<CancellationToken>())).ReturnsAsync([new Mock<GameConfiguration>().Object]);
+        context.Setup(c => c.GetAsync<ConfigurationUpdate>(It.IsAny<CancellationToken>())).ReturnsAsync([]);
+        context.Setup(c => c.GetAsync<ConfigurationUpdateState>(It.IsAny<CancellationToken>())).ReturnsAsync([new ConfigurationUpdateState { InitializationKey = TestInitializationKey }]);
+        context.Setup(c => c.CreateNew<ConfigurationUpdate>(It.IsAny<object?[]>())).Returns(() => new ConfigurationUpdate());
+        var changes = context.As<IPendingChangesContext>();
+        changes.Setup(c => c.AcceptPendingChanges()).Callback(() => steps.Add("accept"));
+        changes.Setup(c => c.GetPendingChanges()).Callback(() => steps.Add("read")).Returns([]);
+        var provider = new Mock<IPersistenceContextProvider>();
+        provider.Setup(p => p.CreateNewContext()).Returns(context.Object);
+
+        await CreateService(provider.Object, dependency, dependent).PreviewUpdateAsync(dependent).ConfigureAwait(false);
+        Assert.That(steps, Is.EqualTo(new[] { "dependency", "accept", "dependent", "read" }));
+    }
+
+    /// <summary>
     /// A mandatory update can't be skipped.
     /// </summary>
     [Test]
@@ -281,6 +327,11 @@ internal class MandatoryUpdatesTest
             state.InitializationKey = TestInitializationKey;
         }
 
+        return CreateService((IPersistenceContextProvider)provider, updates);
+    }
+
+    private static DataUpdateService CreateService(IPersistenceContextProvider provider, params TestUpdatePlugIn[] updates)
+    {
         var manager = new PlugInManager(null, new NullLoggerFactory(), null, null);
         foreach (var update in updates)
         {
@@ -307,6 +358,32 @@ internal class MandatoryUpdatesTest
         using var context = provider.CreateNewContext();
         return (await context.GetAsync<ConfigurationUpdate>().ConfigureAwait(false))
             .FirstOrDefault(entry => entry.Key == key && entry.InstalledAt is not null)?.Version;
+    }
+
+    [Guid("0B4C6A0E-6A2F-4C0B-9E63-6B1B0B7D1C55")]
+    private sealed class DeltaUpdatePlugIn : UpdatePlugInBase
+    {
+        public List<int?> InstalledVersions { get; } = [];
+
+        public override string DataInitializationKey => TestInitializationKey;
+
+        public override string Name => "delta";
+
+        public override string Description => "An update which depends on its installed version.";
+
+        public override DateTime CreatedAt => new(2026, 4, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        public override bool IsMandatory => false;
+
+        public override int Version => 2;
+
+        protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration, int? installedVersion)
+        {
+            this.InstalledVersions.Add(installedVersion);
+            return ValueTask.CompletedTask;
+        }
+
+        protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration) => ValueTask.CompletedTask;
     }
 
     /// <summary>

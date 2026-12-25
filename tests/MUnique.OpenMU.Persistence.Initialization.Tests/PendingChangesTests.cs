@@ -100,6 +100,23 @@ internal class PendingChangesTests
     }
 
     /// <summary>
+    /// After accepting the changes of a dependency, only the next ones are read, compared with the accepted values.
+    /// </summary>
+    [Test]
+    public void ReadsChangesSinceAcceptedOnes()
+    {
+        this._monster.RespawnDelay = TimeSpan.FromSeconds(5);
+        this._attribute.Value = 45;
+        this._context.ChangeTracker.DetectChanges();
+        this._context.ChangeTracker.AcceptAllChanges();
+        Assert.That(this.Read(), Is.Empty);
+
+        this._monster.RespawnDelay = TimeSpan.FromSeconds(10);
+        var change = this.Read().Single();
+        Assert.That((change.Before, change.After), Is.EqualTo((TimeSpan.FromSeconds(5), TimeSpan.FromSeconds(10))));
+    }
+
+    /// <summary>
     /// A kept value isn't saved, but the others are.
     /// </summary>
     [Test]

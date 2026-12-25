@@ -103,6 +103,14 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext,
     }
 
     /// <inheritdoc />
+    public void AcceptPendingChanges()
+    {
+        using var gate = this._lock.Lock();
+        this.Context.ChangeTracker.DetectChanges();
+        this.Context.ChangeTracker.AcceptAllChanges();
+    }
+
+    /// <inheritdoc />
     public void DiscardPendingValues(IEnumerable<PendingValueKey> keys)
     {
         using var gate = this._lock.Lock();

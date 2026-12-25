@@ -132,11 +132,13 @@ public class DataUpdateService
         foreach (var dependency in ordered.Where(dependency => dependency.Key != update.Key))
         {
             await dependency.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+
+            // The changes of the update are the ones which come on top.
+            changes.AcceptPendingChanges();
         }
 
-        var changesOfDependencies = required.Count > 1 ? changes.GetPendingChanges().ToHashSet() : [];
         await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
-        return changes.GetPendingChanges().Where(change => !changesOfDependencies.Contains(change)).ToList();
+        return changes.GetPendingChanges();
 
         void AddWithDependencies(IConfigurationUpdatePlugIn current)
         {
