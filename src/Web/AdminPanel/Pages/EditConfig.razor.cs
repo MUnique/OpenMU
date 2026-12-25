@@ -8,9 +8,11 @@ using System.Globalization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Components.ItemPrices;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 using MUnique.OpenMU.Web.Shared.Components.Form;
 
@@ -54,8 +56,21 @@ public sealed partial class EditConfig : EditBase
         [nameof(AutoForm<object>.HideCollections)] = this.HideCollections,
         [nameof(AutoForm<object>.SearchTerm)] = this.SearchTerm,
         [nameof(AutoForm<object>.OnValidSubmit)] = EventCallback.Factory.Create(this, this.SaveChangesAsync),
+        [nameof(AutoForm<object>.AdditionalContent)] = this.AdditionalContent,
         [nameof(AutoForm<object>.OnReload)] = EventCallback.Factory.Create(this, this.ReloadAsync),
     };
+
+    /// <summary>
+    /// Gets further content of the form for the types which have some.
+    /// </summary>
+    private RenderFragment? AdditionalContent => this.Model is ItemPriceDefinition priceDefinition
+        ? builder =>
+        {
+            builder.OpenComponent<ItemPricePreview>(0);
+            builder.AddComponentParameter(1, nameof(ItemPricePreview.PriceDefinition), priceDefinition);
+            builder.CloseComponent();
+        }
+        : null;
 
     /// <inheritdoc />
     protected override Task<bool> PersistAsync(IContext context)

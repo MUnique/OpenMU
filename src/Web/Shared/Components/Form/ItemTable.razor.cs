@@ -133,6 +133,15 @@ public partial class ItemTable<TItem>
         this._isCollapsed = !this._isCollapsed;
     }
 
+    /// <summary>
+    /// Tells the form that the content of the collection changed, so that other components can react on it.
+    /// </summary>
+    private void OnCollectionChanged()
+    {
+        this.EditContext?.NotifyFieldChanged(this.FieldIdentifier);
+        this.StateHasChanged();
+    }
+
     private async Task OnAddClickAsync()
     {
         var parameters = new ModalParameters();
@@ -151,7 +160,7 @@ public partial class ItemTable<TItem>
             this.Value.Add(item);
         }
 
-        await this.InvokeAsync(this.StateHasChanged).ConfigureAwait(false);
+        await this.InvokeAsync(this.OnCollectionChanged).ConfigureAwait(false);
     }
 
     private async Task OnCreateClickAsync()
@@ -162,6 +171,7 @@ public partial class ItemTable<TItem>
             item = this.PersistenceContext.IsSupporting(typeof(TItem)) ? this.PersistenceContext.CreateNew<TItem>() : Activator.CreateInstance<TItem>();
             this.Value ??= new List<TItem>();
             this.Value.Add(item);
+            this.OnCollectionChanged();
             return;
         }
 
@@ -192,13 +202,14 @@ public partial class ItemTable<TItem>
             this.Value ??= new List<TItem>();
             this.Value.Add(item);
             await this.SaveAsync().ConfigureAwait(false);
-            await this.InvokeAsync(this.StateHasChanged).ConfigureAwait(false);
+            await this.InvokeAsync(this.OnCollectionChanged).ConfigureAwait(false);
         }
     }
 
     private async Task OnRemoveClickAsync(TItem item)
     {
         this.Value?.Remove(item);
+        this.OnCollectionChanged();
 
         if (this.ValueExpression?.Body is MemberExpression { Member: PropertyInfo propertyInfo }
             && propertyInfo.GetCustomAttribute<MemberOfAggregateAttribute>() is not null

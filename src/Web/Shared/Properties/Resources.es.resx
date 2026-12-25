@@ -781,4 +781,7 @@ Nivel: {2} - {3}</value>
   <data name="SpawnAreaPartlyUsable" xml:space="preserve">
     <value>Se pueden usar {0} de {1} posiciones. Las demás están bloqueadas o en la zona segura.</value>
   </data>
+  <data name="FormulaOverriddenByFixedPrices" xml:space="preserve">
+    <value>No se usa para estos niveles de objeto, porque tienen un precio fijo: {0}</value>
+  </data>
 </root>

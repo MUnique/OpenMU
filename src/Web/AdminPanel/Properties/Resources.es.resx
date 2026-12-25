@@ -4152,4 +4152,43 @@
   <data name="AppliedUpdates" xml:space="preserve">
     <value>Actualizaciones aplicadas: {0}. Reinicia el proceso del servidor para que tengan efecto.</value>
   </data>
+  <data name="PricePreview" xml:space="preserve">
+    <value>Vista previa del precio</value>
+  </data>
+  <data name="PriceClientNote" xml:space="preserve">
+    <value>El cliente del juego calcula por sí mismo los precios de la ventana del comerciante, por lo que puede seguir mostrando el precio antiguo. El servidor cobra y paga los precios de esta vista previa.</value>
+  </data>
+  <data name="PricePreviewDescription" xml:space="preserve">
+    <value>Para un objeto sin opciones y con la durabilidad completa, sin el impuesto del asedio al castillo. Se incluyen los cambios sin guardar.</value>
+  </data>
+  <data name="PricePreviewNoItems" xml:space="preserve">
+    <value>Ningún objeto usa todavía esta definición de precio.</value>
+  </data>
+  <data name="PricePreviewQuantity" xml:space="preserve">
+    <value>Cantidad</value>
+  </data>
+  <data name="PricePreviewError" xml:space="preserve">
+    <value>No se puede calcular la fórmula. Comprueba la sintaxis, los nombres de las variables y que el resultado no sea demasiado grande.</value>
+  </data>
+  <data name="PriceCharged" xml:space="preserve">
+    <value>El jugador paga</value>
+  </data>
+  <data name="PricePaid" xml:space="preserve">
+    <value>El jugador recibe al vender</value>
+  </data>
+  <data name="PriceSource" xml:space="preserve">
+    <value>Precio base de</value>
+  </data>
+  <data name="PriceSourceFixed" xml:space="preserve">
+    <value>Precio fijo</value>
+  </data>
+  <data name="PriceSourceFormula" xml:space="preserve">
+    <value>Fórmula</value>
+  </data>
+  <data name="PriceSourceAutomatic" xml:space="preserve">
+    <value>Precio de equipamiento</value>
+  </data>
+  <data name="PricePurchaseRefused" xml:space="preserve">
+    <value>Compra rechazada</value>
+  </data>
 </root>
