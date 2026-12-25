@@ -88,6 +88,31 @@ public sealed class OfflineCharacterEditor(IPersistenceContextProvider persisten
         }
     }
 
+    /// <summary>Applies a change of an offline character which is already authorized, confirmed and audited by the caller.</summary>
+    /// <param name="configuration">The game configuration.</param>
+    /// <param name="loginName">The exact login name.</param>
+    /// <param name="characterId">The identifier of the character.</param>
+    /// <param name="prepare">Validates the change. It must not change the loaded data.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    internal async ValueTask ApplyAsync(GameConfiguration configuration, string loginName, Guid characterId, Func<CharacterEdit, ValueTask<CharacterChange>> prepare, CancellationToken cancellationToken)
+        => await guard.RunReservedAsync(
+            loginName,
+            async () =>
+            {
+                using var context = persistence.CreateNewPlayerContext(configuration);
+                var account = await context.GetAccountByLoginNameAsync(loginName, cancellationToken).ConfigureAwait(false);
+                if (account?.Characters.FirstOrDefault(c => c.Id == characterId) is not { } character)
+                {
+                    throw new AdminOperationException("Character no longer exists.");
+                }
+
+                var change = await prepare(new CharacterEdit(context, configuration, account, character)).ConfigureAwait(false);
+                await change.ApplyAsync().ConfigureAwait(false);
+                await AdminChangeExecution.SaveAsync(context, cancellationToken).ConfigureAwait(false);
+                return true;
+            },
+            cancellationToken).ConfigureAwait(false);
+
     private static bool IsPrivileged(Account account)
         => account.State is not (AccountState.Normal or AccountState.Banned or AccountState.TemporarilyBanned);
 }

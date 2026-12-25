@@ -45,6 +45,21 @@ public class CharacterRankingTest
     }
 
     /// <summary>
+    /// Tests that the query of characters and accounts by their names can be translated to SQL.
+    /// </summary>
+    /// <param name="areLoginNames">If set to <c>true</c>, the names are login names.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AccountCharactersQueryIsTranslatable(bool areLoginNames)
+    {
+        using var context = new AccountContext();
+
+        var sql = PlayerContext.CreateAccountCharactersQuery(context.Set<Persistence.EntityFramework.Model.Account>(), new[] { "Hero", "Elf" }, areLoginNames).ToQueryString();
+
+        Assert.That(sql, Does.Contain(areLoginNames ? "LEFT JOIN" : "INNER JOIN").And.Contain("upper(").And.Contain("\"IsBot\"").And.Contain("\"IsTemplate\""));
+    }
+
+    /// <summary>
     /// Tests that the characters are ranked by resets, master level and level,
     /// and that bots and game masters are not ranked.
     /// </summary>

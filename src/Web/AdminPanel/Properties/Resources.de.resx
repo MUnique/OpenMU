@@ -3523,6 +3523,108 @@
   <data name="AllWarpSettings" xml:space="preserve">
     <value>Alle Einstellungen</value>
   </data>
+  <data name="Compensation" xml:space="preserve">
+    <value>Entschädigung</value>
+  </data>
+  <data name="CompensationDescription" xml:space="preserve">
+    <value>Senden Sie Zen, ein Item oder Coins an viele Spieler auf einmal, egal ob sie online sind.</value>
+  </data>
+  <data name="Campaign" xml:space="preserve">
+    <value>Kampagne</value>
+  </data>
+  <data name="Campaigns" xml:space="preserve">
+    <value>Kampagnen</value>
+  </data>
+  <data name="CampaignHint" xml:space="preserve">
+    <value>Niemand erhält das Geschenk einer Kampagne doppelt. Verwenden Sie denselben Namen, um eine Kampagne für fehlende Empfänger zu wiederholen, und einen neuen Namen für ein anderes Geschenk.</value>
+  </data>
+  <data name="Gift" xml:space="preserve">
+    <value>Geschenk</value>
+  </data>
+  <data name="AmountPerRecipient" xml:space="preserve">
+    <value>Menge pro Empfänger</value>
+  </data>
+  <data name="Recipients" xml:space="preserve">
+    <value>Empfänger</value>
+  </data>
+  <data name="Recipient" xml:space="preserve">
+    <value>Empfänger</value>
+  </data>
+  <data name="CharacterNames" xml:space="preserve">
+    <value>Charakternamen</value>
+  </data>
+  <data name="LoginNames" xml:space="preserve">
+    <value>Benutzernamen</value>
+  </data>
+  <data name="InsertOnlineCharacters" xml:space="preserve">
+    <value>Charaktere im Spiel einfügen</value>
+  </data>
+  <data name="RecipientsHint" xml:space="preserve">
+    <value>Ein Name pro Zeile, oder durch Kommas oder Leerzeichen getrennt. Zen und Items gehen in das Inventar des Charakters, Coins an sein Konto.</value>
+  </data>
+  <data name="RecipientsAccountHint" xml:space="preserve">
+    <value>Ein Name pro Zeile, oder durch Kommas oder Leerzeichen getrennt. Der Charakter im Spiel erhält das Geschenk, sonst der mit der meisten Erfahrung.</value>
+  </data>
+  <data name="CheckRecipients" xml:space="preserve">
+    <value>Empfänger prüfen</value>
+  </data>
+  <data name="SendingGifts" xml:space="preserve">
+    <value>Die Geschenke werden gesendet. Lassen Sie diese Seite geöffnet.</value>
+  </data>
+  <data name="CompensationReview" xml:space="preserve">
+    <value>Prüfung</value>
+  </data>
+  <data name="CompensationResult" xml:space="preserve">
+    <value>Ergebnis</value>
+  </data>
+  <data name="SendGiftTo" xml:space="preserve">
+    <value>{0} an {1} Empfänger senden</value>
+  </data>
+  <data name="GiftReady" xml:space="preserve">
+    <value>Bereit</value>
+  </data>
+  <data name="GiftDelivered" xml:space="preserve">
+    <value>Zugestellt</value>
+  </data>
+  <data name="GiftAlreadyHandled" xml:space="preserve">
+    <value>Bereits gesendet</value>
+  </data>
+  <data name="GiftFailed" xml:space="preserve">
+    <value>Nicht zugestellt</value>
+  </data>
+  <data name="GiftUnclear" xml:space="preserve">
+    <value>Unklar</value>
+  </data>
+  <data name="RecipientNotFound" xml:space="preserve">
+    <value>Nicht gefunden</value>
+  </data>
+  <data name="RecipientAmbiguous" xml:space="preserve">
+    <value>Mehrdeutig: Groß- und Kleinschreibung prüfen</value>
+  </data>
+  <data name="NoCampaigns" xml:space="preserve">
+    <value>Es wurde noch nichts gesendet.</value>
+  </data>
+  <data name="LastSent" xml:space="preserve">
+    <value>Zuletzt gesendet</value>
+  </data>
+  <data name="HasGift" xml:space="preserve">
+    <value>Hat das Geschenk</value>
+  </data>
+  <data name="AllowRetry" xml:space="preserve">
+    <value>Wiederholung erlauben</value>
+  </data>
+  <data name="NobodyOnline" xml:space="preserve">
+    <value>Es ist niemand im Spiel.</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Grund</value>
+  </data>
+  <data name="Zen" xml:space="preserve">
+    <value>Zen</value>
+  </data>
   <data name="DropGroupIsDeleted" xml:space="preserve">
     <value>Wird gelöscht</value>
   </data>
