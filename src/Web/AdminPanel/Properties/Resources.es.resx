@@ -4077,4 +4077,13 @@
   <data name="GlobalSearchConfigurationIncomplete" xml:space="preserve">
     <value>No se pudo buscar en la configuración del juego.</value>
   </data>
+  <data name="LeaderboardLevel" xml:space="preserve">
+    <value>Nivel</value>
+  </data>
+  <data name="LeaderboardAllLevels" xml:space="preserve">
+    <value>Todos los niveles</value>
+  </data>
+  <data name="LeaderboardLevelNumber" xml:space="preserve">
+    <value>Nivel {0}</value>
+  </data>
 </root>

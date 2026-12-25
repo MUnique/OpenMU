@@ -235,12 +235,12 @@ public class WebsiteOperationsTests
     {
         var operations = CreateOperations(WebManager(WebsitePermissions.MiniGameRanking), new InMemoryPersistenceContextProvider(), new MUnique.OpenMU.Persistence.BasicModel.GameConfiguration());
 
-        var ranking = await operations.MiniGameRankingAsync(null, 7, CancellationToken.None).ConfigureAwait(false);
+        var ranking = await operations.MiniGameRankingAsync(null, null, 7, CancellationToken.None).ConfigureAwait(false);
 
         Assert.That(ranking.MiniGameType, Is.Null);
         Assert.That(ranking.AvailableTypes, Is.Empty);
         Assert.That(ranking.Days, Is.EqualTo(7));
-        Assert.That(Assert.ThrowsAsync<AdminOperationException>(async () => await operations.MiniGameRankingAsync(null, 0, CancellationToken.None).ConfigureAwait(false))!.Kind, Is.EqualTo(AdminOperationErrorKind.InvalidInput));
+        Assert.That(Assert.ThrowsAsync<AdminOperationException>(async () => await operations.MiniGameRankingAsync(null, null, 0, CancellationToken.None).ConfigureAwait(false))!.Kind, Is.EqualTo(AdminOperationErrorKind.InvalidInput));
     }
 
     /// <summary>

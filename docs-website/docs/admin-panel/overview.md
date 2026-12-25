@@ -133,7 +133,8 @@ opened; reload the page to update them.
 
 The *Leaderboards* page ranks the characters by their results in the mini games,
 like Blood Castle, Devil Square and Chaos Castle. There is a tab for each mini
-game type, and all levels of a type (e.g. Blood Castle 1 to 8) are combined.
+game type. All levels of a type (e.g. Blood Castle 1 to 8) are combined, unless
+one of them is selected.
 
 For each character it shows the sum of the scores, the best score of a single
 game and the number of played games, ordered by the sum of the scores. The

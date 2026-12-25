@@ -7423,6 +7423,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to All levels.
+        /// </summary>
+        public static string LeaderboardAllLevels {
+            get {
+                return ResourceManager.GetString("LeaderboardAllLevels", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Best score.
         /// </summary>
         public static string LeaderboardBestScore {
@@ -7437,6 +7446,24 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string LeaderboardGames {
             get {
                 return ResourceManager.GetString("LeaderboardGames", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Level.
+        /// </summary>
+        public static string LeaderboardLevel {
+            get {
+                return ResourceManager.GetString("LeaderboardLevel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Level {0}.
+        /// </summary>
+        public static string LeaderboardLevelNumber {
+            get {
+                return ResourceManager.GetString("LeaderboardLevelNumber", resourceCulture);
             }
         }
         
