@@ -1,14 +1,17 @@
 ﻿@page "/accounts"
+@using Microsoft.AspNetCore.Components.Routing
+@using Microsoft.AspNetCore.WebUtilities
 @using MUnique.OpenMU.DataModel
 @using MUnique.OpenMU.DataModel.Entities;
 @using MUnique.OpenMU.Persistence;
 @using Resources = MUnique.OpenMU.Web.AdminPanel.Properties.Resources
 
+@implements IDisposable
+
 @inject AccountService _accountService;
+@inject NavigationManager _navigationManager;
 
 @code {
-    private string? _appliedSearch;
-
     /// <summary>
     /// Gets or sets the text for which the accounts are searched, e.g. by the global search.
     /// </summary>
@@ -16,15 +19,31 @@
     public string? Search { get; set; }
 
     /// <inheritdoc />
-    protected override void OnParametersSet()
-    {
-        // The parameters are also set when only the layout changes, which must not overwrite the input of the user.
-        if (this.Search is { } search && search != this._appliedSearch)
-        {
-            this._accountService.SearchFilter = search;
-        }
+    public void Dispose() => this._navigationManager.LocationChanged -= this.OnLocationChanged;
 
-        this._appliedSearch = this.Search;
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        this._accountService.SearchFilter = this.Search ?? this._accountService.SearchFilter;
+        this._navigationManager.LocationChanged += this.OnLocationChanged;
+    }
+
+    /// <summary>
+    /// Applies the text of the address again, even if it's the same as before, because the user could have typed another one.
+    /// It isn't done when the parameters are set, because that also happens when only the layout changes.
+    /// </summary>
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        var uri = new Uri(args.Location);
+        if (uri.AbsolutePath.EndsWith("/accounts", StringComparison.OrdinalIgnoreCase)
+            && QueryHelpers.ParseQuery(uri.Query).TryGetValue("search", out var search))
+        {
+            _ = this.InvokeAsync(() =>
+            {
+                this._accountService.SearchFilter = search.ToString();
+                this.StateHasChanged();
+            });
+        }
     }
 }
 

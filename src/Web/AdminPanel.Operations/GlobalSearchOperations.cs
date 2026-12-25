@@ -6,7 +6,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.Operations;
 
 using System.Threading;
 using MUnique.OpenMU.DataModel.Configuration;
-using MUnique.OpenMU.DataModel.Configuration.Items;
+using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.Search;
@@ -16,7 +16,9 @@ using MUnique.OpenMU.Web.AdminPanel.Operations.GlobalSearch;
 /// <param name="executor">The executor, which checks the role.</param>
 /// <param name="names">The repository of the names.</param>
 /// <param name="configurations">The data source of the configuration.</param>
-public sealed class GlobalSearchOperations(AdminOperationExecutor executor, INameSearchRepository names, IDataSource<GameConfiguration> configurations)
+/// <param name="persistence">The persistence provider.</param>
+/// <param name="itemNames">The names of the items.</param>
+public sealed class GlobalSearchOperations(AdminOperationExecutor executor, INameSearchRepository names, IDataSource<GameConfiguration> configurations, IPersistenceContextProvider persistence, ItemNameSnapshot itemNames)
 {
     /// <summary>The minimum length of the text. Shorter ones would match nearly everything.</summary>
     public static readonly int MinimumLength = 2;
@@ -54,22 +56,22 @@ public sealed class GlobalSearchOperations(AdminOperationExecutor executor, INam
         }
 
         var term = SearchText.Fold(text.Trim());
-        var configuration = await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
-        return configuration.Items
-            .Select(item => (Item: item, Position: GetPosition(item, term)))
+        var items = await itemNames.GetAsync(persistence, configurations, cancellationToken).ConfigureAwait(false);
+        return items
+            .Select(item => (Item: item, Position: GetPosition(item.Name, term)))
             .Where(match => match.Position >= 0)
             .OrderBy(match => match.Position > 0)
             .ThenBy(match => $"{match.Item.Name}", StringComparer.CurrentCultureIgnoreCase)
             .Take(Limit)
-            .Select(match => new ItemMatch(match.Item.GetId(), match.Item.Group, match.Item.Number, $"{match.Item.Name}"))
+            .Select(match => new ItemMatch(match.Item.Id, match.Item.Group, match.Item.Number, $"{match.Item.Name}"))
             .ToList();
     }
 
     private static bool IsSearchable(string text) => text.Trim().Length >= MinimumLength && text.Length <= MaximumLength;
 
-    private static int GetPosition(ItemDefinition item, string term)
+    private static int GetPosition(LocalizedString name, string term)
     {
-        var position = SearchText.Fold($"{item.Name}").IndexOf(term, StringComparison.Ordinal);
-        return position >= 0 ? position : SearchText.Fold(item.Name.ValueInNeutralLanguage).IndexOf(term, StringComparison.Ordinal);
+        var position = SearchText.Fold($"{name}").IndexOf(term, StringComparison.Ordinal);
+        return position >= 0 ? position : SearchText.Fold(name.ValueInNeutralLanguage).IndexOf(term, StringComparison.Ordinal);
     }
 }
