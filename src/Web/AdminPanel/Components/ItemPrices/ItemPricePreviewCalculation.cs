@@ -13,6 +13,12 @@ using MUnique.OpenMU.GameLogic;
 /// </summary>
 public static class ItemPricePreviewCalculation
 {
+    /// <summary>
+    /// The highest item level which the game logic supports. An item definition can be configured with a higher one,
+    /// but the durability of such an item isn't defined.
+    /// </summary>
+    private const byte HighestSupportedLevel = 15;
+
     private static readonly ItemPriceCalculator Calculator = new();
 
     /// <summary>
@@ -33,14 +39,14 @@ public static class ItemPricePreviewCalculation
         => item.PriceDefinition?.QuantityScaling == ItemPriceQuantityScaling.PerPiece ? (byte)1 : item.Durability;
 
     /// <summary>
-    /// Calculates the prices of the item without options for all of its levels.
+    /// Calculates the prices of the item without options for all of its supported levels.
     /// </summary>
     /// <param name="item">The item definition.</param>
     /// <param name="quantity">The quantity, if the item has one. See <see cref="HasQuantity"/>.</param>
     /// <returns>The prices per level.</returns>
     public static IReadOnlyList<ItemPricePreviewRow> Calculate(ItemDefinition item, byte quantity)
     {
-        return Enumerable.Range(0, item.MaximumItemLevel + 1)
+        return Enumerable.Range(0, Math.Min(item.MaximumItemLevel, HighestSupportedLevel) + 1)
             .Select(level => CalculateRow(item, (byte)level, quantity))
             .ToList();
     }

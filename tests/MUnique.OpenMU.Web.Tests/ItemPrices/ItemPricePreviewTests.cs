@@ -156,6 +156,19 @@ public class ItemPricePreviewTests
     }
 
     /// <summary>
+    /// A wearable item with a higher maximum level than supported doesn't break the page.
+    /// </summary>
+    [Test]
+    public void LimitsLevelsToSupportedOnes()
+    {
+        this.AddItem("Test item", maximumLevel: 20).ItemSlot = new BasicModel.ItemSlotType();
+
+        var page = this.RenderPage();
+
+        Assert.That(GetRows(page), Has.Length.EqualTo(16));
+    }
+
+    /// <summary>
     /// The formula field names the levels which ignore it, and the hint disappears with the last fixed price.
     /// </summary>
     [Test]
