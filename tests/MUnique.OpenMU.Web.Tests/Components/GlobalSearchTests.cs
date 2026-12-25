@@ -114,6 +114,48 @@ public class GlobalSearchTests
     }
 
     /// <summary>
+    /// The end of an older search doesn't end the newer one, which would show that nothing was found.
+    /// </summary>
+    [Test]
+    public async Task OlderSearchDoesNotEndNewerOneAsync()
+    {
+        var older = this.SetupSlowSearch();
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
+        var search = context.Render<GlobalSearch>();
+        await search.Find("input").InputAsync(new ChangeEventArgs { Value = "qqq" }).ConfigureAwait(false);
+        var focus = search.Find("input").FocusAsync(new FocusEventArgs());
+        var newer = this.SetupSlowSearch();
+        await search.Find("input").InputAsync(new ChangeEventArgs { Value = "qqqq" }).ConfigureAwait(false);
+        Assert.That(() => this._names.Invocations.Count(invocation => invocation.Arguments[0] is "qqqq"), Is.EqualTo(1).After(5000, 20));
+        this._names.Verify(n => n.SearchAsync("qqq", It.IsAny<int>(), It.Is<CancellationToken>(token => token.IsCancellationRequested)));
+        older.SetResult([]);
+        await focus.ConfigureAwait(false);
+        Assert.That(search.FindAll(".spinner-border"), Has.Count.EqualTo(1));
+        Assert.That(search.FindAll("#global-search-results"), Is.Empty);
+        newer.SetResult([]);
+        await search.WaitForStateAsync(() => search.FindAll("#global-search-results").Count == 1).ConfigureAwait(false);
+        Assert.That(search.FindAll(".spinner-border"), Is.Empty);
+    }
+
+    /// <summary>
+    /// Items which were loading when the database was initialized again are neither shown nor kept.
+    /// </summary>
+    [Test]
+    public async Task ClearedItemsAreLoadedAgainAsync()
+    {
+        await using var context = await this.CreateContextAsync(AdminPolicies.Viewer).ConfigureAwait(false);
+        var previous = await this._configurations.Object.GetOwnerAsync(Guid.Empty, default).ConfigureAwait(false);
+        var loading = new TaskCompletionSource<GameConfiguration>();
+        this._configurations.SetupSequence(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .Returns(new ValueTask<GameConfiguration>(loading.Task))
+            .ReturnsAsync(new Persistence.BasicModel.GameConfiguration());
+        var search = context.Services.GetRequiredService<GlobalSearchOperations>().FindItemsAsync("bless", default);
+        context.Services.GetRequiredService<ItemNameSnapshot>().Clear();
+        loading.SetResult(previous);
+        Assert.That(await search.ConfigureAwait(false), Is.Empty);
+    }
+
+    /// <summary>
     /// The first search loads the configuration if that wasn't done yet.
     /// </summary>
     [Test]
