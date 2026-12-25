@@ -400,7 +400,7 @@ internal sealed class Program : IDisposable
             {
                 // Snapshots and reports of the database are only possible when there is a real database.
                 builder.Services.AddSingleton<IDatabaseSnapshotService, DatabaseSnapshotService>();
-                builder.Services.AddGameDatabaseReports();
+                builder.Services.AddGameDatabaseQueries();
             }
 
             builder.Services.AddSingleton(new MUnique.OpenMU.Web.AdminPanel.Operations.AdminAuditSettings { IsDemo = args.Contains("-demo") });

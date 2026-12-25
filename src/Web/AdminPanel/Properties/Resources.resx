@@ -3898,10 +3898,28 @@
   <data name="ItemsWithIncompleteOptions" xml:space="preserve">
     <value>{0:N0} items of players have an option which doesn't exist anymore. They can't be compared with others.</value>
   </data>
+  <data name="GlobalSearchPlaceholder" xml:space="preserve">
+    <value>Search pages, accounts, characters, guilds and items...</value>
+  </data>
+  <data name="GlobalSearchNoResults" xml:space="preserve">
+    <value>Nothing found.</value>
+  </data>
+  <data name="GlobalSearchIncomplete" xml:space="preserve">
+    <value>Accounts, characters, guilds and items could not be searched.</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="Characters" xml:space="preserve">
+    <value>Characters</value>
+  </data>
   <data name="EconomyCountedAt" xml:space="preserve">
     <value>Counted on {0:g} (UTC)</value>
   </data>
   <data name="FirstItemsOf" xml:space="preserve">
     <value>The first {0:N0} of {1:N0} items are shown.</value>
+  </data>
+  <data name="GlobalSearchConfigurationIncomplete" xml:space="preserve">
+    <value>The game configuration could not be searched.</value>
   </data>
 </root>

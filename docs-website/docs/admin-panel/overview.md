@@ -77,6 +77,14 @@ example the [server-side AI bots](../server-features/bots.md).
   Setup, Updates, Captions, Users, API keys and Discord, and the *Inspect* group
   holds Log files, Log search, Logging configuration and the Network analyzer.
   Click a group to expand or collapse it.
+* **Search** (top, `Ctrl`+`K`) — finds pages, accounts, characters, guilds, item
+  definitions and configuration properties by a part of their name. Upper and
+  lower case and accents don't matter, and names which start with the text come
+  first. Choose a result with the arrow keys and `Enter`. You only get results
+  which your role can open.
+
+  ![The search finds pages, items and configuration objects](/img/admin-panel/global-search.png)
+
 * **Breadcrumb** (top) — the generic edit pages can nest deeply into the
   configuration; the breadcrumb is how you get back out.
 * **Configuration search** — a search box which finds configuration objects by

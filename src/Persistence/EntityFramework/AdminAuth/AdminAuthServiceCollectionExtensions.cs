@@ -9,6 +9,8 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.Economy;
 using MUnique.OpenMU.Persistence.EntityFramework.Economy;
+using MUnique.OpenMU.Persistence.EntityFramework.Search;
+using MUnique.OpenMU.Persistence.Search;
 
 /// <summary>
 /// Extensions to register the persistence of the admin panel users.
@@ -37,14 +39,15 @@ public static class AdminAuthServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Adds the reports which query the database of the game directly. They must not be added when the game doesn't
-    /// use this database, e.g. in the demo mode.
+    /// Adds the reports and the search which query the database of the game directly. They must not be added when the
+    /// game doesn't use this database, e.g. in the demo mode.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <returns>The same instance, to allow chaining of further calls.</returns>
-    public static IServiceCollection AddGameDatabaseReports(this IServiceCollection services)
+    public static IServiceCollection AddGameDatabaseQueries(this IServiceCollection services)
     {
         services.AddSingleton<IEconomyRepository, EconomyRepository>();
+        services.AddSingleton<INameSearchRepository, NameSearchRepository>();
         return services;
     }
 }

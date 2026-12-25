@@ -37,7 +37,7 @@ services.AddPeristenceProvider(true)
     .AddSingleton<IBackupService, BackupService>()
     .AddSingleton<IDatabaseSnapshotService, DatabaseSnapshotService>()
     .AddAdminUserRepository()
-    .AddGameDatabaseReports();
+    .AddGameDatabaseQueries();
 
 builder.AddAdminPanel();
 builder.Services.AddAdminMcp(builder.Configuration);

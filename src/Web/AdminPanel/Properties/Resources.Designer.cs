@@ -3082,6 +3082,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Characters.
+        /// </summary>
+        public static string Characters {
+            get {
+                return ResourceManager.GetString("Characters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Character tasks.
         /// </summary>
         public static string CharacterTasks {
@@ -6775,6 +6784,42 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The game configuration could not be searched.
+        /// </summary>
+        public static string GlobalSearchConfigurationIncomplete {
+            get {
+                return ResourceManager.GetString("GlobalSearchConfigurationIncomplete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Accounts, characters, guilds and items could not be searched.
+        /// </summary>
+        public static string GlobalSearchIncomplete {
+            get {
+                return ResourceManager.GetString("GlobalSearchIncomplete", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing found.
+        /// </summary>
+        public static string GlobalSearchNoResults {
+            get {
+                return ResourceManager.GetString("GlobalSearchNoResults", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search pages, accounts, characters, guilds and items..
+        /// </summary>
+        public static string GlobalSearchPlaceholder {
+            get {
+                return ResourceManager.GetString("GlobalSearchPlaceholder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Found groups: {0:N0}.
         /// </summary>
         public static string GroupsFound {
@@ -8418,6 +8463,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Options {
             get {
                 return ResourceManager.GetString("Options", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Pages.
+        /// </summary>
+        public static string Pages {
+            get {
+                return ResourceManager.GetString("Pages", resourceCulture);
             }
         }
         

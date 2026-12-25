@@ -15,6 +15,8 @@ using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework.Economy;
 using MUnique.OpenMU.Persistence.EntityFramework.Json;
+using MUnique.OpenMU.Persistence.EntityFramework.Search;
+using MUnique.OpenMU.Persistence.Search;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>Verifies the queries of the economy reports with a real database and the test accounts.</summary>
@@ -152,6 +154,40 @@ public sealed class EconomyPostgreSqlTests
         var scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 1).ConfigureAwait(false);
         Assert.That(scan.InSeveralPlaces.Select(place => (place.Id, place.CharacterName, place.Place)), Is.EqualTo(new[] { (item, "test1Dk", ItemPlace.Inventory), (item, "test2Dk", ItemPlace.Waiting) }));
         Assert.That(scan.InSeveralPlacesTotal, Is.EqualTo(1));
+    }
+
+    /// <summary>Names are found regardless of accents, and the ones which start with the text come first.</summary>
+    [Test]
+    [Order(4)]
+    public async Task FindsNamesAsync()
+    {
+        await ExecuteAsync("""UPDATE data."Character" SET "Name" = U&'\00C9lan%' WHERE "Name" = 'test4Dk'""").ConfigureAwait(false);
+        await ExecuteAsync("""INSERT INTO guild."Guild" ("Id", "Name", "Score") VALUES (gen_random_uuid(), 'MyElan', 0)""").ConfigureAwait(false);
+        var search = new NameSearchRepository();
+        var matches = await search.SearchAsync(" elAn", 5).ConfigureAwait(false);
+        Assert.That(matches.Select(match => (match.Kind, match.Name, match.AccountName)), Is.EqualTo(new[] { (NameMatchKind.Character, "\u00C9lan%", "test4"), (NameMatchKind.Guild, "MyElan", (string?)null) }));
+        Assert.That((await search.SearchAsync("n%", 5).ConfigureAwait(false)).Count, Is.EqualTo(1));
+
+        // The case of other letters doesn't depend on the locale of the database.
+        await ExecuteAsync("""UPDATE data."Character" SET "Name" = U&'\0414\0420\0410\041A' WHERE "Name" = 'test5Dk'""").ConfigureAwait(false);
+        Assert.That((await search.SearchAsync("\u0434\u0440\u0430", 5).ConfigureAwait(false)).Single().AccountName, Is.EqualTo("test5"));
+
+        // Without ICU, the names are still found, but the case of these letters could matter.
+        await ExecuteAsync("""ALTER COLLATION pg_catalog."und-x-icu" RENAME TO "hidden-icu" """).ConfigureAwait(false);
+        try
+        {
+            Assert.That((await new NameSearchRepository().SearchAsync("elan", 5).ConfigureAwait(false)).Count, Is.EqualTo(2));
+            Assert.That((await new NameSearchRepository().SearchAsync("\u0414\u0420\u0410", 5).ConfigureAwait(false)).Single().AccountName, Is.EqualTo("test5"));
+        }
+        finally
+        {
+            await ExecuteAsync("""ALTER COLLATION pg_catalog."hidden-icu" RENAME TO "und-x-icu" """).ConfigureAwait(false);
+        }
+
+        await ExecuteAsync("""UPDATE data."Account" SET "LoginName" = 'atest1' WHERE "LoginName" = 'test5'""").ConfigureAwait(false);
+        matches = await search.SearchAsync("test1", 5).ConfigureAwait(false);
+        Assert.That(matches.Where(match => match.Kind == NameMatchKind.Account).Select(match => match.Name), Is.EqualTo(new[] { "test1", "atest1" }));
+        Assert.That(matches.Count(match => match.Kind == NameMatchKind.Character), Is.InRange(1, 5));
     }
 
     /// <summary>A second sample of a day replaces the first one.</summary>
