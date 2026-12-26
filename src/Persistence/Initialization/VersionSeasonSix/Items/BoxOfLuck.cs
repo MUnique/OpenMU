@@ -44,6 +44,224 @@ internal class BoxOfLuck : InitializerBase
     }
 
     /// <summary>
+    /// Adds the drops of the Boxes of Kundun +1 to +5, which are the levels 8 to 12 of the Box of Luck.
+    /// Items which don't exist in the game configuration are left out, so that older versions can use it, too.
+    /// </summary>
+    /// <param name="box">The Box of Luck.</param>
+    internal void AddBoxesOfKundun(ItemDefinition box)
+    {
+        var boxOfKundun1 = this.Context.CreateNew<ItemDropItemGroup>();
+        boxOfKundun1.SourceItemLevel = 8;
+        boxOfKundun1.ItemType = SpecialItemType.Excellent;
+        boxOfKundun1.Chance = 0.2;
+        boxOfKundun1.Description = LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus1);
+        box.DropItems.Add(boxOfKundun1);
+        this.TryAddDropItem(boxOfKundun1, 0, 0); // Kris
+        this.TryAddDropItem(boxOfKundun1, 0, 1); // Short Sword
+        this.TryAddDropItem(boxOfKundun1, 0, 2); // Rapier
+        this.TryAddDropItem(boxOfKundun1, 0, 3); // Katana
+        this.TryAddDropItem(boxOfKundun1, 0, 4); // Sword of Assassin
+        this.TryAddDropItem(boxOfKundun1, 1, 0); // Small Axe
+        this.TryAddDropItem(boxOfKundun1, 1, 1); // Hand Axe
+        this.TryAddDropItem(boxOfKundun1, 1, 2); // Double Axe
+        this.TryAddDropItem(boxOfKundun1, 1, 3); // Tomahawk
+        this.TryAddDropItem(boxOfKundun1, 2, 0); // Mace
+        this.TryAddDropItem(boxOfKundun1, 2, 1); // Morning Star
+        this.TryAddDropItem(boxOfKundun1, 2, 2); // Flail
+        this.TryAddDropItem(boxOfKundun1, 3, 1); // Spear
+        this.TryAddDropItem(boxOfKundun1, 3, 2); // Dragon Lance
+        this.TryAddDropItem(boxOfKundun1, 3, 5); // Double Poleaxe
+        this.TryAddDropItem(boxOfKundun1, 3, 6); // Halberd
+        this.TryAddDropItem(boxOfKundun1, 3, 7); // Berdysh
+        this.TryAddDropItem(boxOfKundun1, 4, 0); // Short Bow
+        this.TryAddDropItem(boxOfKundun1, 4, 1); // Bow
+        this.TryAddDropItem(boxOfKundun1, 4, 2); // Elven Bow
+        this.TryAddDropItem(boxOfKundun1, 4, 8); // Crossbow
+        this.TryAddDropItem(boxOfKundun1, 4, 9); // Golden Crossbow
+        this.TryAddDropItem(boxOfKundun1, 5, 0); // Skull Staff
+        this.TryAddDropItem(boxOfKundun1, 5, 1); // Angelic Staff
+        this.TryAddDropItem(boxOfKundun1, 5, 2); // Serpent Staff
+        this.TryAddDropItem(boxOfKundun1, 5, 14); // Mystery Stick
+        this.TryAddDropItem(boxOfKundun1, 5, 15); // Violent Wind Stick
+        this.TryAddDropItem(boxOfKundun1, 6, 0); // Small Shield
+        this.TryAddDropItem(boxOfKundun1, 6, 1); // Horn Shield
+        this.TryAddDropItem(boxOfKundun1, 6, 2); // Kite Shield
+        this.TryAddDropItem(boxOfKundun1, 6, 3); // Elven Shield
+        this.TryAddDropItem(boxOfKundun1, 6, 4); // Buckler
+        this.AddArmorSet(boxOfKundun1, 5); // Leather Set
+        this.AddArmorSet(boxOfKundun1, 2); // Pad Set
+        this.AddArmorSet(boxOfKundun1, 10); // Vine Set
+        this.AddArmorSet(boxOfKundun1, 0); // Bronze Set
+        this.AddArmorSet(boxOfKundun1, 11); // Silk Set
+        this.AddArmorSet(boxOfKundun1, 39); // Violent Wind Set
+        this.AddArmorSet(boxOfKundun1, 40); // Red Wing Set
+        this.AddMoneyDropFallback(box, 50000, boxOfKundun1, LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus1Money));
+
+        var boxOfKundun2 = this.Context.CreateNew<ItemDropItemGroup>();
+        boxOfKundun2.SourceItemLevel = 9;
+        boxOfKundun2.ItemType = SpecialItemType.Excellent;
+        boxOfKundun2.Chance = 0.2;
+        boxOfKundun2.Description = LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus2);
+        box.DropItems.Add(boxOfKundun2);
+        this.TryAddDropItem(boxOfKundun2, 0, 5); // Blade
+        this.TryAddDropItem(boxOfKundun2, 0, 6); // Gladius
+        this.TryAddDropItem(boxOfKundun2, 0, 7); // Falchion
+        this.TryAddDropItem(boxOfKundun2, 0, 8); // Serpent Sword
+        this.TryAddDropItem(boxOfKundun2, 0, 9); // Sword of Salamander
+        this.TryAddDropItem(boxOfKundun2, 0, 10); // Light Saber
+        this.TryAddDropItem(boxOfKundun2, 1, 4); // Elven Axe
+        this.TryAddDropItem(boxOfKundun2, 1, 5); // Battle Axe
+        this.TryAddDropItem(boxOfKundun2, 1, 6); // Nikea Axe
+        this.TryAddDropItem(boxOfKundun2, 1, 7); // Larkan Axe
+        this.TryAddDropItem(boxOfKundun2, 2, 3); // Great Hammer
+        this.TryAddDropItem(boxOfKundun2, 2, 4); // Crystal Morning Star
+        this.TryAddDropItem(boxOfKundun2, 2, 8); // Battle Scepter
+        this.TryAddDropItem(boxOfKundun2, 2, 9); // Master Scepter
+        this.TryAddDropItem(boxOfKundun2, 3, 0); // Light Spear
+        this.TryAddDropItem(boxOfKundun2, 3, 3); // Giant Trident
+        this.TryAddDropItem(boxOfKundun2, 3, 4); // Serpent Spear
+        this.TryAddDropItem(boxOfKundun2, 3, 8); // Great Scythe
+        this.TryAddDropItem(boxOfKundun2, 4, 3); // Battle Bow
+        this.TryAddDropItem(boxOfKundun2, 4, 4); // Tiger Bow
+        this.TryAddDropItem(boxOfKundun2, 4, 10); // Arquebus
+        this.TryAddDropItem(boxOfKundun2, 4, 11); // Light Crossbow
+        this.TryAddDropItem(boxOfKundun2, 4, 12); // Serpent Crossbow
+        this.TryAddDropItem(boxOfKundun2, 5, 3); // Thunder Staff
+        this.TryAddDropItem(boxOfKundun2, 5, 4); // Gorgon Staff
+        this.TryAddDropItem(boxOfKundun2, 5, 16); // Red Wing Stick
+        this.TryAddDropItem(boxOfKundun2, 6, 5); // Dragon Slayer Shield
+        this.TryAddDropItem(boxOfKundun2, 6, 6); // Skull Shield
+        this.TryAddDropItem(boxOfKundun2, 6, 7); // Spiked Shield
+        this.TryAddDropItem(boxOfKundun2, 6, 8); // Tower Shield
+        this.TryAddDropItem(boxOfKundun2, 13, 8); // Ring of Ice
+        this.TryAddDropItem(boxOfKundun2, 13, 9); // Ring of Poison
+        this.TryAddDropItem(boxOfKundun2, 13, 12); // Pendant of Lighting
+        this.TryAddDropItem(boxOfKundun2, 13, 13); // Pendant of Fire
+        this.AddArmorSet(boxOfKundun2, 6); // Scale Set
+        this.AddArmorSet(boxOfKundun2, 8); // Brass Set
+        this.AddArmorSet(boxOfKundun2, 4); // Bone Set
+        this.AddArmorSet(boxOfKundun2, 7); // Sphinx Set
+        this.AddArmorSet(boxOfKundun2, 12); // Wind Set
+        this.AddArmorSet(boxOfKundun2, 13); // Spirit Set
+        this.AddArmorSet(boxOfKundun2, 25); // Light Plate Set
+        this.AddArmorSet(boxOfKundun2, 41); // Ancient Set
+        this.AddMoneyDropFallback(box, 100000, boxOfKundun2, LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus2Money));
+
+        var boxOfKundun3 = this.Context.CreateNew<ItemDropItemGroup>();
+        boxOfKundun3.SourceItemLevel = 10;
+        boxOfKundun3.ItemType = SpecialItemType.Excellent;
+        boxOfKundun3.Chance = 0.2;
+        boxOfKundun3.Description = LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus3);
+        box.DropItems.Add(boxOfKundun3);
+        this.TryAddDropItem(boxOfKundun3, 0, 11); // Legendary Sword
+        this.TryAddDropItem(boxOfKundun3, 0, 12); // Heliacal Sword
+        this.TryAddDropItem(boxOfKundun3, 0, 13); // Double Blade
+        this.TryAddDropItem(boxOfKundun3, 0, 14); // Lightning Sword
+        this.TryAddDropItem(boxOfKundun3, 0, 15); // Giant Sword
+        this.TryAddDropItem(boxOfKundun3, 0, 32); // Sacred Glove
+        this.TryAddDropItem(boxOfKundun3, 1, 8); // Crescent Axe
+        this.TryAddDropItem(boxOfKundun3, 2, 5); // Crystal Sword
+        this.TryAddDropItem(boxOfKundun3, 2, 6); // Chaos Dragon Axe
+        this.TryAddDropItem(boxOfKundun3, 2, 7); // Elemental Mace
+        this.TryAddDropItem(boxOfKundun3, 2, 10); // Great Scepter
+        this.TryAddDropItem(boxOfKundun3, 3, 9); // Bill of Balrog
+        this.TryAddDropItem(boxOfKundun3, 4, 5); // Silver Bow
+        this.TryAddDropItem(boxOfKundun3, 4, 6); // Chaos Nature Bow
+        this.TryAddDropItem(boxOfKundun3, 4, 13); // Bluewing Crossbow
+        this.TryAddDropItem(boxOfKundun3, 4, 14); // Aquagold Crossbow
+        this.TryAddDropItem(boxOfKundun3, 5, 3); // Staff of Resurrection
+        this.TryAddDropItem(boxOfKundun3, 5, 5); // Legendary Staff
+        this.TryAddDropItem(boxOfKundun3, 5, 7); // Chaos Lightning Staff
+        this.TryAddDropItem(boxOfKundun3, 5, 17); // Ancient Stick
+        this.TryAddDropItem(boxOfKundun3, 5, 18); // Black Rose Stick
+        this.TryAddDropItem(boxOfKundun3, 6, 9); // Plate Shield
+        this.TryAddDropItem(boxOfKundun3, 6, 10); // Large Round Shield
+        this.TryAddDropItem(boxOfKundun3, 6, 11); // Serpent Shield
+        this.TryAddDropItem(boxOfKundun3, 6, 12); // Bronze Shield
+        this.TryAddDropItem(boxOfKundun3, 6, 14); // Legendary Shield
+        this.TryAddDropItem(boxOfKundun3, 13, 21); // Ring of Fire
+        this.TryAddDropItem(boxOfKundun3, 13, 22); // Ring of Earth
+        this.TryAddDropItem(boxOfKundun3, 13, 23); // Ring of Wind
+        this.TryAddDropItem(boxOfKundun3, 13, 24); // Ring of Magic
+        this.TryAddDropItem(boxOfKundun3, 13, 25); // Pendant of Ice
+        this.TryAddDropItem(boxOfKundun3, 13, 26); // Pendant of Wind
+        this.TryAddDropItem(boxOfKundun3, 13, 27); // Pendant of Water
+        this.TryAddDropItem(boxOfKundun3, 13, 28); // Pendant of Ability
+        this.AddArmorSet(boxOfKundun3, 9); // Plate Set
+        this.AddArmorSet(boxOfKundun3, 1); // Dragon Set
+        this.AddArmorSet(boxOfKundun3, 3); // Legendary Set
+        this.AddArmorSet(boxOfKundun3, 14); // Guardian Set
+        this.AddArmorSet(boxOfKundun3, 15); // Storm Crow Set
+        this.AddArmorSet(boxOfKundun3, 26); // Adamantine Set
+        this.AddArmorSet(boxOfKundun3, 42); // Bloody Amethyst Set
+        this.AddArmorSet(boxOfKundun3, 59); // Sacred Fire Set
+        this.AddMoneyDropFallback(box, 150000, boxOfKundun3, LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus3Money));
+
+        var boxOfKundun4 = this.Context.CreateNew<ItemDropItemGroup>();
+        boxOfKundun4.SourceItemLevel = 11;
+        boxOfKundun4.ItemType = SpecialItemType.Excellent;
+        boxOfKundun4.Chance = 0.2;
+        boxOfKundun4.Description = LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus4);
+        box.DropItems.Add(boxOfKundun4);
+        this.TryAddDropItem(boxOfKundun4, 0, 16); // Sword of Destruction
+        this.TryAddDropItem(boxOfKundun4, 0, 17); // Dark Breaker
+        this.TryAddDropItem(boxOfKundun4, 0, 18); // Thunder Blade
+        this.TryAddDropItem(boxOfKundun4, 0, 19); // Divine Sword of Archangel
+        this.TryAddDropItem(boxOfKundun4, 0, 33); // Storm Jahad Glove
+        this.TryAddDropItem(boxOfKundun4, 2, 11); // Lord Scepter
+        this.TryAddDropItem(boxOfKundun4, 2, 12); // Great Lord Scepter
+        this.TryAddDropItem(boxOfKundun4, 2, 13); // Divine Scepter of Archangel
+        this.TryAddDropItem(boxOfKundun4, 3, 10); // Dragon Spear
+        this.TryAddDropItem(boxOfKundun4, 4, 16); // Saint Crossbow
+        this.TryAddDropItem(boxOfKundun4, 4, 17); // Celestial Bow
+        this.TryAddDropItem(boxOfKundun4, 4, 18); // Divine Crossbow of Archangel
+        this.TryAddDropItem(boxOfKundun4, 4, 19); // Great Reign Crossbow
+        this.TryAddDropItem(boxOfKundun4, 5, 8); // Staff of Destruction
+        this.TryAddDropItem(boxOfKundun4, 5, 9); // Dragon Soul Staff
+        this.TryAddDropItem(boxOfKundun4, 5, 10); // Divine Staff of Archangel
+        this.TryAddDropItem(boxOfKundun4, 5, 19); // Aura Stick
+        this.TryAddDropItem(boxOfKundun4, 6, 13); // Chaos Dragon Shield
+        this.TryAddDropItem(boxOfKundun4, 6, 15); // Grand Soul Shield
+        this.TryAddDropItem(boxOfKundun4, 6, 16); // Elemental Shield
+        this.AddArmorSet(boxOfKundun4, 16); // Black Dragon Set
+        this.AddArmorSet(boxOfKundun4, 17); // Dark Phoenix Set
+        this.AddArmorSet(boxOfKundun4, 18); // Grand Soul Set
+        this.AddArmorSet(boxOfKundun4, 19); // Divine Set
+        this.AddArmorSet(boxOfKundun4, 20); // Thunder Hawk Set
+        this.AddArmorSet(boxOfKundun4, 27); // Dark Steel Set
+        this.AddArmorSet(boxOfKundun4, 43); // Rhodon Quartz Set
+        this.AddArmorSet(boxOfKundun4, 60); // Storm Jahad Fire Set
+        this.AddMoneyDropFallback(box, 200000, boxOfKundun4, LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus4Money));
+
+        var boxOfKundun5 = this.Context.CreateNew<ItemDropItemGroup>();
+        boxOfKundun5.SourceItemLevel = 12;
+        boxOfKundun5.ItemType = SpecialItemType.Excellent;
+        boxOfKundun5.Chance = 0.2;
+        boxOfKundun5.Description = LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus5);
+        box.DropItems.Add(boxOfKundun5);
+        this.TryAddDropItem(boxOfKundun5, 0, 20); // Knight Blade
+        this.TryAddDropItem(boxOfKundun5, 0, 21); // Dark Reign Blade
+        this.TryAddDropItem(boxOfKundun5, 0, 31); // Rune Blade
+        this.TryAddDropItem(boxOfKundun5, 0, 34); // Piercing Groove Glove
+        this.TryAddDropItem(boxOfKundun5, 2, 15); // Shining Scepter
+        this.TryAddDropItem(boxOfKundun5, 4, 20); // Arrow Viper Bow
+        this.TryAddDropItem(boxOfKundun5, 5, 11); // Staff of Kundun
+        this.TryAddDropItem(boxOfKundun5, 5, 13); // Platina Staff
+        this.AddArmorSet(boxOfKundun5, 21); // Great Dragon Set
+        this.AddArmorSet(boxOfKundun5, 22); // Dark Soul Set
+        this.AddArmorSet(boxOfKundun5, 23); // Hurricane Set
+        this.AddArmorSet(boxOfKundun5, 24); // Red Spirit Set
+        this.AddArmorSet(boxOfKundun5, 28); // Dark Master Set
+        this.AddArmorSet(boxOfKundun5, 34); // Ashcrow Set
+        this.AddArmorSet(boxOfKundun5, 35); // Eclipse Set
+        this.AddArmorSet(boxOfKundun5, 36); // Iris Set
+        this.AddArmorSet(boxOfKundun5, 37); // Valiant Set
+        this.AddArmorSet(boxOfKundun5, 38); // Glorious Set
+        this.AddArmorSet(boxOfKundun5, 61); // Piercing Groove Fire Set
+        this.AddMoneyDropFallback(box, 250000, boxOfKundun5, LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus5Money));
+    }
+
+    /// <summary>
     /// Creates the Box of Luck and its higher level boxes.
     /// +0: Box of Luck
     /// +1: Star of the Sacred Birth
@@ -359,215 +577,7 @@ internal class BoxOfLuck : InitializerBase
         this.AddDropItem(boxOfHeaven, 14, 14); // Jewel of Soul
         this.AddMoneyDropFallback(box, 1000, boxOfHeaven, LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfHeavenMoney));
 
-        var boxOfKundun1 = this.Context.CreateNew<ItemDropItemGroup>();
-        boxOfKundun1.SourceItemLevel = 8;
-        boxOfKundun1.ItemType = SpecialItemType.Excellent;
-        boxOfKundun1.Chance = 0.2;
-        boxOfKundun1.Description = LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus1);
-        box.DropItems.Add(boxOfKundun1);
-        this.AddDropItem(boxOfKundun1, 0, 0); // Kris
-        this.AddDropItem(boxOfKundun1, 0, 1); // Short Sword
-        this.AddDropItem(boxOfKundun1, 0, 2); // Rapier
-        this.AddDropItem(boxOfKundun1, 0, 3); // Katana
-        this.AddDropItem(boxOfKundun1, 0, 4); // Sword of Assassin
-        this.AddDropItem(boxOfKundun1, 1, 0); // Small Axe
-        this.AddDropItem(boxOfKundun1, 1, 1); // Hand Axe
-        this.AddDropItem(boxOfKundun1, 1, 2); // Double Axe
-        this.AddDropItem(boxOfKundun1, 1, 3); // Tomahawk
-        this.AddDropItem(boxOfKundun1, 2, 0); // Mace
-        this.AddDropItem(boxOfKundun1, 2, 1); // Morning Star
-        this.AddDropItem(boxOfKundun1, 2, 2); // Flail
-        this.AddDropItem(boxOfKundun1, 3, 1); // Spear
-        this.AddDropItem(boxOfKundun1, 3, 2); // Dragon Lance
-        this.AddDropItem(boxOfKundun1, 3, 5); // Double Poleaxe
-        this.AddDropItem(boxOfKundun1, 3, 6); // Halberd
-        this.AddDropItem(boxOfKundun1, 3, 7); // Berdysh
-        this.AddDropItem(boxOfKundun1, 4, 0); // Short Bow
-        this.AddDropItem(boxOfKundun1, 4, 1); // Bow
-        this.AddDropItem(boxOfKundun1, 4, 2); // Elven Bow
-        this.AddDropItem(boxOfKundun1, 4, 8); // Crossbow
-        this.AddDropItem(boxOfKundun1, 4, 9); // Golden Crossbow
-        this.AddDropItem(boxOfKundun1, 5, 0); // Skull Staff
-        this.AddDropItem(boxOfKundun1, 5, 1); // Angelic Staff
-        this.AddDropItem(boxOfKundun1, 5, 2); // Serpent Staff
-        this.AddDropItem(boxOfKundun1, 5, 14); // Mystery Stick
-        this.AddDropItem(boxOfKundun1, 5, 15); // Violent Wind Stick
-        this.AddDropItem(boxOfKundun1, 6, 0); // Small Shield
-        this.AddDropItem(boxOfKundun1, 6, 1); // Horn Shield
-        this.AddDropItem(boxOfKundun1, 6, 2); // Kite Shield
-        this.AddDropItem(boxOfKundun1, 6, 3); // Elven Shield
-        this.AddDropItem(boxOfKundun1, 6, 4); // Buckler
-        this.AddArmorSet(boxOfKundun1, 5); // Leather Set
-        this.AddArmorSet(boxOfKundun1, 2); // Pad Set
-        this.AddArmorSet(boxOfKundun1, 10); // Vine Set
-        this.AddArmorSet(boxOfKundun1, 0); // Bronze Set
-        this.AddArmorSet(boxOfKundun1, 11); // Silk Set
-        this.AddArmorSet(boxOfKundun1, 39); // Violent Wind Set
-        this.AddArmorSet(boxOfKundun1, 40); // Red Wing Set
-        this.AddMoneyDropFallback(box, 50000, boxOfKundun1, LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus1Money));
-
-        var boxOfKundun2 = this.Context.CreateNew<ItemDropItemGroup>();
-        boxOfKundun2.SourceItemLevel = 9;
-        boxOfKundun2.ItemType = SpecialItemType.Excellent;
-        boxOfKundun2.Chance = 0.2;
-        boxOfKundun2.Description = LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus2);
-        box.DropItems.Add(boxOfKundun2);
-        this.AddDropItem(boxOfKundun2, 0, 5); // Blade
-        this.AddDropItem(boxOfKundun2, 0, 6); // Gladius
-        this.AddDropItem(boxOfKundun2, 0, 7); // Falchion
-        this.AddDropItem(boxOfKundun2, 0, 8); // Serpent Sword
-        this.AddDropItem(boxOfKundun2, 0, 9); // Sword of Salamander
-        this.AddDropItem(boxOfKundun2, 0, 10); // Light Saber
-        this.AddDropItem(boxOfKundun2, 1, 4); // Elven Axe
-        this.AddDropItem(boxOfKundun2, 1, 5); // Battle Axe
-        this.AddDropItem(boxOfKundun2, 1, 6); // Nikea Axe
-        this.AddDropItem(boxOfKundun2, 1, 7); // Larkan Axe
-        this.AddDropItem(boxOfKundun2, 2, 3); // Great Hammer
-        this.AddDropItem(boxOfKundun2, 2, 4); // Crystal Morning Star
-        this.AddDropItem(boxOfKundun2, 2, 8); // Battle Scepter
-        this.AddDropItem(boxOfKundun2, 2, 9); // Master Scepter
-        this.AddDropItem(boxOfKundun2, 3, 0); // Light Spear
-        this.AddDropItem(boxOfKundun2, 3, 3); // Giant Trident
-        this.AddDropItem(boxOfKundun2, 3, 4); // Serpent Spear
-        this.AddDropItem(boxOfKundun2, 3, 8); // Great Scythe
-        this.AddDropItem(boxOfKundun2, 4, 3); // Battle Bow
-        this.AddDropItem(boxOfKundun2, 4, 4); // Tiger Bow
-        this.AddDropItem(boxOfKundun2, 4, 10); // Arquebus
-        this.AddDropItem(boxOfKundun2, 4, 11); // Light Crossbow
-        this.AddDropItem(boxOfKundun2, 4, 12); // Serpent Crossbow
-        this.AddDropItem(boxOfKundun2, 5, 3); // Thunder Staff
-        this.AddDropItem(boxOfKundun2, 5, 4); // Gorgon Staff
-        this.AddDropItem(boxOfKundun2, 5, 16); // Red Wing Stick
-        this.AddDropItem(boxOfKundun2, 6, 5); // Dragon Slayer Shield
-        this.AddDropItem(boxOfKundun2, 6, 6); // Skull Shield
-        this.AddDropItem(boxOfKundun2, 6, 7); // Spiked Shield
-        this.AddDropItem(boxOfKundun2, 6, 8); // Tower Shield
-        this.AddDropItem(boxOfKundun2, 13, 8); // Ring of Ice
-        this.AddDropItem(boxOfKundun2, 13, 9); // Ring of Poison
-        this.AddDropItem(boxOfKundun2, 13, 12); // Pendant of Lighting
-        this.AddDropItem(boxOfKundun2, 13, 13); // Pendant of Fire
-        this.AddArmorSet(boxOfKundun2, 6); // Scale Set
-        this.AddArmorSet(boxOfKundun2, 8); // Brass Set
-        this.AddArmorSet(boxOfKundun2, 4); // Bone Set
-        this.AddArmorSet(boxOfKundun2, 7); // Sphinx Set
-        this.AddArmorSet(boxOfKundun2, 12); // Wind Set
-        this.AddArmorSet(boxOfKundun2, 13); // Spirit Set
-        this.AddArmorSet(boxOfKundun2, 25); // Light Plate Set
-        this.AddArmorSet(boxOfKundun2, 41); // Ancient Set
-        this.AddMoneyDropFallback(box, 100000, boxOfKundun2, LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus2Money));
-
-        var boxOfKundun3 = this.Context.CreateNew<ItemDropItemGroup>();
-        boxOfKundun3.SourceItemLevel = 10;
-        boxOfKundun3.ItemType = SpecialItemType.Excellent;
-        boxOfKundun3.Chance = 0.2;
-        boxOfKundun3.Description = LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus3);
-        box.DropItems.Add(boxOfKundun3);
-        this.AddDropItem(boxOfKundun3, 0, 11); // Legendary Sword
-        this.AddDropItem(boxOfKundun3, 0, 12); // Heliacal Sword
-        this.AddDropItem(boxOfKundun3, 0, 13); // Double Blade
-        this.AddDropItem(boxOfKundun3, 0, 14); // Lightning Sword
-        this.AddDropItem(boxOfKundun3, 0, 15); // Giant Sword
-        this.AddDropItem(boxOfKundun3, 0, 32); // Sacred Glove
-        this.AddDropItem(boxOfKundun3, 1, 8); // Crescent Axe
-        this.AddDropItem(boxOfKundun3, 2, 5); // Crystal Sword
-        this.AddDropItem(boxOfKundun3, 2, 6); // Chaos Dragon Axe
-        this.AddDropItem(boxOfKundun3, 2, 7); // Elemental Mace
-        this.AddDropItem(boxOfKundun3, 2, 10); // Great Scepter
-        this.AddDropItem(boxOfKundun3, 3, 9); // Bill of Balrog
-        this.AddDropItem(boxOfKundun3, 4, 5); // Silver Bow
-        this.AddDropItem(boxOfKundun3, 4, 6); // Chaos Nature Bow
-        this.AddDropItem(boxOfKundun3, 4, 13); // Bluewing Crossbow
-        this.AddDropItem(boxOfKundun3, 4, 14); // Aquagold Crossbow
-        this.AddDropItem(boxOfKundun3, 5, 3); // Staff of Resurrection
-        this.AddDropItem(boxOfKundun3, 5, 5); // Legendary Staff
-        this.AddDropItem(boxOfKundun3, 5, 7); // Chaos Lightning Staff
-        this.AddDropItem(boxOfKundun3, 5, 17); // Ancient Stick
-        this.AddDropItem(boxOfKundun3, 5, 18); // Black Rose Stick
-        this.AddDropItem(boxOfKundun3, 6, 9); // Plate Shield
-        this.AddDropItem(boxOfKundun3, 6, 10); // Large Round Shield
-        this.AddDropItem(boxOfKundun3, 6, 11); // Serpent Shield
-        this.AddDropItem(boxOfKundun3, 6, 12); // Bronze Shield
-        this.AddDropItem(boxOfKundun3, 6, 14); // Legendary Shield
-        this.AddDropItem(boxOfKundun3, 13, 21); // Ring of Fire
-        this.AddDropItem(boxOfKundun3, 13, 22); // Ring of Earth
-        this.AddDropItem(boxOfKundun3, 13, 23); // Ring of Wind
-        this.AddDropItem(boxOfKundun3, 13, 24); // Ring of Magic
-        this.AddDropItem(boxOfKundun3, 13, 25); // Pendant of Ice
-        this.AddDropItem(boxOfKundun3, 13, 26); // Pendant of Wind
-        this.AddDropItem(boxOfKundun3, 13, 27); // Pendant of Water
-        this.AddDropItem(boxOfKundun3, 13, 28); // Pendant of Ability
-        this.AddArmorSet(boxOfKundun3, 9); // Plate Set
-        this.AddArmorSet(boxOfKundun3, 1); // Dragon Set
-        this.AddArmorSet(boxOfKundun3, 3); // Legendary Set
-        this.AddArmorSet(boxOfKundun3, 14); // Guardian Set
-        this.AddArmorSet(boxOfKundun3, 15); // Storm Crow Set
-        this.AddArmorSet(boxOfKundun3, 26); // Adamantine Set
-        this.AddArmorSet(boxOfKundun3, 42); // Bloody Amethyst Set
-        this.AddArmorSet(boxOfKundun3, 59); // Sacred Fire Set
-        this.AddMoneyDropFallback(box, 150000, boxOfKundun3, LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus3Money));
-
-        var boxOfKundun4 = this.Context.CreateNew<ItemDropItemGroup>();
-        boxOfKundun4.SourceItemLevel = 11;
-        boxOfKundun4.ItemType = SpecialItemType.Excellent;
-        boxOfKundun4.Chance = 0.2;
-        boxOfKundun4.Description = LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus4);
-        box.DropItems.Add(boxOfKundun4);
-        this.AddDropItem(boxOfKundun4, 0, 16); // Sword of Destruction
-        this.AddDropItem(boxOfKundun4, 0, 17); // Dark Breaker
-        this.AddDropItem(boxOfKundun4, 0, 18); // Thunder Blade
-        this.AddDropItem(boxOfKundun4, 0, 19); // Divine Sword of Archangel
-        this.AddDropItem(boxOfKundun4, 0, 33); // Storm Jahad Glove
-        this.AddDropItem(boxOfKundun4, 2, 11); // Lord Scepter
-        this.AddDropItem(boxOfKundun4, 2, 12); // Great Lord Scepter
-        this.AddDropItem(boxOfKundun4, 2, 13); // Divine Scepter of Archangel
-        this.AddDropItem(boxOfKundun4, 3, 10); // Dragon Spear
-        this.AddDropItem(boxOfKundun4, 4, 16); // Saint Crossbow
-        this.AddDropItem(boxOfKundun4, 4, 17); // Celestial Bow
-        this.AddDropItem(boxOfKundun4, 4, 18); // Divine Crossbow of Archangel
-        this.AddDropItem(boxOfKundun4, 4, 19); // Great Reign Crossbow
-        this.AddDropItem(boxOfKundun4, 5, 8); // Staff of Destruction
-        this.AddDropItem(boxOfKundun4, 5, 9); // Dragon Soul Staff
-        this.AddDropItem(boxOfKundun4, 5, 10); // Divine Staff of Archangel
-        this.AddDropItem(boxOfKundun4, 5, 19); // Aura Stick
-        this.AddDropItem(boxOfKundun4, 6, 13); // Chaos Dragon Shield
-        this.AddDropItem(boxOfKundun4, 6, 15); // Grand Soul Shield
-        this.AddDropItem(boxOfKundun4, 6, 16); // Elemental Shield
-        this.AddArmorSet(boxOfKundun4, 16); // Black Dragon Set
-        this.AddArmorSet(boxOfKundun4, 17); // Dark Phoenix Set
-        this.AddArmorSet(boxOfKundun4, 18); // Grand Soul Set
-        this.AddArmorSet(boxOfKundun4, 19); // Divine Set
-        this.AddArmorSet(boxOfKundun4, 20); // Thunder Hawk Set
-        this.AddArmorSet(boxOfKundun4, 27); // Dark Steel Set
-        this.AddArmorSet(boxOfKundun4, 43); // Rhodon Quartz Set
-        this.AddArmorSet(boxOfKundun4, 60); // Storm Jahad Fire Set
-        this.AddMoneyDropFallback(box, 200000, boxOfKundun4, LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus4Money));
-
-        var boxOfKundun5 = this.Context.CreateNew<ItemDropItemGroup>();
-        boxOfKundun5.SourceItemLevel = 12;
-        boxOfKundun5.ItemType = SpecialItemType.Excellent;
-        boxOfKundun5.Chance = 0.2;
-        boxOfKundun5.Description = LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus5);
-        box.DropItems.Add(boxOfKundun5);
-        this.AddDropItem(boxOfKundun5, 0, 20); // Knight Blade
-        this.AddDropItem(boxOfKundun5, 0, 21); // Dark Reign Blade
-        this.AddDropItem(boxOfKundun5, 0, 31); // Rune Blade
-        this.AddDropItem(boxOfKundun5, 0, 34); // Piercing Groove Glove
-        this.AddDropItem(boxOfKundun5, 2, 15); // Shining Scepter
-        this.AddDropItem(boxOfKundun5, 4, 20); // Arrow Viper Bow
-        this.AddDropItem(boxOfKundun5, 5, 11); // Staff of Kundun
-        this.AddDropItem(boxOfKundun5, 5, 13); // Platina Staff
-        this.AddArmorSet(boxOfKundun5, 21); // Great Dragon Set
-        this.AddArmorSet(boxOfKundun5, 22); // Dark Soul Set
-        this.AddArmorSet(boxOfKundun5, 23); // Hurricane Set
-        this.AddArmorSet(boxOfKundun5, 24); // Red Spirit Set
-        this.AddArmorSet(boxOfKundun5, 28); // Dark Master Set
-        this.AddArmorSet(boxOfKundun5, 34); // Ashcrow Set
-        this.AddArmorSet(boxOfKundun5, 35); // Eclipse Set
-        this.AddArmorSet(boxOfKundun5, 36); // Iris Set
-        this.AddArmorSet(boxOfKundun5, 37); // Valiant Set
-        this.AddArmorSet(boxOfKundun5, 38); // Glorious Set
-        this.AddArmorSet(boxOfKundun5, 61); // Piercing Groove Fire Set
-        this.AddMoneyDropFallback(box, 250000, boxOfKundun5, LocalizedString.FromResource(() => ItemDropDescriptions.BoxOfKundunPlus5Money));
+        this.AddBoxesOfKundun(box);
 
         var heartOfDarkLord = this.Context.CreateNew<ItemDropItemGroup>();
         heartOfDarkLord.ItemType = SpecialItemType.RandomItem;

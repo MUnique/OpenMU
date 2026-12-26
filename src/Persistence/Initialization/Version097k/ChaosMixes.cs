@@ -125,6 +125,7 @@ public class ChaosMixes : Version095d.ChaosMixes
         fruitCrafting.SimpleCraftingSettings = craftingSettings;
         craftingSettings.Money = 3_000_000;
         craftingSettings.SuccessPercent = 90;
+        craftingSettings.ResultItemLevelTable = VersionSeasonSix.ChaosMixes.GetOrCreateFruitLevelTable(this.Context, this.GameConfiguration);
 
         // Requirements:
         var chaos = this.Context.CreateNew<ItemCraftingRequiredItem>();
@@ -146,6 +147,9 @@ public class ChaosMixes : Version095d.ChaosMixes
         // Result:
         var fruit = this.Context.CreateNew<ItemCraftingResultItem>();
         fruit.ItemDefinition = this.GameConfiguration.Items.First(i => i is { Group: 13, Number: 15 });
+
+        // There is no fruit of command (level 4) without the Dark Lord.
+        fruit.RandomMaximumLevel = fruit.ItemDefinition.MaximumItemLevel;
         craftingSettings.ResultItems.Add(fruit);
 
         return fruitCrafting;

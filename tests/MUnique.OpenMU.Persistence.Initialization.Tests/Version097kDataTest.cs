@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Configuration.Quests;
+using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
 using MUnique.OpenMU.Persistence.InMemory;
 
@@ -224,6 +225,73 @@ internal class Version097kDataTest
         var pieces = this._gameConfiguration.Items.Where(i => i.Group is >= 7 and <= 11 && i.Number == 21).ToList();
         Assert.That(pieces, Has.Count.EqualTo(5));
         Assert.That(pieces.SelectMany(p => p.PossibleItemSetGroups).Distinct().Count(), Is.EqualTo(bronzeArmor.PossibleItemSetGroups.Count));
+    }
+
+    /// <summary>
+    /// Tests that the second wings are wings for the attribute relationships of the character classes, like the first wings.
+    /// </summary>
+    /// <param name="wingNumber">The number of the wing.</param>
+    [TestCase(3)]
+    [TestCase(4)]
+    [TestCase(5)]
+    [TestCase(6)]
+    public void SecondWingIsWing(short wingNumber)
+    {
+        var wing = this._gameConfiguration.Items.Single(item => item.Group == 12 && item.Number == wingNumber);
+        Assert.That(wing.BasePowerUpAttributes.Select(p => p.TargetAttribute), Does.Contain(Stats.IsWingEquipped.GetPersistent(this._gameConfiguration)));
+    }
+
+    /// <summary>
+    /// Tests that the fruit mix gives the four fruits of this version, and not only the first one.
+    /// </summary>
+    [Test]
+    public void FruitMixGivesAllFruits()
+    {
+        var settings = this._gameConfiguration.Monsters.SelectMany(m => m.ItemCraftings).Single(c => c.Number == 6).SimpleCraftingSettings!;
+        var fruit = settings.ResultItems.Single();
+        Assert.That(settings.ResultItemLevelTable, Is.Not.Null);
+        Assert.That(fruit.RandomMinimumLevel, Is.EqualTo(0));
+        Assert.That(fruit.RandomMaximumLevel, Is.EqualTo(3));
+        Assert.That(fruit.ItemDefinition!.MaximumItemLevel, Is.EqualTo(3));
+    }
+
+    /// <summary>
+    /// Tests that the castle gate and the statues of Blood Castle can't get poisoned, frozen or the like.
+    /// </summary>
+    /// <param name="monsterNumber">The number of the monster.</param>
+    [TestCase(131)]
+    [TestCase(132)]
+    [TestCase(133)]
+    [TestCase(134)]
+    public void BloodCastleObjectIsResistant(short monsterNumber)
+    {
+        var monster = this._gameConfiguration.Monsters.Single(m => m.Number == monsterNumber);
+        foreach (var resistance in new[] { Stats.IceResistance, Stats.PoisonResistance, Stats.LightningResistance, Stats.FireResistance })
+        {
+            Assert.That(monster.Attributes.SingleOrDefault(a => a.AttributeDefinition == resistance.GetPersistent(this._gameConfiguration))?.Value, Is.EqualTo(100), resistance.Designation);
+        }
+    }
+
+    /// <summary>
+    /// Tests that the boxes which the monsters drop have contents at their level, like the Boxes of Kundun of the golden monsters.
+    /// </summary>
+    [Test]
+    public void DroppedBoxesHaveContents()
+    {
+        var box = this._gameConfiguration.Items.Single(item => item is { Group: 14, Number: 11 });
+        var droppedLevels = this._gameConfiguration.Monsters
+            .SelectMany(m => m.DropItemGroups)
+            .Where(group => group.PossibleItems.Contains(box))
+            .Select(group => group.ItemLevel ?? (byte)0)
+            .Distinct()
+            .ToList();
+        Assert.That(droppedLevels, Is.SupersetOf(new byte[] { 8, 9, 10, 11, 12 }));
+        foreach (var level in droppedLevels)
+        {
+            Assert.That(level, Is.LessThanOrEqualTo(box.MaximumItemLevel), $"level {level}");
+            var contents = box.DropItems.Where(drop => drop.SourceItemLevel == level && drop.ItemType != SpecialItemType.Money);
+            Assert.That(contents.SelectMany(drop => drop.PossibleItems), Is.Not.Empty, $"level {level}");
+        }
     }
 
     private CharacterClass GetClass(CharacterClassNumber number)

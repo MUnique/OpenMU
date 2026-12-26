@@ -101,10 +101,11 @@ internal class Wings : Version095d.Items.Wings
         damagePowerUp.BonusPerLevelTable = this._damageIncreaseByLevelTable;
         wing.BasePowerUpAttributes.Add(damagePowerUp);
 
-        var canFlyPowerUp = this.Context.CreateNew<ItemBasePowerUpDefinition>();
-        canFlyPowerUp.TargetAttribute = Stats.CanFly.GetPersistent(this.GameConfiguration);
-        canFlyPowerUp.BaseValue = 1;
-        wing.BasePowerUpAttributes.Add(canFlyPowerUp);
+        // CanFly follows from IsWingEquipped by the attribute relationship of the character classes.
+        var isWingEquippedPowerUp = this.Context.CreateNew<ItemBasePowerUpDefinition>();
+        isWingEquippedPowerUp.TargetAttribute = Stats.IsWingEquipped.GetPersistent(this.GameConfiguration);
+        isWingEquippedPowerUp.BaseValue = 1;
+        wing.BasePowerUpAttributes.Add(isWingEquippedPowerUp);
         wing.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.MovementSpeed, movementSpeed, AggregateType.Maximum));
         wing.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.MovementSpeedUnderwater, movementSpeed, AggregateType.Maximum));
 
