@@ -4,8 +4,6 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
-using MUnique.OpenMU.GameLogic.GuildWar;
-
 /// <summary>
 /// Extensions regarding fights between players.
 /// </summary>
@@ -37,12 +35,7 @@ public static class PvpExtensions
             return miniGame.AllowPlayerKilling;
         }
 
-        var isGuildWarEnemy = attacker.GuildWarContext is { State: GuildWarState.Started } attackerWar
-                              && defender.GuildWarContext is { } defenderWar
-                              && attackerWar.Score == defenderWar.Score
-                              && attackerWar.Team != defenderWar.Team;
-
-        return isGuildWarEnemy
+        return attacker.IsGuildWarEnemy(defender)
                || attacker.IsDuelOpponent(defender)
                || attacker.IsExemptedFromPlayerKillPenalty(defender);
     }
