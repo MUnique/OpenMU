@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 
 using System.Collections;
+using System.Globalization;
 using System.Reflection;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
@@ -72,10 +73,17 @@ internal static class DataModelDescription
                 var name = $"{type.Name}.{property.Name}";
                 if (!values.TryGetValue(name, out var propertyValues))
                 {
-                    values.Add(name, propertyValues = []);
+                    propertyValues = [];
+                    values.Add(name, propertyValues);
                 }
 
-                propertyValues.Add(DescribeValue(property.GetValue(current)));
+                var value = property.GetValue(current);
+                foreach (var next in GetReferencedObjects(value).Where(next => isIncluded(GetModelType(next.GetType())) && visited.Add(next)))
+                {
+                    remaining.Enqueue(next);
+                }
+
+                propertyValues.Add(DescribeValue(value));
             }
         }
 
@@ -85,36 +93,36 @@ internal static class DataModelDescription
         }
 
         return values.ToDictionary(entry => entry.Key, entry => (IReadOnlyList<string>)entry.Value);
+    }
 
-        string DescribeValue(object? value)
+    private static IEnumerable<object> GetReferencedObjects(object? value)
+    {
+        return value switch
         {
-            switch (value)
-            {
-                case null:
-                    return "null";
-                case string text:
-                    return text;
-                case byte[] bytes:
-                    return Convert.ToHexString(bytes);
-                case IDictionary dictionary:
-                    return $"{dictionary.Count} entries";
-                case IEnumerable items:
-                    var descriptions = items.Cast<object?>().Select(DescribeValue).GroupBy(description => description).OrderBy(group => group.Key, StringComparer.Ordinal);
-                    return $"[{string.Join(", ", descriptions.Select(group => $"{group.Count()} x {group.Key}"))}]";
-                default:
-                    var type = GetModelType(value.GetType());
-                    if (!type.IsClass)
-                    {
-                        return Convert.ToString(value, System.Globalization.CultureInfo.InvariantCulture)!;
-                    }
+            null or string or byte[] or IDictionary => [],
+            IEnumerable items => items.Cast<object?>().SelectMany(GetReferencedObjects),
+            _ => GetModelType(value.GetType()).IsClass ? [value] : [],
+        };
+    }
 
-                    if (isIncluded(type) && visited.Add(value))
-                    {
-                        remaining.Enqueue(value);
-                    }
-
-                    return type.Name;
-            }
+    private static string DescribeValue(object? value)
+    {
+        switch (value)
+        {
+            case null:
+                return "null";
+            case string text:
+                return text;
+            case byte[] bytes:
+                return Convert.ToHexString(bytes);
+            case IDictionary dictionary:
+                return $"{dictionary.Count} entries";
+            case IEnumerable items:
+                var descriptions = items.Cast<object?>().Select(DescribeValue).GroupBy(description => description).OrderBy(group => group.Key, StringComparer.Ordinal);
+                return $"[{string.Join(", ", descriptions.Select(group => $"{group.Count()} x {group.Key}"))}]";
+            default:
+                var type = GetModelType(value.GetType());
+                return type.IsClass ? type.Name : Convert.ToString(value, CultureInfo.InvariantCulture)!;
         }
     }
 
