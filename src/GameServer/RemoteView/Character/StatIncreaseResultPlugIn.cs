@@ -11,6 +11,7 @@ using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.Views.Character;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.World;
+using MUnique.OpenMU.Network;
 using MUnique.OpenMU.Network.Packets.ServerToClient;
 using MUnique.OpenMU.PlugIns;
 
@@ -41,27 +42,7 @@ public class StatIncreaseResultPlugIn : IStatIncreaseResultPlugIn
 
         if (addedPoints <= 1)
         {
-            var attributes = this._player.Attributes!;
-            ushort maximumHealthOrMana = 0;
-            if (statType == Stats.BaseEnergy)
-            {
-                maximumHealthOrMana = attributes[Stats.MaximumMana].ToUInt16Clamped();
-            }
-            else if (statType == Stats.BaseVitality)
-            {
-                maximumHealthOrMana = attributes[Stats.MaximumHealth].ToUInt16Clamped();
-            }
-            else
-            {
-                // Other stats don't change the maximum health or mana, so it stays 0.
-            }
-
-            await connection.SendCharacterStatIncreaseResponseAsync(
-                addedPoints > 0,
-                statType.GetStatType(),
-                maximumHealthOrMana,
-                attributes[Stats.MaximumShield].ToUInt16Clamped(),
-                attributes[Stats.MaximumAbility].ToUInt16Clamped()).ConfigureAwait(false);
+            await this.SendSinglePointResultAsync(connection, statType, addedPoints > 0).ConfigureAwait(false);
             return;
         }
 
@@ -82,5 +63,41 @@ public class StatIncreaseResultPlugIn : IStatIncreaseResultPlugIn
         };
 
         await player.WarpToAsync(currentGate).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends the result of a stat increase by a single point to the client.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="statType">The increased stat.</param>
+    /// <param name="success">If set to <c>true</c>, the point was added.</param>
+    protected virtual async ValueTask SendSinglePointResultAsync(IConnection connection, AttributeDefinition statType, bool success)
+    {
+        await connection.SendCharacterStatIncreaseResponseAsync(
+            success,
+            statType.GetStatType(),
+            this.GetDependentMaximumStat(statType),
+            this._player.Attributes![Stats.MaximumShield].ToUInt16Clamped(),
+            this._player.Attributes[Stats.MaximumAbility].ToUInt16Clamped()).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Gets the maximum value of the stat which depends on the increased stat.
+    /// </summary>
+    /// <param name="statType">The increased stat.</param>
+    /// <returns>The maximum mana for energy, the maximum health for vitality, otherwise 0.</returns>
+    protected ushort GetDependentMaximumStat(AttributeDefinition statType)
+    {
+        if (statType == Stats.BaseEnergy)
+        {
+            return this._player.Attributes![Stats.MaximumMana].ToUInt16Clamped();
+        }
+
+        if (statType == Stats.BaseVitality)
+        {
+            return this._player.Attributes![Stats.MaximumHealth].ToUInt16Clamped();
+        }
+
+        return default;
     }
 }

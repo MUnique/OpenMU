@@ -89,7 +89,7 @@ internal abstract class AccountInitializerBase : InitializerBase
     {
         var account = this.Context.CreateNew<Account>();
         account.LoginName = this.AccountName;
-        account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(this.AccountName);
+        account.PasswordHash = TestAccountPassword.CreateHash(this.AccountName);
         account.Vault = this.Context.CreateNew<ItemStorage>();
         this.AddVaultItems(account);
 
