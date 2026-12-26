@@ -66,12 +66,29 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
         _ = Task.Run(() => this.RunNovaAsync(player, skillEntry, cancellationTokenSource));
     }
 
+    /// <summary>
+    /// Releases the token source of a nova, so that the next one can be started.
+    /// </summary>
+    /// <param name="player">The player who cast the nova.</param>
+    /// <param name="cancellationTokenSource">The token source of the nova.</param>
+    private static void ReleaseTokenSource(Player player, SkillCancellationTokenSource cancellationTokenSource)
+    {
+        if (player.SkillCancelTokenSource == cancellationTokenSource)
+        {
+            // Otherwise, it's already the token source of the next skill.
+            player.SkillCancelTokenSource = null;
+        }
+
+        cancellationTokenSource.Dispose();
+    }
+
     private async ValueTask RunNovaAsync(Player player, SkillEntry skillEntry, SkillCancellationTokenSource cancellationTokenSource)
     {
         var cancellationToken = cancellationTokenSource.Token;
         if (player.Attributes is not { } playerAttributes
             || skillEntry.Skill is null)
         {
+            ReleaseTokenSource(player, cancellationTokenSource);
             return;
         }
 
@@ -109,11 +126,12 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
         catch (Exception ex)
         {
             player.Logger.LogError(ex, "Unexpected error during performing nova skill");
-            player.SkillCancelTokenSource?.Dispose();
-            player.SkillCancelTokenSource = null;
         }
         finally
         {
+            // Usually, it's already released before the targets are hit. But if the nova ended without an attack,
+            // e.g. because the player died, a token source which is kept would block the skill.
+            ReleaseTokenSource(player, cancellationTokenSource);
             player.Attributes?.RemoveElement(stepDamageElement, Stats.NovaStageDamage);
         }
     }
@@ -129,9 +147,8 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
         var explicitTargetId = cancellationTokenSource.ExplicitTargetId;
         var targets = this.DetermineTargets(player, skill, explicitTargetId);
 
-        // Set cancellation token source to null, so that the next nova can be started.
-        player.SkillCancelTokenSource?.Dispose();
-        player.SkillCancelTokenSource = null;
+        // The next nova can already be started while the targets of this one get hit.
+        ReleaseTokenSource(player, cancellationTokenSource);
 
         await Task.Delay(500, CancellationToken.None).ConfigureAwait(false);
 
