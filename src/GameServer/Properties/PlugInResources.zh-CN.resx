@@ -2586,4 +2586,52 @@
   <data name="InventoryItemUseChangedPlugIn_Description" xml:space="preserve">
     <value>IInventoryItemUseChangedPlugIn的默认实现，通过特定数据包将所有内容转发给游戏客户端。</value>
   </data>
+  <data name="DuelEndedPlugInSeason3_Name" xml:space="preserve">
+    <value>决斗结束通知（第四季之前）</value>
+  </data>
+  <data name="DuelEndedPlugInSeason3_Description" xml:space="preserve">
+    <value>IDuelEndedPlugIn 的实现，用于第四季之前的客户端，通过单独的数据包代码发送决斗结束信息。</value>
+  </data>
+  <data name="DuelFinishedPlugInSeason3_Name" xml:space="preserve">
+    <value>决斗完成通知（第四季之前）</value>
+  </data>
+  <data name="DuelFinishedPlugInSeason3_Description" xml:space="preserve">
+    <value>IDuelFinishedPlugIn 的实现，用于第四季之前的客户端，这些客户端没有显示获胜者的数据包。</value>
+  </data>
+  <data name="ShowDuelRequestPlugInSeason3_Name" xml:space="preserve">
+    <value>显示决斗请求（第四季之前）</value>
+  </data>
+  <data name="ShowDuelRequestPlugInSeason3_Description" xml:space="preserve">
+    <value>IShowDuelRequestPlugIn 的实现，用于第四季之前的客户端，通过单独的数据包代码发送决斗请求。</value>
+  </data>
+  <data name="ShowDuelRequestResultPlugInSeason3_Name" xml:space="preserve">
+    <value>显示决斗请求结果（第四季之前）</value>
+  </data>
+  <data name="ShowDuelRequestResultPlugInSeason3_Description" xml:space="preserve">
+    <value>IShowDuelRequestResultPlugIn 的实现，用于第四季之前的客户端，这些客户端只知道决斗是否已开始。</value>
+  </data>
+  <data name="ShowDuelScoreUpdatePlugInSeason3_Name" xml:space="preserve">
+    <value>显示决斗分数更新（第四季之前）</value>
+  </data>
+  <data name="ShowDuelScoreUpdatePlugInSeason3_Description" xml:space="preserve">
+    <value>IShowDuelScoreUpdatePlugIn 的实现，用于第四季之前的客户端，通过单独的数据包代码发送分数。</value>
+  </data>
+  <data name="DuelStartRequestHandlerPlugInSeason3_Name" xml:space="preserve">
+    <value>开始决斗请求处理（第四季之前）</value>
+  </data>
+  <data name="DuelStartRequestHandlerPlugInSeason3_Description" xml:space="preserve">
+    <value>处理第四季之前客户端的开始决斗请求数据包，该数据包没有子代码。</value>
+  </data>
+  <data name="DuelStartResponseHandlerPlugInSeason3_Name" xml:space="preserve">
+    <value>开始决斗响应处理（第四季之前）</value>
+  </data>
+  <data name="DuelStartResponseHandlerPlugInSeason3_Description" xml:space="preserve">
+    <value>处理第四季之前客户端的开始决斗响应数据包，该数据包使用单独的代码。</value>
+  </data>
+  <data name="DuelStopRequestHandlerPlugInSeason3_Name" xml:space="preserve">
+    <value>停止决斗请求处理（第四季之前）</value>
+  </data>
+  <data name="DuelStopRequestHandlerPlugInSeason3_Description" xml:space="preserve">
+    <value>处理第四季之前客户端的停止决斗请求数据包，该数据包使用单独的代码。</value>
+  </data>
 </root>

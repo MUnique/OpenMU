@@ -2739,4 +2739,52 @@
   <data name="InventoryItemUseChangedPlugIn_Description" xml:space="preserve">
     <value>Die Standardimplementierung von IInventoryItemUseChangedPlugIn, die alles mit spezifischen Datenpaketen an den Spielclient weiterleitet.</value>
   </data>
+  <data name="DuelEndedPlugInSeason3_Name" xml:space="preserve">
+    <value>Duell beendet (vor Season 4)</value>
+  </data>
+  <data name="DuelEndedPlugInSeason3_Description" xml:space="preserve">
+    <value>Die Implementierung von IDuelEndedPlugIn für die Clients vor Season 4, die das Ende des Duells mit einem eigenen Paketcode erhalten.</value>
+  </data>
+  <data name="DuelFinishedPlugInSeason3_Name" xml:space="preserve">
+    <value>Duell abgeschlossen (vor Season 4)</value>
+  </data>
+  <data name="DuelFinishedPlugInSeason3_Description" xml:space="preserve">
+    <value>Die Implementierung von IDuelFinishedPlugIn für die Clients vor Season 4, die kein Paket kennen, das den Sieger nennt.</value>
+  </data>
+  <data name="ShowDuelRequestPlugInSeason3_Name" xml:space="preserve">
+    <value>Duellanfrage anzeigen (vor Season 4)</value>
+  </data>
+  <data name="ShowDuelRequestPlugInSeason3_Description" xml:space="preserve">
+    <value>Die Implementierung von IShowDuelRequestPlugIn für die Clients vor Season 4, die die Duellanfrage mit einem eigenen Paketcode erhalten.</value>
+  </data>
+  <data name="ShowDuelRequestResultPlugInSeason3_Name" xml:space="preserve">
+    <value>Ergebnis der Duellanfrage anzeigen (vor Season 4)</value>
+  </data>
+  <data name="ShowDuelRequestResultPlugInSeason3_Description" xml:space="preserve">
+    <value>Die Implementierung von IShowDuelRequestResultPlugIn für die Clients vor Season 4, die nur wissen, ob das Duell begonnen hat oder nicht.</value>
+  </data>
+  <data name="ShowDuelScoreUpdatePlugInSeason3_Name" xml:space="preserve">
+    <value>Aktualisierung der Duellpunktzahl anzeigen (vor Season 4)</value>
+  </data>
+  <data name="ShowDuelScoreUpdatePlugInSeason3_Description" xml:space="preserve">
+    <value>Die Implementierung von IShowDuelScoreUpdatePlugIn für die Clients vor Season 4, die die Punktzahl mit einem eigenen Paketcode erhalten.</value>
+  </data>
+  <data name="DuelStartRequestHandlerPlugInSeason3_Name" xml:space="preserve">
+    <value>Handler für Duellstartanfragen (vor Season 4)</value>
+  </data>
+  <data name="DuelStartRequestHandlerPlugInSeason3_Description" xml:space="preserve">
+    <value>Handler für Duellstart-Anfragepakete der Clients vor Season 4, die keinen Untercode verwenden.</value>
+  </data>
+  <data name="DuelStartResponseHandlerPlugInSeason3_Name" xml:space="preserve">
+    <value>Handler für Antworten auf Duellstartanfragen (vor Season 4)</value>
+  </data>
+  <data name="DuelStartResponseHandlerPlugInSeason3_Description" xml:space="preserve">
+    <value>Handler für Antwortpakete auf Duellstartanfragen der Clients vor Season 4, die mit einem eigenen Paketcode antworten.</value>
+  </data>
+  <data name="DuelStopRequestHandlerPlugInSeason3_Name" xml:space="preserve">
+    <value>Handler für Duellstoppanfragen (vor Season 4)</value>
+  </data>
+  <data name="DuelStopRequestHandlerPlugInSeason3_Description" xml:space="preserve">
+    <value>Handler für Duellstopp-Anfragepakete der Clients vor Season 4, die das Duell mit einem eigenen Paketcode beenden.</value>
+  </data>
 </root>

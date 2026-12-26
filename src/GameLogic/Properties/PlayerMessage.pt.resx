@@ -207,6 +207,15 @@
   <data name="NoDuelWithOpenedNpcDialog" xml:space="preserve">
     <value>Você não pode iniciar um duelo com uma janela de NPC aberta.</value>
   </data>
+  <data name="DuelFailedByTooLowLevel" xml:space="preserve">
+    <value>Você não pode iniciar o duelo porque o nível de um dos jogadores é muito baixo.</value>
+  </data>
+  <data name="DuelFailedByNotEnoughMoney" xml:space="preserve">
+    <value>Você não pode iniciar o duelo porque um dos jogadores não tem zen suficiente.</value>
+  </data>
+  <data name="DuelFailedByNoFreeRoom" xml:space="preserve">
+    <value>Você não pode iniciar o duelo no momento.</value>
+  </data>
   <data name="NoDuelWithWrongState" xml:space="preserve">
     <value>Você não pode iniciar um duelo enquanto um dos jogadores estiver em um estado inválido.</value>
   </data>

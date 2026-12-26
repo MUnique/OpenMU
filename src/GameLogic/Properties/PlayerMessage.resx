@@ -207,6 +207,15 @@
   <data name="NoDuelWithOpenedNpcDialog" xml:space="preserve">
     <value>You cannot start a duel when a NPC dialog is opened.</value>
   </data>
+  <data name="DuelFailedByTooLowLevel" xml:space="preserve">
+    <value>You cannot start the duel, because one of the players has a too low level.</value>
+  </data>
+  <data name="DuelFailedByNotEnoughMoney" xml:space="preserve">
+    <value>You cannot start the duel, because one of the players has not enough zen.</value>
+  </data>
+  <data name="DuelFailedByNoFreeRoom" xml:space="preserve">
+    <value>You cannot start the duel at the moment.</value>
+  </data>
   <data name="NoDuelWithWrongState" xml:space="preserve">
     <value>You cannot start a duel when one of the players has the wrong state.</value>
   </data>
