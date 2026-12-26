@@ -248,7 +248,7 @@ public class PvpDisabledServerTests
     }
 
     /// <summary>
-    /// A plug-in which exempts every attack from the player killer penalty.
+    /// A plug-in which exempts every attack on another player from the player killer penalty.
     /// </summary>
     [Guid("0B7D8C55-3B0E-4C0C-9C5B-6E7E9A1F4D21")]
     private sealed class ExemptAllPlugIn : IPlayerKillPenaltyExemptionPlugIn
@@ -256,7 +256,7 @@ public class PvpDisabledServerTests
         /// <inheritdoc />
         public void CheckExemption(Player attacker, Player defender, PlayerKillPenaltyExemptionArgs eventArgs)
         {
-            eventArgs.IsExempted = true;
+            eventArgs.IsExempted = attacker != defender;
         }
     }
 }
