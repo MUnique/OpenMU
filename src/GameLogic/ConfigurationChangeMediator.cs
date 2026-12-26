@@ -80,6 +80,8 @@ public class ConfigurationChangeMediator : IConfigurationChangeMediator, IConfig
 
         return disposable;
 
+        // After a restart or reload, several instances of the same configuration may exist. The registration is
+        // shared by their identifier, so each handler gets the instance for which it was registered.
         async ValueTask InvokeOnChangeAsync(TConfig changedConfig)
         {
             await onChange(
@@ -91,13 +93,13 @@ public class ConfigurationChangeMediator : IConfigurationChangeMediator, IConfig
                         registration.OnDelete -= InvokeOnDeleteAsync;
                     }
                 },
-                changedConfig,
+                config,
                 obj).ConfigureAwait(false);
         }
 
         async ValueTask InvokeOnDeleteAsync(TConfig changedConfig)
         {
-            await onDelete(changedConfig, obj).ConfigureAwait(false);
+            await onDelete(config, obj).ConfigureAwait(false);
         }
     }
 
@@ -110,7 +112,9 @@ public class ConfigurationChangeMediator : IConfigurationChangeMediator, IConfig
             (_, value) => value);
         registration.OnCreate += InvokeOnCreateAsync;
 
-        return registration;
+        // Only this handler is unregistered: the registration itself is shared by every object
+        // which is interested in new configurations of this type.
+        return new Nito.Disposables.Disposable(() => registration.OnCreate -= InvokeOnCreateAsync);
         async ValueTask InvokeOnCreateAsync(TConfig config)
         {
             await onNewConfig(config, obj).ConfigureAwait(false);
@@ -141,8 +145,15 @@ public class ConfigurationChangeMediator : IConfigurationChangeMediator, IConfig
     {
         if (this._registrations.Remove(id, out var registration))
         {
-            await registration.RaiseOnDeleteAsync().ConfigureAwait(false);
-            registration.Dispose();
+            try
+            {
+                await registration.RaiseOnDeleteAsync().ConfigureAwait(false);
+            }
+            finally
+            {
+                // Also when a subscriber failed; its exception is thrown after all subscribers ran.
+                registration.Dispose();
+            }
         }
     }
 

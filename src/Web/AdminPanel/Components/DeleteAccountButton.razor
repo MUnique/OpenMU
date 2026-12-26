@@ -1,0 +1,84 @@
+@* A button which deletes an account with all its characters, after asking for a confirmation. *@
+
+@using Microsoft.Extensions.Logging
+@using MUnique.OpenMU.Web.AdminPanel.Operations
+@using Resources = MUnique.OpenMU.Web.AdminPanel.Properties.Resources
+
+@inject AccountWriteOperations AccountOperations
+@inject IModalService ModalService
+@inject IToastService ToastService
+@inject ILogger<DeleteAccountButton> Logger
+
+<button type="button" class="btn btn-danger @this.Class" disabled="@(this._isDeleting || this.Disabled)" @onclick="this.DeleteAsync">
+    @if (this._isDeleting)
+    {
+        <span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+    }
+    else
+    {
+        <span class="oi oi-trash me-1" aria-hidden="true"></span>
+    }
+    @Resources.Delete
+</button>
+
+@code {
+
+    private bool _isDeleting;
+
+    /// <summary>
+    /// Gets or sets the login name of the account which should be deleted.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public string LoginName { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Gets or sets additional css classes of the button.
+    /// </summary>
+    [Parameter]
+    public string? Class { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the button is disabled.
+    /// </summary>
+    [Parameter]
+    public bool Disabled { get; set; }
+
+    /// <summary>
+    /// Gets or sets the callback which is invoked after the account has been deleted.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnDeleted { get; set; }
+
+    private async Task DeleteAsync()
+    {
+        if (!await this.ModalService.ShowQuestionAsync(
+                Resources.DeleteAccountTitle,
+                string.Format(Resources.DeleteAccountQuestion, this.LoginName))
+            .ConfigureAwait(true))
+        {
+            return;
+        }
+
+        this._isDeleting = true;
+        try
+        {
+            await this.AccountOperations.DeleteAsync(this.LoginName, default).ConfigureAwait(true);
+            this.ToastService.ShowSuccess(string.Format(Resources.AccountDeleted, this.LoginName));
+            await this.OnDeleted.InvokeAsync().ConfigureAwait(true);
+        }
+        catch (AdminOperationException ex)
+        {
+            this.ToastService.ShowError(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            this.Logger.LogError(ex, "Error during deleting the account {LoginName}", this.LoginName);
+            this.ToastService.ShowError(string.Format(Resources.UnexpectedErrorOccurred, ex.Message));
+        }
+        finally
+        {
+            this._isDeleting = false;
+        }
+    }
+}

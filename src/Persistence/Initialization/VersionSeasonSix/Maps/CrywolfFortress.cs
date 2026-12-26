@@ -114,19 +114,19 @@ internal class CrywolfFortress : BaseMapInitializer
     {
         yield return this.CreateMonsterSpawn(1, this.NpcDictionary[406], 228, 048, Direction.SouthWest); // Apostle Devin
         yield return this.CreateMonsterSpawn(2, this.NpcDictionary[407], 062, 239, Direction.SouthWest); // Werewolf Quarel
-        yield return this.CreateMonsterSpawn(3, this.NpcDictionary[226], 135, 047, Direction.SouthWest); // Treiner
+        yield return this.CreateMonsterSpawn(3, this.NpcDictionary[226], 135, 047, Direction.South); // Treiner
         yield return this.CreateMonsterSpawn(4, this.NpcDictionary[248], 099, 040, Direction.SouthEast, SpawnTrigger.Wandering); // Wandering Merchant
-        yield return this.CreateMonsterSpawn(5, this.NpcDictionary[256], 096, 025, Direction.SouthEast); // Lahap
+        yield return this.CreateMonsterSpawn(5, this.NpcDictionary[256], 096, 025, Direction.South); // Lahap
         yield return this.CreateMonsterSpawn(6, this.NpcDictionary[251], 145, 014, Direction.SouthEast); // Hanzo the Blacksmith
-        yield return this.CreateMonsterSpawn(7, this.NpcDictionary[240], 113, 056, Direction.SouthWest); // Baz The Vault Keeper
-        yield return this.CreateMonsterSpawn(8, this.NpcDictionary[224], 118, 011, Direction.SouthEast); // Guardsman
+        yield return this.CreateMonsterSpawn(7, this.NpcDictionary[240], 113, 056, Direction.South); // Baz The Vault Keeper
+        yield return this.CreateMonsterSpawn(8, this.NpcDictionary[224], 118, 011, Direction.East); // Guardsman
 
-        yield return this.CreateMonsterSpawn(9, this.NpcDictionary[204], 121, 031, Direction.South, SpawnTrigger.OnceAtEventStart); // Wolf Status
-        yield return this.CreateMonsterSpawn(10, this.NpcDictionary[205], 125, 027, Direction.South, SpawnTrigger.OnceAtEventStart); // Wolf Altar1
-        yield return this.CreateMonsterSpawn(11, this.NpcDictionary[206], 126, 035, Direction.South, SpawnTrigger.OnceAtEventStart); // Wolf Altar2
-        yield return this.CreateMonsterSpawn(12, this.NpcDictionary[207], 120, 038, Direction.South, SpawnTrigger.OnceAtEventStart); // Wolf Altar3
-        yield return this.CreateMonsterSpawn(13, this.NpcDictionary[208], 115, 035, Direction.South, SpawnTrigger.OnceAtEventStart); // Wolf Altar4
-        yield return this.CreateMonsterSpawn(14, this.NpcDictionary[209], 117, 027, Direction.South, SpawnTrigger.OnceAtEventStart); // Wolf Altar5
+        yield return this.CreateMonsterSpawn(9, this.NpcDictionary[204], 121, 031, Direction.South); // Wolf Status
+        yield return this.CreateMonsterSpawn(10, this.NpcDictionary[205], 125, 027, Direction.South); // Wolf Altar1
+        yield return this.CreateMonsterSpawn(11, this.NpcDictionary[206], 126, 035, Direction.South); // Wolf Altar2
+        yield return this.CreateMonsterSpawn(12, this.NpcDictionary[207], 120, 038, Direction.South); // Wolf Altar3
+        yield return this.CreateMonsterSpawn(13, this.NpcDictionary[208], 115, 035, Direction.South); // Wolf Altar4
+        yield return this.CreateMonsterSpawn(14, this.NpcDictionary[209], 117, 027, Direction.South); // Wolf Altar5
     }
 
     /// <inheritdoc/>
@@ -229,7 +229,7 @@ internal class CrywolfFortress : BaseMapInitializer
         yield return this.CreateMonsterSpawn(405, this.NpcDictionary[313], 076, 145); // Werewolf
         yield return this.CreateMonsterSpawn(406, this.NpcDictionary[313], 082, 107); // Werewolf
         yield return this.CreateMonsterSpawn(407, this.NpcDictionary[313], 082, 130); // Werewolf
-        yield return this.CreateMonsterSpawn(408, this.NpcDictionary[313], 088, 188, 144, 144); // Werewolf
+        yield return this.CreateMonsterSpawn(408, this.NpcDictionary[313], 088, 144); // Werewolf
         yield return this.CreateMonsterSpawn(409, this.NpcDictionary[313], 119, 108); // Werewolf
         yield return this.CreateMonsterSpawn(410, this.NpcDictionary[313], 123, 130); // Werewolf
         yield return this.CreateMonsterSpawn(411, this.NpcDictionary[313], 123, 145); // Werewolf
@@ -312,6 +312,7 @@ internal class CrywolfFortress : BaseMapInitializer
         yield return this.CreateMonsterSpawn(813, this.NpcDictionary[317], 233, 169); // Soram
         yield return this.CreateMonsterSpawn(814, this.NpcDictionary[317], 115, 221); // Soram
         yield return this.CreateMonsterSpawn(815, this.NpcDictionary[317], 103, 206); // Soram
+        yield return this.CreateMonsterSpawn(816, this.NpcDictionary[313], 204, 130); // Werewolf
     }
 
     /// <inheritdoc/>
@@ -322,6 +323,7 @@ internal class CrywolfFortress : BaseMapInitializer
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 204;
             monster.Designation = LocalizedString.FromResource(() => MonsterNames.WolfStatus);
+            monster.ObjectKind = NpcObjectKind.PassiveNpc;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
                 { Stats.Level, 2 },
@@ -342,6 +344,7 @@ internal class CrywolfFortress : BaseMapInitializer
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 205;
             monster.Designation = LocalizedString.FromResource(() => MonsterNames.WolfAltar1);
+            monster.ObjectKind = NpcObjectKind.PassiveNpc;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
                 { Stats.Level, 2 },
@@ -362,6 +365,7 @@ internal class CrywolfFortress : BaseMapInitializer
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 206;
             monster.Designation = LocalizedString.FromResource(() => MonsterNames.WolfAltar2);
+            monster.ObjectKind = NpcObjectKind.PassiveNpc;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
                 { Stats.Level, 2 },
@@ -382,6 +386,7 @@ internal class CrywolfFortress : BaseMapInitializer
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 207;
             monster.Designation = LocalizedString.FromResource(() => MonsterNames.WolfAltar3);
+            monster.ObjectKind = NpcObjectKind.PassiveNpc;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
                 { Stats.Level, 2 },
@@ -402,6 +407,7 @@ internal class CrywolfFortress : BaseMapInitializer
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 208;
             monster.Designation = LocalizedString.FromResource(() => MonsterNames.WolfAltar4);
+            monster.ObjectKind = NpcObjectKind.PassiveNpc;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
                 { Stats.Level, 2 },
@@ -422,6 +428,7 @@ internal class CrywolfFortress : BaseMapInitializer
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 209;
             monster.Designation = LocalizedString.FromResource(() => MonsterNames.WolfAltar5);
+            monster.ObjectKind = NpcObjectKind.PassiveNpc;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
                 { Stats.Level, 2 },
@@ -459,9 +466,10 @@ internal class CrywolfFortress : BaseMapInitializer
                 { Stats.DefenseBase, 420 },
                 { Stats.AttackRatePvm, 670 },
                 { Stats.DefenseRatePvm, 250 },
-                { Stats.PoisonResistance, 15f / 255 },
-                { Stats.IceResistance, 15f / 255 },
-                { Stats.FireResistance, 15f / 255 },
+                { Stats.IceResistance, 15 },
+                { Stats.PoisonResistance, 15 },
+                { Stats.LightningResistance, 15 },
+                { Stats.FireResistance, 15 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -490,9 +498,10 @@ internal class CrywolfFortress : BaseMapInitializer
                 { Stats.DefenseBase, 420 },
                 { Stats.AttackRatePvm, 670 },
                 { Stats.DefenseRatePvm, 250 },
-                { Stats.PoisonResistance, 17f / 255 },
-                { Stats.IceResistance, 17f / 255 },
-                { Stats.FireResistance, 17f / 255 },
+                { Stats.IceResistance, 17 },
+                { Stats.PoisonResistance, 17 },
+                { Stats.LightningResistance, 17 },
+                { Stats.FireResistance, 17 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -521,9 +530,10 @@ internal class CrywolfFortress : BaseMapInitializer
                 { Stats.DefenseBase, 420 },
                 { Stats.AttackRatePvm, 670 },
                 { Stats.DefenseRatePvm, 250 },
-                { Stats.PoisonResistance, 19f / 255 },
-                { Stats.IceResistance, 19f / 255 },
-                { Stats.FireResistance, 19f / 255 },
+                { Stats.IceResistance, 19 },
+                { Stats.PoisonResistance, 19 },
+                { Stats.LightningResistance, 19 },
+                { Stats.FireResistance, 19 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -552,9 +562,10 @@ internal class CrywolfFortress : BaseMapInitializer
                 { Stats.DefenseBase, 680 },
                 { Stats.AttackRatePvm, 950 },
                 { Stats.DefenseRatePvm, 355 },
-                { Stats.PoisonResistance, 21f / 255 },
-                { Stats.IceResistance, 21f / 255 },
-                { Stats.FireResistance, 21f / 255 },
+                { Stats.IceResistance, 21 },
+                { Stats.PoisonResistance, 21 },
+                { Stats.LightningResistance, 21 },
+                { Stats.FireResistance, 21 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -583,9 +594,10 @@ internal class CrywolfFortress : BaseMapInitializer
                 { Stats.DefenseBase, 740 },
                 { Stats.AttackRatePvm, 980 },
                 { Stats.DefenseRatePvm, 370 },
-                { Stats.PoisonResistance, 23f / 255 },
-                { Stats.IceResistance, 23f / 255 },
-                { Stats.FireResistance, 23f / 255 },
+                { Stats.IceResistance, 23 },
+                { Stats.PoisonResistance, 23 },
+                { Stats.LightningResistance, 23 },
+                { Stats.FireResistance, 23 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -614,9 +626,10 @@ internal class CrywolfFortress : BaseMapInitializer
                 { Stats.DefenseBase, 800 },
                 { Stats.AttackRatePvm, 1027 },
                 { Stats.DefenseRatePvm, 397 },
-                { Stats.PoisonResistance, 25f / 255 },
-                { Stats.IceResistance, 25f / 255 },
-                { Stats.FireResistance, 25f / 255 },
+                { Stats.IceResistance, 25 },
+                { Stats.PoisonResistance, 25 },
+                { Stats.LightningResistance, 25 },
+                { Stats.FireResistance, 25 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -645,9 +658,10 @@ internal class CrywolfFortress : BaseMapInitializer
                 { Stats.DefenseBase, 885 },
                 { Stats.AttackRatePvm, 1100 },
                 { Stats.DefenseRatePvm, 440 },
-                { Stats.PoisonResistance, 27f / 255 },
-                { Stats.IceResistance, 27f / 255 },
-                { Stats.FireResistance, 27f / 255 },
+                { Stats.IceResistance, 27 },
+                { Stats.PoisonResistance, 27 },
+                { Stats.LightningResistance, 27 },
+                { Stats.FireResistance, 27 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -676,9 +690,10 @@ internal class CrywolfFortress : BaseMapInitializer
                 { Stats.DefenseBase, 982 },
                 { Stats.AttackRatePvm, 1173 },
                 { Stats.DefenseRatePvm, 500 },
-                { Stats.PoisonResistance, 29f / 255 },
-                { Stats.IceResistance, 29f / 255 },
-                { Stats.FireResistance, 29f / 255 },
+                { Stats.IceResistance, 29 },
+                { Stats.PoisonResistance, 29 },
+                { Stats.LightningResistance, 29 },
+                { Stats.FireResistance, 29 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);

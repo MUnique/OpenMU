@@ -1,0 +1,53 @@
+@inherits CharacterPanel
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+    <SearchInput Id="skill-search" @bind-Value="this._filter" />
+    <div class="form-check">
+        <input id="only-learned" type="checkbox" class="form-check-input" @bind="this._onlyLearned" />
+        <label class="form-check-label" for="only-learned">@Resources.OnlyLearnedSkills</label>
+    </div>
+</div>
+
+<h2 class="h4">@Resources.Skills</h2>
+<table class="table table-sm align-middle">
+    <tbody>
+        @foreach (var skill in this.GetSkills(false))
+        {
+            <tr @key="skill.SkillId">
+                <td>@skill.Name <span class="text-muted">(@skill.Number)</span></td>
+                <td class="text-end">
+                    <button type="button" class="btn btn-sm @(skill.IsLearned ? "btn-outline-danger" : "btn-outline-primary")" disabled="@this.IsProcessing" @onclick="@(() => this.SetAsync(skill, !skill.IsLearned, 0))">@(skill.IsLearned ? Resources.ForgetSkill : Resources.LearnSkill)</button>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h2 class="h4">@Resources.MasterSkills</h2>
+<p>
+    @Resources.MasterLevelUpPoints: <strong>@this.Character.Values.GetValueOrDefault("masterLevelUpPoints")</strong>
+    <button id="reset-master-skills" type="button" class="btn btn-sm btn-secondary ms-2" disabled="@(this.IsProcessing || !this.Character.Skills.Any(skill => skill is { Tree: not null, IsLearned: true }))" @onclick="@this.ResetAsync"><span class="oi oi-action-undo" aria-hidden="true"></span> @Resources.ResetMasterSkills</button>
+</p>
+@foreach (var tree in this.GetSkills(true).GroupBy(skill => skill.Tree))
+{
+    <h3 class="h6">@tree.Key</h3>
+    <table class="table table-sm align-middle">
+        <tbody>
+            @foreach (var skill in tree)
+            {
+                <tr @key="skill.SkillId">
+                    <td>@skill.Name <span class="text-muted">(@skill.Number)</span></td>
+                    <td class="text-muted">@string.Format(Resources.SkillRank, skill.Rank)</td>
+                    <td class="text-end">
+                        <div class="input-group input-group-sm d-inline-flex w-auto">
+                            <input id="skill-@skill.Number" type="number" min="0" max="@skill.MaximumLevel" class="form-control" style="width: 5rem;" aria-label="@Resources.Level" value="@this.GetLevel(skill)" @onchange="@(args => this.OnLevelChanged(skill, args))" />
+                            <span class="input-group-text">/ @skill.MaximumLevel</span>
+                            <button type="button" class="btn btn-outline-primary" disabled="@(this.IsProcessing || this.GetLevel(skill) == skill.Level)" @onclick="@(() => this.SetAsync(skill, this.GetLevel(skill) > 0, this.GetLevel(skill)))">@Resources.Save</button>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

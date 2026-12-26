@@ -21,5 +21,5 @@ public class MediumShieldPotionConsumeHandlerPlugIn : ShieldPotionConsumeHandler
     public override ItemIdentifier Key => ItemConstants.MediumShieldPotion;
 
     /// <inheritdoc />
-    protected override double RecoverPercentage => 40;
+    protected override double RecoverPercentage => 35;
 }

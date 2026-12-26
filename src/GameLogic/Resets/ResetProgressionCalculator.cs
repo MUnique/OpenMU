@@ -19,6 +19,7 @@ public static class ResetProgressionCalculator
     public static ResetProgression Calculate(int currentResetCount, int pointsPerResetOverride, ResetConfiguration configuration)
     {
         var nextResetCount = currentResetCount + 1;
+        var requiredLevel = GetRequiredLevel(configuration, nextResetCount);
         var requiredZen = Math.Max(0, configuration.RequiredMoney);
         if (configuration.MultiplyRequiredMoneyByResetCount)
         {
@@ -29,7 +30,23 @@ public static class ResetProgressionCalculator
         var totalPointsAfterReset = GetTotalPointsAfterReset(configuration, pointsPerResetOverride, nextResetCount, pointsForReset);
         var requiredItemAmount = GetRequiredItemAmount(configuration, nextResetCount);
 
-        return new ResetProgression(nextResetCount, requiredZen, requiredItemAmount, pointsForReset, totalPointsAfterReset);
+        return new ResetProgression(nextResetCount, requiredLevel, requiredZen, requiredItemAmount, pointsForReset, totalPointsAfterReset);
+    }
+
+    /// <summary>
+    /// Gets the level which is required for the specified reset.
+    /// </summary>
+    /// <param name="configuration">The reset configuration.</param>
+    /// <param name="resetCount">The reset count after the reset, e.g. 1 for the first reset.</param>
+    /// <returns>The required level.</returns>
+    public static int GetRequiredLevel(ResetConfiguration configuration, int resetCount)
+    {
+        if (GetMatchingTier(configuration.RequiredLevelTiers, resetCount, tier => tier.MinimumResetCount) is { } tier)
+        {
+            return Math.Max(0, tier.RequiredLevel);
+        }
+
+        return Math.Max(0, configuration.RequiredLevel);
     }
 
     private static int GetPointsForReset(ResetConfiguration configuration, int pointsPerResetOverride, int nextResetCount)

@@ -15,10 +15,8 @@
 
     private bool _isTwoFactorSetupPending;
 
-    private bool IsDarkTheme => string.Equals(
-        this.HttpContext?.Request.Cookies[ThemeController.CookieName],
-        "dark",
-        StringComparison.OrdinalIgnoreCase);
+    private string Theme => ThemeController.NormalizeTheme(
+        this.HttpContext?.Request.Cookies[ThemeController.CookieName]);
 
     /// <inheritdoc />
     protected override async Task OnParametersSetAsync()
@@ -65,10 +63,10 @@
             <div class="container-fluid px-4">
                 <div class="header-content d-flex align-items-center w-100">
                     <div class="header-search flex-grow-1">
-                        <ConfigurationSearch />
+                        <GlobalSearch />
                     </div>
                     <div class="header-actions ms-3 d-flex align-items-center">
-                        <ThemeSelector IsDark="@this.IsDarkTheme" />
+                        <ThemeSelector Theme="@this.Theme" />
                         <div class="ms-3"><LoginDisplay /></div>
                     </div>
                 </div>
@@ -82,6 +80,7 @@
         </div>
 
         <ToastContainer />
+        <SessionExpiryNotice />
 
         <article class="content px-4 py-3">
             @if (this._isTwoFactorSetupPending)

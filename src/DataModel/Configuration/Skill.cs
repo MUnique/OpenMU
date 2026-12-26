@@ -34,19 +34,9 @@ public enum DamageType
     Curse = 2,
 
     /// <summary>
-    /// The summoned monster damage type.
-    /// </summary>
-    SummonedMonster = 3,
-
-    /// <summary>
     /// The damage of the fenrir pet.
     /// </summary>
     Fenrir = 4,
-
-    /// <summary>
-    /// All damage types.
-    /// </summary>
-    All = 5,
 }
 
 /// <summary>
@@ -194,6 +184,7 @@ public partial class Skill
     /// <remarks>
     /// The client is referencing skills by this number.
     /// </remarks>
+    [Display(AutoGenerateField = true)]
     public short Number { get; set; }
 
     /// <summary>
@@ -267,15 +258,17 @@ public partial class Skill
     /// <summary>
     /// Gets or sets a value indicating whether the skill moves the attacker to the target.
     /// </summary>
-    /// <remarks>Used by dark knight weapon skills, e.g. Slash.</remarks>
+    /// <remarks>
+    /// Used by dark knight weapon skills, e.g. Slash. Used by rage fighter skills Killing Blow, Beast Uppercut, Chain Drive and Dragon Slasher.
+    /// </remarks>
     public bool MovesToTarget { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether the skill moves the target.
     /// </summary>
     /// <remarks>
-    /// Used by dark knight weapon physical attack skills, e.g. Slash. The target gets pushed around randomly.
-    /// This is not a use case for the lightning skill, since resistances play a role there.
+    /// Used by dark knight weapon skills, e.g. Slash. Used by rage fighter skills Killing Blow, Beast Uppercut, Chain Drive and Phoenix Shot.
+    /// The target gets pushed around randomly. This is not a use case for the lightning skill, since resistances play a role there.
     /// </remarks>
     public bool MovesTarget { get; set; }
 
@@ -320,9 +313,40 @@ public partial class Skill
     public virtual AreaSkillSettings? AreaSkillSettings { get; set; }
 
     /// <summary>
+    /// Gets or sets the settings of the explosion around a hit target.
+    /// </summary>
+    [MemberOfAggregate]
+    public virtual SkillExplosionSettings? ExplosionSettings { get; set; }
+
+    /// <summary>
+    /// Gets or sets the settings of a rage attack.
+    /// </summary>
+    [MemberOfAggregate]
+    public virtual RageSkillSettings? RageSettings { get; set; }
+
+    /// <summary>
     /// Gets or sets the number of hits per attack.
     /// </summary>
     public short NumberOfHitsPerAttack { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether this skill is active in the game.
+    /// </summary>
+    /// <remarks>
+    /// Inactive skills stay in the configuration, but can't be learned or used, and characters which learned them keep them for when they are active again.
+    /// This allows to restrict the game to the features of a certain game version, e.g. a season,
+    /// without having to delete them.
+    /// </remarks>
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the version of the original game which introduced this skill.
+    /// </summary>
+    /// <remarks>
+    /// It's informational and allows to activate or deactivate the content of certain game versions
+    /// in batches (see <see cref="IsActive"/>).
+    /// </remarks>
+    public GameVersion IntroducedIn { get; set; }
 
     /// <inheritdoc />
     public override string? ToString()

@@ -5,8 +5,14 @@
 namespace MUnique.OpenMU.Web.AdminPanel.Pages;
 
 using System.Globalization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
+using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Components.ItemPrices;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 using MUnique.OpenMU.Web.Shared.Components.Form;
 
@@ -16,6 +22,7 @@ using MUnique.OpenMU.Web.Shared.Components.Form;
 [Route("/edit-config/{typeString}/")]
 [Route("/edit-config/{typeString}/{id:guid}")]
 [Route("/edit-config/{typeString}/{id:guid}/hide-collections")]
+[Authorize(Policy = AdminPolicies.Administrator)]
 public sealed partial class EditConfig : EditBase
 {
     private static readonly IDictionary<Type, IList<(string Caption, string Path)>> EditorPages =
@@ -49,8 +56,34 @@ public sealed partial class EditConfig : EditBase
         [nameof(AutoForm<object>.HideCollections)] = this.HideCollections,
         [nameof(AutoForm<object>.SearchTerm)] = this.SearchTerm,
         [nameof(AutoForm<object>.OnValidSubmit)] = EventCallback.Factory.Create(this, this.SaveChangesAsync),
-        [nameof(AutoForm<object>.OnRefresh)] = EventCallback.Factory.Create(this, this.RefreshAsync),
+        [nameof(AutoForm<object>.AdditionalContent)] = this.AdditionalContent,
+        [nameof(AutoForm<object>.OnReload)] = EventCallback.Factory.Create(this, this.ReloadAsync),
     };
+
+    /// <summary>
+    /// Gets further content of the form for the types which have some.
+    /// </summary>
+    private RenderFragment? AdditionalContent => this.Model is ItemPriceDefinition priceDefinition
+        ? builder =>
+        {
+            builder.OpenComponent<ItemPricePreview>(0);
+            builder.AddComponentParameter(1, nameof(ItemPricePreview.PriceDefinition), priceDefinition);
+            builder.CloseComponent();
+        }
+        : null;
+
+    /// <inheritdoc />
+    protected override Task<bool> PersistAsync(IContext context)
+    {
+        if (this.Model is Account or Character)
+        {
+            // Accounts have an own editor which makes sure that no game server overwrites the changes.
+            this.ToastService.ShowError(Resources.EditAccountDataOnAccountsPage);
+            return Task.FromResult(false);
+        }
+
+        return base.PersistAsync(context);
+    }
 
     /// <inheritdoc />
     protected override string? GetEditorsMarkup()

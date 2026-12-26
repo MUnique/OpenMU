@@ -10,7 +10,7 @@ using System.Runtime.InteropServices;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
-/// Consume handler for middle health potions.
+/// Consume handler for medium health potions.
 /// </summary>
 [Guid("2ED0A431-B562-4097-AAE4-C972074BDCBA")]
 [PlugIn]

@@ -43,20 +43,28 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
             return;
         }
 
-        if (item is IHasBucketInformation { OldBucket: { } oldBucket } && this.ObservingBuckets.Contains(oldBucket))
+        if (item is IHasBucketInformation { OldBucket: { } oldBucket } && this.IsObservingBucket(oldBucket))
         {
             // we already observe the bucket where the object came from
             return;
         }
 
-        if (!item.IsActive())
+        // An object which arrives by teleport is still flagged as teleporting here. It has to be observed nevertheless,
+        // otherwise it would stay invisible for this observer. The view is updated by the following
+        // IObjectMovedPlugIn call with MoveType.Teleport, which is only sent to the observers of the object.
+        var arrivesByTeleport = item is IAttackable { IsAlive: true, IsTeleporting: true };
+        if (!item.IsActive() && !arrivesByTeleport)
         {
             return;
         }
 
         using (await this._observingLock.WriterLockAsync().ConfigureAwait(false))
         {
-            if (item is Player { IsInvisible: false } player)
+            if (arrivesByTeleport)
+            {
+                // shown by the teleport itself, see above.
+            }
+            else if (item is Player { IsInvisible: false } player)
             {
                 await this._adaptee.InvokeViewPlugInAsync<INewPlayersInScopePlugIn>(p => p.NewPlayersInScopeAsync(player.GetAsEnumerable())).ConfigureAwait(false);
             }
@@ -70,7 +78,7 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
             }
             else if (item is DroppedMoney droppedMoney)
             {
-                await this._adaptee.InvokeViewPlugInAsync<IShowMoneyDropPlugIn>(p => p.ShowMoneyAsync(droppedMoney.Id, true, droppedMoney.Amount, droppedMoney.Position)).ConfigureAwait(false);
+                await this._adaptee.InvokeViewPlugInAsync<IShowMoneyDropPlugIn>(p => p.ShowMoneyAsync(droppedMoney.Id, true, this.GetVisibleAmount(droppedMoney), droppedMoney.Position)).ConfigureAwait(false);
             }
             else
             {
@@ -103,7 +111,7 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
         }
 
         var hasBucketInfo = item as IHasBucketInformation;
-        if (hasBucketInfo?.NewBucket != null && this.ObservingBuckets.Contains(hasBucketInfo.NewBucket))
+        if (hasBucketInfo?.NewBucket != null && this.IsObservingBucket(hasBucketInfo.NewBucket))
         {
             // CurrentBucket contains the new bucket if the object is moving. So in this case we still observe the new bucket and don't need to remove the object from observation.
             return;
@@ -211,7 +219,7 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
         var droppedMoney = newObjects.OfType<DroppedMoney>();
         foreach (var money in droppedMoney)
         {
-            await this._adaptee.InvokeViewPlugInAsync<IShowMoneyDropPlugIn>(p => p.ShowMoneyAsync(money.Id, false, money.Amount, money.Position)).ConfigureAwait(false);
+            await this._adaptee.InvokeViewPlugInAsync<IShowMoneyDropPlugIn>(p => p.ShowMoneyAsync(money.Id, false, this.GetVisibleAmount(money), money.Position)).ConfigureAwait(false);
         }
 
         await newItems.ForEachAsync(item => item.AddObserverAsync(this._adaptee)).ConfigureAwait(false);
@@ -231,10 +239,13 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
     /// <inheritdoc/>
     protected override async ValueTask DisposeAsyncCore()
     {
-        if (this.ObservingBuckets.Count > 0)
+        lock (this.ObservingBuckets)
         {
-            Debug.Fail($"ObservingBuckets not empty when this instance is disposed. Count: {this.ObservingBuckets.Count}. Maybe observer wasn't correctly removed from the game map.");
-            this.ObservingBuckets.Clear();
+            if (this.ObservingBuckets.Count > 0)
+            {
+                Debug.Fail($"ObservingBuckets not empty when this instance is disposed. Count: {this.ObservingBuckets.Count}. Maybe observer wasn't correctly removed from the game map.");
+                this.ObservingBuckets.Clear();
+            }
         }
 
         if (this._observingObjects.Count > 0)
@@ -243,6 +254,28 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
         }
 
         await base.DisposeAsyncCore().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Determines whether the bucket is currently observed. Synchronized with the updates of <see cref="ObservingBuckets"/>,
+    /// which is a plain list that's modified by the movement of this observer (potentially from other threads).
+    /// </summary>
+    private bool IsObservingBucket(Bucket<ILocateable> bucket)
+    {
+        lock (this.ObservingBuckets)
+        {
+            return this.ObservingBuckets.Contains(bucket);
+        }
+    }
+
+    /// <summary>
+    /// Gets the amount to show for the dropped money. It depends on the observer, because every player has its own money rate.
+    /// </summary>
+    private uint GetVisibleAmount(DroppedMoney money)
+    {
+        return this._adaptee is Player player
+            ? MoneyDistribution.GetVisibleAmount(player, money.Amount)
+            : money.Amount;
     }
 
     private bool ObjectWillBeOutOfScope(ILocateable locateable)
@@ -268,7 +301,7 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
             }
 
             // If we observe the target bucket of the observable, it will be in our range
-            return !this.ObservingBuckets.Contains(locateableBucketInformations.NewBucket);
+            return !this.IsObservingBucket(locateableBucketInformations.NewBucket);
         }
 
         // We have to assume that this observable will be

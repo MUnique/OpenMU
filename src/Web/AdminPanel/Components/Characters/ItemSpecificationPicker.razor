@@ -1,0 +1,25 @@
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<div class="mb-3">
+    <label class="form-label" for="@this.Id-search">@Resources.Item</label>
+    <SearchInput Id="@($"{this.Id}-search")" Value="@this._text" ValueChanged="@this.OnSearchAsync" Placeholder="@Resources.SearchItemByName" />
+    @if (this._results is { } results)
+    {
+        <div class="list-group mt-1">
+            @foreach (var item in results)
+            {
+                <button type="button" class="list-group-item list-group-item-action py-1" @onclick="@(() => this.SelectAsync(item))">
+                    @item.Name <span class="text-muted">(@item.Group, @item.Number)</span>
+                </button>
+            }
+            @if (results.Count == 0)
+            {
+                <span class="list-group-item text-muted py-1">@Resources.NoItemsFound</span>
+            }
+        </div>
+    }
+</div>
+@if (this.Value is { } value && this._choices is { } choices)
+{
+    <ItemSpecificationEditor Id="@this.Id" Choices="@choices" Value="@value" ValueChanged="@this.ValueChanged" />
+}

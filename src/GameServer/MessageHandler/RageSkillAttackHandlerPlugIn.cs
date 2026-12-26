@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameServer.MessageHandler;
 
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.PlayerActions.Skills;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
@@ -13,7 +14,7 @@ using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
-/// Handler for rage fighter area skill attack packets (beast uppercut, chain drive, dragon slasher, dark side).
+/// Handler for rage fighter skill attack packets (beast uppercut, chain drive, dark side, dragon slasher).
 /// </summary>
 [PlugIn]
 [Display(Name = nameof(PlugInResources.RageSkillAttackHandlerPlugIn_Name), Description = nameof(PlugInResources.RageSkillAttackHandlerPlugIn_Description), ResourceType = typeof(PlugInResources))]
@@ -36,7 +37,7 @@ internal class RageSkillAttackHandlerPlugIn : IPacketHandlerPlugIn
 
         var target = player.GetObject(targetId) as IAttackable;
         if (player.SkillList is null || player.SkillList.GetSkill(message.SkillId) is not { } skill
-                                     || target is null || !target.IsInRange(player.Position, skill.Skill!.Range))
+                                     || target is null || !target.IsInRange(player.Position, skill.Skill!.Range + RageSkillAttackAction.RangeTolerance))
         {
             return;
         }

@@ -56,7 +56,7 @@ else if (this._selectedPackage is not { } package)
             <h2>@Resources.CashShopPackages</h2>
             <div class="row g-2 mb-2 align-items-center">
                 <div class="col-auto">
-                    <input type="search" class="form-control" id="packageSearch" placeholder="@Resources.Search" @bind="this._searchText" @bind:event="oninput" />
+                    <SearchInput Id="packageSearch" @bind-Value="this._searchText" />
                 </div>
                 <div class="col-auto form-check">
                     <input type="checkbox" class="form-check-input" id="onlyForSale" @bind="this._onlyForSale" />
@@ -64,11 +64,12 @@ else if (this._selectedPackage is not { } package)
                 </div>
             </div>
             @* Every cell needs content: the shared grid style hides rows with an empty cell, which are QuickGrid's filler rows. *@
+            <GridPager State="@this._pagination" />
             <div class="table-responsive">
             <QuickGrid Items="@this.FilteredPackages" Pagination="@this._pagination" Theme="none" Class="table table-striped table-sm">
                 <PropertyColumn Title="@Resources.CashShopPackageSequence" Property="@(p => p.PackageSequence)" Sortable="true" />
-                <PropertyColumn Title="@Resources.ConfigurationEntryName" Property="@(p => string.IsNullOrEmpty(p.Name) ? NoValue : p.Name)" Sortable="true" />
-                <TemplateColumn Title="@Resources.CashShopCoinType">@CashShopCoinCaption.Get(context.CoinType)</TemplateColumn>
+                <PropertyColumn Title="@Resources.ConfigurationEntryName" Property="@(p => string.IsNullOrEmpty(GetPackageName(p)) ? NoValue : GetPackageName(p))" Sortable="true" />
+                <TemplateColumn Title="@Resources.CashShopCoinType" SortBy="@(GridSort<CashShopPackage>.ByAscending(p => p.CoinType))">@CashShopCoinCaption.Get(context.CoinType)</TemplateColumn>
                 <TemplateColumn Title="@Resources.CashShopPrice">@GetPriceText(context)</TemplateColumn>
                 <TemplateColumn Title="@Resources.CashShopForSale">@GetFlagText(context.IsForSale)</TemplateColumn>
                 <TemplateColumn Title="@Resources.CashShopGiftable">@GetFlagText(context.IsGiftable)</TemplateColumn>
@@ -80,7 +81,10 @@ else if (this._selectedPackage is not { } package)
                     }
                     else
                     {
-                        <span class="text-muted">@string.Join(" ", CashShopCatalogCheck.GetIssues(configuration, context))</span>
+                        @foreach (var issue in CashShopCatalogCheck.GetIssues(configuration, context))
+                        {
+                            <span class="text-muted">@issue</span><br />
+                        }
                     }
                 </TemplateColumn>
                 <TemplateColumn>
@@ -88,11 +92,11 @@ else if (this._selectedPackage is not { } package)
                 </TemplateColumn>
             </QuickGrid>
             </div>
-            <LocalizedPaginator State="@this._pagination" />
+            <GridPager State="@this._pagination" />
 
             <div class="mt-3">
-                <button type="button" class="btn btn-success me-1" @onclick="this.OnAddPackage">@Resources.CashShopAddPackage</button>
-                <button type="submit" class="btn btn-primary me-1">@Resources.SaveChanges</button>
+                <button type="button" class="btn btn-primary me-1" @onclick="this.OnAddPackage"><span class="oi oi-plus" aria-hidden="true"></span> @Resources.CashShopAddPackage</button>
+                <button type="submit" class="btn btn-primary me-1"><span class="oi oi-cloud-upload" aria-hidden="true"></span> @Resources.SaveChanges</button>
                 <button type="button" class="btn btn-secondary" @onclick="this.OnDiscardAsync">@Resources.DiscardChanges</button>
             </div>
         </EditForm>
@@ -102,7 +106,7 @@ else
 {
     <div class="d-flex flex-row">
         <button type="button" class="btn btn-secondary me-3" @onclick="this.OnBackToList">&lt; @Resources.Back</button>
-        <h2>@(string.IsNullOrEmpty(package.Name) ? package.PackageSequence.ToString() : $"{package.PackageSequence}: {package.Name}")</h2>
+        <h2>@(string.IsNullOrEmpty(GetPackageName(package)) ? package.PackageSequence.ToString() : $"{package.PackageSequence}: {GetPackageName(package)}")</h2>
     </div>
     <hr />
     @foreach (var issue in CashShopCatalogCheck.GetIssues(configuration, package))
@@ -118,8 +122,7 @@ else
                     <InputNumber class="form-control" id="packageSequence" @bind-Value="package.PackageSequence" />
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label" for="packageName">@Resources.ConfigurationEntryName</label>
-                    <InputText class="form-control" id="packageName" @bind-Value="package.Name" />
+                    <LocalizedStringField class="form-control" Label="@Resources.ConfigurationEntryName" @bind-Value="package.Name" />
                 </div>
                 <div class="col-md-2">
                     <label class="form-label" for="coinType">@Resources.CashShopCoinType</label>
@@ -178,6 +181,7 @@ else
                                        @bind-Value="product.ItemDefinition"
                                        SearchMethod="@((text, _) => this.LookupController.GetSuggestionsAsync<ItemDefinition>(text, this._persistenceContext))"
                                        EnableDropDown="true"
+                                       Small="true"
                                        MaximumSuggestions="20"
                                        Placeholder="@Resources.Search">
                                 <SelectedTemplate Context="item">@GetItemCaption(item)</SelectedTemplate>
@@ -193,9 +197,9 @@ else
                 </tbody>
             </table>
             </div>
-            <button type="button" class="btn btn-sm btn-success mb-3" @onclick="@(() => this.OnAddProduct(package))">@Resources.CashShopAddProduct</button>
+            <button type="button" class="btn btn-primary mb-3" @onclick="@(() => this.OnAddProduct(package))"><span class="oi oi-plus" aria-hidden="true"></span> @Resources.CashShopAddProduct</button>
             <hr />
-            <button type="submit" class="btn btn-primary me-1">@Resources.SaveChanges</button>
+            <button type="submit" class="btn btn-primary me-1"><span class="oi oi-cloud-upload" aria-hidden="true"></span> @Resources.SaveChanges</button>
             <button type="button" class="btn btn-secondary me-1" @onclick="this.OnDiscardAsync">@Resources.DiscardChanges</button>
             <button type="button" class="btn btn-danger" @onclick="@(() => this.OnDeletePackageAsync(package))">@Resources.CashShopDeletePackage</button>
         </EditForm>

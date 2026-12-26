@@ -1,4 +1,5 @@
 ﻿@page "/merchants"
+@attribute [Authorize(Policy = AdminPolicies.Administrator)]
 
 @using MUnique.OpenMU.Web.AdminPanel.Properties
 @using Microsoft.AspNetCore.Components.QuickGrid;
@@ -18,6 +19,7 @@
 
 @if (this._selectedMerchant is null)
 {
+    <GridPager State="@_merchantPagination" />
     <div>
         <QuickGrid Items="@this.ViewModels" Pagination="@_merchantPagination" Theme="none">
             <PropertyColumn Title="@Resources.ConfigurationEntryName" Property="@(c => c.Name)" Sortable="true">
@@ -28,20 +30,27 @@
             </TemplateColumn>
         </QuickGrid>
     </div>
-    <LocalizedPaginator State="@_merchantPagination"/>
+    <GridPager State="@_merchantPagination" />
 }
 else
 {
     <div class="d-flex flex-row">
         <button type="button" class="btn btn-secondary me-3" @onclick="this.OnBackButtonClickAsync">&lt; @Resources.Back</button>
-        <h2>@((LocalizedString?)this._selectedMerchant.Merchant.Designation)</h2>
+        <h2>@this._selectedMerchant.Merchant.Designation.ToString()</h2>
     </div>
     <hr/>
     <CascadingValue TValue="IContext" Value="this._persistenceContext">
         <EditForm Model="this._selectedMerchant.Merchant" OnValidSubmit="this.OnSaveButtonClickAsync">
-            <ItemStorageField @bind-Value="this._selectedMerchant.Merchant.MerchantStore" HideLabel="true"/>
+            <div class="mb-2">
+                <ExportImport ExportText="@Resources.ExportShop"
+                              ImportText="@Resources.ImportShop"
+                              ExportFileName="@($"merchant-{this._selectedMerchant.Merchant.Number}-shop.json")"
+                              ExportContentProvider="@this.BuildShopExport"
+                              OnImport="@this.ImportShopAsync" />
+            </div>
+            <ItemStorageField @key="this._shopEditorRevision" @bind-Value="this._selectedMerchant.Merchant.MerchantStore" HideLabel="true"/>
             <hr />
-            <button type="submit" class="btn btn-primary me-1">@Resources.SaveChanges</button>
+            <button type="submit" class="btn btn-primary me-1"><span class="oi oi-cloud-upload" aria-hidden="true"></span> @Resources.SaveChanges</button>
             <button type="button" class="btn btn-secondary" @onclick="this.OnCancelButtonClickAsync">@Resources.DiscardChanges</button>
         </EditForm>
     </CascadingValue>

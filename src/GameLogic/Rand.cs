@@ -9,12 +9,26 @@ namespace MUnique.OpenMU.GameLogic;
 /// </summary>
 public static class Rand
 {
+    private static readonly System.Threading.AsyncLocal<Random?> SeededInstance = new();
+
     private static readonly IRandomizer Randomizer = new SimpleRandomizer();
 
     [ThreadStatic]
     private static Random? _randomInstance;
 
-    private static Random RandomInstance => _randomInstance ??= new Random();
+    private static Random RandomInstance
+    {
+        get
+        {
+            if (SeededInstance.Value is { } seeded)
+            {
+                return seeded;
+            }
+
+            _randomInstance ??= new Random();
+            return _randomInstance;
+        }
+    }
 
     /// <summary>
     /// Gets the default Randomizer which is implementing the interface <see cref="IRandomizer"/>.
@@ -55,6 +69,16 @@ public static class Rand
         int a = RandomInstance.Next(0, 100);
         return a <= percent;
     }
+
+    /// <summary>
+    /// Gets the real chance with which <see cref="NextRandomBool(int)"/> returns <c>true</c>.
+    /// </summary>
+    /// <param name="percent">Percentage of true.</param>
+    /// <returns>The chance from 0 to 1.</returns>
+    /// <remarks>
+    /// The rolled number goes from 0 to 99 and may be equal to the percentage, so the chance is one percent higher than configured.
+    /// </remarks>
+    public static double GetChance(int percent) => percent <= 0 ? 0 : Math.Min(100, percent + 1) / 100.0;
 
     /// <summary>
     /// Returns a random boolean value, with <paramref name="chance"/> between 0 and 1 to be true.
@@ -125,6 +149,14 @@ public static class Rand
     {
         return RandomInstance.NextDouble();
     }
+
+    /// <summary>
+    /// Makes the current async flow, and the tasks it starts from now on, draw from one random generator with the given seed,
+    /// or goes back to the per-thread generators.
+    /// </summary>
+    /// <remarks>For tests which need repeatable results; the generator isn't thread safe.</remarks>
+    /// <param name="seed">The seed, or <c>null</c> for the per-thread generators.</param>
+    internal static void UseSeed(int? seed) => SeededInstance.Value = seed is { } value ? new Random(value) : null;
 
     private class SimpleRandomizer : IRandomizer
     {

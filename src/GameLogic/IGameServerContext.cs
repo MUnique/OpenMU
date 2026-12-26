@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.Interfaces;
 
 /// <summary>
@@ -58,11 +59,22 @@ public interface IGameServerContext : IGameContext
     IMapHostLocator? MapHostLocator { get; }
 
     /// <summary>
+    /// Gets the requirements which an account has to fulfill to join this game server,
+    /// see <see cref="GameServerDefinition.JoinRequirements"/>.
+    /// </summary>
+    IEnumerable<AttributeRequirement> JoinRequirements => [];
+
+    /// <summary>
     /// Stops the periodic tasks of this context (the per-second plug-in tasks and the recovery
     /// timer), so that no periodic plug-in runs concurrently with a subsequent teardown, such as
     /// the player disconnect loop of a shutting-down game server.
     /// </summary>
     void StopPeriodicTasks();
+
+    /// <summary>
+    /// Runs the periodic tasks again after <see cref="StopPeriodicTasks"/>, when the game server is started again.
+    /// </summary>
+    void ResumePeriodicTasks();
 
     /// <summary>
     /// Refreshes the guild information.

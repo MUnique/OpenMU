@@ -5,13 +5,18 @@
 namespace MUnique.OpenMU.Web.Shared.Services;
 
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 using System.Reflection;
+using Microsoft.AspNetCore.Components;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
+using MUnique.OpenMU.Web.AdminPanel.Operations;
 using MUnique.OpenMU.Web.Shared.Components.Form.Modal;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
+using MUnique.OpenMU.Web.Shared.Components.Toast;
 using MUnique.OpenMU.Web.Shared.Models;
+using MUnique.OpenMU.Web.Shared.Properties;
 
 /// <summary>
 /// A scoped controller to manage plugins.
@@ -21,10 +26,15 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     private readonly IDataSource<GameConfiguration> _dataSource;
     private readonly IModalService _modalService;
     private readonly IPersistenceContextProvider _persistenceContextProvider;
+    private readonly PluginWriteOperations _operations;
+    private readonly IToastService _toast;
+    private readonly NavigationManager _navigationManager;
+    private readonly LoadingOverlayService _loadingService;
 
     private Guid _pointFilter;
     private string _nameFilter = string.Empty;
     private string _typeFilter = string.Empty;
+    private PlugInActiveFilter _activeFilter;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="PlugInController" /> class.
@@ -32,22 +42,38 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     /// <param name="dataSource">The data source.</param>
     /// <param name="modalService">The modal service.</param>
     /// <param name="persistenceContextProvider">The persistence context provider.</param>
-    public PlugInController(IDataSource<GameConfiguration> dataSource, IModalService modalService, IPersistenceContextProvider persistenceContextProvider)
+    /// <param name="operations">The shared authorized plugin operations.</param>
+    /// <param name="toast">The error presentation service.</param>
+    /// <param name="navigationManager">The navigation manager.</param>
+    /// <param name="loadingService">The loading overlay service.</param>
+    public PlugInController(IDataSource<GameConfiguration> dataSource, IModalService modalService, IPersistenceContextProvider persistenceContextProvider, PluginWriteOperations operations, IToastService toast, NavigationManager navigationManager, LoadingOverlayService loadingService)
     {
+        this._navigationManager = navigationManager;
+        this._loadingService = loadingService;
         this._dataSource = dataSource;
         this._modalService = modalService;
         this._persistenceContextProvider = persistenceContextProvider;
+        this._operations = operations;
+        this._toast = toast;
     }
 
     /// <inheritdoc />
     public event EventHandler? DataChanged;
 
     /// <summary>
+    /// Gets a value indicating whether a restart is required to apply the activation change to running game servers.
+    /// </summary>
+    public bool RequiresRestart { get; private set; }
+
+    /// <summary>
     /// Gets or sets the name filter.
     /// </summary>
     public string NameFilter
     {
-        get => this._nameFilter;
+        get
+        {
+            return this._nameFilter;
+        }
         set
         {
             this._nameFilter = value;
@@ -60,7 +86,10 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     /// </summary>
     public string TypeFilter
     {
-        get => this._typeFilter;
+        get
+        {
+            return this._typeFilter;
+        }
         set
         {
             this._typeFilter = value;
@@ -73,10 +102,29 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     /// </summary>
     public Guid PointFilter
     {
-        get => this._pointFilter;
+        get
+        {
+            return this._pointFilter;
+        }
         set
         {
             this._pointFilter = value;
+            this.DataChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the filter for the active state of the plugins.
+    /// </summary>
+    public PlugInActiveFilter ActiveFilter
+    {
+        get
+        {
+            return this._activeFilter;
+        }
+        set
+        {
+            this._activeFilter = value;
             this.DataChanged?.Invoke(this, EventArgs.Empty);
         }
     }
@@ -187,7 +235,7 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     }
 
     /// <summary>
-    /// Shows the custom plugin configuration in a modal dialog.
+    /// Shows the custom plugin configuration in a modal dialog, or navigates to the dedicated page of the plugin, if it has one.
     /// </summary>
     /// <param name="item">The item.</param>
     public async Task ShowPlugInConfigAsync(PlugInConfigurationViewItem item)
@@ -197,15 +245,16 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
             throw new ArgumentException($"{nameof(item.ConfigurationType)} must not be null.", nameof(item));
         }
 
-        await this.RefreshCustomConfigurationAsync(item).ConfigureAwait(true);
+        if (PlugInConfigurationPages.TryGetPage(item.TypeId, out var page))
+        {
+            this._navigationManager.NavigateTo(page);
+            return;
+        }
 
-        var referenceResolver = new ByDataSourceReferenceHandler(this._dataSource);
-
-        var configuration = item.Configuration.GetConfiguration(item.ConfigurationType, referenceResolver)
-                            ?? Activator.CreateInstance(item.ConfigurationType);
+        var configuration = await this.LoadConfigurationAsync(item).ConfigureAwait(true);
         var parameters = new ModalParameters();
-        parameters.Add(nameof(ModalCreateNew<object>.Item), configuration!);
-        parameters.Add(nameof(ModalCreateNew<object>.PersistenceContext), await this._dataSource.GetContextAsync().ConfigureAwait(true));
+        parameters.Add(nameof(ModalCreateNew<object>.Item), configuration);
+        parameters.Add(nameof(ModalCreateNew<object>.PersistenceContext), await this.GetPersistenceContextAsync().ConfigureAwait(true));
         var options = new ModalOptions
         {
             DisableBackgroundCancel = true,
@@ -221,10 +270,86 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
         var result = await modal.Result.ConfigureAwait(false);
         if (!result.Cancelled)
         {
-            item.Configuration.SetConfiguration(configuration!, referenceResolver);
-            await (await this._dataSource.GetContextAsync().ConfigureAwait(false)).SaveChangesAsync().ConfigureAwait(false);
+            await this.SaveConfigurationAsync(item, configuration).ConfigureAwait(false);
+        }
+    }
 
+    /// <summary>
+    /// Gets the plug-in of the specified plug-in type.
+    /// </summary>
+    /// <param name="typeId">The identifier of the plug-in type, which is its <see cref="Type.GUID"/>.</param>
+    /// <returns>The plug-in view item, if the game configuration contains the plug-in.</returns>
+    public async Task<PlugInConfigurationViewItem?> GetByTypeIdAsync(Guid typeId)
+    {
+        try
+        {
+            var gameConfiguration = await this._dataSource.GetOwnerAsync(Guid.Empty).ConfigureAwait(true);
+            var plugInType = GetPluginTypes().FirstOrDefault(t => t.GUID == typeId);
+            var config = gameConfiguration.PlugInConfigurations.FirstOrDefault(c => c.TypeId == typeId);
+            if (config is not null && plugInType is not null)
+            {
+                return BuildConfigurationDto(plugInType, gameConfiguration, config);
+            }
+        }
+        catch (NotImplementedException)
+        {
+            // Ignored.
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Gets the persistence context of the game configuration, which is required for lookups of referenced objects.
+    /// </summary>
+    /// <returns>The persistence context.</returns>
+    public async Task<IContext> GetPersistenceContextAsync()
+    {
+        return await this._dataSource.GetContextAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Loads the persisted custom configuration of the plugin.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns>The deserialized configuration, or a new instance, if none was saved yet.</returns>
+    public async Task<object> LoadConfigurationAsync(PlugInConfigurationViewItem item)
+    {
+        if (item.ConfigurationType is null)
+        {
+            throw new ArgumentException($"{nameof(item.ConfigurationType)} must not be null.", nameof(item));
+        }
+
+        var persisted = await this.GetPersistedConfigurationAsync(item).ConfigureAwait(true);
+        var referenceResolver = new ByDataSourceReferenceHandler(this._dataSource);
+        return persisted.GetConfiguration(item.ConfigurationType, referenceResolver)
+               ?? Activator.CreateInstance(item.ConfigurationType)!;
+    }
+
+    /// <summary>
+    /// Saves the custom configuration of the plugin.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <param name="configuration">The configuration.</param>
+    /// <returns><c>true</c>, if it was saved; otherwise, <c>false</c>. The error is shown as toast.</returns>
+    public async Task<bool> SaveConfigurationAsync(PlugInConfigurationViewItem item, object configuration)
+    {
+        try
+        {
+            using var loading = this._loadingService.ShowLoadingIndicator();
+            var referenceResolver = new ByDataSourceReferenceHandler(this._dataSource);
+            var serialized = new PlugInConfiguration();
+            serialized.SetConfiguration(configuration, referenceResolver);
+            var json = serialized.CustomConfiguration ?? "{}";
+            var preview = await this._operations.ReplaceFromPanelAsync(item.TypeId, configuration, json, false, null, default).ConfigureAwait(false);
+            await this._operations.ReplaceFromPanelAsync(item.TypeId, configuration, json, true, preview["confirmationToken"]!.GetValue<string>(), default).ConfigureAwait(false);
             this.DataChanged?.Invoke(this, EventArgs.Empty);
+            return true;
+        }
+        catch (AdminOperationException exception)
+        {
+            this._toast.ShowError(exception.Message);
+            return false;
         }
     }
 
@@ -326,19 +451,35 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
         return gameConfig.PlugInConfigurations.Where(c => allPlugIns.TryGetValue(c.TypeId, out var plugInType)
                                                           && this.FilterByPoint(plugInType)
                                                           && this.FilterByName(plugInType)
-                                                          && this.FilterByTypeName(plugInType))
+                                                          && this.FilterByTypeName(plugInType)
+                                                          && this.FilterByActiveState(c))
             .OrderBy(p => p.CustomConfiguration is null); // First the ones which can be configured
     }
 
     private async ValueTask ChangeActiveFlagAsync(PlugInConfigurationViewItem item, bool value)
     {
-        item.Configuration.IsActive = value;
-        await (await this._dataSource.GetContextAsync().ConfigureAwait(true)).SaveChangesAsync().ConfigureAwait(true);
-        this.DataChanged?.Invoke(this, EventArgs.Empty);
+        try
+        {
+            var preview = await this._operations.SetActiveAsync(item.TypeId, value, false, null, default).ConfigureAwait(false);
+            var plugInName = string.IsNullOrWhiteSpace(item.PlugInName) ? item.TypeName ?? item.TypeId.ToString() : item.PlugInName;
+            var title = value ? Resources.ActivatePlugInTitle : Resources.DeactivatePlugInTitle;
+            var question = string.Format(CultureInfo.CurrentCulture, value ? Resources.ActivatePlugInQuestion : Resources.DeactivatePlugInQuestion, plugInName);
+            if (!await this._modalService.ShowQuestionAsync(title, question).ConfigureAwait(false))
+            {
+                return;
+            }
+
+            await this._operations.SetActiveAsync(item.TypeId, value, true, preview["confirmationToken"]!.GetValue<string>(), default).ConfigureAwait(false);
+            this.DataChanged?.Invoke(this, EventArgs.Empty);
+        }
+        catch (AdminOperationException exception)
+        {
+            this._toast.ShowError(exception.Message);
+        }
     }
 
     /// <summary>
-    /// Refreshes the custom configuration of the item with the persisted one.
+    /// Loads the persisted plugin settings without modifying the shared graphical editor context.
     /// </summary>
     /// <remarks>
     /// The data source keeps the configuration which it loaded first, but a plugin may change its own
@@ -346,21 +487,23 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
     /// Without refreshing, the dialog would show the outdated values, and saving it would write them back.
     /// </remarks>
     /// <param name="item">The item.</param>
-    private async ValueTask RefreshCustomConfigurationAsync(PlugInConfigurationViewItem item)
+    /// <returns>The detached persisted configuration, or the supplied configuration for unsupported providers.</returns>
+    private async ValueTask<PlugInConfiguration> GetPersistedConfigurationAsync(PlugInConfigurationViewItem item)
     {
         try
         {
             using var context = this._persistenceContextProvider.CreateNewTypedContext(typeof(PlugInConfiguration), false);
-            if (await context.GetByIdAsync<PlugInConfiguration>(item.Id).ConfigureAwait(true) is { } persisted
-                && persisted.CustomConfiguration != item.Configuration.CustomConfiguration)
+            if (await context.GetByIdAsync<PlugInConfiguration>(item.Id).ConfigureAwait(true) is { } persisted)
             {
-                item.Configuration.CustomConfiguration = persisted.CustomConfiguration;
+                return persisted;
             }
         }
         catch (NotImplementedException)
         {
             // Ignored.
         }
+
+        return item.Configuration;
     }
 
     private bool FilterByTypeName(Type plugInType)
@@ -378,6 +521,16 @@ public class PlugInController : IDataService<PlugInConfigurationViewItem>, ISupp
         var description = plugInType.GetCustomAttribute<DisplayAttribute>()?.GetDescription();
         return GetPlugInName(plugInType).Contains(this.NameFilter, StringComparison.InvariantCultureIgnoreCase)
             || (description?.Contains(this.NameFilter, StringComparison.InvariantCultureIgnoreCase) ?? false);
+    }
+
+    private bool FilterByActiveState(PlugInConfiguration configuration)
+    {
+        return this.ActiveFilter switch
+        {
+            PlugInActiveFilter.Active => configuration.IsActive,
+            PlugInActiveFilter.Inactive => !configuration.IsActive,
+            _ => true,
+        };
     }
 
     private bool FilterByPoint(Type plugInType)

@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Migrations;
 using MUnique.OpenMU.Persistence.AdminAuth;
+using MUnique.OpenMU.Persistence.Economy;
 
 /// <summary>
 /// The context which holds the users of the admin panel.
@@ -29,6 +30,15 @@ public class AdminPanelContext : DbContext
     /// Gets or sets the API keys of the public API.
     /// </summary>
     public DbSet<ApiKey> ApiKeys { get; set; } = null!;
+
+    /// <summary>Gets or sets the administrative audit trail.</summary>
+    public DbSet<AdminAuditEntry> AdminAuditEntries { get; set; } = null!;
+
+    /// <summary>Gets or sets the deliveries of the compensation campaigns.</summary>
+    public DbSet<CompensationDelivery> CompensationDeliveries { get; set; } = null!;
+
+    /// <summary>Gets or sets the daily samples of the economy.</summary>
+    public DbSet<EconomySample> EconomySamples { get; set; } = null!;
 
     /// <inheritdoc />
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -69,6 +79,47 @@ public class AdminPanelContext : DbContext
             entity.HasIndex(k => k.KeyHash).IsUnique();
             entity.Property(k => k.KeyPrefix).IsRequired().HasMaxLength(16);
             entity.Property(k => k.Roles).IsRequired().HasMaxLength(200);
+            entity.Property(k => k.AllowedToolGroups).IsRequired().HasMaxLength(1000).HasDefaultValue(string.Empty);
+            entity.HasIndex(k => k.OwnerUserId);
         });
+
+        modelBuilder.Entity<AdminAuditEntry>(entity =>
+        {
+            entity.ToTable(nameof(AdminAuditEntry), SchemaNames.AdminPanel);
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.PrincipalId).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.PrincipalName).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Frontend).IsRequired().HasMaxLength(16);
+            entity.Property(e => e.Operation).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.ArgumentsJson).IsRequired().HasMaxLength(16384);
+            entity.Property(e => e.ResultJson).IsRequired().HasMaxLength(16384);
+            entity.Property(e => e.Outcome).IsRequired().HasMaxLength(32);
+            entity.HasIndex(e => new { e.StartedAt, e.Id });
+        });
+
+        modelBuilder.Entity<CompensationDelivery>(entity =>
+        {
+            entity.ToTable(nameof(CompensationDelivery), SchemaNames.AdminPanel);
+            entity.HasKey(d => d.Id);
+            entity.Property(d => d.Campaign).IsRequired().HasMaxLength(100);
+            entity.Property(d => d.CampaignKey).IsRequired().HasMaxLength(100);
+            entity.Property(d => d.RecipientName).IsRequired().HasMaxLength(20);
+            entity.Property(d => d.GiftJson).IsRequired().HasMaxLength(2000);
+            entity.Property(d => d.SentBy).IsRequired().HasMaxLength(200);
+            entity.Property(d => d.Outcome).HasConversion<string>().IsRequired().HasMaxLength(16);
+            entity.Property(d => d.Message).HasMaxLength(500);
+            entity.HasIndex(d => new { d.CampaignKey, d.RecipientId }).IsUnique();
+        });
+
+        modelBuilder.Entity<EconomySample>(entity =>
+        {
+            entity.ToTable(nameof(EconomySample), SchemaNames.AdminPanel);
+            entity.HasKey(s => s.Date);
+            entity.Property(s => s.JewelsJson).IsRequired().HasMaxLength(4000);
+        });
+
+        // The applications, authorizations and tokens of the OAuth authorization server,
+        // which lets hosted AI agents connect to the MCP endpoint on behalf of an admin user.
+        modelBuilder.UseOpenIddict();
     }
 }

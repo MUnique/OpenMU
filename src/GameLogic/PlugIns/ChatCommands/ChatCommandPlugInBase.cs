@@ -256,7 +256,7 @@ public abstract class ChatCommandPlugInBase<T> : IChatCommandPlugIn
             }
         }
 
-        account.State = accountState;
+        AccountBan.Set(account, accountState, null, null, gameMaster.Name);
         await context.SaveChangesAsync().ConfigureAwait(false);
         return true;
     }

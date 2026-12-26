@@ -7,7 +7,6 @@ namespace MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Items;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.Interfaces;
-using MUnique.OpenMU.Persistence.Initialization.Properties;
 
 /// <summary>
 /// Initializing of misc items which don't fit into the other categories.
@@ -32,6 +31,33 @@ public class Misc : InitializerBase
         this.CreateLostMap();
         this.CreateSymbolOfKundun();
         this.CreateRena();
+        this.CreateLuckyCoin();
+    }
+
+    /// <summary>
+    /// Creates the lucky coin, if it doesn't exist yet. It's registered and exchanged at the NPC Delgado,
+    /// see <see cref="GameLogic.PlayerActions.Items.LuckyCoinActions"/>. Like in the client, the coins are stacked,
+    /// so the durability is the count of the coins.
+    /// </summary>
+    /// <returns>The created item, or <c>null</c>, if it already existed.</returns>
+    internal ItemDefinition? CreateLuckyCoin()
+    {
+        if (this.GameConfiguration.Items.Any(item => item.Group == 14 && item.Number == 100))
+        {
+            return null;
+        }
+
+        var itemDefinition = this.Context.CreateNew<ItemDefinition>();
+        itemDefinition.Name = LocalizedString.FromResource(() => ItemNames.LuckyCoin);
+        itemDefinition.Number = 100;
+        itemDefinition.Group = 14;
+        itemDefinition.DropsFromMonsters = false;
+        itemDefinition.Durability = 255;
+        itemDefinition.Width = 1;
+        itemDefinition.Height = 1;
+        itemDefinition.SetGuid(itemDefinition.Group, itemDefinition.Number);
+        this.GameConfiguration.Items.Add(itemDefinition);
+        return itemDefinition;
     }
 
     private void CreateLostMap()
@@ -70,7 +96,7 @@ public class Misc : InitializerBase
         dropItemGroup.SetGuid(itemDefinition.Group, itemDefinition.Number);
         dropItemGroup.PossibleItems.Add(itemDefinition);
         dropItemGroup.Chance = 0.01; // 1 Percent
-        dropItemGroup.Description = "The drop item group for Rena";
+        dropItemGroup.Description = LocalizedString.FromResource(() => DropGroupDescriptions.TheDropItemGroupForRena);
         dropItemGroup.MinimumMonsterLevel = 30;
         dropItemGroup.MaximumMonsterLevel = 255;
         this.GameConfiguration.DropItemGroups.Add(dropItemGroup);
@@ -108,7 +134,7 @@ public class Misc : InitializerBase
             dropItemGroup.ItemLevel = level;
             dropItemGroup.PossibleItems.Add(itemDefinition);
             dropItemGroup.Chance = 0.003; // 0.3 Percent
-            dropItemGroup.Description = $"The drop item group for Symbol of Kundun (Level {level})";
+            dropItemGroup.Description = DropGroupDescriptions.ResourceManager.GetLocalizedString($"TheDropItemGroupForSymbolOfKundunLevel{level}");
             (dropItemGroup.MinimumMonsterLevel, dropItemGroup.MaximumMonsterLevel) = dropLevels[level - 1];
 
             this.GameConfiguration.DropItemGroups.Add(dropItemGroup);

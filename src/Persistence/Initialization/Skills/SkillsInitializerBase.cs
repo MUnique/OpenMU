@@ -173,7 +173,7 @@ internal abstract class SkillsInitializerBase : InitializerBase
         if ((SkillNumber)skill.Number is SkillNumber.IceArrow)
         {
             skill.ElementalModifierTarget = Stats.IceResistance.GetPersistent(this.GameConfiguration);
-            skill.MagicEffectDef = this.CreateEffect(ElementalType.Ice, MagicEffectNumber.Freeze, Stats.IsFrozen, 5);
+            skill.MagicEffectDef = this.CreateEffect(ElementalType.Ice, MagicEffectNumber.Freeze, Stats.IsFrozen, 7);
             return;
         }
 
@@ -210,15 +210,22 @@ internal abstract class SkillsInitializerBase : InitializerBase
                 break;
             case ElementalType.Poison:
                 skill.ElementalModifierTarget = Stats.PoisonResistance.GetPersistent(this.GameConfiguration);
+                if ((SkillNumber)skill.Number is SkillNumber.FireSlash)
+                {
+                    skill.SkipElementalModifier = true;
+                    break;
+                }
 
-                // Poison Skill applies damage 7 times, while decay three times. We assume that we apply each damage
+                // Poison Skill applies damage 6 times, while decay three times. We assume that we apply each damage
                 // every 3 seconds. We leave one or two extra seconds, so that the damage is applied for sure.
                 var durationInSeconds = skill.Number == (short)SkillNumber.Poison ? 20 : 10;
                 skill.MagicEffectDef = this.CreateEffect(ElementalType.Poison, MagicEffectNumber.Poisoned, Stats.IsPoisoned, durationInSeconds);
                 break;
             case ElementalType.Lightning:
                 skill.ElementalModifierTarget = Stats.LightningResistance.GetPersistent(this.GameConfiguration);
-                if ((SkillNumber)skill.Number is SkillNumber.LightningShock || (SkillNumber)skill.Number is SkillNumber.Earthshake)
+                if ((SkillNumber)skill.Number is SkillNumber.LightningShock
+                    || (SkillNumber)skill.Number is SkillNumber.Earthshake
+                    || (SkillNumber)skill.Number is SkillNumber.Cometfall)
                 {
                     skill.SkipElementalModifier = true;
                 }
@@ -258,7 +265,7 @@ internal abstract class SkillsInitializerBase : InitializerBase
                 e => e.Number == (short)effectNumber
                      && e.SubType == (byte)(0xFF - type)
                      && Equals(e.Duration?.ConstantValue.Value, durationInSeconds)
-                     && Equals(e.Chance?.ConstantValue.Value, chance)
+                     && (e.Chance?.ConstantValue.Value ?? 0) == chance
                      && e.PowerUpDefinitions.FirstOrDefault()?.TargetAttribute == targetAttribute) is { } existingEffect)
         {
             return existingEffect;
@@ -266,7 +273,7 @@ internal abstract class SkillsInitializerBase : InitializerBase
 
         var effect = this.Context.CreateNew<MagicEffectDefinition>();
         this.GameConfiguration.MagicEffects.Add(effect);
-        effect.Name = Enum.GetName(effectNumber) ?? string.Empty;
+        effect.Name = MagicEffectNames.ResourceManager.GetLocalizedString(effectNumber.ToString());
         effect.InformObservers = true;
         effect.Number = (short)effectNumber;
         effect.StopByDeath = true;

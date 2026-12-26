@@ -7,8 +7,6 @@ namespace MUnique.OpenMU.Tests;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Microsoft.EntityFrameworkCore.ValueGeneration;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.Json;
 
@@ -87,6 +85,7 @@ public class CompiledModelTests
                  {
                      (new GameConfigurationJsonQueryBuilder(), typeof(Persistence.EntityFramework.Model.GameConfiguration)),
                      (new JsonQueryBuilder(), typeof(Persistence.EntityFramework.Model.Account)),
+                     (new JsonQueryBuilder(), typeof(Persistence.EntityFramework.Model.Character)),
                  })
         {
             Assert.That(
@@ -127,18 +126,8 @@ public class CompiledModelTests
     /// </remarks>
     private static Type? GetValueGeneratorType(IProperty property)
     {
-        if (property.GetValueGeneratorFactory() is { } factory)
-        {
-            return factory(property, property.DeclaringType).GetType();
-        }
-
-        if (property.FindAnnotation(CoreAnnotationNames.ValueGeneratorFactoryType)?.Value is Type factoryType
-            && Activator.CreateInstance(factoryType) is ValueGeneratorFactory typeBasedFactory)
-        {
-            return typeBasedFactory.Create(property, property.DeclaringType).GetType();
-        }
-
-        return null;
+        var factory = property.GetValueGeneratorFactory();
+        return factory?.Invoke(property, property.DeclaringType).GetType();
     }
 
     private static IEnumerable<TestCaseData> Contexts()
@@ -157,6 +146,7 @@ public class CompiledModelTests
                      (typeof(DataModel.Entities.CastleSiegeData), Persistence.EntityFramework.CompiledModels.ForCastleSiegeDataTypedContext.CastleSiegeDataTypedContextModel.Instance),
                      (typeof(DataModel.Entities.CastleSiegeGuildRegistration), Persistence.EntityFramework.CompiledModels.ForCastleSiegeGuildRegistrationTypedContext.CastleSiegeGuildRegistrationTypedContextModel.Instance),
                      (typeof(DataModel.Entities.CastleSiegePendingReward), Persistence.EntityFramework.CompiledModels.ForCastleSiegePendingRewardTypedContext.CastleSiegePendingRewardTypedContextModel.Instance),
+                     (typeof(DataModel.Entities.CrywolfData), Persistence.EntityFramework.CompiledModels.ForCrywolfDataTypedContext.CrywolfDataTypedContextModel.Instance),
                      (typeof(DataModel.Entities.GensAbuse), Persistence.EntityFramework.CompiledModels.ForGensAbuseTypedContext.GensAbuseTypedContextModel.Instance),
                      (typeof(DataModel.Entities.GensMember), Persistence.EntityFramework.CompiledModels.ForGensMemberTypedContext.GensMemberTypedContextModel.Instance),
                      (typeof(DataModel.Statistics.MiniGameRankingEntry), Persistence.EntityFramework.CompiledModels.ForMiniGameRankingEntryTypedContext.MiniGameRankingEntryTypedContextModel.Instance),

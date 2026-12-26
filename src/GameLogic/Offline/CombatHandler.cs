@@ -24,6 +24,12 @@ public sealed class CombatHandler
     private const byte BowRange = 6;
 
     /// <summary>
+    /// Targets are within one hunting range of the origin; a competing bot is within one hunting range
+    /// of a target. The lookup therefore needs twice the hunting range to see every competitor.
+    /// </summary>
+    private const int CompetitorLookupRangeFactor = 2;
+
+    /// <summary>
     /// How many levels above its own a bot may still consider a monster: without it, a level-1
     /// character (0 resets, 0 master level) could never engage anything above its nominal level.
     /// The real safety net is the damage/defense/hit-budget math below, not this ceiling, so a
@@ -143,11 +149,18 @@ public sealed class CombatHandler
         this._player = player;
         this._config = config;
         this._movementHandler = movementHandler;
-        this._conditionalSkillSlots = config is null ? [] :
-        [
-            new ConditionalSkillSlot(config.ActivationSkill1Id, config.Skill1UseTimer, config.DelayMinSkill1, config.Skill1UseCondition, config.Skill1ConditionAttacking, config.Skill1SubCondition),
-            new ConditionalSkillSlot(config.ActivationSkill2Id, config.Skill2UseTimer, config.DelayMinSkill2, config.Skill2UseCondition, config.Skill2ConditionAttacking, config.Skill2SubCondition),
-        ];
+        if (config is null)
+        {
+            this._conditionalSkillSlots = [];
+        }
+        else
+        {
+            this._conditionalSkillSlots =
+            [
+                new ConditionalSkillSlot(config.ActivationSkill1Id, config.Skill1UseTimer, config.DelayMinSkill1, config.Skill1UseCondition, config.Skill1ConditionAttacking, config.Skill1SubCondition),
+                new ConditionalSkillSlot(config.ActivationSkill2Id, config.Skill2UseTimer, config.DelayMinSkill2, config.Skill2UseCondition, config.Skill2ConditionAttacking, config.Skill2SubCondition),
+            ];
+        }
     }
 
     /// <summary>
@@ -487,6 +500,13 @@ public sealed class CombatHandler
 
     private void RefreshTarget()
     {
+        // A bot picking a target in a safezone only wastes ticks and animates a no-op attack.
+        if (this.IsBot && this._player.IsAtSafezone())
+        {
+            this._currentTarget = null;
+            return;
+        }
+
         // The best-skill choice is cached for the duration of one tick (it is needed for both the range
         // check and the actual attack); a new tick starts with a fresh choice.
         this._tickBestSkill = null;
@@ -512,10 +532,14 @@ public sealed class CombatHandler
             this._currentTarget = null;
         }
 
+        var targets = this.GetAttackableTargetsInHuntingRange().ToList();
         if (this._currentTarget is null)
         {
-            var targets = this.GetAttackableTargetsInHuntingRange().ToList();
-            var candidates = targets
+            // The competitor lookup is a second area-of-interest query, so it only runs when a new target
+            // is actually needed - not on every tick of a fight. The counts below stay unfiltered: claimed
+            // monsters are still part of the pack an area skill hits.
+            var pool = this.IsBot ? this.PreferUnclaimedTargets(targets) : targets;
+            var candidates = pool
                 .Where(m => m.Id != this._unreachableTargetId || DateTime.UtcNow >= this._unreachableTargetUntilUtc)
                 .OrderBy(m => m.GetDistanceTo(this._player))
                 .Take(this.IsBot ? 2 : 1)
@@ -527,15 +551,41 @@ public sealed class CombatHandler
             // overkill. A player's own offline session keeps hitting the nearest monster - it is his
             // character's hunting efficiency, not a crowd to camouflage.
             this._currentTarget = candidates.SelectRandom();
-            this._nearbyMonsterCount = targets.Count;
-            this._targetsAroundCurrent = CountPackAround(this._currentTarget, targets);
         }
-        else
+
+        this._nearbyMonsterCount = targets.Count;
+        this._targetsAroundCurrent = CountPackAround(this._currentTarget, targets);
+    }
+
+    /// <summary>
+    /// Prefers monsters no other bot outside the party is already hunting. If every monster in range is
+    /// contested, the ground is saturated - sharing it beats standing around, so the original list is
+    /// kept and the bot still fights. Only used to choose a new target; it does not influence the
+    /// monster counts used for the area skill decisions.
+    /// </summary>
+    private List<IAttackable> PreferUnclaimedTargets(List<IAttackable> targets)
+    {
+        var competitorSpots = this.GetNearbyCompetitorSpots();
+        if (competitorSpots.Count == 0)
         {
-            var targets = this.GetAttackableTargetsInHuntingRange().ToList();
-            this._nearbyMonsterCount = targets.Count;
-            this._targetsAroundCurrent = CountPackAround(this._currentTarget, targets);
+            return targets;
         }
+
+        var unclaimed = targets
+            .Where(t => t is not Monster monster || !HuntingSpotOccupancy.IsMonsterClaimed(monster.Position, competitorSpots, this.HuntingRange))
+            .ToList();
+        return unclaimed.Count > 0 ? unclaimed : targets;
+    }
+
+    private IReadOnlyList<HuntingSpot> GetNearbyCompetitorSpots()
+    {
+        if (this._player.CurrentMap is not { } map)
+        {
+            return [];
+        }
+
+        var nearby = map.GetAttackablesInRange(this.OriginPosition, this.HuntingRange * CompetitorLookupRangeFactor);
+        return HuntingSpotOccupancy.GetCompetitorSpots(this._player, nearby.OfType<Player>(), map.Definition.Number);
     }
 
     private IEnumerable<Monster> GetAttackableMonstersInHuntingRange()
@@ -658,7 +708,7 @@ public sealed class CombatHandler
                 includeThis: true).ConfigureAwait(false);
         }
 
-        var rotationByte = (byte)(this._player.Position.GetAngleDegreeTo(target.Position) / 360.0 * 255.0);
+        var rotationByte = AreaSkillTargetSelector.ConvertAngleToRotation((float)this._player.Position.GetAngleDegreeTo(target.Position));
         await this._player.ForEachWorldObserverAsync<IShowAreaSkillAnimationPlugIn>(
             p => p.ShowAreaSkillAnimationAsync(this._player, skill, target.Position, rotationByte),
             includeThis: true).ConfigureAwait(false);
@@ -732,7 +782,7 @@ public sealed class CombatHandler
         foreach (var slot in this._conditionalSkillSlots)
         {
             var skill = this.EvaluateConditionalSkill(slot);
-            if (skill is not null && this.HasEnoughResources(skill))
+            if (skill is not null && this._player.HasEnoughResources(skill))
             {
                 return skill;
             }
@@ -741,7 +791,7 @@ public sealed class CombatHandler
         if (this._config.BasicSkillId > 0)
         {
             var basicSkill = this._player.SkillList?.GetSkill((ushort)this._config.BasicSkillId);
-            if (basicSkill is not null && this.HasEnoughResources(basicSkill))
+            if (basicSkill is not null && this._player.HasEnoughResources(basicSkill))
             {
                 return basicSkill;
             }
@@ -799,7 +849,7 @@ public sealed class CombatHandler
                 // skill picked here would simply not go off - the basic attack only steps in when NO
                 // skill was selected, not when the selected one fails.
                 || !BotProgression.MeetsRequirements(skill, attribute => this._player.Attributes?[attribute])
-                || !this.HasEnoughResources(entry))
+                || !this._player.HasEnoughResources(entry))
             {
                 continue;
             }
@@ -864,11 +914,10 @@ public sealed class CombatHandler
     /// <see cref="BotProgression.RequiresPet"/> need in order to be worth anything.
     /// </summary>
     private bool RidesFenrir()
-        => this._player.Inventory?.GetItem(InventoryConstants.PetSlot) is
-        {
-            Durability: > 0.0,
-            Definition: { Group: FenrirItemGroup, Number: FenrirItemNumber },
-        };
+    {
+        var pet = this._player.Inventory?.GetItem(InventoryConstants.PetSlot);
+        return pet?.Definition is { Group: FenrirItemGroup, Number: FenrirItemNumber } && pet.HasEffect(DateTime.UtcNow);
+    }
 
     /// <summary>
     /// Evaluates whether the skill in the given slot should fire this tick.
@@ -925,29 +974,6 @@ public sealed class CombatHandler
     {
         return this.GetAttackableMonstersInHuntingRange()
             .Count(m => m.IsTargetingPlayer(this._player));
-    }
-
-    /// <summary>
-    /// Checks that the player has enough mana AND ability (AG) to cast the skill.
-    /// Both resources are consumed by skills via <see cref="Skill.ConsumeRequirements"/>.
-    /// </summary>
-    private bool HasEnoughResources(SkillEntry? skillEntry)
-    {
-        if (skillEntry?.Skill is not { } skill || this._player.Attributes is null)
-        {
-            return true;
-        }
-
-        foreach (var requirement in skill.ConsumeRequirements)
-        {
-            int required = this._player.GetRequiredValue(requirement, skillEntry);
-            if (this._player.Attributes[requirement.Attribute] < required)
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     private async ValueTask ExecuteComboAttackAsync()

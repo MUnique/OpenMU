@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic;
 
 using System.Threading;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Views.Duel;
 using Nito.AsyncEx;
 
@@ -82,7 +83,9 @@ public sealed class DuelRoom : AsyncDisposable
         this.CreatedAt = DateTime.UtcNow;
 
         this._maximumScore = requester.GameContext.Configuration.DuelConfiguration?.MaximumScore ?? 10;
-        this._maximumSpectators = requester.GameContext.Configuration.DuelConfiguration?.MaximumSpectatorsPerDuelRoom ?? 10;
+
+        var configuredMaximumSpectators = requester.GameContext.Configuration.DuelConfiguration?.MaximumSpectatorsPerDuelRoom;
+        this._maximumSpectators = configuredMaximumSpectators > 0 ? configuredMaximumSpectators.Value : 10;
     }
 
     /// <summary>
@@ -138,7 +141,10 @@ public sealed class DuelRoom : AsyncDisposable
     /// </summary>
     public byte ScoreRequester
     {
-        get => this._scoreRequester;
+        get
+        {
+            return this._scoreRequester;
+        }
         set
         {
             this._scoreRequester = value;
@@ -154,7 +160,10 @@ public sealed class DuelRoom : AsyncDisposable
     /// </summary>
     public byte ScoreOpponent
     {
-        get => this._scoreOpponent;
+        get
+        {
+            return this._scoreOpponent;
+        }
         set
         {
             this._scoreOpponent = value;
@@ -233,27 +242,49 @@ public sealed class DuelRoom : AsyncDisposable
     }
 
     /// <summary>
+    /// Determines whether a hit or kill between the two specified players belongs to the fight of this duel.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="other">The other player.</param>
+    /// <remarks>
+    /// The kill which reaches the maximum score already finishes the duel, but it's still part of it.
+    /// A duel which was only requested doesn't exempt anything, otherwise everybody could attack
+    /// others without consequences by sending them a request.
+    /// </remarks>
+    public bool IsFightBetween(Player player, Player other)
+    {
+        return this.State is DuelState.DuelStarted or DuelState.DuelFinished
+               && this.AreDuelists(player, other);
+    }
+
+    /// <summary>
     /// Removes the spectator from the room.
     /// </summary>
     /// <param name="spectator">The spectator which should be removed.</param>
     public async ValueTask RemoveSpectatorAsync(Player spectator)
     {
+        Player[] remainingSpectators;
         using (await this._spectatorLock.LockAsync().ConfigureAwait(false))
         {
             if (!this.Spectators.Remove(spectator))
             {
                 return;
             }
+
+            spectator.DuelRoom = null;
+            remainingSpectators = this.Spectators.ToArray();
         }
 
-        for (int j = this.Spectators.Count; j >= 0; --j)
+        for (var j = remainingSpectators.Length - 1; j >= 0; --j)
         {
-            var player = this.Spectators[j];
+            var player = remainingSpectators[j];
             await player.InvokeViewPlugInAsync<IDuelSpectatorRemovedPlugIn>(p => p.SpectatorRemovedAsync(spectator)).ConfigureAwait(false);
         }
 
         await spectator.InvokeViewPlugInAsync<IDuelEndedPlugIn>(p => p.DuelEndedAsync()).ConfigureAwait(false);
-        await spectator.RemoveInvisibleEffectAsync().ConfigureAwait(false);
+
+        // Spectator is leaving the duel map, so don't respawn it back into its buckets.
+        await spectator.RemoveInvisibleEffectWithoutRespawnAsync().ConfigureAwait(false);
     }
 
     /// <summary>
@@ -386,6 +417,7 @@ public sealed class DuelRoom : AsyncDisposable
 
             spectators = this.Spectators.ToArray();
             this.Spectators.Add(player);
+            player.DuelRoom = this;
         }
 
         await player.AddInvisibleEffectAsync().ConfigureAwait(false);
@@ -443,6 +475,80 @@ public sealed class DuelRoom : AsyncDisposable
         await this.DisposeAsyncCore().ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Respawns the other duelist at its side of the duel area after <paramref name="deadDuelist"/>
+    /// died, so that the next round starts with a clean state.
+    /// </summary>
+    /// <param name="deadDuelist">The duelist which died.</param>
+    /// <returns>A <see cref="ValueTask"/> representing the asynchronous operation.</returns>
+    internal async ValueTask RespawnSurvivingDuelistAsync(Player deadDuelist)
+    {
+        if (this.State != DuelState.DuelStarted
+            || !this.IsDuelist(deadDuelist)
+            || !ReferenceEquals(deadDuelist.DuelRoom, this))
+        {
+            return;
+        }
+
+        var survivingDuelist = this.GetOtherDuelist(deadDuelist);
+        if (survivingDuelist is not { IsAlive: true, CurrentMap: not null }
+            || this.GetSpawnGate(survivingDuelist) is not { } spawnGate)
+        {
+            return;
+        }
+
+        var deadCharacter = deadDuelist.SelectedCharacter;
+        var survivingCharacter = survivingDuelist.SelectedCharacter;
+        var survivingAttributes = survivingDuelist.Attributes;
+        if (deadCharacter is null || survivingCharacter is null || survivingAttributes is null)
+        {
+            return;
+        }
+
+        // The preparation clears the liveness of the surviving duelist on purpose, so the check
+        // for it must only apply until the plan has been prepared.
+        var prepared = false;
+        IReadOnlyList<IAttribute> changes = Array.Empty<IAttribute>();
+        bool IsPlacementCurrent() => this.State == DuelState.DuelStarted
+            && ReferenceEquals(deadDuelist.DuelRoom, this)
+            && ReferenceEquals(survivingDuelist.DuelRoom, this)
+            && this.IsDuelist(deadDuelist)
+            && this.IsDuelist(survivingDuelist)
+            && ReferenceEquals(deadDuelist.SelectedCharacter, deadCharacter)
+            && ReferenceEquals(survivingDuelist.SelectedCharacter, survivingCharacter)
+            && ReferenceEquals(survivingDuelist.Attributes, survivingAttributes)
+            && !deadDuelist.IsDisposed
+            && !deadDuelist.IsDisposing
+            && (prepared || (survivingDuelist.IsAlive && !survivingDuelist.Vitals.IsDeathOwned));
+
+        var plan = new ForcedPlacementPlan
+        {
+            IsCurrent = IsPlacementCurrent,
+            TryPrepare = () =>
+            {
+                if (!IsPlacementCurrent())
+                {
+                    return false;
+                }
+
+                if (!survivingDuelist.Vitals.TryReviveIfNotDeathOwned(out changes))
+                {
+                    // A lethal hit claimed the surviving duelist between the liveness check and here.
+                    // Leave the death to the normal death path instead of erasing it.
+                    return false;
+                }
+
+                survivingDuelist.IsAlive = false; // Avoid ending the duel...
+                prepared = true;
+                return true;
+            },
+            PublishPreparedAttributes = () => survivingDuelist.PublishStatChangesAsync(changes),
+            ClearsRespawnToken = false,
+        };
+
+        await survivingDuelist.RespawnWithPreparationAsync(spawnGate, plan).ConfigureAwait(false);
+    }
+
     /// <inheritdoc />
     protected override async ValueTask DisposeAsyncCore()
     {
@@ -478,6 +584,11 @@ public sealed class DuelRoom : AsyncDisposable
                && this.Opponent.CurrentMap?.Definition == this.Map;
     }
 
+    private Player GetOtherDuelist(Player duelist)
+    {
+        return this.Requester == duelist ? this.Opponent : this.Requester;
+    }
+
     private async ValueTask MovePlayersToExitAsync()
     {
         if (this.Area is not { } area)
@@ -490,8 +601,10 @@ public sealed class DuelRoom : AsyncDisposable
         var exitGate = duelConfig?.Exit;
         var duelArenaMapNumber = area.FirstPlayerGate?.Map?.Number;
 
+        // Materialized, because warping the spectators removes them from the room's spectator list.
         var players = this.AllPlayers
-            .Where(p => p.CurrentMap?.MapId == duelArenaMapNumber);
+            .Where(p => p.CurrentMap?.MapId == duelArenaMapNumber)
+            .ToList();
 
         foreach (var player in players)
         {
@@ -548,5 +661,9 @@ public sealed class DuelRoom : AsyncDisposable
         await this.NotifyDuelFinishedAsync().ConfigureAwait(false);
         await Task.Delay(10000, default).ConfigureAwait(false);
         await this.MovePlayersToExitAsync().ConfigureAwait(false);
+
+        // Like when the duel is stopped, the client needs to be told that the duel ended,
+        // otherwise it keeps showing the duel score until the character is re-selected.
+        await this.AllPlayers.ForEachAsync(player => player.InvokeViewPlugInAsync<IDuelEndedPlugIn>(p => p.DuelEndedAsync())).ConfigureAwait(false);
     }
 }

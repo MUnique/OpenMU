@@ -46,7 +46,7 @@ public abstract class FixJeweleryPetsDamageCalcsPlugInBase : UpdatePlugInBase
         var isPetSkeletionEquipped = context.CreateNew<AttributeDefinition>(Stats.IsPetSkeletonEquipped.Id, Stats.IsPetSkeletonEquipped.Designation, Stats.IsPetSkeletonEquipped.Description);
         gameConfiguration.Attributes.Add(isPetSkeletionEquipped);
 
-        var resistancesTable = gameConfiguration.ItemLevelBonusTables.First(t => t.Name == "Elemental resistances (Jewelery)");
+        var resistancesTable = gameConfiguration.ItemLevelBonusTables.First(t => t.Name.ValueInNeutralLanguage == "Elemental resistances (Jewelery)");
         resistancesTable.Description = "Defines the elemental resistances for jewelery. It's 1 per item level.";
 
         float[] resistanceIncreaseByLevel = [0, 1, 2, 3, 4];
@@ -78,7 +78,13 @@ public abstract class FixJeweleryPetsDamageCalcsPlugInBase : UpdatePlugInBase
         }
     }
 
-#pragma warning disable SA1600, CS1591
+    /// <summary>
+    /// Adds a minimum level requirement to the item.
+    /// </summary>
+    /// <param name="context">The persistence context.</param>
+    /// <param name="gameConfiguration">The game configuration.</param>
+    /// <param name="item">The item definition.</param>
+    /// <param name="level">The minimum required character level.</param>
     protected void AddLevelRequirement(IContext context, GameConfiguration gameConfiguration, ItemDefinition item, int level)
     {
         var requirement = context.CreateNew<AttributeRequirement>();
@@ -86,5 +92,4 @@ public abstract class FixJeweleryPetsDamageCalcsPlugInBase : UpdatePlugInBase
         requirement.MinimumValue = level;
         item.Requirements.Add(requirement);
     }
-#pragma warning restore SA1600, CS1591
 }

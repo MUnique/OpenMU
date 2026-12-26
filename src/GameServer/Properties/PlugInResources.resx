@@ -537,6 +537,12 @@
   <data name="LogInHandlerPlugIn_Description" xml:space="preserve">
     <value>Packet handler for login packets.</value>
   </data>
+  <data name="LoginWithTicketHandlerPlugIn_Name" xml:space="preserve">
+    <value>Login with ticket</value>
+  </data>
+  <data name="LoginWithTicketHandlerPlugIn_Description" xml:space="preserve">
+    <value>Packet handler for the login with a ticket instead of a password, e.g. after signing in on a website.</value>
+  </data>
   <data name="LogOutHandlerPlugIn_Name" xml:space="preserve">
     <value>Logout handler</value>
   </data>
@@ -608,6 +614,24 @@
   </data>
   <data name="ChaosCastleEnterHandlerPlugIn_Description" xml:space="preserve">
     <value>Handler for chaos castle enter request packets.</value>
+  </data>
+  <data name="IllusionTempleEnterHandlerPlugIn_Name" xml:space="preserve">
+    <value>IllusionTemple Enter Handler</value>
+  </data>
+  <data name="IllusionTempleEnterHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handler for illusion temple enter request packets.</value>
+  </data>
+  <data name="IllusionTempleRewardRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>IllusionTemple Reward Request Handler</value>
+  </data>
+  <data name="IllusionTempleRewardRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handler for illusion temple reward request packets, sent when the player closes the result dialog.</value>
+  </data>
+  <data name="IllusionTempleSkillRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>IllusionTemple Skill Request Handler</value>
+  </data>
+  <data name="IllusionTempleSkillRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handler for illusion temple special skill request packets.</value>
   </data>
   <data name="DevilSquareEnterHandlerPlugIn_Name" xml:space="preserve">
     <value>Devil Square Enter Handler</value>
@@ -1329,6 +1353,12 @@
   <data name="ChangeTerrainAttributesViewPlugIn_Description" xml:space="preserve">
     <value>The default implementation of the IChangeTerrainAttributesViewPlugin which is forwarding everything to the game client with specific data packets.</value>
   </data>
+  <data name="ChaosCastleScoreTableViewPlugin_Name" xml:space="preserve">
+    <value>Chaos Castle Score Table View</value>
+  </data>
+  <data name="ChaosCastleScoreTableViewPlugin_Description" xml:space="preserve">
+    <value>The default implementation of the IChaosCastleScoreTableViewPlugin which is forwarding everything to the game client with specific data packets.</value>
+  </data>
   <data name="ChaosCastleStateViewPlugIn_Name" xml:space="preserve">
     <value>Chaos Castle State View</value>
   </data>
@@ -1665,6 +1695,12 @@
   <data name="DeActivateMagicEffectPlugIn_Description" xml:space="preserve">
     <value>The default implementation of the IActivateMagicEffectPlugIn and IDeactivateMagicEffectPlugIn which is forwarding everything to the game client with specific data packets.</value>
   </data>
+  <data name="DeActivateMagicEffectExtendedPlugIn_Name" xml:space="preserve">
+    <value>De &amp; ActivateMagicEffectPlugIn (extended)</value>
+  </data>
+  <data name="DeActivateMagicEffectExtendedPlugIn_Description" xml:space="preserve">
+    <value>The extended implementation of the IActivateMagicEffectPlugIn, IDeactivateMagicEffectPlugIn and IUpdateMagicEffectPlugIn which also sends the values of the own player's effects to the game client, and the time left of the effects which send their duration.</value>
+  </data>
   <data name="DeActivateMagicEffectPlugIn075_Name" xml:space="preserve">
     <value>De Activate Magic Effect (075)</value>
   </data>
@@ -1676,6 +1712,18 @@
   </data>
   <data name="DroppedItemsDisappearedPlugIn_Description" xml:space="preserve">
     <value>The default implementation of the IDroppedItemsDisappearedPlugIn which is forwarding everything to the game client with specific data packets.</value>
+  </data>
+  <data name="MapChangeExtendedPlugIn_Name" xml:space="preserve">
+    <value>Map Change Extended</value>
+  </data>
+  <data name="MapChangeExtendedPlugIn_Description" xml:space="preserve">
+    <value>The extended implementation of the IMapChangePlugIn which also sends the discriminator of the map (e.g. the stage of Devil Square) to the game client.</value>
+  </data>
+  <data name="TeleportExtendedPlugIn_Name" xml:space="preserve">
+    <value>Teleport Extended</value>
+  </data>
+  <data name="TeleportExtendedPlugIn_Description" xml:space="preserve">
+    <value>The extended implementation of the ITeleportPlugIn which also sends the discriminator of the map (e.g. the stage of Devil Square) to the game client.</value>
   </data>
   <data name="MapChangePlugIn_Name" xml:space="preserve">
     <value>Map Change</value>
@@ -2475,6 +2523,24 @@
   <data name="CastleSiegeHuntZoneResultPlugIn_Description" xml:space="preserve">
     <value>Sends Castle Siege hunting-zone request results to the game client.</value>
   </data>
+  <data name="CastleSiegeCommandHandlerPlugIn_Name" xml:space="preserve">
+    <value>Castle Siege Guild Command Handler</value>
+  </data>
+  <data name="CastleSiegeCommandHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handles directional guild commands issued by Castle Siege alliance masters.</value>
+  </data>
+  <data name="CastleSiegeCommandPlugIn_Name" xml:space="preserve">
+    <value>Castle Siege Guild Command View</value>
+  </data>
+  <data name="CastleSiegeCommandPlugIn_Description" xml:space="preserve">
+    <value>Forwards an alliance master's directional guild command to same-side players.</value>
+  </data>
+  <data name="CastleSiegeMiniMapPlugIn_Name" xml:space="preserve">
+    <value>Castle Siege Mini-Map View</value>
+  </data>
+  <data name="CastleSiegeMiniMapPlugIn_Description" xml:space="preserve">
+    <value>Sends Castle Siege player and NPC mini-map positions to alliance masters.</value>
+  </data>
   <data name="CastleSiegeLifeStoneStatePlugIn_Name" xml:space="preserve">
     <value>Castle Siege Life Stone state view</value>
   </data>
@@ -2500,6 +2566,36 @@
   </data>
   <data name="RaklionStateInfoRequestHandlerPlugIn_Description" xml:space="preserve">
     <value>Handles the request of the client for the state of the raklion event.</value>
+  </data>
+  <data name="CrywolfEventViewPlugIn_Name" xml:space="preserve">
+    <value>Crywolf Event View</value>
+  </data>
+  <data name="CrywolfEventViewPlugIn_Description" xml:space="preserve">
+    <value>Sends the state of the crywolf event, its altars and its result to the client.</value>
+  </data>
+  <data name="CrywolfGroupHandlerPlugIn_Name" xml:space="preserve">
+    <value>Crywolf Group Handler</value>
+  </data>
+  <data name="CrywolfGroupHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handles the packets of the crywolf event.</value>
+  </data>
+  <data name="CrywolfInfoRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Crywolf Info Request Handler</value>
+  </data>
+  <data name="CrywolfInfoRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handles the request of the client for the state of the crywolf event.</value>
+  </data>
+  <data name="CrywolfContractRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Crywolf Contract Request Handler</value>
+  </data>
+  <data name="CrywolfContractRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handles the request of an elf to contract an altar of the crywolf event.</value>
+  </data>
+  <data name="CrywolfChaosRateBenefitRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Crywolf Chaos Rate Benefit Request Handler</value>
+  </data>
+  <data name="CrywolfChaosRateBenefitRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handles the request of the client for the additional success rate of the chaos machine.</value>
   </data>
   <data name="ImperialGuardianGroupHandlerPlugIn_Name" xml:space="preserve">
     <value>Imperial Guardian Group Handler</value>
@@ -2614,5 +2710,143 @@
   </data>
   <data name="CashShopItemGiftRequestHandlerPlugIn_Description" xml:space="preserve">
     <value>Packet handler for cash shop gift requests (0xD2, 0x04 identifier).</value>
+  </data>
+  <data name="PlayerShopSetItemPriceExtendedPacketHandlerPlugIn_Name" xml:space="preserve">
+    <value>Player Shop - Set Price (with currency)</value>
+  </data>
+  <data name="PlayerShopSetItemPriceExtendedPacketHandlerPlugIn_Description" xml:space="preserve">
+    <value>Packet handler which sets prices in a currency for an item in the player shop (3F 09).</value>
+  </data>
+  <data name="ShowShopCurrenciesExtendedPlugIn_Name" xml:space="preserve">
+    <value>Show Shop Currencies Extended</value>
+  </data>
+  <data name="ShowShopCurrenciesExtendedPlugIn_Description" xml:space="preserve">
+    <value>The extended implementation of the IShowShopCurrenciesPlugIn which is forwarding everything to the game client with specific data packets.</value>
+  </data>
+  <data name="DiscordIntegrationInfoRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Discord integration info request handler</value>
+  </data>
+  <data name="DiscordIntegrationInfoRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handles the request of the Discord integration info (F5 02).</value>
+  </data>
+  <data name="DiscordLinkCodeRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Discord link code request handler</value>
+  </data>
+  <data name="DiscordLinkCodeRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handles the request of a code to link the account to a Discord user (F5 04).</value>
+  </data>
+  <data name="DiscordUnlinkRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Discord unlink request handler</value>
+  </data>
+  <data name="DiscordUnlinkRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handles the request to remove the link of the account to a Discord user (F5 06).</value>
+  </data>
+  <data name="DiscordIntegrationViewPlugIn_Name" xml:space="preserve">
+    <value>Discord integration view</value>
+  </data>
+  <data name="DiscordIntegrationViewPlugIn_Description" xml:space="preserve">
+    <value>Sends the Discord integration info, the link code and the messages written in Discord to the game client.</value>
+  </data>
+  <data name="RoundTripRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Round trip request handler</value>
+  </data>
+  <data name="RoundTripRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Answers the round trip request with which the client measures its ping (F5 0C).</value>
+  </data>
+  <data name="RoundTripViewPlugIn_Name" xml:space="preserve">
+    <value>Round trip view</value>
+  </data>
+  <data name="RoundTripViewPlugIn_Description" xml:space="preserve">
+    <value>Answers the round trip requests of the game client.</value>
+  </data>
+  <data name="CastleSiegeOwnerLogoHandlerPlugIn_Name" xml:space="preserve">
+    <value>Castle Siege owner logo request handler</value>
+  </data>
+  <data name="CastleSiegeOwnerLogoHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handles the request for the guild logo of the castle owner, which the client sends when it enters the Castle Siege map.</value>
+  </data>
+  <data name="CastleSiegeOwnerLogoPlugIn_Name" xml:space="preserve">
+    <value>Castle Siege owner logo view</value>
+  </data>
+  <data name="CastleSiegeOwnerLogoPlugIn_Description" xml:space="preserve">
+    <value>Sends the guild logo of the castle owner to the game client.</value>
+  </data>
+  <data name="CastleSiegeWeaponExplosionHandlerPlugIn_Name" xml:space="preserve">
+    <value>Castle Siege weapon explosion handler</value>
+  </data>
+  <data name="CastleSiegeWeaponExplosionHandlerPlugIn_Description" xml:space="preserve">
+    <value>Accepts the weapon explosion request of the client. The impact damage of warfare machines is applied by the server when the projectile lands, so the request has no effect.</value>
+  </data>
+  <data name="CastleSiegeStatusHandlerPlugIn_Name" xml:space="preserve">
+    <value>Castle Siege status request handler</value>
+  </data>
+  <data name="CastleSiegeStatusHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handles the Castle Siege status request which the client sends when the guardsman window opens.</value>
+  </data>
+  <data name="CastleSiegeStatusPlugIn_Name" xml:space="preserve">
+    <value>Castle Siege status view</value>
+  </data>
+  <data name="CastleSiegeStatusPlugIn_Description" xml:space="preserve">
+    <value>Sends the Castle Siege state, schedule and castle owner to the game client.</value>
+  </data>
+  <data name="ShowItemCraftingPreviewExtendedPlugIn_Name" xml:space="preserve">
+    <value>Show Item Crafting Preview Extended</value>
+  </data>
+  <data name="ShowItemCraftingPreviewExtendedPlugIn_Description" xml:space="preserve">
+    <value>The extended implementation of the IShowItemCraftingPreviewPlugIn which is forwarding everything to the game client with specific data packets.</value>
+  </data>
+  <data name="ShowWarpListExtendedPlugIn_Name" xml:space="preserve">
+    <value>Show warp list (extended)</value>
+  </data>
+  <data name="ShowWarpListExtendedPlugIn_Description" xml:space="preserve">
+    <value>Sends the warp list of the server to the open source client, which shows it in its warp window instead of the warp list of its data files, followed by the minimum master level and resets of the warps which require them.</value>
+  </data>
+  <data name="LuckyCoinViewPlugIn_Name" xml:space="preserve">
+    <value>Lucky coin view</value>
+  </data>
+  <data name="LuckyCoinViewPlugIn_Description" xml:space="preserve">
+    <value>The default implementation of the ILuckyCoinViewPlugIn which is forwarding everything to the game client with specific data packets.</value>
+  </data>
+  <data name="LuckyCoinCountRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Lucky coin count request handler</value>
+  </data>
+  <data name="LuckyCoinCountRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handler for the request of the count of the registered lucky coins, sent when the lucky coin registration dialog of the NPC Delgado opens.</value>
+  </data>
+  <data name="LuckyCoinRegistrationRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Lucky coin registration request handler</value>
+  </data>
+  <data name="LuckyCoinRegistrationRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handler for the request to register a lucky coin at the NPC Delgado.</value>
+  </data>
+  <data name="LuckyCoinExchangeRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Lucky coin exchange request handler</value>
+  </data>
+  <data name="LuckyCoinExchangeRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handler for the request to exchange lucky coins for an item at the NPC Delgado.</value>
+  </data>
+  <data name="InventoryRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Inventory - Request inventory snapshot</value>
+  </data>
+  <data name="InventoryRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handles inventory refresh requests (0xF3, 0x10) by returning the current inventory, with configurable per-player throttling.</value>
+  </data>
+  <data name="ItemExpirationViewPlugIn_Name" xml:space="preserve">
+    <value>Item expiration view</value>
+  </data>
+  <data name="ItemExpirationViewPlugIn_Description" xml:space="preserve">
+    <value>Sends the expiration dates of the time-limited items to the client (D2 11 and D2 12), which shows the time left.</value>
+  </data>
+  <data name="InventoryItemEquipRequestHandlerPlugIn_Name" xml:space="preserve">
+    <value>Inventory item use request handler</value>
+  </data>
+  <data name="InventoryItemEquipRequestHandlerPlugIn_Description" xml:space="preserve">
+    <value>Handler for the request to start or stop using an item inside the inventory, like a figurine or a charm.</value>
+  </data>
+  <data name="InventoryItemUseChangedPlugIn_Name" xml:space="preserve">
+    <value>Inventory item use changed</value>
+  </data>
+  <data name="InventoryItemUseChangedPlugIn_Description" xml:space="preserve">
+    <value>The default implementation of the IInventoryItemUseChangedPlugIn which is forwarding everything to the game client with specific data packets.</value>
   </data>
 </root>

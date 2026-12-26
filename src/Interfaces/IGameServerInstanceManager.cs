@@ -4,6 +4,8 @@
 
 namespace MUnique.OpenMU.Interfaces;
 
+using System.Threading;
+
 /// <summary>
 /// Interface for an instance which manages game servers.
 /// </summary>
@@ -26,4 +28,14 @@ public interface IGameServerInstanceManager
     /// </summary>
     /// <param name="serverId">The server identifier.</param>
     ValueTask RemoveGameServerAsync(byte serverId);
+
+    /// <summary>
+    /// Replaces a single game server by a new one which uses the saved configuration. The other game servers continue to run.
+    /// </summary>
+    /// <param name="serverId">The server identifier.</param>
+    /// <param name="instanceId">The running instance for which it was approved, see <see cref="GameServerLifecycleState.InstanceId"/>.</param>
+    /// <param name="disconnectPlayers">Whether players may be disconnected. Otherwise, the server has to be empty.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The result. When it's refused, the server continues to run as before.</returns>
+    ValueTask<GameServerAdminResult> ReloadGameServerAsync(byte serverId, Guid instanceId, bool disconnectPlayers, CancellationToken cancellationToken);
 }

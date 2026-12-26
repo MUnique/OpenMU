@@ -32,7 +32,7 @@ public sealed class ImperialGuardianContext : MiniGameContext
     /// <summary>
     /// The duration of the countdown between the entering phase and the start of the game.
     /// </summary>
-    private static readonly TimeSpan CountdownDuration = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan StandbyCountdownDuration = TimeSpan.FromSeconds(30);
 
     private static readonly TimeSpan TimerInterval = TimeSpan.FromSeconds(1);
 
@@ -76,7 +76,7 @@ public sealed class ImperialGuardianContext : MiniGameContext
             .DefaultIfEmpty(0)
             .Max());
         this._weather = (ImperialGuardianWeather)Rand.NextInt(0, 4);
-        this._timer = new TimerState(ImperialGuardianTimerType.Standby, this.EnterEndsAtUtc.Add(CountdownDuration));
+        this._timer = new TimerState(ImperialGuardianTimerType.Standby, this.EnterEndsAtUtc.Add(StandbyCountdownDuration));
 
         _ = Task.Run(() => this.RunTimerLoopAsync(this.GameEndedToken), this.GameEndedToken);
     }
@@ -172,7 +172,7 @@ public sealed class ImperialGuardianContext : MiniGameContext
                 {
                     // The entering phase is over, e.g. because it was skipped, so the countdown until the start is shown.
                     isCountdownShown = true;
-                    this.SetTimer(ImperialGuardianTimerType.Standby, CountdownDuration);
+                    this.SetTimer(ImperialGuardianTimerType.Standby, StandbyCountdownDuration);
                 }
 
                 var timerState = Volatile.Read(ref this._timer);
@@ -322,7 +322,7 @@ public sealed class ImperialGuardianContext : MiniGameContext
     {
         var waveNumber = ImperialGuardianEventDefinition.GetWaveNumber(this.Day, zone);
         return this.Map.Definition.MonsterSpawns
-            .Where(spawn => spawn.MonsterDefinition is not null
+            .Where(spawn => spawn.MonsterDefinition is { IsActive: true }
                             && spawn.SpawnTrigger == SpawnTrigger.OnceAtWaveStart
                             && spawn.WaveNumber == waveNumber);
     }
@@ -473,7 +473,7 @@ public sealed class ImperialGuardianContext : MiniGameContext
     private async ValueTask DropFragmentItemsAsync(Monster boss, DeathInformation e)
     {
         if (this._definition.FragmentDrops.FirstOrDefault(drop => drop.MonsterNumber == boss.Definition.Number) is not { } fragmentDrop
-            || this._gameContext.Configuration.Items.FirstOrDefault(item => item is { Group: 14 } && item.Number == fragmentDrop.ItemNumber) is not { } fragment)
+            || this._gameContext.Configuration.Items.FirstOrDefault(item => item is { Group: 14, IsActive: true } && item.Number == fragmentDrop.ItemNumber) is not { } fragment)
         {
             return;
         }

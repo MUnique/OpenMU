@@ -11,7 +11,7 @@ page with the details.
 
 ## Change the experience rate
 
-1. Go to **Configuration → General** ([Game configuration](game-configuration.md#general)).
+1. Go to **General and system → General** ([Game configuration](game-configuration.md#general)).
 2. Change **Experience rate** (and **Master experience rate** if you want).
 3. Save.
 4. Click **Reload configuration and restart all game servers** on the
@@ -32,11 +32,11 @@ with different rates: open the game server on the
 
 ## Ban a player
 
-1. If the player is online: disconnect them on the
-   [Online accounts](online-accounts.md) page — or use **Temporarily ban** on the
-   [live map](live-map.md), which does both at once.
-2. Open the account on the [Accounts page](accounts.md) with **Edit**.
-3. Set the **state** to `Banned` or `TemporarilyBanned` and save.
+1. Open the account on the [Accounts page](accounts.md) with **Edit** and select
+   **Ban**.
+2. Choose the duration, enter the reason and confirm. A player who is online
+   gets disconnected first. See
+   [Banning a player](accounts.md#banning-a-player).
 
 ## Make somebody a game master
 
@@ -47,7 +47,7 @@ with different rates: open the game server on the
 
 ## Add a monster spawn
 
-1. Go to **Configuration → Map editor** ([Map editor](map-editor.md)).
+1. Go to **World and monsters → Map editor** ([Map editor](map-editor.md)).
 2. Select the map.
 3. Click **+ Monster spawn area** and draw the area.
 4. Set the monster, the quantity and the details of the focused object.
@@ -56,7 +56,7 @@ with different rates: open the game server on the
 
 ## Change a drop
 
-1. Go to **Configuration → Item drops** ([Item drops](item-drops.md)).
+1. Go to **Drops and shops → Item drops** ([Item drops](item-drops.md)).
 2. Edit the group in its section — *Map drop groups*, *Monster drops* or
    *Item box drops* — or add a new one there.
 3. For a map drop group, open its details and assign the maps where it should
@@ -90,7 +90,7 @@ configuration changes. Back up your PostgreSQL database first.
 This is almost always the IP resolver reporting an address the client cannot
 reach.
 
-1. Go to **Configuration → System**
+1. Go to **General and system → System Configuration**
    ([System configuration](game-configuration.md#system)).
 2. Set the **IP resolver**:
    * server and client on the same machine → `Loopback`

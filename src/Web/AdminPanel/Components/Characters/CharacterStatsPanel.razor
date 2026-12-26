@@ -1,0 +1,22 @@
+@inherits CharacterPanel
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<h2 class="h4">@Resources.RenameCharacter</h2>
+<div class="input-group mb-4">
+    <input id="character-name" class="form-control" aria-label="@Resources.Name" maxlength="10" value="@this._name" @oninput="@(args => this._name = $"{args.Value}")" />
+    <button id="rename" type="button" class="btn btn-primary" disabled="@(this.IsProcessing || this._name.Length == 0 || this._name == this.Character.Name)" @onclick="@this.RenameAsync"><span class="oi oi-pencil" aria-hidden="true"></span> @Resources.RenameCharacter</button>
+</div>
+
+<h2 class="h4">@Resources.LevelAndStats</h2>
+<div class="row g-3 mb-3">
+    @foreach (var (field, caption) in Fields.Where(field => this._values.ContainsKey(field.Name)))
+    {
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="stat-@field">@caption()</label>
+            <input id="stat-@field" type="number" min="0" class="form-control" value="@this._values[field]" @onchange="@(args => this.SetValue(field, args))" />
+        </div>
+    }
+</div>
+<button id="save-stats" type="button" class="btn btn-primary me-1" disabled="@(this.IsProcessing || !this.HasChanges)" @onclick="@this.SaveAsync"><span class="oi oi-check" aria-hidden="true"></span> @Resources.Save</button>
+<button id="reset-stats" type="button" class="btn btn-secondary" disabled="@this.IsProcessing" @onclick="@this.ResetAsync"><span class="oi oi-action-undo" aria-hidden="true"></span> @Resources.ResetStats</button>
+<p class="text-muted mt-2">@Resources.ResetStatsDescription</p>

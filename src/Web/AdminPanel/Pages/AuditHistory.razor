@@ -1,0 +1,130 @@
+@page "/audit"
+@attribute [Authorize(Policy = AdminPolicies.Administrator)]
+
+@using System.Text.Json.Nodes
+@using MUnique.OpenMU.Web.AdminPanel.Operations
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<PageTitle>OpenMU: @Resources.AuditHistory</PageTitle>
+<Breadcrumb IsFirstFromRoot="true" Caption="@Resources.AuditHistory" />
+<h1>@Resources.AuditHistory</h1>
+<p class="text-muted">@Resources.AuditPendingExplanation</p>
+
+<form class="row g-2 align-items-end mb-3" @onsubmit="@this.ApplyFilterAsync">
+    <div class="col-sm-6 col-lg-3">
+        <label class="form-label" for="auditOperation">@Resources.AuditOperation</label>
+        <input id="auditOperation" class="form-control" maxlength="100" @bind="this._operation" />
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <label class="form-label" for="auditPrincipal">@Resources.AuditPrincipal</label>
+        <input id="auditPrincipal" class="form-control" maxlength="200" @bind="this._principal" />
+    </div>
+    <div class="col-sm-4 col-lg-2">
+        <label class="form-label" for="auditOutcome">@Resources.AuditOutcome</label>
+        <select id="auditOutcome" class="form-select" @bind="this._outcome">
+            <option value="">@Resources.All</option>
+            @foreach (var outcome in AuditReadOperations.Outcomes)
+            {
+                <option value="@outcome">@GetOutcomeCaption(outcome)</option>
+            }
+        </select>
+    </div>
+    <div class="col-sm-4 col-lg-2">
+        <label class="form-label" for="auditSince">@Resources.FromDateUtc</label>
+        <input id="auditSince" type="date" class="form-control" @bind="this._since" />
+    </div>
+    <div class="col-sm-4 col-lg-2">
+        <label class="form-label" for="auditUntil">@Resources.ToDateUtc</label>
+        <input id="auditUntil" type="date" class="form-control" @bind="this._until" />
+    </div>
+    <div class="col-12 d-flex gap-2">
+        <button type="submit" class="btn btn-primary" disabled="@this._isLoading"><span class="oi oi-magnifying-glass" aria-hidden="true"></span> @Resources.Search</button>
+        <button type="button" class="btn btn-secondary" disabled="@this._isLoading" @onclick="@this.ExportAsync"><span class="oi oi-data-transfer-download" aria-hidden="true"></span> @Resources.ExportCsv</button>
+    </div>
+</form>
+
+@if (this._unavailable)
+{
+    <div class="alert alert-warning" role="alert">@Resources.AuditUnavailable</div>
+}
+else if (this._page is { } page)
+{
+    <Pager CurrentPage="@this.CurrentPage" TotalPages="@this.TotalPages" Disabled="@this._isLoading" PageChanged="@this.GoToPageAsync" />
+    <div class="table-responsive">
+        <table class="table table-striped table-sm table-hover">
+            <thead>
+                <tr>
+                    <th>@Resources.AuditTime</th>
+                    <th>@Resources.AuditPrincipal</th>
+                    <th>@Resources.AuditFrontend</th>
+                    <th>@Resources.AuditOperation</th>
+                    <th>@Resources.AuditArguments</th>
+                    <th>@Resources.AuditOutcome</th>
+                    <th>@Resources.Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in page["items"]!.AsArray().OfType<JsonObject>())
+                {
+                    <tr class="@(item == this._selected ? "table-active" : null)">
+                        <td class="text-nowrap">@GetTime(item["startedAt"])</td>
+                        <td>@item["principalName"]</td>
+                        <td>@item["frontend"]</td>
+                        <td>@item["operation"]</td>
+                        <td class="text-break"><code>@Shorten(item["argumentsJson"]?.GetValue<string>())</code></td>
+                        <td><span class="badge @GetOutcomeClass(item["outcome"]?.GetValue<string>())">@GetOutcomeCaption(item["outcome"]?.GetValue<string>())</span></td>
+                        <td><button type="button" class="btn btn-secondary btn-sm" @onclick="@(() => this.Select(item))">@Resources.Details</button></td>
+                    </tr>
+                }
+                @if (page["items"]!.AsArray().Count == 0)
+                {
+                    <tr><td colspan="7" class="text-muted">@Resources.AuditNoEntries</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <Pager CurrentPage="@this.CurrentPage" TotalPages="@this.TotalPages" Disabled="@this._isLoading" PageChanged="@this.GoToPageAsync" />
+}
+
+@if (this._selected is { } selected)
+{
+    var outcome = selected["outcome"]?.GetValue<string>();
+    <div class="offcanvas offcanvas-end show audit-details" tabindex="-1" role="dialog" aria-labelledby="auditDetailsTitle" style="visibility: visible; width: min(45rem, 100vw);">
+        <div class="offcanvas-header">
+            <h2 class="offcanvas-title h5" id="auditDetailsTitle">@selected["operation"]</h2>
+            <button type="button" class="btn-close" aria-label="@Resources.Close" @onclick="@(() => this.Select(null))"></button>
+        </div>
+        <div class="offcanvas-body">
+            <dl class="row mb-3">
+                <dt class="col-4">@Resources.AuditTime</dt><dd class="col-8">@GetTime(selected["startedAt"])</dd>
+                <dt class="col-4">@Resources.AuditCompleted</dt><dd class="col-8">@GetTime(selected["completedAt"])</dd>
+                <dt class="col-4">@Resources.AuditPrincipal</dt><dd class="col-8">@selected["principalName"]</dd>
+                <dt class="col-4">@Resources.AuditFrontend</dt><dd class="col-8">@selected["frontend"]</dd>
+                <dt class="col-4">@Resources.AuditOutcome</dt><dd class="col-8"><span class="badge @GetOutcomeClass(outcome)">@GetOutcomeCaption(outcome)</span></dd>
+                <dt class="col-4">Id</dt><dd class="col-8"><code>@selected["id"]</code></dd>
+            </dl>
+
+            @if (this.SelectedChange is { } change)
+            {
+                <h3 class="h6">@Resources.AuditChange</h3>
+                <ChangeDiff Change="@change" />
+            }
+
+            <h3 class="h6">@Resources.AuditArguments</h3>
+            <pre class="border rounded p-2">@Format(selected["argumentsJson"]?.GetValue<string>())</pre>
+            <h3 class="h6">@Resources.AuditResult</h3>
+            <pre class="border rounded p-2">@Format(selected["resultJson"]?.GetValue<string>())</pre>
+
+            @if (ConfigurationWriteOperations.IsRevertible(selected["operation"]?.GetValue<string>(), outcome))
+            {
+                <button type="button" class="btn btn-warning" disabled="@this._isLoading" @onclick="@this.RevertAsync"><span class="oi oi-action-undo" aria-hidden="true"></span> @Resources.Revert</button>
+            }
+            else if (outcome == "Pending")
+            {
+                <label class="form-label" for="auditNote">@Resources.AuditNote</label>
+                <textarea id="auditNote" class="form-control mb-2" rows="2" maxlength="1000" @bind="this._note"></textarea>
+                <button type="button" class="btn btn-warning" disabled="@this._isLoading" @onclick="@this.CloseEntryAsync">@Resources.AuditCloseEntry</button>
+            }
+        </div>
+    </div>
+}

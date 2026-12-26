@@ -32,14 +32,50 @@ public class Pets : InitializerBase
     /// <inheritdoc />
     public override void Initialize()
     {
-        var angel = this.CreatePet(0, 0, LocalizedString.FromResource(() => ItemNames.GuardianAngel), 23, true, (Stats.DamageReceiveDecrement, 0.8f, AggregateType.Multiplicate), (Stats.MaximumHealth, 50f, AggregateType.AddRaw));
+        var angel = this.CreatePet(
+            0,
+            0,
+            LocalizedString.FromResource(() => ItemNames.GuardianAngel),
+            23,
+            true,
+            (Stats.DamageReceiveDecrement, 0.8f, AggregateType.Multiplicate),
+            (Stats.MaximumHealth, 50f, AggregateType.AddRaw));
         this.AddItemToJewelItemDrop(angel);
-        var imp = this.CreatePet(1, 0, LocalizedString.FromResource(() => ItemNames.Imp), 28, true, (Stats.AttackDamageIncrease, 1.3f, AggregateType.Multiplicate));
+        var imp = this.CreatePet(
+            1,
+            0,
+            LocalizedString.FromResource(() => ItemNames.Imp),
+            28,
+            true,
+            (Stats.IsImpEquipped, 1.0f, AggregateType.AddRaw),
+            (Stats.AttackDamageIncrease, 1.3f, AggregateType.Multiplicate),
+            (Stats.HealthLossAfterDealtHit, 3.0f, AggregateType.AddRaw));
         this.AddItemToJewelItemDrop(imp);
-        var uniria = this.CreatePet(2, 0, LocalizedString.FromResource(() => ItemNames.HornOfUniria), 25, true, (Stats.MovementSpeed, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum), (Stats.MovementSpeedUnderwater, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum));
+        var uniria = this.CreatePet(
+            2,
+            0,
+            LocalizedString.FromResource(() => ItemNames.HornOfUniria),
+            25,
+            true,
+            (Stats.IsUniriaEquipped, 1, AggregateType.AddRaw),
+            (Stats.MovementSpeed, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum),
+            (Stats.MovementSpeedUnderwater, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum));
         this.AddItemToJewelItemDrop(uniria);
 
-        var dinorant = this.CreatePet(3, SkillNumber.FireBreath, LocalizedString.FromResource(() => ItemNames.HornOfDinorant), 110, false, (Stats.IsDinorantEquipped, 1, AggregateType.AddRaw), (Stats.MovementSpeed, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum), (Stats.MovementSpeedUnderwater, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum), (Stats.DamageReceiveDecrement, 0.9f, AggregateType.Multiplicate), (Stats.AttackDamageIncrease, 1.15f, AggregateType.Multiplicate));
+        var dinorant = this.CreatePet(
+            3,
+            SkillNumber.FireBreath,
+            LocalizedString.FromResource(() => ItemNames.HornOfDinorant),
+            110,
+            false,
+            (Stats.IsDinorantEquipped, 1, AggregateType.AddRaw),
+            (Stats.CanFly, 1.0f, AggregateType.AddRaw),
+            (Stats.MovementSpeed, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum),
+            (Stats.MovementSpeedUnderwater, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum),
+            (Stats.DamageReceiveDecrement, 0.9f, AggregateType.Multiplicate),
+            (Stats.AttackDamageIncrease, 1.15f, AggregateType.Multiplicate),
+            (Stats.HealthLossAfterDealtHit, 1.0f, AggregateType.AddRaw),
+            (Stats.HealthLossInflictedOnAttacker, 1.0f, AggregateType.AddRaw));
         this.AddDinorantOptions(dinorant);
     }
 

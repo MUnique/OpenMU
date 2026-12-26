@@ -55,9 +55,10 @@ public class RavenCommandManager : Disposable, IPetCommandManager
         this._attackCts?.Dispose();
         this._attackCts = null;
 
-        if (this._pet.Durability == 0.0)
+        if (!this._pet.HasEffect(DateTime.UtcNow))
         {
-            this._currentBehaviour = PetBehaviour.Idle;
+            // A raven without durability (or an expired one) can't fight, until it's repaired.
+            newBehaviour = PetBehaviour.Idle;
         }
 
         this._currentBehaviour = newBehaviour;
@@ -101,7 +102,7 @@ public class RavenCommandManager : Disposable, IPetCommandManager
             this._owner.Logger.LogDebug($"Pet attacks target: {target}");
         }
 
-        if (this._owner.IsAtSafezone())
+        if (this._owner.IsAtSafezone() || !this._pet.HasEffect(DateTime.UtcNow))
         {
             return;
         }
@@ -152,7 +153,13 @@ public class RavenCommandManager : Disposable, IPetCommandManager
                         true)
                     .ConfigureAwait(false);
 
-                await target.AttackByAsync(this._petAttackerSurrogate, null, false).ConfigureAwait(false);
+                // A target which died in the meantime still gets the animation, but no more hits:
+                // they would only wear down the raven.
+                if (target.IsAlive)
+                {
+                    await target.AttackByAsync(this._petAttackerSurrogate, null, false).ConfigureAwait(false);
+                }
+
                 await Task.Delay(delay, cancellationToken).ConfigureAwait(false);
             }
         }

@@ -34,6 +34,11 @@ else
         <CascadingValue Value="@this.PersistenceContext">
             <DataAnnotationsValidator/>
             <CreationAutoFields/>
+            @if (this.Item is not null && ConfigurationEditorRegistry.TryGetEditor(this.Item.GetType(), out var editorType))
+            {
+                <DynamicComponent Type="@editorType" Parameters="@(new Dictionary<string, object> { ["Configuration"] = this.Item })" />
+            }
+
             <ValidationSummary/>
         </CascadingValue>
         <div class="form-actions">

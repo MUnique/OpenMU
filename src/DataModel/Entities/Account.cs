@@ -97,9 +97,41 @@ public class Account
     public DateTime RegistrationDate { get; set; } = DateTime.UtcNow;
 
     /// <summary>
+    /// Gets or sets the date and time when the account was last seen in the game, which is when one of its
+    /// characters entered the world and when the player left the game.
+    /// </summary>
+    /// <remarks>
+    /// It's used to find abandoned accounts, e.g. of guild masters. It isn't updated while the player stays in the game,
+    /// so players which are online have to be considered as active, too.
+    /// </remarks>
+    public DateTime LastSeenDate { get; set; } = DateTime.UtcNow;
+
+    /// <summary>
     /// Gets or sets the state.
     /// </summary>
     public AccountState State { get; set; }
+
+    /// <summary>
+    /// Gets or sets the UTC date and time until which a temporary ban is in effect.
+    /// </summary>
+    /// <remarks>
+    /// It only has a meaning when the <see cref="State"/> is <see cref="AccountState.TemporarilyBanned"/>.
+    /// Without a value, the temporary ban lasts until somebody lifts it.
+    /// </remarks>
+    [HiddenAtCreation]
+    public DateTime? BanUntil { get; set; }
+
+    /// <summary>
+    /// Gets or sets the reason of the current ban, for the administrators.
+    /// </summary>
+    [HiddenAtCreation]
+    public string? BanReason { get; set; }
+
+    /// <summary>
+    /// Gets or sets the name of the administrator, game master or system which issued the current ban.
+    /// </summary>
+    [HiddenAtCreation]
+    public string? BannedBy { get; set; }
 
     /// <summary>
     /// Gets or sets the timezone of the player, difference to UTC.
@@ -193,6 +225,17 @@ public class Account
     /// </remarks>
     [MemberOfAggregate]
     public virtual ICollection<StatAttribute> Attributes { get; protected set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the attribute values which are granted to the account, optionally until a point in time,
+    /// e.g. a VIP status.
+    /// </summary>
+    /// <remarks>
+    /// Valid grants are added to the attributes of every character of the account and count for the
+    /// <see cref="GameServerDefinition.JoinRequirements"/> of the game servers.
+    /// </remarks>
+    [MemberOfAggregate]
+    public virtual ICollection<AccountAttributeGrant> AttributeGrants { get; protected set; } = null!;
 
     /// <inheritdoc />
     public override string ToString()

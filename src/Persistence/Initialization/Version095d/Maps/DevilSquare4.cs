@@ -8,7 +8,6 @@ using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Interfaces;
-using MUnique.OpenMU.Persistence.Initialization.Properties;
 using MUnique.OpenMU.Persistence.Initialization.Skills;
 using MUnique.OpenMU.Persistence.Initialization.Version095d.Events;
 
@@ -45,6 +44,12 @@ internal class DevilSquare4 : BaseMapInitializer
 
     /// <inheritdoc/>
     protected override byte Discriminator => 4;
+
+    /// <inheritdoc/>
+    /// <remarks>
+    /// Devil Square gives no zen for the killed monsters, only the rank reward of the event pays zen.
+    /// </remarks>
+    protected override bool MonstersDropZen => false;
 
     /// <inheritdoc/>
     protected override byte SafezoneMapNumber => Noria.Number;
@@ -85,7 +90,7 @@ internal class DevilSquare4 : BaseMapInitializer
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 66;
-            monster.Designation = "Cursed King";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.CursedKing);
             monster.MoveRange = 3;
             monster.AttackRange = 4;
             monster.ViewRange = 7;
@@ -104,10 +109,10 @@ internal class DevilSquare4 : BaseMapInitializer
                 { Stats.DefenseBase, 350 },
                 { Stats.AttackRatePvm, 525 },
                 { Stats.DefenseRatePvm, 200 },
-                { Stats.PoisonResistance, 17f / 255 },
-                { Stats.IceResistance, 17f / 255 },
-                { Stats.WaterResistance, 17f / 255 },
-                { Stats.FireResistance, 17f / 255 },
+                { Stats.IceResistance, 17 },
+                { Stats.PoisonResistance, 17 },
+                { Stats.LightningResistance, 17 },
+                { Stats.FireResistance, 17 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);

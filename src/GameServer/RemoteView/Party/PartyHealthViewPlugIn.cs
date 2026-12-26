@@ -33,8 +33,6 @@ public class PartyHealthViewPlugIn : IPartyHealthViewPlugIn
         this._player = player;
     }
 
-    private byte[] HealthValues => this._healthValues ??= new byte[this._player.Party!.MaxPartySize];
-
     /// <inheritdoc/>
     public bool IsHealthUpdateNeeded()
     {
@@ -60,6 +58,7 @@ public class PartyHealthViewPlugIn : IPartyHealthViewPlugIn
         }
 
         var partyListCount = partyList.Count;
+        var healthValues = this.GetHealthValues(partyListCount);
         int Write()
         {
             var size = PartyHealthUpdateRef.GetRequiredSize(partyListCount);
@@ -73,7 +72,7 @@ public class PartyHealthViewPlugIn : IPartyHealthViewPlugIn
             {
                 var member = packet[i];
                 member.Index = (byte)i;
-                member.Value = this.HealthValues[i];
+                member.Value = healthValues[i];
             }
 
             return size;
@@ -92,19 +91,37 @@ public class PartyHealthViewPlugIn : IPartyHealthViewPlugIn
             return false;
         }
 
-        bool updated = false;
+        var healthValues = this.GetHealthValues(partyList.Count);
+        var updated = false;
         for (int i = partyList.Count - 1; i >= 0; --i)
         {
             var partyMember = partyList[i];
             double value = (double)partyMember.CurrentHealth / partyMember.MaximumHealth;
             var newValue = (byte)(value * 10);
-            if (this.HealthValues[i] != newValue)
+            if (healthValues[i] != newValue)
             {
                 updated = true;
-                this.HealthValues[i] = newValue;
+                healthValues[i] = newValue;
             }
         }
 
         return updated;
+    }
+
+    /// <summary>
+    /// Gets the cached health values, one per party member.
+    /// </summary>
+    /// <remarks>
+    /// The cache is sized by the member count, not by the party: the party can be left between the lookup of
+    /// the list and this call.
+    /// </remarks>
+    private byte[] GetHealthValues(int memberCount)
+    {
+        if (this._healthValues is null || this._healthValues.Length < memberCount)
+        {
+            this._healthValues = new byte[memberCount];
+        }
+
+        return this._healthValues;
     }
 }

@@ -45,7 +45,7 @@ public class ItemRepairAction
             return;
         }
 
-        if ((byte)item.Durability == item.GetMaximumDurabilityOfOnePiece())
+        if (item.Durability() == item.GetMaximumDurabilityOfOnePiece())
         {
             return;
         }
@@ -98,7 +98,7 @@ public class ItemRepairAction
                 continue;
             }
 
-            if ((int)item.Durability == item.GetMaximumDurabilityOfOnePiece())
+            if (item.Durability() == item.GetMaximumDurabilityOfOnePiece())
             {
                 continue;
             }
@@ -124,7 +124,7 @@ public class ItemRepairAction
 
     private static bool IsMoneySufficient(Player player, Item item)
     {
-        var priceCalculator = new ItemPriceCalculator();
+        var priceCalculator = new ItemPriceCalculator(player.GameContext.Configuration);
         var price = priceCalculator.CalculateRepairPrice(item, player.OpenedNpc != null);
         return player.TryRemoveMoney((int)price);
     }

@@ -1,0 +1,84 @@
+@page "/oauth/consent"
+
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+@using MUnique.OpenMU.Web.AdminPanel.Services
+
+<PageTitle>OpenMU: @AgentConnectionResources.ConsentTitle</PageTitle>
+<h1>@AgentConnectionResources.ConsentTitle</h1>
+
+@if (this._request is not { } request)
+{
+    @if (!this.IsLoading)
+    {
+        <div class="alert alert-danger" style="max-width: 40rem;" role="alert">@AgentConnectionResources.ConsentInvalid</div>
+    }
+}
+else
+{
+    <div class="card" style="max-width: 40rem;">
+        <div class="card-body">
+            <p class="lead">@string.Format(AgentConnectionResources.ConsentQuestion, request.ClientName)</p>
+            <dl class="row mb-3">
+                <dt class="col-sm-5">@AgentConnectionResources.ConsentClientId</dt>
+                <dd class="col-sm-7">
+                    <strong>@request.ClientHost</strong>
+                    <div class="small text-secondary text-break">@request.ClientId</div>
+                </dd>
+                <dt class="col-sm-5">@AgentConnectionResources.ConsentRedirect</dt>
+                <dd class="col-sm-7"><strong>@request.RedirectHost</strong></dd>
+            </dl>
+
+            <form method="post" action="@AgentConsentRequest.AuthorizationEndpointPath">
+                <AntiforgeryToken />
+                @foreach (var parameter in request.Parameters)
+                {
+                    <input type="hidden" name="@parameter.Key" value="@parameter.Value" />
+                }
+
+                @switch (request.Error)
+                {
+                    case AgentConsentError.TwoFactorRequired:
+                        <div class="alert alert-warning" role="alert">
+                            <p class="mb-2">@AgentConnectionResources.ConsentTwoFactorRequired</p>
+                            <a class="btn btn-primary btn-sm" href="account/security">@Resources.SetUpAuthenticator</a>
+                        </div>
+                        break;
+                    case AgentConsentError.NotAStoredUser:
+                        <div class="alert alert-warning" role="alert">@AgentConnectionResources.ConsentNotAStoredUser</div>
+                        break;
+                    case AgentConsentError.NoGrantableRole:
+                        <div class="alert alert-warning" role="alert">@AgentConnectionResources.ConsentNoGrantableRole</div>
+                        break;
+                    default:
+                        <div class="alert alert-warning" role="alert">
+                            <span class="oi oi-warning" aria-hidden="true"></span> @AgentConnectionResources.ConsentWarning
+                        </div>
+                        <fieldset class="mb-3">
+                            <legend class="h6">@AgentConnectionResources.ConsentRole</legend>
+                            @foreach (var role in request.GrantableRoles)
+                            {
+                                var id = "agent-role-" + role;
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="@AgentConsentRequest.RoleField" id="@id" value="@role" checked="@(role == this.PreselectedRole)" />
+                                    <label class="form-check-label" for="@id">@RoleCaption.Get(role)</label>
+                                </div>
+                            }
+                        </fieldset>
+                        <div class="mb-3">
+                            <label class="form-label" for="agent-tool-groups">@ApiKeyToolGroupResources.Caption</label>
+                            <input class="form-control font-monospace" type="text" id="agent-tool-groups" name="@AgentConsentRequest.ToolGroupsField" maxlength="1000" placeholder="accounts_search, players_*" />
+                        </div>
+                        break;
+                }
+
+                <div class="d-flex gap-2">
+                    @if (request.Error is null)
+                    {
+                        <button class="btn btn-primary" type="submit" name="@AgentConsentRequest.DecisionField" value="@AgentConsentRequest.AllowDecision">@AgentConnectionResources.ConsentAllow</button>
+                    }
+                    <button class="btn btn-outline-secondary" type="submit" name="@AgentConsentRequest.DecisionField" value="@AgentConsentRequest.DenyDecision">@AgentConnectionResources.ConsentDeny</button>
+                </div>
+            </form>
+        </div>
+    </div>
+}

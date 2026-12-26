@@ -75,6 +75,30 @@ public partial class GameConfiguration
     public bool AreaSkillHitsPlayer { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the random moves of monsters are limited to the area around their spawn.
+    /// </summary>
+    /// <remarks>
+    /// When <c>true</c>, a monster which moves randomly stays within its <see cref="MonsterDefinition.MoveRange"/>
+    /// around its spawn area, so it doesn't drift away, e.g. during long offline leveling sessions.
+    /// A monster which is already further away (e.g. because it was lured away) only moves back or sideways.
+    /// When <c>false</c>, monsters wander freely and can be lured away, like in the original game.
+    /// Default value is <c>false</c>.
+    /// </remarks>
+    public bool LimitMonsterRandomMovesToSpawnArea { get; set; }
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the level requirement of an item is held against the total level, the
+    /// level plus the master level, instead of the level alone.
+    /// </summary>
+    /// <remarks>
+    /// When <c>true</c>, a character with master levels may use items which ask for more than the maximum level.
+    /// On servers with resets, a character keeps its master level after a reset, so it may then use items above its
+    /// level. When <c>false</c>, the level requirement is held against the level alone.
+    /// Default value is <c>true</c>.
+    /// </remarks>
+    public bool ItemLevelRequirementCountsMasterLevel { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets the maximum inventory money value.
     /// </summary>
     /// <remarks>Default value is 2147483647.</remarks>
@@ -102,6 +126,21 @@ public partial class GameConfiguration
     /// </summary>
     /// <remarks>Default value is 25.</remarks>
     public byte ExcellentItemDropLevelDelta { get; set; }
+
+    /// <summary>
+    /// Gets or sets what the item formulas add to the drop level of an excellent item:
+    /// for its requirements when it isn't ancient (see <see cref="ItemRequirementFormula"/>), and for its price
+    /// (see <see cref="ItemPriceDefinition"/>). It isn't about which items drop as excellent (see <see cref="ExcellentItemDropLevelDelta"/>).
+    /// </summary>
+    /// <remarks>Default value is 25, as in the game client.</remarks>
+    public byte ExcellentDropLevelBonus { get; set; } = 25;
+
+    /// <summary>
+    /// Gets or sets what the item formulas add to the drop level of an ancient item:
+    /// for its requirements (see <see cref="ItemRequirementFormula"/>), and for its ancient parts (see <see cref="ItemStatTerms"/>).
+    /// </summary>
+    /// <remarks>Default value is 30, as in the game client.</remarks>
+    public byte AncientDropLevelBonus { get; set; } = 30;
 
     /// <summary>
     /// Gets or sets the experience formula per level. The variable name for the level is "level".
@@ -243,6 +282,24 @@ public partial class GameConfiguration
     /// </summary>
     [MemberOfAggregate]
     public virtual ICollection<ItemLevelBonusTable> ItemLevelBonusTables { get; protected set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the weighted value tables, e.g. for the number of sockets of dropped items.
+    /// </summary>
+    [MemberOfAggregate]
+    public virtual ICollection<WeightedValueTable> WeightedValueTables { get; protected set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the item stat profiles: the item formulas which the <see cref="Items"/> refer to.
+    /// </summary>
+    [MemberOfAggregate]
+    public virtual ICollection<ItemStatProfile> ItemStatProfiles { get; protected set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the item price definitions, which are referenced by <see cref="ItemDefinition.PriceDefinition"/>.
+    /// </summary>
+    [MemberOfAggregate]
+    public virtual ICollection<ItemPriceDefinition> ItemPriceDefinitions { get; protected set; } = null!;
 
     /// <summary>
     /// Gets or sets the item slot types.

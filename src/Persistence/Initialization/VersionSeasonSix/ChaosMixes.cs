@@ -9,18 +9,30 @@ using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.Craftings;
+using MUnique.OpenMU.Interfaces;
+using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Items;
 
 /// <summary>
 /// Initializer for chaos mixes.
 /// </summary>
 /// <remarks>
-/// Currently, there are no Talisman of Luck supported. If someone wants to add them, you'd have to do the following steps:
-///   - The <see cref="ItemDefinition"/> for the TOL needs to be created somewhere.
-///   - The created item definition needs to be added as <see cref="ItemCraftingRequiredItem"/>
-///     to the corresponding <see cref="ItemCrafting"/>s with MinimumAmount of 0, Maximum of 1, AddPercentage of 25.
+/// The Talisman of Luck and the Talisman of Chaos Assembly are added to the craftings which accept them
+/// by the <see cref="Items.CraftingTalismans"/>.
 /// </remarks>
 public class ChaosMixes : InitializerBase
 {
+    /// <summary>
+    /// The highest level of the fruits which the fruit crafting creates.
+    /// </summary>
+    internal const byte FruitMaximumLevel = 4;
+
+    private const short FruitLevelTableNumber = 4;
+
+    /// <summary>
+    /// The weights of the fruit levels 0 to 4, the higher levels are less likely.
+    /// </summary>
+    private static readonly (int Level, double Weight)[] FruitLevelWeights = [(0, 30), (1, 25), (2, 20), (3, 20), (4, 5)];
+
     /// <summary>
     /// Initializes a new instance of the <see cref="ChaosMixes"/> class.
     /// </summary>
@@ -64,6 +76,7 @@ public class ChaosMixes : InitializerBase
         chaosGoblin.ItemCraftings.Add(this.ThirdWingsStage2Crafting());
         chaosGoblin.ItemCraftings.Add(this.Level380OptionCrafting());
         chaosGoblin.ItemCraftings.Add(this.SecromiconCrafting());
+        new GoblinBoxItems(this.Context, this.GameConfiguration).AddCraftings();
 
         var elphis = this.GameConfiguration.Monsters.Single(m => m.NpcWindow == NpcWindow.ElphisRefinery);
         elphis.ItemCraftings.Add(this.GemstoneRefinery());
@@ -80,12 +93,34 @@ public class ChaosMixes : InitializerBase
 
         var cherryBlossomSpirit = this.GameConfiguration.Monsters.Single(m => m.NpcWindow == NpcWindow.CherryBlossomBranchesAssembly);
         cherryBlossomSpirit.ItemCraftings.Add(this.CherryBlossomEventCrafting());
+
+        var david = this.GameConfiguration.Monsters.Single(m => m.NpcWindow == NpcWindow.CombineLuckyItem);
+        david.ItemCraftings.Add(new LuckyItems(this.Context, this.GameConfiguration).CreateTicketExchangeCrafting());
+
+        LordsMix.AddIfMissing(this.Context, this.GameConfiguration);
+    }
+
+    /// <summary>
+    /// Gets the table of the levels of the fruits which the fruit crafting creates, or creates it if it doesn't exist yet.
+    /// </summary>
+    /// <param name="context">The context.</param>
+    /// <param name="gameConfiguration">The game configuration.</param>
+    /// <returns>The existing or created table.</returns>
+    internal static WeightedValueTable GetOrCreateFruitLevelTable(IContext context, GameConfiguration gameConfiguration)
+    {
+        return WeightedValueTableFactory.GetOrCreate(
+            context,
+            gameConfiguration,
+            FruitLevelTableNumber,
+            LocalizedString.FromResource(() => WeightedValueTableNames.FruitLevel),
+            LocalizedString.FromResource(() => WeightedValueTableNames.FruitLevelDescription),
+            FruitLevelWeights);
     }
 
     private ItemCrafting ItemLevelUpgradeCrafting(byte craftingNumber, byte targetLevel)
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = $"+{targetLevel} Item Combination";
+        crafting.Name = CraftingNames.ResourceManager.GetLocalizedString($"Plus{targetLevel}ItemCombination");
         crafting.Number = craftingNumber;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
 
@@ -144,7 +179,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting ChaosWeaponCrafting()
     {
         var chaosWeapon = this.Context.CreateNew<ItemCrafting>();
-        chaosWeapon.Name = "Chaos Weapon";
+        chaosWeapon.Name = LocalizedString.FromResource(() => CraftingNames.ChaosWeapon);
         chaosWeapon.Number = 1;
         chaosWeapon.ItemCraftingHandlerClassName = typeof(ChaosWeaponAndFirstWingsCrafting).FullName!;
         var chaosWeaponSettings = this.Context.CreateNew<SimpleCraftingSettings>();
@@ -210,7 +245,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting FirstWingsCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "1st Level Wings";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.FirstWings);
         crafting.Number = 11;
         crafting.ItemCraftingHandlerClassName = typeof(ChaosWeaponAndFirstWingsCrafting).FullName!;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
@@ -287,7 +322,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting SecondWingsCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "2nd Level Wings";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.SecondWings);
         crafting.Number = 7;
         crafting.ItemCraftingHandlerClassName = typeof(SecondWingsCrafting).FullName!;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
@@ -368,7 +403,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting ThirdWingsStage1Crafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "3rd Level Wings, Stage 1";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.ThirdWingsStage1);
         crafting.Number = 38;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         crafting.SimpleCraftingSettings = craftingSettings;
@@ -440,7 +475,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting ThirdWingsStage2Crafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "3rd Level Wings, Stage 2";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.ThirdWingsStage2);
         crafting.Number = 39;
         crafting.ItemCraftingHandlerClassName = typeof(ThirdWingsCrafting).FullName!;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
@@ -547,7 +582,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting CapeCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Cape of Lord/Fighter";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.CapeOfLordFighter);
         crafting.Number = 24;
         crafting.ItemCraftingHandlerClassName = typeof(SecondWingsCrafting).FullName!;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
@@ -620,12 +655,13 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting FruitCrafting()
     {
         var fruitCrafting = this.Context.CreateNew<ItemCrafting>();
-        fruitCrafting.Name = "Fruits";
+        fruitCrafting.Name = LocalizedString.FromResource(() => CraftingNames.Fruits);
         fruitCrafting.Number = 6;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         fruitCrafting.SimpleCraftingSettings = craftingSettings;
         craftingSettings.Money = 3_000_000;
         craftingSettings.SuccessPercent = 90;
+        craftingSettings.ResultItemLevelTable = GetOrCreateFruitLevelTable(this.Context, this.GameConfiguration);
 
         // Requirements:
         var chaos = this.Context.CreateNew<ItemCraftingRequiredItem>();
@@ -647,6 +683,7 @@ public class ChaosMixes : InitializerBase
         // Result:
         var fruit = this.Context.CreateNew<ItemCraftingResultItem>();
         fruit.ItemDefinition = this.GameConfiguration.Items.First(i => i.Name.ValueInNeutralLanguage == "Fruits");
+        fruit.RandomMaximumLevel = FruitMaximumLevel;
         craftingSettings.ResultItems.Add(fruit);
 
         return fruitCrafting;
@@ -655,7 +692,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting PotionOfBlessCrafting()
     {
         var potionCrafting = this.Context.CreateNew<ItemCrafting>();
-        potionCrafting.Name = "Potion of Bless";
+        potionCrafting.Name = LocalizedString.FromResource(() => CraftingNames.PotionOfBless);
         potionCrafting.Number = 15;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         potionCrafting.SimpleCraftingSettings = craftingSettings;
@@ -684,7 +721,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting PotionOfSoulCrafting()
     {
         var potionCrafting = this.Context.CreateNew<ItemCrafting>();
-        potionCrafting.Name = "Potion of Soul";
+        potionCrafting.Name = LocalizedString.FromResource(() => CraftingNames.PotionOfSoul);
         potionCrafting.Number = 16;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         potionCrafting.SimpleCraftingSettings = craftingSettings;
@@ -715,7 +752,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting GemstoneRefinery()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Gemstone Refinery";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.GemstoneRefinery);
         crafting.Number = 33;
         crafting.SimpleCraftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         crafting.SimpleCraftingSettings.SuccessPercent = 80;
@@ -740,7 +777,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting DinorantCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Dinorant";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.Dinorant);
         crafting.Number = 5;
         crafting.ItemCraftingHandlerClassName = typeof(DinorantCrafting).FullName!;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
@@ -778,7 +815,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting BloodCastleTicketCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Blood Castle Ticket";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.BloodCastleTicket);
         crafting.Number = 8;
         crafting.ItemCraftingHandlerClassName = typeof(BloodCastleTicketCrafting).FullName!;
         return crafting;
@@ -787,7 +824,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting DevilSquareTicketCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Devil's Square Ticket";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.DevilsSquareTicket);
         crafting.Number = 2;
         crafting.ItemCraftingHandlerClassName = typeof(DevilSquareTicketCrafting).FullName!;
         return crafting;
@@ -796,7 +833,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting IllusionTempleTicketCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Illusion Temple Ticket";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.IllusionTempleTicket);
         crafting.Number = 37;
         crafting.ItemCraftingHandlerClassName = typeof(IllusionTempleTicketCrafting).FullName!;
         return crafting;
@@ -805,7 +842,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting DarkHorseCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Dark Horse";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.DarkHorse);
         crafting.Number = 13;
         crafting.ItemCraftingHandlerClassName = typeof(DarkHorseCrafting).FullName!;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
@@ -859,7 +896,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting DarkRavenCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Dark Raven";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.DarkRaven);
         crafting.Number = 14;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         craftingSettings.Money = 1_000_000;
@@ -912,7 +949,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting SmallShieldPotionCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Small Shield Potion";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.SmallShieldPotion);
         crafting.Number = 30;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         craftingSettings.Money = 100_000;
@@ -938,7 +975,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting MediumShieldPotionCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Medium Shield Potion";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.MediumShieldPotion);
         crafting.Number = 31;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         craftingSettings.Money = 500_000;
@@ -964,7 +1001,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting LargeShieldPotionCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Large Shield Potion";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.LargeShieldPotion);
         crafting.Number = 32;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         craftingSettings.Money = 1_000_000;
@@ -990,7 +1027,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting LifeStoneCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Life Stone";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.LifeStone);
         crafting.Number = 17;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         craftingSettings.Money = 5_000_000;
@@ -1033,7 +1070,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting FenrirStage1Crafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Fenrir Stage 1";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.FenrirStage1);
         crafting.Number = 25;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         craftingSettings.Money = 0;
@@ -1070,7 +1107,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting FenrirStage2Crafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Fenrir Stage 2";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.FenrirStage2);
         crafting.Number = 26;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         craftingSettings.Money = 0;
@@ -1107,7 +1144,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting FenrirStage3Crafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Fenrir Stage 3";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.FenrirStage3);
         crafting.Number = 27;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         craftingSettings.Money = 10_000_000;
@@ -1146,7 +1183,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting FenrirUpgradeCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Fenrir Upgrade (Stage 4)";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.FenrirUpgradeStage4);
         crafting.Number = 28;
         crafting.ItemCraftingHandlerClassName = typeof(FenrirUpgradeCrafting).FullName!;
         return crafting;
@@ -1155,7 +1192,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting RefineStoneCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Refine Stone";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.RefineStone);
         crafting.Number = 34;
         crafting.ItemCraftingHandlerClassName = typeof(RefineStoneCrafting).FullName!;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
@@ -1183,7 +1220,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting RestoreItemCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Restore Item (Remove JOH Option)";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.RestoreItemRemoveJOHOption);
         crafting.Number = 35;
         crafting.ItemCraftingHandlerClassName = typeof(RestoreItemCrafting).FullName!;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
@@ -1205,7 +1242,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting Level380OptionCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Guardian Option (Level 380)";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.GuardianOptionLevel380);
         crafting.Number = 36;
         crafting.ItemCraftingHandlerClassName = typeof(GuardianOptionCrafting).FullName!;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
@@ -1263,7 +1300,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting CherryBlossomEventCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Cherry Blossom Event Mix";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.CherryBlossomEventMix);
         crafting.Number = 41;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         crafting.SimpleCraftingSettings = craftingSettings;
@@ -1297,7 +1334,7 @@ public class ChaosMixes : InitializerBase
     private ItemCrafting SecromiconCrafting()
     {
         var crafting = this.Context.CreateNew<ItemCrafting>();
-        crafting.Name = "Complete Secromicon";
+        crafting.Name = LocalizedString.FromResource(() => CraftingNames.CompleteSecromicon);
         crafting.Number = 46;
         var craftingSettings = this.Context.CreateNew<SimpleCraftingSettings>();
         crafting.SimpleCraftingSettings = craftingSettings;

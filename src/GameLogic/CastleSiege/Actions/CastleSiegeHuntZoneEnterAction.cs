@@ -23,7 +23,7 @@ public sealed class CastleSiegeHuntZoneEnterAction
     public async ValueTask<bool> EnterAsync(Player player, CastleSiegeContext? context)
     {
         if (context is not { Configuration.Enabled: true }
-            || !player.OpenedNpc.IsNpcOf<CastleSiegeGuardsmanTalkPlugIn>(player.GameContext)
+            || !player.OpenedNpc.IsNpcOf<CastleSiegeLandOfTrialsGuardTalkPlugIn>(player.GameContext)
             || player.CurrentMap?.Definition.Number != context.Configuration.CastleSiegeMapDefinition?.Number
             || context.Configuration.LandOfTrialsMapDefinition is not { } targetMap
             || targetMap.ExitGates.FirstOrDefault() is not { } targetGate)
@@ -51,7 +51,7 @@ public sealed class CastleSiegeHuntZoneEnterAction
             return false;
         }
 
-        player.OpenedNpc = null;
+        player.ClearOpenedNpc();
         await player.WarpToAsync(targetGate).ConfigureAwait(false);
         return true;
     }

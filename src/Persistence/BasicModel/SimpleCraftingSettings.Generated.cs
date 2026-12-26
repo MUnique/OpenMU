@@ -67,6 +67,60 @@ public partial class SimpleCraftingSettings : MUnique.OpenMU.DataModel.Configura
         }
     }
 
+    /// <summary>
+    /// Gets the raw object of <see cref="ResultItemExcellentOptionCountTable" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("resultItemExcellentOptionCountTable")]
+    public WeightedValueTable RawResultItemExcellentOptionCountTable
+    {
+        get => base.ResultItemExcellentOptionCountTable as WeightedValueTable;
+        set => base.ResultItemExcellentOptionCountTable = value;
+    }
+
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override MUnique.OpenMU.DataModel.Configuration.WeightedValueTable ResultItemExcellentOptionCountTable
+    {
+        get => base.ResultItemExcellentOptionCountTable;
+        set => base.ResultItemExcellentOptionCountTable = value;
+    }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="ResultItemSocketCountTable" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("resultItemSocketCountTable")]
+    public WeightedValueTable RawResultItemSocketCountTable
+    {
+        get => base.ResultItemSocketCountTable as WeightedValueTable;
+        set => base.ResultItemSocketCountTable = value;
+    }
+
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override MUnique.OpenMU.DataModel.Configuration.WeightedValueTable ResultItemSocketCountTable
+    {
+        get => base.ResultItemSocketCountTable;
+        set => base.ResultItemSocketCountTable = value;
+    }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="ResultItemLevelTable" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("resultItemLevelTable")]
+    public WeightedValueTable RawResultItemLevelTable
+    {
+        get => base.ResultItemLevelTable as WeightedValueTable;
+        set => base.ResultItemLevelTable = value;
+    }
+
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override MUnique.OpenMU.DataModel.Configuration.WeightedValueTable ResultItemLevelTable
+    {
+        get => base.ResultItemLevelTable;
+        set => base.ResultItemLevelTable = value;
+    }
+
     /// <inheritdoc />
     public override MUnique.OpenMU.DataModel.Configuration.ItemCrafting.SimpleCraftingSettings Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration gameConfiguration)
     {
@@ -88,6 +142,12 @@ public partial class SimpleCraftingSettings : MUnique.OpenMU.DataModel.Configura
         var baseObject = obj as IIdentifiable;
         if (baseObject != null)
         {
+            if (baseObject.Id == Guid.Empty && this.Id == Guid.Empty)
+            {
+                // Objects without an id yet (e.g. new ones which are not saved) are only equal to themselves.
+                return ReferenceEquals(this, baseObject);
+            }
+
             return baseObject.Id == this.Id;
         }
 

@@ -56,6 +56,34 @@ public interface IContext : IDisposable
     void Attach(object item);
 
     /// <summary>
+    /// Attaches an item and its aggregate members without traversing its parent storage.
+    /// This prevents an incoming trade item from recursively attaching unrelated inventory items
+    /// which might already be tracked by the receiving player's context.
+    /// </summary>
+    /// <param name="item">The incoming item.</param>
+    /// <remarks>Persistence providers without change-tracking graphs may use the regular attachment.</remarks>
+    void AttachWithoutParent(object item) => this.Attach(item);
+
+    /// <summary>
+    /// Takes over the tracking of an item and its aggregate members from the context which tracked it until now.
+    /// The previous context doesn't track them anymore afterwards.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <param name="previousContext">The context which tracked the item until now.</param>
+    /// <remarks>
+    /// Unlike <see cref="Detach"/> followed by <see cref="Attach"/>, the item keeps its state: an item which
+    /// was never saved is inserted by this context, and changes which weren't saved yet are written by it.
+    /// Attaching such an item as unchanged would lose these changes, or update a row which doesn't exist.
+    /// Like <see cref="AttachWithoutParent"/>, the parent storage of the item is not traversed.
+    /// Persistence providers without change tracking may simply detach and attach the item.
+    /// </remarks>
+    void TakeOver(object item, IContext previousContext)
+    {
+        previousContext.Detach(item);
+        this.AttachWithoutParent(item);
+    }
+
+    /// <summary>
     /// Creates a new instance of <typeparamref name="T" />.
     /// Attention: This operation needs a currently used context in the current thread!.
     /// </summary>
@@ -77,6 +105,12 @@ public interface IContext : IDisposable
     /// A new instance of <paramref name="type" />.
     /// </returns>
     object CreateNew(Type type, params object?[] args);
+
+    /// <summary>Creates a new configuration object with a known identity when restoring an audited deletion.</summary>
+    /// <param name="type">The configuration model type.</param>
+    /// <param name="id">The original nonempty persistent identity.</param>
+    /// <returns>The new object, registered as newly created in this context.</returns>
+    object CreateNewWithId(Type type, Guid id) => throw new NotSupportedException("Restoring configuration identities is not supported by this provider.");
 
     /// <summary>
     /// Deletes the specified object.

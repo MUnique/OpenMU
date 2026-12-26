@@ -4,6 +4,8 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using System.IO;
+using System.IO.Pipelines;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.AttributeSystem;
@@ -14,8 +16,14 @@ using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.Offline;
 using MUnique.OpenMU.GameLogic.Views;
+using MUnique.OpenMU.GameServer;
+using MUnique.OpenMU.GameServer.RemoteView;
+using MUnique.OpenMU.Network;
+using MUnique.OpenMU.Network.PlugIns;
+using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.InMemory;
 using MUnique.OpenMU.PlugIns;
+using Nito.AsyncEx;
 
 /// <summary>
 /// Helper functions to create test players.
@@ -25,12 +33,14 @@ public static class PlayerTestHelper
     /// <summary>
     /// Gets a test player with a new in-memory game context.
     /// </summary>
+    /// <param name="dropGenerator">The drop generator of the game context. Defaults to <see cref="NullDropGenerator"/>.</param>
     /// <returns>The test player.</returns>
-    public static async ValueTask<Player> CreatePlayerAsync()
+    public static async ValueTask<Player> CreatePlayerAsync(IDropGenerator? dropGenerator = null)
     {
+        dropGenerator ??= NullDropGenerator.Instance;
         var gameConfiguration = CreateGameConfiguration();
         var mapInitializer = new MapInitializer(gameConfiguration, new NullLogger<MapInitializer>(), NullDropGenerator.Instance, null);
-        var gameContext = new GameContext(gameConfiguration, new InMemoryPersistenceContextProvider(), mapInitializer, new NullLoggerFactory(), new PlugInManager(null, new NullLoggerFactory(), null, null), NullDropGenerator.Instance, new ConfigurationChangeMediator());
+        var gameContext = new GameContext(gameConfiguration, new InMemoryPersistenceContextProvider(), mapInitializer, new NullLoggerFactory(), new PlugInManager(null, new NullLoggerFactory(), null, null), dropGenerator, new ConfigurationChangeMediator());
         mapInitializer.PlugInManager = gameContext.PlugInManager;
         mapInitializer.PathFinderPool = gameContext.PathFinderPool;
         return await CreatePlayerAsync(gameContext).ConfigureAwait(false);
@@ -49,6 +59,7 @@ public static class PlayerTestHelper
         gameConfig.Setup(c => c.Skills).Returns(new List<Skill>());
         gameConfig.Setup(c => c.PlugInConfigurations).Returns(new List<PlugInConfiguration>());
         gameConfig.Setup(c => c.CharacterClasses).Returns(new List<CharacterClass>());
+        gameConfig.Setup(c => c.WarpList).Returns(new List<WarpInfo>());
         gameConfig.Setup(c => c.GlobalAttributeCombinations).Returns(new List<AttributeRelationship>());
         gameConfig.Setup(c => c.GlobalBaseAttributeValues).Returns(new List<ConstValueAttribute>
         {
@@ -61,6 +72,7 @@ public static class PlayerTestHelper
         map.Setup(m => m.ExitGates).Returns(new List<ExitGate>());
         map.Object.TerrainData = new byte[ushort.MaxValue + 3];
         gameConfig.Object.RecoveryInterval = int.MaxValue;
+        gameConfig.Object.ItemDropDuration = TimeSpan.FromMinutes(1);
         gameConfig.Object.Maps.Add(map.Object);
         return gameConfig.Object;
     }
@@ -71,6 +83,65 @@ public static class PlayerTestHelper
     /// <param name="gameContext">The game context.</param>
     /// <returns>The test player.</returns>
     public static async ValueTask<Player> CreatePlayerAsync(IGameContext gameContext)
+    {
+        var player = new TestPlayer(gameContext);
+        await EnterWorldAsync(player, CreateCharacter(gameContext)).ConfigureAwait(false);
+        return player;
+    }
+
+    /// <summary>
+    /// Creates a remote player with an in-memory packet output and a minimal game server context.
+    /// </summary>
+    /// <param name="clientVersion">The client version of the player.</param>
+    /// <returns>The remote player and its output stream.</returns>
+    public static (RemotePlayer Player, MemoryStream Output) CreateRemotePlayer(ClientVersion clientVersion = default)
+    {
+        var plugInManager = new PlugInManager(null, new NullLoggerFactory(), null, null);
+        return CreateRemotePlayer(plugInManager, clientVersion);
+    }
+
+    /// <summary>
+    /// Creates a remote player with an in-memory packet output and a minimal game server context
+    /// which uses the specified plug-in manager.
+    /// </summary>
+    /// <param name="plugInManager">The plug-in manager of the game server context.</param>
+    /// <param name="clientVersion">The client version of the player.</param>
+    /// <returns>The remote player and its output stream.</returns>
+    public static (RemotePlayer Player, MemoryStream Output) CreateRemotePlayer(PlugInManager plugInManager, ClientVersion clientVersion = default)
+    {
+        var gameContext = new Mock<IGameServerContext>();
+        gameContext.Setup(c => c.PersistenceContextProvider)
+            .Returns(new Mock<IPersistenceContextProvider> { DefaultValue = DefaultValue.Mock }.Object);
+        gameContext.Setup(c => c.Configuration).Returns(new GameConfiguration());
+        gameContext.Setup(c => c.PlugInManager).Returns(plugInManager);
+        gameContext.Setup(c => c.FeaturePlugIns).Returns(new FeaturePlugInContainer(plugInManager));
+        gameContext.Setup(c => c.LoggerFactory).Returns(new NullLoggerFactory());
+        return CreateRemotePlayer(gameContext.Object, clientVersion);
+    }
+
+    /// <summary>
+    /// Creates a remote player with an in-memory packet output for an existing game server context.
+    /// </summary>
+    /// <param name="gameContext">The game server context.</param>
+    /// <param name="clientVersion">The client version of the player.</param>
+    /// <returns>The remote player and its output stream.</returns>
+    public static (RemotePlayer Player, MemoryStream Output) CreateRemotePlayer(IGameServerContext gameContext, ClientVersion clientVersion = default)
+    {
+        var output = new MemoryStream();
+        var writer = PipeWriter.Create(output, new StreamPipeWriterOptions(leaveOpen: true));
+        var connection = new Mock<IConnection>();
+        connection.SetupGet(c => c.Connected).Returns(true);
+        connection.SetupGet(c => c.Output).Returns(writer);
+        connection.SetupGet(c => c.OutputLock).Returns(new AsyncLock());
+        return (new RemotePlayer(gameContext, connection.Object, clientVersion), output);
+    }
+
+    /// <summary>
+    /// Creates a character of a minimal character class on the map with the number 0, which is sufficient for test players.
+    /// </summary>
+    /// <param name="gameContext">The game context.</param>
+    /// <returns>The character.</returns>
+    public static Character CreateCharacter(IGameContext gameContext)
     {
         var characterMock = new Mock<Character>();
         characterMock.SetupAllProperties();
@@ -140,16 +211,24 @@ public static class PlayerTestHelper
             character.Attributes.Add(new StatAttribute(attributeDef.Attribute!, attributeDef.BaseValue));
         }
 
+        return character;
+    }
+
+    /// <summary>
+    /// Logs the player in with a new account and lets it enter the world with the character.
+    /// </summary>
+    /// <param name="player">The player, e.g. a remote player whose packets are tested.</param>
+    /// <param name="character">The character, see <see cref="CreateCharacter"/>.</param>
+    public static async ValueTask EnterWorldAsync(Player player, Character character)
+    {
         var accountMock = new Mock<Account>();
         accountMock.Setup(mock => mock.Attributes).Returns(new List<StatAttribute>());
         accountMock.Setup(mock => mock.UnlockedCharacterClasses).Returns(new List<CharacterClass>());
-        var player = new TestPlayer(gameContext) { Account = accountMock.Object };
+        player.Account = accountMock.Object;
         await player.PlayerState.TryAdvanceToAsync(PlayerState.LoginScreen).ConfigureAwait(false);
         await player.PlayerState.TryAdvanceToAsync(PlayerState.Authenticated).ConfigureAwait(false);
         await player.PlayerState.TryAdvanceToAsync(PlayerState.CharacterSelection).ConfigureAwait(false);
         await player.SetSelectedCharacterAsync(character).ConfigureAwait(false);
-
-        return player;
     }
 
     /// <summary>

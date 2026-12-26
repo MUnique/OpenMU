@@ -26,4 +26,19 @@ public class AttributeValueExtensionsTest
     {
         Assert.That(value.ToUInt16Clamped(), Is.EqualTo(expected));
     }
+
+    /// <summary>
+    /// Tests that refunded balances remain visible to clients without wrapping.
+    /// </summary>
+    /// <param name="balance">The full balance stored on the server.</param>
+    /// <param name="expected">The amount representable in the packet.</param>
+    [TestCase(-1, (ushort)0)]
+    [TestCase(4000, (ushort)4000)]
+    [TestCase(65535, ushort.MaxValue)]
+    [TestCase(65536, ushort.MaxValue)]
+    [TestCase(int.MaxValue, ushort.MaxValue)]
+    public void ClampsPointBalances(int balance, ushort expected)
+    {
+        Assert.That(balance.ToUInt16Clamped(), Is.EqualTo(expected));
+    }
 }

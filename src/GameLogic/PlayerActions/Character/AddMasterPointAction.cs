@@ -11,8 +11,6 @@ using MUnique.OpenMU.GameLogic.Views.Character;
 /// </summary>
 public class AddMasterPointAction
 {
-    private const int MinimumSkillLevelOfRequiredSkill = 10;
-
     /// <summary>
     /// Adds the master point.
     /// </summary>
@@ -43,6 +41,12 @@ public class AddMasterPointAction
         if (skill.MasterDefinition is null)
         {
             player.Logger.LogWarning("Not a master skill, skillId: {0}, player {1}", skill.Number, player);
+            return;
+        }
+
+        if (!skill.IsAvailable())
+        {
+            player.Logger.LogWarning("Skill not available, skillId: {0}, player {1}", skill.Number, player);
             return;
         }
 
@@ -114,45 +118,18 @@ public class AddMasterPointAction
             return false;
         }
 
-        if (!this.CheckRank(skill.MasterDefinition, player.SelectedCharacter))
+        if (!skill.MasterDefinition.HasRequiredRank(player.SelectedCharacter.LearnedSkills))
         {
-            player.Logger.LogWarning("No skill of the previous rank at the required minimum level of {0}, player {1}, skill {2} {3}", MinimumSkillLevelOfRequiredSkill, player, skill.Number, skill.Name);
+            player.Logger.LogWarning("No skill of the previous rank at the required minimum level of {0}, player {1}, skill {2} {3}", MasterSkillExtensions.MinimumLevelOfRequiredSkill, player, skill.Number, skill.Name);
             return false;
         }
 
-        if (!this.CheckRequiredSkill(skill.MasterDefinition, player))
+        if (!skill.MasterDefinition.HasRequiredSkills(player.SelectedCharacter.CharacterClass!, player.SelectedCharacter.LearnedSkills, s => player.SkillList!.ContainsSkill((ushort)s.Number)))
         {
-            player.Logger.LogWarning("Required skill not available of not at the required minimum level of {0}, player {1}, skill {2} {3}", MinimumSkillLevelOfRequiredSkill, player, skill.Number, skill.Name);
+            player.Logger.LogWarning("Required skill not available of not at the required minimum level of {0}, player {1}, skill {2} {3}", MasterSkillExtensions.MinimumLevelOfRequiredSkill, player, skill.Number, skill.Name);
             return false;
         }
 
         return true;
-    }
-
-    private bool CheckRank(MasterSkillDefinition definition, DataModel.Entities.Character character)
-    {
-        if (definition.Rank <= 1)
-        {
-            return true;
-        }
-
-        var learnedRequiredSkills = character.LearnedSkills
-            .Where(l => l.Skill?.MasterDefinition?.Root != null
-                && l.Skill.MasterDefinition.Root.Equals(definition.Root)
-                && l.Skill.MasterDefinition.Rank == definition.Rank - 1);
-        return learnedRequiredSkills?.Any(lrs => lrs.Level >= MinimumSkillLevelOfRequiredSkill) ?? false;
-    }
-
-    private bool CheckRequiredSkill(MasterSkillDefinition definition, Player player)
-    {
-        var result = true;
-        if (definition.RequiredMasterSkills is not null && definition.RequiredMasterSkills.Any())
-        {
-            result = definition.RequiredMasterSkills.All(s =>
-                player.SelectedCharacter!.LearnedSkills.Any(learned => learned.Skill == s && learned.Level >= MinimumSkillLevelOfRequiredSkill)
-                || (s.MasterDefinition is null && player.SkillList!.ContainsSkill((ushort)s.Number)));
-        }
-
-        return result;
     }
 }

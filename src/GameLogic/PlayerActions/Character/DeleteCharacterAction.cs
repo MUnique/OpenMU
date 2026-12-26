@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.Character;
 
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.Character;
+using MUnique.OpenMU.GameLogic.WaitingItems;
 using MUnique.OpenMU.Interfaces;
 
 /// <summary>
@@ -62,9 +63,37 @@ public class DeleteCharacterAction
             return CharacterDeleteResult.Unsuccessful;
         }
 
+        // The waiting items are deleted with the character, but an item which waits because it found no place
+        // in the vault belongs to the account. An item without a definition is kept until the definition is back,
+        // so it prevents the deletion, too; only an admin can solve that.
+        if (character.WaitingItems is { Count: > 0 })
+        {
+            var message = character.HasDeliverableWaitingItems()
+                ? nameof(PlayerMessage.CantDeleteCharacterWithWaitingItems)
+                : nameof(PlayerMessage.CantDeleteCharacterWithUndeliverableWaitingItems);
+            await player.ShowLocalizedBlueMessageAsync(message).ConfigureAwait(false);
+            return CharacterDeleteResult.Unsuccessful;
+        }
+
+        try
+        {
+            // It has its own context, so that a failure doesn't leave a pending deletion for the next save of the player.
+            using var context = player.GameContext.PersistenceContextProvider.CreateNewPlayerContext(player.GameContext.Configuration);
+            if (!await context.TryDeleteCharacterAsync(character.Id).ConfigureAwait(false))
+            {
+                await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.CantDeleteCharacterWithInboxEntries)).ConfigureAwait(false);
+                return CharacterDeleteResult.Unsuccessful;
+            }
+        }
+        catch (Exception ex)
+        {
+            player.Logger.LogError(ex, "Couldn't delete the character {Character}.", character);
+            return CharacterDeleteResult.Unsuccessful;
+        }
+
+        player.PersistenceContext.Detach(character);
         player.Account.Characters.Remove(character);
         player.GameContext.PlugInManager.GetPlugInPoint<ICharacterDeletedPlugIn>()?.CharacterDeleted(player, character);
-        await player.PersistenceContext.DeleteAsync(character).ConfigureAwait(false);
         return CharacterDeleteResult.Successful;
     }
 }

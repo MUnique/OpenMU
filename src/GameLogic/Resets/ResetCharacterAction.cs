@@ -64,9 +64,9 @@ public class ResetCharacterAction
 
         var resetProgression = ResetProgressionCalculator.Calculate(this.GetResetCount(), (int)this._player.Attributes[Stats.PointsPerReset], configuration);
 
-        if (this._player.Level < configuration.RequiredLevel)
+        if (this._player.Level < resetProgression.RequiredLevel)
         {
-            await this.ShowMessageAsync(nameof(PlayerMessage.RequiredLevelForReset), configuration.RequiredLevel).ConfigureAwait(false);
+            await this.ShowMessageAsync(nameof(PlayerMessage.RequiredLevelForReset), resetProgression.RequiredLevel).ConfigureAwait(false);
             return;
         }
 
@@ -83,21 +83,48 @@ public class ResetCharacterAction
 
         this._player.Attributes[Stats.Resets] = resetProgression.NextResetCount;
         this._player.Attributes[Stats.Level] = configuration.LevelAfterReset;
-        this._player.SelectedCharacter.Experience = 0;
+        this._player.SelectedCharacter.Experience = GetExperienceForLevel(this._player.GameContext, configuration.LevelAfterReset);
         this.UpdateStats(configuration, resetProgression);
-        if (configuration.MoveHome)
-        {
-            await this.MoveHomeAsync().ConfigureAwait(false);
-        }
-
+        var homeGate = configuration.MoveHome ? await this.GetHomeGateAsync().ConfigureAwait(false) : null;
         if (configuration.LogOut)
         {
+            if (homeGate is not null)
+            {
+                // The character enters the game at its saved position at the next selection.
+                this.SetPosition(homeGate);
+            }
+
             await this._logoutAction.LogoutAsync(this._player, LogoutType.BackToCharacterSelection).ConfigureAwait(false);
         }
         else
         {
             await this.UpdateClientStatsAsync(configuration).ConfigureAwait(false);
+            if (homeGate is not null)
+            {
+                // Setting the position alone would leave the player on its current map at the coordinates of the home map.
+                await this._player.WarpToAsync(homeGate).ConfigureAwait(false);
+            }
         }
+    }
+
+    /// <summary>
+    /// Gets the total experience a character has when it reaches the given level.
+    /// A reset which starts above level 1 has to start with this amount; otherwise the
+    /// character has to collect the experience of all lower levels again before the next
+    /// level up, and the client's experience bar stays empty until then.
+    /// </summary>
+    /// <param name="gameContext">The game context with the experience table.</param>
+    /// <param name="level">The level.</param>
+    /// <returns>The total experience at the start of the level.</returns>
+    internal static long GetExperienceForLevel(IGameContext gameContext, int level)
+    {
+        var experienceTable = gameContext.ExperienceTable;
+        if (level <= 0 || experienceTable.Length == 0)
+        {
+            return 0;
+        }
+
+        return experienceTable[Math.Min(level, experienceTable.Length - 1)];
     }
 
     private async ValueTask ShowMessageAsync(string messageKey, params object?[] args)
@@ -196,17 +223,25 @@ public class ResetCharacterAction
         }
     }
 
-    private async ValueTask MoveHomeAsync()
+    private async ValueTask<ExitGate?> GetHomeGateAsync()
     {
         var homeMapDef = this._player.SelectedCharacter!.CharacterClass!.HomeMap;
-        if (homeMapDef is { }
-            && await this._player.GameContext.GetMapAsync((ushort)homeMapDef.Number).ConfigureAwait(false) is { SafeZoneSpawnGate: { } spawnGate })
+        if (homeMapDef is null)
         {
-            this._player.SelectedCharacter.PositionX = (byte)Rand.NextInt(spawnGate.X1, spawnGate.X2);
-            this._player.SelectedCharacter.PositionY = (byte)Rand.NextInt(spawnGate.Y1, spawnGate.Y2);
-            this._player.SelectedCharacter.CurrentMap = spawnGate.Map;
-            this._player.Rotation = spawnGate.Direction;
+            return null;
         }
+
+        var homeMap = await this._player.GameContext.GetMapAsync((ushort)homeMapDef.Number).ConfigureAwait(false);
+        return homeMap?.SafeZoneSpawnGate;
+    }
+
+    private void SetPosition(ExitGate gate)
+    {
+        var landingPoint = gate.GetRandomPoint();
+        this._player.SelectedCharacter!.PositionX = landingPoint.X;
+        this._player.SelectedCharacter.PositionY = landingPoint.Y;
+        this._player.SelectedCharacter.CurrentMap = gate.Map;
+        this._player.Rotation = gate.Direction;
     }
 
     private async ValueTask UpdateClientStatsAsync(ResetConfiguration configuration)

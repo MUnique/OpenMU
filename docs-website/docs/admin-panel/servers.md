@@ -13,22 +13,40 @@ game servers and the chat server — and is where you start and stop them.
 
 ## The server list
 
+![The list of the servers](/img/admin-panel/servers.png)
+
 | Column | Meaning |
 |---|---|
 | (icon) | For game servers: a link which opens the [live map](live-map.md) of that server |
 | Server name | The description of the server. Clicking it opens the server's configuration |
-| Player count | Current connections / maximum connections (`∞` when unlimited) |
+| Player count | Current connections / maximum connections (`∞` when unlimited). For game servers, these are the logged in players and the *Maximum Players* of the server configuration |
 | Current state | `Stopped`, `Starting`, `Started`, `Stopping`, … |
-| Action | Start, stop and remove buttons |
+| Action | Start, stop and remove buttons. Game servers have a menu with [more actions](#maintaining-a-single-game-server) |
 
 The footer of the table shows the **total** number of online players over all
 game servers.
+
+A game server counts a player once it has logged in, until it disconnects.
+Clients which are still at the login screen don't take a place, so they can't
+fill up the server. When all places are taken, a login is refused with the
+"server is full" message, and the game server logs that at the *Information*
+level. The server list of the clients shows the same number as the load of the
+server.
+
+Clients which didn't log in yet are limited to the same number: when as many
+connections wait for their login as players may log in, the game server refuses
+further connections right away, and logs that at the *Information* level, too.
+This way, connections which never log in can't use up the memory of the server.
+To disconnect clients which stay at the login screen for too long, activate the
+*Login Timeout* [plugin](plugins.md); it's disabled by default, and its timeout
+can be configured.
 
 ### Starting and stopping
 
 * ▶ **Start** — starts the TCP listener of that server. Players can connect from
   this moment.
 * ⏸ **Stop** — stops the listener and disconnects the players of this server.
+  For a game server, you see a review with the number of its players first.
 
 A freshly installed server does not start its listeners automatically. On a
 minimal setup, start **both connect servers and at least one game server**;
@@ -39,6 +57,46 @@ Enable *Auto Start* in the [System configuration](game-configuration.md#system),
 or use the `-autostart`
 [start parameter](../deployment/startup-parameters.md). In a distributed
 deployment the listeners always start automatically.
+:::
+
+### Maintaining a single game server
+
+The **…** menu of a game server has actions which only affect this one. The
+players on the other game servers continue to play.
+
+![The menu of a game server](/img/admin-panel/servers-channel-menu.png)
+
+| Action | What it does | Disconnects players |
+|---|---|---|
+| Restart | Stops the game server and starts it again with the configuration it has already loaded | Yes |
+| Reload configuration | Replaces the game server by a new one which uses the saved configuration | Yes |
+| Reload drop rules | Applies the saved drop groups, which maps, monsters and items use them, and the drop levels of the items | No |
+| Pause logins | Refuses new logins. The clients get the "server is full" message. Players who are logged in can continue to play | No |
+
+Each action shows a review first and is recorded in the
+[audit history](logs-and-monitoring.md#audit-history). If somebody is online, the review shows how many
+players and offline leveling characters are disconnected when you apply it.
+
+To disconnect as few players as possible, pause the logins, wait until the game
+server is empty, and restart or reload it then. Logins are allowed again as soon
+as the game server is started.
+
+When the configuration can't be loaded, the game server continues to run as
+before.
+
+:::note[Game servers which share their configuration]
+In the all-in-one deployment, the game servers share the loaded configuration
+until you reload the one of a single game server. So when you reload the drop
+rules, the other game servers which still share it get them as well. In a
+distributed deployment, only the selected game server gets them.
+
+Players can enter a map which is only hosted by another game server, e.g. for an
+event. That's not possible between game servers with a different configuration,
+so reload and restart all game servers later if you use such maps.
+
+In a distributed deployment, *Reload configuration* ends the process of the game
+server. Its container needs a restart policy, so that it's started again. That's
+why it's refused there while the game server is stopped.
 :::
 
 ### Removing a server
@@ -55,7 +113,9 @@ configuration data (rates, drops, monsters) and want it to take effect without
 restarting the whole process.
 
 :::warning[This disconnects the players]
-Restarting the game servers disconnects everyone who is playing on them.
+Restarting the game servers disconnects everyone who is playing on them, so you
+are asked to confirm it. To reload just one of them, see
+[Maintaining a single game server](#maintaining-a-single-game-server).
 :::
 
 ## Editing a server
@@ -64,11 +124,35 @@ Clicking the name of a server opens its configuration:
 
 * **Game server** → the generic edit page of its `GameServerDefinition`:
   experience rate, PvP, the game maps it hosts, its endpoints (port and expected
-  client), the maximum number of players, and so on.
+  client), the maximum number of players, the
+  [join requirements](#restricting-who-can-join-a-game-server), and so on.
 * **Connect server** → the connect server configuration: the client it serves,
   its port, timeouts, the maximum number of connections, and the limits which
   protect it against connection floods.
 * **Chat server** → its endpoints and settings.
+
+### Restricting who can join a game server
+
+The **Join Requirements** of a game server restrict it to accounts which have a
+certain attribute, e.g. a *VIP* or *Gold* server. Each requirement names an
+attribute and its minimum value. Without requirements, every account can join.
+
+The requirements are checked when the player logs in, before a character is
+selected. That's why only the attributes of the **account** count: its permanent
+**Attributes** and its valid **Attribute Grants** (see
+[Accounts](accounts.md#granting-attributes-for-a-limited-time-eg-vip)). Attributes
+of characters, like the level, don't count.
+
+* An account which never had the attribute gets the message that there is no
+  payment information.
+* An account whose grant of the attribute has expired gets the message that its
+  subscription term is over.
+* Game master accounts can join every game server.
+
+The connect server still lists the server for everyone; the check happens when
+the player logs in. A player who is already in the game stays on the server when
+the grant expires, but can't log in there again. Like the experience rate, the
+requirements are loaded when the game server starts.
 
 ## Adding a server
 
@@ -128,12 +212,18 @@ forward it in your router or docker compose file. See [Ports](../reference/ports
 
 ## Global messages
 
-The card at the top of the page sends a message to the players — the golden
-message in the centre of the screen.
+The card at the top of the page sends a message to the players.
 
 1. Type the text.
-2. Choose the target: *All game servers*, or one specific started game server.
-3. Click **Send**.
+2. Choose the message type:
+   * *Golden (center)*: the golden message in the centre of the screen, like
+     `/goldnotice`.
+   * *Blue (system)*: a blue system message in the chat.
+   * *Slide (top band)*: a notice which scrolls once through the band at the
+     top of the screen, like `/slidenotice`. Clients older than season 1 don't
+     have this band and get the golden message instead.
+3. Choose the target: *All game servers*, or one specific started game server.
+4. Click **Send**.
 
 Only started game servers can be targeted. If the target stopped in the meantime,
 the panel keeps your text so you can pick another target and retry.

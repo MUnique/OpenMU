@@ -48,7 +48,14 @@ public class EnterMarketPlaceAction
             return;
         }
 
-        player.OpenedNpc = null;
+        // The map instance may still exist, after the map got deactivated.
+        if (!targetMap.Definition.IsActive)
+        {
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.MapIsNotActive)).ConfigureAwait(false);
+            return;
+        }
+
+        player.ClearOpenedNpc();
         await player.WarpToAsync(targetGate).ConfigureAwait(false);
     }
 }

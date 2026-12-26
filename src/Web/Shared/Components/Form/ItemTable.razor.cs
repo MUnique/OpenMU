@@ -4,7 +4,9 @@
 
 namespace MUnique.OpenMU.Web.Shared.Components.Form;
 
+using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.Linq.Expressions;
 using System.Reflection;
 using Microsoft.AspNetCore.Components;
@@ -22,6 +24,17 @@ using MUnique.OpenMU.Web.Shared.Components.Modal;
 public partial class ItemTable<TItem>
     where TItem : class
 {
+    /// <summary>
+    /// The properties of <typeparamref name="TItem"/> which are shown as additional columns,
+    /// because their <see cref="DisplayAttribute"/> has <see cref="DisplayAttribute.AutoGenerateField"/> set to <c>true</c>.
+    /// </summary>
+    private static readonly PropertyInfo[] AdditionalColumns = typeof(TItem).GetProperties()
+        .Select(p => (Property: p, Display: (DisplayAttribute?)Attribute.GetCustomAttribute(p, typeof(DisplayAttribute), true)))
+        .Where(c => c.Display?.GetAutoGenerateField() == true)
+        .OrderBy(c => c.Display!.GetOrder() ?? 0)
+        .Select(c => c.Property)
+        .ToArray();
+
     private readonly int _searchThreshold = 10;
 
     private bool _isEditable;
@@ -53,6 +66,12 @@ public partial class ItemTable<TItem>
     public IContext PersistenceContext { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the save handler of the edit page, if it doesn't allow saving directly through the <see cref="PersistenceContext"/>.
+    /// </summary>
+    [CascadingParameter]
+    public EditorSaveHandler? EditorSave { get; set; }
+
+    /// <summary>
     /// Gets the filtered list of items based on the current search term.
     /// </summary>
     private IEnumerable<TItem> FilteredItems
@@ -80,7 +99,8 @@ public partial class ItemTable<TItem>
         this._isInlineEditable = this._isEditable && isMemberOfAggregate && this.ValueExpression!.ScaffoldColumn();
         this._isAddingSupported = !isMemberOfAggregate;
         this._isCreatingSupported = isMemberOfAggregate;
-        this._isStartingCollapsed = this.Value is not null && this.Value.Count > this._searchThreshold;
+        this._isStartingCollapsed = this.Value is { Count: > 0 } value
+                                    && (value.Count > this._searchThreshold || this.ValueExpression!.IsCollapsedByDefault());
         this._isCollapsed = this._isStartingCollapsed;
     }
 
@@ -97,9 +117,29 @@ public partial class ItemTable<TItem>
         throw new NotImplementedException();
     }
 
+    private static string GetColumnValue(PropertyInfo column, TItem item)
+    {
+        return column.GetValue(item) switch
+        {
+            null => string.Empty,
+            IFormattable formattable => formattable.ToString(null, CultureInfo.CurrentCulture),
+            string text => text,
+            var value => value.GetName(),
+        };
+    }
+
     private void OnToggleCollapseClick()
     {
         this._isCollapsed = !this._isCollapsed;
+    }
+
+    /// <summary>
+    /// Tells the form that the content of the collection changed, so that other components can react on it.
+    /// </summary>
+    private void OnCollectionChanged()
+    {
+        this.EditContext?.NotifyFieldChanged(this.FieldIdentifier);
+        this.StateHasChanged();
     }
 
     private async Task OnAddClickAsync()
@@ -120,7 +160,7 @@ public partial class ItemTable<TItem>
             this.Value.Add(item);
         }
 
-        await this.InvokeAsync(this.StateHasChanged).ConfigureAwait(false);
+        await this.InvokeAsync(this.OnCollectionChanged).ConfigureAwait(false);
     }
 
     private async Task OnCreateClickAsync()
@@ -131,6 +171,7 @@ public partial class ItemTable<TItem>
             item = this.PersistenceContext.IsSupporting(typeof(TItem)) ? this.PersistenceContext.CreateNew<TItem>() : Activator.CreateInstance<TItem>();
             this.Value ??= new List<TItem>();
             this.Value.Add(item);
+            this.OnCollectionChanged();
             return;
         }
 
@@ -160,20 +201,33 @@ public partial class ItemTable<TItem>
         {
             this.Value ??= new List<TItem>();
             this.Value.Add(item);
-            await this.PersistenceContext.SaveChangesAsync().ConfigureAwait(false);
-            await this.InvokeAsync(this.StateHasChanged).ConfigureAwait(false);
+            await this.SaveAsync().ConfigureAwait(false);
+            await this.InvokeAsync(this.OnCollectionChanged).ConfigureAwait(false);
         }
     }
 
     private async Task OnRemoveClickAsync(TItem item)
     {
         this.Value?.Remove(item);
+        this.OnCollectionChanged();
 
         if (this.ValueExpression?.Body is MemberExpression { Member: PropertyInfo propertyInfo }
             && propertyInfo.GetCustomAttribute<MemberOfAggregateAttribute>() is not null
             && this.PersistenceContext.IsSupporting(typeof(TItem)))
         {
             await this.PersistenceContext.DeleteAsync(item).ConfigureAwait(false);
+            await this.SaveAsync().ConfigureAwait(false);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (this.EditorSave is { } editorSave)
+        {
+            await editorSave.SaveAsync().ConfigureAwait(false);
+        }
+        else
+        {
             await this.PersistenceContext.SaveChangesAsync().ConfigureAwait(false);
         }
     }

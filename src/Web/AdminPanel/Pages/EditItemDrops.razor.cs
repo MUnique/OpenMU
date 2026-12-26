@@ -1,4 +1,4 @@
-﻿// <copyright file="EditItemDrops.razor.cs" company="MUnique">
+// <copyright file="EditItemDrops.razor.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -13,7 +13,12 @@ using Microsoft.JSInterop;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.Drops;
+using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Components.ItemDrops;
+using MUnique.OpenMU.Web.AdminPanel.Operations.Drops;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 using MUnique.OpenMU.Web.Shared;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
@@ -25,6 +30,11 @@ using MUnique.OpenMU.Web.Shared.Services;
 /// </summary>
 public partial class EditItemDrops : ComponentBase, IAsyncDisposable
 {
+    /// <summary>
+    /// The most names which the confirmation lists; more are summarized.
+    /// </summary>
+    private const int MaximumListedNames = 15;
+
     private readonly AdditionSelection _addition = new();
     private readonly EditContext _additionEditContext;
 
@@ -39,6 +49,7 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
     private List<ItemDefinition> _items = [];
     private List<ItemOptionDefinition> _options = [];
     private Dictionary<DropItemGroup, string> _usages = [];
+    private Dictionary<DropItemGroup, DropGroupState> _savedStates = [];
 
     private string _filter = string.Empty;
     private bool _showOnlyDroppableItems;
@@ -52,10 +63,22 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
     }
 
     /// <summary>
+    /// Gets or sets the guard which checks the permission of the current user before saving.
+    /// </summary>
+    [Inject]
+    public AdminPolicyGuard PolicyGuard { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the data source.
     /// </summary>
     [Inject]
     public IDataSource<GameConfiguration> DataSource { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the persistence context provider.
+    /// </summary>
+    [Inject]
+    public IPersistenceContextProvider PersistenceContextProvider { get; set; } = null!;
 
     /// <summary>
     /// Gets or sets the toast service.
@@ -139,7 +162,7 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
         {
             foreach (var map in this._maps)
             {
-                var mapMatches = !this.HasFilter || this.Matches(map.Name);
+                var mapMatches = !this.HasFilter || this.MatchesLocalized(map.Name);
                 var overviews = map.MonsterSpawns
                     .Select(spawn => spawn.MonsterDefinition)
                     .OfType<MonsterDefinition>()
@@ -147,7 +170,7 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
                     .Distinct()
                     .Select(monster => new MonsterDropOverview(monster, map))
                     .Where(overview => mapMatches
-                                       || this.Matches(overview.Monster.Designation)
+                                       || this.MatchesLocalized(overview.Monster.Designation)
                                        || overview.Groups.Any(this.IsMatchingFilter))
                     .OrderBy(overview => overview.Level)
                     .ThenBy(overview => overview.Monster.Number)
@@ -164,23 +187,23 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
         this._monsters
             .Where(m => m.DropItemGroups.Count > 0)
             .Where(m => !this.HasFilter
-                        || this.Matches(m.Designation)
+                        || this.MatchesLocalized(m.Designation)
                         || m.DropItemGroups.Any(this.IsMatchingFilter));
 
     private IEnumerable<ItemDefinition> FilteredBoxItems =>
         this._items
             .Where(i => i.DropItems.Count > 0)
             .Where(i => !this.HasFilter
-                        || this.Matches(i.Name)
+                        || this.MatchesLocalized(i.Name)
                         || i.DropItems.Any(this.IsMatchingFilter));
 
     private IEnumerable<ItemDefinition> FilteredItems =>
         this._items
             .Where(i => !this._showOnlyDroppableItems || i.DropsFromMonsters)
-            .Where(i => !this.HasFilter || this.Matches(i.Name));
+            .Where(i => !this.HasFilter || this.MatchesLocalized(i.Name));
 
     private IEnumerable<ItemOptionDefinition> FilteredOptions =>
-        this._options.Where(o => !this.HasFilter || this.Matches(o.Name));
+        this._options.Where(o => !this.HasFilter || this.MatchesLocalized(o.Name));
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
@@ -239,14 +262,24 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
         return text?.Contains(this._filter.Trim(), StringComparison.OrdinalIgnoreCase) is true;
     }
 
+    /// <summary>
+    /// Determines whether the filter matches the text in the current culture or in the neutral language,
+    /// so that the configuration can also be searched by the (usually english) neutral name.
+    /// </summary>
+    private bool MatchesLocalized(LocalizedString? text)
+    {
+        return text is { } value
+               && (this.Matches(value.ToString()) || this.Matches(value.ValueInNeutralLanguage));
+    }
+
     private bool IsMatchingFilter(DropItemGroup group)
     {
         return !this.HasFilter
-               || this.Matches(group.Description.ToString())
+               || this.MatchesLocalized(group.Description)
                || this.Matches(group.ItemType.ToString())
-               || this.Matches(group.Monster?.Designation)
+               || this.MatchesLocalized(group.Monster?.Designation)
                || (this._usages.TryGetValue(group, out var usage) && this.Matches(usage))
-               || group.PossibleItems.Any(i => this.Matches(i.Name));
+               || group.PossibleItems.Any(i => this.MatchesLocalized(i.Name));
     }
 
     private IReadOnlyList<DropItemGroup> GetMonsterGroups(MonsterDefinition monster)
@@ -311,6 +344,7 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
                 .OrderBy(o => o.Name.ValueInNeutralLanguage)
                 .ToList();
             this._usages = this.DetermineUsages(gameConfiguration);
+            this._savedStates = DropGroupState.CreateAll(gameConfiguration);
             this._gameConfiguration = gameConfiguration;
 
             await this.InvokeAsync(this.StateHasChanged).ConfigureAwait(true);
@@ -383,7 +417,13 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
 
     private void OnAddMapGroup()
     {
-        this.CreateGroup();
+        // A new map group is assigned to all maps, so that it takes effect right away.
+        // The maps can be adjusted afterwards, like with the 'Assign to all maps' button.
+        var group = this.CreateGroup();
+        foreach (var map in this._maps)
+        {
+            map.DropItemGroups.Add(group);
+        }
     }
 
     private void OnAddMonsterGroup(MonsterDefinition monster)
@@ -482,11 +522,27 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
 
     private async Task OnSaveButtonClickAsync()
     {
+        if (!await this.PolicyGuard.IsAuthorizedAsync(AdminPolicies.Administrator).ConfigureAwait(true))
+        {
+            this.ToastService.ShowError(Resources.ChangeNotPermitted);
+            return;
+        }
+
+        if (!await this.ConfirmImpactAsync().ConfigureAwait(true))
+        {
+            return;
+        }
+
         try
         {
             if (this._persistenceContext is { } context)
             {
                 var success = await context.SaveChangesAsync().ConfigureAwait(true);
+                if (success)
+                {
+                    this._savedStates = DropGroupState.CreateAll(this._gameConfiguration!);
+                }
+
                 var text = success ? Resources.SavedChanges : Resources.NoChangesToSave;
                 this.ToastService.ShowSuccess(text);
             }
@@ -499,6 +555,75 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
         {
             this.Logger.LogError(ex, "An unexpected error occurred on save: {Message}", ex.Message);
             this.ToastService.ShowError(string.Format(Resources.UnexpectedErrorOccurred, ex.Message));
+        }
+    }
+
+    /// <summary>
+    /// Shows everything which is affected by the changed drop groups, before they are saved.
+    /// </summary>
+    /// <returns><c>true</c>, if the changes should be saved.</returns>
+    private async Task<bool> ConfirmImpactAsync()
+    {
+        if (this._gameConfiguration is not { } configuration)
+        {
+            return true;
+        }
+
+        var states = DropGroupState.CreateAll(configuration);
+        var changes = states
+            .Where(entry => !this._savedStates.TryGetValue(entry.Key, out var saved) || !entry.Value.HasSameDrops(saved))
+            .Select(entry => (Group: entry.Key, Usage: this.GetImpact(entry.Key), IsDeleted: false))
+            .Concat(this._savedStates.Keys
+                .Where(group => !states.ContainsKey(group))
+                .Select(group => (Group: group, Usage: this.GetImpact(group), IsDeleted: true)))
+            .OrderByDescending(change => change.Usage.Monsters.Count)
+            .ToList();
+        if (changes.Count == 0)
+        {
+            return true;
+        }
+
+        var parameters = new ModalParameters();
+        parameters.Add(nameof(DropChangeReview.Changes), changes);
+        return (await this.ModalService.Show<DropChangeReview>(Resources.DropChangeReview, parameters).Result.ConfigureAwait(true)).Data is true;
+    }
+
+    /// <summary>
+    /// Finds out what is affected by a drop group, including the maps and monsters from which it was removed since it was loaded.
+    /// </summary>
+    private DropGroupUsage GetImpact(DropItemGroup group)
+    {
+        var saved = this._savedStates.GetValueOrDefault(group);
+        var usage = DropGroupUsageFinder.Find(this._gameConfiguration!, group, saved?.Maps, saved?.Monsters);
+        return saved?.BoxNames.Count > 0
+            ? usage with { Boxes = usage.Boxes.Union(saved.BoxNames).ToList() }
+            : usage;
+    }
+
+    private async Task OnDeleteUnusedGroupsAsync()
+    {
+        IReadOnlyCollection<Guid> groupIdsOfCharacters;
+        using (var playerContext = this.PersistenceContextProvider.CreateNewPlayerContext(this._gameConfiguration!))
+        {
+            groupIdsOfCharacters = await playerContext.GetDropItemGroupIdsOfCharactersAsync().ConfigureAwait(true);
+        }
+
+        var unused = DropGroupUsageFinder.FindUnused(this._gameConfiguration!, groupIdsOfCharacters);
+        if (unused.Count == 0)
+        {
+            this.ToastService.ShowInfo(Resources.NoUnusedDropGroups);
+            return;
+        }
+
+        var names = string.Join(", ", unused.Take(MaximumListedNames).Select(group => $"{group.Description}")) + (unused.Count > MaximumListedNames ? ", …" : string.Empty);
+        if (!await this.ModalService.ShowQuestionAsync(Resources.AreYouSure, string.Format(Resources.DeleteUnusedDropGroupsQuestion, unused.Count, names)).ConfigureAwait(true))
+        {
+            return;
+        }
+
+        foreach (var group in unused)
+        {
+            await this.DeleteGroupAsync(group).ConfigureAwait(true);
         }
     }
 
@@ -529,12 +654,7 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
 
             // Not every monster has a level attribute, e.g. destructibles.
             this.Level = (int)(monster.Attributes.FirstOrDefault(a => a.AttributeDefinition == Stats.Level)?.Value ?? 0);
-            var groups = monster.DropItemGroups.ToList();
-            if (monster.ObjectKind != NpcObjectKind.Destructible)
-            {
-                groups.AddRange(map.DropItemGroups.Where(this.IsRelevant).Except(groups));
-            }
-
+            var groups = DropChanceCalculator.GetGroups(monster, map);
             this.Groups = groups.OrderByDescending(g => g.Chance).ToList();
             this.GuaranteedDrops = groups.Count(g => g.Chance >= 1.0);
             this.TotalChance = groups.Where(g => g.Chance < 1.0).Sum(g => g.Chance);
@@ -574,13 +694,6 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
         /// Gets the tooltip text which lists the groups with their chance.
         /// </summary>
         public string GroupsTooltip => string.Join(Environment.NewLine, this.Groups.Select(g => $"{g.Chance:P2} {g.Description}"));
-
-        private bool IsRelevant(DropItemGroup group)
-        {
-            return (group.MinimumMonsterLevel is not { } minimumLevel || this.Level >= minimumLevel)
-                   && (group.MaximumMonsterLevel is not { } maximumLevel || this.Level <= maximumLevel)
-                   && (group.Monster is null || group.Monster.Equals(this.Monster));
-        }
     }
 
     /// <summary>

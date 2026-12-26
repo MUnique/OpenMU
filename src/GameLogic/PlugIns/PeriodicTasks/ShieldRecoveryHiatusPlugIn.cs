@@ -45,13 +45,13 @@ public class ShieldRecoveryHiatusPlugIn : IPeriodicTaskPlugIn, IAttackableMovedP
     }
 
     /// <inheritdoc />
-    public void AttackableGotHit(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
+    public ValueTask AttackableGotHitAsync(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
     {
         var defender = attackable as Player;
         var attackerPlayer = attacker as Player ?? (attacker as Monster)?.SummonedBy;
         if (defender is null || attackerPlayer is null || attackable == attackerPlayer || defender.Attributes is not { } attributes)
         {
-            return;
+            return ValueTask.CompletedTask;
         }
 
         if (attributes[Stats.MaximumShield] > 0
@@ -60,6 +60,8 @@ public class ShieldRecoveryHiatusPlugIn : IPeriodicTaskPlugIn, IAttackableMovedP
         {
             hiatusCounter.Value = 0;
         }
+
+        return ValueTask.CompletedTask;
     }
 
     /// <inheritdoc />

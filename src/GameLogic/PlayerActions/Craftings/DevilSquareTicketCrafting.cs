@@ -18,6 +18,9 @@ public class DevilSquareTicketCrafting : BaseEventTicketCrafting
     }
 
     /// <inheritdoc />
+    protected override MiniGameType? EventType => MiniGameType.DevilSquare;
+
+    /// <inheritdoc />
     protected override int GetPrice(int eventLevel)
     {
         return eventLevel switch
@@ -35,6 +38,6 @@ public class DevilSquareTicketCrafting : BaseEventTicketCrafting
     /// <inheritdoc />
     protected override byte GetSuccessRate(int eventLevel)
     {
-        return (byte)(eventLevel < 5 ? 80 : 70); // Future to-do: There is a +10% increase if Crywolf event is beaten
+        return (byte)(eventLevel < 5 ? 80 : 70);
     }
 }

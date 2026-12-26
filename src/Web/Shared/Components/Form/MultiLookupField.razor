@@ -27,10 +27,10 @@
             <input @ref="_searchInput"
                    type="text"
                    class="multi-lookup-field__search-input"
-                   placeholder="@(localizer["Search"] + " ...")"
+                   placeholder="@(localizer["Search"] + "...")"
                    value="@_searchText"
                    @oninput="OnSearchInputAsync"
-                   @onfocus="OnFocus"
+                   @onfocus="OnFocusAsync"
                    @onblur="OnBlurAsync"
                    @onkeydown="OnKeyDown" />
         </div>
