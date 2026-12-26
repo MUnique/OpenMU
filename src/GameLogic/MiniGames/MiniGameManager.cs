@@ -6,9 +6,6 @@ namespace MUnique.OpenMU.GameLogic.MiniGames;
 
 using System.Collections.Concurrent;
 using System.Diagnostics.Metrics;
-using MUnique.OpenMU.GameLogic.MiniGames.Doppelganger;
-using MUnique.OpenMU.GameLogic.MiniGames.ImperialGuardian;
-using MUnique.OpenMU.GameLogic.MiniGames.Kanturu;
 using Nito.AsyncEx;
 
 /// <summary>
@@ -71,34 +68,7 @@ public sealed class MiniGameManager : IMiniGameManager
                 MiniGameCounter.Add(-1);
             }
 
-            switch (miniGameDefinition.Type)
-            {
-                case MiniGameType.ChaosCastle:
-                    miniGameContext = new ChaosCastleContext(miniGameKey, miniGameDefinition, this._gameContext, this._mapInitializer);
-                    break;
-                case MiniGameType.DevilSquare:
-                    miniGameContext = new DevilSquareContext(miniGameKey, miniGameDefinition, this._gameContext, this._mapInitializer);
-                    break;
-                case MiniGameType.BloodCastle:
-                    miniGameContext = new BloodCastleContext(miniGameKey, miniGameDefinition, this._gameContext, this._mapInitializer);
-                    break;
-                case MiniGameType.Doppelganger:
-                    miniGameContext = new DoppelgangerContext(miniGameKey, miniGameDefinition, this._gameContext, this._mapInitializer);
-                    break;
-                case MiniGameType.Kanturu:
-                    miniGameContext = new KanturuContext(miniGameKey, miniGameDefinition, this._gameContext, this._mapInitializer);
-                    break;
-                case MiniGameType.IllusionTemple:
-                    miniGameContext = new IllusionTempleContext(miniGameKey, miniGameDefinition, this._gameContext, this._mapInitializer);
-                    break;
-                case MiniGameType.ImperialGuardian:
-                    miniGameContext = new ImperialGuardianContext(miniGameKey, miniGameDefinition, this._gameContext, this._mapInitializer);
-                    break;
-                default:
-                    miniGameContext = new MiniGameContext(miniGameKey, miniGameDefinition, this._gameContext, this._mapInitializer);
-                    break;
-            }
-
+            miniGameContext = this.CreateContext(miniGameKey, miniGameDefinition);
             this._miniGames[miniGameKey] = miniGameContext;
         }
 
@@ -176,5 +146,12 @@ public sealed class MiniGameManager : IMiniGameManager
         }
 
         this.GameMapRemoved?.Invoke(this, miniGameContext.Map);
+    }
+
+    private MiniGameContext CreateContext(MiniGameMapKey key, MiniGameDefinition definition)
+    {
+        return this._gameContext.PlugInManager.GetStrategy<MiniGameType, IMiniGameContextFactoryPlugIn>(definition.Type)
+                   ?.CreateContext(key, definition, this._gameContext, this._mapInitializer)
+               ?? new MiniGameContext(key, definition, this._gameContext, this._mapInitializer);
     }
 }

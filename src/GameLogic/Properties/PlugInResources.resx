@@ -2663,4 +2663,46 @@
   <data name="InitialItem_Duration_Description" xml:space="preserve">
     <value>The time for which the item is usable, starting when the character is created. 0 means that the item doesn't expire. A time-limited item can't be traded or stored, and it stays in the inventory without effect when it expired.</value>
   </data>
+  <data name="ChaosCastleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Chaos Castle rules</value>
+  </data>
+  <data name="ChaosCastleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Hosts the Chaos Castle event with its own rules. When it's deactivated, and no other plugin replaces it, the event runs without these rules.</value>
+  </data>
+  <data name="DevilSquareContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Devil Square rules</value>
+  </data>
+  <data name="DevilSquareContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Hosts the Devil Square event with its own rules. When it's deactivated, and no other plugin replaces it, the event runs without these rules.</value>
+  </data>
+  <data name="BloodCastleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Blood Castle rules</value>
+  </data>
+  <data name="BloodCastleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Hosts the Blood Castle event with its own rules. When it's deactivated, and no other plugin replaces it, the event runs without these rules.</value>
+  </data>
+  <data name="DoppelgangerContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Doppelganger rules</value>
+  </data>
+  <data name="DoppelgangerContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Hosts the Doppelganger event with its own rules. When it's deactivated, and no other plugin replaces it, the event runs without these rules.</value>
+  </data>
+  <data name="KanturuContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Kanturu rules</value>
+  </data>
+  <data name="KanturuContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Hosts the Kanturu event with its own rules. When it's deactivated, and no other plugin replaces it, the event runs without these rules.</value>
+  </data>
+  <data name="IllusionTempleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Illusion Temple rules</value>
+  </data>
+  <data name="IllusionTempleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Hosts the Illusion Temple event with its own rules. When it's deactivated, and no other plugin replaces it, the event runs without these rules.</value>
+  </data>
+  <data name="ImperialGuardianContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Imperial Guardian rules</value>
+  </data>
+  <data name="ImperialGuardianContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Hosts the Imperial Guardian event with its own rules. When it's deactivated, and no other plugin replaces it, the event runs without these rules.</value>
+  </data>
 </root>

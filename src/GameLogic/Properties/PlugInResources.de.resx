@@ -2334,4 +2334,46 @@
   <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
     <value>Verzögerung, bis das Tor teleportiert</value>
   </data>
+  <data name="ChaosCastleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Chaos-Castle-Regeln</value>
+  </data>
+  <data name="ChaosCastleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Chaos Castle mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="DevilSquareContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Devil-Square-Regeln</value>
+  </data>
+  <data name="DevilSquareContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Devil Square mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="BloodCastleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Blutburg-Regeln</value>
+  </data>
+  <data name="BloodCastleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Blutburg mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="DoppelgangerContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Doppelgänger-Regeln</value>
+  </data>
+  <data name="DoppelgangerContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Doppelgänger mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="KanturuContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Kanturu-Regeln</value>
+  </data>
+  <data name="KanturuContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Kanturu mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="IllusionTempleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Illusion-Temple-Regeln</value>
+  </data>
+  <data name="IllusionTempleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Illusion Temple mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="ImperialGuardianContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Imperial-Guardian-Regeln</value>
+  </data>
+  <data name="ImperialGuardianContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Imperial Guardian mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
 </root>
