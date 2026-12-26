@@ -458,6 +458,10 @@ pull request what you ran.
   which runs the data initialization in memory — no database needed — and
   holds the per-feature data tests (see rule 4). The variant against a real
   PostgreSQL instance is marked `[Ignore]` and only run by hand.
+* Changes of the data model or a migration: the tests with `PostgreSql` in their
+  name need a disposable server, see
+  [Tests](../docs-website/docs/development/solution-structure.md#tests). The CI
+  runs them, too.
 * Packet definition changes: build the packets project and its test project so
   the generated structures and tests are regenerated (see rule 2).
 * Game mechanics: verify in the game client, and use the

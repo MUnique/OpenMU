@@ -2,10 +2,29 @@ name: .NET Core
 
 on: [push]
 
+# A new push to a branch cancels its outdated build. On master, every commit is in a group of its own and built completely.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/master' && github.sha || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
 
     runs-on: ubuntu-latest
+
+    # A disposable server for the PostgreSQL tests, with the same version as in the deploy folder.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: admin
+        ports:
+        - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
 
     steps:
     - uses: actions/checkout@v1
@@ -17,3 +36,5 @@ jobs:
       run: dotnet publish src/Startup/MUnique.OpenMU.Startup.csproj --configuration Release -p:ci=true
     - name: Test with dotnet
       run: dotnet test src/MUnique.OpenMU.slnx --configuration Release -p:ci=true
+      env:
+        OPENMU_TEST_POSTGRES: Host=localhost;Port=5432;Username=postgres;Password=admin;Database=postgres
