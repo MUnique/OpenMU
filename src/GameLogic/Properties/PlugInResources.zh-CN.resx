@@ -166,6 +166,12 @@
   <data name="GatekeeperNpcPlugin_Description" xml:space="preserve">
     <value>处理守门人 NPC 的交互请求。</value>
   </data>
+  <data name="WerewolfQuarrelTalkPlugIn_Name" xml:space="preserve">
+    <value>暗黑血狼人扩雷交互</value>
+  </data>
+  <data name="WerewolfQuarrelTalkPlugIn_Description" xml:space="preserve">
+    <value>处理玩家与狼魂要塞中暗黑血狼人扩雷的对话，玩家可在任务期间通过其进入巴卡斯兵营。</value>
+  </data>
   <data name="ResetCharacterNpcPlugin_Name" xml:space="preserve">
     <value>角色转生 NPC 交互</value>
   </data>

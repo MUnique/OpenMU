@@ -9394,6 +9394,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Handles talking to the Werewolf Quarrel in Crywolf, who lets players enter the Barracks of Balgass during their quest..
+        /// </summary>
+        public static string WerewolfQuarrelTalkPlugIn_Description {
+            get {
+                return ResourceManager.GetString("WerewolfQuarrelTalkPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Werewolf Quarrel.
+        /// </summary>
+        public static string WerewolfQuarrelTalkPlugIn_Name {
+            get {
+                return ResourceManager.GetString("WerewolfQuarrelTalkPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Enables the White Wizard Invasion feature..
         /// </summary>
         public static string WhiteWizardInvasionPlugIn_Description {

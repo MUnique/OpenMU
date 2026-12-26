@@ -71,8 +71,10 @@ public class TalkNpcAction
     /// <remarks>
     /// Not for the illusion temple entrance: its window is closed by the client without a close request (the original
     /// client did the same), so the player would stay in the dialog state and couldn't talk to any other npc.
+    /// The same applies to the dialog of the werewolf quarrel, which the client opens itself.
     /// </remarks>
-    protected virtual bool AdvancePlayerState(NonPlayerCharacter npc) => npc.Definition.NpcWindow != NpcWindow.IllusionTemple;
+    protected virtual bool AdvancePlayerState(NonPlayerCharacter npc) => npc.Definition.NpcWindow != NpcWindow.IllusionTemple
+        && npc.Definition.Number != WerewolfQuarrelTalkPlugIn.WerewolfQuarrelNumber;
 
     /// <summary>
     /// Returns the leftovers of an earlier crafting dialog and takes the backup for the new one.
