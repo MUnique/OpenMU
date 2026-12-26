@@ -19,7 +19,6 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -30,6 +29,7 @@ using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using MUnique.OpenMU.PlugIns;
+using MUnique.OpenMU.Tests.PostgreSql;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Mcp;
 using MUnique.OpenMU.Web.AdminPanel.Mcp.OAuth;
@@ -42,9 +42,7 @@ using MUnique.OpenMU.Web.Tests.AdminAuth;
 /// Connects a hosted agent with OAuth, the way an MCP client does it, against a real HTTP host
 /// whose authorization server stores its data in PostgreSQL.
 /// </summary>
-/// <remarks>Run alone with OPENMU_TEST_MCP_POSTGRES pointing to an empty disposable PostgreSQL database.</remarks>
 [TestFixture]
-[Explicit("Requires an empty disposable PostgreSQL database and a separate test process.")]
 [NonParallelizable]
 public sealed class AgentOAuthPostgreSqlTests : IDisposable
 {
@@ -52,25 +50,30 @@ public sealed class AgentOAuthPostgreSqlTests : IDisposable
     private const string RedirectUri = "https://agent.test/callback";
     private const string ClientName = "Test Agent";
 
-    private static bool _isDatabaseInitialized;
+    private PostgreSqlTestDatabase? _database;
 
     private WebApplication _app = null!;
     private HttpClient _http = null!;
     private AdminUser _alice = null!;
 
-    /// <summary>Starts the admin host with OAuth and a migrated admin database.</summary>
+    /// <summary>Creates the database.</summary>
+    [OneTimeSetUp]
+    public async Task CreateDatabaseAsync() => this._database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
+
+    /// <summary>Drops the database.</summary>
+    [OneTimeTearDown]
+    public async Task DropDatabaseAsync()
+    {
+        if (this._database is { } database)
+        {
+            await database.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>Starts the admin host with OAuth.</summary>
     [SetUp]
     public async Task SetUpAsync()
     {
-        var connection = Environment.GetEnvironmentVariable("OPENMU_TEST_MCP_POSTGRES");
-        Assert.That(connection, Is.Not.Null.And.Not.Empty, "Set OPENMU_TEST_MCP_POSTGRES to an empty disposable database.");
-        InitializeDatabaseConnection(connection!);
-
-        await using (var context = new AdminPanelContext())
-        {
-            await context.Database.MigrateAsync().ConfigureAwait(false);
-        }
-
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Development" });
         builder.Logging.ClearProviders();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
@@ -288,16 +291,6 @@ public sealed class AgentOAuthPostgreSqlTests : IDisposable
     public void Dispose()
     {
         this._http?.Dispose();
-    }
-
-    private static void InitializeDatabaseConnection(string connection)
-    {
-        // The connection configuration can only be initialized once per process.
-        if (!_isDatabaseInitialized)
-        {
-            ConnectionConfigurator.Initialize(new PostgreSqlTestDatabaseSettings(connection));
-            _isDatabaseInitialized = true;
-        }
     }
 
     private static string Base64Url(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');

@@ -726,15 +726,14 @@ available during the upgrade.
 
 ## Checks before release
 
-Run the PostgreSQL regression in a separate test process before each release;
-it is marked `[Explicit]` and does not run in the default CI suite. Point
-`OPENMU_TEST_MCP_POSTGRES` at an **empty, disposable PostgreSQL database**.
-The test creates the OpenMU tables, so never use a game or admin database.
-After building in Release, run:
+The CI runs the PostgreSQL tests of the admin panel with every push. To run them
+locally, set `OPENMU_TEST_POSTGRES` to the connection string of a **disposable
+PostgreSQL server**, with a user which may create databases and roles. Each test
+class creates its own database and drops it afterwards. After building in
+Release, run:
 
 ```shell
-dotnet test tests/MUnique.OpenMU.Web.Tests -c Release -p:ci=true --no-build \
-  --filter FullyQualifiedName~ConfigurationPostgreSqlTests
+dotnet test tests/MUnique.OpenMU.Web.Tests -c Release -p:ci=true --no-build
 ```
 
 Verify the preview/apply flow with two agent clients. In the panel, also check
