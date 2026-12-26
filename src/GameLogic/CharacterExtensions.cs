@@ -23,9 +23,14 @@ public static class CharacterExtensions
     /// </summary>
     /// <param name="character">The character.</param>
     /// <returns>The maximum fruit points of the character.</returns>
+    /// <remarks>
+    /// The maximum fruit points stop growing at level 400. <see cref="GameConfiguration.MaximumLevel"/>
+    /// can be higher than that, so characters above it keep the value of this level.
+    /// </remarks>
     public static ushort GetMaximumFruitPoints(this Character character)
     {
-        var index = (int)character.Attributes.First(a => a.Definition == Stats.Level).Value - 1;
+        var level = (int)character.Attributes.First(a => a.Definition == Stats.Level).Value;
+        var index = Math.Clamp(level, 1, MaxLevel) - 1;
         return character.CharacterClass?.FruitCalculation switch
         {
             FruitCalculationStrategy.DarkLord => FruitPointsPerLevelDarkLord[index],
