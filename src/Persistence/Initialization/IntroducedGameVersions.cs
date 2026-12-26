@@ -15,7 +15,8 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 /// <remarks>
 /// The versions are informational and compiled on a best effort basis from:
 /// <list type="bullet">
-///   <item>the history of the original patch notes, compiled at https://github.com/Khdoop/mu-online-history,</item>
+///   <item>the history of the original patch notes, compiled at https://github.com/AlighieriDemiurgs/MuHistory,
+///     for Season 0, and at https://github.com/Khdoop/mu-online-history,</item>
 ///   <item>the content of the data initializations of the versions 0.75 and 0.95d, for content which is not mentioned in the history,</item>
 ///   <item>and, for monsters and NPCs, the maps on which they are spawned.</item>
 /// </list>
@@ -24,6 +25,7 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 /// Where the history contradicts the data of the older versions, the data wins: according to the history,
 /// the Magic Gladiator and its Storm Crow set were introduced before 0.75, but the 0.75 client is not capable of
 /// showing them, so they are listed as introduced in <see cref="GameVersion.Version095d"/>.
+/// The second classes, their quest and the sets of the second classes were introduced in 0.95d.
 /// </remarks>
 public static class IntroducedGameVersions
 {
@@ -45,7 +47,7 @@ public static class IntroducedGameVersions
         [(9, 2)] = GameVersion.Version089c, // Devil Square 2
         [(9, 3)] = GameVersion.Version089c, // Devil Square 3
         [(9, 4)] = GameVersion.Version089c, // Devil Square 4
-        [(10, 0)] = GameVersion.Version094b, // Icarus
+        [(10, 0)] = GameVersion.Version095d, // Icarus
         [(11, 0)] = GameVersion.Version096y, // Blood Castle 1
         [(12, 0)] = GameVersion.Version096y, // Blood Castle 2
         [(13, 0)] = GameVersion.Version096y, // Blood Castle 3
@@ -113,13 +115,13 @@ public static class IntroducedGameVersions
     public static IReadOnlyDictionary<byte, GameVersion> CharacterClasses { get; } = new Dictionary<byte, GameVersion>
     {
         [0] = GameVersion.Version029, // Dark Wizard
-        [2] = GameVersion.Version095k, // Soul Master
+        [2] = GameVersion.Version095d, // Soul Master
         [3] = GameVersion.Season2, // Grand Master
         [4] = GameVersion.Version029, // Dark Knight
-        [6] = GameVersion.Version095k, // Blade Knight
+        [6] = GameVersion.Version095d, // Blade Knight
         [7] = GameVersion.Season2, // Blade Master
         [8] = GameVersion.Version034, // Fairy Elf
-        [10] = GameVersion.Version095k, // Muse Elf
+        [10] = GameVersion.Version095d, // Muse Elf
         [11] = GameVersion.Season2, // High Elf
         [12] = GameVersion.Version095d, // Magic Gladiator
         [13] = GameVersion.Season2, // Duel Master
@@ -197,11 +199,11 @@ public static class IntroducedGameVersions
         (53, 54, GameVersion.Version095d), // Golden Titan - Golden Soldier
         (57, 63, GameVersion.Version084), // Iron Wheel - Death Beam Knight
         (64, 67, GameVersion.Version089c), // Orc Archer - Metal Balrog
-        (69, 69, GameVersion.Version094b), // Alquamos
+        (69, 69, GameVersion.Version095d), // Alquamos
         (70, 70, GameVersion.Version089c), // Queen Rainer
-        (71, 75, GameVersion.Version094b), // Mega Crust - Great Drakan
+        (71, 75, GameVersion.Version095d), // Mega Crust - Great Drakan
         (76, 76, GameVersion.Version095d), // Dark Phoenix Shield
-        (77, 77, GameVersion.Version094b), // Dark Phoenix
+        (77, 77, GameVersion.Version095d), // Dark Phoenix
         (79, 79, GameVersion.Version095k), // Golden Dragon
         (84, 99, GameVersion.Version096y), // Chief Skeleton Warrior 1 - Giant Ogre 3
         (100, 102, GameVersion.Version029), // Lance Trap - Fire Trap
@@ -317,7 +319,7 @@ public static class IntroducedGameVersions
         (4, 13, 14, GameVersion.Version064), // Bluewing Crossbow - Aquagold Crossbow
         (4, 15, 15, GameVersion.Version034), // Arrows
         (4, 16, 16, GameVersion.Version084), // Saint Crossbow
-        (4, 17, 17, GameVersion.Version095k), // Celestial Bow
+        (4, 17, 17, GameVersion.Version095d), // Celestial Bow
         (4, 18, 18, GameVersion.Version096y), // Divine Crossbow of Archangel
         (4, 19, 19, GameVersion.Version097p), // Great Reign Crossbow
         (4, 20, 20, GameVersion.Version099GPlus), // Arrow Viper Bow
@@ -330,7 +332,7 @@ public static class IntroducedGameVersions
         (5, 6, 6, GameVersion.Version064), // Staff of Resurrection
         (5, 7, 7, GameVersion.Version068), // Chaos Lightning Staff
         (5, 8, 8, GameVersion.Version084), // Staff of Destruction
-        (5, 9, 9, GameVersion.Version095k), // Dragon Soul Staff
+        (5, 9, 9, GameVersion.Version095d), // Dragon Soul Staff
         (5, 10, 10, GameVersion.Version096y), // Divine Staff of Archangel
         (5, 11, 11, GameVersion.Version099GPlus), // Staff of Kundun
         (5, 12, 12, GameVersion.Season1), // Grand Viper Staff
@@ -352,7 +354,7 @@ public static class IntroducedGameVersions
         (7, 10, 13, GameVersion.Version034), // Vine Helm - Spirit Helm
         (7, 14, 14, GameVersion.Version045), // Guardian Helm
         (7, 16, 16, GameVersion.Version084), // Black Dragon Helm
-        (7, 17, 19, GameVersion.Version095k), // Dark Phoenix Helm - Divine Helm
+        (7, 17, 19, GameVersion.Version095d), // Dark Phoenix Helm - Divine Helm
         (7, 21, 22, GameVersion.Version099GPlus), // Great Dragon Helm - Dark Soul Helm
         (7, 24, 28, GameVersion.Version099GPlus), // Red Spirit Helm - Dark Master Mask
         (7, 29, 31, GameVersion.Season1), // Dragon Knight Helm - Sylphid Ray Helm
@@ -375,7 +377,7 @@ public static class IntroducedGameVersions
         (8, 14, 14, GameVersion.Version045), // Guardian Armor
         (8, 15, 15, GameVersion.Version095d), // Storm Crow Armor
         (8, 16, 16, GameVersion.Version084), // Black Dragon Armor
-        (8, 17, 20, GameVersion.Version095k), // Dark Phoenix Armor - Thunder Hawk Armor
+        (8, 17, 20, GameVersion.Version095d), // Dark Phoenix Armor - Thunder Hawk Armor
         (8, 21, 28, GameVersion.Version099GPlus), // Great Dragon Armor - Dark Master Armor
         (8, 29, 33, GameVersion.Season1), // Dragon Knight Armor - Sunlight Armor
         (8, 34, 38, GameVersion.Season2), // Ashcrow Armor - Glorious Armor
@@ -392,7 +394,7 @@ public static class IntroducedGameVersions
         (9, 14, 14, GameVersion.Version045), // Guardian Pants
         (9, 15, 15, GameVersion.Version095d), // Storm Crow Pants
         (9, 16, 16, GameVersion.Version084), // Black Dragon Pants
-        (9, 17, 20, GameVersion.Version095k), // Dark Phoenix Pants - Thunder Hawk Pants
+        (9, 17, 20, GameVersion.Version095d), // Dark Phoenix Pants - Thunder Hawk Pants
         (9, 21, 28, GameVersion.Version099GPlus), // Great Dragon Pants - Dark Master Pants
         (9, 29, 33, GameVersion.Season1), // Dragon Knight Pants - Sunlight Pants
         (9, 34, 38, GameVersion.Season2), // Ashcrow Pants - Glorious Pants
@@ -407,7 +409,7 @@ public static class IntroducedGameVersions
         (10, 14, 14, GameVersion.Version045), // Guardian Gloves
         (10, 15, 15, GameVersion.Version095d), // Storm Crow Gloves
         (10, 16, 16, GameVersion.Version084), // Black Dragon Gloves
-        (10, 17, 20, GameVersion.Version095k), // Dark Phoenix Gloves - Thunder Hawk Gloves
+        (10, 17, 20, GameVersion.Version095d), // Dark Phoenix Gloves - Thunder Hawk Gloves
         (10, 21, 28, GameVersion.Version099GPlus), // Great Dragon Gloves - Dark Master Gloves
         (10, 29, 33, GameVersion.Season1), // Dragon Knight Gloves - Sunlight Gloves
         (10, 34, 38, GameVersion.Season2), // Ashcrow Gloves - Glorious Gloves
@@ -420,7 +422,7 @@ public static class IntroducedGameVersions
         (11, 14, 14, GameVersion.Version045), // Guardian Boots
         (11, 15, 15, GameVersion.Version095d), // Storm Crow Boots
         (11, 16, 16, GameVersion.Version084), // Black Dragon Boots
-        (11, 17, 20, GameVersion.Version095k), // Dark Phoenix Boots - Thunder Hawk Boots
+        (11, 17, 20, GameVersion.Version095d), // Dark Phoenix Boots - Thunder Hawk Boots
         (11, 21, 28, GameVersion.Version099GPlus), // Great Dragon Boots - Dark Master Boots
         (11, 29, 33, GameVersion.Season1), // Dragon Knight Boots - Sunlight Boots
         (11, 34, 38, GameVersion.Season2), // Ashcrow Boots - Glorious Boots
@@ -460,7 +462,7 @@ public static class IntroducedGameVersions
         (12, 130, 134, GameVersion.Season5Episode2), // Small Cape of Lord - Small Wings of Satan
         (12, 135, 135, GameVersion.Season6Episode1), // Little Warrior's Cloak
         (13, 0, 2, GameVersion.Version075), // Guardian Angel - Horn of Uniria
-        (13, 3, 3, GameVersion.Version094b), // Horn of Dinorant
+        (13, 3, 3, GameVersion.Version095d), // Horn of Dinorant
         (13, 4, 5, GameVersion.Version099GPlus), // Dark Horse - Dark Raven
         (13, 8, 9, GameVersion.Version075), // Ring of Ice - Ring of Poison
         (13, 10, 10, GameVersion.Version064), // Transformation Ring
@@ -486,8 +488,9 @@ public static class IntroducedGameVersions
         (14, 13, 14, GameVersion.Version075), // Jewel of Bless - Jewel of Soul
         (14, 16, 16, GameVersion.Version084), // Jewel of Life
         (14, 17, 19, GameVersion.Version095d), // Devil's Eye - Devil's Invitation
-        (14, 21, 22, GameVersion.Version094b), // Rena - Jewel of Creation
-        (14, 23, 26, GameVersion.Version095k), // Scroll of Emperor,Ring of Honor - Soul Shard of Wizard
+        (14, 21, 21, GameVersion.Version094b), // Rena
+        (14, 22, 22, GameVersion.Version095d), // Jewel of Creation
+        (14, 23, 26, GameVersion.Version095d), // Scroll of Emperor,Ring of Honor - Soul Shard of Wizard
         (14, 28, 29, GameVersion.Version099GPlus), // Lost Map - Symbol of Kundun
         (14, 31, 31, GameVersion.Season1), // Jewel of Guardian
         (14, 35, 40, GameVersion.Season1), // Small Shield Potion - Large Complex Potion
@@ -505,7 +508,7 @@ public static class IntroducedGameVersions
         (15, 9, 9, GameVersion.Version045), // Scroll of Hellfire
         (15, 10, 10, GameVersion.Version075), // Scroll of Power Wave
         (15, 11, 11, GameVersion.Version064), // Scroll of Aqua Beam
-        (15, 12, 12, GameVersion.Version095d), // Scroll of Cometfall
+        (15, 12, 12, GameVersion.Version084), // Scroll of Cometfall
         (15, 13, 13, GameVersion.Version084), // Scroll of Inferno
         (15, 14, 15, GameVersion.Version095k), // Scroll of Teleport Ally - Scroll of Soul Barrier
         (15, 16, 18, GameVersion.Version097p), // Scroll of Decay - Scroll of Nova
@@ -518,6 +521,38 @@ public static class IntroducedGameVersions
         (15, 28, 29, GameVersion.Season4Episode1), // Scroll of Wizardry Enhance - Scroll of Gigantic Storm
         (15, 30, 36, GameVersion.Season6Episode1), // Chain Drive Parchment - Increase Block Parchment
     ];
+
+    /// <summary>
+    /// Gets the versions which an earlier version of <see cref="Maps"/> listed differently.
+    /// </summary>
+    private static IReadOnlyDictionary<(short Number, int Discriminator), GameVersion> PreviousMapVersions { get; } = new Dictionary<(short Number, int Discriminator), GameVersion>
+    {
+        [(10, 0)] = GameVersion.Version094b, // Icarus
+    };
+
+    /// <summary>
+    /// Gets the versions which an earlier version of <see cref="Monsters"/> listed differently.
+    /// </summary>
+    private static IReadOnlyDictionary<short, GameVersion> PreviousMonsterVersions { get; } = new Dictionary<short, GameVersion>
+    {
+        [69] = GameVersion.Version094b, // Alquamos
+        [71] = GameVersion.Version094b, // Mega Crust
+        [72] = GameVersion.Version094b, // Phantom Knight
+        [73] = GameVersion.Version094b, // Drakan
+        [74] = GameVersion.Version094b, // Alpha Crust
+        [75] = GameVersion.Version094b, // Great Drakan
+        [77] = GameVersion.Version094b, // Dark Phoenix
+    };
+
+    /// <summary>
+    /// Gets the versions which an earlier version of <see cref="Items"/> listed differently.
+    /// </summary>
+    private static IReadOnlyDictionary<(byte Group, short Number), GameVersion> PreviousItemVersions { get; } = new Dictionary<(byte Group, short Number), GameVersion>
+    {
+        [(13, 3)] = GameVersion.Version094b, // Horn of Dinorant
+        [(14, 22)] = GameVersion.Version094b, // Jewel of Creation
+        [(15, 12)] = GameVersion.Version095d, // Scroll of Cometfall
+    };
 
     /// <summary>
     /// Sets the versions (<c>IntroducedIn</c>) of the content of the game configuration.
@@ -563,6 +598,60 @@ public static class IntroducedGameVersions
             item.IntroducedIn = Items
                 .FirstOrDefault(range => range.Group == item.Group && range.From <= item.Number && item.Number <= range.To)
                 .Version;
+        }
+    }
+
+    /// <summary>
+    /// Corrects the versions which an earlier version of this data set differently, as long as they still have the earlier value.
+    /// Versions which were changed by the server owner stay as they are.
+    /// </summary>
+    /// <remarks>
+    /// The second classes, their quest items and the sets of the second classes and the Magic Gladiator were listed as
+    /// introduced in <see cref="GameVersion.Version095k"/>, before the data of 0.95d contained them.
+    /// Icarus, its monsters, the Horn of Dinorant, the Jewel of Creation and the Scroll of Cometfall had other versions,
+    /// before the history of Season 0 was corrected, see <see cref="PreviousMapVersions"/>, <see cref="PreviousMonsterVersions"/>
+    /// and <see cref="PreviousItemVersions"/>.
+    /// </remarks>
+    /// <param name="gameConfiguration">The game configuration.</param>
+    public static void ApplyCorrections(GameConfiguration gameConfiguration)
+    {
+        foreach (var map in gameConfiguration.Maps)
+        {
+            if (PreviousMapVersions.TryGetValue((map.Number, map.Discriminator), out var previousVersion) && map.IntroducedIn == previousVersion)
+            {
+                map.IntroducedIn = Maps.GetValueOrDefault((map.Number, map.Discriminator));
+            }
+        }
+
+        foreach (var monster in gameConfiguration.Monsters)
+        {
+            if (PreviousMonsterVersions.TryGetValue(monster.Number, out var previousVersion) && monster.IntroducedIn == previousVersion)
+            {
+                monster.IntroducedIn = Monsters.FirstOrDefault(range => range.From <= monster.Number && monster.Number <= range.To).Version;
+            }
+        }
+
+        foreach (var item in gameConfiguration.Items)
+        {
+            if (PreviousItemVersions.TryGetValue((item.Group, item.Number), out var previousVersion) && item.IntroducedIn == previousVersion)
+            {
+                item.IntroducedIn = Items.FirstOrDefault(range => range.Group == item.Group && range.From <= item.Number && item.Number <= range.To).Version;
+            }
+        }
+
+        foreach (var characterClass in gameConfiguration.CharacterClasses.Where(c => c.IntroducedIn == GameVersion.Version095k
+                     && CharacterClasses.GetValueOrDefault(c.Number) == GameVersion.Version095d))
+        {
+            characterClass.IntroducedIn = GameVersion.Version095d;
+        }
+
+        foreach (var item in gameConfiguration.Items.Where(i => i.IntroducedIn == GameVersion.Version095k))
+        {
+            var version = Items.FirstOrDefault(range => range.Group == item.Group && range.From <= item.Number && item.Number <= range.To).Version;
+            if (version == GameVersion.Version095d)
+            {
+                item.IntroducedIn = version;
+            }
         }
     }
 }
