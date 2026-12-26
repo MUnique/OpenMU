@@ -13,6 +13,7 @@ using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Pet;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Pathfinding;
 
@@ -95,7 +96,7 @@ public static class AttackableExtensions
         Player? attackerPlayer = attacker is AttackerSurrogate surrogate ? surrogate.Owner : (attacker is Player player ? player : null);
         bool isPvp = attackerPlayer is not null && defender is Player;
         bool isClassicPvp = isPvp && defender.Attributes[Stats.MaximumShield] == 0;
-        bool isClassicPvpDuel = isClassicPvp && attackerPlayer!.DuelRoom?.Opponent == defender;
+        bool isClassicPvpDuel = isClassicPvp && attackerPlayer!.IsDuelOpponent((Player)defender);
         var duelDmgDec = isClassicPvpDuel ? 0.6 : 1;
 
         DamageAttributes attributes = DamageAttributes.Undefined;
@@ -411,19 +412,16 @@ public static class AttackableExtensions
         foreach (var powerUpDefinition in skill.MagicEffectDef?.PowerUpDefinitions ?? Enumerable.Empty<PowerUpDefinition>())
         {
             var regeneration = Stats.IntervalRegenerationAttributes.FirstOrDefault(r => r.CurrentAttribute == powerUpDefinition.TargetAttribute);
-            if (regeneration != null)
-            {
-                var regenerationValue = player.Attributes.CreateElement(powerUpDefinition);
-                var value = regenerationValue.Value + (skillEntry.Level == 0 ? 0 : regenerationValue.Value * skillEntry.CalculateValue() / 100);
-                target.Attributes[regeneration.CurrentAttribute] = Math.Min(
-                    target.Attributes[regeneration.CurrentAttribute] + value,
-                    target.Attributes[regeneration.MaximumAttribute]);
-            }
-            else
+            if (regeneration is null)
             {
                 player.Logger.LogWarning(
                     $"Regeneration skill {skill.Name} is configured to regenerate a non-regeneration-able target attribute {powerUpDefinition.TargetAttribute}.");
+                continue;
             }
+
+            var regenerationValue = player.Attributes.CreateElement(powerUpDefinition);
+            var value = regenerationValue.Value + (skillEntry.Level == 0 ? 0 : regenerationValue.Value * skillEntry.CalculateValue() / 100);
+            await target.RestoreAsync(regeneration.CurrentAttribute, value).ConfigureAwait(false);
         }
     }
 
@@ -541,6 +539,78 @@ public static class AttackableExtensions
         }
 
         return applied;
+    }
+
+    /// <summary>
+    /// Replaces the used skill with the ice skill when the crystal sword ice effect triggers.
+    /// </summary>
+    /// <param name="attacker">The attacker.</param>
+    /// <param name="skill">The skill which the attacker used.</param>
+    /// <param name="gameContext">The game context, or <c>null</c> when the attacker can't trigger the effect.</param>
+    /// <returns>The skill which is effectively used.</returns>
+    public static SkillEntry? OverrideSkillWithCrystalSwordIce(this IAttacker attacker, SkillEntry? skill, IGameContext? gameContext)
+    {
+        if (gameContext is null || !Rand.NextRandomBool(attacker.Attributes[Stats.CrystalSwordIceChance]))
+        {
+            return skill;
+        }
+
+        return gameContext.Configuration.Skills.FirstOrDefault(s => s.Number == SkillConstants.Ice) is { } ice
+            ? new SkillEntry { Skill = ice }
+            : skill;
+    }
+
+    /// <summary>
+    /// Applies the ammunition consumption of a hit, except for the fenrir skill.
+    /// </summary>
+    /// <param name="attacker">The attacker.</param>
+    /// <param name="skill">The skill which was used.</param>
+    /// <param name="hitInfo">The hit information.</param>
+    public static void ApplyAmmunitionConsumptionForHit(this IAttacker attacker, SkillEntry? skill, HitInfo hitInfo)
+    {
+        if (skill?.Skill is not { } attackSkill || attackSkill.DamageType != DamageType.Fenrir)
+        {
+            attacker.ApplyAmmunitionConsumption(hitInfo);
+        }
+    }
+
+    /// <summary>
+    /// Shortens the frozen effect and clears the asleep effect of an accepted hit.
+    /// </summary>
+    /// <param name="attackable">The hit target.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    public static async ValueTask ShortenFrozenAndClearAsleepAsync(this IAttackable attackable)
+    {
+        if (attackable.Attributes[Stats.IsFrozen] > 0)
+        {
+            await attackable.MagicEffectList.ShortenEffectsProducingSpecificStatAsync(Stats.IsFrozen, 1).ConfigureAwait(false);
+        }
+
+        if (attackable.Attributes[Stats.IsAsleep] > 0)
+        {
+            await attackable.MagicEffectList.ClearAllEffectsProducingSpecificStatAsync(Stats.IsAsleep).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Notifies the plugins which run when a player successfully hit a target.
+    /// </summary>
+    /// <param name="attacker">The attacker.</param>
+    /// <param name="target">The target which was hit.</param>
+    /// <param name="hitInfo">The hit information.</param>
+    /// <param name="skill">The skill which was used.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    public static async ValueTask ApplyAttackerHitTargetEffectsAsync(this IAttacker attacker, IAttackable target, HitInfo hitInfo, SkillEntry? skill)
+    {
+        if (attacker is not Player player)
+        {
+            return;
+        }
+
+        if (player.GameContext.PlugInManager.GetPlugInPoint<IAttackerHitTargetPlugIn>() is { } plugInPoint)
+        {
+            await plugInPoint.AttackerHitTargetAsync(player, target, hitInfo, skill).ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -803,6 +873,69 @@ public static class AttackableExtensions
         return defender.Attributes[Stats.DefenseRatePvm] + defender.Attributes[Stats.IncreaseBlockBonus];
     }
 
+    /// <summary>
+    /// Restores the specified current value on the target, publishing the change for players and
+    /// writing directly for other attackables. Removes the player/NPC type switch at call sites.
+    /// </summary>
+    /// <param name="target">The attackable whose value is restored.</param>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    public static async ValueTask RestoreAsync(this IAttackable target, AttributeDefinition currentAttribute, double amount)
+    {
+        if (target is Player player)
+        {
+            await player.RestoreAsync(currentAttribute, amount).ConfigureAwait(false);
+            return;
+        }
+
+        if (target is AttackableNpcBase npc)
+        {
+            npc.RestoreAttribute(currentAttribute, amount);
+            return;
+        }
+
+        if (target.Attributes is { } attributes)
+        {
+            var maximumAttribute = Stats.IntervalRegenerationAttributes
+                .FirstOrDefault(regeneration => regeneration.CurrentAttribute == currentAttribute)?.MaximumAttribute;
+            if (maximumAttribute is { })
+            {
+                attributes[currentAttribute] = Math.Min(attributes[currentAttribute] + (float)amount, attributes[maximumAttribute]);
+            }
+            else
+            {
+                attributes[currentAttribute] += (float)amount;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Scales the specified current value on the target, publishing the change for players and
+    /// writing directly for other attackables.
+    /// </summary>
+    /// <param name="target">The attackable whose value is scaled.</param>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="factor">The factor to apply.</param>
+    public static async ValueTask ScaleAsync(this IAttackable target, AttributeDefinition currentAttribute, float factor)
+    {
+        if (target is Player player)
+        {
+            await player.ScaleAsync(currentAttribute, factor).ConfigureAwait(false);
+            return;
+        }
+
+        if (target is AttackableNpcBase npc)
+        {
+            npc.ScaleAttribute(currentAttribute, factor);
+            return;
+        }
+
+        if (target.Attributes is { } attributes)
+        {
+            attributes[currentAttribute] *= factor;
+        }
+    }
+
     private static bool IsAttackSuccessfulTo(this IAttacker attacker, IAttackable defender)
     {
         var hitChance = attacker.GetHitChanceTo(defender);
@@ -1002,6 +1135,11 @@ public static class AttackableExtensions
     private static async ValueTask ApplyMagicEffectAsync(this IAttackable target, IAttacker attacker, MagicEffectDefinition magicEffectDefinition, IElement duration, HitInfo? hitInfo, params (AttributeDefinition Target, IElement Boost)[] powerUps)
     {
         float finalDuration = duration.Value;
+
+        // The power-ups of the caster are bound to its attributes. The effect keeps the values of the cast instead,
+        // like its duration, so that it doesn't change with the caster's stats until it ends or is cast again.
+        // A recast updates these values (see MagicEffectsList).
+        powerUps = [.. powerUps.Select(p => (p.Target, (IElement)new SimpleElement(p.Boost.Value, p.Boost.AggregateType)))];
 
         if (magicEffectDefinition.DurationDependsOnTargetLevel)
         {

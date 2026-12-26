@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameServer.RemoteView.Character;
 
 using System.Runtime.InteropServices;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.Views.Character;
@@ -59,12 +60,12 @@ public class UpdateCharacterStatsExtendedPlugIn : IUpdateCharacterStatsPlugIn
                 MapId = ShortExtensions.ToUnsigned(map.Number),
                 CurrentExperience = (ulong)character.Experience,
                 ExperienceForNextLevel = (ulong)experienceForNextLevel,
-                LevelUpPoints = (ushort)Math.Max(0, character.LevelUpPoints),
-                Strength = (ushort)attributes[Stats.BaseStrength],
-                Agility = (ushort)attributes[Stats.BaseAgility],
-                Vitality = (ushort)attributes[Stats.BaseVitality],
-                Energy = (ushort)attributes[Stats.BaseEnergy],
-                Leadership = (ushort)attributes[Stats.BaseLeadership],
+                LevelUpPoints = character.LevelUpPoints.ToUInt16Clamped(),
+                Strength = ClampTo16Bit(attributes[Stats.BaseStrength]),
+                Agility = ClampTo16Bit(attributes[Stats.BaseAgility]),
+                Vitality = ClampTo16Bit(attributes[Stats.BaseVitality]),
+                Energy = ClampTo16Bit(attributes[Stats.BaseEnergy]),
+                Leadership = ClampTo16Bit(attributes[Stats.BaseLeadership]),
                 CurrentHealth = (uint)attributes[Stats.CurrentHealth],
                 MaximumHealth = (uint)attributes[Stats.MaximumHealth],
                 CurrentMana = (uint)attributes[Stats.CurrentMana],
@@ -93,9 +94,24 @@ public class UpdateCharacterStatsExtendedPlugIn : IUpdateCharacterStatsPlugIn
 
         await connection.SendAsync(WritePacket).ConfigureAwait(false);
 
+        if (HasBaseStatAbove16Bit(attributes))
+        {
+            // The character information only has room for 16-bit base stats, so the full values follow.
+            await this._player.InvokeViewPlugInAsync<IUpdateCharacterBaseStatsPlugIn>(p => p.UpdateCharacterBaseStatsAsync()).ConfigureAwait(false);
+        }
+
         if (character.CharacterClass!.IsMasterClass)
         {
             await this._player.InvokeViewPlugInAsync<IUpdateMasterStatsPlugIn>(p => p.SendMasterStatsAsync()).ConfigureAwait(false);
         }
     }
+
+    private static ushort ClampTo16Bit(float value) => (ushort)Math.Clamp(value, 0, ushort.MaxValue);
+
+    private static bool HasBaseStatAbove16Bit(IAttributeSystem attributes) =>
+        attributes[Stats.BaseStrength] > ushort.MaxValue
+        || attributes[Stats.BaseAgility] > ushort.MaxValue
+        || attributes[Stats.BaseVitality] > ushort.MaxValue
+        || attributes[Stats.BaseEnergy] > ushort.MaxValue
+        || attributes[Stats.BaseLeadership] > ushort.MaxValue;
 }

@@ -115,6 +115,51 @@ public class ResetProgressionCalculatorTest
         Assert.That(progression.TotalPointsAfterReset, Is.EqualTo(600));
     }
 
+    /// <summary>
+    /// Verifies that the required level follows the level tiers: a lower level for the first reset,
+    /// the regular one for every later reset.
+    /// </summary>
+    [TestCase(0, 220)]
+    [TestCase(1, 400)]
+    [TestCase(50, 400)]
+    public void RequiredLevelFollowsLevelTiers(int currentResetCount, int expectedRequiredLevel)
+    {
+        var configuration = new ResetConfiguration
+        {
+            RequiredLevel = 350,
+            RequiredLevelTiers =
+            [
+                new() { MinimumResetCount = 2, RequiredLevel = 400 },
+                new() { MinimumResetCount = 1, RequiredLevel = 220 },
+            ],
+        };
+
+        var progression = ResetProgressionCalculator.Calculate(currentResetCount, 0, configuration);
+
+        Assert.That(progression.RequiredLevel, Is.EqualTo(expectedRequiredLevel));
+    }
+
+    /// <summary>
+    /// Verifies that resets which no level tier covers require the plain <see cref="ResetConfiguration.RequiredLevel"/>,
+    /// which is also the only one of configurations without tiers.
+    /// </summary>
+    [TestCase(0, 380)]
+    [TestCase(4, 380)]
+    [TestCase(5, 300)]
+    public void RequiredLevelFallsBackWithoutMatchingTier(int currentResetCount, int expectedRequiredLevel)
+    {
+        var configuration = new ResetConfiguration
+        {
+            RequiredLevel = 380,
+            RequiredLevelTiers = [new() { MinimumResetCount = 6, RequiredLevel = 300 }],
+        };
+
+        var progression = ResetProgressionCalculator.Calculate(currentResetCount, 0, configuration);
+
+        Assert.That(progression.RequiredLevel, Is.EqualTo(expectedRequiredLevel));
+        Assert.That(ResetProgressionCalculator.Calculate(currentResetCount, 0, new ResetConfiguration { RequiredLevel = 380 }).RequiredLevel, Is.EqualTo(380));
+    }
+
     private ResetConfiguration CreateTieredConfiguration()
     {
         return new ResetConfiguration

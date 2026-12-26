@@ -132,7 +132,7 @@ public class ItemRequirementCalculationTest
 
         var result = item.GetRequirement(requirement, TestItemStatProfiles.ForItem(item.Definition!));
 
-        Assert.That(result.Attr, Is.EqualTo(Stats.Level));
+        Assert.That(result.Attr, Is.EqualTo(Stats.TotalLevel));
         Assert.That(result.Value, Is.EqualTo(expectedRequirement));
     }
 

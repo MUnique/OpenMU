@@ -7,62 +7,127 @@
 <Breadcrumb IsFirstFromRoot="true" Caption="@Resources.Plugins"/>
 <h1>@Resources.Plugins</h1>
 
-<div>
-    <DataTable TItem=@PlugInConfigurationViewItem>
-        <TableHeader>
-            <th class="col-1">@Resources.ExtensionPoint</th>
-            <th class="col-1">@Resources.PluginName / Help</th>
-            <th class="col-1">@Resources.PluginType</th>
-            <th class="col-1">@Resources.Action</th>
-        </TableHeader>
-        <FilterHeader>
-            <th><PlugInExtensionPointSelection SelectedPointId="@this.PlugInController.PointFilter" ExtensionPoints="@this.PlugInController.ExtensionPoints" OnSelectionChanged="@this.OnPlugInPointSelected" /></th>
-            <th><SearchInput @bind-Value="this.PlugInController.NameFilter" Placeholder="@($"{Resources.PluginName}...")" /></th>
-            <th><SearchInput @bind-Value="this.PlugInController.TypeFilter" Placeholder="@($"{Resources.PluginType}...")" /></th>
-            <th>
-                <select class="form-select" name="activeFilter" value="@this.PlugInController.ActiveFilter" @onchange="this.OnActiveFilterChanged">
-                    <option value="@PlugInActiveFilter.All">@Resources.All</option>
-                    <option value="@PlugInActiveFilter.Active">@Resources.Active</option>
-                    <option value="@PlugInActiveFilter.Inactive">@Resources.Inactive</option>
-                </select>
-            </th>
-        </FilterHeader>
-        <ItemTemplate Context="item">
-            <td title=@item.PlugInPointDescription>@item.PlugInPointName</td>
-            <td title=@item.PlugInDescription>
-                <MarkedText Marked=@this.PlugInController.NameFilter Text=@item.PlugInName />
-                @if (!string.IsNullOrWhiteSpace(item.PlugInDescription))
-                {
-                    <details class="small mt-1">
-                        <summary class="text-primary" style="cursor: pointer">Help</summary>
-                        <MarkedText Marked=@this.PlugInController.NameFilter Text=@item.PlugInDescription />
-                    </details>
-                }
-            </td>
-            <td title=@item.TypeId>
-                <MarkedText Marked=@this.PlugInController.TypeFilter Text=@item.TypeName />
-            </td>
-            <td class="text-nowrap">
-                @if (item.IsActive)
-                {
-                    <button type="button" class="btn btn-warning me-1" @onclick="async () => await this.PlugInController.DeactivateAsync(item)">@Resources.Deactivate</button>
-                }
-                else
-                {
-                    <button type="button" class="btn btn-success me-1" @onclick="async () => await this.PlugInController.ActivateAsync(item)">@Resources.Activate</button>
-                }
+<ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button type="button" role="tab" id="tab-plugins" aria-controls="panel-plugins"
+                aria-selected="@(this._activeTab == Tab.PlugIns ? "true" : "false")"
+                class="nav-link @(this._activeTab == Tab.PlugIns ? "active" : null)"
+                @onclick="() => this._activeTab = Tab.PlugIns">
+            @Resources.Plugins
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button type="button" role="tab" id="tab-installed-data" aria-controls="panel-installed-data"
+                aria-selected="@(this._activeTab == Tab.InstalledData ? "true" : "false")"
+                class="nav-link @(this._activeTab == Tab.InstalledData ? "active" : null)"
+                @onclick="() => this._activeTab = Tab.InstalledData">
+            @Resources.PlugInData
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button type="button" role="tab" id="tab-orphaned" aria-controls="panel-orphaned"
+                aria-selected="@(this._activeTab == Tab.Orphaned ? "true" : "false")"
+                class="nav-link @(this._activeTab == Tab.Orphaned ? "active" : null)"
+                @onclick="() => this._activeTab = Tab.Orphaned">
+            @Resources.Orphaned
+        </button>
+    </li>
+</ul>
 
-                @if (item.ConfigurationType is { })
-                {
-                    <button type="button" title="@Resources.Configure" class="btn btn-secondary" @onclick="() => this.PlugInController.ShowPlugInConfigAsync(item)"><span class="oi oi-cog" aria-hidden="true"></span></button>
-                }
-            </td>
-        </ItemTemplate>
-        <TableFooter>
-            <td></td>
-            <td></td>
-            <td></td>
-            <td></td>
-        </TableFooter>
-    </DataTable>
+<div class="tab-content pt-3">
+    @if (this._activeTab == Tab.PlugIns)
+    {
+        <div class="w-100" role="tabpanel" id="panel-plugins" aria-labelledby="tab-plugins">
+            <div>
+                <DataTable TItem=@PlugInConfigurationViewItem>
+                    <TableHeader>
+                        <th class="col-1">@Resources.ExtensionPoint</th>
+                        <th class="col-1">@Resources.PluginName / Help</th>
+                        <th class="col-1">@Resources.PluginType</th>
+                        <th class="col-1">@Resources.Action</th>
+                    </TableHeader>
+                    <FilterHeader>
+                        <th><PlugInExtensionPointSelection SelectedPointId="@this.PlugInController.PointFilter" ExtensionPoints="@this.PlugInController.ExtensionPoints" OnSelectionChanged="@this.OnPlugInPointSelected" /></th>
+                        <th><SearchInput @bind-Value="this.PlugInController.NameFilter" Placeholder="@($"{Resources.PluginName}...")" /></th>
+                        <th><SearchInput @bind-Value="this.PlugInController.TypeFilter" Placeholder="@($"{Resources.PluginType}...")" /></th>
+                        <th>
+                            <select class="form-select" name="activeFilter" value="@this.PlugInController.ActiveFilter" @onchange="this.OnActiveFilterChanged">
+                                <option value="@PlugInActiveFilter.All">@Resources.All</option>
+                                <option value="@PlugInActiveFilter.Active">@Resources.Active</option>
+                                <option value="@PlugInActiveFilter.Inactive">@Resources.Inactive</option>
+                            </select>
+                        </th>
+                    </FilterHeader>
+                    <ItemTemplate Context="item">
+                        <td title=@item.PlugInPointDescription>@item.PlugInPointName</td>
+                        <td title=@item.PlugInDescription>
+                            <MarkedText Marked=@this.PlugInController.NameFilter Text=@item.PlugInName />
+                            @if (!string.IsNullOrWhiteSpace(item.PlugInDescription))
+                            {
+                                <details class="small mt-1">
+                                    <summary class="text-primary" style="cursor: pointer">@Resources.Help</summary>
+                                    <MarkedText Marked=@this.PlugInController.NameFilter Text=@item.PlugInDescription />
+                                </details>
+                            }
+                        </td>
+                        <td title=@item.TypeId>
+                            <MarkedText Marked=@this.PlugInController.TypeFilter Text=@item.TypeName />
+                        </td>
+                        <td class="text-nowrap">
+                            @if (item.IsActive)
+                            {
+                                <button type="button" class="btn btn-warning me-1" @onclick="async () => await this.PlugInController.DeactivateAsync(item)">@Resources.Deactivate</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-success me-1" @onclick="async () => await this.PlugInController.ActivateAsync(item)">@Resources.Activate</button>
+                            }
+
+                            @if (item.ConfigurationType is { })
+                            {
+                                <button type="button" title="@Resources.Configure" class="btn btn-secondary" @onclick="() => this.PlugInController.ShowPlugInConfigAsync(item)"><span class="oi oi-cog" aria-hidden="true"></span></button>
+                            }
+                        </td>
+                    </ItemTemplate>
+                    <TableFooter>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </TableFooter>
+                </DataTable>
+            </div>
+
+            @if (this.PlugInController.RequiresRestart)
+            {
+                <div class="alert alert-warning" role="alert">@Resources.PlugInDataRestartHint</div>
+            }
+        </div>
+    }
+    else if (this._activeTab == Tab.InstalledData)
+    {
+        <div class="w-100" role="tabpanel" id="panel-installed-data" aria-labelledby="tab-installed-data">
+            @if (this._isDataLoading)
+            {
+                <p><em>@Resources.Loading</em></p>
+            }
+            else
+            {
+                <PlugInInstalledDataSection />
+            }
+        </div>
+    }
+    else if (this._activeTab == Tab.Orphaned)
+    {
+        <div class="w-100" role="tabpanel" id="panel-orphaned" aria-labelledby="tab-orphaned">
+            @if (this._isDataLoading)
+            {
+                <p><em>@Resources.Loading</em></p>
+            }
+            else
+            {
+                <PlugInOrphanedDataSection />
+            }
+        </div>
+    }
 </div>

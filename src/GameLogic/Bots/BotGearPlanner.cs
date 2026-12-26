@@ -81,7 +81,7 @@ internal static class BotGearPlanner
     /// <param name="configuration">The game configuration which defines the items.</param>
     /// <param name="characterClass">The bot's character class.</param>
     /// <param name="characterName">The character name; decides the build and its weapon style.</param>
-    /// <param name="characterLevel">The character level (not the reset-aware effective level - the level requirement of an item checks the plain one).</param>
+    /// <param name="characterLevel">The level which the level requirement of items is held against (see <see cref="ItemExtensions.GetLevelRequirementAttribute"/>), not the reset-aware effective level.</param>
     /// <param name="equippedItems">The items the bot wears.</param>
     /// <param name="totalPoints">All the points of the bot: those already invested and those to split now.</param>
     /// <returns>The minimum invested points per base stat; stats without a requirement are missing.</returns>
@@ -115,7 +115,7 @@ internal static class BotGearPlanner
     /// <param name="configuration">The game configuration which defines the items.</param>
     /// <param name="characterClass">The bot's character class.</param>
     /// <param name="characterName">The character name; decides the build and its weapon style.</param>
-    /// <param name="characterLevel">The character level.</param>
+    /// <param name="characterLevel">The level which the level requirement of items is held against.</param>
     /// <param name="totalPoints">All the points of the bot: those already invested and those to split now.</param>
     /// <param name="planned">The minimums planned already (the worn gear); null means none.</param>
     /// <returns>The chosen candidates with their requirements as invested points of the base stats.</returns>
@@ -293,7 +293,7 @@ internal static class BotGearPlanner
         var result = new Dictionary<AttributeDefinition, long>();
         foreach (var (attribute, value) in item.GetRequirements(configuration))
         {
-            if (attribute == Stats.Level)
+            if (attribute == configuration.GetLevelRequirementAttribute())
             {
                 levelRequirement = Math.Max(levelRequirement, value);
                 continue;

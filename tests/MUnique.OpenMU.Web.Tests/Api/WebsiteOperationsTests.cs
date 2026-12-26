@@ -235,12 +235,12 @@ public class WebsiteOperationsTests
     {
         var operations = CreateOperations(WebManager(WebsitePermissions.MiniGameRanking), new InMemoryPersistenceContextProvider(), new MUnique.OpenMU.Persistence.BasicModel.GameConfiguration());
 
-        var ranking = await operations.MiniGameRankingAsync(null, 7, CancellationToken.None).ConfigureAwait(false);
+        var ranking = await operations.MiniGameRankingAsync(null, null, 7, CancellationToken.None).ConfigureAwait(false);
 
         Assert.That(ranking.MiniGameType, Is.Null);
         Assert.That(ranking.AvailableTypes, Is.Empty);
         Assert.That(ranking.Days, Is.EqualTo(7));
-        Assert.That(Assert.ThrowsAsync<AdminOperationException>(async () => await operations.MiniGameRankingAsync(null, 0, CancellationToken.None).ConfigureAwait(false))!.Kind, Is.EqualTo(AdminOperationErrorKind.InvalidInput));
+        Assert.That(Assert.ThrowsAsync<AdminOperationException>(async () => await operations.MiniGameRankingAsync(null, null, 0, CancellationToken.None).ConfigureAwait(false))!.Kind, Is.EqualTo(AdminOperationErrorKind.InvalidInput));
     }
 
     /// <summary>
@@ -528,7 +528,7 @@ public class WebsiteOperationsTests
         var configurations = new Mock<IDataSource<GameConfiguration>>();
         configurations.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(gameConfiguration);
         var executor = AdminOperationTestServices.CreateExecutor("api", actor: () => actor);
-        var accounts = new AccountWriteOperations(persistence, configurations.Object, Mock.Of<ILoginServer>(), executor);
+        var accounts = new AccountWriteOperations(persistence, configurations.Object, new OfflineAccountGuard(Mock.Of<ILoginServer>(), Mock.Of<IServerProvider>(), NullLogger<OfflineAccountGuard>.Instance), executor);
         var miniGames = new MiniGameReadOperations(persistence, configurations.Object);
         var loginServer = new Mock<ILoginServer>();
         loginServer.Setup(l => l.GetSnapshotAsync()).ReturnsAsync(new Dictionary<string, byte>());

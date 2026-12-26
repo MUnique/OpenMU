@@ -46,6 +46,7 @@ public class LeaderboardsPageTests
         {
             Id = Guid.NewGuid(),
             Type = MiniGameType.BloodCastle,
+            GameLevel = 4,
             SaveRankingStatistics = true,
         });
         var gameConfigurationSource = new Mock<IDataSource<GameConfiguration>>();
@@ -93,8 +94,8 @@ public class LeaderboardsPageTests
         this.CompleteNextLoad("Initial");
         cut.WaitForState(() => cut.Markup.Contains("Initial", StringComparison.Ordinal));
 
-        cut.Find("select").Change(nameof(Leaderboards.LeaderboardPeriod.Last30Days));
-        cut.Find("select").Change(nameof(Leaderboards.LeaderboardPeriod.Last7Days));
+        cut.FindAll("select")[1].Change(nameof(Leaderboards.LeaderboardPeriod.Last30Days));
+        cut.FindAll("select")[1].Change(nameof(Leaderboards.LeaderboardPeriod.Last7Days));
         Assert.That(this._pendingLoads, Has.Count.EqualTo(2));
         var previousLoad = this._pendingLoads.Dequeue();
         this.CompleteNextLoad("Current");
@@ -106,6 +107,23 @@ public class LeaderboardsPageTests
         Assert.Throws<WaitForFailedException>(() => cut.WaitForState(() => cut.Markup.Contains("Previous", StringComparison.Ordinal), TimeSpan.FromMilliseconds(500)));
         Assert.That(cut.Instance.Entries.Select(e => e.CharacterName), Is.EqualTo(new[] { "Current" }));
         Assert.That(cut.Markup, Does.Contain("Current"));
+    }
+
+    /// <summary>
+    /// The leaderboard can be limited to a level of the mini game.
+    /// </summary>
+    [Test]
+    public void LevelCanBeSelected()
+    {
+        var cut = this._context.Render<Leaderboards>();
+        this.CompleteNextLoad("AllLevels");
+        cut.WaitForState(() => cut.Markup.Contains("AllLevels", StringComparison.Ordinal));
+        Assert.That(cut.FindAll("select")[0].QuerySelectorAll("option").Select(option => option.TextContent), Is.EqualTo(new[] { "All levels", "Level 4" }));
+
+        cut.FindAll("select")[0].Change("4");
+        this.CompleteNextLoad("OneLevel");
+        cut.WaitForState(() => cut.Markup.Contains("OneLevel", StringComparison.Ordinal));
+        Assert.That(cut.Instance.Entries, Has.Count.EqualTo(1));
     }
 
     /// <summary>

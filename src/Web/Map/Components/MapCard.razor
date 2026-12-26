@@ -1,4 +1,4 @@
-﻿<div class="card shadow rounded" style="width: 18rem;">
+﻿<div class="card shadow rounded" style="max-width: 18rem;">
     <NavLink href="@($"{this.LiveMapRoute}{this.MapInfo.Id}")">
         <img src="@MapInfo.GetTerrainString()"
              class="card-img-top"
@@ -7,6 +7,6 @@
     <div class="card-body">
         <h5 class="card-title">@this.MapInfo.MapName</h5>
         <h6 class="card-subtitle mb-2 text-muted">@(Properties.Resources.Number): @this.MapInfo.MapNumber</h6>
-        <p class="card-text">(Properties.Resources.OnlinePlayers): @this.MapInfo.PlayerCount</p>
+        <p class="card-text">@Properties.Resources.OnlinePlayers @this.MapInfo.PlayerCount</p>
     </div>
 </div>

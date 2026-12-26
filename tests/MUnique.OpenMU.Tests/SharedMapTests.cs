@@ -163,6 +163,27 @@ public class SharedMapTests
         Assert.That(guest.CurrentMap, Is.Not.Null.And.SameAs(ownMap));
     }
 
+    /// <summary>
+    /// Tests that a game server which got its own instance of the configuration by a reload doesn't host maps for
+    /// the other ones.
+    /// </summary>
+    [Test]
+    public async ValueTask MapsAreOnlySharedWithTheSameConfigurationAsync()
+    {
+        var persistenceContextProvider = new InMemoryPersistenceContextProvider();
+        var context = persistenceContextProvider.CreateNewContext();
+        var configuration = context.CreateNew<GameConfiguration>();
+        configuration.RecoveryInterval = int.MaxValue;
+        var locator = new InProcessMapHostLocator(this._gameServers);
+        Assert.That(await locator.LocateAsync(this._nonHostingServer.Context, (ushort)SharedMapNumber).ConfigureAwait(false), Is.Not.Null);
+
+        this._gameServers.Remove(HostingServerId);
+        await using var reloaded = this.CreateGameServer(context, persistenceContextProvider, configuration, locator, HostingServerId, CreateMap(context, configuration, SharedMapNumber));
+
+        Assert.That(await reloaded.Context.GetMapAsync((ushort)SharedMapNumber).ConfigureAwait(false), Is.Not.Null);
+        Assert.That(await locator.LocateAsync(this._nonHostingServer.Context, (ushort)SharedMapNumber).ConfigureAwait(false), Is.Null);
+    }
+
     private static GameMapDefinition CreateMap(IContext context, GameConfiguration gameConfiguration, short number)
     {
         var map = context.CreateNew<GameMapDefinition>();

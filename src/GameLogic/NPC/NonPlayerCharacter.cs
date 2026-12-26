@@ -84,7 +84,7 @@ public class NonPlayerCharacter : AsyncDisposable, IObservable, IRotatable, ILoc
     /// <summary>
     /// Gets a value indicating whether this instance can spawn in a safe zone.
     /// </summary>
-    protected virtual bool CanSpawnInSafezone => this.Definition.ObjectKind != NpcObjectKind.Monster && this.Definition.ObjectKind != NpcObjectKind.Trap;
+    protected virtual bool CanSpawnInSafezone => SpawnRules.CanSpawnInSafezone(this.Definition.ObjectKind);
 
     /// <summary>
     /// Initializes this instance.
@@ -279,11 +279,5 @@ public class NonPlayerCharacter : AsyncDisposable, IObservable, IRotatable, ILoc
     }
 
     private bool IsValidSpawnPoint(Point spawnPoint)
-    {
-        var isSafezoneAllowed = this.CanSpawnInSafezone;
-        var isInSafezone = this.CurrentMap.Terrain.SafezoneMap[spawnPoint.X, spawnPoint.Y];
-        var npcCanWalk = this.Definition.ObjectKind == NpcObjectKind.Monster || this.Definition.ObjectKind == NpcObjectKind.Guard;
-        var isWalkable = this.CurrentMap.Terrain.WalkMap[spawnPoint.X, spawnPoint.Y];
-        return (isSafezoneAllowed || !isInSafezone) && (!npcCanWalk || isWalkable);
-    }
+        => SpawnRules.IsValidSpawnPoint(this.CurrentMap.Terrain, this.Definition.ObjectKind, this.CanSpawnInSafezone, spawnPoint.X, spawnPoint.Y);
 }

@@ -104,6 +104,15 @@ internal class GuildServerContext : CachingEntityFrameworkContext, IGuildServerC
     }
 
     /// <inheritdoc/>
+    public async ValueTask<IReadOnlyList<Guid>> GetHostileGuildIdsAsync(Guid guildId)
+    {
+        return await this.Context.Set<Guild>()
+            .Where(g => g.HostilityId == guildId)
+            .Select(g => g.Id)
+            .ToListAsync().ConfigureAwait(false);
+    }
+
+    /// <inheritdoc/>
     public async ValueTask<IReadOnlyList<DataModel.Entities.Guild>> GetGuildsOrderedByNameAsync(int skip, int count, CancellationToken cancellationToken = default)
     {
         return await this.Context.Set<Guild>()

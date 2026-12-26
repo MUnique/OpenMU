@@ -6,7 +6,6 @@ namespace MUnique.OpenMU.GameLogic.NPC;
 
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Threading;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.PlugIns;
@@ -21,13 +20,12 @@ using MUnique.OpenMU.PlugIns;
 public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
 {
     private const byte MaximumDropDistance = 2;
-    private const short IceSkillNumber = 7;
 
     private readonly IEventStateProvider? _eventStateProvider;
     private readonly IDropGenerator _dropGenerator;
     private readonly PlugInManager _plugInManager;
 
-    private int _health;
+    private readonly NpcHealth _health = new();
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AttackableNpcBase" /> class.
@@ -60,7 +58,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     public MagicEffectsList MagicEffectList { get; }
 
     /// <inheritdoc />
-    public bool IsAlive { get; private set; }
+    public bool IsAlive => this._health.IsAlive;
 
     /// <summary>
     /// Gets the time between the death and the drop of the items and money.
@@ -103,11 +101,18 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     /// <summary>
     /// Gets or sets the current health.
     /// </summary>
+    /// <remarks>An assignment can't revive a dead NPC; only <see cref="Initialize"/> starts a new life.</remarks>
     public int Health
     {
-        get => Math.Max(Volatile.Read(ref this._health), 0);
-        set => Interlocked.Exchange(ref this._health, value);
+        get => this._health.Value;
+        set => this._health.Assign(value);
     }
+
+    /// <summary>
+    /// Gets the delay after which this NPC respawns when it died.
+    /// The <see cref="MonsterSpawnArea.RespawnDelayOverride"/> of the spawn area takes precedence over the <see cref="MonsterDefinition.RespawnDelay"/>.
+    /// </summary>
+    public TimeSpan RespawnDelay => this.SpawnArea.RespawnDelayOverride ?? this.Definition.RespawnDelay;
 
     private bool ShouldRespawn => this.SpawnArea.SpawnTrigger == SpawnTrigger.Automatic
                                   || (this.SpawnArea.SpawnTrigger == SpawnTrigger.AutomaticDuringEvent && (this._eventStateProvider?.IsEventRunning ?? false))
@@ -124,42 +129,21 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
             return null;
         }
 
-        if (attacker is Player player_
-            && Rand.NextRandomBool(attacker.Attributes[Stats.CrystalSwordIceChance])
-            && player_.GameContext.Configuration.Skills.FirstOrDefault(s => s.Number == IceSkillNumber) is { } ice)
-        {
-            skill = new SkillEntry { Skill = ice };
-        }
+        skill = attacker.OverrideSkillWithCrystalSwordIce(skill, (attacker as Player)?.GameContext);
 
         var hitInfo = await attacker.CalculateDamageAsync(this, skill, isCombo, damageFactor).ConfigureAwait(false);
 
-        if (skill?.Skill is not { } attackSkill || attackSkill.DamageType != DamageType.Fenrir)
-        {
-            attacker.ApplyAmmunitionConsumption(hitInfo);
-        }
+        attacker.ApplyAmmunitionConsumptionForHit(skill, hitInfo);
 
         await this.HitAsync(hitInfo, attacker, skill?.Skill, isFinalStreakHit).ConfigureAwait(false);
 
         if (hitInfo.HealthDamage > 0)
         {
-            if (this.Attributes[Stats.IsFrozen] > 0)
-            {
-                await this.MagicEffectList.ShortenEffectsProducingSpecificStatAsync(Stats.IsFrozen, 1).ConfigureAwait(false);
-            }
-
-            if (this.Attributes[Stats.IsAsleep] > 0)
-            {
-                await this.MagicEffectList.ClearAllEffectsProducingSpecificStatAsync(Stats.IsAsleep).ConfigureAwait(false);
-            }
+            await this.ShortenFrozenAndClearAsleepAsync().ConfigureAwait(false);
 
             if (attacker is Player player)
             {
-                await player.AfterHitTargetAsync(this.Attributes[Stats.DefensePvm], skill).ConfigureAwait(false);
-
-                if (this.IsAlive && Rand.NextRandomBool(player.Attributes![Stats.MaceMasteryStunChance]))
-                {
-                    await player.ApplyMaceMasteryStunEffectAsync(this).ConfigureAwait(false);
-                }
+                await player.ApplyAttackerHitTargetEffectsAsync(this, hitInfo, skill).ConfigureAwait(false);
             }
 
             if (attacker as IPlayerSurrogate is { } playerSurrogate)
@@ -184,8 +168,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     public override void Initialize()
     {
         base.Initialize();
-        this.Health = this.SpawnArea.MaximumHealthOverride ?? (int)this.Attributes[Stats.MaximumHealth];
-        this.IsAlive = true;
+        this._health.Initialize(this.SpawnArea.MaximumHealthOverride ?? (int)this.Attributes[Stats.MaximumHealth]);
     }
 
     /// <summary>
@@ -197,13 +180,49 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         (this.Attributes as MonsterAttributeHolder)?.ApplyChanges();
     }
 
+    /// <summary>
+    /// Restores a current value of this NPC, e.g. by a regeneration skill. The health is restored
+    /// through its own atomic writer, so it can't revive a dead NPC or exceed its maximum.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    internal void RestoreAttribute(AttributeDefinition currentAttribute, double amount)
+    {
+        if (currentAttribute == Stats.CurrentHealth)
+        {
+            this.RestoreHealth((int)amount, (int)this.Attributes[Stats.MaximumHealth]);
+        }
+        else
+        {
+            this.Attributes[currentAttribute] += (float)amount;
+        }
+    }
+
+    /// <summary>
+    /// Scales a current value of this NPC. A living health is kept at least at one point, mirroring
+    /// the player path, because only a hit may own a death.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="factor">The factor to apply.</param>
+    internal void ScaleAttribute(AttributeDefinition currentAttribute, float factor)
+    {
+        if (currentAttribute == Stats.CurrentHealth)
+        {
+            this._health.Scale(factor, 1);
+        }
+        else
+        {
+            this.Attributes[currentAttribute] *= factor;
+        }
+    }
+
     /// <inheritdoc/>
     protected override void Dispose(bool disposing)
     {
         if (disposing)
         {
             this.Died = null;
-            this.IsAlive = false;
+            this._health.Kill();
         }
 
         base.Dispose(disposing);
@@ -230,12 +249,17 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     /// </param>
     protected async ValueTask HitAsync(HitInfo hitInfo, IAttacker attacker, Skill? skill, bool? isFinalStreakHit = null)
     {
-        if (!this.IsAlive)
+        var outcome = this._health.ApplyDamage(hitInfo.TotalDamage);
+        if (outcome == NpcHealth.DamageOutcome.AlreadyDead)
         {
             return;
         }
 
-        var killed = this.TryHit(hitInfo.TotalDamage, attacker);
+        var killed = outcome == NpcHealth.DamageOutcome.Lethal;
+        if (hitInfo.TotalDamage > 0)
+        {
+            this.RegisterHit(attacker);
+        }
 
         var player = this.GetHitNotificationTarget(attacker);
         if (player is not null)
@@ -251,7 +275,11 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
             }
 
             await player.InvokeViewPlugInAsync<IShowHitPlugIn>(p => p.ShowHitAsync(this, hitInfo)).ConfigureAwait(false);
-            player.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotHitPlugIn>()?.AttackableGotHit(this, attacker, hitInfo);
+            if (player.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotHitPlugIn>() is { } hitPlugInPoint)
+            {
+                await hitPlugInPoint.AttackableGotHitAsync(this, attacker, hitInfo).ConfigureAwait(false);
+            }
+
             player.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotHitWithSkillPlugIn>()?.AttackableGotHit(this, attacker, hitInfo, skill);
         }
 
@@ -294,36 +322,12 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
     }
 
     /// <summary>
-    /// Atomically restores health without exceeding the specified maximum.
+    /// Restores health without exceeding the specified maximum or reviving a dead NPC.
     /// </summary>
     /// <param name="amount">The maximum amount of health to restore.</param>
     /// <param name="maximumHealth">The maximum health after the restoration.</param>
     /// <returns>The restored health.</returns>
-    protected int RestoreHealth(int amount, int maximumHealth)
-    {
-        if (amount <= 0 || maximumHealth <= 0)
-        {
-            return 0;
-        }
-
-        while (true)
-        {
-            var currentHealth = Volatile.Read(ref this._health);
-            if (currentHealth <= 0 || currentHealth >= maximumHealth)
-            {
-                return 0;
-            }
-
-            var restoredHealth = Math.Min(amount, maximumHealth - currentHealth);
-            if (Interlocked.CompareExchange(
-                    ref this._health,
-                    currentHealth + restoredHealth,
-                    currentHealth) == currentHealth)
-            {
-                return restoredHealth;
-            }
-        }
-    }
+    protected int RestoreHealth(int amount, int maximumHealth) => this._health.Restore(amount, maximumHealth);
 
     /// <summary>
     /// Called when this instance died.
@@ -337,7 +341,7 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
             {
                 try
                 {
-                    await Task.Delay(this.Definition.RespawnDelay).ConfigureAwait(false);
+                    await Task.Delay(this.RespawnDelay).ConfigureAwait(false);
                     await this.RespawnAsync().ConfigureAwait(false);
                 }
                 catch (Exception ex)
@@ -419,31 +423,6 @@ public abstract class AttackableNpcBase : NonPlayerCharacter, IAttackable
         catch (Exception ex)
         {
             Debug.Fail(ex.Message, ex.StackTrace);
-        }
-    }
-
-    private bool TryHit(uint damage, IAttacker attacker)
-    {
-        if (damage > 0)
-        {
-            this.RegisterHit(attacker);
-        }
-
-        if (damage >= this.Health)
-        {
-            this.IsAlive = false;
-            this.Health = 0;
-            return true;
-        }
-
-        try
-        {
-            Interlocked.Add(ref this._health, -(int)damage);
-            return false;
-        }
-        catch
-        {
-            return false;
         }
     }
 

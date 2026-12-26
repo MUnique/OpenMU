@@ -1,0 +1,145 @@
+@page "/recipes"
+
+@using System.Globalization
+@using MUnique.OpenMU.GameLogic.PlayerActions.Items
+@using MUnique.OpenMU.Web.AdminPanel.Operations
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+@using MUnique.OpenMU.Web.AdminPanel.Services
+
+@inject RecipeOperations Operations
+@inject ReviewedChangeRunner Runner
+
+<PageTitle>OpenMU: @Resources.CraftingRecipes</PageTitle>
+<Breadcrumb IsFirstFromRoot="true" Caption="@Resources.CraftingRecipes" />
+
+<h1>@Resources.CraftingRecipes</h1>
+<p class="text-muted">@Resources.CraftingRecipesDescription</p>
+
+@if (this._entries is null)
+{
+    return;
+}
+
+<div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <SearchInput Class="flex-grow-1 w-auto" @bind-Value="this._filter" />
+    <label class="d-flex align-items-center gap-2 mb-0" title="@Resources.TargetProbabilityHint">
+        @Resources.TargetProbability
+        <input type="number" id="targetPercent" class="form-control form-control-sm" min="1" max="99" @bind:get="this._targetPercent" @bind:set="@(value => this._targetPercent = Math.Clamp(value, 1, 99))" />
+        %
+    </label>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-sm table-hover align-middle">
+        <thead>
+        <tr>
+            <th>@Resources.Recipe</th>
+            <th>@Resources.RequiredItems</th>
+            <th>@Resources.CraftingResults</th>
+            <th>@Resources.BasePriceZen</th>
+            <th title="@Resources.BaseSuccessRateHint">@Resources.BaseSuccessRate</th>
+            <th>@Resources.AverageAttempts</th>
+            <th title="@Resources.TargetProbabilityHint">@string.Format(CultureInfo.CurrentCulture, Resources.AttemptsForTarget, this._targetPercent)</th>
+            <th title="@Resources.CostsForTargetHint">@Resources.CostsForTarget</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var entry in this.ShownEntries)
+        {
+            var isEdited = this._editedId == entry.Id;
+            <tr @key="entry.Id">
+                <td>@entry.Name<br /><small class="text-muted">@entry.Npc</small></td>
+                <td class="small">@string.Join(", ", entry.RequiredItems)</td>
+                <td class="small">@string.Join(", ", entry.ResultItems)</td>
+                <td>
+                    @if (isEdited)
+                    {
+                        <input type="number" class="form-control form-control-sm" min="0" aria-label="@Resources.BasePriceZen" @bind="this._money" />
+                    }
+                    else
+                    {
+                        @entry.Money.ToString("N0", CultureInfo.CurrentCulture)
+                    }
+                </td>
+                <td>
+                    @if (isEdited)
+                    {
+                        <input type="number" class="form-control form-control-sm" min="0" max="100" aria-label="@Resources.BaseSuccessRate" @bind="this._successPercent" />
+                    }
+                    else
+                    {
+                        @(entry.IsRateByPrice ? Resources.RateByPrice : $"{entry.BaseRate} %")
+                    }
+                </td>
+                <td>@FormatAverage(entry)</td>
+                <td>@(this.GetAttempts(entry)?.ToString("N0", CultureInfo.CurrentCulture) ?? "–")</td>
+                <td>@(this.GetCosts(entry)?.ToString("N0", CultureInfo.CurrentCulture) ?? "–")</td>
+                <td class="text-nowrap text-end">
+                    <AuthorizeView Policy="@AdminPolicies.Administrator" Context="authorization">
+                        @if (isEdited)
+                        {
+                            <button type="button" class="btn btn-sm btn-primary me-1" @onclick="() => this.SaveAsync(entry)">@Resources.Save</button>
+                            <button type="button" class="btn btn-sm btn-secondary" @onclick="() => this._editedId = null">@Resources.Cancel</button>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => this.Edit(entry)">@Resources.Edit</button>
+                        }
+                    </AuthorizeView>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private IReadOnlyList<RecipeEntry>? _entries;
+    private string _filter = string.Empty;
+    private Guid? _editedId;
+    private int _money;
+    private int _successPercent;
+    private int _targetPercent = 90;
+
+    private IEnumerable<RecipeEntry> ShownEntries => this._entries!.Where(entry => string.IsNullOrWhiteSpace(this._filter) || this.IsMatching(entry.Name) || this.IsMatching(entry.Npc));
+
+    /// <inheritdoc />
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Operations need an interactive circuit, so nothing can be loaded while the page is prerendered.
+        if (firstRender)
+        {
+            await this.LoadAsync().ConfigureAwait(true);
+            this.StateHasChanged();
+        }
+    }
+
+    private static CraftingPlan? GetPlan(RecipeEntry entry) => entry.IsRateByPrice ? null : CraftingPlan.Create(entry.BaseRate);
+
+    private static string FormatAverage(RecipeEntry entry) => GetPlan(entry)?.AverageAttempts?.ToString("N2", CultureInfo.CurrentCulture) ?? "–";
+
+    private int? GetAttempts(RecipeEntry entry) => GetPlan(entry)?.GetAttempts(this._targetPercent / 100.0);
+
+    private long? GetCosts(RecipeEntry entry) => this.GetAttempts(entry) * (entry.Money + ((long)entry.MoneyPerSuccessPercentage * entry.BaseRate));
+
+    private async Task LoadAsync() => this._entries = await this.Operations.GetRecipesAsync(default).ConfigureAwait(true);
+
+    private bool IsMatching(string? text) => text?.Contains(this._filter.Trim(), StringComparison.CurrentCultureIgnoreCase) is true;
+
+    private void Edit(RecipeEntry entry)
+    {
+        this._editedId = entry.Id;
+        this._money = entry.Money;
+        this._successPercent = entry.SuccessPercent;
+    }
+
+    private async Task SaveAsync(RecipeEntry entry)
+    {
+        if (await this.Runner.RunAsync(entry.Name, (apply, token) => this.Operations.UpdateAsync(entry.Id, this._money, this._successPercent, apply, token, default)).ConfigureAwait(true) is not null)
+        {
+            this._editedId = null;
+            await this.LoadAsync().ConfigureAwait(true);
+        }
+    }
+}

@@ -9,6 +9,7 @@ using System.Threading;
 using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
@@ -38,6 +39,20 @@ public sealed class AccountReadOperations(
         return AdminReadResult.Page(accounts.Select(a => new { id = a.GetId(), a.LoginName, a.EMail, state = a.State.ToString(), a.RegistrationDate }), total, offset, limit);
     }
 
+    /// <summary>Lists the banned accounts: first the temporary bans by their end, then the permanent ones.</summary>
+    /// <param name="offset">The number of accounts to skip.</param>
+    /// <param name="limit">The maximum number of accounts.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>A bounded page of accounts with the details of their ban.</returns>
+    [AdminOperation(AdminRole.Viewer)]
+    public async ValueTask<JsonObject> ListBannedAsync(int offset, int limit, CancellationToken cancellationToken)
+    {
+        AdminReadResult.ValidatePage(offset, limit);
+        using var context = persistence.CreateNewPlayerContext(await configurations.GetOwnerAsync(cancellationToken: cancellationToken).ConfigureAwait(false));
+        var (accounts, total) = await context.GetBannedAccountsAsync(offset, limit, cancellationToken).ConfigureAwait(false);
+        return AdminReadResult.Page(accounts.Select(a => new { id = a.GetId(), a.LoginName, state = a.State.ToString(), ban = BanDetails(a) }), total, offset, limit);
+    }
+
     /// <summary>Reads one account and its character summaries.</summary>
     /// <param name="loginName">The exact login name.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
@@ -59,7 +74,8 @@ public sealed class AccountReadOperations(
             id = account.GetId(),
             account.LoginName,
             account.EMail,
-            state = account.State.ToString(),
+            state = AccountBan.GetEffectiveState(account, DateTime.UtcNow).ToString(),
+            ban = BanDetails(account),
             account.RegistrationDate,
             online = online.ContainsKey(account.LoginName),
             serverId = online.TryGetValue(account.LoginName, out var server) ? (int?)server : null,
@@ -111,6 +127,11 @@ public sealed class AccountReadOperations(
             skills = character.LearnedSkills.Take(AdminReadResult.MaximumRows).Select(s => new { name = s.Skill?.Name, s.Level }),
         });
     }
+
+    private static object? BanDetails(Account account)
+        => AccountBan.IsBan(AccountBan.GetEffectiveState(account, DateTime.UtcNow))
+            ? new { until = account.BanUntil, reason = account.BanReason, issuer = account.BannedBy }
+            : null;
 
     private static object CharacterSummary(Character character) => new
     {

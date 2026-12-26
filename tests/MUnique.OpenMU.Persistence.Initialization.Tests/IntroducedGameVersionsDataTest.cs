@@ -98,6 +98,18 @@ internal class IntroducedGameVersionsDataTest
     }
 
     /// <summary>
+    /// Tests that the craftings of a new season 6 database have no version, because they aren't dated reliably yet.
+    /// </summary>
+    [Test]
+    public void NewDatabaseLeavesCraftingVersionsUnknown()
+    {
+        var craftings = this._season6.Monsters.SelectMany(m => m.ItemCraftings).ToList();
+
+        Assert.That(craftings, Is.Not.Empty);
+        Assert.That(craftings.Select(c => c.IntroducedIn), Has.All.EqualTo(GameVersion.Unknown));
+    }
+
+    /// <summary>
     /// Tests that the content of the older data initializations was introduced at the latest in their version.
     /// </summary>
     [Test]
@@ -163,6 +175,7 @@ internal class IntroducedGameVersionsDataTest
         Assert.That(gameConfiguration.Monsters.Where(m => m.IntroducedIn > maximum).Select(m => m.Designation.ValueInNeutralLanguage), Is.Empty);
         Assert.That(gameConfiguration.Items.Where(i => i.IntroducedIn > maximum).Select(i => i.Name.ValueInNeutralLanguage), Is.Empty);
         Assert.That(gameConfiguration.MiniGameDefinitions.Where(m => m.IntroducedIn > maximum).Select(m => m.Name.ValueInNeutralLanguage), Is.Empty);
+        Assert.That(gameConfiguration.Monsters.SelectMany(m => m.ItemCraftings).Where(c => c.IntroducedIn > maximum).Select(c => c.Name.ValueInNeutralLanguage), Is.Empty);
     }
 
     private static async Task<(IContext Context, GameConfiguration GameConfiguration)> CreateConfigurationAsync(Func<InMemoryPersistenceContextProvider, DataInitializationBase> createInitialization)

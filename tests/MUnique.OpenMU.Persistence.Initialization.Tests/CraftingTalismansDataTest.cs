@@ -24,12 +24,12 @@ internal class CraftingTalismansDataTest
     /// <summary>
     /// The craftings of the chaos machine which accept the Talisman of Luck.
     /// </summary>
-    private static readonly byte[] LuckCraftings = [3, 4, 22, 23, 49, 50, 6, 7, 11, 24, 25, 26, 27, 30, 31, 32, 38, 39];
+    private static readonly short[] LuckCraftings = [3, 4, 22, 23, 49, 50, 6, 7, 11, 24, 25, 26, 27, 30, 31, 32, 38, 39];
 
     /// <summary>
     /// The craftings of the chaos machine which accept the Talisman of Chaos Assembly.
     /// </summary>
-    private static readonly byte[] ChaosAssemblyCraftings = [3, 4, 22, 23, 49, 50];
+    private static readonly short[] ChaosAssemblyCraftings = [3, 4, 22, 23, 49, 50];
 
     /// <summary>
     /// The packages of the in-game shop which contain the Talisman of Luck.

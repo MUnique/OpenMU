@@ -122,13 +122,22 @@ public class RefineStoneCrafting : SimpleItemCraftingHandler
     public static byte HigherRefineStoneReference { get; } = 0x22;
 
     /// <inheritdoc />
+    /// <remarks>
+    /// It wasn't written for more than one run, so it runs once.
+    /// </remarks>
+    protected override bool ChecksOnlyItsSettings => false;
+
+    /// <inheritdoc />
     protected override bool RequiredItemMatches(Item item, ItemCraftingRequiredItem requiredItem)
     {
+        // An excellent item belongs to the higher refine stone. The required items are not ordered, so without
+        // the last check it would be linked to the lower refine stone, when that requirement comes first.
         return base.RequiredItemMatches(item, requiredItem)
                && item.IsWearable()
                && !item.IsAncient()
                && !item.ItemOptions.Any(o => o.ItemOption?.OptionType == ItemOptionTypes.HarmonyOption)
-               && (!this._excludedItems.Contains((item.Definition!.Group, item.Definition.Number)) || item.Level > 3);
+               && (!this._excludedItems.Contains((item.Definition!.Group, item.Definition.Number)) || item.Level > 3)
+               && (requiredItem.Reference != LowerRefineStoneReference || !item.IsExcellent());
     }
 
     /// <inheritdoc />

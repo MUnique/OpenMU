@@ -4,7 +4,6 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
-using MUnique.OpenMU.GameLogic.PlayerActions.Trade;
 using MUnique.OpenMU.GameLogic.WaitingItems;
 using MUnique.OpenMU.Persistence;
 
@@ -231,27 +230,11 @@ internal sealed class PlayerStorages
 
     private async ValueTask RestoreBackupInventoryAsync(IInventoryStorage inventory, BackupItemStorage backupInventory)
     {
-        inventory.Clear();
-        backupInventory.RestoreItemStates();
-        foreach (var item in backupInventory.Items)
-        {
-            try
-            {
-                if (!await inventory.AddItemAsync(item.ItemSlot, item).ConfigureAwait(false)
-                    && !await inventory.AddItemAsync(item).ConfigureAwait(false))
-                {
-                    this._player.Logger.LogError("Failed to restore item {item} from backup inventory of player {player}.", item, this._player.Name);
-                }
-            }
-            catch (Exception ex)
-            {
-                this._player.Logger.LogError(ex, "Error restoring item {item} from backup inventory of player {player}.", item, this._player.Name);
-            }
-        }
+        await backupInventory.RestoreToAsync(inventory, this._player.Logger).ConfigureAwait(false);
 
         // Only the zen of the trade window goes back. Restoring the zen of the backup instead would
         // revert every other change of the balance since the backup was created.
-        inventory.ItemStorage.Money = BaseTradeAction.MoneyAfterReturn(inventory.ItemStorage.Money, this._player.TradingMoney);
+        inventory.ReturnTradedZen(this._player.TradingMoney);
         this._player.TradingMoney = 0;
         this.BackupInventory = null;
         this.TemporaryStorage = null;

@@ -1,0 +1,101 @@
+.trend-chart {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 0.5rem;
+    padding-top: 0.5rem;
+}
+
+.trend-axis {
+    position: relative;
+    min-width: 5.5rem;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--bs-secondary-color);
+}
+
+.trend-axis span {
+    position: absolute;
+    right: 0;
+    white-space: nowrap;
+    transform: translateY(-50%);
+}
+
+.trend-plot {
+    position: relative;
+    height: 14rem;
+}
+
+.trend-plot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.trend-grid {
+    stroke: var(--bs-border-color);
+    stroke-width: 1;
+}
+
+.trend-line {
+    fill: none;
+    stroke: var(--bs-primary);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.trend-hit {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+}
+
+.trend-marker {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    border-left: 1px solid var(--bs-secondary-color);
+    visibility: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.trend-hit:hover .trend-marker {
+    visibility: visible;
+}
+
+.trend-dot {
+    position: absolute;
+    left: -0.5px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--bs-body-bg);
+    border-radius: 50%;
+    background: var(--bs-primary);
+    transform: translate(-50%, -50%);
+}
+
+.trend-tooltip {
+    position: absolute;
+    top: 0.25rem;
+    left: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.25rem;
+    background: var(--bs-body-bg);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.trend-tooltip-left {
+    right: 0.75rem;
+    left: auto;
+}
+
+.trend-dates {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.25rem;
+}

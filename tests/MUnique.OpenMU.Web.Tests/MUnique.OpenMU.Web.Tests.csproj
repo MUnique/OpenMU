@@ -21,6 +21,7 @@
     <Compile Include="..\..\src\SharedAssemblyInfo.cs" Link="Properties\SharedAssemblyInfo.cs" />
     <Compile Include="..\..\src\SharedGlobalUsings.cs" Link="SharedGlobalUsings.cs" />
     <Compile Include="..\SharedTestUsings.cs" Link="SharedTestUsings.cs" />
+    <Compile Include="..\PostgreSqlTestDatabase.cs" Link="PostgreSqlTestDatabase.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -51,6 +52,8 @@
     <ProjectReference Include="..\..\src\DataModel\MUnique.OpenMU.DataModel.csproj" />
     <ProjectReference Include="..\..\src\Interfaces\MUnique.OpenMU.Interfaces.csproj" />
     <ProjectReference Include="..\..\src\GameLogic\MUnique.OpenMU.GameLogic.csproj" />
+    <ProjectReference Include="..\..\src\GuildServer\MUnique.OpenMU.GuildServer.csproj" />
+    <ProjectReference Include="..\..\src\LoginServer\MUnique.OpenMU.LoginServer.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="Mcp/tools.json" CopyToOutputDirectory="PreserveNewest" />

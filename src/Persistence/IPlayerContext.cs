@@ -35,6 +35,28 @@ public interface IPlayerContext : IContext
     ValueTask<bool> CanSaveLetterAsync(LetterHeader letterHeader, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Sets the receiver of a new letter by the identifier of the character, so that it arrives even if the character was renamed.
+    /// </summary>
+    /// <param name="letterHeader">The letter header.</param>
+    /// <param name="characterId">The persistent character identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><c>true</c>, if the character exists; otherwise, <c>false</c>.</returns>
+    ValueTask<bool> TrySetLetterReceiverAsync(LetterHeader letterHeader, Guid characterId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Deletes a saved character with its letters, unless something waits in its inbox.
+    /// Nothing can be added to the inbox between the check and the deletion.
+    /// </summary>
+    /// <remarks>
+    /// Call it on a new context, which isn't used for anything else: after a failure, the character is still saved, but not
+    /// usable in this context anymore.
+    /// </remarks>
+    /// <param name="characterId">The persistent character identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns><c>true</c>, if the character was deleted; <c>false</c>, if something waits in its inbox, so nothing was changed.</returns>
+    ValueTask<bool> TryDeleteCharacterAsync(Guid characterId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Authenticates the account by login name and password, returning minimal account state.
     /// This is a lightweight alternative to <see cref="GetAccountByLoginNameAsync(string, string, CancellationToken)"/>
     /// that avoids loading the full account data.
@@ -46,6 +68,23 @@ public interface IPlayerContext : IContext
     /// The <see cref="AccountState"/> if credentials are valid; otherwise, null.
     /// </returns>
     ValueTask<AccountState?> AuthenticateAsync(string loginName, string password, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the UTC time until which an account is temporarily banned, without loading the account.
+    /// </summary>
+    /// <param name="loginName">The login name.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The end of the ban; or <c>null</c>, if the account has no ban which ends on its own.</returns>
+    ValueTask<DateTime?> GetAccountBanUntilAsync(string loginName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the banned accounts: first the temporary bans, ordered by their end, and then the permanent bans.
+    /// </summary>
+    /// <param name="offset">The number of accounts to skip.</param>
+    /// <param name="limit">The maximum number of accounts.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The account objects without dependent data, and the total count.</returns>
+    ValueTask<(IReadOnlyList<Account> Accounts, int Total)> GetBannedAccountsAsync(int offset, int limit, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets the account by login name if the password is correct.
@@ -159,6 +198,30 @@ public interface IPlayerContext : IContext
     ValueTask<IReadOnlyList<CashShopStorageItem>> GetCashShopStorageItemsAsync(
         Guid accountId,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the entries of the inbox of a character which aren't completely claimed yet, with their items, ordered by their number.
+    /// </summary>
+    /// <param name="characterId">The persistent character identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The unclaimed entries of the inbox.</returns>
+    ValueTask<IReadOnlyList<InboxEntry>> GetUnclaimedInboxEntriesAsync(Guid characterId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the number of the inbox entry with the given reference, no matter if it's claimed.
+    /// </summary>
+    /// <param name="reference">The unique reference of the sender.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The number of the entry in the inbox of its character; <c>null</c>, if there is none.</returns>
+    ValueTask<int?> GetInboxEntryNumberAsync(string reference, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the number for the next entry of the inbox of a character. The numbers of claimed entries aren't used again.
+    /// </summary>
+    /// <param name="characterId">The persistent character identifier.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The next number.</returns>
+    ValueTask<int> GetNextInboxNumberAsync(Guid characterId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Gets the grants of cash shop coins to an account which are not applied yet, ordered by the time they were granted.
@@ -294,6 +357,20 @@ public interface IPlayerContext : IContext
     /// <returns>The identifiers of the accounts by the names of the existing characters.</returns>
     ValueTask<IReadOnlyDictionary<string, Guid>> GetAccountIdsByCharacterNamesAsync(
         IReadOnlyCollection<string> characterNames,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Finds characters and accounts by their names without loading the accounts. The case of the names is ignored, so
+    /// that several results are possible for one name. Bots and templates are left out.
+    /// </summary>
+    /// <param name="names">The names.</param>
+    /// <param name="areLoginNames">If set to <c>true</c>, the names are login names, and all characters of these accounts are returned;
+    /// an account without characters is returned as well. Otherwise, they are names of characters.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The found characters.</returns>
+    ValueTask<IReadOnlyList<AccountCharacter>> FindAccountCharactersAsync(
+        IReadOnlyCollection<string> names,
+        bool areLoginNames,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -452,4 +529,11 @@ public interface IPlayerContext : IContext
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The character; or <see langword="null"/>, if it doesn't exist or can't be ranked.</returns>
     ValueTask<Character?> GetRankedCharacterAsync(string characterName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Gets the identifiers of the drop item groups which are assigned to at least one character.
+    /// </summary>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <returns>The identifiers.</returns>
+    ValueTask<IReadOnlyCollection<Guid>> GetDropItemGroupIdsOfCharactersAsync(CancellationToken cancellationToken = default);
 }

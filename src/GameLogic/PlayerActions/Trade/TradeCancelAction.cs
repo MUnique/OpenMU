@@ -9,7 +9,7 @@ using MUnique.OpenMU.GameLogic.Views.Trade;
 /// <summary>
 /// Action to cancel the trade.
 /// </summary>
-public class TradeCancelAction : BaseTradeAction
+public class TradeCancelAction
 {
     /// <summary>
     /// Cancels the trade.
@@ -18,17 +18,24 @@ public class TradeCancelAction : BaseTradeAction
     public async ValueTask CancelTradeAsync(ITrader trader)
     {
         using var loggerScope = (trader as Player)?.Logger.BeginScope(this.GetType());
-        var tradingPartner = trader.TradingPartner;
-        if (tradingPartner != null)
+        if (trader.TradeSession is not { } session)
         {
-            await base.CancelTradeAsync(tradingPartner).ConfigureAwait(false);
-            await base.CancelTradeAsync(trader).ConfigureAwait(false);
-            await trader.InvokeViewPlugInAsync<ITradeFinishedPlugIn>(p => p.TradeFinishedAsync(TradeResult.Cancelled)).ConfigureAwait(false);
-            await tradingPartner.InvokeViewPlugInAsync<ITradeFinishedPlugIn>(p => p.TradeFinishedAsync(TradeResult.Cancelled)).ConfigureAwait(false);
+            trader.Logger.LogWarning("Trader {trader} invoked CancelTrade, but it probably wasn't in a trade.", trader.Name);
+            return;
         }
-        else
+
+        var tradingPartner = session.GetPartner(trader);
+        if (!await session.TryCancelAsync().ConfigureAwait(false))
         {
-            trader.Logger.LogWarning($"Trader {trader?.Name} invoked CancelTrade, but it probably wasn't in a trade (TradingPartner = null).");
+            // The trade already ended, e.g. because it was finished or cancelled by the partner.
+            // Announcing an end which this call didn't cause would cancel a successor trade.
+            return;
+        }
+
+        await trader.InvokeViewPlugInAsync<ITradeFinishedPlugIn>(p => p.TradeFinishedAsync(TradeResult.Cancelled)).ConfigureAwait(false);
+        if (tradingPartner is not null)
+        {
+            await tradingPartner.InvokeViewPlugInAsync<ITradeFinishedPlugIn>(p => p.TradeFinishedAsync(TradeResult.Cancelled)).ConfigureAwait(false);
         }
     }
 }

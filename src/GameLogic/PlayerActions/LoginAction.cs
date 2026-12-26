@@ -93,6 +93,12 @@ public class LoginAction
             return reservation;
         }
 
+        if (gameServerContext.AreLoginsPaused)
+        {
+            player.Logger.LogInformation("Login of [{Username}] refused, because new logins are paused.", username);
+            return null;
+        }
+
         player.Logger.LogInformation(
             "Login of [{Username}] refused, because the game server is full: {OccupiedPlaces} of {MaximumPlayers} players are logged in or logging in.",
             username,
@@ -129,7 +135,7 @@ public class LoginAction
     /// </summary>
     private async ValueTask LoginAuthenticatedAsync(Player player, string username, AccountState state)
     {
-        if (!await this.ValidateAccountStateAsync(player, state).ConfigureAwait(false))
+        if (!await this.ValidateAccountStateAsync(player, username, state).ConfigureAwait(false))
         {
             return;
         }
@@ -197,7 +203,7 @@ public class LoginAction
         }
     }
 
-    private async ValueTask<bool> ValidateAccountStateAsync(Player player, AccountState state)
+    private async ValueTask<bool> ValidateAccountStateAsync(Player player, string username, AccountState state)
     {
         if (state == AccountState.Banned)
         {
@@ -207,6 +213,13 @@ public class LoginAction
 
         if (state == AccountState.TemporarilyBanned)
         {
+            var banUntil = await player.PersistenceContext.GetAccountBanUntilAsync(username).ConfigureAwait(false);
+            if (AccountBan.IsExpired(state, banUntil, DateTime.UtcNow))
+            {
+                // The ban gets cleared after the account is loaded.
+                return true;
+            }
+
             await player.InvokeViewPlugInAsync<IShowLoginResultPlugIn>(p => p.ShowLoginResultAsync(LoginResult.TemporaryBlocked)).ConfigureAwait(false);
             return false;
         }
@@ -424,6 +437,11 @@ public class LoginAction
 
     private async ValueTask FinishLoginAsync(Player player, string username, Account account)
     {
+        if (AccountBan.TryClearExpired(account, DateTime.UtcNow))
+        {
+            player.Logger.LogInformation("The temporary ban of account [{Username}] is over.", username);
+        }
+
         await player.SetAccountAsync(account).ConfigureAwait(false);
         player.Logger.LogDebug("Login successful, username: [{Username}].", username);
 

@@ -1,5 +1,30 @@
 [
   {
+    "Name": "accounts_banned",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "description": "Number of rows to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum rows (1 to 100).",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
     "Name": "accounts_get",
     "InputSchema": {
       "type": "object",
@@ -79,6 +104,82 @@
           "default": 0
         }
       }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "channel_get",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "serverId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "characters_ancient_sets",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of sets to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Page size.",
+          "type": "integer",
+          "default": 20
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "characters_details",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "characterName"
+      ]
     },
     "Annotations": {
       "title": null,
@@ -378,6 +479,128 @@
     }
   },
   {
+    "Name": "economy_census",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "refresh": {
+          "description": "Count again, which reads all items, unless the last count is less than five minutes old. Otherwise, a count of the last hour is returned, see countedAt.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "economy_duplicates",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "minimumOptions": {
+          "description": "Least number of options of identical items, 1-10.",
+          "type": "integer",
+          "default": 4
+        },
+        "offset": {
+          "description": "Number of groups of identical items to skip. Only the first 500 are available.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum groups, 1-100. Fewer are returned when they have many items, so continue with nextOffset until it is null.",
+          "type": "integer",
+          "default": 20
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "economy_item_holders",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "Item group.",
+          "type": "integer"
+        },
+        "number": {
+          "description": "Item number.",
+          "type": "integer"
+        },
+        "minimumLevel": {
+          "description": "Lowest item level.",
+          "type": "integer",
+          "default": 0
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "group",
+        "number"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "economy_trend",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "days": {
+          "description": "Number of days, 1-366.",
+          "type": "integer",
+          "default": 30
+        },
+        "offset": {
+          "description": "Number of samples to skip, starting with the oldest one.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum samples, 1-100.",
+          "type": "integer",
+          "default": 100
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
     "Name": "effect_times_list",
     "InputSchema": {
       "type": "object",
@@ -488,6 +711,70 @@
     }
   },
   {
+    "Name": "item_sources",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "Item group.",
+          "type": "integer"
+        },
+        "number": {
+          "description": "Item number.",
+          "type": "integer"
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "group",
+        "number"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "items_options",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "Item group.",
+          "type": "integer"
+        },
+        "number": {
+          "description": "Item number.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "group",
+        "number"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
     "Name": "minigames_leaderboard",
     "InputSchema": {
       "type": "object",
@@ -513,6 +800,14 @@
         },
         "days": {
           "description": "Optional number of past days (1 to 3650) of which finished games are counted; empty for all time.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null
+        },
+        "level": {
+          "description": "Optional level of the mini game; empty to combine all levels.",
           "type": [
             "integer",
             "null"
@@ -703,6 +998,44 @@
     }
   },
   {
+    "Name": "recipes_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "Optional part of the name of the recipe or NPC.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "targetPercent": {
+          "description": "Probability in percent with which attemptsForTarget succeed at least once, 1-99.",
+          "type": "integer",
+          "default": 90
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
     "Name": "server_overview",
     "InputSchema": {
       "type": "object",
@@ -737,6 +1070,70 @@
     }
   },
   {
+    "Name": "source_items",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "Source key from sources_search or item_sources.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "key"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "sources_search",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "Part of the name of the source or its map.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "query"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
     "Name": "spawns_list",
     "InputSchema": {
       "type": "object",
@@ -759,6 +1156,31 @@
       "required": [
         "mapNumber"
       ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "warps_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      }
     },
     "Annotations": {
       "title": null,

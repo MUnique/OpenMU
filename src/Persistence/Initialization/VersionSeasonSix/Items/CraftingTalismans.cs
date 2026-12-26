@@ -53,17 +53,17 @@ internal class CraftingTalismans : InitializerBase
     /// The numbers of the craftings of the chaos machine which accept the Talisman of Luck: the item upgrades
     /// from +10 to +15, the fruits, the wings and capes, the Fenrir stages, the shield potions and the 3rd wings.
     /// </summary>
-    private static readonly byte[] ChaosMachineLuckCraftings = [3, 4, 22, 23, 49, 50, 6, 7, 11, 24, 25, 26, 27, 30, 31, 32, 38, 39];
+    private static readonly short[] ChaosMachineLuckCraftings = [3, 4, 22, 23, 49, 50, 6, 7, 11, 24, 25, 26, 27, 30, 31, 32, 38, 39];
 
     /// <summary>
     /// The numbers of the craftings of the pet trainer which accept the Talisman of Luck: the Dark Horse and the Dark Raven.
     /// </summary>
-    private static readonly byte[] PetTrainerLuckCraftings = [13, 14];
+    private static readonly short[] PetTrainerLuckCraftings = [13, 14];
 
     /// <summary>
     /// The numbers of the craftings of the chaos machine which accept the Talisman of Chaos Assembly: the item upgrades from +10 to +15.
     /// </summary>
-    private static readonly byte[] ChaosAssemblyCraftings = [3, 4, 22, 23, 49, 50];
+    private static readonly short[] ChaosAssemblyCraftings = [3, 4, 22, 23, 49, 50];
 
     /// <summary>
     /// Initializes a new instance of the <see cref="CraftingTalismans"/> class.
@@ -104,7 +104,7 @@ internal class CraftingTalismans : InitializerBase
         return [talismanOfLuck, talismanOfChaosAssembly];
     }
 
-    private IEnumerable<SimpleCraftingSettings> GetCraftings(NpcWindow npcWindow, byte[] numbers)
+    private IEnumerable<SimpleCraftingSettings> GetCraftings(NpcWindow npcWindow, short[] numbers)
     {
         return this.GameConfiguration.Monsters
             .Where(monster => monster.NpcWindow == npcWindow)

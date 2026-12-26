@@ -75,9 +75,25 @@ public class DeleteCharacterAction
             return CharacterDeleteResult.Unsuccessful;
         }
 
+        try
+        {
+            // It has its own context, so that a failure doesn't leave a pending deletion for the next save of the player.
+            using var context = player.GameContext.PersistenceContextProvider.CreateNewPlayerContext(player.GameContext.Configuration);
+            if (!await context.TryDeleteCharacterAsync(character.Id).ConfigureAwait(false))
+            {
+                await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.CantDeleteCharacterWithInboxEntries)).ConfigureAwait(false);
+                return CharacterDeleteResult.Unsuccessful;
+            }
+        }
+        catch (Exception ex)
+        {
+            player.Logger.LogError(ex, "Couldn't delete the character {Character}.", character);
+            return CharacterDeleteResult.Unsuccessful;
+        }
+
+        player.PersistenceContext.Detach(character);
         player.Account.Characters.Remove(character);
         player.GameContext.PlugInManager.GetPlugInPoint<ICharacterDeletedPlugIn>()?.CharacterDeleted(player, character);
-        await player.PersistenceContext.DeleteAsync(character).ConfigureAwait(false);
         return CharacterDeleteResult.Successful;
     }
 }

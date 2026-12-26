@@ -17,10 +17,11 @@ using MUnique.OpenMU.PlugIns;
 /// <param name="persistence">The persistence provider.</param>
 /// <param name="configurations">The active configuration source.</param>
 /// <param name="plugins">The installed plugin catalog.</param>
+/// <param name="dataService">The service which installs the data of data-owning plugins.</param>
 /// <param name="executor">The audit executor.</param>
 /// <param name="confirmations">The confirmation coordinator.</param>
 /// <param name="settings">The write policy.</param>
-public sealed class PluginWriteOperations(IPersistenceContextProvider persistence, IDataSource<GameConfiguration> configurations, PlugInManager plugins, AdminOperationExecutor executor, AdminChangeConfirmation confirmations, AdminWriteSettings settings)
+public sealed class PluginWriteOperations(IPersistenceContextProvider persistence, IDataSource<GameConfiguration> configurations, PlugInManager plugins, PlugInDataService dataService, AdminOperationExecutor executor, AdminChangeConfirmation confirmations, AdminWriteSettings settings)
 {
     /// <summary>Previews or changes an installed plugin's active state.</summary>
     /// <param name="pluginId">The plugin type identifier from plugins_list.</param>
@@ -223,6 +224,11 @@ public sealed class PluginWriteOperations(IPersistenceContextProvider persistenc
                 else
                 {
                     item.CustomConfiguration = newJson;
+                }
+
+                if (active == true && dataService.HasDataSource(pluginId))
+                {
+                    await dataService.InstallInContextAsync(context, config, pluginId, cancellationToken).ConfigureAwait(false);
                 }
 
                 await AdminChangeExecution.SaveAsync(context, cancellationToken).ConfigureAwait(false);

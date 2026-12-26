@@ -7,6 +7,7 @@
 namespace MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
 
 using System.Runtime.InteropServices;
+using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
 
@@ -16,7 +17,7 @@ using MUnique.OpenMU.PlugIns;
 [Guid("E95A0292-B3B4-4E8C-AC5A-7F3DB4F01A37")]
 [PlugIn]
 [Display(Name = nameof(PlugInResources.BlessJewelConsumeHandlerPlugIn_Name), Description = nameof(PlugInResources.BlessJewelConsumeHandlerPlugIn_Description), ResourceType = typeof(PlugInResources))]
-public class BlessJewelConsumeHandlerPlugIn : UpgradeItemLevelJewelConsumeHandlerPlugIn<BlessJewelConsumeHandlerPlugInConfiguration>
+public class BlessJewelConsumeHandlerPlugIn : UpgradeItemLevelJewelConsumeHandlerPlugIn<BlessJewelConsumeHandlerPlugInConfiguration>, IPlugInConfigurationDefaultsProvider
 {
     /// <inheritdoc />
     public override ItemIdentifier Key => ItemConstants.JewelOfBless;
@@ -32,6 +33,18 @@ public class BlessJewelConsumeHandlerPlugIn : UpgradeItemLevelJewelConsumeHandle
             SuccessRateBonusWithLuckPercentage = 0,
             ResetToLevel0WhenFailMinLevel = 0,
         };
+    }
+
+    /// <inheritdoc />
+    public object CreateDefaultConfiguration(GameConfiguration configuration)
+    {
+        var result = (BlessJewelConsumeHandlerPlugInConfiguration)this.CreateDefaultConfig();
+        if (configuration.Items.FirstOrDefault(item => item is { Group: 13, Number: 37 }) is { } fenrir)
+        {
+            result.RepairTargetItems.Add(fenrir);
+        }
+
+        return result;
     }
 
     /// <inheritdoc/>

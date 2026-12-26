@@ -71,9 +71,36 @@ absent from **Audit history** and survive only as long as the logs do. Neither
 exception applies to MCP or API requests.
 
 Use HTTPS for remote clients. Direct HTTP requests are accepted only from the
-loopback interface. The host rejects remote HTTP before authentication; this
-cannot protect a key already sent over an unencrypted connection. Always use an
-HTTPS URL in the agent.
+loopback interface (and from networks you trust explicitly, see below). The
+host rejects remote HTTP before authentication; this cannot protect a key
+already sent over an unencrypted connection. Always use an HTTPS URL in the
+agent.
+
+### Plain HTTP from a container network
+
+Inside a container, a request through a published port or an SSH tunnel doesn't
+come from loopback, but from the gateway of the container network (e.g.
+`172.17.0.1` for Docker's default bridge), so it is rejected with HTTP 403. If
+you only reach the endpoint from the host itself, e.g. through an SSH tunnel,
+you can trust that network for plain HTTP:
+
+```json
+{
+  "AdminPanel": {
+    "Mcp": {
+      "TrustedNetworks": [ "172.16.0.0/12" ]
+    }
+  }
+}
+```
+
+…or, as an environment variable,
+`AdminPanel__Mcp__TrustedNetworks__0=172.16.0.0/12`.
+The list is empty by default, and an entry which isn't in CIDR notation stops
+the start. Every client within these networks may send requests over plain HTTP,
+where the API key isn't encrypted. So only trust networks whose traffic stays on
+the host or in a network you control, and keep the published port bound to
+loopback. For anything else, use HTTPS.
 
 ### HTTPS behind the shipped nginx proxy
 
@@ -182,22 +209,125 @@ file:
 ```
 
 For clients which only support local stdio servers, a generic remote MCP bridge
-can connect to this HTTP endpoint. OAuth login and hosted connectors requiring
-OAuth are planned for a later phase; an API key is required today.
+can connect to this HTTP endpoint. Hosted agents, which can't keep an API key
+in a local configuration, connect [with OAuth](#hosted-agents-with-oauth).
+
+## Hosted agents with OAuth
+
+Hosted agents, like the connectors of claude.ai, only take the URL of the MCP
+endpoint. You log in to the admin panel and allow the agent to act on your
+behalf. The agent never sees your password, and everything it does appears in
+the audit history with the agent's and your name, e.g. `Claude (alice)`.
+
+OAuth is off by default. Enable it and name the hosts of the agents you trust:
+
+```json
+{
+  "AdminPanel": {
+    "Mcp": {
+      "Enabled": true,
+      "OAuth": {
+        "Enabled": true,
+        "TrustedClientHosts": [ "claude.ai" ],
+        "RequireTwoFactor": true,
+        "AccessTokenLifetime": "01:00:00",
+        "RefreshTokenLifetime": "14.00:00:00",
+        "MaximumGrantLifetime": "90.00:00:00"
+      }
+    }
+  }
+}
+```
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `Enabled` | `false` | Turns the authorization server on. It needs `Mcp:Enabled`, too. |
+| `TrustedClientHosts` | empty | The hosts of the agents which may connect. An agent of another host is refused before anybody logs in. |
+| `RequireTwoFactor` | `true` | Only users with [two-factor authentication](authentication.md#two-factor-authentication) can connect an agent, and a connection stops working when the user turns it off. |
+| `AccessTokenLifetime` | 1 hour | How long an access token is valid. |
+| `RefreshTokenLifetime` | 14 days | How long an agent may be unused before you have to connect it again. Each refresh issues a new refresh token. |
+| `MaximumGrantLifetime` | 90 days | After this time, you have to connect the agent again, even if it was used all the time. |
+
+In a container deployment, the same settings are environment variables, e.g.
+`AdminPanel__Mcp__OAuth__Enabled=true` and
+`AdminPanel__Mcp__OAuth__TrustedClientHosts__0=claude.ai`.
+
+The endpoints of the authorization server follow the same transport rule as
+`/mcp`: HTTPS, or a local connection over HTTP. Configure the
+[forwarded headers](#https-behind-the-shipped-nginx-proxy) when the admin host
+is behind a TLS proxy, so it knows the public `https` address. The tokens are
+protected with the same key ring as the login cookies, so keep that key ring
+[persistent](authentication.md#keeping-the-sessions-alive-across-restarts) —
+otherwise every agent has to be connected again after a restart.
+
+### Connect an agent
+
+1. Add a custom connector in the agent, with the URL of the MCP endpoint, e.g.
+   `https://admin.example.com/mcp` (or `https://example.com/admin/mcp` in the
+   distributed deployment). Leave the client id and secret empty.
+2. The agent opens the login page of the admin panel. Log in, if you aren't yet.
+3. The admin panel shows which agent asks for access, by its name and the host
+   of its client id, and where it sends you back afterwards. Only allow it if
+   you just started the connection yourself.
+4. Choose the role of the agent. It can't be higher than your own, and
+   **Viewer** is preselected. Optionally, restrict it to some
+   [tools](#restrict-an-agent-to-selected-tools).
+5. Click **Allow**.
+
+The bootstrap user can't connect agents; use a user which is managed in the
+panel.
+
+### See and revoke connections
+
+**Agent connections** lists the agents which are connected with your account —
+in the navigation for administrators, and on the **Account security** page for
+everybody. Administrators see the connections of all users. **Revoke** stops
+the agent on its next request.
+
+A connection also ends when:
+
+* the user is disabled or deleted, or changes the password,
+* the user turns off two-factor authentication while `RequireTwoFactor` is on,
+* the user loses all roles of the grant. When the user gets a lower role, the
+  agent gets the lower role, too, on its next request,
+* the agent wasn't used for the `RefreshTokenLifetime`, or the
+  `MaximumGrantLifetime` is over,
+* the host of the agent is removed from `TrustedClientHosts` — it then can't
+  refresh its token anymore.
+
+### How it works
+
+The admin panel is an OAuth 2.1 authorization server for its own MCP endpoint,
+as the MCP authorization specification describes it:
+
+* An unauthenticated request to `/mcp` gets a `401` with the address of the
+  protected resource metadata (`/.well-known/oauth-protected-resource/mcp`),
+  which names the admin panel as the authorization server.
+* The server metadata is available at `/.well-known/oauth-authorization-server`
+  and `/.well-known/openid-configuration`, relative to the base path of the
+  admin panel.
+* Agents identify themselves with a
+  [client id metadata document](https://datatracker.ietf.org/doc/draft-ietf-oauth-client-id-metadata-document/):
+  their client id is the https URL of a JSON document with their name and
+  redirect URIs. The admin panel fetches it only from trusted hosts, without
+  following redirects, and never from private or local IP addresses. There is no
+  dynamic client registration.
+* Only the authorization code flow with PKCE (`S256`) and refresh tokens are
+  supported. The tokens are only valid for the MCP endpoint of this admin panel.
 
 ## Available tools
 
 | Area | Tools |
 | --- | --- |
-| Server | `server_overview`, `server_statistics`, `diagnostics_check`, `server_start`, `server_stop`, `server_send_message` |
-| Accounts and characters | `accounts_search`, `accounts_get`, `characters_get`, `accounts_create`, `accounts_set_state`, `accounts_reset_password` |
+| Server | `server_overview`, `server_statistics`, `diagnostics_check`, `channel_get`, `server_start`, `server_stop`, `server_send_message` |
+| Accounts and characters | `accounts_search`, `accounts_get`, `accounts_banned`, `characters_get`, `characters_details`, `characters_ancient_sets`, `items_options`, `accounts_create`, `accounts_ban`, `accounts_unban`, `accounts_set_state`, `accounts_reset_password` |
 | Online players | `players_list`, `players_disconnect`, `players_ban` |
 | Guilds | `guilds_search`, `guilds_get` |
 | Mini games | `minigames_leaderboard` |
 | Castle siege | `castle_siege_get`, `castle_siege_set_state`, `castle_siege_set_owner`, `castle_siege_reset_cycle`, `castle_siege_set_taxes`, `castle_siege_clear_tribute`, `castle_siege_remove_registration` |
 | Cash shop | `cashshop_get_balance`, `cashshop_grant` |
 | Logs | `logs_search`, `logs_get_level`, `logs_set_level` |
-| Audit | `audit_list` |
+| Audit | `audit_list`, `audit_close` |
 | Plugins | `plugins_list` |
 | Configuration | `config_types`, `config_describe`, `config_search`, `config_query`, `config_get` |
 
@@ -258,15 +388,21 @@ Entries contain the stable caller ID, display name, front end (`mcp`, `panel`,
 Password and credential fields are excluded. A `Pending` outcome means the
 process stopped or its completion update failed: inspect current state before
 retrying. The game action and audit completion are separate operations.
+Then close the entry with a note about what you found, on the page or with
+`audit_close`. It's refused within five minutes after the operation started.
 
 Server identifiers are scoped by server type. Select both from `server_overview`
 for `server_start` and `server_stop`. Remote listener commands may complete
-asynchronously; poll the overview for the resulting state. A broadcast is capped
+asynchronously; poll the overview for the resulting state. `server_stop` refuses
+to stop a game server while somebody is online; use `channel_stop` to review and
+approve that. A broadcast is capped
 by `MaxBulkSize` (default 100 targets).
 
-`players_disconnect` takes an account login name. `players_ban` takes a live
-character name and a reason, and routes to its owning game server. Use
-`accounts_set_state` for offline accounts. State changes and password resets
+`players_disconnect` takes an account login name. `accounts_ban` takes a login
+name and `players_ban` a character name. Both need a reason, disconnect the
+player if necessary, and take an optional `until`, after which the ban ends on
+its own; without it, the ban is permanent. `accounts_banned` lists the bans with
+their reason, end and issuer. Unbanning, state changes and password resets
 refuse online accounts. Changes involving spectator or game master accounts
 require Administrator, including password resets. New accounts use the same
 validation as the public registration API and always start in the normal state.
@@ -321,8 +457,10 @@ expose host details. A missing kind is not evidence that retrying is safe.
 
 Configuration tools require Administrator and explicitly enabled MCP writes.
 The read-only catalog also includes `rates_get`, `drops_explain`,
-`spawns_list`, `content_list` and `effect_times_list`. Every configuration
-write and offline character write uses two calls:
+`spawns_list`, `content_list`, `effect_times_list`, `item_sources`,
+`economy_census`, `economy_trend`, `economy_item_holders`, `economy_duplicates`,
+`sources_search`, `source_items`, `recipes_list` and `warps_list`. Every
+configuration write and offline character write uses two calls:
 
 1. Call the tool with its proposed arguments and `apply: false` (the default).
    Inspect `change`, `affectedObjects`, and the restart guidance.
@@ -360,8 +498,20 @@ it does not restart servers automatically.
 | `effect_times_list`, `effect_times_set` | Inspect/switch which magic effects send their remaining time to the client |
 | `rates_get`, `rates_set` | Inspect/set experience and money rates |
 | `drops_explain`, `drops_update` | Inspect groups/change chances or add items |
-| `spawns_list`, `spawns_update` | Inspect/change monster spawn rectangles |
-| `characters_update`, `characters_add_item` | Edit characters/add items |
+| `economy_census`, `economy_trend`, `economy_item_holders`, `economy_duplicates` | Read the [economy reports](economy.md): zen and jewels (counted within the last hour, or again with `refresh`), who has an item, possible duplicates |
+| `item_sources`, `sources_search`, `source_items` | Find [where an item comes from](item-drops.md#item-sources), and what a source provides, with real chances |
+| `spawns_list`, `spawns_update` | Inspect/change monster spawn rectangles; areas where nothing can spawn are refused |
+| `recipes_list`, `recipes_update` | Inspect/change the price and success rate of [crafting recipes](game-configuration.md#crafting-recipes) |
+| `warps_list`, `warps_update` | Inspect/change the price and required level of warps |
+| `characters_update` | Change the level, points, stats, money and position of a character |
+| `characters_add_item`, `characters_add_items`, `characters_update_item` | Add one or several items, change the options of an item |
+| `characters_move`, `characters_rescue`, `characters_rename` | Move a character to a tile or a safe zone, rename it |
+| `channel_pause_logins`, `channel_stop`, `channel_restart`, `channel_reload_configuration`, `channel_reload_drops` | [Maintain a single game server](servers.md#maintaining-a-single-game-server) |
+| `guilds_set_notice`, `guilds_add_member`, `guilds_remove_member`, `guilds_set_position`, `guilds_transfer_leadership` | Change the notice, members and leadership of a [guild](guilds.md) |
+| `guilds_join_alliance`, `guilds_leave_alliance`, `guilds_set_rivalry`, `guilds_disband` | Change alliances and rivalries, disband a guild (administrators only) |
+| `characters_reset_stats`, `characters_set_skill`, `characters_reset_master_skills` | Return stat points, learn/forget skills, reset the master skill tree |
+| `characters_set_quest_state`, `characters_evolve_class` | Change the state of a quest, evolve a character to its next class |
+| `compensation_campaigns`, `compensation_deliveries`, `compensation_send`, `compensation_resolve` | Send a gift to [many characters or accounts](compensation.md) at once (administrators only) |
 | `audit_revert` | Preview restoration of a successful configuration change |
 
 Use `config_describe` to find exact field names and the `writable` flag. A
@@ -392,7 +542,9 @@ multiplier. Master experience and money are global. Money changes require one
 existing global `MoneyAmountRate` attribute; conflicting or missing definitions
 must be repaired in the panel. Drop chances live in individual drop groups,
 rather than a single server rate. `drops_explain` reports candidate group
-chances and conditions, not final per-item probabilities.
+chances and conditions, not final per-item probabilities; use `item_sources` or
+`source_items` for these. The preview of `drops_update` lists the monsters, maps,
+quests and events which it affects.
 
 Deletion refuses objects which own children or remain referenced by other
 configuration objects, and refuses binary or other fields outside the safe
@@ -412,14 +564,20 @@ report `revertAvailable: false`; their original values are never recorded.
 
 Offline character tools require Operator; privileged accounts require
 Administrator. `characters_update` accepts `level`, `masterLevel`, `resets`,
-`strength`, `agility`, `vitality`, `energy`, `leadership`, `money`, `mapNumber`,
-`x`, and `y`. Level and master-level changes do not adjust experience or
-level-up points. Existing configured character attributes and limits are
-validated.
-`characters_add_item` creates one plain item, with its definition, level and a
-free rectangle in the base bag or vault. It does not add
-excellent/ancient/socket
-options or equip the item. Open an uninitialized bag/vault in game first.
+`levelUpPoints`, `masterLevelUpPoints`, `strength`, `agility`, `vitality`,
+`energy`, `leadership`, `money`, `mapNumber`, `x`, and `y`. Level and
+master-level changes do not adjust experience or level-up points. Existing
+configured character attributes and limits are validated. `characters_add_item`
+creates one plain item, with its definition, level and a free rectangle in the
+base bag or vault. It does not add excellent/ancient/socket options or equip the
+item. Open an uninitialized bag/vault in game first.
+
+`characters_add_items` adds several items, together or not at all, with their
+excellent, ancient, harmony and socket options. `items_options` returns the
+values which an item offers. `characters_details` returns the ids of the items,
+skills and quests which the other tools need. The [character
+page](accounts.md#character-page) of the admin panel offers the same tasks, with
+the same rules.
 
 Both preview and apply reserve the offline account at the login server and
 release it afterward. Real logins are refused during the reservation; online
@@ -452,11 +610,12 @@ channel. These reads require Viewer and never include IP addresses or secrets.
 A character at character selection or in a map transition may temporarily be
 unavailable; wait and refresh.
 
-Operator can use `players_teleport`, `players_give_item`, and `players_set_level`
-with writes enabled. They use the same preview/apply flow as offline character
-changes. Privileged accounts and GM characters require Administrator. Live
-changes run in the player's own persistence context, serialized with packet
-handlers and progress saves. They do not write a second offline copy.
+Operator can use `players_teleport`, `players_give_item`, `players_set_level`
+and `players_change_money` with writes enabled. They use the same preview/apply
+flow as offline character changes. Privileged accounts and GM characters require
+Administrator. Live changes run in the player's own persistence context,
+serialized with packet handlers and progress saves. They do not write a second
+offline copy.
 
 For example, preview a level change with:
 
@@ -472,11 +631,12 @@ refuses dead, teleporting or mini game participants. A cross-map teleport waits
 for the normal client map-load acknowledgment before the character is available
 again.
 
-`players_give_item` accepts an `item` object: `group`, `number`, `level`, `skill`,
-`luck`, `optionLevel`, `excellentOptions` (bit mask), `ancientSet`, and
-`ancientBonusLevel`. Options must exist in the item definition. One persistent
-item is inserted into a free rectangle in the live bag; a full inventory is
-refused. It neither equips the item nor drops it on the ground.
+`players_give_item` accepts an `item` object: `group`, `number`, `level`,
+`skill`, `luck`, `optionLevel`, `excellentOptions` (bit mask), `ancientSet`,
+`ancientBonusLevel`, `harmonyOption`, `harmonyLevel`, and `sockets`. Options
+must exist in the item definition. One persistent item is inserted into a free
+rectangle in the live bag; a full inventory is refused. It neither equips the
+item nor drops it on the ground.
 
 `events_schedule` reads periodic mini game schedules and live enabled/active
 state and active participant count for `serverId`. `events_start` takes that id
@@ -491,9 +651,10 @@ Disabled events are never force-started.
 
 In distributed deployments, each sidecar must use the unique app id
 `game-server-{GS_ID}`. The supplied Compose and Helm deployments configure this.
-The internal `/administration/*` routes also require the sidecar's
-`dapr-api-token` header. Configure the same `APP_API_TOKEN` on each game server
-and its sidecar; missing configuration disables these routes. Compose requires
+The internal `/administration/*` routes, and the `/guild-administration/*` routes
+of the central server, also require the sidecar's `dapr-api-token` header.
+Configure the same `APP_API_TOKEN` on each of these servers and its sidecar;
+missing configuration disables these routes. Compose requires
 `OPENMU_GAME_SERVER_APP_TOKEN` and binds game server HTTP ports to loopback.
 Helm creates a reusable random token Secret, or accepts `gameServer.appTokenSecret`
 with key `token`. Never put this token in agent prompts or client requests.
@@ -565,15 +726,14 @@ available during the upgrade.
 
 ## Checks before release
 
-Run the PostgreSQL regression in a separate test process before each release;
-it is marked `[Explicit]` and does not run in the default CI suite. Point
-`OPENMU_TEST_MCP_POSTGRES` at an **empty, disposable PostgreSQL database**.
-The test creates the OpenMU tables, so never use a game or admin database.
-After building in Release, run:
+The CI runs the PostgreSQL tests of the admin panel with every push. To run them
+locally, set `OPENMU_TEST_POSTGRES` to the connection string of a **disposable
+PostgreSQL server**, with a user which may create databases and roles. Each test
+class creates its own database and drops it afterwards. After building in
+Release, run:
 
 ```shell
-dotnet test tests/MUnique.OpenMU.Web.Tests -c Release -p:ci=true --no-build \
-  --filter FullyQualifiedName~ConfigurationPostgreSqlTests
+dotnet test tests/MUnique.OpenMU.Web.Tests -c Release -p:ci=true --no-build
 ```
 
 Verify the preview/apply flow with two agent clients. In the panel, also check

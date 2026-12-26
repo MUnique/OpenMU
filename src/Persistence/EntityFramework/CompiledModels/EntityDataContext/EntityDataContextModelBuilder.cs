@@ -12,7 +12,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
     public partial class EntityDataContextModel
     {
         private EntityDataContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("a0450a32-db2f-471c-bcbc-920afce3a880"), entityTypeCount: 135)
+            : base(skipDetectChanges: false, modelId: new Guid("ab589443-bdf8-4a1c-83dd-3d3521803dbc"), entityTypeCount: 138)
         {
         }
 
@@ -77,6 +77,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             var guild = GuildEntityType.Create(this);
             var guildChatBinding = GuildChatBindingEntityType.Create(this);
             var guildMember = GuildMemberEntityType.Create(this);
+            var inboxEntry = InboxEntryEntityType.Create(this);
             var increasableItemOption = IncreasableItemOptionEntityType.Create(this);
             var item = ItemEntityType.Create(this);
             var itemAppearance = ItemAppearanceEntityType.Create(this);
@@ -130,6 +131,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             var monsterDefinitionDropItemGroup = MonsterDefinitionDropItemGroupEntityType.Create(this);
             var monsterSpawnArea = MonsterSpawnAreaEntityType.Create(this);
             var plugInConfiguration = PlugInConfigurationEntityType.Create(this);
+            var plugInDataInstallation = PlugInDataInstallationEntityType.Create(this);
+            var plugInDataOwnership = PlugInDataOwnershipEntityType.Create(this);
             var powerUpDefinition = PowerUpDefinitionEntityType.Create(this);
             var powerUpDefinitionValue = PowerUpDefinitionValueEntityType.Create(this);
             var questDefinition = QuestDefinitionEntityType.Create(this);
@@ -266,6 +269,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             GuildChatBindingEntityType.CreateForeignKey1(guildChatBinding, guild);
             GuildMemberEntityType.CreateForeignKey1(guildMember, guild);
             GuildMemberEntityType.CreateForeignKey2(guildMember, character);
+            InboxEntryEntityType.CreateForeignKey1(inboxEntry, itemStorage);
+            InboxEntryEntityType.CreateForeignKey2(inboxEntry, character);
             IncreasableItemOptionEntityType.CreateForeignKey1(increasableItemOption, itemOptionDefinition);
             IncreasableItemOptionEntityType.CreateForeignKey2(increasableItemOption, itemOptionType);
             IncreasableItemOptionEntityType.CreateForeignKey3(increasableItemOption, powerUpDefinition);
@@ -398,6 +403,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             QuestRewardEntityType.CreateForeignKey4(questReward, skill);
             SimpleCraftingSettingsEntityType.CreateForeignKey1(simpleCraftingSettings, weightedValueTable);
             SimpleCraftingSettingsEntityType.CreateForeignKey2(simpleCraftingSettings, weightedValueTable);
+            SimpleCraftingSettingsEntityType.CreateForeignKey3(simpleCraftingSettings, weightedValueTable);
             SkillEntityType.CreateForeignKey1(skill, areaSkillSettings);
             SkillEntityType.CreateForeignKey2(skill, attributeDefinition);
             SkillEntityType.CreateForeignKey3(skill, skillExplosionSettings);
@@ -483,6 +489,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             GuildEntityType.CreateAnnotations(guild);
             GuildChatBindingEntityType.CreateAnnotations(guildChatBinding);
             GuildMemberEntityType.CreateAnnotations(guildMember);
+            InboxEntryEntityType.CreateAnnotations(inboxEntry);
             IncreasableItemOptionEntityType.CreateAnnotations(increasableItemOption);
             ItemEntityType.CreateAnnotations(item);
             ItemAppearanceEntityType.CreateAnnotations(itemAppearance);
@@ -536,6 +543,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             MonsterDefinitionDropItemGroupEntityType.CreateAnnotations(monsterDefinitionDropItemGroup);
             MonsterSpawnAreaEntityType.CreateAnnotations(monsterSpawnArea);
             PlugInConfigurationEntityType.CreateAnnotations(plugInConfiguration);
+            PlugInDataInstallationEntityType.CreateAnnotations(plugInDataInstallation);
+            PlugInDataOwnershipEntityType.CreateAnnotations(plugInDataOwnership);
             PowerUpDefinitionEntityType.CreateAnnotations(powerUpDefinition);
             PowerUpDefinitionValueEntityType.CreateAnnotations(powerUpDefinitionValue);
             QuestDefinitionEntityType.CreateAnnotations(questDefinition);

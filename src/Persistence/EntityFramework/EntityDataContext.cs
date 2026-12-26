@@ -130,6 +130,8 @@ public class EntityDataContext : ExtendedTypeContext
         });
         modelBuilder.Entity<ConfigurationUpdate>().Apply();
         modelBuilder.Entity<ConfigurationUpdateState>();
+        modelBuilder.Entity<PlugInDataInstallation>().Apply();
+        modelBuilder.Entity<PlugInDataOwnership>().Apply();
         modelBuilder.Entity<SystemConfiguration>();
 
         modelBuilder.Entity<PowerUpDefinitionValue>().Apply();
@@ -157,6 +159,7 @@ public class EntityDataContext : ExtendedTypeContext
         modelBuilder.Entity<GameMapDefinition>().Apply();
         modelBuilder.Entity<GensMember>().Apply();
         modelBuilder.Entity<GensAbuse>().Apply();
+        modelBuilder.Entity<InboxEntry>().Apply();
         modelBuilder.Entity<ItemCrafting>().Apply();
         modelBuilder.Entity<ItemDefinition>().Apply();
         modelBuilder.Entity<ItemLevelBonusTable>().Apply();

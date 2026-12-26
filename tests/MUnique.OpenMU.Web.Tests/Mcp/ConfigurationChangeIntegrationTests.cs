@@ -159,6 +159,41 @@ public sealed class ConfigurationChangeIntegrationTests
         Assert.That(restored.Description.Value, Is.EqualTo("Event drops||de=Ereignis"));
     }
 
+    /// <summary>A deleted object of a type with an owned object, which can't be patched, is restored.</summary>
+    [Test]
+    public async Task RevertsDeletionOfTypeWithOwnedObjectAsync()
+    {
+        var create = new Dictionary<string, object?> { ["parentType"] = "GameConfiguration", ["parentId"] = this._config.GetId(), ["collection"] = "Monsters", ["values"] = "{\"Number\":77}" };
+        Confirm(create, await this.CallAsync("config_create", create).ConfigureAwait(false));
+        var id = Guid.Parse((await this.CallAsync("config_create", create).ConfigureAwait(false))["change"]!["id"]!.GetValue<string>());
+        var delete = new Dictionary<string, object?> { ["parentType"] = "GameConfiguration", ["parentId"] = this._config.GetId(), ["collection"] = "Monsters", ["id"] = id };
+        Confirm(delete, await this.CallAsync("config_delete", delete).ConfigureAwait(false));
+        await this.CallAsync("config_delete", delete).ConfigureAwait(false);
+        var deletion = (await this._audit.ReadAsync(0, 100).ConfigureAwait(false)).Items.First(e => e.Operation == "config_delete");
+        Assert.That(deletion.ResultJson + deletion.ArgumentsJson, Does.Contain(nameof(MonsterDefinition.MerchantStore)));
+        var revert = new Dictionary<string, object?> { ["auditId"] = deletion.Id };
+        Confirm(revert, await this.CallAsync("audit_revert", revert).ConfigureAwait(false));
+        await this.CallAsync("audit_revert", revert).ConfigureAwait(false);
+        Assert.That(this._config.Monsters.Single(m => m.GetId() == id).Number, Is.EqualTo(77));
+    }
+
+    /// <summary>The fingerprint of a drop group doesn't change by the later added maximum level, so older entries can still be reverted.</summary>
+    [Test]
+    public async Task UnusedMaximumLevelIsNotPartOfFingerprintAsync()
+    {
+        using var context = this._persistence.CreateNewContext();
+        var group = context.CreateNew<DropItemGroup>();
+        group.Chance = 0.5;
+        this._config.DropItemGroups.Add(group);
+        var state = ConfigurationPatch.Snapshot(group, typeof(DropItemGroup));
+        Assert.That(state.Remove(nameof(DropItemGroup.MaximumItemLevel)), Is.True);
+        var expected = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(state.ToJsonString())));
+        var args = new Dictionary<string, object?> { ["type"] = nameof(DropItemGroup), ["id"] = group.GetId(), ["patch"] = "{\"Chance\":0.6}" };
+        Assert.That((await this.CallAsync("config_update", args).ConfigureAwait(false))["change"]!["beforeFingerprint"]!.GetValue<string>(), Is.EqualTo(expected));
+        group.MaximumItemLevel = 5;
+        Assert.That((await this.CallAsync("config_update", args).ConfigureAwait(false))["change"]!["beforeFingerprint"]!.GetValue<string>(), Is.Not.EqualTo(expected));
+    }
+
     /// <summary>Revert refuses an object edited again after the original change.</summary>
     [Test]
     public async Task RevertRefusesInterveningEditAsync()

@@ -20,6 +20,9 @@ public class RemoveJewelDropLevelGapPlugIn075 : RemoveJewelDropLevelGapPlugInBas
     public override string DataInitializationKey => Version075.DataInitialization.Id;
 
     /// <inheritdoc />
+    public override IEnumerable<UpdateDependency> DependsOn => [typeof(AddItemDropGroupForJewelsUpdate075).GUID];
+
+    /// <inheritdoc />
     protected override async ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
     {
         await base.ApplyAsync(context, gameConfiguration).ConfigureAwait(false);

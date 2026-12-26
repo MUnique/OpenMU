@@ -1,0 +1,8 @@
+.session-expiry-notice {
+    position: fixed;
+    right: 2.75rem;
+    bottom: 1rem;
+    z-index: 1040;
+    max-width: min(28rem, calc(100vw - 4rem));
+    margin: 0;
+}

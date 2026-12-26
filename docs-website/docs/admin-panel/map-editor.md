@@ -6,7 +6,7 @@ description: Edit monster spawn areas, gates and the terrain of a map graphicall
 
 # Map editor
 
-**Navigation:** *Configuration → Map editor* — route `/map-editor`, or the
+**Navigation:** *World and monsters → Map editor* — route `/map-editor`, or the
 *Map editor* link on the edit page of a game map.
 
 Spawn areas and gates are coordinates on a terrain. Editing them in the
@@ -17,6 +17,8 @@ the map editor lets you place them on the rendered terrain of the map instead.
 
 The drop-down at the top selects the map to edit. Next to it are the buttons to
 export and import a map, see [below](#export-and-import).
+
+![The map editor with the spawn areas and gates of Lorencia](/img/admin-panel/map-editor.png)
 
 ## What you can create
 
@@ -34,6 +36,16 @@ the ✔ button or discard it with ✘.
 Click an object on the map to focus it. The properties of the focused object are
 shown next to the map, so you can adjust the details — the monster and its
 quantity for a spawn area, the target gate and the direction for an exit gate.
+
+When you select a spawn area, the page shows how many of its positions can be
+used, if it's not all of them, and warns you if nothing can spawn there: monsters
+need walkable terrain outside of the safezone.
+
+A spawn area can also override two values of its monster, just for the monsters
+of this area: the *Maximum Health Override* and the *Respawn Delay Override* (in
+milliseconds). Leave them empty to use the values of the monster definition. For
+example, a training spot can respawn its monsters faster than the same monsters
+respawn on their original map.
 
 With an object focused you can also:
 
@@ -70,7 +82,7 @@ want to be able to go back.
 
 ## Terrain editor
 
-**Navigation:** *Configuration → Terrain editor* — route `/terrain-editor`.
+**Navigation:** *World and monsters → Terrain editor* — route `/terrain-editor`.
 
 The terrain defines for every tile of a map whether it can be walked on, is a
 safezone, a wall, a hole or water. The terrain editor lets you paint these

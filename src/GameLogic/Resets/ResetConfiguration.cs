@@ -25,6 +25,19 @@ public class ResetConfiguration
     public int RequiredLevel { get; set; } = 400;
 
     /// <summary>
+    /// Gets or sets the required level per reset range.
+    /// </summary>
+    /// <remarks>
+    /// A tier applies from its <see cref="ResetLevelTier.MinimumResetCount"/> on, until a tier with a higher
+    /// minimum takes over. Resets which no tier covers require the <see cref="RequiredLevel"/>, so a
+    /// configuration without tiers (like the ones saved before the tiers existed) keeps one level for all resets.
+    /// </remarks>
+    [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.ResetConfiguration_RequiredLevelTiers_Name), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+    [MemberOfAggregate]
+    [ScaffoldColumn(true)]
+    public ICollection<ResetLevelTier> RequiredLevelTiers { get; set; } = [];
+
+    /// <summary>
     /// Gets or sets the character level after a reset.
     /// </summary>
     [Display(ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.ResetConfiguration_LevelAfterReset_Name))]
@@ -121,6 +134,24 @@ public class ResetConfiguration
         /// </summary>
         [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.ResetPointTier_PointsGranted_Name), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
         public int PointsGranted { get; set; }
+    }
+
+    /// <summary>
+    /// Tier definition for the level which is required for a reset.
+    /// </summary>
+    public class ResetLevelTier
+    {
+        /// <summary>
+        /// Gets or sets the minimum reset count at which this tier applies.
+        /// </summary>
+        [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.ResetLevelTier_MinimumResetCount_Name), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+        public int MinimumResetCount { get; set; }
+
+        /// <summary>
+        /// Gets or sets the level which is required for the resets of this tier.
+        /// </summary>
+        [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.ResetLevelTier_RequiredLevel_Name), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
+        public int RequiredLevel { get; set; }
     }
 
     /// <summary>

@@ -19,9 +19,13 @@ Clicking the map icon of a game server opens a card per map which the server
 hosts, each with its current player count. Clicking a card opens the live map of
 that map.
 
+![The maps of a game server](/img/admin-panel/live-map-overview.png)
+
 If the server hosts no maps yet — because it is not started — the page says so.
 
 ## What you see
+
+![The live map of the dungeon with its monsters and players](/img/admin-panel/live-map.png)
 
 * **Players and NPCs** as objects on the terrain of the map
 * **Movements** as they happen

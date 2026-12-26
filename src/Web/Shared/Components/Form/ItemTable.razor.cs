@@ -66,6 +66,12 @@ public partial class ItemTable<TItem>
     public IContext PersistenceContext { get; set; } = null!;
 
     /// <summary>
+    /// Gets or sets the save handler of the edit page, if it doesn't allow saving directly through the <see cref="PersistenceContext"/>.
+    /// </summary>
+    [CascadingParameter]
+    public EditorSaveHandler? EditorSave { get; set; }
+
+    /// <summary>
     /// Gets the filtered list of items based on the current search term.
     /// </summary>
     private IEnumerable<TItem> FilteredItems
@@ -127,6 +133,15 @@ public partial class ItemTable<TItem>
         this._isCollapsed = !this._isCollapsed;
     }
 
+    /// <summary>
+    /// Tells the form that the content of the collection changed, so that other components can react on it.
+    /// </summary>
+    private void OnCollectionChanged()
+    {
+        this.EditContext?.NotifyFieldChanged(this.FieldIdentifier);
+        this.StateHasChanged();
+    }
+
     private async Task OnAddClickAsync()
     {
         var parameters = new ModalParameters();
@@ -145,7 +160,7 @@ public partial class ItemTable<TItem>
             this.Value.Add(item);
         }
 
-        await this.InvokeAsync(this.StateHasChanged).ConfigureAwait(false);
+        await this.InvokeAsync(this.OnCollectionChanged).ConfigureAwait(false);
     }
 
     private async Task OnCreateClickAsync()
@@ -156,6 +171,7 @@ public partial class ItemTable<TItem>
             item = this.PersistenceContext.IsSupporting(typeof(TItem)) ? this.PersistenceContext.CreateNew<TItem>() : Activator.CreateInstance<TItem>();
             this.Value ??= new List<TItem>();
             this.Value.Add(item);
+            this.OnCollectionChanged();
             return;
         }
 
@@ -185,20 +201,33 @@ public partial class ItemTable<TItem>
         {
             this.Value ??= new List<TItem>();
             this.Value.Add(item);
-            await this.PersistenceContext.SaveChangesAsync().ConfigureAwait(false);
-            await this.InvokeAsync(this.StateHasChanged).ConfigureAwait(false);
+            await this.SaveAsync().ConfigureAwait(false);
+            await this.InvokeAsync(this.OnCollectionChanged).ConfigureAwait(false);
         }
     }
 
     private async Task OnRemoveClickAsync(TItem item)
     {
         this.Value?.Remove(item);
+        this.OnCollectionChanged();
 
         if (this.ValueExpression?.Body is MemberExpression { Member: PropertyInfo propertyInfo }
             && propertyInfo.GetCustomAttribute<MemberOfAggregateAttribute>() is not null
             && this.PersistenceContext.IsSupporting(typeof(TItem)))
         {
             await this.PersistenceContext.DeleteAsync(item).ConfigureAwait(false);
+            await this.SaveAsync().ConfigureAwait(false);
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (this.EditorSave is { } editorSave)
+        {
+            await editorSave.SaveAsync().ConfigureAwait(false);
+        }
+        else
+        {
             await this.PersistenceContext.SaveChangesAsync().ConfigureAwait(false);
         }
     }

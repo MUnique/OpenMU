@@ -4,6 +4,8 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
+using MUnique.OpenMU.Persistence;
+
 /// <summary>
 /// A storage which keeps items backed up - to be able to revert them after cancellation of an action.
 /// </summary>
@@ -40,5 +42,31 @@ public class BackupItemStorage
     public void RestoreItemStates()
     {
         this._initialItemStates.ForEach(state => state.Item.ItemSlot = state.Slot);
+    }
+
+    /// <summary>
+    /// Replaces the content of the inventory with the backed up items.
+    /// </summary>
+    /// <param name="inventory">The inventory which gets the items back.</param>
+    /// <param name="logger">The logger for items which couldn't be restored.</param>
+    public async ValueTask RestoreToAsync(IInventoryStorage inventory, ILogger logger)
+    {
+        inventory.Clear();
+        this.RestoreItemStates();
+        foreach (var item in this.Items)
+        {
+            try
+            {
+                if (!await inventory.AddItemAsync(item.ItemSlot, item).ConfigureAwait(false)
+                    && !await inventory.AddItemAsync(item).ConfigureAwait(false))
+                {
+                    logger.LogError("Failed to restore item {item} from a backup inventory.", item);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Error restoring item {item} from a backup inventory.", item);
+            }
+        }
     }
 }

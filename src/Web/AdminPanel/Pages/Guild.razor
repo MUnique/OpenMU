@@ -1,5 +1,7 @@
 @page "/guild/{GuildId:guid}"
 @using MUnique.OpenMU.DataModel
+@using MUnique.OpenMU.Interfaces
+@using MUnique.OpenMU.Web.AdminPanel.Operations.Guilds
 @using MUnique.OpenMU.Web.Shared.Models;
 @using Resources = MUnique.OpenMU.Web.AdminPanel.Properties.Resources
 
@@ -18,6 +20,9 @@ else if (this._guild is { } guild)
         <NavLink href="guilds" class="btn btn-secondary">&lt; @Resources.Back</NavLink>
         <GuildLogo Logo="@guild.Logo" Size="32" class="border rounded-1" />
         <h1 class="mb-0">@guild.Name</h1>
+        <AuthorizeView Policy="@AdminPolicies.Administrator">
+            <button id="disband" type="button" class="btn btn-danger ms-auto" disabled="@this._isProcessing" @onclick="@this.DisbandAsync"><span class="oi oi-trash" aria-hidden="true"></span> @Resources.DisbandGuild</button>
+        </AuthorizeView>
     </div>
     <hr />
 
@@ -35,9 +40,72 @@ else if (this._guild is { } guild)
         <dd class="col-sm-10">
             <AllianceLink AllianceId="@guild.AllianceGuildId" AllianceName="@guild.AllianceName" EmptyText="@Resources.EmptyValue" />
         </dd>
+        <dt class="col-sm-2">@Resources.Rival</dt>
+        <dd class="col-sm-10">
+            @if (guild.RivalGuildId is { } rivalId)
+            {
+                <NavLink href="@($"guild/{rivalId}")">@guild.RivalName</NavLink>
+            }
+            else
+            {
+                @Resources.EmptyValue
+            }
+        </dd>
     </dl>
 
+    <AuthorizeView Policy="@AdminPolicies.Operator">
+        <div class="row g-3 mb-4">
+            <div class="col-lg-4">
+                <label class="form-label" for="guild-notice">@Resources.Notice</label>
+                <div class="input-group">
+                    <input id="guild-notice" class="form-control" maxlength="@GuildWriteOperations.MaximumNoticeLength" value="@this._notice" @oninput="@(args => this._notice = $"{args.Value}")" />
+                    <button id="save-notice" type="button" class="btn btn-primary" disabled="@(this._isProcessing || this._notice == (guild.Notice ?? string.Empty))" @onclick="@this.SaveNoticeAsync"><span class="oi oi-check" aria-hidden="true"></span> @Resources.Save</button>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                @if (this.LeadsAlliance || guild.AllianceGuildId is null)
+                {
+                    <label class="form-label" for="alliance-guild">@(this.LeadsAlliance ? Resources.AddGuildToAlliance : Resources.FoundAllianceWithGuild)</label>
+                    <div class="input-group">
+                        <input id="alliance-guild" class="form-control" placeholder="@Resources.GuildName" maxlength="8" value="@this._allianceGuildName" @oninput="@(args => this._allianceGuildName = $"{args.Value}")" />
+                        <button id="join-alliance" type="button" class="btn btn-primary" disabled="@(this._isProcessing || string.IsNullOrWhiteSpace(this._allianceGuildName))" @onclick="@this.AddToAllianceAsync"><span class="oi oi-plus" aria-hidden="true"></span> @Resources.Add</button>
+                    </div>
+                    @if (this.LeadsAlliance)
+                    {
+                        <button id="leave-alliance" type="button" class="btn btn-warning mt-2" disabled="@this._isProcessing" @onclick="@this.LeaveAllianceAsync"><span class="oi oi-link-broken" aria-hidden="true"></span> @Resources.DissolveAlliance</button>
+                    }
+                }
+                else
+                {
+                    <span class="form-label d-block">@Resources.Alliance</span>
+                    <button id="leave-alliance" type="button" class="btn btn-warning" disabled="@this._isProcessing" @onclick="@this.LeaveAllianceAsync"><span class="oi oi-link-broken" aria-hidden="true"></span> @Resources.LeaveAlliance</button>
+                }
+            </div>
+            <div class="col-lg-4">
+                @if (guild.RivalName is null)
+                {
+                    <label class="form-label" for="rival-guild">@Resources.Rival</label>
+                    <div class="input-group">
+                        <input id="rival-guild" class="form-control" placeholder="@Resources.GuildName" maxlength="8" value="@this._rivalGuildName" @oninput="@(args => this._rivalGuildName = $"{args.Value}")" />
+                        <button id="create-rivalry" type="button" class="btn btn-primary" disabled="@(this._isProcessing || string.IsNullOrWhiteSpace(this._rivalGuildName))" @onclick="@(() => this.ChangeRivalryAsync(this._rivalGuildName.Trim(), true))"><span class="oi oi-plus" aria-hidden="true"></span> @Resources.Add</button>
+                    </div>
+                }
+                else
+                {
+                    <span class="form-label d-block">@Resources.Rival</span>
+                    <button id="end-rivalry" type="button" class="btn btn-warning" disabled="@this._isProcessing" @onclick="@(() => this.ChangeRivalryAsync(guild.RivalName, false))"><span class="oi oi-x" aria-hidden="true"></span> @Resources.EndRivalry</button>
+                }
+            </div>
+        </div>
+    </AuthorizeView>
+
     <h2>@Resources.Members</h2>
+    <AuthorizeView Policy="@AdminPolicies.Operator">
+        <div class="input-group mb-3">
+            <input id="new-member" class="form-control" aria-label="@Resources.CharacterName" placeholder="@Resources.CharacterName" maxlength="10" value="@this._newMemberName" @oninput="@(args => this._newMemberName = $"{args.Value}")" />
+            <button id="add-member" type="button" class="btn btn-primary" disabled="@(this._isProcessing || string.IsNullOrWhiteSpace(this._newMemberName))" @onclick="@this.AddMemberAsync"><span class="oi oi-plus" aria-hidden="true"></span> @Resources.AddMember</button>
+        </div>
+    </AuthorizeView>
     @if (this._isLoading)
     {
         <p><em>@Resources.Loading</em></p>
@@ -58,6 +126,7 @@ else if (this._guild is { } guild)
                         <th>@Resources.Level</th>
                         <th>@Resources.MasterLevel</th>
                         <th>@Resources.Position</th>
+                        <AuthorizeView Policy="@AdminPolicies.Operator"><th>@Resources.Actions</th></AuthorizeView>
                     </tr>
                 </thead>
                 <tbody>
@@ -78,7 +147,36 @@ else if (this._guild is { } guild)
                             <td>@(member.CharacterClass ?? Resources.EmptyValue)</td>
                             <td>@member.Level</td>
                             <td>@member.MasterLevel</td>
-                            <td>@member.Position.GetEnumCaption()</td>
+                            <td>
+                                <AuthorizeView Policy="@AdminPolicies.Operator">
+                                    <Authorized Context="user">
+                                        @if (member.Position == GuildPosition.GuildMaster)
+                                        {
+                                            @member.Position.GetEnumCaption()
+                                        }
+                                        else
+                                        {
+                                            @* The key resets the selection when the change was cancelled or refused. *@
+                                            <select @key="@((member.CharacterId, this._revision))" class="form-select form-select-sm" aria-label="@Resources.Position" disabled="@this._isProcessing" value="@member.Position" @onchange="@(args => this.ChangePositionAsync(member, args))">
+                                                @foreach (var position in AssignablePositions)
+                                                {
+                                                    <option value="@position">@position.GetEnumCaption()</option>
+                                                }
+                                            </select>
+                                        }
+                                    </Authorized>
+                                    <NotAuthorized Context="user">@member.Position.GetEnumCaption()</NotAuthorized>
+                                </AuthorizeView>
+                            </td>
+                            <AuthorizeView Policy="@AdminPolicies.Operator">
+                                <td class="text-nowrap">
+                                    @if (member.Position != GuildPosition.GuildMaster)
+                                    {
+                                        <button type="button" class="btn btn-secondary btn-sm me-1" disabled="@this._isProcessing" @onclick="@(() => this.TransferLeadershipAsync(member))"><span class="oi oi-star" aria-hidden="true"></span> @Resources.MakeGuildMaster</button>
+                                        <button type="button" class="btn btn-danger btn-sm" disabled="@this._isProcessing" @onclick="@(() => this.RemoveMemberAsync(member))"><span class="oi oi-trash" aria-hidden="true"></span> @Resources.Remove</button>
+                                    }
+                                </td>
+                            </AuthorizeView>
                         </tr>
                     }
                 </tbody>

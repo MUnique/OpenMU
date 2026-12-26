@@ -86,6 +86,33 @@ public sealed class PacketAnalyzer : IDisposable
     }
 
     /// <summary>
+    /// Extracts the fields of the packet, together with the range of bytes each of them was read from.
+    /// </summary>
+    /// <param name="packet">The packet.</param>
+    /// <param name="clientVersion">The client version of the connection, which decides which
+    /// packet definition applies when more than one matches.</param>
+    /// <returns>The structure of the packet, or <c>null</c> when there is no definition for it.</returns>
+    /// <remarks>
+    /// The elements of structure arrays are flattened, so that each of their fields has its own
+    /// entry with its own byte range.
+    /// </remarks>
+    public PacketStructureInfo? ExtractStructure(Packet packet, ClientVersion clientVersion)
+    {
+        if (this.DeterminePacketDefinition(packet, clientVersion) is not { } match)
+        {
+            return null;
+        }
+
+        var (definition, definitions) = match;
+        var fields = new List<PacketFieldInfo>();
+        this.AddFieldInfos(fields, packet.Data, 0, string.Empty, definition.Fields, definition, definitions, GetVersionValue(clientVersion));
+
+        var sizeAndTypeLength = definition.Type is PacketType.C2 or PacketType.C4 ? 3 : 2;
+        var headerLength = sizeAndTypeLength + 1 + (definition.SubCodeSpecified ? 1 : 0);
+        return new PacketStructureInfo(definition.Caption ?? definition.Name ?? string.Empty, Math.Min(headerLength, packet.Data.Length), fields);
+    }
+
+    /// <summary>
     /// Extracts the information of the packet and returns it as a short, formatted string.
     /// </summary>
     /// <param name="packet">The packet.</param>
@@ -376,45 +403,67 @@ public sealed class PacketAnalyzer : IDisposable
         };
     }
 
+    private void AddFieldInfos(List<PacketFieldInfo> fieldInfos, Span<byte> data, int offset, string namePrefix, IEnumerable<Field>? fields, PacketDefinition packet, PacketDefinitions definitions, int clientVersionValue)
+    {
+        foreach (var field in fields ?? Enumerable.Empty<Field>())
+        {
+            var name = namePrefix + field.Name;
+            if (field.Type == FieldType.StructureArray)
+            {
+                this.AddStructureArrayFieldInfos(fieldInfos, data, offset, name, field, packet, definitions, clientVersionValue);
+                continue;
+            }
+
+            var availableLength = Math.Max(0, data.Length - field.Index);
+            var length = Math.Min(field.GetFieldSizeInBytes() ?? availableLength, availableLength);
+            var value = this.ExtractFieldValueOrGetError(data, field, packet, definitions, clientVersionValue);
+            fieldInfos.Add(new PacketFieldInfo(name, offset + field.Index, length, value));
+        }
+    }
+
+    private void AddStructureArrayFieldInfos(List<PacketFieldInfo> fieldInfos, Span<byte> data, int offset, string name, Field arrayField, PacketDefinition packet, PacketDefinitions definitions, int clientVersionValue)
+    {
+        try
+        {
+            if (this.GetStructureArrayElements(data, arrayField, packet, definitions, clientVersionValue) is not { } array)
+            {
+                var availableLength = Math.Max(0, data.Length - arrayField.Index);
+                var rawData = availableLength > 0 ? data[arrayField.Index..].AsString() : string.Empty;
+                fieldInfos.Add(new PacketFieldInfo(name, offset + arrayField.Index, availableLength, rawData));
+                return;
+            }
+
+            for (int i = 0; i < array.Elements.Count; i++)
+            {
+                var (elementOffset, elementLength) = array.Elements[i];
+                var elementData = data.Slice(elementOffset, elementLength);
+                this.AddFieldInfos(fieldInfos, elementData, offset + elementOffset, $"{name}[{i}].", array.ElementType.Fields, packet, definitions, clientVersionValue);
+            }
+        }
+        catch (Exception e)
+        {
+            fieldInfos.Add(new PacketFieldInfo(name, offset + arrayField.Index, 0, $"{e.GetType().Name}: {e.Message}"));
+        }
+    }
+
     private string ExtractStructureArrayValues(Span<byte> data, Field arrayField, PacketDefinition packet, PacketDefinitions definitions, int clientVersionValue)
     {
-        var elementType = packet.Structures?.FirstOrDefault(s => s.Name == arrayField.TypeName)
-                   ?? definitions.Structures?.FirstOrDefault(s => s.Name == arrayField.TypeName)
-                   ?? this._commonDefinitions?.Structures?.FirstOrDefault(s => s.Name == arrayField.TypeName);
-        if (elementType is null)
+        if (this.GetStructureArrayElements(data, arrayField, packet, definitions, clientVersionValue) is not { } array)
         {
             return data[arrayField.Index..].AsString();
         }
 
-        var countField = packet.Fields?.FirstOrDefault(f => f.Name == arrayField.ItemCountField)
-                         ?? packet.Structures?.SelectMany(s => s.Fields ?? Enumerable.Empty<Field>()).FirstOrDefault(f => f.Name == arrayField.ItemCountField);
-        int count = countField is null ? 0 : int.Parse(this.ExtractFieldValue(data, countField, packet, definitions, clientVersionValue), CultureInfo.InvariantCulture);
-        if (count == 0)
-        {
-            return string.Empty;
-        }
-
-        var typeLength = elementType.Length > 0 ? elementType.Length : this.DetermineFixedStructLength(data, arrayField, elementType, count);
-        var fixedLengthByCount = this.CalcFixStructLengthBySizeAndCount(data, arrayField, elementType, count);
         var stringBuilder = new StringBuilder();
-        var restData = data[arrayField.Index..];
-
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < array.Elements.Count; i++)
         {
-            var currentLength = typeLength ?? this.DetermineDynamicStructLength(restData, elementType, packet, clientVersionValue) ?? fixedLengthByCount;
-            if (currentLength is null)
-            {
-                break;
-            }
-
-            var elementData = restData[..currentLength.Value];
-            restData = restData[currentLength.Value..];
+            var (elementOffset, elementLength) = array.Elements[i];
+            var elementData = data.Slice(elementOffset, elementLength);
 
             stringBuilder.Append(Environment.NewLine)
                 .Append(arrayField.Name + $"[{i}]:");
             stringBuilder.Append(Environment.NewLine)
                 .Append("  Raw: ").Append(elementData.AsString());
-            foreach (var structField in elementType.Fields ?? Enumerable.Empty<Field>())
+            foreach (var structField in array.ElementType.Fields ?? Enumerable.Empty<Field>())
             {
                 stringBuilder.Append(Environment.NewLine)
                     .Append("  ").Append(structField.Name).Append(": ").Append(this.ExtractFieldValue(elementData, structField, packet, definitions, clientVersionValue));
@@ -422,6 +471,57 @@ public sealed class PacketAnalyzer : IDisposable
         }
 
         return stringBuilder.ToString();
+    }
+
+    /// <summary>
+    /// Determines the element type and the byte ranges of the elements of a structure array field.
+    /// </summary>
+    /// <param name="data">The data which contains the array.</param>
+    /// <param name="arrayField">The array field.</param>
+    /// <param name="packet">The packet definition.</param>
+    /// <param name="definitions">The definitions which contain the packet definition.</param>
+    /// <param name="clientVersionValue">The numeric client version of the connection.</param>
+    /// <returns>
+    /// The element type and the ranges of the elements, relative to <paramref name="data"/>;
+    /// <c>null</c> when the element type isn't defined. The ranges aren't checked against the
+    /// length of the data.
+    /// </returns>
+    private (Structure ElementType, List<(int Offset, int Length)> Elements)? GetStructureArrayElements(Span<byte> data, Field arrayField, PacketDefinition packet, PacketDefinitions definitions, int clientVersionValue)
+    {
+        var elementType = packet.Structures?.FirstOrDefault(s => s.Name == arrayField.TypeName)
+                   ?? definitions.Structures?.FirstOrDefault(s => s.Name == arrayField.TypeName)
+                   ?? this._commonDefinitions?.Structures?.FirstOrDefault(s => s.Name == arrayField.TypeName);
+        if (elementType is null)
+        {
+            return null;
+        }
+
+        var elements = new List<(int Offset, int Length)>();
+        var countField = packet.Fields?.FirstOrDefault(f => f.Name == arrayField.ItemCountField)
+                         ?? packet.Structures?.SelectMany(s => s.Fields ?? Enumerable.Empty<Field>()).FirstOrDefault(f => f.Name == arrayField.ItemCountField);
+        int count = countField is null ? 0 : int.Parse(this.ExtractFieldValue(data, countField, packet, definitions, clientVersionValue), CultureInfo.InvariantCulture);
+        if (count == 0)
+        {
+            return (elementType, elements);
+        }
+
+        var typeLength = elementType.Length > 0 ? elementType.Length : this.DetermineFixedStructLength(data, arrayField, elementType, count);
+        var fixedLengthByCount = this.CalcFixStructLengthBySizeAndCount(data, arrayField, elementType, count);
+        var elementOffset = arrayField.Index;
+
+        for (int i = 0; i < count; i++)
+        {
+            var currentLength = typeLength ?? this.DetermineDynamicStructLength(data[elementOffset..], elementType, packet, clientVersionValue) ?? fixedLengthByCount;
+            if (currentLength is null)
+            {
+                break;
+            }
+
+            elements.Add((elementOffset, currentLength.Value));
+            elementOffset += currentLength.Value;
+        }
+
+        return (elementType, elements);
     }
 
     private string ExtractEnumValue(Span<byte> data, Field field, PacketDefinition packet, PacketDefinitions definitions)

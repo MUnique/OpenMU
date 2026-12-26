@@ -80,14 +80,19 @@ public static class WebApplicationExtensions
 
         services.AddScoped<ModalService>();
         services.AddScoped<IModalService>(sp => sp.GetRequiredService<ModalService>());
+        services.AddScoped<ReviewedChangeRunner>();
         services.AddScoped<ILookupController, PersistentObjectsLookupController>();
         services.AddScoped<CreationPanelService>();
 
         services.AddAdminPanelAuth(builder.Configuration);
 
         services.AddSingleton<IDataSource<GameConfiguration>, GameConfigurationDataSource>();
-        services.AddSingleton<IDataSource<Account>, AccountDataSource>();
+
+        // Every editor gets its own context, so that saving an account never saves the pending changes
+        // which another user made to another account.
+        services.AddTransient<IDataSource<Account>, AccountDataSource>();
         services.AddSingleton<ConfigurationSearchIndexCache>();
+        services.AddScoped<GlobalSearchService>();
         services.AddScoped<IAdminReadModel, AdminReadModel>();
         services.AddAdminReadOperations();
         services.AddSingleton(new AdminLogAccess { LocalFilesAvailable = includeMapApp });
@@ -106,12 +111,14 @@ public static class WebApplicationExtensions
         services.AddScoped<IDataService<GuildListItem>>(serviceProvider => serviceProvider.GetRequiredService<GuildService>());
         services.AddScoped<PlugInController>();
         services.AddScoped<IDataService<PlugInConfigurationViewItem>>(serviceProvider => serviceProvider.GetService<PlugInController>()!);
+        services.AddScoped<PlugInDataController>();
         services.AddScoped<ChatCommandController>();
         services.AddScoped<IDataService<ChatCommandViewItem>>(serviceProvider => serviceProvider.GetService<ChatCommandController>()!);
         services.AddScoped<AdminUserManagementService>();
         services.AddScoped<CastleSiegeManagementService>();
         services.AddSingleton<OnlinePlayerHistory>();
         services.AddHostedService(serviceProvider => serviceProvider.GetRequiredService<OnlinePlayerHistory>());
+        services.AddHostedService<EconomySampler>();
         services.AddScoped<IChangeNotificationService, ChangeNotificationService>();
 
         // The analyzers are only created when the network analyzer page is actually used,

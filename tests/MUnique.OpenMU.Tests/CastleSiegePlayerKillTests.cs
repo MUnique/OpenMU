@@ -90,7 +90,7 @@ public class CastleSiegePlayerKillTests
         var defender = await fixture.CreatePlayerAsync(2, CastleSiegeJoinSide.Defense).ConfigureAwait(false);
         var stateBefore = attacker.SelectedCharacter!.State;
 
-        await attacker.AfterKilledPlayerAsync(defender).ConfigureAwait(false);
+        await new PlayerKillerStatePlugIn().AttackableGotKilledAsync(defender, attacker).ConfigureAwait(false);
 
         Assert.Multiple(() =>
         {
@@ -109,7 +109,7 @@ public class CastleSiegePlayerKillTests
         var attacker = await fixture.CreatePlayerAsync(1, CastleSiegeJoinSide.Attack1).ConfigureAwait(false);
         var ally = await fixture.CreatePlayerAsync(2, CastleSiegeJoinSide.Attack1).ConfigureAwait(false);
 
-        await attacker.AfterKilledPlayerAsync(ally).ConfigureAwait(false);
+        await new PlayerKillerStatePlugIn().AttackableGotKilledAsync(ally, attacker).ConfigureAwait(false);
 
         Assert.That(attacker.SelectedCharacter!.PlayerKillCount, Is.EqualTo(1));
     }

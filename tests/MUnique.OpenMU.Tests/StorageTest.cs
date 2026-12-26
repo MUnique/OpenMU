@@ -222,6 +222,32 @@ public class StorageTest
     }
 
     /// <summary>
+    /// Tests that taking all items of another storage gives them all back when one of them doesn't fit,
+    /// and leaves the items of the storage alone, even one at the slot which the item had in the other storage.
+    /// </summary>
+    [Test]
+    public async ValueTask TakeAllGivesItemsBackWhenOneDoesNotFitAsync()
+    {
+        var storage = new Storage(12 + 64, 12, 0, this.CreateItemStorage()) as IStorage;
+        var items = await this.FillAsync(storage, 12, 12 + 63).ConfigureAwait(false);
+        var otherStorage = new Storage(32, 0, 0, this.CreateItemStorage()) as IStorage;
+        var fitting = this.GetItem(1, 1);
+        var notFitting = this.GetItem(1, 1);
+        Assert.That(await otherStorage.AddItemAsync(0, fitting).ConfigureAwait(false), Is.True);
+        Assert.That(await otherStorage.AddItemAsync(13, notFitting).ConfigureAwait(false), Is.True);
+        var freeSlots = storage.FreeSlots.ToList();
+
+        var result = await storage.TryTakeAllAsync(otherStorage).ConfigureAwait(false);
+
+        Assert.That(result, Is.False);
+        Assert.That(storage.Items, Is.EquivalentTo(items.Values));
+        Assert.That(storage.GetItem(13), Is.SameAs(items[13]));
+        Assert.That(storage.FreeSlots, Is.EqualTo(freeSlots));
+        Assert.That(otherStorage.GetItem(0), Is.SameAs(fitting));
+        Assert.That(otherStorage.GetItem(13), Is.SameAs(notFitting));
+    }
+
+    /// <summary>
     /// Creates an item as it is loaded from the database, with its collections, at the specified slot.
     /// </summary>
     private static Item CreateLoadedItem(byte width, byte height, byte slot)

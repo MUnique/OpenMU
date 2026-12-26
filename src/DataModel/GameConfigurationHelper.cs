@@ -104,6 +104,7 @@ public static class GameConfigurationHelper
         { typeof(MonsterDefinition), c => c.Monsters },
         { typeof(ItemStorage), c => c.Monsters.Select(m => m.MerchantStore).WhereNotNull() },
         { typeof(ItemCrafting), c => c.Monsters.SelectMany(m => m.ItemCraftings) },
+        { typeof(SimpleCraftingSettings), c => c.Monsters.SelectMany(m => m.ItemCraftings).Select(crafting => crafting.SimpleCraftingSettings).WhereNotNull() },
         { typeof(MonsterAttribute), c => c.Monsters.SelectMany(m => m.Attributes) },
         { typeof(QuestDefinition), c => c.Monsters.SelectMany(m => m.Quests) },
         { typeof(Skill), c => c.Skills },

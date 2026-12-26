@@ -11,8 +11,11 @@ using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.PlayerActions;
+using MUnique.OpenMU.GameLogic.PlayerActions.Character;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
 using MUnique.OpenMU.GameLogic.PlayerActions.Trade;
+using MUnique.OpenMU.GameLogic.Views.Login;
 using MUnique.OpenMU.GameLogic.Views.Trade;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.InMemory;
@@ -36,8 +39,8 @@ public class TradeTest
         var packetHandler = new TradeRequestAction();
         var success = await packetHandler.RequestTradeAsync(player, tradePartner).ConfigureAwait(false);
         Assert.AreEqual(true, success);
-        Assert.AreSame(tradePartner, player.TradingPartner);
-        Assert.AreSame(player, tradePartner.TradingPartner);
+        Assert.AreSame(tradePartner, player.TradeSession?.GetPartner(player));
+        Assert.AreSame(player, tradePartner.TradeSession?.GetPartner(tradePartner));
         Assert.AreEqual(PlayerState.TradeRequested, player.PlayerState.CurrentState);
         Assert.AreEqual(PlayerState.TradeRequested, tradePartner.PlayerState.CurrentState);
         Mock.Get(tradePartner.ViewPlugIns.GetPlugIn<IShowTradeRequestPlugIn>()!).Verify(view => view!.ShowTradeRequestAsync(player), Times.Once);
@@ -51,8 +54,7 @@ public class TradeTest
     {
         var requester = this.CreateTrader(PlayerState.TradeRequested);
         var responder = this.CreateTrader(PlayerState.TradeRequested);
-        requester.TradingPartner = responder;
-        responder.TradingPartner = requester;
+        TradeSession.Create(requester, responder);
         var responseHandler = new TradeAcceptAction();
         await responseHandler.HandleTradeAcceptAsync(responder, true).ConfigureAwait(false);
         Assert.AreEqual(requester.PlayerState.CurrentState, PlayerState.TradeOpened);
@@ -68,8 +70,7 @@ public class TradeTest
     {
         var trader1 = this.CreateTrader(PlayerState.TradeOpened);
         var trader2 = this.CreateTrader(PlayerState.TradeOpened);
-        trader1.TradingPartner = trader2;
-        trader2.TradingPartner = trader1;
+        TradeSession.Create(trader1, trader2);
         var cancelTrader = new TradeCancelAction();
         await cancelTrader.CancelTradeAsync(trader1).ConfigureAwait(false);
         Assert.AreEqual(PlayerState.EnteredWorld, trader1.PlayerState.CurrentState);
@@ -87,8 +88,7 @@ public class TradeTest
     {
         var trader1 = this.CreateTrader(PlayerState.TradeOpened);
         var trader2 = this.CreateTrader(PlayerState.TradeOpened);
-        trader1.TradingPartner = trader2;
-        trader2.TradingPartner = trader1;
+        TradeSession.Create(trader1, trader2);
 
         var gameContext = new Mock<IGameContext>();
         gameContext.Setup(c => c.PlugInManager).Returns(new PlugInManager(null, new NullLoggerFactory(), null, null));
@@ -188,12 +188,10 @@ public class TradeTest
     [Test]
     public async ValueTask TradeCancelIgnoresInvalidBackupItemsAsync()
     {
-        var trader1 = this.CreateTrader(PlayerState.TradeOpened);
-        var trader2 = this.CreateTrader(PlayerState.TradeOpened);
+        var trader1 = this.CreateTrader(PlayerState.TradeRequested);
+        var trader2 = this.CreateTrader(PlayerState.TradeRequested);
         Mock.Get(trader1).Setup(t => t.Logger).Returns(NullLogger.Instance);
         Mock.Get(trader2).Setup(t => t.Logger).Returns(NullLogger.Instance);
-        trader1.TradingPartner = trader2;
-        trader2.TradingPartner = trader1;
 
         var brokenItem = new Mock<Item>();
         brokenItem.SetupAllProperties();
@@ -203,14 +201,17 @@ public class TradeTest
         validItem.SetupAllProperties();
         validItem.Object.ItemSlot = 21;
 
-        trader1.BackupInventory = new BackupItemStorage(trader1.Inventory!.ItemStorage)
-        {
-            Items = new List<Item> { brokenItem.Object, validItem.Object },
-        };
-
         var inventoryMock = Mock.Get(trader1.Inventory!);
+        var itemStorage = new Mock<ItemStorage>();
+        itemStorage.Setup(s => s.Items).Returns(new List<Item> { brokenItem.Object, validItem.Object });
+        inventoryMock.Setup(i => i.ItemStorage).Returns(itemStorage.Object);
         inventoryMock.Setup(i => i.AddItemAsync(20, brokenItem.Object)).Throws(new InvalidOperationException("broken test item"));
         inventoryMock.Setup(i => i.AddItemAsync(21, validItem.Object)).Returns(new ValueTask<bool>(true));
+
+        var session = TradeSession.Create(trader1, trader2);
+        Assert.That(session, Is.Not.Null);
+        Assert.That(await session!.TryOpenAsync().ConfigureAwait(false), Is.EqualTo(TradeOpenResult.Opened));
+        Assert.That(trader1.BackupInventory, Is.Not.Null);
 
         var cancelAction = new TradeCancelAction();
         await cancelAction.CancelTradeAsync(trader1).ConfigureAwait(false);
@@ -230,8 +231,7 @@ public class TradeTest
     {
         var trader1 = this.CreateTrader(PlayerState.TradeOpened);
         var trader2 = this.CreateTrader(PlayerState.TradeOpened);
-        trader1.TradingPartner = trader2;
-        trader2.TradingPartner = trader1;
+        TradeSession.Create(trader1, trader2);
         trader1.Money = 1000;
         trader2.Money = 1000;
         trader1.TradingMoney = 100;
@@ -282,8 +282,7 @@ public class TradeTest
     {
         var trader1 = this.CreateTrader(PlayerState.TradeOpened);
         var trader2 = this.CreateTrader(PlayerState.TradeOpened);
-        trader1.TradingPartner = trader2;
-        trader2.TradingPartner = trader1;
+        TradeSession.Create(trader1, trader2);
         trader1.Money = 1000;
         trader2.Money = 1000;
         trader1.TradingMoney = 100;
@@ -324,6 +323,48 @@ public class TradeTest
         Assert.That(trader2.Money, Is.EqualTo(1000));
         Assert.That(trader1.TradingPartner, Is.Null);
         Assert.That(trader2.TradingPartner, Is.Null);
+
+        // The item stays with its owner, so its context takes it back with its unsaved changes.
+        Mock.Get(trader1.PersistenceContext).Verify(c => c.TakeOver(offered, tradeContext.Object), Times.Once);
+    }
+
+    /// <summary>
+    /// The trade context takes the offered items over from the context of their owner, with their states.
+    /// Attached as unchanged, an item which the owner didn't save yet would be updated instead of inserted,
+    /// which failed the trade and every later save of the owner.
+    /// </summary>
+    [Test]
+    public async ValueTask TradeTakesOverItemsFromTheirOwnerAsync()
+    {
+        var trader1 = this.CreateTrader(PlayerState.TradeOpened);
+        var trader2 = this.CreateTrader(PlayerState.TradeOpened);
+        TradeSession.Create(trader1, trader2);
+
+        var offered = this.GetItem();
+        offered.Definition = new ItemDefinition { Width = 1, Height = 1, IsTradable = true };
+        Mock.Get(trader1.TemporaryStorage!).Setup(s => s.Items).Returns(new List<Item> { offered });
+        Mock.Get(trader1.Inventory!).Setup(s => s.TryTakeAllAsync(It.IsAny<IStorage>())).Returns(new ValueTask<bool>(true));
+        Mock.Get(trader2.Inventory!).Setup(s => s.TryTakeAllAsync(It.IsAny<IStorage>())).Returns(new ValueTask<bool>(true));
+        var tradeContext = new Mock<IContext>();
+        tradeContext.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(new ValueTask<bool>(true));
+        var provider = new Mock<IPersistenceContextProvider>();
+        provider.Setup(p => p.CreateNewTradeContext()).Returns(tradeContext.Object);
+        var gameContext = new Mock<IGameContext>();
+        gameContext.Setup(c => c.PersistenceContextProvider).Returns(provider.Object);
+        gameContext.Setup(c => c.PlugInManager).Returns(new PlugInManager(null, new NullLoggerFactory(), null, null));
+        Mock.Get(trader1).Setup(t => t.GameContext).Returns(gameContext.Object);
+        Mock.Get(trader2).Setup(t => t.GameContext).Returns(gameContext.Object);
+
+        var action = new TradeButtonAction();
+        await action.TradeButtonChangedAsync(trader1, TradeButtonState.Checked).ConfigureAwait(false);
+        await action.TradeButtonChangedAsync(trader2, TradeButtonState.Checked).ConfigureAwait(false);
+
+        Mock.Get(trader1.ViewPlugIns.GetPlugIn<ITradeFinishedPlugIn>()!)
+            .Verify(v => v!.TradeFinishedAsync(TradeResult.Success), Times.Once);
+        tradeContext.Verify(c => c.TakeOver(offered, trader1.PersistenceContext), Times.Once);
+        tradeContext.Verify(c => c.Attach(It.IsAny<object>()), Times.Never);
+        Mock.Get(trader1.PersistenceContext).Verify(c => c.TakeOver(It.IsAny<object>(), It.IsAny<IContext>()), Times.Never);
+        Mock.Get(trader2.PersistenceContext).Verify(c => c.AttachWithoutParent(offered), Times.Once);
     }
 
     /// <summary>
@@ -436,6 +477,121 @@ public class TradeTest
         Assert.That(requester.PlayerState.CurrentState, Is.EqualTo(PlayerState.TradeOpened));
         Assert.That(accepter.PlayerState.CurrentState, Is.EqualTo(PlayerState.TradeOpened));
         Assert.That(openedWithoutBackup, Is.Empty);
+    }
+
+    /// <summary>
+    /// Tests that a second open attempt of the same session neither prepares the inventories again nor
+    /// replaces their backups, which would lose the items which were offered in the meantime.
+    /// </summary>
+    [Test]
+    public async ValueTask SecondOpenAttemptKeepsTheFirstBackupAsync()
+    {
+        var requester = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var accepter = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        await new TradeRequestAction().RequestTradeAsync(requester, accepter).ConfigureAwait(false);
+        var session = requester.TradeSession;
+        Assert.That(session, Is.Not.Null);
+
+        var first = await session!.TryOpenAsync().ConfigureAwait(false);
+        var requesterBackup = requester.BackupInventory;
+        var accepterBackup = accepter.BackupInventory;
+        var second = await session.TryOpenAsync().ConfigureAwait(false);
+
+        Assert.That(first, Is.EqualTo(TradeOpenResult.Opened));
+        Assert.That(second, Is.EqualTo(TradeOpenResult.ClaimLost));
+        Assert.That(requester.BackupInventory, Is.SameAs(requesterBackup));
+        Assert.That(accepter.BackupInventory, Is.SameAs(accepterBackup));
+        Assert.That(requester.PlayerState.CurrentState, Is.EqualTo(PlayerState.TradeOpened));
+        Assert.That(accepter.PlayerState.CurrentState, Is.EqualTo(PlayerState.TradeOpened));
+    }
+
+    /// <summary>
+    /// Tests that the requester can't answer its own trade request and open the trade without its partner.
+    /// </summary>
+    [Test]
+    public async ValueTask RequesterCannotAnswerItsOwnTradeRequestAsync()
+    {
+        var requester = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var accepter = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        await new TradeRequestAction().RequestTradeAsync(requester, accepter).ConfigureAwait(false);
+
+        await new TradeAcceptAction().HandleTradeAcceptAsync(requester, true).ConfigureAwait(false);
+
+        Assert.That(requester.PlayerState.CurrentState, Is.EqualTo(PlayerState.TradeRequested));
+        Assert.That(accepter.PlayerState.CurrentState, Is.EqualTo(PlayerState.TradeRequested));
+    }
+
+    /// <summary>
+    /// Tests that a pending trade request gets cancelled when the requester disconnects, so that the
+    /// requested player doesn't keep a session which points to a departed player.
+    /// </summary>
+    [Test]
+    public async ValueTask DisconnectCancelsPendingTradeRequestAsync()
+    {
+        var requester = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var accepter = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        await new TradeRequestAction().RequestTradeAsync(requester, accepter).ConfigureAwait(false);
+        Assert.That(accepter.TradeSession, Is.Not.Null);
+
+        await requester.DisconnectAsync().ConfigureAwait(false);
+
+        Assert.That(requester.TradeSession, Is.Null);
+        Assert.That(accepter.TradeSession, Is.Null);
+        Assert.That(accepter.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+    }
+
+    /// <summary>
+    /// Tests that a logout cancels the trade, so that the partner gets its items back and both players
+    /// can trade again with the same session.
+    /// </summary>
+    /// <param name="phase">The trade state at the moment of the logout.</param>
+    [TestCase("requested")]
+    [TestCase("opened")]
+    [TestCase("pressed")]
+    public async ValueTask LogoutCancelsTradeAndAllowsTradingAgainAsync(string phase)
+    {
+        var owner = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var peer = await PlayerTestHelper.CreatePlayerAsync(owner.GameContext).ConfigureAwait(false);
+        var character = owner.SelectedCharacter!;
+        character.Name = "LogoutA";
+        Mock.Get(owner.Account!).Setup(a => a.Characters).Returns(new List<Character> { character });
+
+        var inventory = owner.Inventory!;
+        var item = this.GetItem();
+        item.Definition = new ItemDefinition { Width = 1, Height = 1, IsTradable = true };
+        Assert.That(await inventory.AddItemAsync(20, item).ConfigureAwait(false), Is.True);
+
+        Assert.That(await new TradeRequestAction().RequestTradeAsync(owner, peer).ConfigureAwait(false), Is.True);
+        if (phase != "requested")
+        {
+            await new TradeAcceptAction().HandleTradeAcceptAsync(peer, true).ConfigureAwait(false);
+            await new MoveItemAction().MoveItemAsync(owner, 20, Storages.Inventory, 0, Storages.Trade).ConfigureAwait(false);
+            if (phase == "pressed")
+            {
+                await new TradeButtonAction().TradeButtonChangedAsync(owner, TradeButtonState.Checked).ConfigureAwait(false);
+            }
+        }
+
+        await new LogoutAction().LogoutAsync(owner, LogoutType.BackToCharacterSelection).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(owner.PlayerState.CurrentState, Is.EqualTo(PlayerState.Authenticated));
+            Assert.That(owner.SelectedCharacter, Is.Null);
+            Assert.That(owner.TradeSession, Is.Null);
+            Assert.That(owner.BackupInventory, Is.Null);
+            Assert.That(owner.TradingMoney, Is.Zero);
+            Assert.That(peer.TradeSession, Is.Null);
+            Assert.That(peer.BackupInventory, Is.Null);
+            Assert.That(peer.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+            Assert.That(inventory.Items.Count(i => ReferenceEquals(i, item)), Is.EqualTo(1));
+        });
+
+        await new RequestCharacterListAction().RequestCharacterListAsync(owner).ConfigureAwait(false);
+        await new SelectCharacterAction().SelectCharacterAsync(owner, character.Name).ConfigureAwait(false);
+
+        Assert.That(owner.PlayerState.CurrentState, Is.EqualTo(PlayerState.EnteredWorld));
+        Assert.That(await new TradeRequestAction().RequestTradeAsync(owner, peer).ConfigureAwait(false), Is.True);
     }
 
     private async ValueTask<(Player Requester, Player Accepter)> OpenTradeWithMoneyAsync()

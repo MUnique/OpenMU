@@ -52,9 +52,12 @@
         <button type="button" class="btn btn-secondary btn-sm" title="@Resources.Start" disabled>
           <span class="oi oi-media-play"></span>
         </button>
-        <button type="button" class="btn btn-warning btn-sm" title="@Resources.Stop" @onclick="this.OnPauseClickAsync">
-          <span class="oi oi-media-pause"></span>
-        </button>
+        @if (this.Server is not IGameServerLifecycle)
+        {
+          <button type="button" class="btn btn-warning btn-sm" title="@Resources.Stop" @onclick="this.OnPauseClickAsync">
+            <span class="oi oi-media-pause"></span>
+          </button>
+        }
         @if (this.Server.Type is ServerType.GameServer or ServerType.ConnectServer)
         {
           <button type="button" class="btn btn-secondary btn-sm" title="@Resources.Remove" disabled>
@@ -102,7 +105,10 @@
         }
       }
       </div>
-
+      @if (this.Server is IGameServerLifecycle)
+      {
+        <GameChannelActions Server="@this.Server" OnReplaced="@this.OnReplaced" />
+      }
     </td>
 </tr>
 
@@ -115,6 +121,12 @@
     /// </summary>
     [Parameter]
     public IManageableServer Server { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the callback which is called after the server was replaced by a new one.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnReplaced { get; set; }
 
     /// <summary>
     /// Gets or sets the <see cref="IGameServerInstanceManager"/>.

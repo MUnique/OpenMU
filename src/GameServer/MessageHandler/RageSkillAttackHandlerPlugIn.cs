@@ -14,7 +14,7 @@ using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
-/// Handler for rage fighter area skill attack packets (beast uppercut, chain drive, dragon slasher, dark side).
+/// Handler for rage fighter skill attack packets (beast uppercut, chain drive, dark side, dragon slasher).
 /// </summary>
 [PlugIn]
 [Display(Name = nameof(PlugInResources.RageSkillAttackHandlerPlugIn_Name), Description = nameof(PlugInResources.RageSkillAttackHandlerPlugIn_Description), ResourceType = typeof(PlugInResources))]

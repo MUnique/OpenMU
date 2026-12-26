@@ -16,6 +16,9 @@ using MUnique.OpenMU.Web.Shared.Services;
 public class EmbeddedFormFieldBuilder : BaseComponentBuilder, IComponentBuilder
 {
     /// <inheritdoc/>
+    public bool IsFullWidth(PropertyInfo propertyInfo) => true;
+
+    /// <inheritdoc/>
     public int BuildComponent(object model, PropertyInfo propertyInfo, RenderTreeBuilder treeBuilder, int currentIndex, IChangeNotificationService notificationService)
     {
         return this.BuildGenericField(model, typeof(MemberOfAggregateField<>), treeBuilder, propertyInfo, currentIndex, notificationService);

@@ -19,7 +19,14 @@ public partial class ApiKeys : IAsyncDisposable
 {
     private const string ClipboardScriptPath = "./_content/MUnique.OpenMU.Web.AdminPanel/js/clipboard.js";
 
+    /// <summary>
+    /// The time before the expiration of a key, from which on it's highlighted.
+    /// </summary>
+    private static readonly TimeSpan ExpirationWarningPeriod = TimeSpan.FromDays(14);
+
     private IList<ApiKey> _apiKeys = new List<ApiKey>();
+
+    private IReadOnlyDictionary<Guid, string> _ownerNames = new Dictionary<Guid, string>();
     private DateTime? _firstUserCreatedAt;
     private bool _isLoading = true;
     private IJSObjectReference? _clipboardModule;
@@ -41,6 +48,9 @@ public partial class ApiKeys : IAsyncDisposable
 
     [Inject]
     private IJSRuntime JsRuntime { get; set; } = null!;
+
+    [Inject]
+    private TimeProvider TimeProvider { get; set; } = null!;
 
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
@@ -74,6 +84,9 @@ public partial class ApiKeys : IAsyncDisposable
         try
         {
             this._apiKeys = await this.ApiKeyManagementService.GetKeysAsync().ConfigureAwait(true);
+            this._ownerNames = this._apiKeys.Any(k => k.OwnerUserId is not null)
+                ? await this.ApiKeyManagementService.GetOwnerNamesAsync().ConfigureAwait(true)
+                : new Dictionary<Guid, string>();
             this._firstUserCreatedAt = await this.SetupMode.GetFirstUserCreatedAtAsync().ConfigureAwait(true);
         }
         finally
@@ -86,6 +99,14 @@ public partial class ApiKeys : IAsyncDisposable
     /// Determines whether the key was created while the admin panel had no user, when anybody who
     /// reached it could create keys.
     /// </summary>
+    private bool IsExpired(ApiKey apiKey) => ApiKeyRegistry.IsExpired(apiKey, this.TimeProvider.GetUtcNow().UtcDateTime);
+
+    private bool IsExpiringSoon(ApiKey apiKey) => ApiKeyRegistry.IsExpired(apiKey, this.TimeProvider.GetUtcNow().UtcDateTime + ExpirationWarningPeriod);
+
+    private string GetOwnerName(ApiKey apiKey) => apiKey.OwnerUserId is { } ownerId
+        ? this._ownerNames.GetValueOrDefault(ownerId) ?? ownerId.ToString()
+        : string.Empty;
+
     private bool IsCreatedBeforeFirstUser(ApiKey apiKey) => this._firstUserCreatedAt is { } firstUserCreatedAt && apiKey.CreatedAt < firstUserCreatedAt;
 
     private async Task OnEditToolGroupsAsync(ApiKey apiKey)

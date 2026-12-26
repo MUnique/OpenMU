@@ -207,6 +207,15 @@
   <data name="NoDuelWithOpenedNpcDialog" xml:space="preserve">
     <value>No puedes iniciar un duelo con una ventana de NPC abierta.</value>
   </data>
+  <data name="DuelFailedByTooLowLevel" xml:space="preserve">
+    <value>No puedes iniciar el duelo porque el nivel de uno de los jugadores es demasiado bajo.</value>
+  </data>
+  <data name="DuelFailedByNotEnoughMoney" xml:space="preserve">
+    <value>No puedes iniciar el duelo porque uno de los jugadores no tiene suficiente zen.</value>
+  </data>
+  <data name="DuelFailedByNoFreeRoom" xml:space="preserve">
+    <value>No puedes iniciar el duelo en este momento.</value>
+  </data>
   <data name="NoDuelWithWrongState" xml:space="preserve">
     <value>No puedes iniciar un duelo mientras uno de los jugadores esté en un estado inválido.</value>
   </data>
@@ -503,6 +512,30 @@
   </data>
   <data name="SkipWaitNothingToSkip" xml:space="preserve">
     <value>No hay tiempo de espera para saltar. El evento ya está en curso.</value>
+  </data>
+  <data name="TestRunNotPossibleNow" xml:space="preserve">
+    <value>No puedes entrar en una prueba ahora. Sal primero de tu evento actual o de la guerra de clanes.</value>
+  </data>
+  <data name="TestRunLevelNotFoundFormat" xml:space="preserve">
+    <value>{0} no tiene un nivel {1} disponible.</value>
+  </data>
+  <data name="TestRunNoMatchingLevelFormat" xml:space="preserve">
+    <value>Ningún nivel de {0} corresponde a tu nivel de personaje {1}. Añade el nivel del evento al comando, p. ej. /testevent ds 2 1.</value>
+  </data>
+  <data name="TestRunStillRunningFormat" xml:space="preserve">
+    <value>Tu prueba anterior de {0} aún no ha terminado. Inténtalo de nuevo cuando acabe.</value>
+  </data>
+  <data name="TestRunEnteredFormat" xml:space="preserve">
+    <value>Prueba de {0}: rango de nivel {1}-{2}. Empieza en {3} min.</value>
+  </data>
+  <data name="TestRunEnteredMasterClassFormat" xml:space="preserve">
+    <value>Prueba de {0}: rango de nivel {1}-{2}, solo clase maestra. Empieza en {3} min.</value>
+  </data>
+  <data name="TestRunUnknownEventFormat" xml:space="preserve">
+    <value>Evento desconocido '{0}'. Usa uno de: {1}.</value>
+  </data>
+  <data name="TestRunInvalidDelayFormat" xml:space="preserve">
+    <value>Retraso no válido '{0}'. Usa minutos (2 o 2m) o segundos (90s), como máximo {1} minutos.</value>
   </data>
   <data name="MiniGameForceRestartFormat" xml:space="preserve">
     <value>Se detuvo el evento {0} en curso. Pronto empezará una nueva ronda.</value>
@@ -1197,6 +1230,45 @@ Extensiones de inventario: {18}</value>
   </data>
   <data name="MoreWaitingItemsNotNamed" xml:space="preserve">
     <value>... y {0} más.</value>
+  </data>
+  <data name="InboxIsEmpty" xml:space="preserve">
+    <value>No hay nada esperando en tu buzón.</value>
+  </data>
+  <data name="InboxEntriesWait" xml:space="preserve">
+    <value>Regalos en tu buzón: {0}. Toma uno con /claim y su número, o todos con /claim all.</value>
+  </data>
+  <data name="InboxEntryLine" xml:space="preserve">
+    <value>#{0} {1}, de {2}</value>
+  </data>
+  <data name="InboxEntryNotFound" xml:space="preserve">
+    <value>No hay ningún n.º {0} en tu buzón.</value>
+  </data>
+  <data name="InboxClaimed" xml:space="preserve">
+    <value>Tomado del n.º {0}: {1}.</value>
+  </data>
+  <data name="InboxNoSpace" xml:space="preserve">
+    <value>No hay espacio en tu inventario. Esto queda en tu buzón con el n.º {0}: {1}.</value>
+  </data>
+  <data name="InboxCantClaimNow" xml:space="preserve">
+    <value>Ahora no puedes tomar nada de tu buzón. Cierra las ventanas abiertas, p. ej. un comercio o el baúl, e inténtalo de nuevo.</value>
+  </data>
+  <data name="InboxClaimUsage" xml:space="preserve">
+    <value>Usa /claim para ver tu buzón, /claim 3 para tomar el n.º 3 o /claim all para tomar todo.</value>
+  </data>
+  <data name="InboxAdminSender" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="InboxLetterSubject" xml:space="preserve">
+    <value>#{0} Regalo: {1}</value>
+  </data>
+  <data name="InboxLetterGift" xml:space="preserve">
+    <value>{0} te envió un regalo: {1}</value>
+  </data>
+  <data name="InboxLetterClaim" xml:space="preserve">
+    <value>Escribe {0} en el chat para tomarlo.</value>
+  </data>
+  <data name="CantDeleteCharacterWithInboxEntries" xml:space="preserve">
+    <value>No se puede borrar un personaje mientras haya regalos en su buzón. Entra al juego con él y tómalos primero con /claim.</value>
   </data>
   <data name="CantDeleteCharacterWithUndeliverableWaitingItems" xml:space="preserve">
     <value>No se puede borrar un personaje mientras lo esperan items cuyo tipo ya no existe. Pídele ayuda a un administrador.</value>

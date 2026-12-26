@@ -40,7 +40,7 @@ public class AddFigurinesAndCharmsUpdatePlugIn : UpdatePlugInBase
     public override string Description => PlugInResources.AddFigurinesAndCharmsUpdatePlugIn_Description;
 
     /// <inheritdoc />
-    public override bool IsMandatory => true;
+    public override bool IsMandatory => false;
 
     /// <inheritdoc />
     public override DateTime CreatedAt => new(2026, 11, 09, 18, 0, 0, DateTimeKind.Utc);

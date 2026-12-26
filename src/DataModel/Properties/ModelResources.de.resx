@@ -48,6 +48,15 @@
   <data name="Account_State_Caption" xml:space="preserve">
     <value>Zustand</value>
   </data>
+  <data name="Account_BanUntil_Caption" xml:space="preserve">
+    <value>Gesperrt bis</value>
+  </data>
+  <data name="Account_BanReason_Caption" xml:space="preserve">
+    <value>Sperrgrund</value>
+  </data>
+  <data name="Account_BannedBy_Caption" xml:space="preserve">
+    <value>Gesperrt von</value>
+  </data>
   <data name="Account_TimeZone_Caption" xml:space="preserve">
     <value>Zeitzone</value>
   </data>
@@ -441,6 +450,12 @@
   <data name="ConfigurationUpdate_InstalledAt_Caption" xml:space="preserve">
     <value>Installiert am</value>
   </data>
+  <data name="ConfigurationUpdate_SkippedVersion_Caption" xml:space="preserve">
+    <value>Übersprungene Version</value>
+  </data>
+  <data name="ConfigurationUpdate_SkippedVersion_Description" xml:space="preserve">
+    <value>Die Version der optionalen Aktualisierung, die nicht installiert werden soll.</value>
+  </data>
   <data name="ConfigurationUpdateState_TypeCaption" xml:space="preserve">
     <value>Status der Konfigurationsaktualisierung</value>
   </data>
@@ -570,6 +585,12 @@
   <data name="DropItemGroup_MaximumMonsterLevel_Caption" xml:space="preserve">
     <value>Maximales Monsterlevel</value>
   </data>
+  <data name="DropItemGroup_MaximumItemLevel_Caption" xml:space="preserve">
+    <value>Maximales Gegenstandslevel</value>
+  </data>
+  <data name="DropItemGroup_MaximumItemLevel_Description" xml:space="preserve">
+    <value>Wenn es höher als das Gegenstandslevel ist, liegt das Level des Gegenstands zufällig dazwischen.</value>
+  </data>
   <data name="DropItemGroup_ItemLevel_Caption" xml:space="preserve">
     <value>Gegenstandslevel</value>
   </data>
@@ -600,6 +621,12 @@
   <data name="DuelConfiguration_TypeCaptionPlural" xml:space="preserve">
     <value>Duellkonfigurationen</value>
   </data>
+  <data name="DuelConfiguration_Variant_Caption" xml:space="preserve">
+    <value>Variante</value>
+  </data>
+  <data name="DuelConfiguration_Variant_Description" xml:space="preserve">
+    <value>Legt fest, wo ein Duell stattfindet: in der Duellarena oder auf der Karte, auf der die beiden Spieler stehen.</value>
+  </data>
   <data name="DuelConfiguration_MaximumScore_Caption" xml:space="preserve">
     <value>Maximale Punktzahl</value>
   </data>
@@ -617,6 +644,24 @@
   </data>
   <data name="DuelConfiguration_DuelAreas_Caption" xml:space="preserve">
     <value>Duellbereiche</value>
+  </data>
+  <data name="DuelVariant_TypeCaption" xml:space="preserve">
+    <value>Duellvariante</value>
+  </data>
+  <data name="DuelVariant_TypeDescription" xml:space="preserve">
+    <value>Die Variante des Duellsystems, die festlegt, wo ein Duell stattfindet.</value>
+  </data>
+  <data name="DuelVariant_DuelArena_Caption" xml:space="preserve">
+    <value>Duellarena</value>
+  </data>
+  <data name="DuelVariant_DuelArena_Description" xml:space="preserve">
+    <value>Die Duellanten werden in einen freien Bereich der Duellarena teleportiert, wo ihnen andere Spieler zusehen können.</value>
+  </data>
+  <data name="DuelVariant_CurrentMap_Caption" xml:space="preserve">
+    <value>Aktuelle Karte</value>
+  </data>
+  <data name="DuelVariant_CurrentMap_Description" xml:space="preserve">
+    <value>Das Duell findet auf der Karte statt, auf der die Duellanten stehen, wie vor Season 4.</value>
   </data>
   <data name="EnterGate_TypeCaption" xml:space="preserve">
     <value>Eingangstor</value>
@@ -719,6 +764,18 @@
   </data>
   <data name="GameConfiguration_ClampMoneyOnPickup_Caption" xml:space="preserve">
     <value>Geld beim Aufheben begrenzen</value>
+  </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Caption" xml:space="preserve">
+    <value>Stufenanforderung von Gegenständen zählt die Meisterstufe</value>
+  </data>
+  <data name="GameConfiguration_ItemLevelRequirementCountsMasterLevel_Description" xml:space="preserve">
+    <value>Wenn aktiviert, wird die Stufenanforderung eines Gegenstands mit der Stufe plus der Meisterstufe verglichen, sodass Charaktere mit Meisterstufen Gegenstände über der maximalen Stufe benutzen können; auf Servern mit Resets zählt die Meisterstufe nach einem Reset weiter. Wenn deaktiviert, zählt nur die Stufe.</value>
+  </data>
+  <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Caption" xml:space="preserve">
+    <value>Zufällige Monsterbewegungen auf Spawn-Bereich begrenzen</value>
+  </data>
+  <data name="GameConfiguration_LimitMonsterRandomMovesToSpawnArea_Description" xml:space="preserve">
+    <value>Wenn aktiviert, bleiben sich zufällig bewegende Monster innerhalb ihres Bewegungsbereichs um ihren Spawn-Bereich. Standardmäßig wandern sie frei umher und können weggelockt werden, wie im Originalspiel.</value>
   </data>
   <data name="GameConfiguration_ExperienceFormula_Caption" xml:space="preserve">
     <value>Erfahrungsformel</value>
@@ -1065,6 +1122,12 @@
   <data name="ItemCrafting_ItemCraftingHandlerClassName_Caption" xml:space="preserve">
     <value>Klassenname des Herstellungs-Handlers</value>
   </data>
+  <data name="ItemCrafting_IntroducedIn_Caption" xml:space="preserve">
+    <value>Eingeführt in</value>
+  </data>
+  <data name="ItemCrafting_IntroducedIn_Description" xml:space="preserve">
+    <value>Die Version des Originalspiels, in der diese Herstellung eingeführt wurde. Sie dient der Information.</value>
+  </data>
   <data name="ItemCrafting_SimpleCraftingSettings_Caption" xml:space="preserve">
     <value>Einfache Herstellungseinstellungen</value>
   </data>
@@ -1097,6 +1160,12 @@
   </data>
   <data name="ItemCraftingRequiredItem_FailResult_Caption" xml:space="preserve">
     <value>Ergebnis bei Fehlschlag</value>
+  </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Caption" xml:space="preserve">
+    <value>Stufe nach Fehlschlag</value>
+  </data>
+  <data name="ItemCraftingRequiredItem_LevelAfterFail_Description" xml:space="preserve">
+    <value>Die Stufe des Gegenstands nach einer fehlgeschlagenen Kombination, wenn das Ergebnis bei Fehlschlag "Stufe gesenkt" ist.</value>
   </data>
   <data name="ItemCraftingRequiredItem_NpcPriceDivisor_Caption" xml:space="preserve">
     <value>NPC-Preisdivisor</value>
@@ -1962,6 +2031,12 @@
   <data name="MixResult_DisappearAndProtectReferencedItems_Description" xml:space="preserve">
     <value>Der Gegenstand verschwindet. Schlägt die Kombination fehl, bleiben die referenzierten Gegenstände (z.B. der Gegenstand einer Verbesserung) unverändert.</value>
   </data>
+  <data name="MixResult_LevelLowered_Caption" xml:space="preserve">
+    <value>Stufe gesenkt</value>
+  </data>
+  <data name="MixResult_LevelLowered_Description" xml:space="preserve">
+    <value>Der Gegenstand bleibt, aber seine Stufe wird auf die "Stufe nach Fehlschlag" des benötigten Gegenstands gesenkt.</value>
+  </data>
   <data name="ModelResourceProvider_TypeCaption" xml:space="preserve">
     <value>Modell-Ressourcenanbieter</value>
   </data>
@@ -2069,6 +2144,12 @@
   </data>
   <data name="MonsterSpawnArea_MaximumHealthOverride_Caption" xml:space="preserve">
     <value>Überschreibung des maximalen Lebens</value>
+  </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Caption" xml:space="preserve">
+    <value>Überschreibung der Respawn-Verzögerung</value>
+  </data>
+  <data name="MonsterSpawnArea_RespawnDelayOverride_Description" xml:space="preserve">
+    <value>Die Respawn-Verzögerung der Monster dieses Spawn-Bereichs. Wenn leer, gilt die Respawn-Verzögerung der Monster-Definition.</value>
   </data>
   <data name="NpcObjectKind_TypeCaption" xml:space="preserve">
     <value>NPC-Objektart</value>
@@ -3758,6 +3839,9 @@
   </data>
   <data name="SimpleCraftingSettings_ResultItemSocketCountTable_Caption" xml:space="preserve">
     <value>Tabelle der Sockelanzahl des Ergebnisses</value>
+  </data>
+  <data name="SimpleCraftingSettings_ResultItemLevelTable_Caption" xml:space="preserve">
+    <value>Tabelle der Stufe des Ergebnisses</value>
   </data>
   <data name="CastleSiegeConfiguration_LordsMixLimit_Caption" xml:space="preserve">
     <value>Lord's-Mix-Limit</value>

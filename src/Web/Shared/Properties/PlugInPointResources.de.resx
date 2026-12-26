@@ -276,4 +276,10 @@
   <data name="Plugins which describe how the game client counts the animations of specific skills." xml:space="preserve">
     <value>Plugins, die beschreiben, wie der Spielclient die Animationen bestimmter Fertigkeiten zählt.</value>
   </data>
+  <data name="Trade ended" xml:space="preserve">
+    <value>Handel beendet</value>
+  </data>
+  <data name="Is called when a trade ended, whether it was completed, cancelled or failed." xml:space="preserve">
+    <value>Wird aufgerufen, wenn ein Handel beendet wurde, egal ob er abgeschlossen, abgebrochen oder fehlgeschlagen ist.</value>
+  </data>
 </root>

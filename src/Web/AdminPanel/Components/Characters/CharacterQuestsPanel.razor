@@ -1,0 +1,55 @@
+@inherits CharacterPanel
+@using MUnique.OpenMU.Web.AdminPanel.Operations.Characters
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<h2 class="h4">@Resources.CharacterClass</h2>
+<p>
+    <strong>@this.Character.CharacterClass</strong>
+    @if (this.Character.NextClass is { } nextClass)
+    {
+        <button id="evolve" type="button" class="btn btn-sm btn-primary ms-2" disabled="@this.IsProcessing" @onclick="@this.EvolveAsync"><span class="oi oi-arrow-thick-top" aria-hidden="true"></span> @string.Format(Resources.EvolveClassTo, nextClass)</button>
+    }
+    else
+    {
+        <span class="text-muted ms-2">@Resources.NoFurtherClass</span>
+    }
+</p>
+
+<h2 class="h4">@Resources.Quests</h2>
+<p class="text-muted">@Resources.QuestStateDescription</p>
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr>
+                <th>@Resources.Name</th>
+                <th>@Resources.QuestGroup</th>
+                <th>@Resources.MinimumLevel</th>
+                <th>@Resources.QuestState</th>
+                <th>@Resources.Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var quest in this.Character.Quests)
+            {
+                <tr @key="quest.QuestId">
+                    <td>
+                        @quest.Name
+                        @if (quest.EvolvesClass)
+                        {
+                            <span class="badge text-bg-info ms-1">@Resources.ChangesClass</span>
+                        }
+                    </td>
+                    <td>@quest.Group</td>
+                    <td>@quest.MinimumLevel</td>
+                    <td><span class="badge @GetCssClass(quest.State)">@GetCaption(quest.State)</span></td>
+                    <td class="text-nowrap">
+                        @foreach (var state in States.Where(state => state != quest.State))
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-secondary me-1" disabled="@this.IsProcessing" @onclick="@(() => this.SetAsync(quest, state))">@GetActionCaption(state)</button>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

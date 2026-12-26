@@ -2,7 +2,7 @@
 
 ## Is sent when
 
-Setting the base stats of a character, e.g. set stats command or after a reset.
+Setting the base stats of a character, e.g. set stats command or after a reset. Also right after the character information (F3 03), when a base stat is above 65535, which doesn't fit into its 16-bit field there.
 
 ## Causes the following actions on the client side
 

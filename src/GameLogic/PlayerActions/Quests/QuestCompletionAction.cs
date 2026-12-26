@@ -191,10 +191,13 @@ public class QuestCompletionAction
                 }
                 else if (player.CurrentMap is { } currentMap)
                 {
-                    await currentMap.AddAsync(new DroppedItem(item, player.Position, currentMap, player, player.GetAsEnumerable())).ConfigureAwait(false);
+                    var (droppedItem, wasPersisted) = player.ReleaseItemForDrop(item);
+                    await currentMap.AddAsync(new DroppedItem(droppedItem, player.Position, currentMap, player, player.GetAsEnumerable(), wasPersisted)).ConfigureAwait(false);
                 }
                 else
                 {
+                    // Not saved, so that it doesn't stay on the database without a storage.
+                    player.PersistenceContext.Detach(item);
                     player.Logger.LogWarning("Quest reward item {Item} of player {Player} is lost: the inventory is full and the player is on no map.", item, player);
                 }
 
