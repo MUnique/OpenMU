@@ -106,6 +106,8 @@ there. The duel is younger than these clients.
 The duel is configured in the admin panel, in the game configuration, as
 **Duel configuration**:
 
+![The settings of the duel](/img/admin-panel/duel-variant.png)
+
 | Setting | Default | Meaning |
 |---|---|---|
 | Variant | Duel arena | Where a duel takes place: in the **duel arena**, or in the **current map** of the duelists. |
