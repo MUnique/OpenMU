@@ -6802,6 +6802,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to In the inbox.
+        /// </summary>
+        public static string GiftInInbox {
+            get {
+                return ResourceManager.GetString("GiftInInbox", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Ready.
         /// </summary>
         public static string GiftReady {
@@ -7059,6 +7068,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string Inactive {
             get {
                 return ResourceManager.GetString("Inactive", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Inbox.
+        /// </summary>
+        public static string Inbox {
+            get {
+                return ResourceManager.GetString("Inbox", resourceCulture);
             }
         }
         
@@ -11365,6 +11383,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Needed by: {0}.
+        /// </summary>
+        public static string UpdateNeededBy {
+            get {
+                return ResourceManager.GetString("UpdateNeededBy", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Update required.
         /// </summary>
         public static string UpdateRequired {
@@ -11995,5 +12022,122 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
             }
         }
         
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Price preview.
+        /// </summary>
+        public static string PricePreview {
+            get {
+                return ResourceManager.GetString("PricePreview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The game client calculates the prices in the merchant window itself, so it may keep showing the old price. The server charges and pays the prices of this preview..
+        /// </summary>
+        public static string PriceClientNote {
+            get {
+                return ResourceManager.GetString("PriceClientNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to For an item without options and with full durability, without the castle siege tax. Unsaved changes are included..
+        /// </summary>
+        public static string PricePreviewDescription {
+            get {
+                return ResourceManager.GetString("PricePreviewDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No item uses this price definition yet..
+        /// </summary>
+        public static string PricePreviewNoItems {
+            get {
+                return ResourceManager.GetString("PricePreviewNoItems", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Quantity.
+        /// </summary>
+        public static string PricePreviewQuantity {
+            get {
+                return ResourceManager.GetString("PricePreviewQuantity", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The formula can't be calculated. Check its syntax and the names of the variables, and that the result isn't too large..
+        /// </summary>
+        public static string PricePreviewError {
+            get {
+                return ResourceManager.GetString("PricePreviewError", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Player pays.
+        /// </summary>
+        public static string PriceCharged {
+            get {
+                return ResourceManager.GetString("PriceCharged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Player gets when selling.
+        /// </summary>
+        public static string PricePaid {
+            get {
+                return ResourceManager.GetString("PricePaid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Base price from.
+        /// </summary>
+        public static string PriceSource {
+            get {
+                return ResourceManager.GetString("PriceSource", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fixed price.
+        /// </summary>
+        public static string PriceSourceFixed {
+            get {
+                return ResourceManager.GetString("PriceSourceFixed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Formula.
+        /// </summary>
+        public static string PriceSourceFormula {
+            get {
+                return ResourceManager.GetString("PriceSourceFormula", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Equipment price.
+        /// </summary>
+        public static string PriceSourceAutomatic {
+            get {
+                return ResourceManager.GetString("PriceSourceAutomatic", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Purchase refused.
+        /// </summary>
+        public static string PricePurchaseRefused {
+            get {
+                return ResourceManager.GetString("PricePurchaseRefused", resourceCulture);
+            }
+        }
     }
 }

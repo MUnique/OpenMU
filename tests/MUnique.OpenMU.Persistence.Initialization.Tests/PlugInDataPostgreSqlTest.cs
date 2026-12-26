@@ -86,8 +86,9 @@ internal class PlugInDataPostgreSqlTest
     }
 
     /// <summary>
-    /// Resetting removes extra rows of an owned store but keeps extra rows of a core map; deleting and reinstalling
-    /// removes and restores the nested store items in the right order.
+    /// Resetting removes extra rows of an owned store but keeps extra rows of a core map, which prevent the deletion as
+    /// long as they reference the data; deleting and reinstalling removes and restores the nested store items in the
+    /// right order.
     /// </summary>
     [Test]
     public async Task InstallResetAndDeleteKeepNestedRowsConsistentAsync()
@@ -122,6 +123,20 @@ internal class PlugInDataPostgreSqlTest
             Assert.That(merchant.MerchantStore!.Items, Has.Count.EqualTo(5));
             Assert.That(merchant.MerchantStore.Items.Select(item => item.GetId()), Does.Not.Contain(extraItemId));
             Assert.That(configuration.Maps.Single(map => map.Number == 51 && map.Discriminator == 0).MonsterSpawns.Any(spawn => spawn.GetId() == extraSpawnId), Is.True);
+        }
+
+        // The extra spawn isn't part of the plug-in data, but still references its merchant.
+        Assert.ThrowsAsync<PlugInDataInUseException>(async () => await service.DeleteAsync(MossMerchantPlugInId).ConfigureAwait(false));
+
+        using (var context = this._contextProvider.CreateNewContext())
+        {
+            var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+            Assert.That(configuration.Monsters.Single(monster => monster.Number == 492).MerchantStore!.Items, Has.Count.EqualTo(5));
+            var map = configuration.Maps.Single(map => map.Number == 51 && map.Discriminator == 0);
+            var extraSpawn = map.MonsterSpawns.Single(spawn => spawn.GetId() == extraSpawnId);
+            map.MonsterSpawns.Remove(extraSpawn);
+            await context.DeleteAsync(extraSpawn).ConfigureAwait(false);
+            await context.SaveChangesAsync().ConfigureAwait(false);
         }
 
         await service.DeleteAsync(MossMerchantPlugInId).ConfigureAwait(false);

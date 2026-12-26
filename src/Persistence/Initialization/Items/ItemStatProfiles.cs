@@ -45,6 +45,21 @@ internal static class ItemStatProfiles
     }
 
     /// <summary>
+    /// Assigns the existing profiles of their kind (<see cref="GetProfileName"/>) to items which an update adds.
+    /// Without the profiles, nothing is assigned: the update which adds the profiles assigns them to all items.
+    /// </summary>
+    /// <param name="gameConfiguration">The game configuration with the profiles.</param>
+    /// <param name="items">The added items.</param>
+    internal static void AssignExistingProfiles(GameConfiguration gameConfiguration, IEnumerable<ItemDefinition> items)
+    {
+        foreach (var item in items)
+        {
+            var profileName = GetProfileName(item);
+            item.StatProfile = gameConfiguration.ItemStatProfiles.FirstOrDefault(profile => profile.Name == profileName);
+        }
+    }
+
+    /// <summary>
     /// Gets the name of the built-in profile of the item's kind, following the profile rules of the game client's
     /// item stat file with what the item data of the server tells.
     /// </summary>

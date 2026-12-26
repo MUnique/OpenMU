@@ -799,4 +799,7 @@ Level: {2} - {3}</value>
   <data name="SpawnAreaPartlyUsable" xml:space="preserve">
     <value>{0} of {1} positions can be used. The others are blocked or in the safezone.</value>
   </data>
+  <data name="FormulaOverriddenByFixedPrices" xml:space="preserve">
+    <value>Not used for these item levels, because they have a fixed price: {0}</value>
+  </data>
 </root>

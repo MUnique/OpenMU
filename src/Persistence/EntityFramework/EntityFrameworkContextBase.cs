@@ -241,56 +241,8 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext,
         where T : class
     {
         using var l = await this._lock.LockAsync();
-
-        var result = false;
-        var entry = this.Context.Entry(obj);
-        if (entry.State == EntityState.Detached)
-        {
-            this.Context.Attach(obj);
-            entry = this.Context.Entry(obj);
-        }
-
-        switch (entry.State)
-        {
-            case EntityState.Detached:
-                return true;
-            case EntityState.Added:
-                this.DetachInternal(obj);
-                break;
-            default:
-                // Removing the parent cascades to its children and detaches Added entries.
-                // Remember their states first: removing such a child again would reattach it
-                // as Deleted, issuing a DELETE for a row which has never been inserted.
-                // The whole aggregate is collected, but not the shared configuration objects: deleting a
-                // monster definition must not take the magic effect definition of its buffs with it.
-                var aggregates = new List<(EntityEntry Entry, EntityState State)>();
-                this.ForEachAggregate(
-                    obj,
-                    a =>
-                    {
-                        var aggregateEntry = this.Context.Entry(a);
-                        aggregates.Add((aggregateEntry, aggregateEntry.State));
-                    },
-                    stopAtSharedConfiguration: true);
-                this.Context.Remove(obj);
-                foreach (var aggregate in aggregates)
-                {
-                    if (aggregate.State == EntityState.Added)
-                    {
-                        aggregate.Entry.State = EntityState.Detached;
-                    }
-                    else
-                    {
-                        this.Context.Remove(aggregate.Entry.Entity);
-                    }
-                }
-
-                break;
-        }
-
-        result = true;
-
-        return result;
+        this.DeleteInternal(obj);
+        return true;
     }
 
     /// <inheritdoc/>
@@ -475,6 +427,58 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext,
     protected AwaitableDisposable<IDisposable> LockAsync(CancellationToken cancellationToken)
     {
         return this._lock.LockAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Marks an object and its aggregate members as deleted. The caller has to hold the lock of this context.
+    /// </summary>
+    /// <param name="obj">The object which should be deleted.</param>
+    protected void DeleteInternal(object obj)
+    {
+        var entry = this.Context.Entry(obj);
+        if (entry.State == EntityState.Detached)
+        {
+            this.Context.Attach(obj);
+            entry = this.Context.Entry(obj);
+        }
+
+        switch (entry.State)
+        {
+            case EntityState.Detached:
+                break;
+            case EntityState.Added:
+                this.DetachInternal(obj);
+                break;
+            default:
+                // Removing the parent cascades to its children and detaches Added entries.
+                // Remember their states first: removing such a child again would reattach it
+                // as Deleted, issuing a DELETE for a row which has never been inserted.
+                // The whole aggregate is collected, but not the shared configuration objects: deleting a
+                // monster definition must not take the magic effect definition of its buffs with it.
+                var aggregates = new List<(EntityEntry Entry, EntityState State)>();
+                this.ForEachAggregate(
+                    obj,
+                    a =>
+                    {
+                        var aggregateEntry = this.Context.Entry(a);
+                        aggregates.Add((aggregateEntry, aggregateEntry.State));
+                    },
+                    stopAtSharedConfiguration: true);
+                this.Context.Remove(obj);
+                foreach (var aggregate in aggregates)
+                {
+                    if (aggregate.State == EntityState.Added)
+                    {
+                        aggregate.Entry.State = EntityState.Detached;
+                    }
+                    else
+                    {
+                        this.Context.Remove(aggregate.Entry.Entity);
+                    }
+                }
+
+                break;
+        }
     }
 
     private static bool IsRejectedSave(Exception exception)

@@ -106,6 +106,26 @@ public partial class Updates
         }
     }
 
+    /// <summary>
+    /// Keeps the selection applicable: a selected update selects the ones it needs, and an update which isn't
+    /// selected anymore deselects the ones which need it.
+    /// </summary>
+    /// <param name="changed">The update whose selection changed.</param>
+    private void OnSelectionChanged(UpdateViewModel changed)
+    {
+        var affected = changed.Selected
+            ? this._availableUpdates.Where(other => changed.Needs(other))
+            : this._availableUpdates.Where(other => other.Needs(changed));
+        foreach (var update in affected.Where(update => update.Selected != changed.Selected))
+        {
+            update.Selected = changed.Selected;
+            this.OnSelectionChanged(update);
+        }
+    }
+
+    private bool IsNeededByMandatoryUpdate(UpdateViewModel update)
+        => this._availableUpdates.Any(other => other.Needs(update) && (other.IsMandatory || this.IsNeededByMandatoryUpdate(other)));
+
     private Task OnSkipClickAsync(UpdateViewModel update)
         => this.ChangeOfferAsync(() => this.UpdateService.SkipUpdateAsync(update.UpdatePlugIn));
 
@@ -124,6 +144,10 @@ public partial class Updates
             var previous = this._availableUpdates;
             await this.DetermineUpdatesAsync().ConfigureAwait(true);
             this._availableUpdates = this._availableUpdates.Select(update => previous.FirstOrDefault(old => old.Key == update.Key) ?? update).ToList();
+            foreach (var update in this._availableUpdates.Where(update => update.Selected))
+            {
+                this.OnSelectionChanged(update);
+            }
         }
         catch (Exception ex)
         {
@@ -276,5 +300,14 @@ public partial class Updates
         public HashSet<PendingValueKey> KeptValues { get; } = new();
 
         public IConfigurationUpdatePlugIn UpdatePlugIn => this._updatePlugIn;
+
+        /// <summary>
+        /// Determines whether this update can only be applied together with the other one.
+        /// </summary>
+        /// <param name="other">The other available update.</param>
+        /// <returns><c>true</c>, if this update depends on the other one, and its installed version isn't sufficient.</returns>
+        public bool Needs(UpdateViewModel other)
+            => this._updatePlugIn.DependsOn.Any(dependency => dependency.Key == other.Key
+                                                              && !(other.InstalledVersion is { } installed && (dependency.MinVersion is null || installed >= dependency.MinVersion)));
     }
 }

@@ -35,7 +35,7 @@ public class AddCashShopJeweleryUpdatePlugIn : UpdatePlugInBase
     public override string Description => PlugInResources.AddCashShopJeweleryUpdatePlugIn_Description;
 
     /// <inheritdoc />
-    public override bool IsMandatory => true;
+    public override bool IsMandatory => false;
 
     /// <inheritdoc />
     public override DateTime CreatedAt => new(2026, 11, 02, 16, 0, 0, DateTimeKind.Utc);
@@ -55,11 +55,7 @@ public class AddCashShopJeweleryUpdatePlugIn : UpdatePlugInBase
     {
         var addedItems = new Jewelery(context, gameConfiguration).CreateCashShopJewelery();
         ItemRules.Apply(addedItems);
-        foreach (var item in addedItems)
-        {
-            var profileName = ItemStatProfiles.GetProfileName(item);
-            item.StatProfile = gameConfiguration.ItemStatProfiles.FirstOrDefault(profile => profile.Name == profileName);
-        }
+        ItemStatProfiles.AssignExistingProfiles(gameConfiguration, addedItems);
 
         AssignCashShopProducts(gameConfiguration, addedItems);
         return ValueTask.CompletedTask;

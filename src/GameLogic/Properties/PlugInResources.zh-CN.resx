@@ -1888,6 +1888,18 @@
   <data name="WaitingItemsCommandConfiguration_ItemsNamed_Description" xml:space="preserve">
     <value>列出的等待物品数量，每条消息一件。</value>
   </data>
+  <data name="ClaimChatCommandPlugIn_Name" xml:space="preserve">
+    <value>领取命令</value>
+  </data>
+  <data name="ClaimChatCommandPlugIn_Description" xml:space="preserve">
+    <value>处理 /claim，列出角色收件箱中的礼物并放入背包。停用后，补偿页面不会把礼物放入收件箱。</value>
+  </data>
+  <data name="ClaimCommandConfiguration_EntriesListed_Name" xml:space="preserve">
+    <value>列出的礼物数</value>
+  </data>
+  <data name="ClaimCommandConfiguration_EntriesListed_Description" xml:space="preserve">
+    <value>列出的收件箱礼物数量，每条消息一份。</value>
+  </data>
   <data name="ItemExpirationPlugIn_Name" xml:space="preserve">
     <value>限时物品过期</value>
   </data>

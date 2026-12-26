@@ -667,4 +667,7 @@ Stufe: {2} - {3}</value>
   <data name="SpawnAreaPartlyUsable" xml:space="preserve">
     <value>{0} von {1} Positionen sind nutzbar. Die anderen sind blockiert oder in der Sicherheitszone.</value>
   </data>
+  <data name="FormulaOverriddenByFixedPrices" xml:space="preserve">
+    <value>Gilt nicht für diese Item-Level, weil sie einen Festpreis haben: {0}</value>
+  </data>
 </root>

@@ -312,9 +312,26 @@ can be shared by several items.
 
 The formula can use the variables `level`, `durability`, `maxDurability`,
 `value` (the value of the item), `dropLevel`, `optionLevel`, `optionCount`,
-`healthRecoveryOptionLevel` and `automaticPrice` (the equipment price). The game
-client calculates the prices it shows by itself, so changed prices only show up
-correctly in clients which calculate them the same way.
+`healthRecoveryOptionLevel` and `automaticPrice` (the equipment price). When some
+item levels have a fixed price, the formula field names these levels, because
+the formula isn't used for them.
+
+:::note
+The game client calculates the prices in the merchant window by itself. A
+changed price therefore only shows up correctly in clients which calculate it
+the same way, while the server charges the configured price.
+:::
+
+The **price preview** below the settings shows what the server really charges
+for each item level, what a player gets when selling the item, and whether the
+base price comes from a fixed price, the formula or the equipment price. It
+includes unsaved changes, so you can check a formula before you save it. Choose
+one of the items which use the price definition, and for stackable items and
+ammunition also the quantity. Item options and the castle siege tax of the
+merchants aren't considered. The server refuses a purchase when the price is
+negative or higher than 2,147,483,647 Zen.
+
+![Price preview of a price definition](/img/admin-panel/item-price-preview.png)
 
 ### Item stat profiles
 
@@ -634,12 +651,18 @@ actions per row:
 
 ### The form (`edit-config/{type}/{id}`)
 
-A form with one input per property of the object, grouped by category. Referenced
-objects are shown as drop-downs, collections as editable sub-lists which lead
-deeper into the tree. The breadcrumb at the top is how you find your way back.
-The sub-lists of items, monsters, skills and maps additionally show their number
-(and the group of an item) next to the name, so that entries with similar
-names are easy to tell apart.
+A form with one input per property of the object. On a wide screen, up to three
+inputs are shown side by side; on a phone, they are below each other. Fields
+which belong together can have a common heading. Tables and nested objects use
+the full width and follow after the simple fields.
+
+![The form of the system configuration, with headings for the IP resolving and the network analyzer](/img/admin-panel/edit-form.png)
+
+Referenced objects are shown as drop-downs, collections as editable sub-lists
+which lead deeper into the tree. The breadcrumb at the top is how you find your
+way back. The sub-lists of items, monsters, skills and maps additionally show
+their number (and the group of an item) next to the name, so that entries with
+similar names are easy to tell apart.
 
 Some types have a specialized editor instead of (or in addition to) the generic
 form — items, item storages and maps.

@@ -28,6 +28,12 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
                 FROM data."Character" c JOIN player p ON p."Id" = c."AccountId" WHERE c."InventoryId" IS NOT NULL
             UNION ALL
             SELECT p."VaultId", p."LoginName", NULL, 1 FROM player p WHERE p."VaultId" IS NOT NULL
+            UNION ALL
+            SELECT e."AttachmentsId", p."LoginName", c."Name"::text, 3
+                FROM data."InboxEntry" e
+                JOIN data."Character" c ON c."Id" = e."CharacterId"
+                JOIN player p ON p."Id" = c."AccountId"
+                WHERE e."AttachmentsId" IS NOT NULL
         ), place AS (
             SELECT i."Id" AS item, o.login, o.name, o.place FROM owner o JOIN data."Item" i ON i."ItemStorageId" = o.storage
             UNION ALL
@@ -70,11 +76,12 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
             async context =>
             {
                 // A storage is counted once, even if it had several owners by mistake.
+                // The money of an inbox goes to the inventory when it's claimed, so it's counted there already.
                 var totals = await context.Database.SqlQueryRaw<EconomyTotalsRow>(
                     $"""
                     {Places}
                     SELECT
-                        coalesce(sum(s."Money") FILTER (WHERE o.place = 0), 0)::bigint AS "InventoryZen",
+                        coalesce(sum(s."Money") FILTER (WHERE o.place IN (0, 3)), 0)::bigint AS "InventoryZen",
                         coalesce(sum(s."Money") FILTER (WHERE o.place = 1), 0)::bigint AS "VaultZen",
                         (SELECT count(*) FROM player)::int AS "Accounts",
                         (SELECT count(*) FROM data."Character" c JOIN player p ON p."Id" = c."AccountId")::int AS "Characters"
@@ -244,6 +251,7 @@ public sealed class EconomyRepository(IAdminUserRepository users) : IEconomyRepo
                         AND NOT EXISTS (SELECT 1 FROM data."Account" a WHERE a."VaultId" = i."ItemStorageId")
                         AND NOT EXISTS (SELECT 1 FROM config."MonsterDefinition" m WHERE m."MerchantStoreId" = i."ItemStorageId")
                         AND NOT EXISTS (SELECT 1 FROM data."WaitingItem" w WHERE w."ItemId" = i."Id")
+                        AND NOT EXISTS (SELECT 1 FROM data."InboxEntry" e WHERE e."AttachmentsId" = i."ItemStorageId")
                         AND NOT EXISTS (SELECT 1 FROM config."QuestReward" q WHERE q."ItemRewardId" = i."Id"))::int AS "WithoutOwner",
                 (SELECT count(*) FROM data."Item" i WHERE i."DefinitionId" IS NULL AND i."Id" IN (SELECT item FROM place))::int AS "WithoutDefinition",
                 (SELECT count(DISTINCT l."ItemId") FROM data."ItemOptionLink" l WHERE l."ItemOptionId" IS NULL AND l."ItemId" IN (SELECT item FROM place))::int AS "WithIncompleteOptions"

@@ -36,7 +36,7 @@ public class AddRentalItemRulesUpdatePlugIn : UpdatePlugInBase
     public override string Description => PlugInResources.AddRentalItemRulesUpdatePlugIn_Description;
 
     /// <inheritdoc />
-    public override bool IsMandatory => true;
+    public override bool IsMandatory => false;
 
     /// <inheritdoc />
     public override DateTime CreatedAt => new(2026, 11, 16, 23, 20, 0, DateTimeKind.Utc);

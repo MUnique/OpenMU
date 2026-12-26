@@ -15,4 +15,7 @@ public enum ItemPlace
 
     /// <summary>The item waits until the character has space in its inventory.</summary>
     Waiting,
+
+    /// <summary>The item waits in the inbox of a character until the player claims it.</summary>
+    Inbox,
 }

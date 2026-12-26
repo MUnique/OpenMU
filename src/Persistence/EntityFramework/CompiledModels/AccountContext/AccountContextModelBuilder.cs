@@ -12,7 +12,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForAccountCo
     public partial class AccountContextModel
     {
         private AccountContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("63d7e2fb-d8f7-4343-af04-bf463b7f9e27"), entityTypeCount: 51)
+            : base(skipDetectChanges: false, modelId: new Guid("5e1ee018-08cd-4b44-a911-f042f0cb42fc"), entityTypeCount: 52)
         {
         }
 
@@ -43,6 +43,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForAccountCo
             var gensAbuse = GensAbuseEntityType.Create(this);
             var gensMember = GensMemberEntityType.Create(this);
             var guildChatBinding = GuildChatBindingEntityType.Create(this);
+            var inboxEntry = InboxEntryEntityType.Create(this);
             var item = ItemEntityType.Create(this);
             var itemAppearance = ItemAppearanceEntityType.Create(this);
             var itemAppearanceItemOptionType = ItemAppearanceItemOptionTypeEntityType.Create(this);
@@ -87,6 +88,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForAccountCo
             GensAbuseEntityType.CreateForeignKey1(gensAbuse, character);
             GensAbuseEntityType.CreateForeignKey2(gensAbuse, character);
             GensMemberEntityType.CreateForeignKey1(gensMember, character);
+            InboxEntryEntityType.CreateForeignKey1(inboxEntry, itemStorage);
+            InboxEntryEntityType.CreateForeignKey2(inboxEntry, character);
             ItemEntityType.CreateForeignKey1(item, itemStorage);
             ItemAppearanceEntityType.CreateForeignKey1(itemAppearance, appearanceData);
             ItemAppearanceItemOptionTypeEntityType.CreateForeignKey1(itemAppearanceItemOptionType, itemAppearance);
@@ -130,6 +133,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForAccountCo
             GensAbuseEntityType.CreateAnnotations(gensAbuse);
             GensMemberEntityType.CreateAnnotations(gensMember);
             GuildChatBindingEntityType.CreateAnnotations(guildChatBinding);
+            InboxEntryEntityType.CreateAnnotations(inboxEntry);
             ItemEntityType.CreateAnnotations(item);
             ItemAppearanceEntityType.CreateAnnotations(itemAppearance);
             ItemAppearanceItemOptionTypeEntityType.CreateAnnotations(itemAppearanceItemOptionType);

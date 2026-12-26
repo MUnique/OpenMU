@@ -4054,6 +4054,9 @@
   <data name="SkipUpdate" xml:space="preserve">
     <value>Skip</value>
   </data>
+  <data name="UpdateNeededBy" xml:space="preserve">
+    <value>Needed by: {0}</value>
+  </data>
   <data name="SkipUpdateDescription" xml:space="preserve">
     <value>Don't offer this update anymore, until there is a new version of it.</value>
   </data>
@@ -4071,5 +4074,50 @@
   </data>
   <data name="AppliedUpdates" xml:space="preserve">
     <value>Applied updates: {0}. Restart the server process, so that they take effect.</value>
+  </data>
+  <data name="Inbox" xml:space="preserve">
+    <value>Inbox</value>
+  </data>
+  <data name="GiftInInbox" xml:space="preserve">
+    <value>In the inbox</value>
+  </data>
+  <data name="PricePreview" xml:space="preserve">
+    <value>Price preview</value>
+  </data>
+  <data name="PriceClientNote" xml:space="preserve">
+    <value>The game client calculates the prices in the merchant window itself, so it may keep showing the old price. The server charges and pays the prices of this preview.</value>
+  </data>
+  <data name="PricePreviewDescription" xml:space="preserve">
+    <value>For an item without options and with full durability, without the castle siege tax. Unsaved changes are included.</value>
+  </data>
+  <data name="PricePreviewNoItems" xml:space="preserve">
+    <value>No item uses this price definition yet.</value>
+  </data>
+  <data name="PricePreviewQuantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="PricePreviewError" xml:space="preserve">
+    <value>The formula can't be calculated. Check its syntax and the names of the variables, and that the result isn't too large.</value>
+  </data>
+  <data name="PriceCharged" xml:space="preserve">
+    <value>Player pays</value>
+  </data>
+  <data name="PricePaid" xml:space="preserve">
+    <value>Player gets when selling</value>
+  </data>
+  <data name="PriceSource" xml:space="preserve">
+    <value>Base price from</value>
+  </data>
+  <data name="PriceSourceFixed" xml:space="preserve">
+    <value>Fixed price</value>
+  </data>
+  <data name="PriceSourceFormula" xml:space="preserve">
+    <value>Formula</value>
+  </data>
+  <data name="PriceSourceAutomatic" xml:space="preserve">
+    <value>Equipment price</value>
+  </data>
+  <data name="PricePurchaseRefused" xml:space="preserve">
+    <value>Purchase refused</value>
   </data>
 </root>

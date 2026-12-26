@@ -13,6 +13,9 @@ public enum CompensationStatus
     /// <summary>The recipient got the gift just now.</summary>
     Delivered,
 
+    /// <summary>The gift couldn't be put into the inventory, so it waits in the inbox of the character.</summary>
+    Inbox,
+
     /// <summary>The recipient got the gift before, or could have got it, and doesn't get it again.</summary>
     AlreadyHandled,
 

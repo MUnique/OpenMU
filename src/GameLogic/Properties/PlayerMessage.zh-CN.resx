@@ -36,6 +36,45 @@
   <data name="MoreWaitingItemsNotNamed" xml:space="preserve">
     <value>……还有 {0} 件。</value>
   </data>
+  <data name="InboxIsEmpty" xml:space="preserve">
+    <value>你的收件箱里没有等待领取的内容。</value>
+  </data>
+  <data name="InboxEntriesWait" xml:space="preserve">
+    <value>你的收件箱里有 {0} 份礼物。输入 /claim 加编号领取一份，输入 /claim all 领取全部。</value>
+  </data>
+  <data name="InboxEntryLine" xml:space="preserve">
+    <value>#{0} {1}，来自 {2}</value>
+  </data>
+  <data name="InboxEntryNotFound" xml:space="preserve">
+    <value>你的收件箱里没有 #{0}。</value>
+  </data>
+  <data name="InboxClaimed" xml:space="preserve">
+    <value>已从 #{0} 领取：{1}。</value>
+  </data>
+  <data name="InboxNoSpace" xml:space="preserve">
+    <value>背包空间不足。以下内容仍以 #{0} 保留在收件箱中：{1}。</value>
+  </data>
+  <data name="InboxCantClaimNow" xml:space="preserve">
+    <value>现在无法从收件箱领取。请关闭交易或仓库等窗口后重试。</value>
+  </data>
+  <data name="InboxClaimUsage" xml:space="preserve">
+    <value>输入 /claim 查看收件箱，/claim 3 领取 #3，/claim all 领取全部。</value>
+  </data>
+  <data name="InboxAdminSender" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="InboxLetterSubject" xml:space="preserve">
+    <value>#{0} 礼物：{1}</value>
+  </data>
+  <data name="InboxLetterGift" xml:space="preserve">
+    <value>{0} 送给你一份礼物：{1}</value>
+  </data>
+  <data name="InboxLetterClaim" xml:space="preserve">
+    <value>在聊天框输入 {0} 即可领取。</value>
+  </data>
+  <data name="CantDeleteCharacterWithInboxEntries" xml:space="preserve">
+    <value>收件箱里还有礼物的角色无法删除。请先用该角色进入游戏，并用 /claim 领取。</value>
+  </data>
   <data name="CantDeleteCharacterWithUndeliverableWaitingItems" xml:space="preserve">
     <value>该角色有等待中的物品，但其物品类型已不存在，无法删除。请联系管理员。</value>
   </data>

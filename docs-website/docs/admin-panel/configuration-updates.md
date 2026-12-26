@@ -33,8 +33,16 @@ The updates are listed in two sections:
 
 * **Required** updates are always applied and cannot be deselected — the server
   needs them.
-* **Optional** updates change defaults, for example monster stats, or add content.
+* **Optional** updates change defaults, for example monster stats, drops or
+  which items can be traded, or add content, for example items of the cash shop.
   You decide about each of them, so you can keep your own customizations.
+
+Some updates need another one. The needed update shows *Needed by* with the
+names of the updates which need it. Selecting an update also selects the ones it
+needs, and clearing the check box of a needed update also clears the ones which
+need it.
+
+![Updates which are needed by others](/img/admin-panel/configuration-updates-needed.png)
 
 ### See what an update changes
 
@@ -66,7 +74,8 @@ either.
 If you don't want an optional update at all, *Skip* it. It's not counted in the
 menu anymore and moves to the list of skipped updates at the end of the page,
 where *Offer again* brings it back. It also comes back by itself when it has a new
-version, or when another available update needs it.
+version, or when another available update needs it. An update which is still
+needed by another available one can't be skipped: skip the other one first.
 
 ### Apply
 
