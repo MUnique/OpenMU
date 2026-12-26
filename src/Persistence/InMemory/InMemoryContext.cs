@@ -14,6 +14,8 @@ using Nito.Disposables;
 /// </summary>
 public class InMemoryContext : IContext
 {
+    private int _notificationSuspensions;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="InMemoryContext"/> class.
     /// </summary>
@@ -63,7 +65,7 @@ public class InMemoryContext : IContext
     public async ValueTask<bool> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         var result = this.SaveChanges();
-        if (result)
+        if (result && Volatile.Read(ref this._notificationSuspensions) == 0)
         {
             this.SavedChanges?.Invoke(this, EventArgs.Empty);
         }
@@ -74,7 +76,8 @@ public class InMemoryContext : IContext
     /// <inheritdoc />
     public IDisposable SuspendChangeNotifications()
     {
-        return new Disposable(() => { });
+        Interlocked.Increment(ref this._notificationSuspensions);
+        return new Disposable(() => Interlocked.Decrement(ref this._notificationSuspensions));
     }
 
     /// <inheritdoc/>
