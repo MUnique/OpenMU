@@ -15,6 +15,9 @@ using MUnique.OpenMU.Web.Shared.Services;
 public class ValueListFieldBuilder : BaseComponentBuilder, IComponentBuilder
 {
     /// <inheritdoc/>
+    public bool IsFullWidth(PropertyInfo propertyInfo) => true;
+
+    /// <inheritdoc/>
     public int BuildComponent(object model, PropertyInfo propertyInfo, RenderTreeBuilder treeBuilder, int currentIndex, IChangeNotificationService notificationService)
         => this.BuiltItemTableField(model, treeBuilder, propertyInfo, currentIndex, notificationService);
 

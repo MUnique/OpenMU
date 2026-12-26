@@ -89,3 +89,47 @@ label > details.info-popup > div {
   justify-content: flex-start;
 }
 
+/* Fields of generated forms: up to three columns, as many as fit into the available width. It depends on the width
+   of the form instead of the one of the screen, so it also works in dialogs, tables and nested forms. */
+.auto-fields {
+  --omu-field-min-width: 18rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(var(--omu-field-min-width), (100% - 2 * 1.5rem) / 3)), 1fr));
+  column-gap: 1.5rem;
+  align-items: start;
+}
+
+/* Long values must not widen their column. */
+.auto-fields > * {
+  min-width: 0;
+  position: relative;
+}
+
+/* The info popup is as wide as its field, so that it doesn't leave the screen in the last column. */
+.auto-fields label > details.info-popup {
+  position: static;
+  line-height: 1;
+}
+
+.auto-fields label > details.info-popup > div {
+  top: auto;
+  right: 0;
+  width: auto;
+  margin-right: 0 !important;
+  line-height: var(--bs-body-line-height);
+  z-index: 5;
+}
+
+.auto-fields > .auto-fields__full {
+  grid-column: 1 / -1;
+}
+
+.auto-fields-group {
+  border-top: var(--bs-border-width) solid var(--omu-border);
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+}
+
+.auto-fields-group > legend {
+  font-size: 1.25rem;
+}

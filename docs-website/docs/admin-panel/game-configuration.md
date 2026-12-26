@@ -651,12 +651,18 @@ actions per row:
 
 ### The form (`edit-config/{type}/{id}`)
 
-A form with one input per property of the object, grouped by category. Referenced
-objects are shown as drop-downs, collections as editable sub-lists which lead
-deeper into the tree. The breadcrumb at the top is how you find your way back.
-The sub-lists of items, monsters, skills and maps additionally show their number
-(and the group of an item) next to the name, so that entries with similar
-names are easy to tell apart.
+A form with one input per property of the object. On a wide screen, up to three
+inputs are shown side by side; on a phone, they are below each other. Fields
+which belong together can have a common heading. Tables and nested objects use
+the full width and follow after the simple fields.
+
+![The form of the system configuration, with headings for the IP resolving and the network analyzer](/img/admin-panel/edit-form.png)
+
+Referenced objects are shown as drop-downs, collections as editable sub-lists
+which lead deeper into the tree. The breadcrumb at the top is how you find your
+way back. The sub-lists of items, monsters, skills and maps additionally show
+their number (and the group of an item) next to the name, so that entries with
+similar names are easy to tell apart.
 
 Some types have a specialized editor instead of (or in addition to) the generic
 form — items, item storages and maps.

@@ -24,6 +24,10 @@ using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 /// <summary>
 /// Tests for the <see cref="ItemPricePreview"/> on the edit page of a price definition.
 /// </summary>
+/// <remarks>
+/// The page loads its data on another thread. When the renderer is still busy with that, an event is only queued,
+/// so assertions after an event have to wait for its effect.
+/// </remarks>
 [TestFixture]
 [NonParallelizable]
 public class ItemPricePreviewTests
@@ -118,10 +122,10 @@ public class ItemPricePreviewTests
         var page = this.RenderPage();
 
         page.Find(FormulaField).Change("6000");
-        Assert.That(GetRows(page), Is.EqualTo(new[] { "+0|6,000|2,000|Formula" }));
+        page.WaitForAssertion(() => Assert.That(GetRows(page), Is.EqualTo(new[] { "+0|6,000|2,000|Formula" })));
 
         page.Find(FormulaField).Change(string.Empty);
-        Assert.That(GetRows(page).Single(), Does.EndWith("|Equipment price"));
+        page.WaitForAssertion(() => Assert.That(GetRows(page).Single(), Does.EndWith("|Equipment price")));
     }
 
     /// <summary>
@@ -135,8 +139,8 @@ public class ItemPricePreviewTests
 
         page.Find(FormulaField).Change("level +* 3");
 
-        Assert.That(page.FindAll(".item-price-preview .alert-warning"), Has.Count.EqualTo(1));
-        Assert.That(GetRows(page), Is.EqualTo(new[] { "+0|–|–|Formula" }));
+        page.WaitForAssertion(() => Assert.That(page.FindAll(".item-price-preview .alert-warning"), Has.Count.EqualTo(1)));
+        page.WaitForAssertion(() => Assert.That(GetRows(page), Is.EqualTo(new[] { "+0|–|–|Formula" })));
     }
 
     /// <summary>
@@ -200,10 +204,10 @@ public class ItemPricePreviewTests
         Assert.That(GetRows(page).Single(), Does.StartWith("+0|3,000|"));
 
         page.Find("#price-preview-quantity").Change("2");
-        Assert.That(GetRows(page).Single(), Does.StartWith("+0|6,000|"));
+        page.WaitForAssertion(() => Assert.That(GetRows(page).Single(), Does.StartWith("+0|6,000|")));
 
         page.Find("#price-preview-quantity").Change("99");
-        Assert.That(GetRows(page).Single(), Does.StartWith("+0|15,000|"));
+        page.WaitForAssertion(() => Assert.That(GetRows(page).Single(), Does.StartWith("+0|15,000|")));
     }
 
     /// <summary>
@@ -221,7 +225,7 @@ public class ItemPricePreviewTests
 
         page.Find("#price-preview-item").Change(page.FindAll("#price-preview-item option")[1].GetAttribute("value"));
 
-        Assert.That(GetRows(page).Single(), Does.StartWith("+0|200|"));
+        page.WaitForAssertion(() => Assert.That(GetRows(page).Single(), Does.StartWith("+0|200|")));
     }
 
     /// <summary>
