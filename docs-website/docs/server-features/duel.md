@@ -5,8 +5,6 @@ sidebar_position: 5
 description: The 1 on 1 fight between two players, either in the duel arena with spectators or on the map where the two players stand.
 ---
 
-# Duel
-
 A duel is an agreed 1 on 1 fight between two players. The winner is the one who
 first reaches the configured score — the duel doesn't end with the first death,
 a killed duelist respawns and fights on.
