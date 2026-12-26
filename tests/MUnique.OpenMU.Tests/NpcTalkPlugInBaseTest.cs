@@ -40,6 +40,7 @@ public class NpcTalkPlugInBaseTest
     /// <param name="plugInType">The type of the plugin.</param>
     [TestCase(typeof(GatekeeperNpcPlugin))]
     [TestCase(typeof(ResetCharacterNpcPlugin))]
+    [TestCase(typeof(WerewolfQuarrelTalkPlugIn))]
     public async ValueTask PlugInHandlesConfiguredNpcAsync(Type plugInType)
     {
         var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);

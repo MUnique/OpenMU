@@ -222,6 +222,12 @@
   <data name="GatekeeperNpcPlugin_Description" xml:space="preserve">
     <value>Verarbeitet Anfragen an den Torwächter-NPC</value>
   </data>
+  <data name="WerewolfQuarrelTalkPlugIn_Name" xml:space="preserve">
+    <value>Werewolf Quarrel</value>
+  </data>
+  <data name="WerewolfQuarrelTalkPlugIn_Description" xml:space="preserve">
+    <value>Verarbeitet das Gespräch mit dem NPC Werewolf Quarrel in Crywolf, der Spieler während ihrer Quest in die Balgass-Kaserne einlässt.</value>
+  </data>
   <data name="ResetCharacterNpcPlugin_Name" xml:space="preserve">
     <value>Reset-NPC</value>
   </data>
