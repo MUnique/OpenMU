@@ -133,6 +133,7 @@ public abstract class ArmorInitializerBase : InitializerBase
                 var itemOfSet = this.Context.CreateNew<ItemOfItemSet>();
                 itemOfSet.SetGuid(item.Group, item.Number, 0xFF);
                 itemOfSet.ItemDefinition = item;
+                itemOfSet.ItemSetGroup = setForDefenseRate;
                 setForDefenseRate.Items.Add(itemOfSet);
             }
 
@@ -477,6 +478,7 @@ public abstract class ArmorInitializerBase : InitializerBase
             var itemOfSet = this.Context.CreateNew<ItemOfItemSet>();
             itemOfSet.SetGuid(item.Group, item.Number, setLevel);
             itemOfSet.ItemDefinition = item;
+            itemOfSet.ItemSetGroup = setForDefense;
             setForDefense.Items.Add(itemOfSet);
             item.PossibleItemSetGroups.Add(setForDefense);
         }
