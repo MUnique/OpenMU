@@ -2,6 +2,11 @@ name: .NET Core
 
 on: [push]
 
+# A new push to a branch cancels its outdated build. On master, every commit is in a group of its own and built completely.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref == 'refs/heads/master' && github.sha || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
 
