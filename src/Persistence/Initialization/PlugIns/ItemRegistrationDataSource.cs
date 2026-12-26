@@ -22,8 +22,9 @@ internal sealed class ItemRegistrationDataSource : IPlugInDataSource
     /// <inheritdoc />
     public bool IsApplicable(PlugInDataContext context)
     {
-        // The Golden Archer NPC was introduced in version 0.94, so the feature exists in 0.95d and Season 6.
+        // The Golden Archer NPC was introduced in version 0.94, so the feature exists in 0.95d and all later versions.
         return context.InitializationKey == Version095d.DataInitialization.Id
+            || context.InitializationKey == Version097k.DataInitialization.Id
             || context.InitializationKey == VersionSeasonSix.DataInitialization.Id;
     }
 
