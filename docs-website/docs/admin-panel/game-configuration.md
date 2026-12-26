@@ -404,8 +404,9 @@ Each entry knows in which version of the original game it was introduced, from
 the early version numbers before Season 1 (like 0.34, 0.95k or 0.99G+, as listed
 by [MuHistory](https://github.com/AlighieriDemiurgs/MuHistory)) up to Season 6
 Episode 3. The later versions follow the
-[MU Online history](https://github.com/Khdoop/mu-online-history). Content of patches without a known version number counts
-as introduced in the next version with a known number.
+[MU Online history](https://github.com/Khdoop/mu-online-history). Content of
+patches without a known version number counts as introduced in the next version
+with a known number.
 Select a version at the top and click **Restrict to game version** to activate
 all content up to this version and to deactivate everything which was
 introduced later — for example *Season 2* for a server without Summoners,

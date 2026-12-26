@@ -3078,10 +3078,10 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         /// <summary>Gets the localized AddMossMerchantUpdatePlugIn_Name text.</summary>
         public static string AddMossMerchantUpdatePlugIn_Name => ResourceManager.GetString("AddMossMerchantUpdatePlugIn_Name", resourceCulture)!;
 
-        /// <summary>Gets the localized AddSecondClassesUpdatePlugIn095d_Name text.</summary>
-        public static string AddSecondClassesUpdatePlugIn095d_Name => ResourceManager.GetString("AddSecondClassesUpdatePlugIn095d_Name", resourceCulture)!;
+        /// <summary>Gets the localized AddSecondClassesUpdatePlugIn095D_Name text.</summary>
+        public static string AddSecondClassesUpdatePlugIn095D_Name => ResourceManager.GetString("AddSecondClassesUpdatePlugIn095D_Name", resourceCulture)!;
 
-        /// <summary>Gets the localized AddSecondClassesUpdatePlugIn095d_Description text.</summary>
-        public static string AddSecondClassesUpdatePlugIn095d_Description => ResourceManager.GetString("AddSecondClassesUpdatePlugIn095d_Description", resourceCulture)!;
+        /// <summary>Gets the localized AddSecondClassesUpdatePlugIn095D_Description text.</summary>
+        public static string AddSecondClassesUpdatePlugIn095D_Description => ResourceManager.GetString("AddSecondClassesUpdatePlugIn095D_Description", resourceCulture)!;
     }
 }

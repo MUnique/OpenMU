@@ -58,7 +58,7 @@ internal class SecondClasses095dDataTest
         var itemOptionCount = gameConfiguration.ItemOptions.Count;
         var monsterCount = gameConfiguration.Monsters.Count;
 
-        var update = new AddSecondClassesUpdatePlugIn095d();
+        var update = new AddSecondClassesUpdatePlugIn095D();
         await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
         var itemCount = gameConfiguration.Items.Count;
         var setGroupCount = gameConfiguration.ItemSetGroups.Count;

@@ -1,4 +1,4 @@
-// <copyright file="AddSecondClassesUpdatePlugIn095d.cs" company="MUnique">
+// <copyright file="AddSecondClassesUpdatePlugIn095D.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -19,9 +19,9 @@ using MUnique.OpenMU.PlugIns;
 /// and the Summon Soldier skill of the fairy elf.
 /// </summary>
 [PlugIn]
-[Display(Name = nameof(PlugInResources.AddSecondClassesUpdatePlugIn095d_Name), Description = nameof(PlugInResources.AddSecondClassesUpdatePlugIn095d_Description), ResourceType = typeof(PlugInResources))]
+[Display(Name = nameof(PlugInResources.AddSecondClassesUpdatePlugIn095D_Name), Description = nameof(PlugInResources.AddSecondClassesUpdatePlugIn095D_Description), ResourceType = typeof(PlugInResources))]
 [Guid("8B402527-C077-4C14-B5C3-64AB5A174A4C")]
-public class AddSecondClassesUpdatePlugIn095d : UpdatePlugInBase
+public class AddSecondClassesUpdatePlugIn095D : UpdatePlugInBase
 {
     /// <summary>
     /// The plug in name.
