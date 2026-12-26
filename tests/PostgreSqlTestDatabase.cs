@@ -30,7 +30,12 @@ internal sealed class PostgreSqlTestDatabase : IAsyncDisposable
     private readonly string _serverConnectionString;
     private readonly IDisposable _previousSettings;
 
-    private PostgreSqlTestDatabase(string serverConnectionString)
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PostgreSqlTestDatabase"/> class, without creating the database.
+    /// Tests use <see cref="CreateAsync"/> instead.
+    /// </summary>
+    /// <param name="serverConnectionString">The connection string of the test server.</param>
+    internal PostgreSqlTestDatabase(string serverConnectionString)
     {
         this._serverConnectionString = serverConnectionString;
         this.Settings = new SettingProvider(serverConnectionString, "openmu_test_" + Guid.NewGuid().ToString("N"));
