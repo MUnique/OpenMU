@@ -16,7 +16,8 @@ using Npgsql;
 /// database roles with the expected privileges.
 /// Set <c>OPENMU_TEST_POSTGRES</c> to the connection string of a disposable PostgreSQL server, with a user which
 /// may create databases and roles, to run it. It creates a database with a unique name and drops it afterwards.
-/// The roles stay on the server, because they don't belong to a database.
+/// The migrations also create the login roles <c>account</c>, <c>config</c>, <c>guild</c> and <c>friend</c> with their
+/// default passwords. They stay on the server, because roles don't belong to a database and others could use them.
 /// </summary>
 [TestFixture]
 [NonParallelizable]
@@ -155,14 +156,21 @@ internal class DatabaseMigrationPostgreSqlTest
         await connection.OpenAsync().ConfigureAwait(false);
         await using var command = new NpgsqlCommand(
             """
-            SELECT coalesce(string_agg(privilege, ',' ORDER BY position), '')
-            FROM unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY AS privileges(privilege, position)
-            WHERE has_schema_privilege(split_part(@table, '.', 1), 'USAGE')
-                AND has_table_privilege((SELECT c.oid FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE format('%I.%s', n.nspname, quote_ident(c.relname)) = @table), privilege)
+            SELECT coalesce(string_agg(privilege, ',' ORDER BY position) FILTER (WHERE has_schema_privilege(n.oid, 'USAGE') AND has_table_privilege(c.oid, privilege)), '')
+            FROM pg_class c
+                JOIN pg_namespace n ON n.oid = c.relnamespace
+                CROSS JOIN unnest(ARRAY['SELECT', 'INSERT', 'UPDATE', 'DELETE']) WITH ORDINALITY AS privileges(privilege, position)
+            WHERE format('%I.%I', n.nspname, c.relname) = @table
+            GROUP BY c.oid
             """,
             connection);
         command.Parameters.AddWithValue("table", table);
-        return (string)(await command.ExecuteScalarAsync().ConfigureAwait(false))!;
+        var privileges = await command.ExecuteScalarAsync().ConfigureAwait(false);
+
+        // Without this check, a renamed table would look like one without privileges.
+        // to_regclass can't be used to find it, because it fails for a role which may not use the schema.
+        Assert.That(privileges, Is.Not.Null, $"The table {table} doesn't exist.");
+        return (string)privileges!;
     }
 
     private async Task MigrateAsync()
