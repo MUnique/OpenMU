@@ -124,7 +124,7 @@ public class ItemRepairAction
 
     private static bool IsMoneySufficient(Player player, Item item)
     {
-        var priceCalculator = new ItemPriceCalculator();
+        var priceCalculator = new ItemPriceCalculator(player.GameContext.Configuration);
         var price = priceCalculator.CalculateRepairPrice(item, player.OpenedNpc != null);
         return player.TryRemoveMoney((int)price);
     }

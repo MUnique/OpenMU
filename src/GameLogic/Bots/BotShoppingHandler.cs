@@ -54,7 +54,6 @@ internal static class BotShoppingHandler
     private static readonly BuyNpcItemAction BuyAction = new();
     private static readonly ItemRepairAction RepairAction = new();
     private static readonly CloseNpcDialogAction CloseAction = new();
-    private static readonly ItemPriceCalculator PriceCalculator = new();
 
     /// <summary>
     /// Determines whether the bot should go shopping: the backpack is filling up with sellable junk,
@@ -318,8 +317,9 @@ internal static class BotShoppingHandler
         // downstream, which only ever sees what is returned here.
         junk.RemoveAll(item => BotSkillHandler.WantsSkillItem(player, item));
 
+        var priceCalculator = new ItemPriceCalculator(player.GameContext.Configuration);
         var pricedJunk = junk
-            .Select(i => (Item: i, Price: PriceCalculator.CalculateSellingPrice(i, i.Durability())))
+            .Select(i => (Item: i, Price: priceCalculator.CalculateSellingPrice(i, i.Durability())))
             .OrderByDescending(x => x.Price)
             .ToList();
 
@@ -404,6 +404,7 @@ internal static class BotShoppingHandler
             return 0;
         }
 
+        var priceCalculator = new ItemPriceCalculator(player.GameContext.Configuration);
         var damaged = new List<(byte Slot, long Price)>();
         for (var slot = InventoryConstants.FirstEquippableItemSlotIndex; slot <= InventoryConstants.LastEquippableItemSlotIndex; slot++)
         {
@@ -416,7 +417,7 @@ internal static class BotShoppingHandler
                 && item.CanBeRepaired()
                 && item.Durability() < item.GetMaximumDurabilityOfOnePiece())
             {
-                damaged.Add((slot, PriceCalculator.CalculateRepairPrice(item, true)));
+                damaged.Add((slot, priceCalculator.CalculateRepairPrice(item, true)));
             }
         }
 
@@ -558,9 +559,10 @@ internal static class BotShoppingHandler
 
     private static Item? FindAffordableOffer(Player player, ItemStorage store, ItemIdentifier identifier, long reserve)
     {
+        var priceCalculator = new ItemPriceCalculator(player.GameContext.Configuration);
         return store.Items
             .Where(i => Matches(i, identifier))
-            .Where(i => PriceCalculator.CalculateFinalBuyingPrice(i) + reserve <= player.Money)
+            .Where(i => priceCalculator.CalculateFinalBuyingPrice(i) + reserve <= player.Money)
             .OrderByDescending(i => i.Durability)
             .FirstOrDefault();
     }

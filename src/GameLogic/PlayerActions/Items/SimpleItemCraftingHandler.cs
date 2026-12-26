@@ -13,8 +13,6 @@ using MUnique.OpenMU.GameLogic.Views.NPC;
 /// </summary>
 public class SimpleItemCraftingHandler : BaseItemCraftingHandler
 {
-    private readonly ItemPriceCalculator _priceCalculator = new();
-
     private readonly SimpleCraftingSettings _settings;
 
     /// <summary>
@@ -72,9 +70,9 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
     }
 
     /// <inheritdoc />
-    protected override byte GetSuccessRateOfRun(IList<CraftingRequiredItemLink> itemsOfRun, byte successRateOfAllRuns)
+    protected override byte GetSuccessRateOfRun(Player player, IList<CraftingRequiredItemLink> itemsOfRun, byte successRateOfAllRuns)
     {
-        return this.CalculateSuccessRate(itemsOfRun);
+        return this.CalculateSuccessRate(itemsOfRun, new ItemPriceCalculator(player.GameContext.Configuration));
     }
 
     /// <inheritdoc />
@@ -485,7 +483,7 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
 
         if (runCount == 1)
         {
-            successRateByItems = this.CalculateSuccessRate(items);
+            successRateByItems = this.CalculateSuccessRate(items, new ItemPriceCalculator(player.GameContext.Configuration));
         }
 
         return default;
@@ -495,8 +493,9 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
     /// Gets the success rate of one run by its own items, capped by the <see cref="SimpleCraftingSettings.MaximumSuccessPercent"/>.
     /// </summary>
     /// <param name="itemsOfRun">The required items of the run.</param>
+    /// <param name="priceCalculator">The price calculator.</param>
     /// <returns>The success rate of the run.</returns>
-    private byte CalculateSuccessRate(IList<CraftingRequiredItemLink> itemsOfRun)
+    private byte CalculateSuccessRate(IList<CraftingRequiredItemLink> itemsOfRun, ItemPriceCalculator priceCalculator)
     {
         int rate = this._settings.SuccessPercent;
         int addedRateByFixedPercentage = 0;
@@ -515,12 +514,12 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
                 }
                 else
                 {
-                    totalCraftingPrice += link.Items.Sum(item => GetShareOfPrice(link, item, this._priceCalculator.CalculateFinalOldBuyingPrice(item)));
+                    totalCraftingPrice += link.Items.Sum(item => GetShareOfPrice(link, item, priceCalculator.CalculateFinalOldBuyingPrice(item)));
                 }
             }
             else
             {
-                rate = this.AddRateOfItems(rate, link);
+                rate = this.AddRateOfItems(rate, link, priceCalculator);
             }
         }
 
@@ -547,15 +546,16 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
     /// </summary>
     /// <param name="rate">The rate so far.</param>
     /// <param name="link">The items of the requirement.</param>
+    /// <param name="priceCalculator">The price calculator.</param>
     /// <returns>The rate with the rate of the items.</returns>
-    private int AddRateOfItems(int rate, CraftingRequiredItemLink link)
+    private int AddRateOfItems(int rate, CraftingRequiredItemLink link, ItemPriceCalculator priceCalculator)
     {
         var requiredItem = link.ItemRequirement;
         rate += (byte)(requiredItem.AddPercentage * (link.PieceCount - requiredItem.MinimumAmount));
         if (requiredItem.NpcPriceDivisor > 0)
         {
             // Clamp before casting: high-value items would otherwise overflow the byte and wrap around to a low rate.
-            var totalBuyingPrice = link.Items.Sum(item => GetShareOfPrice(link, item, this._priceCalculator.CalculateFinalBuyingPrice(item)));
+            var totalBuyingPrice = link.Items.Sum(item => GetShareOfPrice(link, item, priceCalculator.CalculateFinalBuyingPrice(item)));
             rate += (byte)Math.Min(byte.MaxValue, totalBuyingPrice / requiredItem.NpcPriceDivisor);
         }
 

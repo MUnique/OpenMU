@@ -13,16 +13,6 @@ using MUnique.OpenMU.GameLogic.Views.Inventory;
 /// </summary>
 public class SellItemToNpcAction
 {
-    private readonly ItemPriceCalculator _itemPriceCalculator;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="SellItemToNpcAction"/> class.
-    /// </summary>
-    public SellItemToNpcAction()
-    {
-        this._itemPriceCalculator = new ItemPriceCalculator(); // TODO: DI? Calculator into gameContext?
-    }
-
     /// <summary>
     /// Sells the item of the specified slot to the npc merchant.
     /// </summary>
@@ -91,7 +81,7 @@ public class SellItemToNpcAction
 
     private async ValueTask<bool> SellItemAsync(Player player, Item item)
     {
-        var sellingPrice = (int)this._itemPriceCalculator.CalculateSellingPrice(item, item.Durability());
+        var sellingPrice = (int)new ItemPriceCalculator(player.GameContext.Configuration).CalculateSellingPrice(item, item.Durability());
         player.Logger.LogDebug("Calculated selling price {0} for item {1}", sellingPrice, item);
         if (!player.TryAddMoney(sellingPrice))
         {

@@ -213,7 +213,7 @@ already references for `ItemDefinition.PetExperienceFormula`
 | `durability` | current durability, which is the number of pieces for stackable items |
 | `maxDurability` | `ItemDefinition.Durability` (full stack, or full quiver) |
 | `value` | `ItemDefinition.Value` |
-| `dropLevel` | effective drop level: `DropLevel + 3 * level`, plus 25 for excellent items |
+| `dropLevel` | effective drop level: `DropLevel + 3 * level`, plus the `ExcellentDropLevelBonus` of the game configuration (25) for excellent items |
 | `optionLevel` | level of the item's normal option (type `Option`), or 0 |
 | `optionCount` | number of normal options (Dinorant) |
 | `healthRecoveryOptionLevel` | level of the normal option, if it's a health recovery option; otherwise 0 (see open question 5) |
@@ -298,13 +298,12 @@ constants. A follow-up can move them into a global
 * the equipment and wing base formulas, and the drop level table above +4,
 * the modifier factor per `ItemOptionType` (and for the skill), in their
   fixed order,
-* the extra drop level of excellent items (25), the guardian bonus (16 %) and
-  the cap.
+* the guardian bonus (16 %) and the cap.
 
-With that, the calculator needs the `GameConfiguration`, so it should come from
-the game context instead of `new` at every call site. That is a separate step
-and doesn't block the main goal of the issue. The ids are already gone after
-the steps of §7.
+The extra drop level of excellent items is configurable already: the calculator
+gets the `GameConfiguration` and uses its `ExcellentDropLevelBonus`. The rest is
+a separate step and doesn't block the main goal of the issue. The ids are
+already gone after the steps of §7.
 
 ## 6. Existing databases
 
