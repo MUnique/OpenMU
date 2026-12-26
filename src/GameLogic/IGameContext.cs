@@ -116,6 +116,16 @@ public interface IGameContext
     int LoggedInPlayerCount { get; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether new logins are refused, e.g. to empty the server before it's restarted.
+    /// </summary>
+    bool AreLoginsPaused { get; set; }
+
+    /// <summary>
+    /// Gets the number of logins in progress which reserved a place, see <see cref="TryReserveLoginPlace"/>.
+    /// </summary>
+    int LoginsInProgress { get; }
+
+    /// <summary>
     /// Gets the number of players which wait for their login: they are connected, but didn't log in yet.
     /// </summary>
     /// <remarks>

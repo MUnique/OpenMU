@@ -382,12 +382,24 @@ public static class ItemExtensions
     /// <remarks>
     /// The stat requirements of an item which can be worn grow with its drop level, its item level and its option, by the
     /// requirement formulas of its item stat profile (see <see cref="ResolvedItemStatProfile"/>); the level requirement
-    /// grows by the profile's level growth.
+    /// grows by the profile's level growth and is held against the attribute of <see cref="GetLevelRequirementAttribute"/>.
     /// </remarks>
     public static (AttributeDefinition Attr, int Value) GetRequirement(this Item item, AttributeRequirement requirement, GameConfiguration gameConfiguration)
     {
         ResolvedItemStatProfile? profile = null;
         return item.GetRequirement(requirement, gameConfiguration, ref profile);
+    }
+
+    /// <summary>
+    /// Gets the attribute which the level requirement of items is held against: <see cref="Stats.TotalLevel"/>, the
+    /// level plus the master level, or <see cref="Stats.Level"/> alone, as
+    /// <see cref="GameConfiguration.ItemLevelRequirementCountsMasterLevel"/> says.
+    /// </summary>
+    /// <param name="gameConfiguration">The game configuration.</param>
+    /// <returns>The attribute which the level requirement of items is held against.</returns>
+    public static AttributeDefinition GetLevelRequirementAttribute(this GameConfiguration gameConfiguration)
+    {
+        return gameConfiguration.ItemLevelRequirementCountsMasterLevel ? Stats.TotalLevel : Stats.Level;
     }
 
     /// <summary>
@@ -523,7 +535,7 @@ public static class ItemExtensions
 
         if (requirement.Attribute == Stats.Level)
         {
-            return (requirement.Attribute, item.CalculateLevelRequirement(minimumValue, gameConfiguration, ref profile));
+            return (gameConfiguration.GetLevelRequirementAttribute(), item.CalculateLevelRequirement(minimumValue, gameConfiguration, ref profile));
         }
 
         if (!RequirementAttributeMapping.TryGetValue(requirement.Attribute, out var totalAttribute))

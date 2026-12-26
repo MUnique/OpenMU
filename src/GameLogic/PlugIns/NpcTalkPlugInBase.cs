@@ -5,12 +5,13 @@
 namespace MUnique.OpenMU.GameLogic.PlugIns;
 
 using MUnique.OpenMU.GameLogic.NPC;
+using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
 /// Base class for a plugin which handles talking to the NPC of its <see cref="NpcTalkPlugInConfiguration"/>.
 /// </summary>
-public abstract class NpcTalkPlugInBase : IPlayerTalkToNpcPlugIn, ISupportCustomConfiguration<NpcTalkPlugInConfiguration>, ISupportDefaultCustomConfiguration
+public abstract class NpcTalkPlugInBase : IPlayerTalkToNpcPlugIn, ISupportCustomConfiguration<NpcTalkPlugInConfiguration>, ISupportDefaultCustomConfiguration, IPlugInConfigurationDefaultsProvider
 {
     /// <inheritdoc />
     public NpcTalkPlugInConfiguration? Configuration { get; set; }
@@ -44,6 +45,10 @@ public abstract class NpcTalkPlugInBase : IPlayerTalkToNpcPlugIn, ISupportCustom
             Npc = gameConfiguration.Monsters.FirstOrDefault(monster => monster.Number == this.DefaultNpcNumber),
         };
     }
+
+    /// <inheritdoc />
+    object? IPlugInConfigurationDefaultsProvider.CreateDefaultConfiguration(GameConfiguration configuration)
+        => this.CreateDefaultConfig(configuration);
 
     /// <summary>
     /// Determines whether the NPC is the configured NPC of this plugin.

@@ -122,12 +122,6 @@
   <data name="DataInitialization_Description" xml:space="preserve">
     <value>Provides initial data for Season 6 Episode 3.</value>
   </data>
-  <data name="AddArrowsForFairyElf_Name" xml:space="preserve">
-    <value>AddArrowsForFairyElf</value>
-  </data>
-  <data name="AddArrowsForFairyElf_Description" xml:space="preserve">
-    <value>Adds arrows to a created fairy elf character.</value>
-  </data>
   <data name="AddChargeForRageFighter_Name" xml:space="preserve">
     <value>AddChargeForRageFighter</value>
   </data>
@@ -151,54 +145,6 @@
   </data>
   <data name="AddLanceForSummoner_Description" xml:space="preserve">
     <value>Adds the Lance skill to a created summoner character.</value>
-  </data>
-  <data name="AddRingOfWarriorLevel40ForNewCharacters_Name" xml:space="preserve">
-    <value>AddRingOfWarriorLevel40ForNewCharacters</value>
-  </data>
-  <data name="AddRingOfWarriorLevel40ForNewCharacters_Description" xml:space="preserve">
-    <value>Adds the ring, which can be dropped at level 40.</value>
-  </data>
-  <data name="AddRingOfWarriorLevel80ForNewCharacters_Name" xml:space="preserve">
-    <value>AddRingOfWarriorLevel80ForNewCharacters</value>
-  </data>
-  <data name="AddRingOfWarriorLevel80ForNewCharacters_Description" xml:space="preserve">
-    <value>Adds the ring, which can be dropped at level 80.</value>
-  </data>
-  <data name="AddShortBowForFairyElf_Name" xml:space="preserve">
-    <value>AddShortBowForFairyElf</value>
-  </data>
-  <data name="AddShortBowForFairyElf_Description" xml:space="preserve">
-    <value>Adds a short bow to a created fairy elf character.</value>
-  </data>
-  <data name="AddShortSwordForDarkLord_Name" xml:space="preserve">
-    <value>AddShortSwordForDarkLord</value>
-  </data>
-  <data name="AddShortSwordForDarkLord_Description" xml:space="preserve">
-    <value>Adds a short sword to a created dark lord character.</value>
-  </data>
-  <data name="AddShortSwordForMagicGladiator_Name" xml:space="preserve">
-    <value>AddShortSwordForMagicGladiator</value>
-  </data>
-  <data name="AddShortSwordForMagicGladiator_Description" xml:space="preserve">
-    <value>Adds a short sword to a created magic gladiator character.</value>
-  </data>
-  <data name="AddSmallAxeForDarkKnight_Name" xml:space="preserve">
-    <value>AddSmallAxeForDarkKnight</value>
-  </data>
-  <data name="AddSmallAxeForDarkKnight_Description" xml:space="preserve">
-    <value>Adds a small axe to a created dark knight character.</value>
-  </data>
-  <data name="AddSmallShieldForDarkLord_Name" xml:space="preserve">
-    <value>AddSmallShieldForDarkLord</value>
-  </data>
-  <data name="AddSmallShieldForDarkLord_Description" xml:space="preserve">
-    <value>Adds a small shield to a created dark lord character.</value>
-  </data>
-  <data name="AddSmallShieldForMagicGladiator_Name" xml:space="preserve">
-    <value>AddSmallShieldForMagicGladiator</value>
-  </data>
-  <data name="AddSmallShieldForMagicGladiator_Description" xml:space="preserve">
-    <value>Adds a small shield to a created magic gladiator character.</value>
   </data>
   <data name="AddCrescentMoonSlashForDarkKnight_Name" xml:space="preserve"><value>AddCrescentMoonSlashForDarkKnight</value></data>
   <data name="AddCrescentMoonSlashForDarkKnight_Description" xml:space="preserve"><value>Adds the crescent moon slash skill (active in castle siege) to a created dark knight character.</value></data>
@@ -412,6 +358,8 @@
   <data name="AddItemStatProfilesUpdatePlugIn_Description" xml:space="preserve">
     <value>Adds the item stat profiles, which hold the item formulas (how requirements grow, what excellent and ancient items get more) as data, and gives each item the profile of its kind. The values the game computes stay the same; profiles which exist and items which have a profile are kept.</value>
   </data>
+  <data name="AddTotalLevelRelationshipsPlugInBase_Name" xml:space="preserve"><value>Add total level relationships</value></data>
+  <data name="AddTotalLevelRelationshipsPlugInBase_Description" xml:space="preserve"><value>Adds the total level attribute, the level plus the master level, and its relationships to every character class where they are missing. The level requirements of items are held against the total level.</value></data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Name" xml:space="preserve"><value>Add crafting bonus percentage attribute</value></data>
   <data name="AddCraftingBonusPercentageAttributePlugInBase_Description" xml:space="preserve"><value>Adds the attribute which defines the percentage points which are added to the success rate of item craftings.</value></data>
   <data name="AddPartyExperienceBonusAttributesPlugInBase_Name" xml:space="preserve"><value>Add party experience bonus attributes</value></data>
@@ -550,10 +498,37 @@
   <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
     <value>This update moves Fire Scream's explosion and Dark Side's targets and hits from the server code into the skill data, and removes the configuration of the Fire Scream plug-in which did it before.</value>
   </data>
-  <data name="AddSecondClassesUpdatePlugIn095d_Name" xml:space="preserve">
+  <data name="AddSecondClassesUpdatePlugIn095D_Name" xml:space="preserve">
     <value>Add the second classes</value>
   </data>
-  <data name="AddSecondClassesUpdatePlugIn095d_Description" xml:space="preserve">
+  <data name="AddSecondClassesUpdatePlugIn095D_Description" xml:space="preserve">
     <value>Adds the content which the 0.95d client already supports: the Soul Master, Blade Knight and Muse Elf, the quests of Sevina the Priestess to reach them, the Storm Crow, Black Dragon, Dark Phoenix, Grand Soul, Divine and Thunder Hawk sets, the Celestial Bow, the Dragon Soul Staff, and the Summon Soldier skill of the Orb of Summoning +6.</value>
+  </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Name" xml:space="preserve">
+    <value>Add the gates of Tarkan and Icarus</value>
+  </data>
+  <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
+    <value>Adds the gates between Atlans and Tarkan and between Lost Tower and Icarus, the spawn gate of Tarkan, and the warp entries to Devias 2 to 4, Atlans 1 to 3, Tarkan 1 and 2 and Icarus. Without them, Tarkan and Icarus couldn't be reached.</value>
+  </data>
+  <data name="FixMasterSkillDisplayValuesPlugInSeason6_Name" xml:space="preserve">
+    <value>Fix the displayed values of master skills</value>
+  </data>
+  <data name="FixMasterSkillDisplayValuesPlugInSeason6_Description" xml:space="preserve">
+    <value>Shows the percentage in the tooltips of Defense Success Rate Increase, Mace, Spear and the three Tome Masteries, both Summoned Monster Strengtheners and Durability Reduction (1) and (2), instead of the fraction or multiplier. The effects of the skills do not change. The client has to read the value of Defense Success Rate Increase as a percentage.</value>
+  </data>
+  <data name="LimitBaseStatsUpdatePlugIn_Name" xml:space="preserve"><value>Limit the base stats to 65000</value></data>
+  <data name="LimitBaseStatsUpdatePlugIn_Description" xml:space="preserve"><value>Sets the maximum value of the base strength, agility, vitality, energy and leadership to 65000, because the clients show them as unsigned 16-bit integers and a higher value wraps around. A lower configured maximum is kept. Points which characters invested above 65000 are given back as level up points.</value></data>
+
+  <data name="FixSkillBehaviorUpdatePlugInBase_Name" xml:space="preserve">
+    <value>Fix Rage Fighter skill behavior</value>
+  </data>
+  <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
+    <value>Updates elemental modifiers and movement settings for Rage Fighter skills and their master skills.</value>
+  </data>
+  <data name="MoveInitialItemsToConfigurationPlugIn_Name" xml:space="preserve">
+    <value>Move initial items into the plug-in configuration</value>
+  </data>
+  <data name="MoveInitialItemsToConfigurationPlugIn_Description" xml:space="preserve">
+    <value>This update moves the initial items of new characters, like the small axe of the dark knight, into the configuration of the initial items plug-in, where they can be edited. The plug-ins which added one fixed item each are removed; the items of deactivated ones are not added. Items which are already configured are kept.</value>
   </data>
 </root>

@@ -20,7 +20,7 @@ public sealed record ShopPurchase(Player Buyer, Player Seller, ShopPrice Price, 
 {
     /// <summary>
     /// Gets the items which the buyer paid with, together with their previous slots in the inventory of the buyer.
-    /// They are already moved into the inventory of the seller and attached to the <see cref="TradeContext"/>.
+    /// They are already moved into the inventory of the seller, and the <see cref="TradeContext"/> took them over from the context of the buyer.
     /// </summary>
     public IList<(Item Item, byte BuyerSlot)> PaymentItems { get; } = new List<(Item Item, byte BuyerSlot)>();
 }

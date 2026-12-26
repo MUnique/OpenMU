@@ -43,6 +43,9 @@ public sealed class GameServerAdministrationRequest
     /// <summary>Gets or sets a value indicating whether to set master level.</summary>
     public bool Master { get; set; }
 
+    /// <summary>Gets or sets the amount of money to add.</summary>
+    public int Amount { get; set; }
+
     /// <summary>Gets or sets the structured item.</summary>
     public ItemSpecification? Item { get; set; }
 
@@ -51,6 +54,15 @@ public sealed class GameServerAdministrationRequest
 
     /// <summary>Gets or sets a value indicating whether an active event may be restarted.</summary>
     public bool Restart { get; set; }
+
+    /// <summary>Gets or sets the running instance for which the request was approved.</summary>
+    public Guid InstanceId { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether players may be disconnected.</summary>
+    public bool DisconnectPlayers { get; set; }
+
+    /// <summary>Gets or sets a value indicating whether new logins should be refused.</summary>
+    public bool AreLoginsPaused { get; set; }
 
     /// <summary>Gets or sets the event state approved in the preview.</summary>
     public LiveEventInfo? ExpectedEvent { get; set; }

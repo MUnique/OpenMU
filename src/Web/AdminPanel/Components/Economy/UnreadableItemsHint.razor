@@ -1,0 +1,33 @@
+@using System.Globalization
+@using MUnique.OpenMU.Persistence.Economy
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+@if (!this.Items.IsEmpty)
+{
+    <div class="alert alert-warning" id="partial">
+        <strong>@Resources.ReportIsPartial</strong>
+        <ul class="mb-0">
+            @if (this.Items.WithoutOwner > 0)
+            {
+                <li>@string.Format(CultureInfo.CurrentCulture, Resources.ItemsWithoutOwner, this.Items.WithoutOwner)</li>
+            }
+            @if (this.Items.WithoutDefinition > 0)
+            {
+                <li>@string.Format(CultureInfo.CurrentCulture, Resources.ItemsWithoutDefinition, this.Items.WithoutDefinition)</li>
+            }
+            @if (this.Items.WithIncompleteOptions > 0)
+            {
+                <li>@string.Format(CultureInfo.CurrentCulture, Resources.ItemsWithIncompleteOptions, this.Items.WithIncompleteOptions)</li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// Gets or sets the items.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public UnreadableItems Items { get; set; } = null!;
+}

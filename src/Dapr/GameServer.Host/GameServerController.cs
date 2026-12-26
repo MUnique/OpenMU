@@ -171,9 +171,9 @@ public class GameServerController : ControllerBase
     /// <param name="data">The assignment arguments.</param>
     [HttpPost(nameof(IGameServer.AssignGuildToPlayerAsync))]
     [Topic("pubsub", nameof(IGameServer.AssignGuildToPlayerAsync))]
-    public ValueTask AssignGuildToPlayerAsync([FromBody] GuildMemberAssignArguments data)
+    public async ValueTask AssignGuildToPlayerAsync([FromBody] GuildMemberAssignArguments data)
     {
-        return this._gameServer.AssignGuildToPlayerAsync(data.CharacterName, data.MemberStatus);
+        await this._gameServer.AssignGuildToPlayerAsync(data.CharacterName, data.MemberStatus).ConfigureAwait(false);
     }
 
     /// <summary>

@@ -1,0 +1,68 @@
+@using System.Linq.Expressions
+@using MUnique.OpenMU.DataModel.Configuration.Items
+@implements IDisposable
+
+<TextField Value="@this.Value" ValueChanged="@this.ValueChanged" ValueExpression="@this.ValueExpression" Hint="@this.GetHint()" />
+
+@code {
+    private EditContext? _subscribedContext;
+
+    /// <summary>
+    /// Gets or sets the formula.
+    /// </summary>
+    [Parameter]
+    public string? Value { get; set; }
+
+    /// <summary>
+    /// Gets or sets the callback which is invoked when the formula changed.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> ValueChanged { get; set; }
+
+    /// <summary>
+    /// Gets or sets the expression which identifies the formula.
+    /// </summary>
+    [Parameter]
+    public Expression<Func<string>> ValueExpression { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the context of the form.
+    /// </summary>
+    [CascadingParameter]
+    public EditContext EditContext { get; set; } = null!;
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        if (this._subscribedContext is { } context)
+        {
+            context.OnFieldChanged -= this.OnFieldChanged;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(this._subscribedContext, this.EditContext))
+        {
+            return;
+        }
+
+        this.Dispose();
+        this._subscribedContext = this.EditContext;
+        this.EditContext.OnFieldChanged += this.OnFieldChanged;
+    }
+
+    private void OnFieldChanged(object? sender, FieldChangedEventArgs args) => this.StateHasChanged();
+
+    private string? GetHint()
+    {
+        if (this.EditContext.Model is not ItemPriceDefinition { PricePerLevel: { Count: > 0 } prices })
+        {
+            return null;
+        }
+
+        var levels = prices.Select(price => price.Level).Distinct().Order().Select(level => $"+{level}");
+        return string.Format(Resources.FormulaOverriddenByFixedPrices, string.Join(", ", levels));
+    }
+}

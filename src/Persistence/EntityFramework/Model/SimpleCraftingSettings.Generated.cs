@@ -98,6 +98,32 @@ internal partial class SimpleCraftingSettings : MUnique.OpenMU.DataModel.Configu
         }
     }
 
+    /// <summary>
+    /// Gets or sets the identifier of <see cref="ResultItemLevelTable"/>.
+    /// </summary>
+    public Guid? ResultItemLevelTableId { get; set; }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="ResultItemLevelTable" />.
+    /// </summary>
+    [ForeignKey(nameof(ResultItemLevelTableId))]
+    public WeightedValueTable RawResultItemLevelTable
+    {
+        get => base.ResultItemLevelTable as WeightedValueTable;
+        set => base.ResultItemLevelTable = value;
+    }
+
+    /// <inheritdoc/>
+    [NotMapped]
+    public override MUnique.OpenMU.DataModel.Configuration.WeightedValueTable ResultItemLevelTable
+    {
+        get => base.ResultItemLevelTable;set
+        {
+            base.ResultItemLevelTable = value;
+            this.ResultItemLevelTableId = this.RawResultItemLevelTable?.Id;
+        }
+    }
+
     /// <inheritdoc />
     public override MUnique.OpenMU.DataModel.Configuration.ItemCrafting.SimpleCraftingSettings Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration gameConfiguration)
     {

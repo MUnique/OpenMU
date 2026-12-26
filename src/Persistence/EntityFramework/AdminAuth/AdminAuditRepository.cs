@@ -42,7 +42,19 @@ public sealed class AdminAuditRepository(IAdminUserRepository users) : IAdminAud
     }
 
     /// <inheritdoc />
-    public async ValueTask<(IReadOnlyList<AdminAuditEntry> Items, int Total)> ReadAsync(int offset, int limit, CancellationToken cancellationToken = default)
+    public async ValueTask<bool> TryClosePendingAsync(Guid id, string outcome, string resultJson, CancellationToken cancellationToken = default)
+    {
+        await this.EnsureStorageAsync(cancellationToken).ConfigureAwait(false);
+        await using var context = new AdminPanelContext();
+        var now = DateTime.UtcNow;
+        return await context.AdminAuditEntries.Where(e => e.Id == id && e.Outcome == "Pending")
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(e => e.Outcome, outcome).SetProperty(e => e.ResultJson, resultJson).SetProperty(e => e.CompletedAt, now),
+                cancellationToken).ConfigureAwait(false) == 1;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<(IReadOnlyList<AdminAuditEntry> Items, int Total)> ReadAsync(AdminAuditFilter filter, int offset, int limit, CancellationToken cancellationToken = default)
     {
         if (offset < 0 || limit is < 1 or > 100)
         {
@@ -51,7 +63,7 @@ public sealed class AdminAuditRepository(IAdminUserRepository users) : IAdminAud
 
         await this.EnsureStorageAsync(cancellationToken).ConfigureAwait(false);
         await using var context = new AdminPanelContext();
-        var query = context.AdminAuditEntries.AsNoTracking();
+        var query = filter.Apply(context.AdminAuditEntries.AsNoTracking());
         var total = await query.CountAsync(cancellationToken).ConfigureAwait(false);
         var items = await query.OrderByDescending(e => e.StartedAt).ThenByDescending(e => e.Id).Skip(offset).Take(limit).ToListAsync(cancellationToken).ConfigureAwait(false);
         return (items, total);

@@ -18,6 +18,9 @@ using MUnique.OpenMU.Web.Shared.Components.Form;
 using MUnique.OpenMU.Web.Shared.Services;
 
 /// <summary>Verifies plugin metadata and the shared controls which previously fell back to English.</summary>
+/// <remarks>
+/// The resource sets must not be disposed: they belong to the resource managers, whose texts couldn't be read anymore by the tests which run later.
+/// </remarks>
 [TestFixture]
 [NonParallelizable]
 public class TranslationCoverageTests
@@ -48,8 +51,8 @@ public class TranslationCoverageTests
             var assembly = anchor.Assembly;
             var name = $"{assembly.GetName().Name}.Properties.{resource}";
             var manager = new ResourceManager(name, assembly);
-            using var neutral = manager.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
-            using var translated = manager.GetResourceSet(CultureInfo.GetCultureInfo(culture), true, false)!;
+            var neutral = manager.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
+            var translated = manager.GetResourceSet(CultureInfo.GetCultureInfo(culture), true, false)!;
             Assert.That(translated, Is.Not.Null, name);
             AssertExistingTranslations(neutral, translated, name);
         }
@@ -60,8 +63,8 @@ public class TranslationCoverageTests
     public void GermanPlayerMessagesMatchNeutralPlaceholders()
     {
         var manager = MUnique.OpenMU.GameLogic.Properties.PlayerMessage.ResourceManager;
-        using var neutral = manager.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
-        using var german = manager.GetResourceSet(CultureInfo.GetCultureInfo("de"), true, false)!;
+        var neutral = manager.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
+        var german = manager.GetResourceSet(CultureInfo.GetCultureInfo("de"), true, false)!;
         Assert.That(german, Is.Not.Null, manager.BaseName);
         AssertExistingTranslations(neutral, german, manager.BaseName);
     }
@@ -74,8 +77,8 @@ public class TranslationCoverageTests
     {
         // A separate manager, so that disposing the sets doesn't affect the shared one.
         var manager = new ResourceManager(typeof(MUnique.OpenMU.GameLogic.Properties.PlayerMessage));
-        using var neutral = manager.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
-        using var translated = manager.GetResourceSet(CultureInfo.GetCultureInfo(culture), true, false)!;
+        var neutral = manager.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
+        var translated = manager.GetResourceSet(CultureInfo.GetCultureInfo(culture), true, false)!;
         Assert.That(translated, Is.Not.Null, manager.BaseName);
         AssertExistingTranslations(neutral, translated, manager.BaseName);
         var missing = neutral.Cast<DictionaryEntry>()
@@ -103,8 +106,8 @@ public class TranslationCoverageTests
     {
         var manager = new ResourceManager("MUnique.OpenMU.Web.Tests.Localization.FallbackResources", typeof(TranslationCoverageTests).Assembly);
         var culture = CultureInfo.GetCultureInfo("zh-CN");
-        using var neutral = manager.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
-        using var chinese = manager.GetResourceSet(culture, true, false)!;
+        var neutral = manager.GetResourceSet(CultureInfo.InvariantCulture, true, false)!;
+        var chinese = manager.GetResourceSet(culture, true, false)!;
         AssertExistingTranslations(neutral, chinese, manager.BaseName);
         Assert.That(chinese.GetString("EnglishOnly"), Is.Null);
         Assert.That(manager.GetString("EnglishOnly", culture), Is.EqualTo("New English text {0}"));

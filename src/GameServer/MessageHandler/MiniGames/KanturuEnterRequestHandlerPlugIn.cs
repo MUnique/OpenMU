@@ -70,7 +70,7 @@ internal class KanturuEnterRequestHandlerPlugIn : ISubPacketHandlerPlugIn
         {
             // The client closes the dialog when it changes the map, so the player isn't at
             // the gateway NPC anymore.
-            player.OpenedNpc = null;
+            player.ClearOpenedNpc();
         }
     }
 }

@@ -667,4 +667,28 @@
   <data name="DeactivatePlugInQuestion" xml:space="preserve">
     <value>是否停用插件“{0}”？</value>
   </data>
+  <data name="ResetPlugInDataTitle" xml:space="preserve">
+    <value>重置为默认值</value>
+  </data>
+  <data name="ResetPlugInDataQuestion" xml:space="preserve">
+    <value>重置 {0} 的数据？其拥有的行的自定义内容将丢失。</value>
+  </data>
+  <data name="DeleteOrphanedPlugInDataTitle" xml:space="preserve">
+    <value>删除孤立数据</value>
+  </data>
+  <data name="DeleteOrphanedPlugInDataQuestion" xml:space="preserve">
+    <value>删除 {0} 的孤立数据？</value>
+  </data>
+  <data name="DeleteOrphanedPlugInConfigurationsTitle" xml:space="preserve">
+    <value>删除孤立的插件配置</value>
+  </data>
+  <data name="DeleteOrphanedPlugInConfigurationsQuestion" xml:space="preserve">
+    <value>删除所有孤立的插件配置行？</value>
+  </data>
+  <data name="DeleteOrphanedConfigurationUpdatesTitle" xml:space="preserve">
+    <value>删除孤立的配置更新</value>
+  </data>
+  <data name="DeleteOrphanedConfigurationUpdatesQuestion" xml:space="preserve">
+    <value>删除所有孤立的配置更新行？</value>
+  </data>
 </root>

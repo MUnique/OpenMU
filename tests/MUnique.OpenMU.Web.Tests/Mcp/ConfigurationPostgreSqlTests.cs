@@ -5,21 +5,17 @@
 namespace MUnique.OpenMU.Web.Tests.Mcp;
 
 using System.Threading;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.PlugIns;
+using MUnique.OpenMU.Tests.PostgreSql;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
 
 /// <summary>Checks MCP read-after-write using independent EF contexts rather than shared in-memory entities.</summary>
-/// <remarks>Run alone with OPENMU_TEST_MCP_POSTGRES pointing to an empty disposable PostgreSQL database.</remarks>
 [TestFixture]
-[Explicit("Requires an empty disposable PostgreSQL database and a separate test process.")]
 [NonParallelizable]
 public sealed class ConfigurationPostgreSqlTests
 {
@@ -27,14 +23,7 @@ public sealed class ConfigurationPostgreSqlTests
     [Test]
     public async Task AppliedConfigurationIsImmediatelyReadableAsync()
     {
-        var connection = Environment.GetEnvironmentVariable("OPENMU_TEST_MCP_POSTGRES");
-        Assert.That(connection, Is.Not.Null.And.Not.Empty, "Set OPENMU_TEST_MCP_POSTGRES to an empty disposable database.");
-        ConnectionConfigurator.Initialize(new DatabaseSettings(connection!));
-        await using (var schema = new EntityDataContext())
-        {
-            await schema.GetService<IRelationalDatabaseCreator>().CreateTablesAsync().ConfigureAwait(false);
-        }
-
+        await using var testDatabase = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
         var provider = new PersistenceContextProvider(NullLoggerFactory.Instance, null);
         Guid id;
         using (var setup = provider.CreateNewContext())
@@ -51,7 +40,7 @@ public sealed class ConfigurationPostgreSqlTests
         var executor = AdminOperationTestServices.CreateExecutor(audit: audit);
         var confirmations = new AdminChangeConfirmation(TimeProvider.System);
         var settings = new AdminWriteSettings { ReadOnly = false };
-        var plugins = new PluginWriteOperations(provider, source, new PlugInManager([], NullLoggerFactory.Instance, null, null), executor, confirmations, settings);
+        var plugins = new PluginWriteOperations(provider, source, new PlugInManager([], NullLoggerFactory.Instance, null, null), new PlugInDataService(provider, []), executor, confirmations, settings);
         var writes = new ConfigurationWriteOperations(provider, source, executor, confirmations, settings, audit, plugins);
         var reads = new ConfigurationReadOperations(source, Mock.Of<IAdminReadModel>(), provider);
         var tasks = new ConfigurationTaskOperations(source, writes, executor, provider);
@@ -89,28 +78,5 @@ public sealed class ConfigurationPostgreSqlTests
         b.ExperienceRate = 14;
         await first.SaveChangesAsync().ConfigureAwait(false);
         Assert.ThrowsAsync<PersistenceConflictException>(async () => await second.SaveChangesAsync().ConfigureAwait(false));
-    }
-
-    private sealed class DatabaseSettings(string connection) : IDatabaseConnectionSettingProvider
-    {
-        public Task? Initialization => null;
-
-        Task IDatabaseConnectionSettingProvider.InitializeAsync(CancellationToken cancellationToken)
-        {
-            cancellationToken.ThrowIfCancellationRequested();
-            return Task.CompletedTask;
-        }
-
-        ConnectionSetting IDatabaseConnectionSettingProvider.GetConnectionSetting<T>() => new() { DatabaseEngine = DatabaseEngine.Npgsql, ConnectionString = connection };
-
-        ConnectionSetting IDatabaseConnectionSettingProvider.GetConnectionSetting(Type contextType)
-        {
-            if (!typeof(DbContext).IsAssignableFrom(contextType))
-            {
-                throw new ArgumentException("Expected an EF context type.", nameof(contextType));
-            }
-
-            return new ConnectionSetting { DatabaseEngine = DatabaseEngine.Npgsql, ConnectionString = connection };
-        }
     }
 }

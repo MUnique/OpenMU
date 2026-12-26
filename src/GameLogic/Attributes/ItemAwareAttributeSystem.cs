@@ -14,6 +14,14 @@ using MUnique.OpenMU.DataModel.Configuration;
 public sealed class ItemAwareAttributeSystem : AttributeSystem
 {
     /// <summary>
+    /// Serializes starting and ending a deferral with the change notifications, so a change is either
+    /// collected by the batch or raised as event - never lost and never both.
+    /// </summary>
+    private readonly object _deferralLock = new();
+
+    private AttributeChangeBatch? _activeBatch;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="ItemAwareAttributeSystem" /> class.
     /// </summary>
     /// <param name="account">The account.</param>
@@ -72,6 +80,52 @@ public sealed class ItemAwareAttributeSystem : AttributeSystem
         }
 
         return stringBuilder.ToString();
+    }
+
+    /// <summary>
+    /// Defers the <see cref="AttributeValueChanged"/> notifications, so that they can be sent after a
+    /// critical section instead of inside it. Dispose the returned batch to end the deferral; only then
+    /// <see cref="AttributeChangeBatch.Changes"/> contains the changed attributes.
+    /// </summary>
+    /// <returns>The batch which collects the changes of this deferral.</returns>
+    /// <exception cref="InvalidOperationException">A deferral is already active.</exception>
+    /// <remarks>
+    /// Only the aggregate event is deferred. A subscription to the <see cref="IElement.ValueChanged"/> of a
+    /// single attribute still fires immediately - the aggregate event is the seam which has an await in
+    /// its handler, which is why it is the one that must not run inside a lock.
+    /// </remarks>
+    public AttributeChangeBatch DeferNotifications()
+    {
+        var batch = new AttributeChangeBatch(this);
+        lock (this._deferralLock)
+        {
+            if (this._activeBatch is not null)
+            {
+                throw new InvalidOperationException("Attribute notifications are already deferred.");
+            }
+
+            this._activeBatch = batch;
+        }
+
+        return batch;
+    }
+
+    /// <summary>
+    /// Ends the deferral of the specified batch, if it's still the active one.
+    /// </summary>
+    /// <param name="batch">The batch which ends its deferral.</param>
+    internal void EndDeferral(AttributeChangeBatch batch)
+    {
+        lock (this._deferralLock)
+        {
+            if (!ReferenceEquals(this._activeBatch, batch))
+            {
+                return;
+            }
+
+            this._activeBatch = null;
+            batch.Complete();
+        }
     }
 
     /// <inheritdoc />
@@ -152,9 +206,22 @@ public sealed class ItemAwareAttributeSystem : AttributeSystem
     /// <param name="e">The <see cref="EventArgs"/> instance containing the event data.</param>
     private void OnAttributeValueChanged(object? sender, EventArgs e)
     {
-        if (sender is IAttribute attribute)
+        if (sender is not IAttribute attribute)
         {
-            this.AttributeValueChanged?.Invoke(this, attribute);
+            return;
         }
+
+        // Collecting and ending the deferral share the lock, so a change which races the end of a
+        // batch is either collected before it is frozen or raised as event afterwards.
+        lock (this._deferralLock)
+        {
+            if (this._activeBatch is { } batch)
+            {
+                batch.Add(attribute);
+                return;
+            }
+        }
+
+        this.AttributeValueChanged?.Invoke(this, attribute);
     }
 }

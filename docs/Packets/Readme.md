@@ -10,8 +10,12 @@ There is one file for each packet. The packet documentation is generated through
 XSLT. The source XML files are at [MUnique.OpenMU.Network.Packets](https://github.com/MUnique/OpenMU/tree/master/src/Network/Packets).
 
 In case you want to contribute packet documentations, please extend these source
-files accordingly. If you want to build the markdown files as well,
-you need to install `NodeJS 16+` and rebuild the `MUnique.OpenMU.Network.Packets` project.
+files accordingly. A normal build does not regenerate packet Markdown.
+With [Node.js and npm](https://nodejs.org) installed, run this from the repository root:
+
+```bash
+dotnet msbuild src/Network/Packets/MUnique.OpenMU.Network.Packets.csproj -t:GeneratePacketDocumentation
+```
 
 ## Packet types
 

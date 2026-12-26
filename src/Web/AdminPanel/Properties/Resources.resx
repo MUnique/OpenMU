@@ -204,6 +204,9 @@
   <data name="SavedChanges" xml:space="preserve">
     <value>The changes have been saved.</value>
   </data>
+  <data name="ItemsWithoutDefinitionNotSaved" xml:space="preserve">
+    <value>{0} item(s) without a chosen item definition were not saved.</value>
+  </data>
   <data name="NoChangesToSave" xml:space="preserve">
     <value>There were no changes to save.</value>
   </data>
@@ -386,6 +389,15 @@
   </data>
   <data name="OnlineAccounts" xml:space="preserve">
     <value>Online Accounts</value>
+  </data>
+  <data name="DeleteAccountTitle" xml:space="preserve">
+    <value>Delete account</value>
+  </data>
+  <data name="DeleteAccountQuestion" xml:space="preserve">
+    <value>Do you really want to delete the account '{0}' with all its characters, items and vault? This can't be undone.</value>
+  </data>
+  <data name="AccountDeleted" xml:space="preserve">
+    <value>The account '{0}' was deleted.</value>
   </data>
   <data name="Updates" xml:space="preserve">
     <value>Updates</value>
@@ -1240,7 +1252,7 @@
     <value>Castle Siege management requires an all-in-one game-server deployment.</value>
   </data>
   <data name="CastleSiegeErrorPlugInInactive" xml:space="preserve">
-    <value>The Castle Siege plug-in is not active on this game server.</value>
+    <value>The Castle Siege plugin is not active on this game server.</value>
   </data>
   <data name="CastleSiegeErrorUnexpected" xml:space="preserve">
     <value>The Castle Siege operation failed unexpectedly. Check the server log for details.</value>
@@ -2838,5 +2850,1301 @@
   </data>
   <data name="Quests" xml:space="preserve">
     <value>Quests</value>
+  </data>
+  <data name="ApiKeyValidForDays" xml:space="preserve">
+    <value>Valid for (days, 0 = never expires)</value>
+  </data>
+  <data name="ApiKeyOwnerLoginName" xml:space="preserve">
+    <value>Owner (login name of an admin user, optional)</value>
+  </data>
+  <data name="ApiKeyOwnerNotFound" xml:space="preserve">
+    <value>There is no admin user with the login name '{0}'.</value>
+  </data>
+  <data name="ApiKeyOwnerLacksRole" xml:space="preserve">
+    <value>The admin user '{0}' doesn't have the role of the key. A key can't have more rights than its owner.</value>
+  </data>
+  <data name="ApiKeyOwner" xml:space="preserve">
+    <value>Owner</value>
+  </data>
+  <data name="ApiKeyExpiresAt" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="ApiKeyNeverExpires" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="ApiKeyExpired" xml:space="preserve">
+    <value>Expired</value>
+  </data>
+  <data name="ApiKeyExpiresSoon" xml:space="preserve">
+    <value>Expires soon</value>
+  </data>
+  <data name="ApiKeyExpiringKeysHint" xml:space="preserve">
+    <value>Some keys are expired or expire within 14 days. Create a new key for the application in time and delete the old one afterwards.</value>
+  </data>
+  <data name="AgentConnections" xml:space="preserve">
+    <value>Agent connections</value>
+  </data>
+  <data name="AgentConnectionsDescription" xml:space="preserve">
+    <value>AI agents which are connected to the admin panel with the account of a user. An agent can use the MCP tools with the role it was granted, until the connection expires or is revoked.</value>
+  </data>
+  <data name="AgentConnectionsHint" xml:space="preserve">
+    <value>AI agents, like Claude, can be connected to the admin panel with your account. Here you see and revoke them.</value>
+  </data>
+  <data name="AgentNoConnections" xml:space="preserve">
+    <value>No agent is connected.</value>
+  </data>
+  <data name="AgentClient" xml:space="preserve">
+    <value>Agent</value>
+  </data>
+  <data name="AgentUser" xml:space="preserve">
+    <value>User</value>
+  </data>
+  <data name="AgentRole" xml:space="preserve">
+    <value>Role</value>
+  </data>
+  <data name="AgentAllTools" xml:space="preserve">
+    <value>All tools of the role</value>
+  </data>
+  <data name="AgentConnectedAt" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="AgentExpiresAt" xml:space="preserve">
+    <value>Expires</value>
+  </data>
+  <data name="AgentRevoke" xml:space="preserve">
+    <value>Revoke</value>
+  </data>
+  <data name="AgentRevokeQuestion" xml:space="preserve">
+    <value>Revoke the connection of {0}? The agent can't access the admin panel anymore.</value>
+  </data>
+  <data name="AgentRevoked" xml:space="preserve">
+    <value>The connection was revoked.</value>
+  </data>
+  <data name="AgentConsentTitle" xml:space="preserve">
+    <value>Connect an AI agent</value>
+  </data>
+  <data name="AgentConsentQuestion" xml:space="preserve">
+    <value>{0} wants to access this admin panel on your behalf.</value>
+  </data>
+  <data name="AgentConsentClientId" xml:space="preserve">
+    <value>Client ID</value>
+  </data>
+  <data name="AgentConsentRedirect" xml:space="preserve">
+    <value>After your decision, you'll be redirected to</value>
+  </data>
+  <data name="AgentConsentWarning" xml:space="preserve">
+    <value>Only allow it if you just started the connection in this agent yourself. The agent can use the allowed tools with the selected role, until the connection expires or you revoke it on the agent connections page.</value>
+  </data>
+  <data name="AgentConsentRole" xml:space="preserve">
+    <value>Role of the agent</value>
+  </data>
+  <data name="AgentConsentAllow" xml:space="preserve">
+    <value>Allow</value>
+  </data>
+  <data name="AgentConsentDeny" xml:space="preserve">
+    <value>Deny</value>
+  </data>
+  <data name="AgentConsentInvalid" xml:space="preserve">
+    <value>The authorization request is invalid or expired. Please start the connection in your agent again.</value>
+  </data>
+  <data name="AgentConsentTwoFactorRequired" xml:space="preserve">
+    <value>You need to set up two-factor authentication before you can connect an agent.</value>
+  </data>
+  <data name="AgentConsentNotAStoredUser" xml:space="preserve">
+    <value>This login can't connect agents. Please log in with a user which is managed in the admin panel.</value>
+  </data>
+  <data name="AgentConsentNoGrantableRole" xml:space="preserve">
+    <value>Your user has no role which can access the MCP endpoint.</value>
+  </data>
+  <data name="AgentToolGroups" xml:space="preserve">
+    <value>Allowed MCP tools</value>
+  </data>
+  <data name="AccountIsOffline" xml:space="preserve">
+    <value>The account "{0}" is offline. It can't log in while your changes are being saved.</value>
+  </data>
+  <data name="AccountIsOnline" xml:space="preserve">
+    <value>The account "{0}" is online on server {1}. The game server holds its data in memory and would overwrite your changes, so it can't be edited here. Disconnect the player first.</value>
+  </data>
+  <data name="AccountIsOfflineLeveling" xml:space="preserve">
+    <value>A character of the account "{0}" is offline leveling on server {1}. The game server would overwrite your changes, so it can't be edited here. Disconnect it first.</value>
+  </data>
+  <data name="AccountIsUnavailable" xml:space="preserve">
+    <value>The account "{0}" can't be edited right now: another edit has reserved it, or its login state is unknown. In a distributed deployment, a new account has to log in once first.</value>
+  </data>
+  <data name="AccountChangedMeanwhile" xml:space="preserve">
+    <value>Nothing was saved, because the account changed since you opened it, e.g. because the player was in the game. Reload it and repeat your changes.</value>
+  </data>
+  <data name="EditAccountDataOnAccountsPage" xml:space="preserve">
+    <value>Accounts and characters can only be saved on their own edit page. Open it from the accounts page.</value>
+  </data>
+  <data name="Ban" xml:space="preserve">
+    <value>Ban</value>
+  </data>
+  <data name="Unban" xml:space="preserve">
+    <value>Unban</value>
+  </data>
+  <data name="BanOf" xml:space="preserve">
+    <value>Ban of {0}</value>
+  </data>
+  <data name="BanDescription" xml:space="preserve">
+    <value>A player who is online gets disconnected first. A temporary ban ends on its own.</value>
+  </data>
+  <data name="BanDuration" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="BanOneHour" xml:space="preserve">
+    <value>{0} hour</value>
+  </data>
+  <data name="BanHours" xml:space="preserve">
+    <value>{0} hours</value>
+  </data>
+  <data name="BanDays" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="BanCustomEnd" xml:space="preserve">
+    <value>Custom end</value>
+  </data>
+  <data name="BanPermanent" xml:space="preserve">
+    <value>Permanent</value>
+  </data>
+  <data name="BanUntilUtc" xml:space="preserve">
+    <value>Banned until (UTC)</value>
+  </data>
+  <data name="BanReason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="BanReasonRequired" xml:space="preserve">
+    <value>Enter a reason.</value>
+  </data>
+  <data name="BannedBy" xml:space="preserve">
+    <value>Banned by</value>
+  </data>
+  <data name="BanEndsAt" xml:space="preserve">
+    <value>The ban ends at {0} UTC.</value>
+  </data>
+  <data name="BanHasNoEnd" xml:space="preserve">
+    <value>The account is banned until somebody lifts the ban.</value>
+  </data>
+  <data name="BanUntilQuestion" xml:space="preserve">
+    <value>Ban account {0} until {1} UTC?</value>
+  </data>
+  <data name="BanPermanentlyQuestion" xml:space="preserve">
+    <value>Ban account {0} permanently?</value>
+  </data>
+  <data name="AccountBanned" xml:space="preserve">
+    <value>The account is banned.</value>
+  </data>
+  <data name="AccountUnbanned" xml:space="preserve">
+    <value>The ban is lifted.</value>
+  </data>
+  <data name="BannedAccounts" xml:space="preserve">
+    <value>Banned accounts</value>
+  </data>
+  <data name="BannedAccountsDescription" xml:space="preserve">
+    <value>Temporary bans come first, the next one to end on top.</value>
+  </data>
+  <data name="NoBannedAccounts" xml:space="preserve">
+    <value>No account is banned.</value>
+  </data>
+  <data name="ReviewChange" xml:space="preserve">
+    <value>Review the change</value>
+  </data>
+  <data name="ApplyChange" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="ChangedField" xml:space="preserve">
+    <value>Field</value>
+  </data>
+  <data name="ValueBefore" xml:space="preserve">
+    <value>Before</value>
+  </data>
+  <data name="ValueAfter" xml:space="preserve">
+    <value>After</value>
+  </data>
+  <data name="ChangesPartlyApplied" xml:space="preserve">
+    <value>Only {0} of {1} changes were applied: {2}</value>
+  </data>
+  <data name="Details" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="Revert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="ExportCsv" xml:space="preserve">
+    <value>Export CSV</value>
+  </data>
+  <data name="ExportText" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="FromDateUtc" xml:space="preserve">
+    <value>From (UTC)</value>
+  </data>
+  <data name="ToDateUtc" xml:space="preserve">
+    <value>To (UTC)</value>
+  </data>
+  <data name="FromUtc" xml:space="preserve">
+    <value>From (UTC)</value>
+  </data>
+  <data name="ToUtc" xml:space="preserve">
+    <value>To (UTC)</value>
+  </data>
+  <data name="AuditNoEntries" xml:space="preserve">
+    <value>No entry matches the filter.</value>
+  </data>
+  <data name="AuditCompleted" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="AuditChange" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="AuditResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="AuditNote" xml:space="preserve">
+    <value>What did you find out about the actual state?</value>
+  </data>
+  <data name="AuditCloseEntry" xml:space="preserve">
+    <value>Close entry</value>
+  </data>
+  <data name="AuditOutcomeSucceeded" xml:space="preserve">
+    <value>Succeeded</value>
+  </data>
+  <data name="AuditOutcomeFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="AuditOutcomePending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="AuditOutcomeRefused" xml:space="preserve">
+    <value>Refused</value>
+  </data>
+  <data name="AuditOutcomeClosed" xml:space="preserve">
+    <value>Closed</value>
+  </data>
+  <data name="LogSearch" xml:space="preserve">
+    <value>Log search</value>
+  </data>
+  <data name="LogSearchDescription" xml:space="preserve">
+    <value>Searches all log files of the server, the newest entries first. IP addresses and lines with credentials are hidden.</value>
+  </data>
+  <data name="LogSearchUnavailable" xml:space="preserve">
+    <value>In a distributed deployment, search the logs in Grafana.</value>
+  </data>
+  <data name="LogSearchTruncated" xml:space="preserve">
+    <value>There are more matches than the {0} entries shown here. Narrow the search or export the result.</value>
+  </data>
+  <data name="LogText" xml:space="preserve">
+    <value>Text</value>
+  </data>
+  <data name="LogLevel" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="LogTimeRange" xml:space="preserve">
+    <value>Time range</value>
+  </data>
+  <data name="LastHour" xml:space="preserve">
+    <value>Last hour</value>
+  </data>
+  <data name="LastHours" xml:space="preserve">
+    <value>Last {0} hours</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>Last {0} days</value>
+  </data>
+  <data name="CustomTimeRange" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="LogLiveFollow" xml:space="preserve">
+    <value>Follow live</value>
+  </data>
+  <data name="GameRules" xml:space="preserve">
+    <value>Rates and game rules</value>
+  </data>
+  <data name="GameRulesDescription" xml:space="preserve">
+    <value>The settings of the game configuration which are changed most often. You see the old and new values before anything is saved.</value>
+  </data>
+  <data name="Rates" xml:space="preserve">
+    <value>Rates</value>
+  </data>
+  <data name="RatesDescription" xml:space="preserve">
+    <value>The experience of a monster is multiplied by the global rate and the rate of the game server.</value>
+  </data>
+  <data name="RulesHeader" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="MoneyRate" xml:space="preserve">
+    <value>Zen Rate</value>
+  </data>
+  <data name="ServerExperienceRate" xml:space="preserve">
+    <value>Experience Rate of {0}</value>
+  </data>
+  <data name="InvalidNumber" xml:space="preserve">
+    <value>Enter valid numbers.</value>
+  </data>
+  <data name="Map" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="SelectMap" xml:space="preserve">
+    <value>Select a map</value>
+  </data>
+  <data name="TileIsBlocked" xml:space="preserve">
+    <value>Blocked</value>
+  </data>
+  <data name="TileIsSafezone" xml:space="preserve">
+    <value>Safe zone</value>
+  </data>
+  <data name="TileIsWalkable" xml:space="preserve">
+    <value>Walkable</value>
+  </data>
+  <data name="SelectTileHint" xml:space="preserve">
+    <value>Click on the map to select a tile. Black tiles are blocked.</value>
+  </data>
+  <data name="RescueCharacter" xml:space="preserve">
+    <value>Rescue to safe zone</value>
+  </data>
+  <data name="RescueCharacterDescription" xml:space="preserve">
+    <value>Moves a stuck character to the place where it would respawn: {0} ({1}, {2}).</value>
+  </data>
+  <data name="NoSafePlace" xml:space="preserve">
+    <value>There is no active map with a safe zone.</value>
+  </data>
+  <data name="MoveCharacter" xml:space="preserve">
+    <value>Move character</value>
+  </data>
+  <data name="CharacterOnImpossibleMap" xml:space="preserve">
+    <value>The character is on the map "{0}", which is inactive or belongs to an event. The game moves it away at the next login.</value>
+  </data>
+  <data name="RenameCharacter" xml:space="preserve">
+    <value>Rename character</value>
+  </data>
+  <data name="LevelAndStats" xml:space="preserve">
+    <value>Level and stats</value>
+  </data>
+  <data name="ResetStats" xml:space="preserve">
+    <value>Reset stats</value>
+  </data>
+  <data name="ResetStatsDescription" xml:space="preserve">
+    <value>Resetting sets the stats to the base values of the class and returns the spent points.</value>
+  </data>
+  <data name="CharacterResets" xml:space="preserve">
+    <value>Resets</value>
+  </data>
+  <data name="Strength" xml:space="preserve">
+    <value>Strength</value>
+  </data>
+  <data name="Agility" xml:space="preserve">
+    <value>Agility</value>
+  </data>
+  <data name="Vitality" xml:space="preserve">
+    <value>Vitality</value>
+  </data>
+  <data name="Energy" xml:space="preserve">
+    <value>Energy</value>
+  </data>
+  <data name="Leadership" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="LevelUpPoints" xml:space="preserve">
+    <value>Level-up points</value>
+  </data>
+  <data name="MasterLevelUpPoints" xml:space="preserve">
+    <value>Master level-up points</value>
+  </data>
+  <data name="OnlyLearnedSkills" xml:space="preserve">
+    <value>Only learned skills</value>
+  </data>
+  <data name="LearnSkill" xml:space="preserve">
+    <value>Learn</value>
+  </data>
+  <data name="ForgetSkill" xml:space="preserve">
+    <value>Forget</value>
+  </data>
+  <data name="MasterSkills" xml:space="preserve">
+    <value>Master skills</value>
+  </data>
+  <data name="ResetMasterSkills" xml:space="preserve">
+    <value>Reset master skills</value>
+  </data>
+  <data name="SkillRank" xml:space="preserve">
+    <value>Rank {0}</value>
+  </data>
+  <data name="EvolveClassTo" xml:space="preserve">
+    <value>Evolve to {0}</value>
+  </data>
+  <data name="NoFurtherClass" xml:space="preserve">
+    <value>There is no active further class.</value>
+  </data>
+  <data name="QuestStateDescription" xml:space="preserve">
+    <value>Changing the state neither takes the requirements of a quest nor gives its rewards. Starting or finishing a quest replaces the state of its whole group.</value>
+  </data>
+  <data name="QuestGroup" xml:space="preserve">
+    <value>Group</value>
+  </data>
+  <data name="MinimumLevel" xml:space="preserve">
+    <value>Minimum level</value>
+  </data>
+  <data name="QuestState" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="QuestFinished" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="QuestNotActive" xml:space="preserve">
+    <value>Not active</value>
+  </data>
+  <data name="StartQuest" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="FinishQuest" xml:space="preserve">
+    <value>Finish</value>
+  </data>
+  <data name="ResetQuestGroup" xml:space="preserve">
+    <value>Reset group</value>
+  </data>
+  <data name="Vault" xml:space="preserve">
+    <value>Vault</value>
+  </data>
+  <data name="Inventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="EquippedItems" xml:space="preserve">
+    <value>Equipped</value>
+  </data>
+  <data name="AddItems" xml:space="preserve">
+    <value>Add items</value>
+  </data>
+  <data name="AddItemsDescription" xml:space="preserve">
+    <value>Collect the items first and add them together. Either all of them find a place, or none is added.</value>
+  </data>
+  <data name="AddToList" xml:space="preserve">
+    <value>Add to list</value>
+  </data>
+  <data name="EventItems" xml:space="preserve">
+    <value>Boxes and event items</value>
+  </data>
+  <data name="AddAllShownItems" xml:space="preserve">
+    <value>Add all shown items to the list</value>
+  </data>
+  <data name="ItemCount" xml:space="preserve">
+    <value>Number of pieces</value>
+  </data>
+  <data name="AddToInventory" xml:space="preserve">
+    <value>Add to inventory</value>
+  </data>
+  <data name="AddToVault" xml:space="preserve">
+    <value>Add to vault</value>
+  </data>
+  <data name="SearchItemByName" xml:space="preserve">
+    <value>Search an item by its name...</value>
+  </data>
+  <data name="NoItemsFound" xml:space="preserve">
+    <value>No items found.</value>
+  </data>
+  <data name="NoOption" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="ItemSkill" xml:space="preserve">
+    <value>Skill</value>
+  </data>
+  <data name="ItemLuck" xml:space="preserve">
+    <value>Luck</value>
+  </data>
+  <data name="ExcellentOptions" xml:space="preserve">
+    <value>Excellent options</value>
+  </data>
+  <data name="AncientSet" xml:space="preserve">
+    <value>Ancient set</value>
+  </data>
+  <data name="AncientSets" xml:space="preserve">
+    <value>Ancient sets</value>
+  </data>
+  <data name="AncientBonus" xml:space="preserve">
+    <value>Ancient bonus</value>
+  </data>
+  <data name="AncientBonusLevel" xml:space="preserve">
+    <value>Bonus level {0}</value>
+  </data>
+  <data name="HarmonyOption" xml:space="preserve">
+    <value>Harmony option</value>
+  </data>
+  <data name="Sockets" xml:space="preserve">
+    <value>Sockets</value>
+  </data>
+  <data name="NoSocket" xml:space="preserve">
+    <value>No socket</value>
+  </data>
+  <data name="EmptySocket" xml:space="preserve">
+    <value>Empty socket</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Preview</value>
+  </data>
+  <data name="ItemOptionsInvalid" xml:space="preserve">
+    <value>The item doesn't allow this combination of level and options.</value>
+  </data>
+  <data name="OnlyOwnedSets" xml:space="preserve">
+    <value>Only sets with owned pieces</value>
+  </data>
+  <data name="NoAncientPieces" xml:space="preserve">
+    <value>No matching ancient sets.</value>
+  </data>
+  <data name="MissingPiece" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="TeleportCharacter" xml:space="preserve">
+    <value>Teleport</value>
+  </data>
+  <data name="SetLevel" xml:space="preserve">
+    <value>Set level</value>
+  </data>
+  <data name="SetMasterLevel" xml:space="preserve">
+    <value>Set master level</value>
+  </data>
+  <data name="ChangeMoney" xml:space="preserve">
+    <value>Change money</value>
+  </data>
+  <data name="ChangeMoneyDescription" xml:space="preserve">
+    <value>Amount which is added; a negative amount is taken away.</value>
+  </data>
+  <data name="GiveItem" xml:space="preserve">
+    <value>Give item</value>
+  </data>
+  <data name="LiveActions" xml:space="preserve">
+    <value>In the game</value>
+  </data>
+  <data name="NameAndStats" xml:space="preserve">
+    <value>Name and stats</value>
+  </data>
+  <data name="QuestsAndClass" xml:space="preserve">
+    <value>Quests and class</value>
+  </data>
+  <data name="AdvancedEditor" xml:space="preserve">
+    <value>Advanced editor</value>
+  </data>
+  <data name="CharacterTasks" xml:space="preserve">
+    <value>Character tasks</value>
+  </data>
+  <data name="ChangesClass" xml:space="preserve">
+    <value>Class change</value>
+  </data>
+  <data name="CharacterNotFound" xml:space="preserve">
+    <value>There is no character with the name "{0}".</value>
+  </data>
+  <data name="InitialItemsPlugInNotFound" xml:space="preserve">
+    <value>The plug-in for the initial items is not part of the game configuration.</value>
+  </data>
+  <data name="InitialItemsAllClasses" xml:space="preserve">
+    <value>All classes</value>
+  </data>
+  <data name="InitialItemsFirstFreeSlot" xml:space="preserve">
+    <value>First free</value>
+  </data>
+  <data name="InitialItemsDefault" xml:space="preserve">
+    <value>Default</value>
+  </data>
+  <data name="InitialItemsInvalidItem" xml:space="preserve">
+    <value>The item has no definition or its options don't fit to it, so the plug-in skips it.</value>
+  </data>
+  <data name="InitialItemsMoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="InitialItemsMoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="InitialItemsDuplicate" xml:space="preserve">
+    <value>Duplicate</value>
+  </data>
+  <data name="InitialItemsOrderHint" xml:space="preserve">
+    <value>The items are given in this order to newly created characters, first the ones with a slot. An item without a slot is put into the first free place of the inventory. The changes apply after saving.</value>
+  </data>
+  <data name="InitialItemsSelectItemFirst" xml:space="preserve">
+    <value>Select the item first; the available options depend on it.</value>
+  </data>
+  <data name="InitialItemsNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="InitialItemsDays" xml:space="preserve">
+    <value>d</value>
+  </data>
+  <data name="InitialItemsHours" xml:space="preserve">
+    <value>h</value>
+  </data>
+  <data name="InitialItemsMinutes" xml:space="preserve">
+    <value>min</value>
+  </data>
+  <data name="InitialItemsPermanent" xml:space="preserve">
+    <value>Permanent</value>
+  </data>
+  <data name="InitialItemsPermanentHint" xml:space="preserve">
+    <value>0 means that the item doesn't expire.</value>
+  </data>
+  <data name="InitialItemsCantExpire" xml:space="preserve">
+    <value>This item can't expire, so it's given without expiration: like in the cash shop, only an item which is equipped, isn't consumed, and can be dropped or sold to an NPC once it expired can be time-limited.</value>
+  </data>
+  <data name="Help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="PlugInData" xml:space="preserve">
+    <value>Plugin data</value>
+  </data>
+  <data name="DataVersion" xml:space="preserve">
+    <value>Data version</value>
+  </data>
+  <data name="InstalledAt" xml:space="preserve">
+    <value>Installed at</value>
+  </data>
+  <data name="OwnedRows" xml:space="preserve">
+    <value>Owned rows</value>
+  </data>
+  <data name="ResetToDefaults" xml:space="preserve">
+    <value>Reset to defaults</value>
+  </data>
+  <data name="Orphaned" xml:space="preserve">
+    <value>Orphaned</value>
+  </data>
+  <data name="OrphanedPlugInData" xml:space="preserve">
+    <value>Orphaned plugin data</value>
+  </data>
+  <data name="RemovedPlugIn" xml:space="preserve">
+    <value>Removed plugin</value>
+  </data>
+  <data name="OrphanedPlugInConfigurations" xml:space="preserve">
+    <value>Orphaned plugin configurations</value>
+  </data>
+  <data name="DeleteAll" xml:space="preserve">
+    <value>Delete all</value>
+  </data>
+  <data name="PlugInTypeId" xml:space="preserve">
+    <value>Plugin type ID</value>
+  </data>
+  <data name="UpdateKey" xml:space="preserve">
+    <value>Update key</value>
+  </data>
+  <data name="PlugInDataRestartHint" xml:space="preserve">
+    <value>Restart the game servers to apply the plugin data changes to running servers.</value>
+  </data>
+  <data name="OrphanedConfigurationUpdates" xml:space="preserve">
+    <value>Orphaned configuration updates</value>
+  </data>
+  <data name="NoOrphanedPlugInData" xml:space="preserve">
+    <value>No orphaned plugin data or configurations.</value>
+  </data>
+  <data name="Rival" xml:space="preserve">
+    <value>Rival</value>
+  </data>
+  <data name="DisbandGuild" xml:space="preserve">
+    <value>Disband guild</value>
+  </data>
+  <data name="AddGuildToAlliance" xml:space="preserve">
+    <value>Add a guild to the alliance</value>
+  </data>
+  <data name="FoundAllianceWithGuild" xml:space="preserve">
+    <value>Found an alliance with a guild</value>
+  </data>
+  <data name="DissolveAlliance" xml:space="preserve">
+    <value>Dissolve alliance</value>
+  </data>
+  <data name="LeaveAlliance" xml:space="preserve">
+    <value>Leave alliance</value>
+  </data>
+  <data name="EndRivalry" xml:space="preserve">
+    <value>End rivalry</value>
+  </data>
+  <data name="GuildName" xml:space="preserve">
+    <value>Guild name</value>
+  </data>
+  <data name="CharacterName" xml:space="preserve">
+    <value>Character name</value>
+  </data>
+  <data name="AddMember" xml:space="preserve">
+    <value>Add member</value>
+  </data>
+  <data name="MakeGuildMaster" xml:space="preserve">
+    <value>Make guild master</value>
+  </data>
+  <data name="RemoveMember" xml:space="preserve">
+    <value>Remove member {0}</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="RestartGameServer" xml:space="preserve">
+    <value>Restart</value>
+  </data>
+  <data name="ReloadConfiguration" xml:space="preserve">
+    <value>Reload configuration</value>
+  </data>
+  <data name="ReloadDropRules" xml:space="preserve">
+    <value>Reload drop rules</value>
+  </data>
+  <data name="PauseLogins" xml:space="preserve">
+    <value>Pause logins</value>
+  </data>
+  <data name="AllowLogins" xml:space="preserve">
+    <value>Allow logins</value>
+  </data>
+  <data name="LoginsPaused" xml:space="preserve">
+    <value>Logins paused</value>
+  </data>
+  <data name="RestartAllGameServersQuestion" xml:space="preserve">
+    <value>This disconnects all {0} players on all game servers. Do you want to proceed?</value>
+  </data>
+  <data name="ItemSources" xml:space="preserve">
+    <value>Item sources</value>
+  </data>
+  <data name="ItemSourcesDescription" xml:space="preserve">
+    <value>Shows where an item comes from, and which items a monster, a box or an NPC provides. The chances are calculated by the rules of the drop generator, for the saved configuration. Drops of active quests and drop rate bonuses of a player are not included.</value>
+  </data>
+  <data name="ByItem" xml:space="preserve">
+    <value>By item</value>
+  </data>
+  <data name="BySource" xml:space="preserve">
+    <value>By source</value>
+  </data>
+  <data name="SearchItem" xml:space="preserve">
+    <value>Search an item...</value>
+  </data>
+  <data name="SearchItemSource" xml:space="preserve">
+    <value>Search a monster, map, box or NPC...</value>
+  </data>
+  <data name="NoItemSources" xml:space="preserve">
+    <value>Nothing provides this item.</value>
+  </data>
+  <data name="ItemSourceKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="ItemSource" xml:space="preserve">
+    <value>Source</value>
+  </data>
+  <data name="EffectiveChance" xml:space="preserve">
+    <value>Real chance</value>
+  </data>
+  <data name="EffectiveChanceHint" xml:space="preserve">
+    <value>The chance per kill, opened box or given reward that at least one drops.</value>
+  </data>
+  <data name="ChancePerRoll" xml:space="preserve">
+    <value>Chance per roll</value>
+  </data>
+  <data name="DropRolls" xml:space="preserve">
+    <value>Rolls</value>
+  </data>
+  <data name="IgnoredDropGroupsHint" xml:space="preserve">
+    <value>Groups with a real chance of 0 % never drop, because the other groups with a chance of 100 % use up all drops of the monster. Increase its maximum number of drops.</value>
+  </data>
+  <data name="ChancesNotComputable" xml:space="preserve">
+    <value>The chances can't be calculated, because a drop group has an invalid chance.</value>
+  </data>
+  <data name="ItemBox" xml:space="preserve">
+    <value>Box</value>
+  </data>
+  <data name="ItemBoxes" xml:space="preserve">
+    <value>Boxes</value>
+  </data>
+  <data name="Merchant" xml:space="preserve">
+    <value>Merchant</value>
+  </data>
+  <data name="CashShopSource" xml:space="preserve">
+    <value>Cash shop</value>
+  </data>
+  <data name="CraftingResult" xml:space="preserve">
+    <value>Crafting</value>
+  </data>
+  <data name="CraftingIngredient" xml:space="preserve">
+    <value>Ingredient</value>
+  </data>
+  <data name="QuestReward" xml:space="preserve">
+    <value>Quest reward</value>
+  </data>
+  <data name="MiniGameReward" xml:space="preserve">
+    <value>Event reward</value>
+  </data>
+  <data name="CraftingRecipes" xml:space="preserve">
+    <value>Crafting recipes</value>
+  </data>
+  <data name="CraftingRecipesDescription" xml:space="preserve">
+    <value>The price and the success rate of the recipes, and how many attempts they need. The planner uses the base rate, without items which increase it.</value>
+  </data>
+  <data name="Recipe" xml:space="preserve">
+    <value>Recipe</value>
+  </data>
+  <data name="RequiredItems" xml:space="preserve">
+    <value>Required items</value>
+  </data>
+  <data name="CraftingResults" xml:space="preserve">
+    <value>Results</value>
+  </data>
+  <data name="BasePriceZen" xml:space="preserve">
+    <value>Base price (Zen)</value>
+  </data>
+  <data name="BaseSuccessRate" xml:space="preserve">
+    <value>Base success rate</value>
+  </data>
+  <data name="BaseSuccessRateHint" xml:space="preserve">
+    <value>The game rolls a number from 0 to 99 and accepts it up to the success rate. So the real chance is one percent higher, and the planner considers that.</value>
+  </data>
+  <data name="RateByPrice" xml:space="preserve">
+    <value>By item price</value>
+  </data>
+  <data name="AverageAttempts" xml:space="preserve">
+    <value>Average attempts</value>
+  </data>
+  <data name="TargetProbability" xml:space="preserve">
+    <value>Target probability</value>
+  </data>
+  <data name="TargetProbabilityHint" xml:space="preserve">
+    <value>The probability with which the planned number of attempts succeeds at least once.</value>
+  </data>
+  <data name="AttemptsForTarget" xml:space="preserve">
+    <value>Attempts for {0} %</value>
+  </data>
+  <data name="CostsForTarget" xml:space="preserve">
+    <value>Zen for these attempts</value>
+  </data>
+  <data name="CostsForTargetHint" xml:space="preserve">
+    <value>Without the value of the required items.</value>
+  </data>
+  <data name="WarpsDescription" xml:space="preserve">
+    <value>The price and the required level of the warps in the warp list of the game (M key).</value>
+  </data>
+  <data name="PriceZen" xml:space="preserve">
+    <value>Price (Zen)</value>
+  </data>
+  <data name="RequiredLevel" xml:space="preserve">
+    <value>Required level</value>
+  </data>
+  <data name="NotSelectable" xml:space="preserve">
+    <value>Not selectable</value>
+  </data>
+  <data name="RealChance" xml:space="preserve">
+    <value>Real chance</value>
+  </data>
+  <data name="RealChanceHint" xml:space="preserve">
+    <value>The groups for the same source item level share one roll. If their chances add up to more than 100 %, the ones with the highest chance are selected less often.</value>
+  </data>
+  <data name="MaximumItemLevelHint" xml:space="preserve">
+    <value>If it's higher than the item level, the level of the dropped item is random between both. Not available for quests and events.</value>
+  </data>
+  <data name="ChangesAffect" xml:space="preserve">
+    <value>Changes affect</value>
+  </data>
+  <data name="NothingUsesDropGroup" xml:space="preserve">
+    <value>Nothing uses this drop group.</value>
+  </data>
+  <data name="DropChangeReview" xml:space="preserve">
+    <value>What do these changes affect?</value>
+  </data>
+  <data name="DropChangeReviewDescription" xml:space="preserve">
+    <value>You changed the following drop groups. Everything which uses them is affected.</value>
+  </data>
+  <data name="DeleteUnusedDropGroups" xml:space="preserve">
+    <value>Delete unused groups</value>
+  </data>
+  <data name="NoUnusedDropGroups" xml:space="preserve">
+    <value>There are no unused drop groups.</value>
+  </data>
+  <data name="DeleteUnusedDropGroupsQuestion" xml:space="preserve">
+    <value>Delete {0} drop groups which no map, monster, quest, event, plugin or character uses? {1}</value>
+  </data>
+  <data name="AllWarpSettings" xml:space="preserve">
+    <value>All settings</value>
+  </data>
+  <data name="Compensation" xml:space="preserve">
+    <value>Compensation</value>
+  </data>
+  <data name="CompensationDescription" xml:space="preserve">
+    <value>Send zen, an item or coins to many players at once, no matter if they're online.</value>
+  </data>
+  <data name="Campaign" xml:space="preserve">
+    <value>Campaign</value>
+  </data>
+  <data name="Campaigns" xml:space="preserve">
+    <value>Campaigns</value>
+  </data>
+  <data name="CampaignHint" xml:space="preserve">
+    <value>Nobody gets the gift of a campaign twice. Use the same name to repeat a campaign for missing recipients, and a new name for another gift.</value>
+  </data>
+  <data name="Gift" xml:space="preserve">
+    <value>Gift</value>
+  </data>
+  <data name="AmountPerRecipient" xml:space="preserve">
+    <value>Amount per recipient</value>
+  </data>
+  <data name="Recipients" xml:space="preserve">
+    <value>Recipients</value>
+  </data>
+  <data name="Recipient" xml:space="preserve">
+    <value>Recipient</value>
+  </data>
+  <data name="CharacterNames" xml:space="preserve">
+    <value>Character names</value>
+  </data>
+  <data name="LoginNames" xml:space="preserve">
+    <value>Login names</value>
+  </data>
+  <data name="InsertOnlineCharacters" xml:space="preserve">
+    <value>Insert online characters</value>
+  </data>
+  <data name="RecipientsHint" xml:space="preserve">
+    <value>One name per line, or separated by commas or spaces. Zen and items go to the inventory of the character, coins to its account.</value>
+  </data>
+  <data name="RecipientsAccountHint" xml:space="preserve">
+    <value>One name per line, or separated by commas or spaces. The character which is in the game gets the gift, otherwise the one with the most experience.</value>
+  </data>
+  <data name="CheckRecipients" xml:space="preserve">
+    <value>Check recipients</value>
+  </data>
+  <data name="SendingGifts" xml:space="preserve">
+    <value>The gifts are being sent. Keep this page open.</value>
+  </data>
+  <data name="CompensationReview" xml:space="preserve">
+    <value>Review</value>
+  </data>
+  <data name="CompensationResult" xml:space="preserve">
+    <value>Result</value>
+  </data>
+  <data name="SendGiftTo" xml:space="preserve">
+    <value>Send {0} to {1} recipients</value>
+  </data>
+  <data name="GiftReady" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="GiftDelivered" xml:space="preserve">
+    <value>Delivered</value>
+  </data>
+  <data name="GiftAlreadyHandled" xml:space="preserve">
+    <value>Already sent</value>
+  </data>
+  <data name="GiftFailed" xml:space="preserve">
+    <value>Not delivered</value>
+  </data>
+  <data name="GiftUnclear" xml:space="preserve">
+    <value>Unclear</value>
+  </data>
+  <data name="RecipientNotFound" xml:space="preserve">
+    <value>Not found</value>
+  </data>
+  <data name="RecipientAmbiguous" xml:space="preserve">
+    <value>Ambiguous: check upper and lower case</value>
+  </data>
+  <data name="NoCampaigns" xml:space="preserve">
+    <value>Nothing was sent yet.</value>
+  </data>
+  <data name="LastSent" xml:space="preserve">
+    <value>Last sent</value>
+  </data>
+  <data name="HasGift" xml:space="preserve">
+    <value>Has the gift</value>
+  </data>
+  <data name="AllowRetry" xml:space="preserve">
+    <value>Allow retry</value>
+  </data>
+  <data name="NobodyOnline" xml:space="preserve">
+    <value>Nobody is in the game.</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Reason" xml:space="preserve">
+    <value>Reason</value>
+  </data>
+  <data name="Zen" xml:space="preserve">
+    <value>Zen</value>
+  </data>
+  <data name="DropGroupIsDeleted" xml:space="preserve">
+    <value>Will be deleted</value>
+  </data>
+  <data name="Economy" xml:space="preserve">
+    <value>Economy</value>
+  </data>
+  <data name="EconomyDescription" xml:space="preserve">
+    <value>The zen and items of all players, as they were last saved. Bots and template accounts are left out.</value>
+  </data>
+  <data name="ZenAndJewels" xml:space="preserve">
+    <value>Zen and jewels</value>
+  </data>
+  <data name="WhoHasItem" xml:space="preserve">
+    <value>Who has this item?</value>
+  </data>
+  <data name="Duplicates" xml:space="preserve">
+    <value>Duplicates</value>
+  </data>
+  <data name="FoundItems" xml:space="preserve">
+    <value>Found items: {0:N0}</value>
+  </data>
+  <data name="TotalPieces" xml:space="preserve">
+    <value>{0:N0} pieces</value>
+  </data>
+  <data name="StoragePlace" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="WaitingForSpace" xml:space="preserve">
+    <value>Waiting for space</value>
+  </data>
+  <data name="Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="DuplicatesDescription" xml:space="preserve">
+    <value>Searches for items in more than one place, and for excellent, ancient, socket and harmony items with identical options. Identical options are a hint, not a proof: the fewer options, the more often it's just chance.</value>
+  </data>
+  <data name="MinimumOptions" xml:space="preserve">
+    <value>Minimum number of options</value>
+  </data>
+  <data name="SearchDuplicates" xml:space="preserve">
+    <value>Search duplicates</value>
+  </data>
+  <data name="ItemsInSeveralPlaces" xml:space="preserve">
+    <value>Items in more than one place</value>
+  </data>
+  <data name="IdenticalRareItems" xml:space="preserve">
+    <value>Identical rare items</value>
+  </data>
+  <data name="FirstGroupsOf" xml:space="preserve">
+    <value>The first {0:N0} of {1:N0} groups are shown.</value>
+  </data>
+  <data name="GroupsFound" xml:space="preserve">
+    <value>Found groups: {0:N0}</value>
+  </data>
+  <data name="TotalZen" xml:space="preserve">
+    <value>Total zen</value>
+  </data>
+  <data name="ZenInInventories" xml:space="preserve">
+    <value>Zen in inventories</value>
+  </data>
+  <data name="ZenInVaults" xml:space="preserve">
+    <value>Zen in vaults</value>
+  </data>
+  <data name="CharacterCount" xml:space="preserve">
+    <value>{0:N0} characters</value>
+  </data>
+  <data name="AccountCount" xml:space="preserve">
+    <value>{0:N0} accounts</value>
+  </data>
+  <data name="Jewels" xml:space="preserve">
+    <value>Jewels</value>
+  </data>
+  <data name="Trend" xml:space="preserve">
+    <value>Trend</value>
+  </data>
+  <data name="ShownValue" xml:space="preserve">
+    <value>Shown value</value>
+  </data>
+  <data name="Period" xml:space="preserve">
+    <value>Period</value>
+  </data>
+  <data name="ShowAsTable" xml:space="preserve">
+    <value>Show as table</value>
+  </data>
+  <data name="TrendNeedsSamples" xml:space="preserve">
+    <value>The trend is shown as soon as there are counts of two days. One is stored each day.</value>
+  </data>
+  <data name="TrendDescription" xml:space="preserve">
+    <value>{0}: from {1} on {2:d} to {3} on {4:d}</value>
+  </data>
+  <data name="ReportIsPartial" xml:space="preserve">
+    <value>This report is incomplete.</value>
+  </data>
+  <data name="ItemsWithoutOwner" xml:space="preserve">
+    <value>{0:N0} items in the database belong to no character or vault, and are left out.</value>
+  </data>
+  <data name="ItemsWithoutDefinition" xml:space="preserve">
+    <value>{0:N0} items of players have no item definition, and are left out.</value>
+  </data>
+  <data name="ItemsWithIncompleteOptions" xml:space="preserve">
+    <value>{0:N0} items of players have an option which doesn't exist anymore. They can't be compared with others.</value>
+  </data>
+  <data name="GlobalSearchPlaceholder" xml:space="preserve">
+    <value>Search pages, accounts, characters, guilds and items...</value>
+  </data>
+  <data name="GlobalSearchNoResults" xml:space="preserve">
+    <value>Nothing found.</value>
+  </data>
+  <data name="GlobalSearchIncomplete" xml:space="preserve">
+    <value>Accounts, characters, guilds and items could not be searched.</value>
+  </data>
+  <data name="Pages" xml:space="preserve">
+    <value>Pages</value>
+  </data>
+  <data name="Characters" xml:space="preserve">
+    <value>Characters</value>
+  </data>
+  <data name="SessionEndsSoon" xml:space="preserve">
+    <value>Your session ends in {0} min.</value>
+  </data>
+  <data name="SessionEndsSoonHint" xml:space="preserve">
+    <value>Stay signed in, or save your changes first.</value>
+  </data>
+  <data name="SessionEnded" xml:space="preserve">
+    <value>Your session has ended.</value>
+  </data>
+  <data name="SessionEndedHint" xml:space="preserve">
+    <value>You can still save your changes on this page. Sign in again before you reload it.</value>
+  </data>
+  <data name="SessionExtendFailed" xml:space="preserve">
+    <value>The session could not be extended. Please try again.</value>
+  </data>
+  <data name="StaySignedIn" xml:space="preserve">
+    <value>Stay signed in</value>
+  </data>
+  <data name="SignInNewTab" xml:space="preserve">
+    <value>Sign in in a new tab</value>
+  </data>
+  <data name="EconomyCountedAt" xml:space="preserve">
+    <value>Counted on {0:g} (UTC)</value>
+  </data>
+  <data name="FirstItemsOf" xml:space="preserve">
+    <value>The first {0:N0} of {1:N0} items are shown.</value>
+  </data>
+  <data name="GlobalSearchConfigurationIncomplete" xml:space="preserve">
+    <value>The game configuration could not be searched.</value>
+  </data>
+  <data name="LeaderboardLevel" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="LeaderboardAllLevels" xml:space="preserve">
+    <value>All levels</value>
+  </data>
+  <data name="LeaderboardLevelNumber" xml:space="preserve">
+    <value>Level {0}</value>
+  </data>
+  <data name="CurrentValue" xml:space="preserve">
+    <value>Current value</value>
+  </data>
+  <data name="NewValue" xml:space="preserve">
+    <value>New value</value>
+  </data>
+  <data name="ShowChanges" xml:space="preserve">
+    <value>Show changes</value>
+  </data>
+  <data name="HideChanges" xml:space="preserve">
+    <value>Hide changes</value>
+  </data>
+  <data name="ChangeAdded" xml:space="preserve">
+    <value>Added</value>
+  </data>
+  <data name="ChangeRemoved" xml:space="preserve">
+    <value>Removed</value>
+  </data>
+  <data name="WithRelatedEntries" xml:space="preserve">
+    <value>with {0} related entries</value>
+  </data>
+  <data name="ShowAllChangedObjects" xml:space="preserve">
+    <value>Show all {0} changed objects</value>
+  </data>
+  <data name="UpdateChangesNothing" xml:space="preserve">
+    <value>This update wouldn't change anything in your configuration.</value>
+  </data>
+  <data name="UncheckValuesToKeep" xml:space="preserve">
+    <value>Uncheck the values which this update should not change.</value>
+  </data>
+  <data name="ChangesCannotBeDetermined" xml:space="preserve">
+    <value>The changes couldn't be determined.</value>
+  </data>
+  <data name="RequiredUpdates" xml:space="preserve">
+    <value>Required updates</value>
+  </data>
+  <data name="OptionalUpdates" xml:space="preserve">
+    <value>Optional updates</value>
+  </data>
+  <data name="OptionalUpdatesDescription" xml:space="preserve">
+    <value>The server also works without these updates. You can look at their changes, and keep single values or skip the whole update.</value>
+  </data>
+  <data name="SkipUpdate" xml:space="preserve">
+    <value>Skip</value>
+  </data>
+  <data name="UpdateNeededBy" xml:space="preserve">
+    <value>Needed by: {0}</value>
+  </data>
+  <data name="SkipUpdateDescription" xml:space="preserve">
+    <value>Don't offer this update anymore, until there is a new version of it.</value>
+  </data>
+  <data name="SkippedUpdates" xml:space="preserve">
+    <value>Skipped updates ({0})</value>
+  </data>
+  <data name="SkippedUpdatesDescription" xml:space="preserve">
+    <value>You decided not to apply these updates.</value>
+  </data>
+  <data name="OfferAgain" xml:space="preserve">
+    <value>Offer again</value>
+  </data>
+  <data name="ByteCount" xml:space="preserve">
+    <value>{0} bytes</value>
+  </data>
+  <data name="AppliedUpdates" xml:space="preserve">
+    <value>Applied updates: {0}. Restart the server process, so that they take effect.</value>
+  </data>
+  <data name="Inbox" xml:space="preserve">
+    <value>Inbox</value>
+  </data>
+  <data name="GiftInInbox" xml:space="preserve">
+    <value>In the inbox</value>
+  </data>
+  <data name="PricePreview" xml:space="preserve">
+    <value>Price preview</value>
+  </data>
+  <data name="PriceClientNote" xml:space="preserve">
+    <value>The game client calculates the prices in the merchant window itself, so it may keep showing the old price. The server charges and pays the prices of this preview.</value>
+  </data>
+  <data name="PricePreviewDescription" xml:space="preserve">
+    <value>For an item without options and with full durability, without the castle siege tax. Unsaved changes are included.</value>
+  </data>
+  <data name="PricePreviewNoItems" xml:space="preserve">
+    <value>No item uses this price definition yet.</value>
+  </data>
+  <data name="PricePreviewQuantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="PricePreviewError" xml:space="preserve">
+    <value>The formula can't be calculated. Check its syntax and the names of the variables, and that the result isn't too large.</value>
+  </data>
+  <data name="PriceCharged" xml:space="preserve">
+    <value>Player pays</value>
+  </data>
+  <data name="PricePaid" xml:space="preserve">
+    <value>Player gets when selling</value>
+  </data>
+  <data name="PriceSource" xml:space="preserve">
+    <value>Base price from</value>
+  </data>
+  <data name="PriceSourceFixed" xml:space="preserve">
+    <value>Fixed price</value>
+  </data>
+  <data name="PriceSourceFormula" xml:space="preserve">
+    <value>Formula</value>
+  </data>
+  <data name="PriceSourceAutomatic" xml:space="preserve">
+    <value>Equipment price</value>
+  </data>
+  <data name="PricePurchaseRefused" xml:space="preserve">
+    <value>Purchase refused</value>
+  </data>
+  <data name="NavSectionOverview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="NavSectionGame" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="NavGeneral" xml:space="preserve">
+    <value>General and system</value>
+  </data>
+  <data name="NavCharacters" xml:space="preserve">
+    <value>Characters and skills</value>
+  </data>
+  <data name="NavDropsAndShops" xml:space="preserve">
+    <value>Drops and shops</value>
+  </data>
+  <data name="NavWorld" xml:space="preserve">
+    <value>World and monsters</value>
+  </data>
+  <data name="NavPlugins" xml:space="preserve">
+    <value>Plugins and commands</value>
+  </data>
+  <data name="NavInstallation" xml:space="preserve">
+    <value>Setup and updates</value>
+  </data>
+  <data name="NavAccess" xml:space="preserve">
+    <value>Access and integrations</value>
   </data>
 </root>

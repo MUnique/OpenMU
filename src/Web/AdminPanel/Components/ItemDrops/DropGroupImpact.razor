@@ -1,0 +1,46 @@
+@using MUnique.OpenMU.Web.AdminPanel.Operations.Drops
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+@if (this.Usage.IsUnused)
+{
+    <span class="text-muted">@Resources.NothingUsesDropGroup</span>
+    return;
+}
+
+<ul class="list-unstyled mb-0 small">
+    @foreach (var (caption, names) in this.GetEntries())
+    {
+        <li><span class="fw-semibold">@caption (@names.Count):</span> @Shorten(names)</li>
+    }
+    @if (this.Usage.PlugIns > 0)
+    {
+        <li><span class="fw-semibold">@Resources.Plugins:</span> @this.Usage.PlugIns</li>
+    }
+</ul>
+
+@code {
+    /// <summary>
+    /// The most names which are listed; more are summarized.
+    /// </summary>
+    private const int MaximumNames = 15;
+
+    /// <summary>
+    /// Gets or sets what the drop group affects.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public DropGroupUsage Usage { get; set; } = null!;
+
+    private static string Shorten(IReadOnlyList<string> names)
+        => string.Join(", ", names.Take(MaximumNames)) + (names.Count > MaximumNames ? ", …" : string.Empty);
+
+    private IEnumerable<(string Caption, IReadOnlyList<string> Names)> GetEntries()
+        => new[]
+        {
+            (Resources.Monsters, this.Usage.Monsters),
+            (Resources.GameMaps, this.Usage.Maps),
+            (Resources.ItemBoxes, this.Usage.Boxes),
+            (Resources.Quests, this.Usage.Quests),
+            (Resources.MiniGames, this.Usage.MiniGames),
+        }.Where(entry => entry.Item2.Count > 0);
+}

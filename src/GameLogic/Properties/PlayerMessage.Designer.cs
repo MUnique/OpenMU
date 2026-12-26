@@ -905,6 +905,33 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You cannot start the duel, because one of the players has a too low level..
+        /// </summary>
+        public static string DuelFailedByTooLowLevel {
+            get {
+                return ResourceManager.GetString("DuelFailedByTooLowLevel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You cannot start the duel, because one of the players has not enough zen..
+        /// </summary>
+        public static string DuelFailedByNotEnoughMoney {
+            get {
+                return ResourceManager.GetString("DuelFailedByNotEnoughMoney", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You cannot start the duel at the moment..
+        /// </summary>
+        public static string DuelFailedByNoFreeRoom {
+            get {
+                return ResourceManager.GetString("DuelFailedByNoFreeRoom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to You can only duel players which are in the same map..
         /// </summary>
         public static string DuelRequestMustBeOnSameMap {
@@ -1981,6 +2008,123 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string MoreWaitingItemsNotNamed {
             get {
                 return ResourceManager.GetString("MoreWaitingItemsNotNamed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Nothing waits in your inbox..
+        /// </summary>
+        public static string InboxIsEmpty {
+            get {
+                return ResourceManager.GetString("InboxIsEmpty", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Gifts in your inbox: {0}. Take one with /claim and its number, or everything with /claim all..
+        /// </summary>
+        public static string InboxEntriesWait {
+            get {
+                return ResourceManager.GetString("InboxEntriesWait", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to #{0} {1}, from {2}.
+        /// </summary>
+        public static string InboxEntryLine {
+            get {
+                return ResourceManager.GetString("InboxEntryLine", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to There is no #{0} in your inbox..
+        /// </summary>
+        public static string InboxEntryNotFound {
+            get {
+                return ResourceManager.GetString("InboxEntryNotFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Taken from #{0}: {1}..
+        /// </summary>
+        public static string InboxClaimed {
+            get {
+                return ResourceManager.GetString("InboxClaimed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No space in your inventory. This stays in your inbox as #{0}: {1}..
+        /// </summary>
+        public static string InboxNoSpace {
+            get {
+                return ResourceManager.GetString("InboxNoSpace", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't take anything from your inbox now. Close open windows, e.g. a trade or the vault, and try again..
+        /// </summary>
+        public static string InboxCantClaimNow {
+            get {
+                return ResourceManager.GetString("InboxCantClaimNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Use /claim to list your inbox, /claim 3 to take #3, or /claim all to take everything..
+        /// </summary>
+        public static string InboxClaimUsage {
+            get {
+                return ResourceManager.GetString("InboxClaimUsage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Admin.
+        /// </summary>
+        public static string InboxAdminSender {
+            get {
+                return ResourceManager.GetString("InboxAdminSender", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to #{0} Gift: {1}.
+        /// </summary>
+        public static string InboxLetterSubject {
+            get {
+                return ResourceManager.GetString("InboxLetterSubject", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} sent you a gift: {1}.
+        /// </summary>
+        public static string InboxLetterGift {
+            get {
+                return ResourceManager.GetString("InboxLetterGift", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Type {0} in the chat to take it..
+        /// </summary>
+        public static string InboxLetterClaim {
+            get {
+                return ResourceManager.GetString("InboxLetterClaim", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Can't delete a character while gifts wait in its inbox. Enter the game with it and take them with /claim first..
+        /// </summary>
+        public static string CantDeleteCharacterWithInboxEntries {
+            get {
+                return ResourceManager.GetString("CantDeleteCharacterWithInboxEntries", resourceCulture);
             }
         }
         
@@ -3393,5 +3537,77 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized MossMerchantRareReward text.</summary>
         public static string MossMerchantRareReward => ResourceManager.GetString("MossMerchantRareReward", resourceCulture)!;
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You can't enter a test run now. Leave your current event or guild war first..
+        /// </summary>
+        public static string TestRunNotPossibleNow {
+            get {
+                return ResourceManager.GetString("TestRunNotPossibleNow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} has no available level {1}..
+        /// </summary>
+        public static string TestRunLevelNotFoundFormat {
+            get {
+                return ResourceManager.GetString("TestRunLevelNotFoundFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No level of {0} matches your character level {1}. Add the event level to the command, e.g. /testevent ds 2 1..
+        /// </summary>
+        public static string TestRunNoMatchingLevelFormat {
+            get {
+                return ResourceManager.GetString("TestRunNoMatchingLevelFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your previous test run of {0} hasn't ended yet. Try again when it's over..
+        /// </summary>
+        public static string TestRunStillRunningFormat {
+            get {
+                return ResourceManager.GetString("TestRunStillRunningFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Test run of {0}: level range {1}-{2}. It starts in {3} min..
+        /// </summary>
+        public static string TestRunEnteredFormat {
+            get {
+                return ResourceManager.GetString("TestRunEnteredFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Test run of {0}: level range {1}-{2}, master class only. It starts in {3} min..
+        /// </summary>
+        public static string TestRunEnteredMasterClassFormat {
+            get {
+                return ResourceManager.GetString("TestRunEnteredMasterClassFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Unknown event '{0}'. Use one of: {1}..
+        /// </summary>
+        public static string TestRunUnknownEventFormat {
+            get {
+                return ResourceManager.GetString("TestRunUnknownEventFormat", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid delay '{0}'. Use minutes (2 or 2m) or seconds (90s), at most {1} minutes..
+        /// </summary>
+        public static string TestRunInvalidDelayFormat {
+            get {
+                return ResourceManager.GetString("TestRunInvalidDelayFormat", resourceCulture);
+            }
+        }
     }
 }

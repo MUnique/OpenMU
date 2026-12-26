@@ -4103,6 +4103,38 @@ public static class ConnectionExtensions
     }
 
     /// <summary>
+    /// Sends a <see cref="ChaosMachineMixRequestExtended" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="mixNumber">The number of the crafting which should be executed.</param>
+    /// <param name="socketSlot">The 0-based slot index of the socket at which a seed sphere should be mounted or removed. May only be available for the corresponding mixes.</param>
+    /// <param name="runCount">How many times the crafting should be executed with the items of the dialog.</param>
+    /// <remarks>
+    /// Is sent by the client when: The player has the dialog of the chaos machine open and decided to mix (craft) the items which he put into the chaos machine dialog. It's sent instead of ChaosMachineMixRequest by clients which know crafting numbers above 255.
+    /// Causes reaction on server side: Based on the type of mix and it's corresponding success rate, the mix succeeds or fails. The client gets a corresponding response with the created, changed or lost items.
+    /// </remarks>
+    public static async ValueTask SendChaosMachineMixRequestExtendedAsync(this IConnection? connection, ushort @mixNumber, byte @socketSlot, byte @runCount = 1)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = ChaosMachineMixRequestExtendedRef.Length;
+            var packet = new ChaosMachineMixRequestExtendedRef(connection.Output.GetSpan(length)[..length]);
+            packet.MixNumber = @mixNumber;
+            packet.SocketSlot = @socketSlot;
+            packet.RunCount = @runCount;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Sends a <see cref="CraftingDialogCloseRequest" /> to this connection.
     /// </summary>
     /// <param name="connection">The connection.</param>
@@ -5619,6 +5651,93 @@ public static class ConnectionExtensions
             var length = DuelChannelQuitRequestRef.Length;
             var packet = new DuelChannelQuitRequestRef(connection.Output.GetSpan(length)[..length]);
             packet.ChannelId = @channelId;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="DuelStartRequestSeason3" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="playerId">The player id.</param>
+    /// <param name="playerName">The player name.</param>
+    /// <remarks>
+    /// Is sent by the client when: The player requests to start a duel with another player. The clients before Season 4 send this packet, which has no sub code, instead of the DuelStartRequest.
+    /// Causes reaction on server side: The server sends a DuelStartRequestSeason3 to the other player.
+    /// </remarks>
+    public static async ValueTask SendDuelStartRequestSeason3Async(this IConnection? connection, ushort @playerId, string @playerName)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = DuelStartRequestSeason3Ref.Length;
+            var packet = new DuelStartRequestSeason3Ref(connection.Output.GetSpan(length)[..length]);
+            packet.PlayerId = @playerId;
+            packet.PlayerName = @playerName;
+
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="DuelStopRequestSeason3" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <remarks>
+    /// Is sent by the client when: A player requested to stop the duel. The clients before Season 4 send this packet instead of the DuelStopRequest.
+    /// Causes reaction on server side: The server stops the duel.
+    /// </remarks>
+    public static async ValueTask SendDuelStopRequestSeason3Async(this IConnection? connection)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = DuelStopRequestSeason3Ref.Length;
+            var packet = new DuelStopRequestSeason3Ref(connection.Output.GetSpan(length)[..length]);
+            return packet.Header.Length;
+        }
+
+        await connection.SendAsync(WritePacket).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends a <see cref="DuelStartResponseSeason3" /> to this connection.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="response">The response.</param>
+    /// <param name="playerId">The player id.</param>
+    /// <param name="playerName">The player name.</param>
+    /// <remarks>
+    /// Is sent by the client when: A player requested to start a duel with the sending player. The clients before Season 4 send this packet instead of the DuelStartResponse.
+    /// Causes reaction on server side: Depending on the response, the server starts the duel, or not.
+    /// </remarks>
+    public static async ValueTask SendDuelStartResponseSeason3Async(this IConnection? connection, bool @response, ushort @playerId, string @playerName)
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        int WritePacket()
+        {
+            var length = DuelStartResponseSeason3Ref.Length;
+            var packet = new DuelStartResponseSeason3Ref(connection.Output.GetSpan(length)[..length]);
+            packet.Response = @response;
+            packet.PlayerId = @playerId;
+            packet.PlayerName = @playerName;
 
             return packet.Header.Length;
         }

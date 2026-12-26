@@ -1,0 +1,60 @@
+@page "/game-rules"
+@attribute [Authorize(Policy = AdminPolicies.Administrator)]
+
+@using MUnique.OpenMU.DataModel
+@using MUnique.OpenMU.DataModel.Configuration
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<PageTitle>OpenMU: @Resources.GameRules</PageTitle>
+<Breadcrumb IsFirstFromRoot="true" Caption="@Resources.GameRules" />
+<h1>@Resources.GameRules</h1>
+<p class="text-muted">@Resources.GameRulesDescription</p>
+
+@if (this._error is { } error)
+{
+    <div class="alert alert-warning" role="alert">@error</div>
+}
+else if (this._rates is null)
+{
+    <p>@Resources.Loading</p>
+}
+else
+{
+    <form @onsubmit="@this.SaveAsync">
+        <h2 class="h4">@Resources.Rates</h2>
+        <div class="row g-3 mb-2">
+            @foreach (var value in this._rates)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="@value.Id">@value.Caption</label>
+                    <input id="@value.Id" class="form-control" type="number" min="0" step="any" required @bind="value.Text" />
+                </div>
+            }
+        </div>
+        <p class="text-muted">@Resources.RatesDescription</p>
+
+        <h2 class="h4">@Resources.RulesHeader</h2>
+        <div class="row g-3 mb-3">
+            @foreach (var value in this._rules)
+            {
+                <div class="col-sm-6 col-lg-3">
+                    @if (value.IsBoolean)
+                    {
+                        <div class="form-check form-switch mt-lg-4">
+                            <input id="@value.Id" class="form-check-input" type="checkbox" checked="@(value.Text == "true")" @onchange="@(e => value.Text = e.Value is true ? "true" : "false")" />
+                            <label class="form-check-label" for="@value.Id" title="@value.Description">@value.Caption</label>
+                        </div>
+                    }
+                    else
+                    {
+                        <label class="form-label" for="@value.Id" title="@value.Description">@value.Caption</label>
+                        <input id="@value.Id" class="form-control" type="@(value.IsNumber ? "number" : "text")" step="any" required @bind="value.Text" />
+                    }
+                </div>
+            }
+        </div>
+
+        <button type="submit" class="btn btn-primary" disabled="@this._isProcessing"><span class="oi oi-check" aria-hidden="true"></span> @Resources.Save</button>
+        <button type="button" class="btn btn-secondary" disabled="@this._isProcessing" @onclick="@this.LoadAsync"><span class="oi oi-reload" aria-hidden="true"></span> @Resources.Reload</button>
+    </form>
+}

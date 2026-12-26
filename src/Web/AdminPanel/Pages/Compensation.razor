@@ -1,0 +1,176 @@
+@page "/compensation"
+@attribute [Authorize(Policy = AdminPolicies.Administrator)]
+
+@using System.Globalization
+@using MUnique.OpenMU.Persistence.AdminAuth
+@using MUnique.OpenMU.Web.AdminPanel.Components.Characters
+@using MUnique.OpenMU.Web.AdminPanel.Operations.Compensation
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<PageTitle>OpenMU: @Resources.Compensation</PageTitle>
+<Breadcrumb IsFirstFromRoot="true" Caption="@Resources.Compensation" />
+
+<h1>@Resources.Compensation</h1>
+<p class="text-muted">@Resources.CompensationDescription</p>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <label class="form-label" for="campaign">@Resources.Campaign</label>
+        <input id="campaign" class="form-control" maxlength="100" value="@this._campaign" @oninput="@(e => this.Change(() => this._campaign = e.Value?.ToString() ?? string.Empty))" />
+        <div class="form-text mb-3">@Resources.CampaignHint</div>
+
+        <label class="form-label" for="gift-type">@Resources.Gift</label>
+        <select id="gift-type" class="form-select mb-3" @bind:get="this._type" @bind:set="@(value => this.Change(() => this._type = value))">
+            @foreach (var type in Enum.GetValues<CompensationGiftType>())
+            {
+                <option value="@type">@GetCaption(type)</option>
+            }
+        </select>
+        @if (this._type == CompensationGiftType.Item)
+        {
+            <ItemSpecificationPicker Id="gift-item" Value="@this._item" ValueChanged="@(value => this.Change(() => this._item = value))" />
+        }
+        else
+        {
+            <label class="form-label" for="gift-amount">@Resources.AmountPerRecipient</label>
+            <input id="gift-amount" type="number" min="1" class="form-control mb-3" @bind:get="this._amount" @bind:set="@(value => this.Change(() => this._amount = value))" />
+        }
+    </div>
+    <div class="col-lg-6">
+        <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+            <label class="mb-0" for="recipients">@Resources.Recipients</label>
+            <div class="form-check mb-0">
+                <input id="by-character" class="form-check-input" type="radio" name="recipient-kind" checked="@(!this._areLoginNames)" @onchange="@(() => this.Change(() => this._areLoginNames = false))" />
+                <label class="form-check-label" for="by-character">@Resources.CharacterNames</label>
+            </div>
+            <div class="form-check mb-0">
+                <input id="by-login" class="form-check-input" type="radio" name="recipient-kind" checked="@this._areLoginNames" @onchange="@(() => this.Change(() => this._areLoginNames = true))" />
+                <label class="form-check-label" for="by-login">@Resources.LoginNames</label>
+            </div>
+            <button id="add-online" type="button" class="btn btn-sm btn-outline-secondary ms-auto" disabled="@this._isProcessing" @onclick="@this.AddOnlineCharactersAsync">@Resources.InsertOnlineCharacters</button>
+        </div>
+        <textarea id="recipients" class="form-control font-monospace" rows="8" @bind:get="this._recipients" @bind:set="@(value => this.Change(() => this._recipients = value ?? string.Empty))"></textarea>
+        <div class="form-text">@(this._areLoginNames && this._type is CompensationGiftType.Zen or CompensationGiftType.Item ? Resources.RecipientsAccountHint : Resources.RecipientsHint)</div>
+    </div>
+</div>
+<div class="d-flex align-items-center gap-3 my-3">
+    <button id="check" type="button" class="btn btn-primary" disabled="@this._isProcessing" @onclick="@this.CheckAsync">@Resources.CheckRecipients</button>
+    @if (this._isProcessing)
+    {
+        <span class="spinner-border spinner-border-sm" role="status"></span>
+        <span>@(this._isSending ? Resources.SendingGifts : Resources.Loading)</span>
+    }
+</div>
+
+@if (this._batch is { } batch)
+{
+    var ready = batch.Recipients.Count(recipient => recipient.Status == CompensationStatus.Ready);
+    <section class="card mb-4" id="batch">
+        <div class="card-body">
+            <h2 class="h4">@(this._wasSent ? Resources.CompensationResult : Resources.CompensationReview)</h2>
+            <p>
+                @foreach (var group in batch.Recipients.GroupBy(recipient => recipient.Status).OrderBy(group => group.Key))
+                {
+                    <span class="badge me-1 @GetBadge(group.Key)">@GetCaption(group.Key): @group.Count()</span>
+                }
+            </p>
+            @if (batch.ConfirmationToken is not null)
+            {
+                <button id="send" type="button" class="btn btn-danger mb-3" disabled="@this._isProcessing" @onclick="@this.SendAsync">
+                    @string.Format(CultureInfo.CurrentCulture, Resources.SendGiftTo, this.GiftText, ready)
+                </button>
+            }
+            <div class="table-responsive compensation-recipients">
+                <table class="table table-sm align-middle">
+                    <thead>
+                    <tr>
+                        <th>@Resources.Recipient</th>
+                        <th>@Resources.Account</th>
+                        <th>@Resources.Status</th>
+                        <th>@Resources.Reason</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var recipient in batch.Recipients.OrderBy(recipient => recipient.Status is CompensationStatus.Ready or CompensationStatus.Delivered))
+                    {
+                        <tr>
+                            <td>@recipient.Name</td>
+                            <td>@recipient.LoginName</td>
+                            <td><span class="badge @GetBadge(recipient.Status)">@GetCaption(recipient.Status)</span></td>
+                            <td>@recipient.Message</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+}
+
+<h2 class="h4">@Resources.Campaigns</h2>
+@if (this._campaigns is null)
+{
+    return;
+}
+
+@if (this._campaigns.Count == 0)
+{
+    <p class="text-muted">@Resources.NoCampaigns</p>
+    return;
+}
+
+<div class="table-responsive">
+    <table class="table table-sm table-hover align-middle" id="campaigns">
+        <thead>
+        <tr>
+            <th>@Resources.Campaign</th>
+            <th>@Resources.LastSent</th>
+            <th>@Resources.GiftDelivered</th>
+            <th>@Resources.GiftFailed</th>
+            <th>@Resources.GiftUnclear</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var campaign in this._campaigns)
+        {
+            var isSelected = this._selectedCampaign == campaign.Name;
+            <tr>
+                <td><button type="button" class="btn btn-link p-0 text-start" aria-expanded="@(isSelected ? "true" : "false")" @onclick="@(() => this.SelectCampaignAsync(isSelected ? null : campaign.Name))">@campaign.Name</button></td>
+                <td>@campaign.LastSentAt.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)</td>
+                <td>@campaign.Delivered</td>
+                <td>@campaign.Failed</td>
+                <td>@campaign.Pending</td>
+            </tr>
+            @if (isSelected)
+            {
+                <tr>
+                    <td colspan="5">
+                        <div class="compensation-recipients">
+                        <table class="table table-sm mb-0">
+                            <tbody>
+                            @foreach (var delivery in this._deliveries)
+                            {
+                                <tr>
+                                    <td>@delivery.RecipientName</td>
+                                    <td><span class="badge @GetBadge(GetStatus(delivery.Outcome))">@GetCaption(GetStatus(delivery.Outcome))</span></td>
+                                    <td>@delivery.Message</td>
+                                    <td class="text-muted">@delivery.SentBy</td>
+                                    <td class="text-end text-nowrap">
+                                        @if (delivery.Outcome == CompensationOutcome.Pending)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@this._isProcessing" @onclick="@(() => this.ResolveAsync(delivery, true))">@Resources.HasGift</button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled="@this._isProcessing" @onclick="@(() => this.ResolveAsync(delivery, false))">@Resources.AllowRetry</button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                        </div>
+                    </td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>

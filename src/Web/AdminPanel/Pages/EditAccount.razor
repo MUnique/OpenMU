@@ -2,15 +2,85 @@
 
 @using MUnique.OpenMU.DataModel.Entities
 @using MUnique.OpenMU.Web.AdminPanel.Components.Layout
+@using MUnique.OpenMU.Web.AdminPanel.Operations
+@using MUnique.OpenMU.Web.AdminPanel.Properties
 @using MUnique.OpenMU.Web.Shared.Components.ItemEdit
+@using Resources = MUnique.OpenMU.Web.AdminPanel.Properties.Resources
+
+@if (this.State is { } state)
+{
+    @if (state.Presence == AccountPresence.Offline)
+    {
+        <div class="alert alert-success py-2" role="status">
+            <span class="oi oi-check" aria-hidden="true"></span> @string.Format(Resources.AccountIsOffline, state.LoginName)
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning" role="alert">
+            <p>@this.PresenceMessage</p>
+            @if (state.Presence is AccountPresence.Online or AccountPresence.OfflineLeveling)
+            {
+                <button type="button" class="btn btn-warning btn-sm me-1" disabled="@this._isProcessing" @onclick="this.DisconnectAsync">
+                    <span class="oi oi-bolt" aria-hidden="true"></span> @Resources.Disconnect
+                </button>
+            }
+            <button type="button" class="btn btn-secondary btn-sm" disabled="@this._isProcessing" @onclick="this.CheckAgainAsync">
+                <span class="oi oi-reload" aria-hidden="true"></span> @Resources.Reload
+            </button>
+        </div>
+    }
+}
+
+@if (this.BannedAccount is { } banned)
+{
+    <div class="alert alert-danger py-2" role="status">
+        @(banned.BanUntil is { } until ? string.Format(Resources.BanEndsAt, $"{until:yyyy-MM-dd HH:mm}") : Resources.BanHasNoEnd)
+        @if (!string.IsNullOrEmpty(banned.BanReason))
+        {
+            <span>@Resources.BanReason: @banned.BanReason.</span>
+        }
+        @if (!string.IsNullOrEmpty(banned.BannedBy))
+        {
+            <span>@Resources.BannedBy: @banned.BannedBy.</span>
+        }
+        <NavLink href="@($"accounts/{Uri.EscapeDataString(banned.LoginName)}/ban")" class="alert-link">@Resources.Edit</NavLink>
+    </div>
+}
 
 <EditShell Model="@this.Model" ModelType="@this.Type" PersistenceContext="@this.PersistenceContext" IsOwningContext="@this.IsOwningContext" DownloadMarkup="@this.DownloadMarkup" EditorsMarkup="@this.GetEditorsMarkup()">
-    @if (this.Type == typeof(Item))
-    {
-        <ItemEdit Item="@((Item)this.Model!)" OnValidSubmit="this.SaveChangesAsync" />
-    }
-    else if (this.AutoFormType is not null)
-    {
-        <DynamicComponent Type="@this.AutoFormType" Parameters="@this.AutoFormParameters" />
-    }
+    <CascadingValue Value="@this._saveHandler" IsFixed="true">
+        <fieldset disabled="@(this.State?.Presence != AccountPresence.Offline)">
+            @if (this.Type == typeof(Item))
+            {
+                <ItemEdit Item="@((Item)this.Model!)" OnValidSubmit="this.SaveChangesAsync" />
+            }
+            else if (this.AutoFormType is not null)
+            {
+                <DynamicComponent Type="@this.AutoFormType" Parameters="@this.AutoFormParameters" />
+            }
+        </fieldset>
+    </CascadingValue>
 </EditShell>
+
+@code {
+    private RenderFragment GetAccountActions(Account account) => @<text>
+        @{ var loginName = Uri.EscapeDataString(account.LoginName); }
+        <NavLink href="@($"accounts/{loginName}/links")" class="btn btn-secondary"><span class="oi oi-link-intact" aria-hidden="true"></span> @Resources.ExternalLinks</NavLink>
+        <NavLink href="@($"accounts/{loginName}/ban")" class="btn btn-secondary"><span class="oi oi-ban" aria-hidden="true"></span> @Resources.Ban</NavLink>
+        <AuthorizeView Policy="@AdminPolicies.CashShop">
+            <NavLink href="@($"accounts/{loginName}/cash-shop")" class="btn btn-secondary"><span class="oi oi-dollar" aria-hidden="true"></span> @Resources.CashShopCoins</NavLink>
+        </AuthorizeView>
+        @foreach (var character in account.Characters.OrderBy(character => character.CharacterSlot))
+        {
+            @this.GetCharacterLink(character.Name, character.Name)
+        }
+        <DeleteAccountButton LoginName="@account.LoginName" Class="ms-auto" OnDeleted="this.OnAccountDeletedAsync" />
+    </text>;
+
+    private RenderFragment GetCharacterActions(Character character) => this.GetCharacterLink(character.Name, Resources.CharacterTasks);
+
+    private RenderFragment GetCharacterLink(string characterName, string caption) => @<text>
+        <NavLink href="@($"characters/{Uri.EscapeDataString(characterName)}")" class="btn btn-secondary"><span class="oi oi-person" aria-hidden="true"></span> @caption</NavLink>
+    </text>;
+}

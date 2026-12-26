@@ -46,9 +46,13 @@ public class GuildRequestAnswerAction
         }
 
         if (player.PlayerState.CurrentState != PlayerState.EnteredWorld
-            || lastGuildRequester.PlayerState.CurrentState != PlayerState.EnteredWorld)
+            || lastGuildRequester.PlayerState.CurrentState != PlayerState.EnteredWorld
+            || player.IsInteractionBlocked
+            || lastGuildRequester.IsInteractionBlocked)
         {
+            player.LastGuildRequester = null;
             await lastGuildRequester.InvokeViewPlugInAsync<IGuildJoinResponsePlugIn>(p => p.ShowGuildJoinResponseAsync(GuildRequestAnswerResult.GuildMasterOrRequesterIsBusy)).ConfigureAwait(false);
+            return;
         }
 
         if (accept

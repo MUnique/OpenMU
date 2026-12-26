@@ -48,6 +48,16 @@ public class GuildListItem
     public string? AllianceName { get; set; }
 
     /// <summary>
+    /// Gets or sets the identifier of the rival guild.
+    /// </summary>
+    public Guid? RivalGuildId { get; set; }
+
+    /// <summary>
+    /// Gets or sets the name of the rival guild.
+    /// </summary>
+    public string? RivalName { get; set; }
+
+    /// <summary>
     /// Gets or sets the raw 8x8 16-color logo bitmap data of the guild.
     /// </summary>
     public byte[]? Logo { get; set; }

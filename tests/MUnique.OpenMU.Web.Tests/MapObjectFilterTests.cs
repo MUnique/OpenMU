@@ -71,12 +71,13 @@ public class MapObjectFilterTests
     /// <summary>
     /// Tests that typing sets the filter of the map and lists the matching monsters and players with their position.
     /// </summary>
+    /// <returns>The async task.</returns>
     [Test]
-    public void TypingFiltersAndListsTheMatches()
+    public async Task TypingFiltersAndListsTheMatches()
     {
         var filter = this.RenderFilter();
 
-        filter.Find(SearchInputSelector).Input("dragon");
+        await filter.Find(SearchInputSelector).InputAsync("dragon").ConfigureAwait(false);
 
         this.AssertLastFilter("dragon");
         var rows = filter.FindAll("tr.object-filter-match");
@@ -87,12 +88,13 @@ public class MapObjectFilterTests
     /// <summary>
     /// Tests that players and monsters can be told apart in the list.
     /// </summary>
+    /// <returns>The async task.</returns>
     [Test]
-    public void PlayersAreMarkedInTheList()
+    public async Task PlayersAreMarkedInTheList()
     {
         var filter = this.RenderFilter();
 
-        filter.Find(SearchInputSelector).Input("dragon");
+        await filter.Find(SearchInputSelector).InputAsync("dragon").ConfigureAwait(false);
 
         var isPlayerIcon = filter.FindAll("tr.object-filter-match").Select(row => row.QuerySelector("i.oi-person") is not null);
         Assert.That(isPlayerIcon, Is.EqualTo(new[] { false, false, true }));
@@ -101,14 +103,17 @@ public class MapObjectFilterTests
     /// <summary>
     /// Tests that clicking a match selects it on the map.
     /// </summary>
+    /// <returns>The async task.</returns>
     [Test]
-    public void ClickingAMatchSelectsTheObject()
+    public async Task ClickingAMatchSelectsTheObject()
     {
         int? selectedId = null;
         var filter = this.RenderFilter(EventCallback.Factory.Create<int>(this, id => selectedId = id));
 
-        filter.Find(SearchInputSelector).Input("dragon");
-        filter.FindAll("tr.object-filter-match")[2].Click();
+        await filter.Find(SearchInputSelector).InputAsync("dragon").ConfigureAwait(false);
+        await filter.FindAll("tr.object-filter-match")[2]
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs())
+            .ConfigureAwait(false);
 
         Assert.That(selectedId, Is.EqualTo(10001));
     }
@@ -116,13 +121,14 @@ public class MapObjectFilterTests
     /// <summary>
     /// Tests that emptying the search text shows all objects again and empties the list.
     /// </summary>
+    /// <returns>The async task.</returns>
     [Test]
-    public void ClearingTheTextShowsAllObjectsAgain()
+    public async Task ClearingTheTextShowsAllObjectsAgain()
     {
         var filter = this.RenderFilter();
-        filter.Find(SearchInputSelector).Input("dragon");
+        await filter.Find(SearchInputSelector).InputAsync("dragon").ConfigureAwait(false);
 
-        filter.Find(SearchInputSelector).Input(string.Empty);
+        await filter.Find(SearchInputSelector).InputAsync(string.Empty).ConfigureAwait(false);
 
         this.AssertLastFilter(string.Empty);
         Assert.That(filter.FindAll("tr.object-filter-match"), Is.Empty);

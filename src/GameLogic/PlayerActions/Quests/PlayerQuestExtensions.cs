@@ -64,8 +64,7 @@ public static class PlayerQuestExtensions
                    .Where(q => q.IsOfferedTo(player))
                    .Where(q => q.QualifiedCharacter is null
                                || Equals(q.QualifiedCharacter, player.SelectedCharacter?.CharacterClass))
-                   .Where(q => q.MinimumCharacterLevel <= player.Level
-                               && (q.MaximumCharacterLevel == default || q.MaximumCharacterLevel >= player.Level))
+                   .Where(q => q.IsInLevelRangeOf(player) || q.IsInProgressFor(player))
                    .Where(q => !q.EvolvesIntoInactiveClass(player))
                    .Where(q => !q.IsOfAnEvolutionAlreadyHad(player))
                ?? Enumerable.Empty<QuestDefinition>();
@@ -81,7 +80,32 @@ public static class PlayerQuestExtensions
     public static bool IsOfferedTo(this QuestDefinition quest, Player player)
     {
         return (quest.IsActive && quest.HasAvailableRewards())
-               || Equals(player.GetQuestState(quest.Group)?.ActiveQuest, quest);
+               || quest.IsInProgressFor(player);
+    }
+
+    /// <summary>
+    /// Determines whether the player is doing the quest already: it's the active quest of its group.
+    /// </summary>
+    /// <param name="quest">The quest.</param>
+    /// <param name="player">The player.</param>
+    /// <returns><c>true</c>, if the quest is the active quest of the player; Otherwise, <c>false</c>.</returns>
+    public static bool IsInProgressFor(this QuestDefinition quest, Player player)
+    {
+        return Equals(player.GetQuestState(quest.Group)?.ActiveQuest, quest);
+    }
+
+    /// <summary>
+    /// Determines whether the level of the player is in the level range of the quest, which is required to start it.
+    /// A started quest stays available when the player leaves the range, e.g. by the experience of its monster kills,
+    /// so that it can still be completed.
+    /// </summary>
+    /// <param name="quest">The quest.</param>
+    /// <param name="player">The player.</param>
+    /// <returns><c>true</c>, if the level of the player is in the level range of the quest; Otherwise, <c>false</c>.</returns>
+    public static bool IsInLevelRangeOf(this QuestDefinition quest, Player player)
+    {
+        return quest.MinimumCharacterLevel <= player.Level
+               && (quest.MaximumCharacterLevel == default || quest.MaximumCharacterLevel >= player.Level);
     }
 
     /// <summary>

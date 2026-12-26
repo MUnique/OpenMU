@@ -21,5 +21,6 @@ public static class Program
     {
         BenchmarkRunner.Run<DropGeneratorBenchmarks>();
         BenchmarkRunner.Run<PartyBenchmarks>();
+        BenchmarkRunner.Run<CombatBenchmarks>();
     }
 }

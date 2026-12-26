@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic;
 
 using System.Threading;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Views.Duel;
 using Nito.AsyncEx;
 
@@ -69,13 +70,14 @@ public sealed class DuelRoom : AsyncDisposable
     /// <summary>
     /// Initializes a new instance of the <see cref="DuelRoom" /> class.
     /// </summary>
-    /// <param name="area">The duel area.</param>
+    /// <param name="area">The duel area; <c>null</c>, if the duel takes place on the map where the duelists are standing.</param>
     /// <param name="requester">The requester.</param>
     /// <param name="opponent">The opponent.</param>
-    public DuelRoom(DuelArea area, Player requester, Player opponent)
+    public DuelRoom(DuelArea? area, Player requester, Player opponent)
     {
         this.Area = area;
-        this.Index = area.Index;
+        this.Index = area?.Index ?? 0;
+        this.Map = area?.FirstPlayerGate?.Map ?? requester.CurrentMap?.Definition;
         this.Requester = requester;
         this.Opponent = opponent;
         this.CreatedAt = DateTime.UtcNow;
@@ -87,14 +89,37 @@ public sealed class DuelRoom : AsyncDisposable
     }
 
     /// <summary>
-    /// Gets the area of the duel.
+    /// Gets the area of the duel, or <c>null</c>, if the duel takes place on the map where the duelists are standing.
     /// </summary>
-    public DuelArea Area { get; }
+    public DuelArea? Area { get; }
 
     /// <summary>
     /// Gets the index of the area of the duel.
     /// </summary>
+    /// <remarks>
+    /// It's the number of the duel channel which the client shows in its duel watch list.
+    /// A duel without an <see cref="Area"/> can't be watched, so it just uses the first index.
+    /// </remarks>
     public int Index { get; }
+
+    /// <summary>
+    /// Gets the map on which the duel takes place.
+    /// </summary>
+    /// <remarks>
+    /// For a duel in the current map, it's the map on which the duelists are when the duel is
+    /// accepted - they may have moved to another map since the duel was requested.
+    /// </remarks>
+    public GameMapDefinition? Map { get; internal set; }
+
+    /// <summary>
+    /// Gets a value indicating whether the duel takes place on the map where the duelists were
+    /// standing when the duel started, instead of in an area of the duel arena.
+    /// </summary>
+    /// <remarks>
+    /// That's how the duel worked before the duel arena was introduced with Season 4.
+    /// Such a duel can't be watched by spectators, because everyone around sees it anyway.
+    /// </remarks>
+    public bool IsInCurrentMap => this.Area is null;
 
     /// <summary>
     /// Gets or sets the <see cref="DateTime"/> of the start of the duel.
@@ -202,6 +227,37 @@ public sealed class DuelRoom : AsyncDisposable
     }
 
     /// <summary>
+    /// Determines whether the two specified players are the two duelists of this duel.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="other">The other player.</param>
+    /// <remarks>
+    /// This matters for a duel which takes place in the current map: other players are around
+    /// there, so a hit or kill which involves one duelist and somebody else is not part of the
+    /// duel and keeps its usual consequences.
+    /// </remarks>
+    public bool AreDuelists(Player player, Player other)
+    {
+        return this.IsDuelist(player) && this.IsDuelist(other);
+    }
+
+    /// <summary>
+    /// Determines whether a hit or kill between the two specified players belongs to the fight of this duel.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="other">The other player.</param>
+    /// <remarks>
+    /// The kill which reaches the maximum score already finishes the duel, but it's still part of it.
+    /// A duel which was only requested doesn't exempt anything, otherwise everybody could attack
+    /// others without consequences by sending them a request.
+    /// </remarks>
+    public bool IsFightBetween(Player player, Player other)
+    {
+        return this.State is DuelState.DuelStarted or DuelState.DuelFinished
+               && this.AreDuelists(player, other);
+    }
+
+    /// <summary>
     /// Removes the spectator from the room.
     /// </summary>
     /// <param name="spectator">The spectator which should be removed.</param>
@@ -248,8 +304,7 @@ public sealed class DuelRoom : AsyncDisposable
                 await Task.Delay(500, cancellationToken).ConfigureAwait(false);
             }
 
-            if (this.Requester.CurrentMap?.Definition != this.Area.FirstPlayerGate?.Map
-                || this.Opponent.CurrentMap?.Definition != this.Area.SecondPlayerGate?.Map)
+            if (!this.AreDuelistsOnDuelMap())
             {
                 throw new InvalidOperationException("Duel cannot start when any of the players left the duel map");
             }
@@ -317,20 +372,27 @@ public sealed class DuelRoom : AsyncDisposable
     /// Gets the spawn gate of the player.
     /// </summary>
     /// <param name="player">The player.</param>
-    /// <returns>The gate where the player is teleported to.</returns>
+    /// <returns>The gate where the player is teleported to; <c>null</c>, if the duel doesn't define one.</returns>
     public ExitGate? GetSpawnGate(Player player)
     {
+        if (this.Area is not { } area)
+        {
+            // A duel in the current map doesn't move the players, so they respawn where they
+            // would respawn without a duel, too.
+            return null;
+        }
+
         if (this.Opponent == player)
         {
-            return this.Area.SecondPlayerGate;
+            return area.SecondPlayerGate;
         }
 
         if (this.Requester == player)
         {
-            return this.Area.FirstPlayerGate;
+            return area.FirstPlayerGate;
         }
 
-        return this.Area.SpectatorsGate;
+        return area.SpectatorsGate;
     }
 
     /// <summary>
@@ -340,7 +402,7 @@ public sealed class DuelRoom : AsyncDisposable
     /// <returns>A <see cref="ValueTask"/> with the result.</returns>
     public async ValueTask<bool> TryAddSpectatorAsync(Player player)
     {
-        if (this.Area.SpectatorsGate is not { } spectatorsGate)
+        if (this.Area?.SpectatorsGate is not { } spectatorsGate)
         {
             return false;
         }
@@ -413,6 +475,80 @@ public sealed class DuelRoom : AsyncDisposable
         await this.DisposeAsyncCore().ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Respawns the other duelist at its side of the duel area after <paramref name="deadDuelist"/>
+    /// died, so that the next round starts with a clean state.
+    /// </summary>
+    /// <param name="deadDuelist">The duelist which died.</param>
+    /// <returns>A <see cref="ValueTask"/> representing the asynchronous operation.</returns>
+    internal async ValueTask RespawnSurvivingDuelistAsync(Player deadDuelist)
+    {
+        if (this.State != DuelState.DuelStarted
+            || !this.IsDuelist(deadDuelist)
+            || !ReferenceEquals(deadDuelist.DuelRoom, this))
+        {
+            return;
+        }
+
+        var survivingDuelist = this.GetOtherDuelist(deadDuelist);
+        if (survivingDuelist is not { IsAlive: true, CurrentMap: not null }
+            || this.GetSpawnGate(survivingDuelist) is not { } spawnGate)
+        {
+            return;
+        }
+
+        var deadCharacter = deadDuelist.SelectedCharacter;
+        var survivingCharacter = survivingDuelist.SelectedCharacter;
+        var survivingAttributes = survivingDuelist.Attributes;
+        if (deadCharacter is null || survivingCharacter is null || survivingAttributes is null)
+        {
+            return;
+        }
+
+        // The preparation clears the liveness of the surviving duelist on purpose, so the check
+        // for it must only apply until the plan has been prepared.
+        var prepared = false;
+        IReadOnlyList<IAttribute> changes = Array.Empty<IAttribute>();
+        bool IsPlacementCurrent() => this.State == DuelState.DuelStarted
+            && ReferenceEquals(deadDuelist.DuelRoom, this)
+            && ReferenceEquals(survivingDuelist.DuelRoom, this)
+            && this.IsDuelist(deadDuelist)
+            && this.IsDuelist(survivingDuelist)
+            && ReferenceEquals(deadDuelist.SelectedCharacter, deadCharacter)
+            && ReferenceEquals(survivingDuelist.SelectedCharacter, survivingCharacter)
+            && ReferenceEquals(survivingDuelist.Attributes, survivingAttributes)
+            && !deadDuelist.IsDisposed
+            && !deadDuelist.IsDisposing
+            && (prepared || (survivingDuelist.IsAlive && !survivingDuelist.Vitals.IsDeathOwned));
+
+        var plan = new ForcedPlacementPlan
+        {
+            IsCurrent = IsPlacementCurrent,
+            TryPrepare = () =>
+            {
+                if (!IsPlacementCurrent())
+                {
+                    return false;
+                }
+
+                if (!survivingDuelist.Vitals.TryReviveIfNotDeathOwned(out changes))
+                {
+                    // A lethal hit claimed the surviving duelist between the liveness check and here.
+                    // Leave the death to the normal death path instead of erasing it.
+                    return false;
+                }
+
+                survivingDuelist.IsAlive = false; // Avoid ending the duel...
+                prepared = true;
+                return true;
+            },
+            PublishPreparedAttributes = () => survivingDuelist.PublishStatChangesAsync(changes),
+            ClearsRespawnToken = false,
+        };
+
+        await survivingDuelist.RespawnWithPreparationAsync(spawnGate, plan).ConfigureAwait(false);
+    }
+
     /// <inheritdoc />
     protected override async ValueTask DisposeAsyncCore()
     {
@@ -436,11 +572,34 @@ public sealed class DuelRoom : AsyncDisposable
         await base.DisposeAsyncCore().ConfigureAwait(false);
     }
 
+    private bool AreDuelistsOnDuelMap()
+    {
+        if (this.Area is { } area)
+        {
+            return this.Requester.CurrentMap?.Definition == area.FirstPlayerGate?.Map
+                   && this.Opponent.CurrentMap?.Definition == area.SecondPlayerGate?.Map;
+        }
+
+        return this.Requester.CurrentMap?.Definition == this.Map
+               && this.Opponent.CurrentMap?.Definition == this.Map;
+    }
+
+    private Player GetOtherDuelist(Player duelist)
+    {
+        return this.Requester == duelist ? this.Opponent : this.Requester;
+    }
+
     private async ValueTask MovePlayersToExitAsync()
     {
+        if (this.Area is not { } area)
+        {
+            // The duel took place where the players were standing, so there is nowhere to move them away from.
+            return;
+        }
+
         var duelConfig = this.Requester.GameContext.Configuration.DuelConfiguration;
         var exitGate = duelConfig?.Exit;
-        var duelArenaMapNumber = this.Area.FirstPlayerGate?.Map?.Number;
+        var duelArenaMapNumber = area.FirstPlayerGate?.Map?.Number;
 
         // Materialized, because warping the spectators removes them from the room's spectator list.
         var players = this.AllPlayers

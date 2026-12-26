@@ -15,3 +15,51 @@
     border-radius: 0.25rem;
     margin-bottom: 0.5rem;
 }
+
+.packet-raw-data {
+    white-space: pre-wrap;
+}
+
+/* The detail is nested in a row of the striped and hoverable packet grid. Its row striping
+   and the inherited cell background variables would otherwise apply to this table, too. */
+.packet-extracted-info .table {
+    --bs-table-bg: transparent;
+    --bs-table-bg-type: transparent;
+    --bs-table-bg-state: transparent;
+    --bs-table-accent-bg: transparent;
+}
+
+.packet-extracted-info .table tr {
+    background-color: transparent;
+}
+
+.packet-field-value {
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+/* The bytes of a field and its extracted value share one color. The raw data is rendered
+   by code, so its elements don't get the scope attribute of this component - hence ::deep.
+   The colors are mixed with transparency to work with the light and the dark theme. */
+.packet-detail ::deep .packet-field {
+    border-radius: 0.2rem;
+    padding: 0 0.1rem;
+}
+
+.packet-detail ::deep .packet-field:hover {
+    outline: 1px solid var(--bs-emphasis-color);
+}
+
+.packet-detail ::deep .packet-field-0 { background-color: color-mix(in srgb, var(--bs-blue) 35%, transparent); }
+.packet-detail ::deep .packet-field-1 { background-color: color-mix(in srgb, var(--bs-green) 35%, transparent); }
+.packet-detail ::deep .packet-field-2 { background-color: color-mix(in srgb, var(--bs-orange) 35%, transparent); }
+.packet-detail ::deep .packet-field-3 { background-color: color-mix(in srgb, var(--bs-purple) 35%, transparent); }
+.packet-detail ::deep .packet-field-4 { background-color: color-mix(in srgb, var(--bs-cyan) 35%, transparent); }
+.packet-detail ::deep .packet-field-5 { background-color: color-mix(in srgb, var(--bs-pink) 35%, transparent); }
+.packet-detail ::deep .packet-field-6 { background-color: color-mix(in srgb, var(--bs-yellow) 35%, transparent); }
+.packet-detail ::deep .packet-field-7 { background-color: color-mix(in srgb, var(--bs-teal) 35%, transparent); }
+
+.packet-detail ::deep .packet-field-missing,
+.packet-detail ::deep .packet-header {
+    color: var(--bs-secondary-color);
+}

@@ -294,9 +294,10 @@ public static class CastleSiegeCrownMechanics
 
         foreach (var player in context.GetSiegePlayers())
         {
-            if (IsAttackingSide(context.GetPlayerJoinSide(player)))
+            if (IsAttackingSide(context.GetPlayerJoinSide(player))
+                && !await player.RespawnAtAsync(respawnGate).ConfigureAwait(false))
             {
-                await player.RespawnAtAsync(respawnGate).ConfigureAwait(false);
+                player.Logger.LogWarning("Attacker {Player} could not be respawned at its Castle Siege gate; it stays where it is.", player);
             }
         }
     }

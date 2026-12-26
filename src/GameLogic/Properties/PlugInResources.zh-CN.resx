@@ -106,6 +106,12 @@
   <data name="GuildWarKillScorePlugIn_Description" xml:space="preserve">
     <value>发生击杀时增加战盟足球比赛的得分。</value>
   </data>
+  <data name="PlayerKillerStatePlugIn_Name" xml:space="preserve">
+    <value>玩家杀手状态</value>
+  </data>
+  <data name="PlayerKillerStatePlugIn_Description" xml:space="preserve">
+    <value>增加击杀其他玩家的玩家的杀手状态，除非该击杀是允许的。</value>
+  </data>
   <data name="PeriodicSaveProgressPlugIn_Name" xml:space="preserve">
     <value>定时保存游戏进度</value>
   </data>
@@ -702,6 +708,12 @@
   </data>
   <data name="SkipMiniGameWaitChatCommandPlugIn_Description" xml:space="preserve">
     <value>处理 /skipwait，跳过副本当前的等待阶段（入场、倒计时、待机）；被跳过的等待按已完成处理。</value>
+  </data>
+  <data name="TestEventChatCommandPlugIn_Name" xml:space="preserve">
+    <value>测试活动聊天命令</value>
+  </data>
+  <data name="TestEventChatCommandPlugIn_Description" xml:space="preserve">
+    <value>处理 '/testevent &lt;event&gt; [delay] [level]'。无需门票，将游戏管理员带入小游戏活动（ds, bc, cc, it, dg, ig）的私人测试。活动在延迟后开始（默认 2 分钟）；未指定等级时使用匹配的等级。</value>
   </data>
   <data name="StartBloodCastleEventChatCommandPlugIn_Name" xml:space="preserve">
     <value>开启血色城堡命令</value>
@@ -1555,6 +1567,15 @@
   <data name="ResetItemCostTier_RequiredItemAmount_Name" xml:space="preserve">
     <value>所需物品数量</value>
   </data>
+  <data name="ResetConfiguration_RequiredLevelTiers_Name" xml:space="preserve">
+    <value>所需等级档位</value>
+  </data>
+  <data name="ResetLevelTier_MinimumResetCount_Name" xml:space="preserve">
+    <value>最低转生次数</value>
+  </data>
+  <data name="ResetLevelTier_RequiredLevel_Name" xml:space="preserve">
+    <value>所需等级</value>
+  </data>
   <data name="ActorHitRecorderPlugIn_Name" xml:space="preserve">
     <value>测试角色攻击记录</value>
   </data>
@@ -1861,6 +1882,18 @@
   <data name="WaitingItemsCommandConfiguration_ItemsNamed_Description" xml:space="preserve">
     <value>列出的等待物品数量，每条消息一件。</value>
   </data>
+  <data name="ClaimChatCommandPlugIn_Name" xml:space="preserve">
+    <value>领取命令</value>
+  </data>
+  <data name="ClaimChatCommandPlugIn_Description" xml:space="preserve">
+    <value>处理 /claim，列出角色收件箱中的礼物并放入背包。停用后，补偿页面不会把礼物放入收件箱。</value>
+  </data>
+  <data name="ClaimCommandConfiguration_EntriesListed_Name" xml:space="preserve">
+    <value>列出的礼物数</value>
+  </data>
+  <data name="ClaimCommandConfiguration_EntriesListed_Description" xml:space="preserve">
+    <value>列出的收件箱礼物数量，每条消息一份。</value>
+  </data>
   <data name="ItemExpirationPlugIn_Name" xml:space="preserve">
     <value>限时物品过期</value>
   </data>
@@ -2064,5 +2097,17 @@
   </data>
   <data name="MossRewardItem_ClearOverrides_Caption" xml:space="preserve">
     <value>使用默认值</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Name" xml:space="preserve">
+    <value>击杀昆顿幻影后的卡利玛入口</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Description" xml:space="preserve">
+    <value>在卡利玛 1 至 5 层击杀昆顿幻影时，为击杀者及其队伍打开通往下一层卡利玛的入口。</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name" xml:space="preserve">
+    <value>昆顿幻影的怪物编号</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
+    <value>入口开始传送前的延迟</value>
   </data>
 </root>

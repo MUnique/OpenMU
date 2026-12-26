@@ -176,6 +176,18 @@ internal static class MoneyDistribution
     }
 
     /// <summary>
+    /// Gets the amount to show to the player for money on the ground, with their <see cref="Stats.MoneyAmountRate"/>
+    /// applied. It's what the player receives when picking it up alone, as long as it fits into the inventory.
+    /// </summary>
+    /// <param name="player">The player which sees the money.</param>
+    /// <param name="amount">The amount, before the money rate of the player is applied.</param>
+    /// <returns>The amount to show.</returns>
+    public static uint GetVisibleAmount(Player player, uint amount)
+    {
+        return (uint)Math.Clamp(GetScaledAmount(player, amount), 0, int.MaxValue);
+    }
+
+    /// <summary>
     /// Gets the money which is added to the inventory of the player for the amount, with their
     /// <see cref="Stats.MoneyAmountRate"/> and the configured pick up clamp applied.
     /// </summary>

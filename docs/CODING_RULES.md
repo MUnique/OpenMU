@@ -145,6 +145,10 @@ When writing the update plugin:
   dependency order. If it requires a specific *version* of another update,
   give the dependency a minimum version instead:
   `DependsOn => [new UpdateDependency(otherUpdateKey, minVersion: 2)]`.
+* Find the objects of another update through the `GameConfiguration`, and don't
+  load them with `context.GetAsync<T>()`. The preview of the admin panel applies
+  the required updates without saving them, so loading wouldn't find added
+  objects and would return deleted ones.
 * A released update is corrected by **versioning, not by cloning**:
   1. Keep the class and its GUID. Increase `Version` and extend `ApplyAsync`,
      so the fix stays self-contained in the original plugin. Never add a
@@ -385,7 +389,7 @@ and the Visual Studio threading analyzers, configured in
 [`src/Directory.Build.props`](../src/Directory.Build.props) and
 [`src/.editorconfig`](../src/.editorconfig). **A change must not introduce any
 new build warnings — including analyzer warnings (SA, CA, CS, VSTHRD, etc.).**
-Build the solution (`dotnet build src/MUnique.OpenMU.sln`) after your change and
+Build the solution (`dotnet build src/MUnique.OpenMU.slnx`) after your change and
 verify the warning count did not increase. Fix every finding rather than
 suppressing it; if a suppression is genuinely right, explain why in a comment.
 Do not ignore, defer, or `#pragma warning disable` a warning without
@@ -454,6 +458,10 @@ pull request what you ran.
   which runs the data initialization in memory — no database needed — and
   holds the per-feature data tests (see rule 4). The variant against a real
   PostgreSQL instance is marked `[Ignore]` and only run by hand.
+* Changes of the data model or a migration: the tests with `PostgreSql` in their
+  name need a disposable server, see
+  [Tests](../docs-website/docs/development/solution-structure.md#tests). The CI
+  runs them, too.
 * Packet definition changes: build the packets project and its test project so
   the generated structures and tests are regenerated (see rule 2).
 * Game mechanics: verify in the game client, and use the

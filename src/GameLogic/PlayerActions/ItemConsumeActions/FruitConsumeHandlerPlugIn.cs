@@ -64,6 +64,16 @@ public class FruitConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
             return false;
         }
 
+        // A stat at its maximum can't keep more points, so the fruit and its allowance aren't spent.
+        var pointsUntilMaximum = isAdding && statAttributeDefinition.Attribute?.MaximumValue is { } maximumValue
+            ? (int)(maximumValue - player.Attributes![statAttribute])
+            : int.MaxValue;
+        if (pointsUntilMaximum <= 0)
+        {
+            await player.InvokeViewPlugInAsync<IFruitConsumptionResponsePlugIn>(p => p.ShowResponseAsync(FruitConsumptionResult.PlusPreventedByMaximum, 0, statAttribute)).ConfigureAwait(false);
+            return false;
+        }
+
         if (!isAdding && player.Attributes![statAttribute] <= statAttributeDefinition.BaseValue)
         {
             await player.InvokeViewPlugInAsync<IFruitConsumptionResponsePlugIn>(p => p.ShowResponseAsync(FruitConsumptionResult.MinusPreventedByDefault, 0, statAttribute)).ConfigureAwait(false);
@@ -73,7 +83,7 @@ public class FruitConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
         var successPercentage = this.GetSuccessPercentage(player, isAdding);
         if (Rand.NextRandomBool(successPercentage))
         {
-            var randomPoints = (byte)Math.Min(maximumRemainingPoints, this.GetRandomPoints(isAdding));
+            var randomPoints = (byte)Math.Min(Math.Min(maximumRemainingPoints, pointsUntilMaximum), this.GetRandomPoints(isAdding));
             if (isAdding)
             {
                 player.Attributes![statAttribute] += randomPoints;

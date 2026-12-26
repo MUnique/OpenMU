@@ -76,16 +76,7 @@ public static class CharacterInitialization
         character.CreateDate = DateTime.UtcNow;
         character.KeyConfiguration = CreateDefaultKeyConfiguration();
 
-        // Distinct, because a character class may define the same stat attribute more than once (data
-        // which got duplicated by an update); a character must never hold an attribute twice.
-        foreach (var attribute in characterClass.StatAttributes
-                     .DistinctBy(a => a.Attribute)
-                     .Where(a => character.Attributes.All(existing => existing.Definition != a.Attribute))
-                     .Select(a => context.CreateNew<StatAttribute>(a.Attribute, a.BaseValue)))
-        {
-            character.Attributes.Add(attribute);
-        }
-
+        context.AddMissingStats(character, characterClass);
         character.CurrentMap = characterClass.HomeMap;
         if (character.CurrentMap?.ExitGates.Where(g => g.IsSpawnGate).SelectRandom() is { } spawnGate)
         {
@@ -94,6 +85,36 @@ public static class CharacterInitialization
         }
 
         character.Inventory ??= context.CreateNew<ItemStorage>();
+    }
+
+    /// <summary>
+    /// Gets the stats of a character class which the character doesn't have yet.
+    /// </summary>
+    /// <param name="character">The character.</param>
+    /// <param name="characterClass">The class.</param>
+    /// <returns>The missing stats.</returns>
+    public static IEnumerable<StatAttributeDefinition> GetMissingStats(Character character, CharacterClass characterClass)
+    {
+        // Distinct, because a character class may define the same stat attribute more than once (data
+        // which got duplicated by an update); a character must never hold an attribute twice.
+        return characterClass.StatAttributes
+            .Where(a => a.Attribute is not null)
+            .DistinctBy(a => a.Attribute)
+            .Where(a => character.Attributes.All(existing => existing.Definition != a.Attribute));
+    }
+
+    /// <summary>
+    /// Adds the stats of a character class which the character doesn't have yet, with their base values.
+    /// </summary>
+    /// <param name="context">The persistence context which creates the attributes.</param>
+    /// <param name="character">The character.</param>
+    /// <param name="characterClass">The class.</param>
+    public static void AddMissingStats(this IContext context, Character character, CharacterClass characterClass)
+    {
+        foreach (var missing in GetMissingStats(character, characterClass).ToList())
+        {
+            character.Attributes.Add(context.CreateNew<StatAttribute>(missing.Attribute!, missing.BaseValue));
+        }
     }
 
     /// <summary>

@@ -8,6 +8,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Threading;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
@@ -39,7 +40,7 @@ public class AccountControllerTests
         gameConfigurationSource
             .Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new GameConfiguration());
-        this._controller = new AccountController(new AccountWriteOperations(this._persistenceContextProvider, gameConfigurationSource.Object, Mock.Of<ILoginServer>(), AdminOperationTestServices.CreateExecutor("api")))
+        this._controller = new AccountController(new AccountWriteOperations(this._persistenceContextProvider, gameConfigurationSource.Object, new OfflineAccountGuard(Mock.Of<ILoginServer>(), Mock.Of<IServerProvider>(), NullLogger<OfflineAccountGuard>.Instance), AdminOperationTestServices.CreateExecutor("api")))
         {
             ControllerContext = new ControllerContext { HttpContext = new DefaultHttpContext() },
         };

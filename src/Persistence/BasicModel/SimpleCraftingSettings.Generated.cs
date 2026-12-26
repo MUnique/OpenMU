@@ -103,6 +103,24 @@ public partial class SimpleCraftingSettings : MUnique.OpenMU.DataModel.Configura
         set => base.ResultItemSocketCountTable = value;
     }
 
+    /// <summary>
+    /// Gets the raw object of <see cref="ResultItemLevelTable" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("resultItemLevelTable")]
+    public WeightedValueTable RawResultItemLevelTable
+    {
+        get => base.ResultItemLevelTable as WeightedValueTable;
+        set => base.ResultItemLevelTable = value;
+    }
+
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override MUnique.OpenMU.DataModel.Configuration.WeightedValueTable ResultItemLevelTable
+    {
+        get => base.ResultItemLevelTable;
+        set => base.ResultItemLevelTable = value;
+    }
+
     /// <inheritdoc />
     public override MUnique.OpenMU.DataModel.Configuration.ItemCrafting.SimpleCraftingSettings Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration gameConfiguration)
     {

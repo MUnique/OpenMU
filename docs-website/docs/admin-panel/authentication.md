@@ -37,6 +37,15 @@ don't lose what you had open.
 Check *Keep me signed in* to stay signed in after closing the browser. Without
 it, the session ends when the browser does.
 
+A session ends after eight hours without a request to the panel. You can change
+that with `AdminPanel:Auth:SessionTimeout`, e.g. `04:00:00`. Five minutes before
+the end, the panel shows a notice:
+
+![The notice before a session ends](/img/admin-panel/session-expiry.png)
+
+*Stay signed in* starts the time again. The page isn't left when the session
+ends, so you can still save your changes, and then sign in again in another tab.
+
 A session is only created once **everything** checked out, so an active session
 always means the second factor was used when your account has one.
 
@@ -180,8 +189,28 @@ straight into the application which needs it before you close the message. If it
 gets lost, delete the key and create a new one.
 :::
 
+![The list of the API keys](/img/admin-panel/api-keys.png)
+
 The list shows each key by its name and its first characters, so you can tell
 them apart without knowing them.
+
+### Expiry and owner
+
+A new key is valid for **90 days** by default. Enter another number of days, or
+`0` for a key which never expires. Keys which expire within 14 days are marked
+on the **API keys** page, so you can replace them in time: create a new key, put
+it into the application, and delete the old one. Keys from earlier versions
+don't expire.
+
+A key can optionally belong to an admin user, e.g. the key of an agent which a
+user runs on the own computer. Enter the login name of the user as **Owner**:
+
+* the key can't have a higher role than the user — it's refused when created,
+  and capped at the current roles of the user on every request,
+* the key stops working when the user is disabled or deleted,
+* the audit history shows the key with its owner, e.g. `laptop agent (alice)`.
+
+A key without an owner belongs to the server, like the key of a status page.
 
 **Disable** stops a key from working without deleting it, which is the quickest
 reaction when you suspect a key has leaked and you don't want to touch the
@@ -378,7 +407,7 @@ can't use the rest of the API or [MCP](mcp.md).
 | Login with game accounts | `POST /api/website/login` |
 | Change account passwords | `PUT /api/website/accounts/{account}/password` |
 | Character ranking | `GET /api/website/ranking?count=10&class=` |
-| Mini game rankings | `GET /api/website/minigames/ranking?type=BloodCastle&days=` |
+| Mini game rankings | `GET /api/website/minigames/ranking?type=BloodCastle&level=&days=` |
 | Character profiles | `GET /api/website/characters/{name}` |
 | Event schedule | `GET /api/website/events` |
 | Grant cash shop coins | `POST /api/website/accounts/{account}/cash-shop/grants` |
@@ -432,7 +461,9 @@ configuration; the website translates them if needed.
 * **Mini game rankings** are the [leaderboards](overview.md#leaderboards) of
   the admin panel. `type` is the mini game type (`BloodCastle`, `DevilSquare`,
   `ChaosCastle`, …); without it, the first one with a leaderboard is returned.
-  The answer lists the types which have a leaderboard.
+  The answer lists the types which have a leaderboard. `level` limits it to one
+  level of the mini game (`availableLevels`); without it, all levels are
+  combined.
 * **Character profiles** return the name, class, levels, resets, guild and the
   equipped items with their group and number, level, sockets, whether they are
   excellent or ancient, the file name of their picture (`image`, as in the item
@@ -482,13 +513,20 @@ The location can be changed with `AdminPanel:Auth:DataProtectionKeyPath`.
   [Traefik](../deployment/all-in-one-traefik.md#option-b--with-https)).
 * Don't expose the admin panel port to the whole internet if you can reach it
   through a VPN or an SSH tunnel instead.
+* Only run applications you trust on the same host name and port as the panel,
+  e.g. under another path of the same reverse proxy. The browser treats them as
+  a part of the panel, so they could act with your session.
 * Remember that admin panel access means full access to your players' account
   data.
 
 ## AI agents through MCP
 
-API keys with the Viewer role can also access the optional read-only
-[MCP endpoint](mcp.md). It is disabled by default and accepts API keys only.
+API keys with the Viewer role can also access the optional
+[MCP endpoint](mcp.md). It is disabled by default. Local agents use an API key,
+hosted agents like claude.ai connect
+[with OAuth](mcp.md#hosted-agents-with-oauth): you log in, choose the role of
+the agent — at most your own — and can revoke it any time on the
+**Agent connections** page.
 
 ### Phase two MCP and API upgrade notes
 

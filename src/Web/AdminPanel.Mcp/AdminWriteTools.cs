@@ -91,22 +91,60 @@ public sealed class AdminWriteTools
         [Description("Exact account login name from players_list.")] string loginName)
         => AdminToolExecution.ExecuteAsync(() => operations.DisconnectAsync(loginName, cancellationToken));
 
-    /// <summary>Ban and disconnect a live character through its owning game server. Use accounts_set_state for offline accounts.</summary>
+    /// <summary>Ban the account of a character, permanently or until a point in time, and disconnect it if it's online.</summary>
     /// <param name="operations">The shared admin operations.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <param name="characterName">Exact live character name.</param>
-    /// <param name="reason">Mandatory audit reason, 1-1000 characters.</param>
+    /// <param name="characterName">Exact character name.</param>
+    /// <param name="reason">Mandatory reason, 1-1000 characters. It's stored on the account and audited.</param>
+    /// <param name="until">End of the ban as ISO 8601 timestamp with offset; omit it for a permanent ban.</param>
     /// <returns>The safe operation result.</returns>
     [McpServerTool(Name = "players_ban", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Ban and disconnect a live character through its owning game server. Use accounts_set_state for offline accounts.")]
+    [Description("Ban the account of a character, permanently or until a point in time, and disconnect it if it's online.")]
     [Authorize(Roles = "Operator")]
     [ExposesOperation(typeof(PlayerWriteOperations), nameof(PlayerWriteOperations.BanAsync))]
     public static ValueTask<JsonObject> PlayersBanAsync(
         [FromServices] PlayerWriteOperations operations,
         CancellationToken cancellationToken,
-        [Description("Exact live character name.")] string characterName,
+        [Description("Exact character name.")] string characterName,
+        [Description("Mandatory reason, 1-1000 characters. It's stored on the account and audited.")] string reason,
+        [Description("End of the ban as ISO 8601 timestamp with offset; omit it for a permanent ban.")] DateTimeOffset? until = null)
+        => AdminToolExecution.ExecuteAsync(() => operations.BanAsync(characterName, until, reason, cancellationToken));
+
+    /// <summary>Ban an account, permanently or until a point in time, and disconnect it if it's online. Privileged accounts require Administrator.</summary>
+    /// <param name="operations">The shared admin operations.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="loginName">Exact account login name.</param>
+    /// <param name="reason">Mandatory reason, 1-1000 characters. It's stored on the account and audited.</param>
+    /// <param name="until">End of the ban as ISO 8601 timestamp with offset; omit it for a permanent ban.</param>
+    /// <returns>The safe operation result.</returns>
+    [McpServerTool(Name = "accounts_ban", ReadOnly = false, Destructive = true, Idempotent = true, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Ban an account, permanently or until a point in time, and disconnect it if it's online. Privileged accounts require Administrator.")]
+    [Authorize(Roles = "Operator")]
+    [ExposesOperation(typeof(AccountWriteOperations), nameof(AccountWriteOperations.BanAsync))]
+    public static ValueTask<JsonObject> AccountsBanAsync(
+        [FromServices] AccountWriteOperations operations,
+        CancellationToken cancellationToken,
+        [Description("Exact account login name.")] string loginName,
+        [Description("Mandatory reason, 1-1000 characters. It's stored on the account and audited.")] string reason,
+        [Description("End of the ban as ISO 8601 timestamp with offset; omit it for a permanent ban.")] DateTimeOffset? until = null)
+        => AdminToolExecution.ExecuteAsync(() => operations.BanAsync(loginName, until, reason, cancellationToken));
+
+    /// <summary>Lift the ban of an account and remove its end time and reason.</summary>
+    /// <param name="operations">The shared admin operations.</param>
+    /// <param name="cancellationToken">The cancellation token.</param>
+    /// <param name="loginName">Exact account login name.</param>
+    /// <param name="reason">Mandatory audit reason, 1-1000 characters.</param>
+    /// <returns>The safe operation result.</returns>
+    [McpServerTool(Name = "accounts_unban", ReadOnly = false, Destructive = false, Idempotent = false, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Lift the ban of an account and remove its end time and reason.")]
+    [Authorize(Roles = "Operator")]
+    [ExposesOperation(typeof(AccountWriteOperations), nameof(AccountWriteOperations.UnbanAsync))]
+    public static ValueTask<JsonObject> AccountsUnbanAsync(
+        [FromServices] AccountWriteOperations operations,
+        CancellationToken cancellationToken,
+        [Description("Exact account login name.")] string loginName,
         [Description("Mandatory audit reason, 1-1000 characters.")] string reason)
-        => AdminToolExecution.ExecuteAsync(() => operations.BanAsync(characterName, reason, cancellationToken));
+        => AdminToolExecution.ExecuteAsync(() => operations.UnbanAsync(loginName, reason, cancellationToken));
 
     /// <summary>Create a normal account using public API validation. Passwords are never returned or audited.</summary>
     /// <param name="operations">The shared admin operations.</param>

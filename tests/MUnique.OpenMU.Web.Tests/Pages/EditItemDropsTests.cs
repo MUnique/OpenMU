@@ -13,6 +13,8 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Web.AdminPanel.Components.ItemDrops;
+using MUnique.OpenMU.Web.AdminPanel.Operations.Drops;
 using MUnique.OpenMU.Web.AdminPanel.Pages;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
@@ -31,7 +33,13 @@ public class EditItemDropsTests
 
     private CultureInfo _previousUiCulture = null!;
 
+    private BasicModel.GameConfiguration _configuration = null!;
+
     private BasicModel.GameMapDefinition _map = null!;
+
+    private Mock<IContext> _persistenceContext = null!;
+
+    private Mock<IModalService> _modalService = null!;
 
     /// <summary>
     /// Sets up the page with one map.
@@ -42,23 +50,24 @@ public class EditItemDropsTests
         this._previousUiCulture = CultureInfo.CurrentUICulture;
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en");
 
-        var configuration = new BasicModel.GameConfiguration();
+        this._configuration = new BasicModel.GameConfiguration();
         this._map = new BasicModel.GameMapDefinition { Id = Guid.NewGuid(), Number = 0, Name = "Lorencia" };
-        configuration.Maps.Add(this._map);
+        this._configuration.Maps.Add(this._map);
 
-        var persistenceContext = new Mock<IContext>();
-        persistenceContext.Setup(c => c.CreateNew<DropItemGroup>(It.IsAny<object?[]>()))
+        this._modalService = new Mock<IModalService>();
+        this._persistenceContext = new Mock<IContext>();
+        this._persistenceContext.Setup(c => c.CreateNew<DropItemGroup>(It.IsAny<object?[]>()))
             .Returns(() => new BasicModel.DropItemGroup());
         var dataSource = new Mock<IDataSource<GameConfiguration>>();
-        dataSource.Setup(s => s.GetContextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(persistenceContext.Object);
-        dataSource.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(configuration);
+        dataSource.Setup(s => s.GetContextAsync(It.IsAny<CancellationToken>())).ReturnsAsync(this._persistenceContext.Object);
+        dataSource.Setup(s => s.GetOwnerAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(this._configuration);
 
         this._context = new BunitContext();
         this._context.JSInterop.Mode = JSRuntimeMode.Loose;
         this._context.Services.Configure<RequestLocalizationOptions>(options => options.AddSupportedUICultures("en"));
         this._context.Services.AddSingleton(dataSource.Object);
         this._context.Services.AddSingleton(Mock.Of<IPersistenceContextProvider>());
-        this._context.Services.AddSingleton(Mock.Of<IModalService>());
+        this._context.Services.AddSingleton(this._modalService.Object);
         this._context.Services.AddSingleton(Mock.Of<IToastService>());
         this._context.Services.AddSingleton(Mock.Of<ILogger<EditItemDrops>>());
         this._context.Services.AddSingleton(new LoadingOverlayService());
@@ -97,5 +106,61 @@ public class EditItemDropsTests
         cut.WaitForAssertion(
             () => Assert.That(this._map.DropItemGroups, Has.Count.EqualTo(1)),
             TimeSpan.FromSeconds(10));
+    }
+
+    /// <summary>
+    /// Before a changed drop group is saved, the page shows what it affects. Nothing is saved without the confirmation.
+    /// </summary>
+    /// <param name="isConfirmed">Whether the user confirms it.</param>
+    [TestCase(true)]
+    [TestCase(false)]
+    public void ShowsImpactBeforeSaving(bool isConfirmed)
+    {
+        var reference = new Mock<IModalReference>();
+        reference.SetupGet(r => r.Result).Returns(Task.FromResult(ModalResult.Ok(isConfirmed)));
+        this._modalService.Setup(m => m.Show<DropChangeReview>(It.IsAny<string>(), It.IsAny<ModalParameters>())).Returns(reference.Object);
+        var cut = this._context.Render<EditItemDrops>();
+        cut.WaitForState(() => cut.Markup.Contains("Add drop item group"), TimeSpan.FromSeconds(10));
+
+        cut.FindAll("button").First(button => button.TextContent.Contains("Save")).Click();
+        cut.WaitForAssertion(() => this._persistenceContext.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once), TimeSpan.FromSeconds(10));
+        this._modalService.Verify(m => m.Show<DropChangeReview>(It.IsAny<string>(), It.IsAny<ModalParameters>()), Times.Never);
+
+        cut.FindAll("button").First(button => button.TextContent.Contains("Add drop item group")).Click();
+        cut.FindAll("button").First(button => button.TextContent.Contains("Save")).Click();
+        cut.WaitForAssertion(() => this._modalService.Verify(m => m.Show<DropChangeReview>(It.IsAny<string>(), It.IsAny<ModalParameters>()), Times.Once), TimeSpan.FromSeconds(10));
+        cut.WaitForAssertion(() => this._persistenceContext.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Exactly(isConfirmed ? 2 : 1)), TimeSpan.FromSeconds(10));
+    }
+
+    /// <summary>
+    /// A deleted drop group is part of the review, with the maps from which it was removed.
+    /// </summary>
+    [Test]
+    public void ShowsImpactOfDeletedGroup()
+    {
+        var group = new BasicModel.DropItemGroup { Id = Guid.NewGuid(), Description = "Jewels", Chance = 0.1 };
+        this._configuration.DropItemGroups.Add(group);
+        this._map.DropItemGroups.Add(group);
+        ModalParameters? parameters = null;
+        var reference = new Mock<IModalReference>();
+        reference.SetupGet(r => r.Result).Returns(Task.FromResult(ModalResult.Ok(true)));
+        this._modalService.Setup(m => m.Show<DropChangeReview>(It.IsAny<string>(), It.IsAny<ModalParameters>()))
+            .Returns((string _, ModalParameters shown, ModalOptions? _) =>
+            {
+                parameters = shown;
+                return reference.Object;
+            });
+        var cut = this._context.Render<EditItemDrops>();
+        cut.WaitForState(() => cut.Markup.Contains("Add drop item group"), TimeSpan.FromSeconds(10));
+
+        this._configuration.DropItemGroups.Remove(group);
+        this._map.DropItemGroups.Remove(group);
+        cut.FindAll("button").First(button => button.TextContent.Contains("Save")).Click();
+        cut.WaitForState(() => parameters is not null, TimeSpan.FromSeconds(10));
+
+        var changes = (IReadOnlyList<(DropItemGroup Group, DropGroupUsage Usage, bool IsDeleted)>)parameters!.Single(parameter => parameter.Key == nameof(DropChangeReview.Changes)).Value!;
+        Assert.That(changes, Has.Count.EqualTo(1));
+        Assert.That(changes[0].IsDeleted, Is.True);
+        Assert.That(changes[0].Usage.Maps, Is.EqualTo(new[] { "Lorencia" }));
     }
 }

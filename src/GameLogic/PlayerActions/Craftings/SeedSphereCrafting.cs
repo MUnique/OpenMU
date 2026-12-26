@@ -51,6 +51,12 @@ public class SeedSphereCrafting : SimpleItemCraftingHandler
     public static byte SeedReference { get; } = 0x77;
 
     /// <inheritdoc />
+    /// <remarks>
+    /// It wasn't written for more than one run, so it runs once.
+    /// </remarks>
+    protected override bool ChecksOnlyItsSettings => false;
+
+    /// <inheritdoc />
     protected override async ValueTask<List<Item>> CreateOrModifyResultItemsAsync(IList<CraftingRequiredItemLink> requiredItems, Player player, byte socketSlot, byte successRate)
     {
         var seed = requiredItems.Single(i => i.ItemRequirement.Reference == SeedReference).Items.Single();

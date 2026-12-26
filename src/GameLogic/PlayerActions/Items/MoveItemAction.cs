@@ -228,7 +228,10 @@ public class MoveItemAction
         var isTradeOngoing = player.PlayerState.CurrentState == PlayerState.TradeOpened
                              || player.PlayerState.CurrentState == PlayerState.TradeButtonPressed;
         var isItemMovedToOrFromTrade = toItemStorage == player.TemporaryStorage || fromItemStorage == player.TemporaryStorage;
-        if (isTradeOngoing && isItemMovedToOrFromTrade && player.TradingPartner is Player tradingPartner)
+        if (isTradeOngoing
+            && isItemMovedToOrFromTrade
+            && player.TradeSession is { HasEnded: false } session
+            && session.GetPartner(player) is Player tradingPartner)
         {
             // When Trading, send update to Trading-Partner
             if (fromItemStorage == player.TemporaryStorage)

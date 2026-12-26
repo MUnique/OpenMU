@@ -70,12 +70,13 @@ public sealed class WebsiteController(WebsiteOperations operations, WebsiteLogin
     /// Gets the leaderboard of a mini game type, like Blood Castle, Devil Square or Chaos Castle.
     /// </summary>
     /// <param name="type">The invariant name of the mini game type, e.g. <c>BloodCastle</c>; empty for the first one which has a leaderboard.</param>
+    /// <param name="level">The level of the mini game; empty to combine all levels.</param>
     /// <param name="days">The number of past days of which finished games are counted; empty for all time.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The leaderboard, and the mini game types which have one.</returns>
     [HttpGet("minigames/ranking")]
-    public ValueTask<WebsiteMiniGameRanking> GetMiniGameRankingAsync([FromQuery] MiniGameType? type = null, [FromQuery] int? days = null, CancellationToken cancellationToken = default)
-        => operations.MiniGameRankingAsync(type, days, cancellationToken);
+    public ValueTask<WebsiteMiniGameRanking> GetMiniGameRankingAsync([FromQuery] MiniGameType? type = null, [FromQuery] int? level = null, [FromQuery] int? days = null, CancellationToken cancellationToken = default)
+        => operations.MiniGameRankingAsync(type, level, days, cancellationToken);
 
     /// <summary>
     /// Gets the next starts of the scheduled events, like mini games, invasions and the happy hour, per game server.

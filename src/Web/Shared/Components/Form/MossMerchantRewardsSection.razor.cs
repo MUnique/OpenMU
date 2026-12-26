@@ -35,6 +35,10 @@ public partial class MossMerchantRewardsSection : ComponentBase, IDisposable
     [Inject]
     private IJSRuntime JavaScript { get; set; } = null!;
 
+    private string DefaultsKey => $"defaults-{this._resetCount}";
+
+    private string RewardGroupsKey => $"rewards-{this._resetCount}";
+
     /// <inheritdoc />
     public void Dispose()
     {

@@ -55,6 +55,11 @@ public partial class ItemCraftingRequiredItem
     public MixResult FailResult { get; set; }
 
     /// <summary>
+    /// Gets or sets the item level after a failed crafting, when the <see cref="FailResult"/> is <see cref="MixResult.LevelLowered"/>.
+    /// </summary>
+    public byte LevelAfterFail { get; set; }
+
+    /// <summary>
     /// Gets or sets the NPC price divisor. For each full division, the percentage gets increased by 1 percent, and the mix price rises.
     /// </summary>
     public int NpcPriceDivisor { get; set; }
@@ -86,6 +91,11 @@ public partial class ItemCraftingRequiredItem
         string amount = this.MinimumAmount == this.MaximumAmount
             ? this.MinimumAmount.ToString(CultureInfo.InvariantCulture)
             : $"{this.MinimumAmount}~{this.MaximumAmount}";
+        if (this.MaximumAmount == 0)
+        {
+            // The amount isn't limited.
+            amount = $"{this.MinimumAmount}+";
+        }
 
         string level;
         if (this.MinimumItemLevel == this.MaximumItemLevel && this.MinimumItemLevel == 0)

@@ -70,7 +70,7 @@ public sealed class ItemShopCurrencyExchange : IShopCurrencyExchange
         {
             var item = selectedRows[i].Item;
             var buyerSlot = item.ItemSlot;
-            purchase.TradeContext.Attach(item);
+            purchase.TradeContext.TakeOver(item, purchase.Buyer.PersistenceContext);
             await buyerInventory.RemoveItemAsync(item).ConfigureAwait(false);
             item.ItemSlot = sellerSlots[i];
             if (!await sellerInventory.AddItemAsync(sellerSlots[i], item).ConfigureAwait(false))
@@ -79,7 +79,7 @@ public sealed class ItemShopCurrencyExchange : IShopCurrencyExchange
                 item.ItemSlot = buyerSlot;
                 await buyerInventory.AddItemAsync(buyerSlot, item).ConfigureAwait(false);
                 await this.UndoAsync(purchase, buyerInventory, sellerInventory).ConfigureAwait(false);
-                purchase.TradeContext.Detach(item);
+                purchase.Buyer.PersistenceContext.TakeOver(item, purchase.TradeContext);
                 purchase.Buyer.Logger.LogError("Couldn't move {item} to the free slot {slot} of the inventory of {seller}.", item, sellerSlots[i], purchase.Seller);
                 return ShopPaymentResult.Failed;
             }
@@ -210,7 +210,7 @@ public sealed class ItemShopCurrencyExchange : IShopCurrencyExchange
             await sellerInventory.RemoveItemAsync(item).ConfigureAwait(false);
             item.ItemSlot = buyerSlot;
             await buyerInventory.AddItemAsync(buyerSlot, item).ConfigureAwait(false);
-            purchase.TradeContext.Detach(item);
+            purchase.Buyer.PersistenceContext.TakeOver(item, purchase.TradeContext);
         }
 
         purchase.PaymentItems.Clear();

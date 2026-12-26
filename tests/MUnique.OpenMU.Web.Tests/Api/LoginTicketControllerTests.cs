@@ -131,7 +131,7 @@ public class LoginTicketControllerTests
         var keys = new InMemoryApiKeyRepository();
         var key = ApiKeyGenerator.GenerateKey();
         await keys.AddAsync(new ApiKey { Id = Guid.NewGuid(), Name = "site", KeyHash = ApiKeyGenerator.Hash(key), Roles = role }).ConfigureAwait(false);
-        var client = await new ApiKeyRegistry(keys).FindAsync(key).ConfigureAwait(false);
+        var client = await new ApiKeyRegistry(keys, new InMemoryAdminUserRepository(), TimeProvider.System).FindAsync(key).ConfigureAwait(false);
         var principal = new ClaimsPrincipal(new ClaimsIdentity(client!.CreateClaims(), ApiKeyAuthenticationDefaults.AuthenticationScheme, ClaimTypes.Name, ClaimTypes.Role));
 
         var configuration = new ConfigurationBuilder()

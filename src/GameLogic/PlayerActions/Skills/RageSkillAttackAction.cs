@@ -110,6 +110,11 @@ public class RageSkillAttackAction
             return;
         }
 
+        if (!await player.TryConsumeForSkillAsync(skill).ConfigureAwait(false))
+        {
+            return;
+        }
+
         if (explicitTarget is null)
         {
             await player.ForEachWorldObserverAsync<IShowRageAttackPlugIn>(p => p.ShowAttackAsync(player, targets.First(), skillId), true).ConfigureAwait(false);

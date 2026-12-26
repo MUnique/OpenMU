@@ -34,9 +34,13 @@ Because these files are generated and numerous, they are not part of this site
 
 Extend the **XML source files** at
 [`src/Network/Packets`](https://github.com/MUnique/OpenMU/tree/master/src/Network/Packets),
-not the generated markdown. To build the markdown files as well, install
-[NodeJS 16+](https://nodejs.org) and rebuild the
-`MUnique.OpenMU.Network.Packets` project.
+not the generated Markdown. A normal build does not regenerate packet Markdown.
+With [Node.js and npm](https://nodejs.org) installed, run this command from the
+repository root:
+
+```bash
+dotnet msbuild src/Network/Packets/MUnique.OpenMU.Network.Packets.csproj -t:GeneratePacketDocumentation
+```
 
 ## Related
 

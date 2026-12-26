@@ -6,12 +6,14 @@ namespace MUnique.OpenMU.Tests;
 
 using System.Collections;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Text;
 using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
@@ -37,7 +39,7 @@ internal class SkillBehaviourGoldenTest
     private const int MonsterHealth = 10_000_000;
     private const short DarkSide = 263;
     private const short FireScream = 78;
-    private static readonly string[] IgnoredViews = ["IObjectsOutOfScopePlugIn", "INewNpcsInScopePlugIn", "IObjectMovedPlugIn"];
+    private static readonly string[] IgnoredViews = ["IObjectsOutOfScopePlugIn", "INewNpcsInScopePlugIn"];
     private static readonly Point PlayerPosition = new(100, 100);
     private static readonly Point[] MonsterPositions =
     [
@@ -108,6 +110,20 @@ internal class SkillBehaviourGoldenTest
             firstDifference < 0 ? $"Line count {actualLines.Length}, expected {expectedLines.Length}." : $"Line {firstDifference + 1}:\nexpected {expectedLines[firstDifference]}\nactual   {actualLines[firstDifference]}");
     }
 
+    /// <summary>
+    /// Ensures a decimal-comma culture does not change the recorded golden values.
+    /// </summary>
+    [Test]
+    [SetCulture("da-DK")]
+    public void EventLogFormatsNumbersIndependentlyOfCulture()
+    {
+        var log = new EventLog();
+        log.Start();
+        log.Add("ITestView.Record", [1.25m, new[] { 2.5d, 3.75d }]);
+
+        Assert.That(log.Lines.Single(), Does.EndWith("ITestView.Record(1.25, [2.5 3.75])"));
+    }
+
     private static string SourceDirectory([System.Runtime.CompilerServices.CallerFilePath] string path = "") => Path.GetDirectoryName(path)!;
 
     private static Skill BaseOf(Skill skill)
@@ -153,10 +169,27 @@ internal class SkillBehaviourGoldenTest
         SetStat(character, Stats.BaseEnergy, 30000);
         SetStat(character, Stats.BaseLeadership, 1000);
         SetStat(character, Stats.Level, 400);
+        if (skill.MovesToTarget)
+        {
+            // The original client requires an equipped weapon for skills that move the attacker to the target.
+            var characterClass = character.CharacterClass!;
+            var weaponDefinition = configuration.Items.First(i =>
+                i.BasePowerUpAttributes.Any(a => a.TargetAttribute == Stats.EquippedWeaponCount)
+                && i.QualifiedCharacters.Contains(characterClass)
+                && i.ItemSlot?.ItemSlots.Contains(InventoryConstants.LeftHandSlot) == true);
+            character.Inventory!.Items.Add(new Persistence.BasicModel.Item
+            {
+                Definition = weaponDefinition,
+                ItemSlot = InventoryConstants.LeftHandSlot,
+                Durability = weaponDefinition.Durability,
+            });
+        }
+
         await PlayerTestHelper.EnterWorldAsync(player, character).ConfigureAwait(false);
         player.Position = PlayerPosition;
         player.Attributes![Stats.CurrentMana] = player.Attributes[Stats.MaximumMana];
         player.Attributes[Stats.CurrentAbility] = player.Attributes[Stats.MaximumAbility];
+
         await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
 
         var monsters = new List<Monster>();
@@ -293,7 +326,7 @@ internal class SkillBehaviourGoldenTest
 
         public void Add(string method, object?[]? args)
         {
-            // Damage over time ticks on its own timer, not the skill's; moves and scope changes come from the monsters.
+            // Damage over time ticks on its own timer, not the skill's; scope changes come from the monsters.
             if (!this._stopwatch.IsRunning || IgnoredViews.Contains(method[..method.IndexOf('.')]))
             {
                 return;
@@ -332,6 +365,7 @@ internal class SkillBehaviourGoldenTest
             _ when this._names.TryGetValue(arg, out var name) => name,
             IIdentifiable => "?",
             IEnumerable e => "[" + string.Join(" ", e.Cast<object?>().Select(this.Format)) + "]",
+            IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture) ?? string.Empty,
             _ => arg.ToString() ?? string.Empty,
         };
     }

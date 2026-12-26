@@ -11,6 +11,7 @@
     <EditForm Model="@Model" OnValidSubmit="OnValidSubmit" class="auto-form">
         <DataAnnotationsValidator />
         <AutoFields HideCollections="@this.HideCollections" SearchTerm="@this._currentSearchTerm" />
+        @this.AdditionalContent
         <ValidationSummary />
         <div class="form-actions">
             <button type="submit" class="btn btn-primary" disabled="@this.IsProcessing">
@@ -34,6 +35,7 @@
             {
                 <button type="button" class="btn btn-secondary" @onclick="this.OnCancel.Value">@Resources.Cancel</button>
             }
+            @this.AdditionalActions
         </div>
     </EditForm>
 </div>

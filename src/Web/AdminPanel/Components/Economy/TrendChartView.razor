@@ -1,0 +1,73 @@
+@using System.Globalization
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+@using MUnique.OpenMU.Web.AdminPanel.Services
+
+@if (TrendChart.Create(this.Values) is { } chart)
+{
+    <div class="trend-chart" role="img" aria-label="@string.Format(CultureInfo.CurrentCulture, Resources.TrendDescription, this.Caption, Format(chart.Points[0].Value), chart.Points[0].Date, Format(chart.Points[^1].Value), chart.Points[^1].Date)">
+        <div class="trend-axis" aria-hidden="true">
+            @foreach (var tick in chart.Ticks)
+            {
+                <span style="top: @Percent(tick.Y)">@FormatShort(tick.Value)</span>
+            }
+        </div>
+        <div class="trend-plot" aria-hidden="true">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+                @foreach (var tick in chart.Ticks)
+                {
+                    <line class="trend-grid" x1="0" x2="100" y1="@Number(tick.Y)" y2="@Number(tick.Y)" vector-effect="non-scaling-stroke" />
+                }
+                <polyline class="trend-line" points="@chart.LinePoints" vector-effect="non-scaling-stroke" />
+            </svg>
+            @for (var i = 0; i < chart.Points.Count; i++)
+            {
+                var point = chart.Points[i];
+                var left = i == 0 ? 0 : (chart.Points[i - 1].X + point.X) / 2;
+                var right = i == chart.Points.Count - 1 ? 100 : (chart.Points[i + 1].X + point.X) / 2;
+                <div class="trend-hit" style="left: @Percent(left); width: @Percent(right - left)">
+                    <div class="trend-marker" style="left: @Percent((point.X - left) * 100 / (right - left))">
+                        <span class="trend-dot" style="top: @Percent(point.Y)"></span>
+                        <span class="trend-tooltip @(point.X > 50 ? "trend-tooltip-left" : null)"><strong>@Format(point.Value)</strong><br />@point.Date.ToString("d", CultureInfo.CurrentCulture)</span>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="trend-dates small text-body-secondary" aria-hidden="true">
+            <span>@chart.Points[0].Date.ToString("d", CultureInfo.CurrentCulture)</span>
+            <span>@chart.Points[^1].Date.ToString("d", CultureInfo.CurrentCulture)</span>
+        </div>
+    </div>
+}
+else
+{
+    <p class="text-body-secondary">@Resources.TrendNeedsSamples</p>
+}
+
+@code {
+    /// <summary>
+    /// Gets or sets the values, ordered by their date.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public IReadOnlyList<(DateOnly Date, long Value)> Values { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the name of the shown value.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public string Caption { get; set; } = string.Empty;
+
+    private static string Number(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+
+    private static string Percent(double value) => $"{Number(value)}%";
+
+    private static string Format(long value) => value.ToString("N0", CultureInfo.CurrentCulture);
+
+    private static string FormatShort(long value) => value switch
+    {
+        >= 10_000_000_000 => $"{(value / 1_000_000_000m).ToString("#,0.##", CultureInfo.CurrentCulture)} G",
+        >= 10_000_000 => $"{(value / 1_000_000m).ToString("#,0.##", CultureInfo.CurrentCulture)} M",
+        _ => Format(value),
+    };
+}
