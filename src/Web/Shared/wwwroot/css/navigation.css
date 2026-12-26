@@ -41,6 +41,17 @@
   font-size: 0.9rem;
 }
 
+/* The links inside of a group are dropdown items, whose colors come from Bootstrap and the theme. */
+.sidebar > nav .nav-item .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.sidebar > nav .nav-item .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.37);
+  color: white;
+}
+
 .sidebar .nav-section {
   color: var(--omu-nav-link);
   font-size: 0.75rem;
