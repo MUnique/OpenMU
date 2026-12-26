@@ -48,6 +48,7 @@ internal class ChineseCharacterClassNamesTests
     /// <param name="classCount">The number of classes in that version.</param>
     [TestCase("075", 3)]
     [TestCase("095d", 7)]
+    [TestCase("097k", 7)]
     [TestCase("Season6", 18)]
     public async Task InitializationIncludesOfficialNamesAsync(string version, int classCount)
     {
@@ -56,6 +57,7 @@ internal class ChineseCharacterClassNamesTests
         {
             "075" => new Version075.DataInitialization(provider, NullLoggerFactory.Instance),
             "095d" => new Version095d.DataInitialization(provider, NullLoggerFactory.Instance),
+            "097k" => new Version097k.DataInitialization(provider, NullLoggerFactory.Instance),
             _ => new VersionSeasonSix.DataInitialization(provider, NullLoggerFactory.Instance),
         };
         await initializer.CreateInitialDataAsync(1, false).ConfigureAwait(false);
