@@ -2915,4 +2915,31 @@
   <data name="NoOrphanedPlugInData" xml:space="preserve">
     <value>没有孤立的插件数据或配置。</value>
   </data>
+  <data name="NavSectionOverview" xml:space="preserve">
+    <value>概览</value>
+  </data>
+  <data name="NavSectionGame" xml:space="preserve">
+    <value>游戏</value>
+  </data>
+  <data name="NavGeneral" xml:space="preserve">
+    <value>常规与系统</value>
+  </data>
+  <data name="NavCharacters" xml:space="preserve">
+    <value>角色与技能</value>
+  </data>
+  <data name="NavDropsAndShops" xml:space="preserve">
+    <value>掉落与商店</value>
+  </data>
+  <data name="NavWorld" xml:space="preserve">
+    <value>世界与怪物</value>
+  </data>
+  <data name="NavPlugins" xml:space="preserve">
+    <value>插件与命令</value>
+  </data>
+  <data name="NavInstallation" xml:space="preserve">
+    <value>安装与更新</value>
+  </data>
+  <data name="NavAccess" xml:space="preserve">
+    <value>访问与集成</value>
+  </data>
 </root>

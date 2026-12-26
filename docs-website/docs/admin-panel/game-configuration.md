@@ -6,12 +6,12 @@ description: Edit rates, items, monsters, maps, drops and everything else about 
 
 # Game configuration
 
-**Navigation:** *Configuration* (drop-down menu)
+**Navigation:** the groups of the *Game* section
 
 Everything about the game world is stored in the database as configuration data,
-and all of it can be edited here. The drop-down groups the most-used parts of the
-configuration into their own pages; below that you always have the full
-configuration tree as a fallback.
+and all of it can be edited here. The most-used parts of the configuration have
+their own pages, grouped by topic. You always have the full configuration tree
+as a fallback, at *General and system → Full Configuration*.
 
 :::warning[Changes need a reload]
 Most configuration data is loaded when a game server starts. After a change, use
@@ -438,7 +438,7 @@ percentage, so that every ranked player gets a reward.
 
 ## Crafting recipes
 
-**Navigation:** *Configuration → Crafting recipes* — route `/recipes`
+**Navigation:** *Items → Crafting recipes* — route `/recipes`
 
 All crafting recipes of the NPCs with their price and success rate.
 Administrators can change both after a review. The other settings of a recipe,
@@ -461,7 +461,7 @@ that.
 
 ## Warp list
 
-**Navigation:** *Configuration → Warp list* — route `/warps`
+**Navigation:** *World and monsters → Warp list* — route `/warps`
 
 The price and the required level of each warp of the in-game warp list, which
 administrators can change after a review. **All settings** opens the generic

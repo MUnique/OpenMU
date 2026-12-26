@@ -6,7 +6,7 @@ description: The in-game commands, their parameters and who is allowed to use th
 
 # Chat commands
 
-**Navigation:** *Configuration → Chat commands* — route `/chat-commands`
+**Navigation:** *Plugins and commands → Chat commands* — route `/chat-commands`
 
 Chat commands are the commands players and game masters type into the in-game
 chat, e.g. `/post` or `/trade`. Each of them is a plugin, and this page is both

@@ -72,11 +72,14 @@ example the [server-side AI bots](../server-features/bots.md).
 
 ## Layout
 
-* **Navigation menu** (left) — the pages listed above. The *Configuration* entry
-  is a drop-down with the game configuration pages. The *System* group holds
-  Setup, Updates, Captions, Users, API keys and Discord, and the *Inspect* group
-  holds Log files, Log search, Logging configuration and the Network analyzer.
-  Click a group to expand or collapse it.
+* **Navigation menu** (left) — the pages listed above, in the sections
+  *Overview*, *Players*, *Game* and *System*. The pages of the game
+  configuration, the setup, the access and the logs are in groups. Click a group
+  to open or close it. Only one group is open at a time, and the group of the
+  current page opens by itself.
+
+  ![The navigation menu with the open group of the drops and shops](/img/admin-panel/navigation.png)
+
 * **Search** (top, `Ctrl`+`K`) — finds pages, accounts, characters, guilds, item
   definitions and configuration properties by a part of their name. Upper and
   lower case and accents don't matter, and names which start with the text come

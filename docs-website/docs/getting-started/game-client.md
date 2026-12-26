@@ -47,8 +47,8 @@ for the address of the selected game server, and the server answers with the
 address that its **IP resolver** determined. If that address is not reachable
 from the client, the client disconnects right after the server selection.
 
-Fix it in the admin panel at **Configuration → System** by choosing a matching
-IP resolver:
+Fix it in the admin panel at **General and system → System Configuration** by
+choosing a matching IP resolver:
 
 | Resolver | Reports |
 |---|---|

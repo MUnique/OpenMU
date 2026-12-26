@@ -121,14 +121,15 @@ and [Setup](../admin-panel/setup.md).
 If you don't want to start each server listener manually after starting the
 process, you can either
 
-* activate *Auto Start* in the admin panel at **Configuration → System**, or
+* activate *Auto Start* in the admin panel at **General and system → System
+  Configuration**, or
 * use the start parameter `-autostart`.
 
 ### IP resolving
 
 If you encounter disconnects after selecting a server, it is most likely a wrong
 setting for the IP resolver. You can change it in the admin panel at
-**Configuration → System**.
+**General and system → System Configuration**.
 
 You may also change the setting by start parameters or environment variables,
 but this is only recommended for experienced users — see

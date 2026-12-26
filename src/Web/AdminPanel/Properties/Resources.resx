@@ -4120,4 +4120,31 @@
   <data name="PricePurchaseRefused" xml:space="preserve">
     <value>Purchase refused</value>
   </data>
+  <data name="NavSectionOverview" xml:space="preserve">
+    <value>Overview</value>
+  </data>
+  <data name="NavSectionGame" xml:space="preserve">
+    <value>Game</value>
+  </data>
+  <data name="NavGeneral" xml:space="preserve">
+    <value>General and system</value>
+  </data>
+  <data name="NavCharacters" xml:space="preserve">
+    <value>Characters and skills</value>
+  </data>
+  <data name="NavDropsAndShops" xml:space="preserve">
+    <value>Drops and shops</value>
+  </data>
+  <data name="NavWorld" xml:space="preserve">
+    <value>World and monsters</value>
+  </data>
+  <data name="NavPlugins" xml:space="preserve">
+    <value>Plugins and commands</value>
+  </data>
+  <data name="NavInstallation" xml:space="preserve">
+    <value>Setup and updates</value>
+  </data>
+  <data name="NavAccess" xml:space="preserve">
+    <value>Access and integrations</value>
+  </data>
 </root>

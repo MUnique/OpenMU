@@ -6,7 +6,7 @@ description: Configure all item drops on one page — drop groups of maps, monst
 
 # Item drops
 
-**Navigation:** *Configuration → Item drops* — route `/edit-item-drops`
+**Navigation:** *Drops and shops → Item drops* — route `/edit-item-drops`
 
 Drops are spread over many places of the configuration: drop item groups on maps
 and monsters, the drops of boxes on the item definitions, the drop levels of the
@@ -225,7 +225,7 @@ option and the excellent options:
 
 ## Item sources
 
-**Navigation:** *Configuration → Item sources* — route `/item-sources`
+**Navigation:** *Drops and shops → Item sources* — route `/item-sources`
 
 Answers two questions:
 

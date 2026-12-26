@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Web.Tests;
 using MUnique.OpenMU.Web.Tests.AdminAuth;
 using System.Threading;
 using Bunit;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -49,7 +50,7 @@ public class NavMenuTests
 
     /// <summary>
     /// Tests that the system and inspect pages are grouped into collapsible groups,
-    /// which are collapsed at first and expand with a click on their header.
+    /// which are collapsed at first and expand with a click on their header. Only one is open at a time.
     /// </summary>
     /// <returns>The async task.</returns>
     [Test]
@@ -60,10 +61,10 @@ public class NavMenuTests
         var menu = await RenderMenuAsync(context, loadingIsHeld).ConfigureAwait(false);
 
         var groups = menu.FindAll("li.dropdown");
-        var system = groups[0];
+        var access = groups[0];
         var inspect = groups[1];
-        Assert.That(system.QuerySelectorAll("a[href='users']"), Has.Length.EqualTo(1));
-        Assert.That(system.QuerySelectorAll("a[href='api-keys']"), Has.Length.EqualTo(1));
+        Assert.That(access.QuerySelectorAll("a[href='users']"), Has.Length.EqualTo(1));
+        Assert.That(access.QuerySelectorAll("a[href='api-keys']"), Has.Length.EqualTo(1));
         Assert.That(inspect.QuerySelectorAll("a[href='network-analyzer']"), Has.Length.EqualTo(1));
         Assert.That(menu.FindAll("li.dropdown > div.show"), Is.Empty);
 
@@ -78,8 +79,55 @@ public class NavMenuTests
             .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs())
             .ConfigureAwait(false);
 
-        Assert.That(menu.FindAll("li.dropdown > div.show"), Has.Count.EqualTo(2));
+        Assert.That(GetOpenGroups(menu), Is.EqualTo(new[] { "Inspect" }));
+
+        await menu.FindAll("li.dropdown > a.dropdown-toggle")[1]
+            .ClickAsync(new Microsoft.AspNetCore.Components.Web.MouseEventArgs())
+            .ConfigureAwait(false);
+
+        Assert.That(GetOpenGroups(menu), Is.Empty);
     }
+
+    /// <summary>
+    /// Tests that the group of the current page is open, and that it changes when a page of another group is shown.
+    /// </summary>
+    /// <returns>The async task.</returns>
+    [Test]
+    public async Task GroupOfCurrentPageIsOpen()
+    {
+        var loadingIsHeld = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var context = CreateContext(loadingIsHeld, AdminPolicies.Administrator);
+        var navigation = context.Services.GetRequiredService<NavigationManager>();
+        navigation.NavigateTo("network-analyzer/archive/1");
+        var menu = await RenderMenuAsync(context, loadingIsHeld).ConfigureAwait(false);
+        Assert.That(GetOpenGroups(menu), Is.EqualTo(new[] { "Inspect" }));
+
+        await menu.InvokeAsync(() => navigation.NavigateTo("users")).ConfigureAwait(false);
+        Assert.That(GetOpenGroups(menu), Is.EqualTo(new[] { "Access and integrations" }));
+
+        await menu.InvokeAsync(() => navigation.NavigateTo("accounts")).ConfigureAwait(false);
+        Assert.That(GetOpenGroups(menu), Is.EqualTo(new[] { "Access and integrations" }), "A page without a group keeps the open one.");
+    }
+
+    /// <summary>
+    /// Tests which pages belong to a link.
+    /// </summary>
+    /// <param name="path">The path of the page.</param>
+    /// <param name="href">The address of the link.</param>
+    /// <returns>Whether the page belongs to the link.</returns>
+    [TestCase("plugins", "plugins", ExpectedResult = true)]
+    [TestCase("plugins?filter=1", "plugins", ExpectedResult = true)]
+    [TestCase("plugins/initial-items", "plugins", ExpectedResult = true)]
+    [TestCase("setup-other", "setup", ExpectedResult = false)]
+    [TestCase("", "setup", ExpectedResult = false)]
+    [TestCase("edit-config-grid/Items.ItemDefinition", "edit-config-grid/Items.ItemDefinition/", ExpectedResult = true)]
+    [TestCase("edit-config/Items.ItemDefinition/1", "edit-config-grid/Items.ItemDefinition/", ExpectedResult = true)]
+    [TestCase("edit-config/Items.ItemDefinitionOther/1", "edit-config-grid/Items.ItemDefinition/", ExpectedResult = false)]
+    [TestCase("edit-config/GameConfiguration/1/hide-collections", "edit-config/GameConfiguration/", ExpectedResult = true)]
+    public bool PageBelongsToLink(string path, string href) => NavMenuGroup.IsPageOfLink(path, href);
+
+    private static string[] GetOpenGroups(IRenderedComponent<NavMenu> menu)
+        => menu.FindAll("li.dropdown.expanded .nav-group__title").Select(t => t.TextContent).ToArray();
 
     /// <summary>
     /// Renders the menu and waits until its background loading is held by <see cref="CreateContext"/>.
