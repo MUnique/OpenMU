@@ -402,7 +402,7 @@
     <value>Korrekturen der Spawnpunkte</value>
   </data>
   <data name="SpawnFixesUpdatePlugIn_Description" xml:space="preserve">
-    <value>Diese Aktualisierung korrigiert die Spawnpunkte von NPCs. 1) Die Crywolf-Statuen werden korrigiert. 2) Wanderhändler und Marlon. 3) Spawn-Auslöser in Chaos Castle 1</value>
+    <value>Diese Aktualisierung korrigiert die Spawn-Auslöser vorhandener NPC-Spawns. 1) Crywolf-Statuen. 2) Wanderhändler und Marlon. 3) Spawn-Auslöser in Chaos Castle 1</value>
   </data>
   <data name="FixJeweleryPetsDamageCalcsPlugInSeason6_Name" xml:space="preserve">
     <value>Korrektur der Schadensberechnungen von Schmuck und Haustieren</value>
@@ -517,12 +517,6 @@
   </data>
   <data name="ConfigureCastleSiegeLifeStoneUpdatePlugIn_Description" xml:space="preserve">
     <value>Diese Aktualisierung konfiguriert die Kampfattribute des Lebenssteins von Castle Siege.</value>
-  </data>
-  <data name="AddItemRegistrationAttributesUpdatePlugIn_Name" xml:space="preserve">
-    <value>Attribute der Gegenstandsregistrierung hinzufügen</value>
-  </data>
-  <data name="AddItemRegistrationAttributesUpdatePlugIn_Description" xml:space="preserve">
-    <value>Diese Aktualisierung fügt Daten für die Attribute der Gegenstandsregistrierung hinzu.</value>
   </data>
   <data name="ConfigureCastleSiegeEconomyUpdatePlugIn_Name" xml:space="preserve">
     <value>Wirtschaft von Castle Siege konfigurieren</value>
@@ -965,10 +959,10 @@
     <value>Dieses Update fügt den Talisman der Wiederbelebung hinzu, der einen toten Spieler am Ort seines Todes wieder erscheinen lässt. Die Pakete des In-Game-Shops, die ihn enthalten, werden zum Verkauf angeboten.</value>
   </data>
   <data name="AddLuckyCoinUpdatePlugIn_Name" xml:space="preserve">
-    <value>Glücksmünze hinzufügen</value>
+    <value>Glücksmünzen-Dialog von Delgado korrigieren</value>
   </data>
   <data name="AddLuckyCoinUpdatePlugIn_Description" xml:space="preserve">
-    <value>Dieses Update fügt die Glücksmünze hinzu, die beim NPC Delgado in Devias registriert oder gegen Gegenstände getauscht wird, und öffnet seinen Glücksmünzen-Dialog.</value>
+    <value>Diese Aktualisierung öffnet den Glücksmünzen-Dialog beim NPC Delgado in Devias, falls er noch nicht konfiguriert ist.</value>
   </data>
   <data name="AddGladiatorsHonorUpdatePlugIn_Name" xml:space="preserve">
     <value>Ehre des Gladiators hinzufügen</value>

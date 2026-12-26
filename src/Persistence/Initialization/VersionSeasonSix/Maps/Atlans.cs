@@ -28,8 +28,5 @@ internal class Atlans : Version075.Maps.Atlans
     /// <remarks>
     /// Season 6 has no Safety Guardian in Atlans, unlike 0.75.
     /// </remarks>
-    protected override IEnumerable<MonsterSpawnArea> CreateNpcSpawns()
-    {
-        yield return this.CreateMonsterSpawn(10, this.NpcDictionary[229], 17, 25, Direction.South, SpawnTrigger.Wandering); // Marlon
-    }
+    protected override IEnumerable<MonsterSpawnArea> CreateNpcSpawns() => [];
 }

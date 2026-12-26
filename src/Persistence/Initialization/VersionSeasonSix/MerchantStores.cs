@@ -69,47 +69,6 @@ internal partial class NpcInitialization
     }
 
     /// <inheritdoc />
-    protected override ItemStorage CreateWanderingMerchant(short number)
-    {
-        List<Item> itemList = new()
-        {
-            this.ItemHelper.CreateSetItem(0, 5, ItemGroups.Helm, null, 0, 1, true),     // Leather Helm     +0+4+L
-            this.ItemHelper.CreateSetItem(16, 5, ItemGroups.Armor, null, 0, 1, true),    // Leather Armor    +0+4+L
-            this.ItemHelper.CreateSetItem(40, 5, ItemGroups.Pants, null, 0, 1, true),    // Leather Pants    +0+4+L
-            this.ItemHelper.CreateSetItem(56, 5, ItemGroups.Boots, null, 0, 1, true),   // Leather Boots    +0+4+L
-            this.ItemHelper.CreateSetItem(72, 5, ItemGroups.Gloves, null, 0, 1, true),   // Leather Gloves   +0+4+L
-
-            this.ItemHelper.CreateSetItem(2, 0, ItemGroups.Helm, null, 2, 1, true),     // Bronze Helm    +2+4+L
-            this.ItemHelper.CreateSetItem(18, 0, ItemGroups.Armor, null, 2, 1, true),    // Bronze Armor   +2+4+L
-            this.ItemHelper.CreateSetItem(34, 0, ItemGroups.Pants, null, 2, 1, true),    // Bronze Pants   +2+4+L
-            this.ItemHelper.CreateSetItem(50, 0, ItemGroups.Boots, null, 2, 1, true),   // Bronze Boots   +2+4+L
-            this.ItemHelper.CreateSetItem(66, 0, ItemGroups.Gloves, null, 2, 1, true),   // Bronze Gloves  +2+4+L
-
-            this.ItemHelper.CreateSetItem(4, 6, ItemGroups.Helm, null, 3, 1, true),     // Scale Helm      +3+4+L
-            this.ItemHelper.CreateSetItem(20, 6, ItemGroups.Armor, null, 3, 1, true),    // Scale Armor     +3+4+L
-            this.ItemHelper.CreateSetItem(36, 6, ItemGroups.Pants, null, 3, 1, true),    // Scale Pants     +3+4+L
-            this.ItemHelper.CreateSetItem(52, 6, ItemGroups.Boots, null, 3, 1, true),   // Scale Boots     +3+4+L
-            this.ItemHelper.CreateSetItem(68, 6, ItemGroups.Gloves, null, 3, 1, true),   // Scale Gloves    +3+4+L
-
-            this.ItemHelper.CreateSetItem(6, 8, ItemGroups.Helm, null, 3, 1, true),     // Brass Helm      +3+4+L
-            this.ItemHelper.CreateSetItem(22, 8, ItemGroups.Armor, null, 3, 1, true),    // Brass Armor     +3+4+L
-            this.ItemHelper.CreateSetItem(38, 8, ItemGroups.Pants, null, 3, 1, true),    // Brass Pants     +3+4+L
-            this.ItemHelper.CreateSetItem(54, 8, ItemGroups.Boots, null, 3, 1, true),   // Brass Boots     +3+4+L
-            this.ItemHelper.CreateSetItem(70, 8, ItemGroups.Gloves, null, 3, 1, true),   // Brass Gloves    +3+4+L
-
-            this.ItemHelper.CreateSetItem(88, 9, ItemGroups.Helm, null, 3, 1, true),    // Plate Helm      +3+4+L
-            this.ItemHelper.CreateSetItem(104, 9, ItemGroups.Armor, null, 3, 1, true),   // Plate Armor     +3+4+L
-            this.ItemHelper.CreateSetItem(82, 9, ItemGroups.Pants, null, 3, 1, true),    // Plate Pants     +3+4+L
-            this.ItemHelper.CreateSetItem(98, 9, ItemGroups.Boots, null, 3, 1, true),   // Plate Boots     +3+4+L
-            this.ItemHelper.CreateSetItem(84, 9, ItemGroups.Gloves, null, 3, 1, true),   // Plate Gloves    +3+4+L
-        };
-
-        var storage = this.CreateMerchantStore(itemList);
-        storage.SetGuid(number);
-        return storage;
-    }
-
-    /// <inheritdoc />
     protected override ItemStorage CreateHanzoTheBlacksmith(short number)
     {
         List<Item> itemList = new()

@@ -2148,6 +2148,12 @@
   <data name="LuckyCoinFeaturePlugIn_Description" xml:space="preserve">
     <value>Players can register lucky coins at the NPC Delgado, or exchange 10, 20 or 30 of them for an item. The rewards of the exchange are configured here.</value>
   </data>
+  <data name="ItemRegistrationFeaturePlugIn_Name" xml:space="preserve">
+    <value>Item registration</value>
+  </data>
+  <data name="ItemRegistrationFeaturePlugIn_Description" xml:space="preserve">
+    <value>Players can register items at item registration NPCs such as the Golden Archer. The registration rules and rewards are configured here.</value>
+  </data>
   <data name="GladiatorsHonorConsumeHandlerPlugIn_Name" xml:space="preserve">
     <value>Gladiator's Honor consume handler</value>
   </data>

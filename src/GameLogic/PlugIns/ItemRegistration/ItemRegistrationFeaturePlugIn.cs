@@ -11,6 +11,7 @@ using MUnique.OpenMU.PlugIns;
 /// Feature plugin providing configuration for item registration NPCs.
 /// </summary>
 [PlugIn]
+[Display(Name = nameof(PlugInResources.ItemRegistrationFeaturePlugIn_Name), Description = nameof(PlugInResources.ItemRegistrationFeaturePlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("E3D4C5B6-A789-4012-B345-C67890D1E2F3")]
 public class ItemRegistrationFeaturePlugIn : IFeaturePlugIn, ISupportCustomConfiguration<ItemRegistrationConfiguration>, ISupportDefaultCustomConfiguration
 {

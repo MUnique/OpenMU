@@ -323,26 +323,8 @@ public class DataUpdateService
     /// <returns>The key of the <see cref="IDataInitializationPlugIn"/>.</returns>
     internal static async ValueTask<string> DetermineInitializationKeyAsync(IContext context, CancellationToken cancellationToken = default)
     {
-        var updateStates = await context.GetAsync<ConfigurationUpdateState>(cancellationToken).ConfigureAwait(false);
-        if (updateStates.FirstOrDefault() is { InitializationKey: not null } updateState)
-        {
-            return updateState.InitializationKey;
-        }
-
-        // Now it's getting tricky ...
-        var clientDefinitions = await context.GetAsync<GameClientDefinition>(cancellationToken).ConfigureAwait(false);
-        if (clientDefinitions.FirstOrDefault() is not { } clientDefinition)
-        {
-            throw new InvalidOperationException("No data installed");
-        }
-
-        return (clientDefinition.Season, clientDefinition.Episode) switch
-        {
-            (6, 3) => VersionSeasonSix.DataInitialization.Id,
-            (0, 75) => Version075.DataInitialization.Id,
-            (0, 95) => Version095d.DataInitialization.Id,
-            _ => throw new InvalidOperationException($"Unknown client version: {clientDefinition}."),
-        };
+        return await DataInitializationKeyResolver.TryResolveAsync(context, cancellationToken).ConfigureAwait(false)
+            ?? throw new InvalidOperationException("No data installed");
     }
 
     private static bool IsDependencySatisfied(

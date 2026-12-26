@@ -298,9 +298,9 @@ internal class PlugInDataPostgreSqlTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 

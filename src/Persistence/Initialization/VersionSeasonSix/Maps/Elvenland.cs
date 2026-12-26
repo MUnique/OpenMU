@@ -230,7 +230,6 @@ internal class Elvenland : BaseMapInitializer
         yield return this.CreateMonsterSpawn(11, this.NpcDictionary[453], 50, 243, Direction.SouthWest); // Seed Researcher
         yield return this.CreateMonsterSpawn(12, this.NpcDictionary[540], 49, 216, Direction.South); // Lugard
         yield return this.CreateMonsterSpawn(14, this.NpcDictionary[579], 20, 214, Direction.SouthEast); // David
-        yield return this.CreateMonsterSpawn(15, this.NpcDictionary[568], 55, 199, Direction.South, SpawnTrigger.Wandering); // Wandering Merchant Zyro
     }
 
     /// <inheritdoc/>

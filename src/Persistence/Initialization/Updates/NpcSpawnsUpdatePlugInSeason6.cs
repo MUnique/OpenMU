@@ -61,7 +61,6 @@ public class NpcSpawnsUpdatePlugInSeason6 : UpdatePlugInBase
         new(Aida.Number, 2, 370, 86, 13, Direction.SouthWest), // Jerridon
         new(Arena.Number, 2, 200, 63, 160, Direction.SouthWest), // Soccer Ball
         new(Arena.Number, 3, 239, 72, 164, Direction.SouthWest), // Arena Guard
-        new(Atlans.Number, 10, 229, 17, 25, Direction.South), // Marlon
         new(CrywolfFortress.Number, 3, 226, 135, 47, Direction.South), // Pet Trainer
         new(CrywolfFortress.Number, 5, 256, 96, 25, Direction.South), // Lahap
         new(CrywolfFortress.Number, 7, 240, 113, 56, Direction.South), // Safety Guardian
@@ -121,8 +120,6 @@ public class NpcSpawnsUpdatePlugInSeason6 : UpdatePlugInBase
         new(Karutan1.Number, 5, 240, 157, 127, Direction.SouthWest), // Safety Guardian
         new(Lorencia.Number, 19, 257, 170, 129, Direction.SouthWest), // Elf Soldier
         new(Lorencia.Number, 20, 257, 132, 90, Direction.SouthEast), // Elf Soldier
-        new(Lorencia.Number, 24, 543, 144, 127, Direction.South), // Gens Duprian
-        new(Noria.Number, 10, 544, 167, 100, Direction.South), // Gens Vanert
         new(Noria.Number, 15, 257, 166, 85, Direction.South, true), // Elf Soldier
         new(Noria.Number, 16, 257, 201, 129, Direction.South, true), // Elf Soldier
         new(ValleyOfLoren.Number, 3, 217, 167, 195, Direction.NorthWest), // Crown Switch1

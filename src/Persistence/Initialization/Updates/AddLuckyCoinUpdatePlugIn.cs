@@ -5,15 +5,11 @@
 namespace MUnique.OpenMU.Persistence.Initialization.Updates;
 
 using System.Runtime.InteropServices;
-using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
-using MUnique.OpenMU.GameLogic.Attributes;
-using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Items;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
-/// This update adds the lucky coin, opens the lucky coin dialog at the NPC Delgado,
-/// and adds the attribute which counts the registered coins of a character.
+/// This update opens the lucky coin dialog at the NPC Delgado if it is not configured yet.
 /// </summary>
 [PlugIn]
 [Display(Name = nameof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources.AddLuckyCoinUpdatePlugIn_Name), Description = nameof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources.AddLuckyCoinUpdatePlugIn_Description), ResourceType = typeof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources))]
@@ -23,12 +19,12 @@ public class AddLuckyCoinUpdatePlugIn : UpdatePlugInBase
     /// <summary>
     /// The plug in name.
     /// </summary>
-    internal const string PlugInName = "Add the lucky coin";
+    internal const string PlugInName = "Fix the lucky coin dialog of Delgado";
 
     /// <summary>
     /// The plug in description.
     /// </summary>
-    internal const string PlugInDescription = "This update adds the lucky coin, which is registered or exchanged for items at the NPC Delgado in Devias, and opens his lucky coin dialog.";
+    internal const string PlugInDescription = "This update opens the lucky coin dialog at the NPC Delgado in Devias if it is not configured yet.";
 
     /// <summary>
     /// The number of the NPC Delgado.
@@ -53,13 +49,7 @@ public class AddLuckyCoinUpdatePlugIn : UpdatePlugInBase
     /// <inheritdoc />
     protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
     {
-        if (gameConfiguration.Attributes.All(a => a.Id != Stats.RegisteredLuckyCoins.Id))
-        {
-            gameConfiguration.Attributes.Add(context.CreateNew<AttributeDefinition>(Stats.RegisteredLuckyCoins.Id, Stats.RegisteredLuckyCoins.Designation, Stats.RegisteredLuckyCoins.Description));
-        }
-
-        new Misc(context, gameConfiguration).CreateLuckyCoin();
-
+        _ = context;
         if (gameConfiguration.Monsters.FirstOrDefault(m => m.Number == DelgadoNumber) is { NpcWindow: NpcWindow.Undefined } delgado)
         {
             delgado.NpcWindow = NpcWindow.DelgadoLuckyCoinRegistration;

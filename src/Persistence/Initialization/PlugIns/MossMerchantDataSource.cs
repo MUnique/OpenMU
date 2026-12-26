@@ -10,7 +10,6 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlugIns.MossMerchant;
 using MUnique.OpenMU.Interfaces;
-using MUnique.OpenMU.Persistence.Initialization.Items;
 using MUnique.OpenMU.Persistence.Initialization.Properties;
 using MUnique.OpenMU.PlugIns;
 
@@ -55,10 +54,9 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
     public int DataVersion => 1;
 
     /// <inheritdoc />
-    public bool IsApplicable(GameConfiguration configuration)
+    public bool IsApplicable(PlugInDataContext context)
     {
-        return configuration.Maps.Any(map => map.Number == ElvenlandMapNumber)
-            || configuration.Monsters.Any(monster => monster.Number == MossMerchantConfiguration.DefaultMerchantNumber);
+        return context.InitializationKey == VersionSeasonSix.DataInitialization.Id;
     }
 
     /// <inheritdoc />
@@ -70,37 +68,38 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
         {
             scope.CancellationToken.ThrowIfCancellationRequested();
             var identifier = definition.Identifier;
-            var item = scope.EnsureIn(
-                configuration.Items,
+            var item = PlugInDataDefaults.EnsureItem(
+                scope,
+                identifier.Group,
+                identifier.Number!.Value,
                 $"item:{identifier.Group}:{identifier.Number}",
-                existing => existing.Group == identifier.Group && existing.Number == identifier.Number,
                 created => ApplyItemDefaults(configuration, created, identifier, definition.NameFactory()));
             items.Add(item);
         }
 
-        var merchant = scope.EnsureIn(
-            configuration.Monsters,
-            $"monster:{MossMerchantConfiguration.DefaultMerchantNumber}",
-            existing => existing.Number == MossMerchantConfiguration.DefaultMerchantNumber,
-            created => ApplyMerchantDefaults(created));
         var store = await scope.EnsureAsync<ItemStorage>(
             "store",
             existingConfiguration => existingConfiguration.Monsters
                 .FirstOrDefault(monster => monster.Number == MossMerchantConfiguration.DefaultMerchantNumber)
                 ?.MerchantStore,
             _ => { }).ConfigureAwait(false);
-        merchant.MerchantStore = store;
+        var merchant = PlugInDataDefaults.EnsureNpc(
+            scope,
+            MossMerchantConfiguration.DefaultMerchantNumber,
+            () => LocalizedString.FromResource(() => MonsterNames.MossTheMerchant),
+            NpcWindow.MossMerchant,
+            GameVersion.Season4Episode2,
+            store);
         EnsureStoreItems(scope, store, items);
-
-        var map = configuration.Maps.FirstOrDefault(m => m.Number == ElvenlandMapNumber && m.Discriminator == 0);
-        if (map is not null)
-        {
-            scope.EnsureIn(
-                map.MonsterSpawns,
-                $"spawn:{ElvenlandMapNumber}:13",
-                existing => existing.MonsterDefinition?.Number == MossMerchantConfiguration.DefaultMerchantNumber,
-                created => ApplySpawnDefaults(created, map, merchant));
-        }
+        PlugInDataDefaults.EnsureSpawn(
+            scope,
+            ElvenlandMapNumber,
+            merchant,
+            22,
+            225,
+            Direction.South,
+            SpawnTrigger.ManuallyForEvent,
+            $"spawn:{ElvenlandMapNumber}:13");
     }
 
     private static byte GetStoreSlot(int index)
@@ -122,16 +121,6 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
         item.Height = ItemHeight;
         item.StatProfile = configuration.ItemStatProfiles.FirstOrDefault(profile => profile.Name == ItemStatProfile.DefaultName)
             ?? throw new InvalidOperationException("The default item stat profile is missing. Initialize the item stat profiles before the plug-in data.");
-        ItemPriceDefinitions.AssignPriceDefinition(configuration, item);
-    }
-
-    private static void ApplyMerchantDefaults(MonsterDefinition merchant)
-    {
-        merchant.Number = MossMerchantConfiguration.DefaultMerchantNumber;
-        merchant.Designation = LocalizedString.FromResource(() => MonsterNames.MossTheMerchant);
-        merchant.NpcWindow = NpcWindow.MossMerchant;
-        merchant.ObjectKind = NpcObjectKind.PassiveNpc;
-        merchant.IntroducedIn = GameVersion.Season4Episode2;
     }
 
     private static void EnsureStoreItems(IPlugInDataScope scope, ItemStorage store, IReadOnlyList<ItemDefinition> items)
@@ -155,20 +144,6 @@ internal sealed class MossMerchantDataSource : IPlugInDataSource
         item.ItemSlot = slot;
         item.Level = StoreItemLevel;
         item.Durability = definition.Durability;
-    }
-
-    private static void ApplySpawnDefaults(MonsterSpawnArea spawn, GameMapDefinition map, MonsterDefinition merchant)
-    {
-        spawn.GameMap = map;
-        spawn.MonsterDefinition = merchant;
-        spawn.Quantity = 1;
-        spawn.Direction = Direction.South;
-        spawn.SpawnTrigger = SpawnTrigger.ManuallyForEvent;
-        spawn.X1 = 22;
-        spawn.X2 = 22;
-        spawn.Y1 = 225;
-        spawn.Y2 = 225;
-        spawn.WaveNumber = 0;
     }
 
     private sealed record ShopItemDefinition(ItemIdentifier Identifier, Func<LocalizedString> NameFactory);

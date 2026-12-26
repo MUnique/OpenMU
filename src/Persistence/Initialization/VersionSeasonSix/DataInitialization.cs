@@ -32,7 +32,7 @@ public class DataInitialization : DataInitializationBase
     /// <summary>
     /// Gets the identifier, by which the initialization is selected.
     /// </summary>
-    public static string Id => "season6";
+    public static string Id => DataInitializationKeyResolver.SeasonSix;
 
     /// <inheritdoc />
     public override string Key => Id;

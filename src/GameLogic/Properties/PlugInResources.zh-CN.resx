@@ -1837,6 +1837,12 @@
   <data name="LuckyCoinFeaturePlugIn_Description" xml:space="preserve">
     <value>玩家可以在NPC德尔加多处登记幸运币，或用10、20或30枚幸运币兑换一件物品。兑换的奖励在此配置。</value>
   </data>
+  <data name="ItemRegistrationFeaturePlugIn_Name" xml:space="preserve">
+    <value>物品登记</value>
+  </data>
+  <data name="ItemRegistrationFeaturePlugIn_Description" xml:space="preserve">
+    <value>玩家可以在物品登记NPC（如黄金弓箭手）处登记物品。登记规则与奖励在此配置。</value>
+  </data>
   <data name="GladiatorsHonorConsumeHandlerPlugIn_Name" xml:space="preserve">
     <value>角斗士的荣耀使用</value>
   </data>

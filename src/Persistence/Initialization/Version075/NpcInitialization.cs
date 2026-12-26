@@ -168,17 +168,6 @@ internal partial class NpcInitialization : InitializerBase
 
         {
             var def = this.Context.CreateNew<MonsterDefinition>();
-            def.Number = 248;
-            def.Designation = LocalizedString.FromResource(() => MerchantNames.WanderingMerchantMartin);
-            def.NpcWindow = NpcWindow.Merchant;
-            def.ObjectKind = NpcObjectKind.PassiveNpc;
-            def.MerchantStore = this.CreateWanderingMerchant(def.Number);
-            def.SetGuid(def.Number);
-            this.GameConfiguration.Monsters.Add(def);
-        }
-
-        {
-            var def = this.Context.CreateNew<MonsterDefinition>();
             def.Number = 249;
             def.Designation = LocalizedString.FromResource(() => MonsterNames.BerdyshGuard);
             def.ObjectKind = NpcObjectKind.Guard;
@@ -202,17 +191,6 @@ internal partial class NpcInitialization : InitializerBase
                 { Stats.DefenseBase, 70 },
             };
             def.AddAttributes(attributes, this.Context, this.GameConfiguration);
-            def.SetGuid(def.Number);
-            this.GameConfiguration.Monsters.Add(def);
-        }
-
-        {
-            var def = this.Context.CreateNew<MonsterDefinition>();
-            def.Number = 250;
-            def.Designation = LocalizedString.FromResource(() => MerchantNames.WanderingMerchantHarold);
-            def.NpcWindow = NpcWindow.Merchant;
-            def.ObjectKind = NpcObjectKind.PassiveNpc;
-            def.MerchantStore = this.CreateWanderingMerchant(def.Number);
             def.SetGuid(def.Number);
             this.GameConfiguration.Monsters.Add(def);
         }
