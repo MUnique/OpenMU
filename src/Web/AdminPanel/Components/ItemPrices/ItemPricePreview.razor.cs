@@ -88,6 +88,11 @@ public sealed partial class ItemPricePreview : IDisposable
         _ => Resources.PriceSourceAutomatic,
     };
 
+    private IReadOnlyList<ItemPricePreviewRow> GetRows(ItemDefinition item)
+        => this._gameConfiguration is { } gameConfiguration
+            ? ItemPricePreviewCalculation.Calculate(item, this.Quantity, gameConfiguration)
+            : [];
+
     private void OnFieldChanged(object? sender, FieldChangedEventArgs args) => this.StateHasChanged();
 
     private void OnItemSelected(ChangeEventArgs args)
