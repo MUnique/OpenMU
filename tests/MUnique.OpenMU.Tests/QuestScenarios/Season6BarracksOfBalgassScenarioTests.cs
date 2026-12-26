@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.Tests.QuestScenarios;
 
+using System.Globalization;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
@@ -42,7 +43,7 @@ public class Season6BarracksOfBalgassScenarioTests
 
         var werewolf = await scenario.TalkToNpcAsync(WerewolfQuarrel).ConfigureAwait(false);
         Assert.That(scenario.Player.OpenedNpc, Is.SameAs(werewolf));
-        Assert.That(GetServerMessages(scenario), Has.None.Contains(WerewolfQuarrel.ToString()), "The client opens the dialog, so there is nothing to report.");
+        Assert.That(GetServerMessages(scenario), Has.None.Contains(WerewolfQuarrel.ToString(CultureInfo.InvariantCulture)), "The client opens the dialog, so there is nothing to report.");
 
         await RequestEntranceAsync(scenario).ConfigureAwait(false);
 
