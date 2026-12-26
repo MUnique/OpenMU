@@ -14,10 +14,8 @@ using MUnique.OpenMU.Persistence.Economy;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework.Economy;
-using MUnique.OpenMU.Persistence.EntityFramework.Json;
 using MUnique.OpenMU.Persistence.EntityFramework.Search;
 using MUnique.OpenMU.Persistence.Search;
-using MUnique.OpenMU.PlugIns;
 using MUnique.OpenMU.Tests.PostgreSql;
 
 /// <summary>Verifies the queries of the economy reports with a real database and the test accounts.</summary>
@@ -36,7 +34,6 @@ public sealed class EconomyPostgreSqlTests
     [OneTimeSetUp]
     public async Task CreateDataAsync()
     {
-        JsonConverterRegistry.RegisterConverter(new BinaryAsHexJsonConverter());
         this._database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
         var persistence = new PersistenceContextProvider(NullLoggerFactory.Instance, null);
         await new MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.DataInitialization(persistence, NullLoggerFactory.Instance).CreateInitialDataAsync(1, true).ConfigureAwait(false);

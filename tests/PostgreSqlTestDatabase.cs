@@ -7,8 +7,11 @@ namespace MUnique.OpenMU.Tests.PostgreSql;
 using System.Threading;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
+using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
+using MUnique.OpenMU.Persistence.EntityFramework.Json;
+using MUnique.OpenMU.PlugIns;
 using Npgsql;
 
 /// <summary>
@@ -61,6 +64,7 @@ internal sealed class PostgreSqlTestDatabase : IAsyncDisposable
             Assert.Ignore($"Set {ServerVariable} to run the PostgreSQL tests.");
         }
 
+        RegisterJsonConverters();
         var database = new PostgreSqlTestDatabase(serverConnectionString);
         try
         {
@@ -105,6 +109,23 @@ internal sealed class PostgreSqlTestDatabase : IAsyncDisposable
         finally
         {
             this._previousSettings.Dispose();
+        }
+    }
+
+    /// <summary>
+    /// Registers the converters which a real server registers at its start, see <c>Program.cs</c> of the startup project.
+    /// Without them, the loading of the data by json queries fails.
+    /// </summary>
+    private static void RegisterJsonConverters()
+    {
+        if (!JsonConverterRegistry.Converters.OfType<LocalizedStringJsonConverter>().Any())
+        {
+            JsonConverterRegistry.RegisterConverter(new LocalizedStringJsonConverter());
+        }
+
+        if (!JsonConverterRegistry.Converters.OfType<BinaryAsHexJsonConverter>().Any())
+        {
+            JsonConverterRegistry.RegisterConverter(new BinaryAsHexJsonConverter());
         }
     }
 

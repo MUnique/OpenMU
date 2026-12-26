@@ -10,14 +10,14 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.DataModel.Statistics;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.EntityFramework;
-using MUnique.OpenMU.Persistence.EntityFramework.Json;
-using MUnique.OpenMU.PlugIns;
+using MUnique.OpenMU.Tests.PostgreSql;
 
 /// <summary>
 /// Tests the mini game leaderboard query of <see cref="IPlayerContext.GetMiniGameLeaderboardAsync"/>
 /// against PostgreSQL, which requires a running postgres database.
 /// </summary>
 [TestFixture]
+[NonParallelizable]
 internal class MiniGameLeaderboardEfCoreTests
 {
     /// <summary>
@@ -25,17 +25,10 @@ internal class MiniGameLeaderboardEfCoreTests
     /// and checks the totals, the time filter, the bot exclusion, the order and the limit.
     /// </summary>
     [Test]
-    [Ignore("This is not a real test which should run automatically. It requires a database.")]
     public async Task LeaderboardIsAggregatedByTheDatabaseAsync()
     {
-        // These converters are registered by the host application (see Startup/Program.cs).
-        JsonConverterRegistry.ClearConverters();
-        JsonConverterRegistry.RegisterConverter(new LocalizedStringJsonConverter());
-        JsonConverterRegistry.RegisterConverter(new BinaryAsHexJsonConverter());
-
+        await using var database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
         var contextProvider = new PersistenceContextProvider(new NullLoggerFactory(), null);
-        (await contextProvider.ReCreateDatabaseAsync().ConfigureAwait(false)).Dispose();
-
         await new VersionSeasonSix.DataInitialization(contextProvider, new NullLoggerFactory())
             .CreateInitialDataAsync(1, false).ConfigureAwait(false);
         using var configurationContext = contextProvider.CreateNewConfigurationContext();
