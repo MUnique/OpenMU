@@ -67,7 +67,7 @@ public partial class NavMenuGroup : IDisposable
     /// <returns><c>true</c>, if the page belongs to the link; otherwise, <c>false</c>.</returns>
     internal static bool IsPageOfLink(string path, string href)
     {
-        path = path.Split('?', '#')[0];
+        path = path.Split(['?', '#'], 2)[0];
 
         // The menu links to the list of the objects, whose edit pages have another address.
         if (path.StartsWith(EditPagePrefix, StringComparison.OrdinalIgnoreCase)

@@ -117,6 +117,7 @@ public class NavMenuTests
     /// <returns>Whether the page belongs to the link.</returns>
     [TestCase("plugins", "plugins", ExpectedResult = true)]
     [TestCase("plugins?filter=1", "plugins", ExpectedResult = true)]
+    [TestCase("plugins#data", "plugins", ExpectedResult = true)]
     [TestCase("plugins/initial-items", "plugins", ExpectedResult = true)]
     [TestCase("setup-other", "setup", ExpectedResult = false)]
     [TestCase("", "setup", ExpectedResult = false)]
