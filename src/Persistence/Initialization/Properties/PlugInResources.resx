@@ -506,6 +506,12 @@
   <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
     <value>Adds the gates between Atlans and Tarkan and between Lost Tower and Icarus, the spawn gate of Tarkan, and the warp entries to Devias 2 to 4, Atlans 1 to 3, Tarkan 1 and 2 and Icarus. Without them, Tarkan and Icarus couldn't be reached.</value>
   </data>
+  <data name="AddBoxesOfKundunUpdatePlugIn095D_Name" xml:space="preserve">
+    <value>Add the Boxes of Kundun</value>
+  </data>
+  <data name="AddBoxesOfKundunUpdatePlugIn095D_Description" xml:space="preserve">
+    <value>Adds the Boxes of Kundun +1 to +5 as the levels 8 to 12 of the Box of Luck, with the drops of season 6 which exist in this version. The Golden Titan drops the Box of Kundun +2, which had no drops before. Nothing is changed if the Box of Luck already has drops for the level 8.</value>
+  </data>
   <data name="FixMasterSkillDisplayValuesPlugInSeason6_Name" xml:space="preserve">
     <value>Fix the displayed values of master skills</value>
   </data>

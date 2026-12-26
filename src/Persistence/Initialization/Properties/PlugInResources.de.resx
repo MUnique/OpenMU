@@ -1058,6 +1058,12 @@
   <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
     <value>Fügt die Tore zwischen Atlans und Tarkan sowie zwischen dem Verlorenen Turm und Ikarus hinzu, das Ankunftstor von Tarkan und die Warp-Einträge nach Devias 2 bis 4, Atlans 1 bis 3, Tarkan 1 und 2 sowie Ikarus. Ohne sie waren Tarkan und Ikarus nicht erreichbar.</value>
   </data>
+  <data name="AddBoxesOfKundunUpdatePlugIn095D_Name" xml:space="preserve">
+    <value>Boxen des Kundun hinzufügen</value>
+  </data>
+  <data name="AddBoxesOfKundunUpdatePlugIn095D_Description" xml:space="preserve">
+    <value>Fügt die Boxen des Kundun +1 bis +5 als Stufen 8 bis 12 der Glücksbox hinzu, mit den Drops von Season 6, die es in dieser Version gibt. Der Goldene Titan lässt die Box des Kundun +2 fallen, die vorher keine Drops hatte. Es wird nichts geändert, wenn die Glücksbox schon Drops für die Stufe 8 hat.</value>
+  </data>
   <data name="FixMasterSkillDisplayValuesPlugInSeason6_Name" xml:space="preserve">
     <value>Angezeigte Werte der Meisterfertigkeiten korrigieren</value>
   </data>

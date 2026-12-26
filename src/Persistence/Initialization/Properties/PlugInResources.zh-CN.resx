@@ -543,6 +543,12 @@
   <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
     <value>添加亚特兰蒂斯与死亡沙漠之间、失落之塔与天空之城之间的传送门，死亡沙漠的出生点传送门，以及前往冰风谷 2 至 4、亚特兰蒂斯 1 至 3、死亡沙漠 1 和 2 以及天空之城的传送项。没有它们，就无法到达死亡沙漠和天空之城。</value>
   </data>
+  <data name="AddBoxesOfKundunUpdatePlugIn095D_Name" xml:space="preserve">
+    <value>添加昆顿之盒</value>
+  </data>
+  <data name="AddBoxesOfKundunUpdatePlugIn095D_Description" xml:space="preserve">
+    <value>将昆顿之盒 +1 至 +5 添加为幸运宝箱的 8 至 12 级，其掉落为此版本中存在的第六季掉落。黄金泰坦掉落的昆顿之盒 +2 此前没有任何掉落。如果幸运宝箱已有 8 级的掉落，则不做任何更改。</value>
+  </data>
   <data name="FixMasterSkillDisplayValuesPlugInSeason6_Name" xml:space="preserve">
     <value>修复大师技能的显示数值</value>
   </data>
