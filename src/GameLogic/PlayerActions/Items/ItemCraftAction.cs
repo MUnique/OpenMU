@@ -173,7 +173,7 @@ public class ItemCraftAction
                 return handler;
             }
 
-            // Not a handler of this assembly, e.g. an assembly qualified type name of another assembly.
+            // Not a handler of a known factory, e.g. an assembly qualified type name.
             var type = Type.GetType(crafting.ItemCraftingHandlerClassName);
             if (type != null)
             {

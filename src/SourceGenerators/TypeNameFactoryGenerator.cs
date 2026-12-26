@@ -6,11 +6,12 @@ namespace MUnique.OpenMU.SourceGenerators;
 
 using System.Collections.Immutable;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Text;
 
 /// <summary>
-/// Implements the static partial methods which are marked with the <c>TypeNameFactoryAttribute</c>.
+/// Implements the partial methods which are marked with the <c>TypeNameFactoryAttribute</c>.
 /// Such a method creates an object of a type which is specified by its full name, like <c>Type.GetType(typeName)</c>
 /// and <c>Activator.CreateInstance</c> would do, but without reflection.
 /// </summary>
@@ -18,11 +19,15 @@ using Microsoft.CodeAnalysis.Text;
 /// For each class of the assembly which is assignable to the return type of the method, the generated method calls
 /// the public constructor with the most parameters which can be supplied by the other parameters of the method,
 /// matched by their types. Classes without such a constructor, and generic or inaccessible classes, are not created.
+/// A class is also created by its former names, which are specified by the <c>FormerTypeNameAttribute</c>.
+/// If the method is an instance method, its class is registered by a <c>TypeNameFactoryRegistrationAttribute</c>.
 /// </remarks>
 [Generator]
 public class TypeNameFactoryGenerator : IIncrementalGenerator
 {
     private const string TypeNameFactoryAttributeFullName = "MUnique.OpenMU.Annotations.TypeNameFactoryAttribute";
+
+    private const string FormerTypeNameAttributeFullName = "MUnique.OpenMU.Annotations.FormerTypeNameAttribute";
 
     private static readonly SymbolDisplayFormat TypeFormat = SymbolDisplayFormat.FullyQualifiedFormat
         .AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
@@ -42,8 +47,7 @@ public class TypeNameFactoryGenerator : IIncrementalGenerator
 
     private static FactoryModel? CreateModel(IMethodSymbol method, Compilation compilation)
     {
-        if (!method.IsStatic
-            || !method.IsPartialDefinition
+        if (!method.IsPartialDefinition
             || method.Parameters.Length == 0
             || method.Parameters[0].Type.SpecialType != SpecialType.System_String
             || method.ContainingType is not { } containingType
@@ -52,6 +56,7 @@ public class TypeNameFactoryGenerator : IIncrementalGenerator
             return null;
         }
 
+        var formerTypeNameAttribute = compilation.GetTypeByMetadataName(FormerTypeNameAttributeFullName);
         var argumentParameters = method.Parameters.Skip(1).ToList();
         var cases = ImmutableArray.CreateBuilder<CaseModel>();
         foreach (var type in GetAllTypes(compilation.Assembly.GlobalNamespace))
@@ -77,7 +82,13 @@ public class TypeNameFactoryGenerator : IIncrementalGenerator
                 continue;
             }
 
-            cases.Add(new CaseModel(GetFullMetadataName(type), type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat), string.Join(", ", constructor.Arguments)));
+            var displayName = type.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
+            var arguments = string.Join(", ", constructor.Arguments);
+            cases.Add(new CaseModel(GetFullMetadataName(type), displayName, arguments));
+            foreach (var formerName in GetFormerNames(type, formerTypeNameAttribute))
+            {
+                cases.Add(new CaseModel(formerName, displayName, arguments));
+            }
         }
 
         var parameters = string.Join(", ", method.Parameters.Select(p => p.Type.ToDisplayString(TypeFormat) + " @" + p.Name));
@@ -86,7 +97,8 @@ public class TypeNameFactoryGenerator : IIncrementalGenerator
             containingType.ContainingNamespace.IsGlobalNamespace ? null : containingType.ContainingNamespace.ToDisplayString(),
             containingType.Name,
             containingType.IsStatic,
-            SyntaxFacts(method.DeclaredAccessibility),
+            method.IsStatic,
+            GetAccessibilityModifier(method.DeclaredAccessibility),
             method.ReturnType.ToDisplayString(TypeFormat),
             method.Name,
             parameters,
@@ -119,6 +131,14 @@ public class TypeNameFactoryGenerator : IIncrementalGenerator
         }
 
         return arguments;
+    }
+
+    private static IEnumerable<string> GetFormerNames(INamedTypeSymbol type, INamedTypeSymbol? formerTypeNameAttribute)
+    {
+        return type.GetAttributes()
+            .Where(a => formerTypeNameAttribute is not null && SymbolEqualityComparer.Default.Equals(a.AttributeClass, formerTypeNameAttribute))
+            .Select(a => a.ConstructorArguments.FirstOrDefault().Value as string)
+            .OfType<string>();
     }
 
     private static IEnumerable<INamedTypeSymbol> GetAllTypes(INamespaceSymbol ns)
@@ -173,7 +193,7 @@ public class TypeNameFactoryGenerator : IIncrementalGenerator
         return type.ContainingNamespace.IsGlobalNamespace ? name : type.ContainingNamespace.ToDisplayString() + "." + name;
     }
 
-    private static string SyntaxFacts(Accessibility accessibility) => accessibility switch
+    private static string GetAccessibilityModifier(Accessibility accessibility) => accessibility switch
     {
         Accessibility.Public => "public ",
         Accessibility.Internal => "internal ",
@@ -190,6 +210,18 @@ public class TypeNameFactoryGenerator : IIncrementalGenerator
         builder.AppendLine("// <auto-generated />");
         builder.AppendLine("#nullable enable");
         builder.AppendLine();
+        if (!model.IsStaticMethod)
+        {
+            builder.Append("[assembly: global::MUnique.OpenMU.Annotations.TypeNameFactoryRegistration(typeof(global::");
+            if (model.Namespace is not null)
+            {
+                builder.Append(model.Namespace).Append('.');
+            }
+
+            builder.Append(model.ClassName).AppendLine("))]");
+            builder.AppendLine();
+        }
+
         if (model.Namespace is not null)
         {
             builder.Append("namespace ").Append(model.Namespace).AppendLine(";");
@@ -198,14 +230,14 @@ public class TypeNameFactoryGenerator : IIncrementalGenerator
 
         builder.Append(model.IsStaticClass ? "static " : string.Empty).Append("partial class ").AppendLine(model.ClassName);
         builder.AppendLine("{");
-        builder.Append("    ").Append(model.Accessibility).Append("static partial ").Append(model.ReturnType).Append(' ').Append(model.MethodName)
+        builder.Append("    ").Append(model.Accessibility).Append(model.IsStaticMethod ? "static " : string.Empty).Append("partial ").Append(model.ReturnType).Append(' ').Append(model.MethodName)
             .Append('(').Append(model.Parameters).AppendLine(")");
         builder.AppendLine("    {");
         builder.Append("        return ").Append(model.TypeNameParameter).AppendLine(" switch");
         builder.AppendLine("        {");
         foreach (var factoryCase in model.Cases)
         {
-            builder.Append("            \"").Append(factoryCase.TypeName).Append("\" => new ").Append(factoryCase.TypeDisplayName)
+            builder.Append("            ").Append(SymbolDisplay.FormatLiteral(factoryCase.TypeName, true)).Append(" => new ").Append(factoryCase.TypeDisplayName)
                 .Append('(').Append(factoryCase.Arguments).AppendLine("),");
         }
 
@@ -223,6 +255,7 @@ public class TypeNameFactoryGenerator : IIncrementalGenerator
     /// <param name="Namespace">The namespace of the class which declares the method.</param>
     /// <param name="ClassName">The name of the class which declares the method.</param>
     /// <param name="IsStaticClass">If set to <c>true</c>, the class is static.</param>
+    /// <param name="IsStaticMethod">If set to <c>true</c>, the method is static.</param>
     /// <param name="Accessibility">The accessibility modifier of the method, including a trailing space.</param>
     /// <param name="ReturnType">The return type of the method.</param>
     /// <param name="MethodName">The name of the method.</param>
@@ -234,6 +267,7 @@ public class TypeNameFactoryGenerator : IIncrementalGenerator
         string? Namespace,
         string ClassName,
         bool IsStaticClass,
+        bool IsStaticMethod,
         string Accessibility,
         string ReturnType,
         string MethodName,
@@ -244,7 +278,7 @@ public class TypeNameFactoryGenerator : IIncrementalGenerator
     /// <summary>
     /// The model of a type which can be created by a factory method.
     /// </summary>
-    /// <param name="TypeName">The full name of the type, like <c>Type.FullName</c>.</param>
+    /// <param name="TypeName">The full name of the type, like <c>Type.FullName</c>, or one of its former names.</param>
     /// <param name="TypeDisplayName">The fully qualified name of the type in C#.</param>
     /// <param name="Arguments">The arguments of the constructor call.</param>
     private sealed record CaseModel(string TypeName, string TypeDisplayName, string Arguments);

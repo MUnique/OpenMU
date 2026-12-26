@@ -10,7 +10,9 @@ using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
+using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.InMemory;
+using MUnique.OpenMU.Tests.TypeNameFactories;
 
 /// <summary>
 /// Tests for the factories which create objects by their type name, and which are implemented by a code generator.
@@ -89,14 +91,49 @@ public class TypeNameFactoryTest
     }
 
     /// <summary>
-    /// Tests that all type names of the season 6 data are known by the factories.
+    /// Tests that the types of another assembly are created by their full name, when it registered its own factories.
     /// </summary>
-    /// <returns>The task.</returns>
     [Test]
-    public async Task TypeNamesOfInitialDataAreKnownAsync()
+    public void TypesOfOtherAssembliesAreCreated()
+    {
+        var map = new GameMap(new GameMapDefinition(), TimeSpan.FromSeconds(60), 8);
+        var settings = new SimpleCraftingSettings();
+
+        var intelligence = NpcIntelligenceFactory.Create("MUnique.OpenMU.Tests.TypeNameFactories.ExternalIntelligence", map);
+        var handler = ItemCraftingHandlerFactory.Create("MUnique.OpenMU.Tests.TypeNameFactories.ExternalCraftingHandler", settings);
+
+        Assert.That(intelligence, Is.TypeOf<ExternalIntelligence>());
+        Assert.That(((ExternalIntelligence)intelligence!).Map, Is.SameAs(map));
+        Assert.That(handler, Is.TypeOf<ExternalCraftingHandler>());
+    }
+
+    /// <summary>
+    /// Tests that the former names of a class are accepted as aliases.
+    /// </summary>
+    /// <param name="typeName">The former type name.</param>
+    [TestCase("MUnique.OpenMU.GameLogic.NPC.OldIntelligence")]
+    [TestCase("MUnique.OpenMU.GameLogic.NPC.EvenOlderIntelligence")]
+    public void FormerTypeNamesAreAccepted(string typeName)
+    {
+        var map = new GameMap(new GameMapDefinition(), TimeSpan.FromSeconds(60), 8);
+
+        Assert.That(NpcIntelligenceFactory.Create(typeName, map), Is.TypeOf<ExternalIntelligence>());
+    }
+
+    /// <summary>
+    /// Tests that all type names of the initial data are known by the factories.
+    /// </summary>
+    /// <param name="initializationType">The type of the data initialization.</param>
+    /// <returns>The task.</returns>
+    [TestCase(typeof(Persistence.Initialization.Version075.DataInitialization))]
+    [TestCase(typeof(Persistence.Initialization.Version095d.DataInitialization))]
+    [TestCase(typeof(Persistence.Initialization.Version097k.DataInitialization))]
+    [TestCase(typeof(Persistence.Initialization.VersionSeasonSix.DataInitialization))]
+    public async Task TypeNamesOfInitialDataAreKnownAsync(Type initializationType)
     {
         var provider = new InMemoryPersistenceContextProvider();
-        await new Persistence.Initialization.VersionSeasonSix.DataInitialization(provider, NullLoggerFactory.Instance).CreateInitialDataAsync(1, false).ConfigureAwait(false);
+        var initialization = (IDataInitializationPlugIn)Activator.CreateInstance(initializationType, provider, NullLoggerFactory.Instance)!;
+        await initialization.CreateInitialDataAsync(1, false).ConfigureAwait(false);
         using var context = provider.CreateNewContext();
         var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
         var map = new GameMap(new GameMapDefinition(), TimeSpan.FromSeconds(60), 8);

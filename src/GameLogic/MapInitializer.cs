@@ -414,7 +414,7 @@ public class MapInitializer : IMapInitializer
                 return intelligence;
             }
 
-            // Not an intelligence of this assembly, e.g. an assembly qualified type name of another assembly.
+            // Not an intelligence of a known factory, e.g. an assembly qualified type name.
             var type = Type.GetType(monsterDefinition.IntelligenceTypeName);
             if (type is null)
             {
