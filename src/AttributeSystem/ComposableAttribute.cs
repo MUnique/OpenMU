@@ -43,7 +43,12 @@ public class ComposableAttribute : BaseAttribute, IComposableAttribute, IDisposa
 
     private float? _maximumValue;
 
-    private float? _cachedValue;
+    /// <summary>
+    /// The cached value, or <see cref="float.NaN"/> when it has to be calculated. It's read without a lock,
+    /// so it must not be a <see cref="Nullable{T}"/>: its flag and its value may be read separately, and a
+    /// reader which races the cache write would see a set flag together with the value 0.
+    /// </summary>
+    private volatile float _cachedValue = float.NaN;
 
     private bool _isDisposed;
 
@@ -68,7 +73,14 @@ public class ComposableAttribute : BaseAttribute, IComposableAttribute, IDisposa
     public IEnumerable<IElement> Elements => this._elements;
 
     /// <inheritdoc/>
-    public override float Value => this._cachedValue ?? this.GetAndCacheValue();
+    public override float Value
+    {
+        get
+        {
+            var cachedValue = this._cachedValue;
+            return float.IsNaN(cachedValue) ? this.GetAndCacheValue() : cachedValue;
+        }
+    }
 
     /// <inheritdoc/>
     public IComposableAttribute AddElement(IElement element)
@@ -200,7 +212,7 @@ public class ComposableAttribute : BaseAttribute, IComposableAttribute, IDisposa
         lock (this._elementLock)
         {
             this._version++;
-            this._cachedValue = null;
+            this._cachedValue = float.NaN;
         }
 
         this.RaiseValueChanged();

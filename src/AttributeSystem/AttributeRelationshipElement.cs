@@ -24,7 +24,12 @@ public class AttributeRelationshipElement : SimpleElement, IDisposable
 
     private long _version;
 
-    private float? _cachedValue;
+    /// <summary>
+    /// The cached value, or <see cref="float.NaN"/> when it has to be calculated. It's read without a lock,
+    /// so it must not be a <see cref="Nullable{T}"/>: its flag and its value may be read separately, and a
+    /// reader which races the cache write would see a set flag together with the value 0.
+    /// </summary>
+    private volatile float _cachedValue = float.NaN;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="AttributeRelationshipElement" /> class.
@@ -65,7 +70,14 @@ public class AttributeRelationshipElement : SimpleElement, IDisposable
     /// <summary>
     /// Gets the calculated value.
     /// </summary>
-    public override float Value => this._cachedValue ?? this.GetAndCacheValue();
+    public override float Value
+    {
+        get
+        {
+            var cachedValue = this._cachedValue;
+            return float.IsNaN(cachedValue) ? this.GetAndCacheValue() : cachedValue;
+        }
+    }
 
     /// <summary>
     /// Unsubscribes from the input elements and the input operand.
@@ -100,7 +112,7 @@ public class AttributeRelationshipElement : SimpleElement, IDisposable
         lock (this._cacheLock)
         {
             this._version++;
-            this._cachedValue = null;
+            this._cachedValue = float.NaN;
         }
 
         this.RaiseValueChanged();
@@ -110,8 +122,7 @@ public class AttributeRelationshipElement : SimpleElement, IDisposable
     {
         // Return the freshly computed value rather than re-reading the field: a concurrent ElementChanged
         // (e.g. from an input attribute whose element is removed when a magic effect expires) can reset
-        // _cachedValue to null between the assignment and the read, which would make _cachedValue.Value
-        // throw an InvalidOperationException. The version captured before calculating guards the cache
+        // _cachedValue between the assignment and the read. The version captured before calculating guards the cache
         // write: if an input changed while CalculateValue was running, the fresh value is still returned
         // to this caller but not cached, so the lost update cannot latch a stale value.
         long versionAtStart;
