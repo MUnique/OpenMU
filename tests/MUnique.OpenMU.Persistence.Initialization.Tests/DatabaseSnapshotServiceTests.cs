@@ -11,13 +11,13 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.EntityFramework;
-using MUnique.OpenMU.Persistence.EntityFramework.Json;
-using MUnique.OpenMU.PlugIns;
+using MUnique.OpenMU.Tests.PostgreSql;
 
 /// <summary>
 /// Tests the database snapshot, which requires a running postgres database.
 /// </summary>
 [TestFixture]
+[NonParallelizable]
 internal class DatabaseSnapshotServiceTests
 {
     /// <summary>
@@ -25,15 +25,9 @@ internal class DatabaseSnapshotServiceTests
     /// and checks if the data is there again.
     /// </summary>
     [Test]
-    [Ignore("This is not a real test which should run automatically. It requires a database.")]
     public async Task SnapshotRoundTripAsync()
     {
-        // These converters are registered by the host application (see Startup/Program.cs).
-        JsonConverterRegistry.ClearConverters();
-        JsonConverterRegistry.RegisterConverter(new LocalizedStringJsonConverter());
-        JsonConverterRegistry.RegisterConverter(new BinaryAsHexJsonConverter());
-
-        await ReCreateDatabaseAsync().ConfigureAwait(false);
+        await using var database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
         var sourceProvider = new PersistenceContextProvider(new NullLoggerFactory(), null);
         await new VersionSeasonSix.DataInitialization(sourceProvider, new NullLoggerFactory())
             .CreateInitialDataAsync(1, true).ConfigureAwait(false);
@@ -60,10 +54,9 @@ internal class DatabaseSnapshotServiceTests
     /// Tests if a snapshot of a newer server is rejected - we don't know how to create its schema.
     /// </summary>
     [Test]
-    [Ignore("This is not a real test which should run automatically. It requires a database.")]
     public async Task SnapshotOfNewerServerIsRejectedAsync()
     {
-        await ReCreateDatabaseAsync().ConfigureAwait(false);
+        await using var database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
         var snapshotService = new DatabaseSnapshotService();
         using var snapshot = new MemoryStream();
         await snapshotService.CreateSnapshotAsync(snapshot).ConfigureAwait(false);
@@ -97,7 +90,6 @@ internal class DatabaseSnapshotServiceTests
     /// Tests if a file which is no snapshot is rejected, so that the database isn't dropped for nothing.
     /// </summary>
     [Test]
-    [Ignore("This is not a real test which should run automatically. It requires a database.")]
     public async Task OtherFilesAreRejectedAsync()
     {
         var snapshotService = new DatabaseSnapshotService();
@@ -105,12 +97,6 @@ internal class DatabaseSnapshotServiceTests
 
         Assert.That(await snapshotService.GetRestoreBlockingReasonAsync(noZipStream).ConfigureAwait(false), Is.Not.Null);
         Assert.That(noZipStream.Position, Is.Zero);
-    }
-
-    private static async ValueTask ReCreateDatabaseAsync()
-    {
-        var contextProvider = new PersistenceContextProvider(new NullLoggerFactory(), null);
-        using var update = await contextProvider.ReCreateDatabaseAsync().ConfigureAwait(false);
     }
 
     private static async ValueTask<Dictionary<string, int>> GetCountsAsync(IPersistenceContextProvider contextProvider)
