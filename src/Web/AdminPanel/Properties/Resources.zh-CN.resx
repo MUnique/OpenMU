@@ -144,6 +144,9 @@
   <data name="CouldNotFindToDuplicate" xml:space="preserve">
     <value>找不到要创建副本的“{0}”。</value>
   </data>
+  <data name="TypeDoesNotSupportCloning" xml:space="preserve">
+    <value>类型“{0}”不支持创建副本。</value>
+  </data>
   <data name="ErrorDuplicating" xml:space="preserve">
     <value>为“{0}”创建副本时出错：{1}</value>
   </data>

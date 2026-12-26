@@ -11356,6 +11356,15 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Type &apos;{0}&apos; does not support cloning..
+        /// </summary>
+        public static string TypeDoesNotSupportCloning {
+            get {
+                return ResourceManager.GetString("TypeDoesNotSupportCloning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Unban.
         /// </summary>
         public static string Unban {

@@ -16,9 +16,10 @@ using MUnique.OpenMU.Tests.PostgreSql;
 /// Tests the initial data of all game versions, and the configuration updates on it, with a PostgreSQL database.
 /// See <see cref="PostgreSqlTestDatabase"/> for how to run it.
 /// </summary>
-[TestFixture("0.75")]
-[TestFixture("0.95d")]
-[TestFixture("season6")]
+[TestFixture("0.75", true)]
+[TestFixture("0.95d", true)]
+[TestFixture("0.97k", false)]
+[TestFixture("season6", true)]
 [NonParallelizable]
 internal class DataInitializationPostgreSqlTest
 {
@@ -102,15 +103,19 @@ internal class DataInitializationPostgreSqlTest
     ];
 
     private readonly string _initializationKey;
+    private readonly bool _hasUpdates;
     private PostgreSqlTestDatabase? _database;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DataInitializationPostgreSqlTest"/> class.
     /// </summary>
     /// <param name="initializationKey">The key of the data initialization.</param>
-    public DataInitializationPostgreSqlTest(string initializationKey)
+    /// <param name="hasUpdates">If set to <c>true</c>, there are configuration updates for the data initialization.
+    /// A new one, like 0.97k, doesn't have any yet.</param>
+    public DataInitializationPostgreSqlTest(string initializationKey, bool hasUpdates)
     {
         this._initializationKey = initializationKey;
+        this._hasUpdates = hasUpdates;
     }
 
     /// <summary>
@@ -179,7 +184,10 @@ internal class DataInitializationPostgreSqlTest
         {
             var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
             var updates = this.GetUpdates();
-            Assert.That(updates, Is.Not.Empty);
+            if (this._hasUpdates)
+            {
+                Assert.That(updates, Is.Not.Empty);
+            }
             foreach (var update in updates.Where(update => !KnownExceptions.Contains(update.GetType())))
             {
                 var changes = await ApplyAsync(update, context, configuration).ConfigureAwait(false);
@@ -236,6 +244,7 @@ internal class DataInitializationPostgreSqlTest
         [
             new Version075.DataInitialization(contextProvider, new NullLoggerFactory()),
             new Version095d.DataInitialization(contextProvider, new NullLoggerFactory()),
+            new Version097k.DataInitialization(contextProvider, new NullLoggerFactory()),
             new VersionSeasonSix.DataInitialization(contextProvider, new NullLoggerFactory()),
         ];
         var initialization = initializations.Single(candidate => candidate.Key == this._initializationKey);

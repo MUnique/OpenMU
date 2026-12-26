@@ -81,8 +81,7 @@ public sealed class ConfigurationObjectDuplicatorPostgreSqlTests
         // It's saved in the same context as in the admin panel.
         using (var context = this._provider.CreateNewTypedContext(type, true, before))
         {
-            await context.GetByIdAsync(original.GetId(), type).ConfigureAwait(false);
-            await ConfigurationObjectDuplicator.DuplicateAsync(original, type, context).ConfigureAwait(false);
+            await ConfigurationObjectDuplicator.DuplicateAsync(original.GetId(), type, this._provider, context).ConfigureAwait(false);
             Assert.That(await context.SaveChangesAsync().ConfigureAwait(false), Is.True);
         }
 
@@ -91,6 +90,47 @@ public sealed class ConfigurationObjectDuplicatorPostgreSqlTests
         Assert.That(Describe(after.GetObjectsOf(type).Single(item => item.GetId() == original.GetId()), type), Is.EqualTo(expected), "original");
         Assert.That(Describe(duplicate, type), Is.EqualTo(expected), "duplicate");
     }
+
+    /// <summary>
+    /// Tests that changes of another editor, which aren't saved yet, are neither part of the duplicate nor saved.
+    /// </summary>
+    [Test]
+    public async Task UnsavedChangesAreNotDuplicatedAsync()
+    {
+        using var dataSource = new GameConfigurationDataSource(NullLogger<GameConfigurationDataSource>.Instance, this._provider);
+        var configuration = await dataSource.GetOwnerAsync().ConfigureAwait(false);
+        var edited = (JewelMix)dataSource.GetAll(typeof(JewelMix)).Cast<object>().First();
+        var savedNumber = edited.Number;
+        edited.Number = 99;
+
+        using var context = this._provider.CreateNewTypedContext(typeof(JewelMix), true, (GameConfiguration)configuration);
+        var duplicate = await ConfigurationObjectDuplicator.DuplicateAsync(edited.GetId(), typeof(JewelMix), this._provider, context).ConfigureAwait(false);
+        await context.SaveChangesAsync().ConfigureAwait(false);
+
+        Assert.That(((JewelMix)duplicate!).Number, Is.EqualTo(savedNumber));
+        var saved = await this.LoadAsync().ConfigureAwait(false);
+        Assert.That(saved.JewelMixes.Select(mix => mix.Number), Has.None.EqualTo(99));
+    }
+
+    /// <summary>
+    /// Tests that an unknown object isn't duplicated.
+    /// </summary>
+    [Test]
+    public async Task UnknownObjectIsNotDuplicatedAsync()
+    {
+        using var context = this._provider.CreateNewTypedContext(typeof(JewelMix), true, await this.LoadAsync().ConfigureAwait(false));
+        Assert.That(await ConfigurationObjectDuplicator.DuplicateAsync(Guid.NewGuid(), typeof(JewelMix), this._provider, context).ConfigureAwait(false), Is.Null);
+    }
+
+    /// <summary>
+    /// Tests that only types are supported which can be duplicated completely.
+    /// </summary>
+    /// <param name="type">The type.</param>
+    /// <returns><c>true</c>, if it's supported.</returns>
+    [TestCase(typeof(MonsterDefinition), ExpectedResult = true)]
+    [TestCase(typeof(GameClientDefinition), ExpectedResult = true)]
+    [TestCase(typeof(GameServerDefinition), ExpectedResult = false)]
+    public bool OnlyCompleteDuplicatesAreSupported(Type type) => ConfigurationObjectDuplicator.IsSupported(type);
 
     private static IEnumerable<object> GetValues(object? value)
         => value switch

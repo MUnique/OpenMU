@@ -313,6 +313,12 @@ public partial class EditConfigGrid : ComponentBase, IAsyncDisposable
             return;
         }
 
+        if (!ConfigurationObjectDuplicator.IsSupported(this.Type!))
+        {
+            this.ToastService.ShowError(string.Format(Resources.TypeDoesNotSupportCloning, this.Type!.GetTypeCaption()));
+            return;
+        }
+
         try
         {
             var cancellationToken = this._disposeCts?.Token ?? default;
@@ -320,17 +326,14 @@ public partial class EditConfigGrid : ComponentBase, IAsyncDisposable
             var context = this.PersistenceContextProvider.CreateNewTypedContext(this.Type!, true, gameConfiguration);
             try
             {
-                var original = await context.GetByIdAsync(viewModel.Id, this.Type!, cancellationToken).ConfigureAwait(false);
-                if (original is null)
+                var newObject = await ConfigurationObjectDuplicator.DuplicateAsync(viewModel.Id, this.Type!, this.PersistenceContextProvider, context, cancellationToken).ConfigureAwait(false);
+                if (newObject is null)
                 {
                     this.ToastService.ShowError(string.Format(Resources.CouldNotFindToDuplicate, viewModel.Name));
                     context.Dispose();
                     return;
                 }
 
-                // The context may not load all members of the members, so the object of the configuration is preferred.
-                var completeOriginal = gameConfiguration.GetObjectsOf(this.Type!).FirstOrDefault(item => item.GetId() == viewModel.Id) ?? original;
-                var newObject = await ConfigurationObjectDuplicator.DuplicateAsync(completeOriginal, this.Type!, context, cancellationToken).ConfigureAwait(false);
                 var duplicatedName = viewModel.Name;
                 var session = new CreationSession
                 {

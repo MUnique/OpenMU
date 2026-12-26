@@ -1447,6 +1447,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Provides initial data for Version 0.97k.
+        /// </summary>
+        public static string DataInitialization097k_Description {
+            get {
+                return ResourceManager.GetString("DataInitialization097k_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Version 0.97k Initialization.
+        /// </summary>
+        public static string DataInitialization097k_Name {
+            get {
+                return ResourceManager.GetString("DataInitialization097k_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Configures the Devil Square rewards by tiers, so that every ranked player gets a reward instead of only the ranks 1 to 4: up to six players by rank, with more players by rank percentage. The amounts of the ranks 1 to 4 are kept as the amounts of the tiers 1 to 4..
         /// </summary>
         public static string DevilSquareRewardTiersUpdatePlugIn_Description {
@@ -2933,6 +2951,12 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized AddMossMerchantUpdatePlugIn_Name text.</summary>
         public static string AddMossMerchantUpdatePlugIn_Name => ResourceManager.GetString("AddMossMerchantUpdatePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized AddSecondClassesUpdatePlugIn095D_Name text.</summary>
+        public static string AddSecondClassesUpdatePlugIn095D_Name => ResourceManager.GetString("AddSecondClassesUpdatePlugIn095D_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized AddSecondClassesUpdatePlugIn095D_Description text.</summary>
+        public static string AddSecondClassesUpdatePlugIn095D_Description => ResourceManager.GetString("AddSecondClassesUpdatePlugIn095D_Description", resourceCulture)!;
 
         /// <summary>Gets the localized AddGatesOfTarkanAndIcarusPlugIn095d_Name text.</summary>
         public static string AddGatesOfTarkanAndIcarusPlugIn095d_Name => ResourceManager.GetString("AddGatesOfTarkanAndIcarusPlugIn095d_Name", resourceCulture)!;
