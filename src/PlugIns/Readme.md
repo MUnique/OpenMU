@@ -265,8 +265,10 @@ Again, there are two additionally required attributes:
 Two kinds of classes are not plugins, but are referenced in the game configuration
 by their full type name (without the assembly):
 
-* The intelligence of a monster: `MonsterDefinition.IntelligenceTypeName`, implements `INpcIntelligence`.
-* The handler of an item crafting: `ItemCrafting.ItemCraftingHandlerClassName`, implements `IItemCraftingHandler`.
+* `MonsterDefinition.IntelligenceTypeName`: the intelligence of a monster, which
+  implements `INpcIntelligence`.
+* `ItemCrafting.ItemCraftingHandlerClassName`: the handler of an item crafting,
+  which implements `IItemCraftingHandler`.
 
 To make such classes of another assembly available, add a factory for them. A
 code generator (`MUnique.OpenMU.SourceGenerators`, referenced as analyzer)
