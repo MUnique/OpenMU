@@ -11,7 +11,6 @@ using MUnique.OpenMU.GameLogic.LuckyCoins;
 using MUnique.OpenMU.GameLogic.PlugIns.ItemRegistration;
 using MUnique.OpenMU.GameLogic.PlugIns.MossMerchant;
 using MUnique.OpenMU.GameLogic.PlugIns.WanderingMerchants;
-using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.InMemory;
 
 /// <summary>

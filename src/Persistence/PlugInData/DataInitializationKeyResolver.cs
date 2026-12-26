@@ -13,19 +13,19 @@ using MUnique.OpenMU.DataModel.Configuration;
 public static class DataInitializationKeyResolver
 {
     /// <summary>
-    /// The key of the 0.75 data initialization.
+    /// Gets the key of the 0.75 data initialization.
     /// </summary>
-    public const string Version075 = "0.75";
+    public static string Version075 => "0.75";
 
     /// <summary>
-    /// The key of the 0.95d data initialization.
+    /// Gets the key of the 0.95d data initialization.
     /// </summary>
-    public const string Version095d = "0.95d";
+    public static string Version095d => "0.95d";
 
     /// <summary>
-    /// The key of the Season 6 data initialization.
+    /// Gets the key of the Season 6 data initialization.
     /// </summary>
-    public const string SeasonSix = "season6";
+    public static string SeasonSix => "season6";
 
     /// <summary>
     /// Tries to resolve the key of the data initialization which defines the configuration in the given context.
