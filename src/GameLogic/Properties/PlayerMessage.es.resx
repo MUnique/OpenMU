@@ -1327,4 +1327,61 @@ Extensiones de inventario: {18}</value>
   <data name="MossMerchantRareReward" xml:space="preserve">
     <value>¡{0} ha ganado un objeto raro de Moss el Jugador!</value>
   </data>
+  <data name="NotEnoughMoneyToWarp" xml:space="preserve">
+    <value>Necesitas {0} zen para usar este warp.</value>
+  </data>
+  <data name="LevelTooLowToWarp" xml:space="preserve">
+    <value>Necesitas ser nivel {0} para usar este warp.</value>
+  </data>
+  <data name="WarpTargetNotInitialized" xml:space="preserve">
+    <value>El destino del warp no está inicializado.</value>
+  </data>
+  <data name="ItemRegistrationItemMissing" xml:space="preserve">
+    <value>No tienes el item requerido en tu inventario.</value>
+  </data>
+  <data name="ItemRegistrationMoneyLimitReached" xml:space="preserve">
+    <value>Alcanzaste el límite máximo de zen del inventario.</value>
+  </data>
+  <data name="ItemRegistrationCompleted" xml:space="preserve">
+    <value>¡{0}/{0} items registrados! Recompensa recibida.</value>
+  </data>
+  <data name="ItemRegistrationTotal" xml:space="preserve">
+    <value>Total de items registrados hasta ahora: {0}.</value>
+  </data>
+  <data name="ItemRegistrationProgress" xml:space="preserve">
+    <value>{0}/{1} items registrados.</value>
+  </data>
+  <data name="ItemRegistrationNotAvailable" xml:space="preserve">
+    <value>El registro con este NPC todavía no está disponible.</value>
+  </data>
+  <data name="NpcHasNoQuests" xml:space="preserve">
+    <value>No tengo quests para ti.</value>
+  </data>
+  <data name="NpcQuestLevelTooLow" xml:space="preserve">
+    <value>No tengo nada para ti. Vuelve cuando seas más fuerte.</value>
+  </data>
+  <data name="NpcQuestsAllSolved" xml:space="preserve">
+    <value>No tengo nada para ti. Ya completaste todas mis quests.</value>
+  </data>
+  <data name="GuildMasterLevelTooLow" xml:space="preserve">
+    <value>Tu nivel debe ser al menos {0}</value>
+  </data>
+  <data name="AlreadyInGuild" xml:space="preserve">
+    <value>Ya perteneces a una guild</value>
+  </data>
+  <data name="CastleSiegeStartsInMinutes" xml:space="preserve">
+    <value>Castle Siege comienza en {0} minuto(s).</value>
+  </data>
+  <data name="CastleSiegeGuildRegistrationOpen" xml:space="preserve">
+    <value>El registro de guilds para Castle Siege está abierto.</value>
+  </data>
+  <data name="CastleSiegeMarkRegistrationOpen" xml:space="preserve">
+    <value>El registro de marcas para Castle Siege está abierto.</value>
+  </data>
+  <data name="CastleSiegePreparing" xml:space="preserve">
+    <value>Los preparativos de Castle Siege están en curso.</value>
+  </data>
+  <data name="CastleSiegeInProgress" xml:space="preserve">
+    <value>Castle Siege está en curso.</value>
+  </data>
 </root>

@@ -133,6 +133,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You already belong to a guild.
+        /// </summary>
+        public static string AlreadyInGuild {
+            get {
+                return ResourceManager.GetString("AlreadyInGuild", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The argument {0} was given an invalid type, it expects the value to be of the type {1}..
         /// </summary>
         public static string ArgumentInvalidType {
@@ -282,6 +291,51 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string CashShopVaultExtended {
             get {
                 return ResourceManager.GetString("CashShopVaultExtended", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege guild registration is open..
+        /// </summary>
+        public static string CastleSiegeGuildRegistrationOpen {
+            get {
+                return ResourceManager.GetString("CastleSiegeGuildRegistrationOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege is in progress..
+        /// </summary>
+        public static string CastleSiegeInProgress {
+            get {
+                return ResourceManager.GetString("CastleSiegeInProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege mark registration is open..
+        /// </summary>
+        public static string CastleSiegeMarkRegistrationOpen {
+            get {
+                return ResourceManager.GetString("CastleSiegeMarkRegistrationOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege preparations are in progress..
+        /// </summary>
+        public static string CastleSiegePreparing {
+            get {
+                return ResourceManager.GetString("CastleSiegePreparing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Castle Siege starts in {0} minute(s)..
+        /// </summary>
+        public static string CastleSiegeStartsInMinutes {
+            get {
+                return ResourceManager.GetString("CastleSiegeStartsInMinutes", resourceCulture);
             }
         }
         
@@ -1094,6 +1148,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Your level should be at least level {0}.
+        /// </summary>
+        public static string GuildMasterLevelTooLow {
+            get {
+                return ResourceManager.GetString("GuildMasterLevelTooLow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Guild {0} not found..
         /// </summary>
         public static string GuildNotFound {
@@ -1418,6 +1481,60 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Registered {0}/{0} items! Reward claimed..
+        /// </summary>
+        public static string ItemRegistrationCompleted {
+            get {
+                return ResourceManager.GetString("ItemRegistrationCompleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You don&apos;t have the required item in your inventory..
+        /// </summary>
+        public static string ItemRegistrationItemMissing {
+            get {
+                return ResourceManager.GetString("ItemRegistrationItemMissing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You have reached the maximum inventory money limit..
+        /// </summary>
+        public static string ItemRegistrationMoneyLimitReached {
+            get {
+                return ResourceManager.GetString("ItemRegistrationMoneyLimitReached", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Registration for this NPC is not yet available..
+        /// </summary>
+        public static string ItemRegistrationNotAvailable {
+            get {
+                return ResourceManager.GetString("ItemRegistrationNotAvailable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Registered {0}/{1} items..
+        /// </summary>
+        public static string ItemRegistrationProgress {
+            get {
+                return ResourceManager.GetString("ItemRegistrationProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Total items registered all-time: {0}..
+        /// </summary>
+        public static string ItemRegistrationTotal {
+            get {
+                return ResourceManager.GetString("ItemRegistrationTotal", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} item(s) wait for space in your inventory. They are put into it as soon as they fit:.
         /// </summary>
         public static string ItemsWaitForSpace {
@@ -1684,6 +1801,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string LevelTooLowToEnterMap {
             get {
                 return ResourceManager.GetString("LevelTooLowToEnterMap", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You need to be level {0} in order to warp..
+        /// </summary>
+        public static string LevelTooLowToWarp {
+            get {
+                return ResourceManager.GetString("LevelTooLowToWarp", resourceCulture);
             }
         }
         
@@ -2417,6 +2543,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You need {0} zen in order to warp..
+        /// </summary>
+        public static string NotEnoughMoneyToWarp {
+            get {
+                return ResourceManager.GetString("NotEnoughMoneyToWarp", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Not entered the game..
         /// </summary>
         public static string NotEnteredTheGame {
@@ -2444,6 +2579,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to I have no quests for you..
+        /// </summary>
+        public static string NpcHasNoQuests {
+            get {
+                return ResourceManager.GetString("NpcHasNoQuests", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Not a valid merchant NPC..
         /// </summary>
         public static string NpcIsNotMerchant {
@@ -2458,6 +2602,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string NpcNotFoundById {
             get {
                 return ResourceManager.GetString("NpcNotFoundById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I have nothing to do for you. Come back with more power..
+        /// </summary>
+        public static string NpcQuestLevelTooLow {
+            get {
+                return ResourceManager.GetString("NpcQuestLevelTooLow", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to I have nothing to do for you. You solved all my quests already..
+        /// </summary>
+        public static string NpcQuestsAllSolved {
+            get {
+                return ResourceManager.GetString("NpcQuestsAllSolved", resourceCulture);
             }
         }
         
@@ -3439,6 +3601,15 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string WarpOnlyForGameMasters {
             get {
                 return ResourceManager.GetString("WarpOnlyForGameMasters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The warp target is not initialized..
+        /// </summary>
+        public static string WarpTargetNotInitialized {
+            get {
+                return ResourceManager.GetString("WarpTargetNotInitialized", resourceCulture);
             }
         }
         
