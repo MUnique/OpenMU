@@ -8,6 +8,10 @@ using System.IO;
 using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.GameLogic.Gens;
+using MUnique.OpenMU.GameLogic.LuckyCoins;
+using MUnique.OpenMU.GameLogic.PlugIns.ItemRegistration;
+using MUnique.OpenMU.GameLogic.PlugIns.WanderingMerchants;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.InMemory;
 
@@ -158,6 +162,7 @@ public class BackupServiceTests
         var targetProvider = new InMemoryPersistenceContextProvider();
         await new BackupService(targetProvider, new InMemoryAdminUserRepository()).RestoreBackupAsync(backupStream).ConfigureAwait(false);
         var plugInId = typeof(MUnique.OpenMU.GameLogic.PlugIns.MossMerchant.MossMerchantPlugIn).GUID;
+        await AssertSamePlugInRegistryAsync(sourceProvider, targetProvider, plugInId).ConfigureAwait(false);
         var service = new PlugInDataService(targetProvider, PlugInDataSourceDiscovery.Discover());
 
         Assert.That(await service.GetOwnedRowsAsync(plugInId).ConfigureAwait(false), Is.Not.Empty);
@@ -168,7 +173,41 @@ public class BackupServiceTests
         using var verifyContext = targetProvider.CreateNewContext();
         var configuration = (await verifyContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
         Assert.That(configuration.Items.Any(item => item.Group == 13 && item.Number is >= 71 and <= 75), Is.False);
-        Assert.That(await verifyContext.GetAsync<PlugInDataOwnership>().ConfigureAwait(false), Is.Empty);
+        Assert.That(
+            (await verifyContext.GetAsync<PlugInDataOwnership>().ConfigureAwait(false)).Where(entry => entry.PlugInId == plugInId),
+            Is.Empty);
+        Assert.That(
+            (await verifyContext.GetAsync<PlugInDataInstallation>().ConfigureAwait(false)).Where(entry => entry.PlugInId == plugInId),
+            Is.Empty);
+    }
+
+    /// <summary>
+    /// Tests that the installation and ownership registry rows of the second migration phase survive a backup restore.
+    /// </summary>
+    [Test]
+    public async Task PhaseTwoPlugInRegistrySurvivesRestoreAsync()
+    {
+        var sourceProvider = new InMemoryPersistenceContextProvider();
+        await new VersionSeasonSix.DataInitialization(sourceProvider, new NullLoggerFactory())
+            .CreateInitialDataAsync(1, false).ConfigureAwait(false);
+        using var backupStream = new MemoryStream();
+        await new BackupService(sourceProvider, new InMemoryAdminUserRepository()).CreateBackupAsync(backupStream).ConfigureAwait(false);
+
+        backupStream.Position = 0;
+        var targetProvider = new InMemoryPersistenceContextProvider();
+        await new BackupService(targetProvider, new InMemoryAdminUserRepository()).RestoreBackupAsync(backupStream).ConfigureAwait(false);
+
+        Guid[] plugInIds =
+        [
+            typeof(LuckyCoinFeaturePlugIn).GUID,
+            typeof(ItemRegistrationFeaturePlugIn).GUID,
+            typeof(WanderingMerchantsPlugIn).GUID,
+            typeof(GensFeaturePlugIn).GUID,
+        ];
+        foreach (var plugInId in plugInIds)
+        {
+            await AssertSamePlugInRegistryAsync(sourceProvider, targetProvider, plugInId).ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -219,6 +258,39 @@ public class BackupServiceTests
     }
 
     private static Guid GetId(object obj) => ((IIdentifiable)obj).Id;
+
+    private static async Task AssertSamePlugInRegistryAsync(
+        IPersistenceContextProvider source,
+        IPersistenceContextProvider target,
+        Guid plugInId)
+    {
+        using var sourceContext = source.CreateNewContext();
+        using var targetContext = target.CreateNewContext();
+        var sourceInstallations = (await sourceContext.GetAsync<PlugInDataInstallation>().ConfigureAwait(false))
+            .Where(entry => entry.PlugInId == plugInId)
+            .Select(entry => (entry.PlugInId, entry.DataVersion, entry.Name))
+            .ToList();
+        var targetInstallations = (await targetContext.GetAsync<PlugInDataInstallation>().ConfigureAwait(false))
+            .Where(entry => entry.PlugInId == plugInId)
+            .Select(entry => (entry.PlugInId, entry.DataVersion, entry.Name))
+            .ToList();
+        var sourceOwnership = (await sourceContext.GetAsync<PlugInDataOwnership>().ConfigureAwait(false))
+            .Where(entry => entry.PlugInId == plugInId)
+            .Select(entry => (entry.PlugInId, entry.LogicalKey, entry.EntityType, entry.EntityId, entry.CreationSequence, entry.IsAdopted))
+            .ToList();
+        var targetOwnership = (await targetContext.GetAsync<PlugInDataOwnership>().ConfigureAwait(false))
+            .Where(entry => entry.PlugInId == plugInId)
+            .Select(entry => (entry.PlugInId, entry.LogicalKey, entry.EntityType, entry.EntityId, entry.CreationSequence, entry.IsAdopted))
+            .ToList();
+
+        Assert.That(sourceInstallations, Has.Count.EqualTo(1), $"The source database has no installation of plug-in {plugInId}.");
+        Assert.That(sourceOwnership, Is.Not.Empty, $"The source database has no owned rows of plug-in {plugInId}.");
+        Assert.Multiple(() =>
+        {
+            Assert.That(targetInstallations, Is.EquivalentTo(sourceInstallations), $"The installation of plug-in {plugInId} was not restored.");
+            Assert.That(targetOwnership, Is.EquivalentTo(sourceOwnership), $"The ownership rows of plug-in {plugInId} were not restored.");
+        });
+    }
 
     private static async Task AssertSameCountAsync<T>(IPersistenceContextProvider source, IPersistenceContextProvider target)
         where T : class

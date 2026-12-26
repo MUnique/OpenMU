@@ -5821,6 +5821,24 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Item registration.
+        /// </summary>
+        public static string ItemRegistrationFeaturePlugIn_Name {
+            get {
+                return ResourceManager.GetString("ItemRegistrationFeaturePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Players can register items at item registration NPCs such as the Golden Archer. The registration rules and rewards are configured here..
+        /// </summary>
+        public static string ItemRegistrationFeaturePlugIn_Description {
+            get {
+                return ResourceManager.GetString("ItemRegistrationFeaturePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Limits the maximum number of parallel connections from the same IP address..
         /// </summary>
         public static string MaximumConnectionsPerIpPlugIn_Description {
