@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Persistence;
 
 using System.Threading;
 using Microsoft.Extensions.Logging;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
@@ -117,6 +118,47 @@ internal sealed class PlugInDataCleanup(
             || (item.StorePriceItemDefinition is { } priceDefinition && definitionIds.Contains(GetId(priceDefinition)));
     }
 
+    private static HashSet<Guid> GetOwnedIds<T>(IEnumerable<(PlugInDataOwnership Entry, object Entity)> resolvedRows)
+        where T : class
+    {
+        return resolvedRows
+            .Select(row => row.Entity)
+            .OfType<T>()
+            .Select(GetId)
+            .Where(id => id != Guid.Empty)
+            .ToHashSet();
+    }
+
+    private static async ValueTask<int> CountPlayerItemsReferencingAsync(
+        IContext context,
+        GameConfiguration configuration,
+        IReadOnlySet<Guid> ownedDefinitionIds,
+        CancellationToken cancellationToken)
+    {
+        var configurationItemIds = ConfigurationGraphReferences.Collect<Item>(configuration)
+            .Select(GetId)
+            .Where(id => id != Guid.Empty)
+            .ToHashSet();
+        var playerItems = (await context.GetAsync<Item>(cancellationToken).ConfigureAwait(false))
+            .Where(item => !configurationItemIds.Contains(GetId(item)))
+            .Where(item => ReferencesDefinition(item, ownedDefinitionIds))
+            .ToList();
+        return playerItems.Count;
+    }
+
+    private static async ValueTask<int> CountPlayerAttributeReferencesAsync(
+        IContext context,
+        IReadOnlySet<Guid> ownedDefinitionIds,
+        CancellationToken cancellationToken)
+    {
+        // StatAttribute and AccountAttributeGrant rows exist only in account and character data, so no configuration rows need to be excluded.
+        var statAttributes = (await context.GetAsync<StatAttribute>(cancellationToken).ConfigureAwait(false))
+            .Count(attribute => attribute.Definition is { } definition && ownedDefinitionIds.Contains(GetId(definition)));
+        var attributeGrants = (await context.GetAsync<AccountAttributeGrant>(cancellationToken).ConfigureAwait(false))
+            .Count(grant => grant.Attribute is { } attribute && ownedDefinitionIds.Contains(GetId(attribute)));
+        return statAttributes + attributeGrants;
+    }
+
     private static async ValueTask DeleteEntityAsync(IContext context, object entity)
     {
         var method = typeof(IContext)
@@ -215,29 +257,23 @@ internal sealed class PlugInDataCleanup(
         IEnumerable<(PlugInDataOwnership Entry, object Entity)> resolvedRows,
         CancellationToken cancellationToken)
     {
-        var ownedDefinitionIds = resolvedRows
-            .Select(row => row.Entity)
-            .OfType<ItemDefinition>()
-            .Select(GetId)
-            .Where(id => id != Guid.Empty)
-            .ToHashSet();
-        if (ownedDefinitionIds.Count == 0)
+        var rows = resolvedRows.ToList();
+        var referencingRowCount = 0;
+        var ownedItemDefinitionIds = GetOwnedIds<ItemDefinition>(rows);
+        if (ownedItemDefinitionIds.Count > 0)
         {
-            return;
+            referencingRowCount += await CountPlayerItemsReferencingAsync(context, configuration, ownedItemDefinitionIds, cancellationToken).ConfigureAwait(false);
         }
 
-        var configurationItemIds = ConfigurationGraphReferences.Collect<Item>(configuration)
-            .Select(GetId)
-            .Where(id => id != Guid.Empty)
-            .ToHashSet();
-        var playerItems = (await context.GetAsync<Item>(cancellationToken).ConfigureAwait(false))
-            .Where(item => !configurationItemIds.Contains(GetId(item)))
-            .Where(item => ReferencesDefinition(item, ownedDefinitionIds))
-            .ToList();
-        if (playerItems.Count > 0)
+        var ownedAttributeDefinitionIds = GetOwnedIds<AttributeDefinition>(rows);
+        if (ownedAttributeDefinitionIds.Count > 0)
         {
-            var plugInId = resolvedRows.First().Entry.PlugInId;
-            throw new PlugInDataInUseException(plugInId, playerItems.Count);
+            referencingRowCount += await CountPlayerAttributeReferencesAsync(context, ownedAttributeDefinitionIds, cancellationToken).ConfigureAwait(false);
+        }
+
+        if (referencingRowCount > 0)
+        {
+            throw new PlugInDataInUseException(rows.First().Entry.PlugInId, referencingRowCount);
         }
     }
 }

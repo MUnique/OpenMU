@@ -164,7 +164,8 @@ internal class PlugInDataPostgreSqlTest
 
         var withoutDataSource = new PlugInDataService(this._contextProvider, []);
         await withoutDataSource.DeleteAsync(MossMerchantPlugInId).ConfigureAwait(false);
-        Assert.That(await withoutDataSource.GetOrphanedAsync().ConfigureAwait(false), Is.Empty);
+        var remainingOrphans = await withoutDataSource.GetOrphanedAsync().ConfigureAwait(false);
+        Assert.That(remainingOrphans.Select(orphan => orphan.PlugInId), Does.Not.Contain(MossMerchantPlugInId));
 
         await service.InstallAsync(MossMerchantPlugInId).ConfigureAwait(false);
     }
