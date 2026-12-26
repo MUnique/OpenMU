@@ -147,9 +147,6 @@
   <data name="TypeDoesNotSupportCloning" xml:space="preserve">
     <value>Der Typ '{0}' unterstützt kein Klonen.</value>
   </data>
-  <data name="FailedToClone" xml:space="preserve">
-    <value>'{0}' konnte nicht geklont werden.</value>
-  </data>
   <data name="ErrorDuplicating" xml:space="preserve">
     <value>Fehler beim Duplizieren von '{0}': {1}</value>
   </data>
@@ -1253,9 +1250,6 @@
   </data>
   <data name="DeletedSuccessfully" xml:space="preserve">
     <value>'{0}' wurde erfolgreich gelöscht.</value>
-  </data>
-  <data name="InvalidCloneMethod" xml:space="preserve">
-    <value>Der Typ '{0}' muss eine Clone-Methode haben, die '{1}' entgegennimmt und '{0}' zurückgibt.</value>
   </data>
   <data name="LogReadError" xml:space="preserve">
     <value>Fehler beim Lesen der Logdatei: {0}</value>
