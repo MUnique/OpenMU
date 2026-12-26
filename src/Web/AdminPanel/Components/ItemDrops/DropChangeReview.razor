@@ -1,0 +1,38 @@
+@using MUnique.OpenMU.DataModel.Configuration
+@using MUnique.OpenMU.Web.AdminPanel.Operations.Drops
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<p>@Resources.DropChangeReviewDescription</p>
+<div class="drop-change-review mb-3">
+    @foreach (var (group, usage, isDeleted) in this.Changes)
+    {
+        <div @key="group" class="border rounded p-2 mb-2">
+            <div class="fw-semibold">@group.Description.ToString() <span class="text-muted fw-normal">(@ChanceFormat.ToPercent(group.Chance))</span>
+                @if (isDeleted)
+                {
+                    <span class="badge text-bg-danger">@Resources.DropGroupIsDeleted</span>
+                }
+            </div>
+            <DropGroupImpact Usage="@usage" />
+        </div>
+    }
+</div>
+<div class="d-flex justify-content-end gap-2">
+    <button type="button" class="btn btn-secondary" @onclick="@(() => this.Modal.CloseAsync(ModalResult.Ok(false)))">@Resources.Cancel</button>
+    <button type="button" class="btn btn-primary" @onclick="@(() => this.Modal.CloseAsync(ModalResult.Ok(true)))">@Resources.SaveChanges</button>
+</div>
+
+@code {
+    /// <summary>
+    /// Gets or sets the modal instance.
+    /// </summary>
+    [Parameter]
+    public ModalInstance Modal { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the changed or deleted drop groups and what they affect.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public IReadOnlyList<(DropItemGroup Group, DropGroupUsage Usage, bool IsDeleted)> Changes { get; set; } = [];
+}

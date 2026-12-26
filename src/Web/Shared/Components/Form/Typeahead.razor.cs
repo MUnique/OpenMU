@@ -48,6 +48,12 @@ public partial class Typeahead<TItem, TValue> : ComponentBase, IDisposable
     public string Placeholder { get; set; } = string.Empty;
 
     /// <summary>
+    /// Gets or sets a value indicating whether the compact size variant should be used.
+    /// </summary>
+    [Parameter]
+    public bool Small { get; set; }
+
+    /// <summary>
     /// Gets or sets the search method.
     /// </summary>
     [Parameter]
@@ -120,6 +126,12 @@ public partial class Typeahead<TItem, TValue> : ComponentBase, IDisposable
     public bool ShowDropDownOnFocus { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether the search text should be cleared when the field receives focus.
+    /// </summary>
+    [Parameter]
+    public bool ClearSearchOnFocus { get; set; }
+
+    /// <summary>
     /// Gets or sets the maximum number of suggestions.
     /// </summary>
     [Parameter]
@@ -154,7 +166,7 @@ public partial class Typeahead<TItem, TValue> : ComponentBase, IDisposable
     {
         if (disposing)
         {
-#pragma warning disable VSTHRD103
+#pragma warning disable VSTHRD103 // Dispose(bool) is synchronous, so CancelAsync can't be awaited here.
             this._searchCts?.Cancel();
 #pragma warning restore VSTHRD103
             this._searchCts?.Dispose();
@@ -226,6 +238,12 @@ public partial class Typeahead<TItem, TValue> : ComponentBase, IDisposable
         if (this.ShowDropDownOnFocus)
         {
             this._searchDebouncer.Cancel();
+
+            if (this.ClearSearchOnFocus)
+            {
+                this._searchText = string.Empty;
+            }
+
             await this.PerformSearchAsync().ConfigureAwait(false);
         }
     }
@@ -249,12 +267,10 @@ public partial class Typeahead<TItem, TValue> : ComponentBase, IDisposable
 
     private async Task PerformSearchAsync()
     {
-        if (this._searchCts != null)
+        if (this._searchCts is { } previousCts)
         {
-#pragma warning disable VSTHRD103
-            this._searchCts.Cancel();
-#pragma warning restore VSTHRD103
-            this._searchCts.Dispose();
+            await previousCts.CancelAsync().ConfigureAwait(true);
+            previousCts.Dispose();
         }
 
         var cts = new CancellationTokenSource();
@@ -274,7 +290,8 @@ public partial class Typeahead<TItem, TValue> : ComponentBase, IDisposable
                 IEnumerable<TItem> filteredResults = results ?? Enumerable.Empty<TItem>();
                 if (this.IsMultiple && this.Values != null)
                 {
-                    filteredResults = filteredResults.Where(s => !this.Values.Contains(this.ValueSelector != null ? this.ValueSelector(s!) : (TValue)(object)s!));
+                    filteredResults = filteredResults.Where(s => !this.Values.Contains(
+                        this.ValueSelector != null ? this.ValueSelector(s!) : (TValue)(object)s!));
                 }
 
                 this._suggestions = filteredResults.Take(this.MaximumSuggestions).ToList();
@@ -282,7 +299,6 @@ public partial class Typeahead<TItem, TValue> : ComponentBase, IDisposable
         }
         catch (TaskCanceledException)
         {
-            // Ignore
         }
         finally
         {

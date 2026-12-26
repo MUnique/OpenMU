@@ -9,8 +9,8 @@ description: Command line parameters, environment variables and their priority.
 
 :::tip[Most of this is not needed]
 Except for `-demo` and `-adminpanel`, most of these settings can be changed more
-conveniently in the admin panel at **Configuration → System** — see
-[System configuration](../admin-panel/game-configuration.md#system). Start
+conveniently in the admin panel at **General and system → System Configuration**
+— see [System configuration](../admin-panel/game-configuration.md#system). Start
 parameters and environment variables are meant for special cases and experienced
 users.
 :::
@@ -23,6 +23,7 @@ users.
 | `-reinit` | Recreates and reinitializes the database. Has no effect when `-demo` is used. |
 | `-version:[season6\|0.75\|0.95d]` | Defines the version of the game client. Only has an effect with `-reinit` or `-demo` and affects the initial data creation. Default: `season6` |
 | `-demo` | Instead of an external database, in-memory repositories are used and the data is initialized at each start. Only for testing, not for production — player progress is **not saved**. |
+| `-portOffset:[number]` | Only with `-demo`: adds the number to the network ports of all connect, game and chat servers, e.g. `-portOffset:100` moves the connect server from 44405 to 44505, also when the demo data is created again on the setup page. A backup or snapshot which is restored on the setup page keeps its ports, because a backup of a demo with an offset already contains the moved ports. This allows a demo server to run beside another instance on the same machine. With a database, change the ports in the admin panel instead. The admin panel's own address is set with `ASPNETCORE_URLS` or `--urls`. Default: `0` |
 | `-deamon` | Deactivates handling of console inputs |
 | `-adminpanel:[enabled\|disabled]` | Defines whether the admin panel is available. If disabled, `-autostart` is applied automatically. Default: `enabled` |
 
@@ -92,7 +93,9 @@ Logging can be configured in the `appsettings.json` file. By default, not a lot 
 configured. To extend the configuration, have a look at the
 [Serilog documentation](https://github.com/serilog/serilog-settings-configuration).
 The server makes good use of scopes, so you can configure it to log only the
-actions of certain players, for example.
+actions of certain players, for example. In the all-in-one deployment, the admin
+panel can edit the logging configuration, too — see
+[Logs and monitoring](../admin-panel/logs-and-monitoring.md#configuring-what-is-logged).
 
 ## Settings priority
 
@@ -100,7 +103,7 @@ The same option can be set in different ways, so there is a clear priority:
 
 1. Start parameters
 2. Environment variables
-3. Settings in the admin panel (**Configuration → System**)
+3. Settings in the admin panel (**General and system → System Configuration**)
 
 The idea is that start parameters and environment variables should only be used
 in special cases by experienced users.

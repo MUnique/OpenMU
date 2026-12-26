@@ -1,0 +1,71 @@
+@page "/agent-connections"
+
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+@using MUnique.OpenMU.Web.AdminPanel.Services
+
+<PageTitle>OpenMU: @AgentConnectionResources.Connections</PageTitle>
+<Breadcrumb IsFirstFromRoot="true" Caption="@AgentConnectionResources.Connections" />
+<h1>@AgentConnectionResources.Connections</h1>
+
+<p class="text-muted">@AgentConnectionResources.ConnectionsDescription</p>
+
+@if (this.IsLoading)
+{
+    <p>@Resources.Loading</p>
+}
+else
+{
+    <table class="table table-striped table-hover">
+        <thead>
+        <tr>
+            <th>@AgentConnectionResources.Client</th>
+            @if (this._showsAllUsers)
+            {
+                <th>@AgentConnectionResources.User</th>
+            }
+            <th>@AgentConnectionResources.Role</th>
+            <th>@AgentConnectionResources.ToolGroups</th>
+            <th>@AgentConnectionResources.ConnectedAt</th>
+            <th>@AgentConnectionResources.ExpiresAt</th>
+            <th>@Resources.Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var connection in this.Connections)
+        {
+            <tr>
+                <td>
+                    @connection.ClientName
+                    <div class="small text-secondary text-break">@connection.ClientId</div>
+                </td>
+                @if (this._showsAllUsers)
+                {
+                    <td>@(this.UserNames.TryGetValue(connection.UserId, out var userName) ? userName : connection.UserId.ToString())</td>
+                }
+                <td>@RoleCaption.Get(connection.Role)</td>
+                <td>
+                    @if (string.IsNullOrWhiteSpace(connection.AllowedToolGroups))
+                    {
+                        @AgentConnectionResources.AllTools
+                    }
+                    else
+                    {
+                        <code>@connection.AllowedToolGroups</code>
+                    }
+                </td>
+                <td>@connection.CreatedAt?.ToLocalTime().ToString("g")</td>
+                <td>@connection.ExpiresAt?.ToLocalTime().ToString("d")</td>
+                <td>
+                    <button type="button" class="btn btn-sm btn-danger" @onclick="@(() => this.OnRevokeAsync(connection))">@AgentConnectionResources.Revoke</button>
+                </td>
+            </tr>
+        }
+        @if (this.Connections.Count == 0)
+        {
+            <tr>
+                <td colspan="7" class="text-muted">@AgentConnectionResources.NoConnections</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

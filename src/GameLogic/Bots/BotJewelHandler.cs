@@ -25,24 +25,25 @@ using MUnique.OpenMU.GameLogic.PlayerActions.Items;
 internal static class BotJewelHandler
 {
     /// <summary>
-    /// The jewels a bot has a use for: it upgrades its own gear with them (see the policy above).
-    /// Everything else - Chaos, Creation, Guardian, Gemstone, Harmony, the refine stones - is only
-    /// spendable by trading or crafting, which a bot does neither of.
+    /// The jewels a bot has a use for: it upgrades its own gear with Bless, Soul and Life (see the policy
+    /// above), and spends Chaos together with Bless and Soul on the +10 ... +15 mixes at the chaos machine
+    /// (see <see cref="BotChaosMachineHandler"/>). Everything else - Creation, Guardian, Gemstone, Harmony,
+    /// the refine stones - is only spendable by trading or by other craftings, which a bot does not do.
     /// </summary>
     internal static readonly ItemIdentifier[] UsableJewels =
     [
         ItemConstants.JewelOfBless,
         ItemConstants.JewelOfSoul,
         ItemConstants.JewelOfLife,
+        ItemConstants.JewelOfChaos,
     ];
 
     /// <summary>
-    /// Jewels a bot may still be carrying from before but can never spend: it neither trades nor crafts.
+    /// Jewels a bot may still be carrying from before but can never spend (see <see cref="UsableJewels"/>).
     /// They are not picked up anymore, so this is about clearing out what is already in the backpack.
     /// </summary>
     internal static readonly ItemIdentifier[] UnusableJewels =
     [
-        ItemConstants.JewelOfChaos,
         ItemConstants.JewelOfCreation,
         ItemConstants.JewelOfGuardian,
         ItemConstants.Gemstone,
@@ -186,7 +187,7 @@ internal static class BotJewelHandler
         // 1. Bless - free progress: push the weakest equipped piece towards +6.
         if (blessLeft > 0
             && blessStock.Count > 0
-            && equipped.Where(i => i.CanLevelBeUpgraded() && i.Level <= BlessMaxTargetLevel)
+            && equipped.Where(i => i.CanLevelBeUpgraded() && i.Level <= BlessMaxTargetLevel && StaysWearable(player, i))
                 .OrderBy(i => i.Level)
                 .FirstOrDefault() is { } blessTarget)
         {
@@ -199,7 +200,8 @@ internal static class BotJewelHandler
             && soulStock.Count >= MinSoulStock
             && equipped.Where(i => i.CanLevelBeUpgraded()
                                    && i.Level >= SoulMinTargetLevel
-                                   && i.Level <= (HasLuck(i) ? SoulMaxTargetLevelLucky : SoulMaxTargetLevelPlain))
+                                   && i.Level <= (HasLuck(i) ? SoulMaxTargetLevelLucky : SoulMaxTargetLevelPlain)
+                                   && StaysWearable(player, i))
                 .OrderByDescending(HasLuck)
                 .ThenBy(i => i.Level)
                 .FirstOrDefault() is { } soulTarget)
@@ -209,10 +211,15 @@ internal static class BotJewelHandler
 
         // 3. Life - sparingly: at most one per trip, only on gear that is already +6 or better. Whether
         // the item can actually carry the option is the consume handler's call; a rejected consume
-        // keeps the jewel.
+        // keeps the jewel. A maxed option is skipped here, though: the piece would come off for
+        // nothing on every trip - and a bot which reset below the level requirement of its granted
+        // wings could not put them on again, so they ended up for sale.
         if (lifeLeft > 0
             && lifeStock.Count >= MinLifeStock
-            && equipped.Where(i => i.IsWearable() && i.Level >= LifeMinTargetLevel)
+            && equipped.Where(i => i.IsWearable()
+                                   && i.Level >= LifeMinTargetLevel
+                                   && CanOptionGrow(i)
+                                   && BotGearPlanner.MeetsRequirementsOnBaseStats(player, i))
                 .OrderByDescending(i => i.Level)
                 .FirstOrDefault() is { } lifeTarget)
         {
@@ -236,7 +243,6 @@ internal static class BotJewelHandler
             return false;
         }
 
-        var limit = GetStockLimit(player);
         var counts = new Dictionary<ItemIdentifier, int>();
         foreach (var item in inventory.Items)
         {
@@ -258,7 +264,7 @@ internal static class BotJewelHandler
             }
 
             var count = counts.GetValueOrDefault(identifier) + 1;
-            if (count > limit)
+            if (count > GetStockLimit(player, identifier))
             {
                 return true;
             }
@@ -295,7 +301,7 @@ internal static class BotJewelHandler
 
         var identifier = new ItemIdentifier(definition.Number, definition.Group);
         return UsableJewels.Contains(identifier)
-               && CountInStock(player, identifier) < GetStockLimit(player);
+               && CountInStock(player, identifier) < GetStockLimit(player, identifier);
     }
 
     /// <summary>
@@ -308,6 +314,20 @@ internal static class BotJewelHandler
            ?? DefaultJewelStockPerKind;
 
     /// <summary>
+    /// Gets the number of jewels of the given kind a bot keeps: the configured stock, except for the
+    /// Jewel of Chaos, which only a bot with a worn lucky piece it can still mix (see
+    /// <see cref="BotChaosMachineHandler"/>) has a use for - for all the others it is a blocked
+    /// backpack slot.
+    /// </summary>
+    /// <param name="player">The bot player.</param>
+    /// <param name="identifier">The jewel kind.</param>
+    /// <returns>The stock limit of that kind.</returns>
+    internal static int GetStockLimit(Player player, ItemIdentifier identifier)
+        => identifier == ItemConstants.JewelOfChaos && !BotChaosMachineHandler.HasMixablePiece(player)
+            ? 0
+            : GetStockLimit(player);
+
+    /// <summary>
     /// Counts how many jewels of the given kind the bot carries.
     /// </summary>
     /// <param name="player">The bot player.</param>
@@ -315,6 +335,16 @@ internal static class BotJewelHandler
     /// <returns>The number of jewels of that kind in the inventory.</returns>
     internal static int CountInStock(Player player, ItemIdentifier identifier)
         => player.Inventory?.Items.Count(i => IsJewel(i, identifier)) ?? 0;
+
+    /// <summary>
+    /// Whether the item carries the luck option.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns><c>True</c>, if the item has luck.</returns>
+    internal static bool HasLuck(Item item)
+    {
+        return item.ItemOptions.Any(o => o.ItemOption?.OptionType == ItemOptionTypes.Luck);
+    }
 
     /// <summary>
     /// Applies one jewel to one equipped item the way a player does it: take the piece off into a free
@@ -355,6 +385,12 @@ internal static class BotJewelHandler
             await MoveAction.MoveItemAsync(player, freeSlot, Storages.Inventory, equipSlot, Storages.Inventory).ConfigureAwait(false);
         }
 
+        if (inventory.GetItem(equipSlot) != target)
+        {
+            // The planner only picks pieces the bot can wear, so this points to a gap in its checks.
+            player.Logger.LogWarning("Bot '{Name}' could not put '{Item}' on again after using '{Jewel}'.", player.Name, target, jewel.Definition?.Name);
+        }
+
         var consumed = inventory.GetItem(jewelSlot) != jewel;
         if (consumed)
         {
@@ -376,8 +412,25 @@ internal static class BotJewelHandler
                && identifier == new ItemIdentifier(definition.Number, definition.Group);
     }
 
-    private static bool HasLuck(Item item)
+    /// <summary>
+    /// Whether the bot could still wear the piece one level up - it takes the piece off for the jewel and
+    /// has to put it back on; a piece it can't wear anymore ends up sold as junk.
+    /// </summary>
+    private static bool StaysWearable(Player player, Item item)
+        => BotGearPlanner.MeetsRequirementsOnBaseStats(player, BotGearPlanner.UpgradedCopy(item));
+
+    /// <summary>
+    /// Whether a Jewel of Life could still raise the option of the piece - the same check as the
+    /// consume handler (<c>ItemUpgradeConsumeHandlerPlugIn</c>). A piece without the option yet counts
+    /// as able to take one; that stays the consume handler's call.
+    /// </summary>
+    private static bool CanOptionGrow(Item item)
     {
-        return item.ItemOptions.Any(o => o.ItemOption?.OptionType == ItemOptionTypes.Luck);
+        if (item.ItemOptions.FirstOrDefault(o => o.ItemOption?.OptionType == ItemOptionTypes.Option) is not { } link)
+        {
+            return true;
+        }
+
+        return link.ItemOption?.LevelDependentOptions.Any(o => o.Level > link.Level && o.RequiredItemLevel <= item.Level) ?? false;
     }
 }

@@ -13,16 +13,6 @@ using MUnique.OpenMU.GameLogic.Views.Inventory;
 /// </summary>
 public class SellItemToNpcAction
 {
-    private readonly ItemPriceCalculator _itemPriceCalculator;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="SellItemToNpcAction"/> class.
-    /// </summary>
-    public SellItemToNpcAction()
-    {
-        this._itemPriceCalculator = new ItemPriceCalculator(); // TODO: DI? Calculator into gameContext?
-    }
-
     /// <summary>
     /// Sells the item of the specified slot to the npc merchant.
     /// </summary>
@@ -47,7 +37,7 @@ public class SellItemToNpcAction
             return false;
         }
 
-        if (item.Definition is { IsSellableToNpc: false })
+        if (!CanBeSold(item))
         {
             player.Logger.LogWarning(
                 "Player {0} tried to sell {1} to an npc, which its item definition doesn't allow. The client item data may differ from the server.",
@@ -67,9 +57,31 @@ public class SellItemToNpcAction
         return await this.SellItemAsync(player, item).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Determines whether the item can be sold to an NPC by its item definition. A time-limited item can only be
+    /// sold once it expired, and then also if its definition allows it only for expired items, like the items
+    /// rented in the cash shop.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns><c>true</c>, if the item can be sold; otherwise, <c>false</c>.</returns>
+    private static bool CanBeSold(Item item)
+    {
+        if (item.Definition is not { } definition)
+        {
+            return true;
+        }
+
+        if (item.IsTimeLimited())
+        {
+            return item.IsExpired(DateTime.UtcNow) && (definition.IsSellableWhenExpired || definition.IsSellableToNpc);
+        }
+
+        return definition.IsSellableToNpc;
+    }
+
     private async ValueTask<bool> SellItemAsync(Player player, Item item)
     {
-        var sellingPrice = (int)this._itemPriceCalculator.CalculateSellingPrice(item, item.Durability());
+        var sellingPrice = (int)new ItemPriceCalculator(player.GameContext.Configuration).CalculateSellingPrice(item, item.Durability());
         player.Logger.LogDebug("Calculated selling price {0} for item {1}", sellingPrice, item);
         if (!player.TryAddMoney(sellingPrice))
         {

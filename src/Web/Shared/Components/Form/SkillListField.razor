@@ -30,7 +30,7 @@
             <tfoot>
                 <tr>
                     <td colspan="2" class="border-bottom-0">
-                        <button type="button" class="btn btn-primary" @onclick="@this.OnAddRegularSkillClickAsync">@Resources.AddSkill</button>
+                        <button type="button" class="btn btn-primary" @onclick="@this.OnAddRegularSkillClickAsync"><span class="oi oi-plus" aria-hidden="true"></span> @Resources.AddSkill</button>
                     </td>
                 </tr>
             </tfoot>
@@ -55,7 +55,7 @@
                 @foreach (var column in this.MasterSkillTree)
                 {
                     <div class="master-skill-root">
-                        <div class="master-skill-root-header">@column.Root.Name</div>
+                        <div class="master-skill-root-header">@column.Root.Name.ToString()</div>
                         @foreach (var row in column.Ranks)
                         {
                             <div class="master-skill-rank">

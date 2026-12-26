@@ -35,6 +35,7 @@ internal class NonCachingRepositoryProvider : RepositoryProvider
         this.RegisterRepository(new GameConfigurationRepository(this._parent ?? this, this.LoggerFactory, this.ChangeListener));
 
         this.RegisterRepository(new AccountRepository(this._parent ?? this, this.LoggerFactory)); // never cache accounts, so we pass this
+        this.RegisterRepository(new InboxEntryRepository(this._parent ?? this, this.LoggerFactory)); // never cache the entries, so we pass this
         this.RegisterRepository(new LetterBodyRepository(this._parent ?? this, this.LoggerFactory)); // never cache letters, so we pass this
 
         this.RegisterMissingRepositoriesAsGeneric();
@@ -46,11 +47,18 @@ internal class NonCachingRepositoryProvider : RepositoryProvider
     /// </summary>
     protected void RegisterMissingRepositoriesAsGeneric()
     {
-        var registeredTypes = this.Repositories.Keys.ToList();
         var modelTypes = EntityDataContext.CompleteModel.GetEntityTypes().Select(e => e.ClrType);
-        var missingTypes = modelTypes.Where(t => t.BaseType is not null && !registeredTypes.Contains(t.BaseType));
-        foreach (var type in missingTypes)
+        foreach (var type in modelTypes)
         {
+            // Checked against the current registrations instead of a snapshot of them,
+            // because the registration of a previous type may already cover this one.
+            if (type.BaseType is null
+                || this.Repositories.ContainsKey(type)
+                || this.Repositories.ContainsKey(type.BaseType))
+            {
+                continue;
+            }
+
             var repository = this.CreateGenericRepository(type, this._parent ?? this);
             this.RegisterRepository(type, repository);
         }

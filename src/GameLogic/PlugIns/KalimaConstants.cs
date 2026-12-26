@@ -64,6 +64,18 @@ public static class KalimaConstants
     /// </returns>
     public static bool IsSymbolOfKundun(this Item item)
     {
-        return item.Definition is { Group: SymbolOfKundunGroup, Number: SymbolOfKundunNumber };
+        return item.Definition.IsSymbolOfKundun();
+    }
+
+    /// <summary>
+    /// Determines whether the specified item is a symbol of kundun.
+    /// </summary>
+    /// <param name="itemDefinition">The item definition.</param>
+    /// <returns>
+    ///   <c>true</c> if the specified item is a symbol of kundun; otherwise, <c>false</c>.
+    /// </returns>
+    public static bool IsSymbolOfKundun(this ItemDefinition? itemDefinition)
+    {
+        return itemDefinition is { Group: SymbolOfKundunGroup, Number: SymbolOfKundunNumber };
     }
 }

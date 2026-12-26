@@ -13,7 +13,6 @@ using MUnique.OpenMU.Annotations;
 /// <summary>
 /// A generator for the plain and simple objects for the persistence project.
 /// </summary>
-[Generator]
 public class BasicModelGenerator : IIncrementalGenerator, IUnboundSourceGenerator
 {
     /// <summary>
@@ -89,6 +88,12 @@ public partial class {className} : {fullName}, IIdentifiable, IConvertibleTo<{cl
         var baseObject = obj as IIdentifiable;
         if (baseObject != null)
         {{
+            if (baseObject.Id == Guid.Empty && this.Id == Guid.Empty)
+            {{
+                // Objects without an id yet (e.g. new ones which are not saved) are only equal to themselves.
+                return ReferenceEquals(this, baseObject);
+            }}
+
             return baseObject.Id == this.Id;
         }}
 

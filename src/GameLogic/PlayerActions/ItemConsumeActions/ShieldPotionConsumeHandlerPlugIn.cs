@@ -8,6 +8,7 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
 
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.Views.Character;
 
 /// <summary>
 /// Consume handler for shield potions, which recover the <see cref="Stats.CurrentShield"/>.
@@ -26,30 +27,38 @@ public abstract class ShieldPotionConsumeHandlerPlugIn : RecoverConsumeHandlerPl
     protected abstract double RecoverPercentage { get; }
 
     /// <inheritdoc />
+    public override async ValueTask<bool> ConsumeItemAsync(Player player, Item item, Item? targetItem, FruitUsage fruitUsage)
+    {
+        if (!await base.ConsumeItemAsync(player, item, targetItem, fruitUsage).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        await player.ForEachWorldObserverAsync<IShowEffectPlugIn>(
+            observer => observer.ShowEffectAsync(player, IShowEffectPlugIn.EffectType.ShieldPotion),
+            true).ConfigureAwait(false);
+        return true;
+    }
+
+    /// <inheritdoc />
     public sealed override object CreateDefaultConfig()
     {
         return new RecoverConsumeHandlerConfiguration
         {
             TotalRecoverPercentage = this.RecoverPercentage,
-            RecoverDelayReductionByPotionLevel = 1.0 / 16.0,
-            RecoverPercentageIncreaseByPotionLevel = 1,
+            RecoverPercentageIncreaseByPotionLevel = 0,
             CooldownTime = TimeSpan.FromSeconds(0.5),
             RecoverSteps =
             {
                 new RecoverStep
                 {
-                    Delay = TimeSpan.FromMilliseconds(200),
-                    RecoverPercentage = 20,
+                    Delay = TimeSpan.FromSeconds(1),
+                    RecoverPercentage = 50,
                 },
                 new RecoverStep
                 {
-                    Delay = TimeSpan.FromMilliseconds(600),
-                    RecoverPercentage = 60,
-                },
-                new RecoverStep
-                {
-                    Delay = TimeSpan.FromMilliseconds(200),
-                    RecoverPercentage = 20,
+                    Delay = TimeSpan.FromSeconds(1),
+                    RecoverPercentage = 50,
                 },
             },
         };

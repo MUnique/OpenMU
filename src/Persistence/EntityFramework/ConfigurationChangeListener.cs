@@ -31,13 +31,21 @@ public class ConfigurationChangeListener : IConfigurationChangeListener
         this._changePublisher = changePublisher;
     }
 
+    /// <summary>
+    /// Gets the providers which cache an own instance of the configuration.
+    /// </summary>
+    private IEnumerable<IPersistenceContextProvider> CachingProviders
+        => this._contextProvider.Value is PersistenceContextProvider provider ? provider.ProvidersWithOwnCache : [this._contextProvider.Value];
+
     /// <inheritdoc />
     public async ValueTask ConfigurationChangedAsync(Type type, Guid id, object configuration, object? parent)
     {
-        var repositoryProvider = this._contextProvider.Value.RepositoryProvider;
-        if (repositoryProvider is ICacheAwareRepositoryProvider cacheAwareRepositoryProvider)
+        foreach (var provider in this.CachingProviders)
         {
-            await cacheAwareRepositoryProvider.UpdateCachedInstanceAsync(configuration).ConfigureAwait(false);
+            if (provider.RepositoryProvider is ICacheAwareRepositoryProvider cacheAwareRepositoryProvider)
+            {
+                await cacheAwareRepositoryProvider.UpdateCachedInstanceAsync(configuration).ConfigureAwait(false);
+            }
         }
 
         await this._changePublisher.ConfigurationChangedAsync(type, id, configuration).ConfigureAwait(false);
@@ -49,32 +57,35 @@ public class ConfigurationChangeListener : IConfigurationChangeListener
         if (parentCollectionNavigation?.GetCollectionAccessor() is { } collectionAccessor
             && (parent as Guid? ?? parent?.GetId()) is { } parentId)
         {
-            using var configContext = this._contextProvider.Value.CreateNewConfigurationContext();
-            var gameConfiguration = (await configContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).FirstOrDefault();
-            if (gameConfiguration is null)
+            foreach (var provider in this.CachingProviders)
             {
-                return;
-            }
-
-            using var context = this._contextProvider.Value.CreateNewContext(gameConfiguration);
-            var cachedParent = await context.GetByIdAsync(parentId, parentCollectionNavigation.DeclaringEntityType.ClrType).ConfigureAwait(false);
-
-            // The cached parent may contain it already, when it was added together with its new parent,
-            // because the values of the parent are assigned including its children.
-            if (cachedParent is not null && !collectionAccessor.Contains(cachedParent, configuration))
-            {
-                var cachedConfiguration = configContext.CreateNew(type);
-                if (cachedConfiguration is IAssignable assignable)
+                using var configContext = provider.CreateNewConfigurationContext();
+                var gameConfiguration = (await configContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).FirstOrDefault();
+                if (gameConfiguration is null)
                 {
-                    assignable.AssignValuesOf(configuration, gameConfiguration);
-                }
-                else
-                {
-                    throw new InvalidOperationException($"Configuration type {type} is not assignable.");
+                    return;
                 }
 
-                collectionAccessor.Add(cachedParent, cachedConfiguration, false);
-                this.RefreshConfigurationCaches();
+                using var context = provider.CreateNewContext(gameConfiguration);
+                var cachedParent = await context.GetByIdAsync(parentId, parentCollectionNavigation.DeclaringEntityType.ClrType).ConfigureAwait(false);
+
+                // The cached parent may contain it already, when it was added together with its new parent,
+                // because the values of the parent are assigned including its children.
+                if (cachedParent is not null && !collectionAccessor.Contains(cachedParent, configuration))
+                {
+                    var cachedConfiguration = configContext.CreateNew(type);
+                    if (cachedConfiguration is IAssignable assignable)
+                    {
+                        assignable.AssignValuesOf(configuration, gameConfiguration);
+                    }
+                    else
+                    {
+                        throw new InvalidOperationException($"Configuration type {type} is not assignable.");
+                    }
+
+                    collectionAccessor.Add(cachedParent, cachedConfiguration, false);
+                    RefreshConfigurationCaches(provider);
+                }
             }
         }
 
@@ -84,29 +95,28 @@ public class ConfigurationChangeListener : IConfigurationChangeListener
     /// <inheritdoc />
     public async ValueTask ConfigurationRemovedAsync(Type type, Guid id, object? parent, INavigationBase? parentCollectionNavigation)
     {
-        using var configContext = this._contextProvider.Value.CreateNewConfigurationContext();
-        var gameConfiguration = (await configContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).First();
-        using var context = this._contextProvider.Value.CreateNewContext(gameConfiguration);
-
-        if (parentCollectionNavigation?.GetCollectionAccessor() is { } collectionAccessor
-            && (parent as Guid? ?? parent?.GetId()) is { } parentId
-            && await context.GetByIdAsync(parentId, parentCollectionNavigation.DeclaringEntityType.ClrType).ConfigureAwait(false) is { } cachedParent
-            && collectionAccessor.GetOrCreate(cachedParent, false) is IEnumerable cachedCollection
-            && cachedCollection.Cast<object>().FirstOrDefault(cachedObject => cachedObject.GetId() == id) is { } cachedEntity)
+        foreach (var provider in this.CachingProviders)
         {
-            collectionAccessor.Remove(cachedParent, cachedEntity);
-            this.RefreshConfigurationCaches();
+            using var configContext = provider.CreateNewConfigurationContext();
+            var gameConfiguration = (await configContext.GetAsync<GameConfiguration>().ConfigureAwait(false)).First();
+            using var context = provider.CreateNewContext(gameConfiguration);
+
+            if (parentCollectionNavigation?.GetCollectionAccessor() is { } collectionAccessor
+                && (parent as Guid? ?? parent?.GetId()) is { } parentId
+                && await context.GetByIdAsync(parentId, parentCollectionNavigation.DeclaringEntityType.ClrType).ConfigureAwait(false) is { } cachedParent
+                && collectionAccessor.GetOrCreate(cachedParent, false) is IEnumerable cachedCollection
+                && cachedCollection.Cast<object>().FirstOrDefault(cachedObject => cachedObject.GetId() == id) is { } cachedEntity)
+            {
+                collectionAccessor.Remove(cachedParent, cachedEntity);
+                RefreshConfigurationCaches(provider);
+            }
         }
 
         await this._changePublisher.ConfigurationRemovedAsync(type, id).ConfigureAwait(false);
     }
 
-    /// <summary>
-    /// Refreshes the caches of the configuration types, so that the objects which were added to or removed from
-    /// the cached configuration are found, e.g. when accounts which reference them are loaded.
-    /// </summary>
-    private void RefreshConfigurationCaches()
+    private static void RefreshConfigurationCaches(IPersistenceContextProvider provider)
     {
-        (this._contextProvider.Value.RepositoryProvider as CacheAwareRepositoryProvider)?.RefreshConfigurationCaches();
+        (provider.RepositoryProvider as CacheAwareRepositoryProvider)?.RefreshConfigurationCaches();
     }
 }

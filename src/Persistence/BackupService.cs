@@ -35,10 +35,13 @@ public class BackupService : IBackupService
         ("GameServerDefinition_", typeof(BasicModel.GameServerDefinition)),
         ("ConfigurationUpdate_", typeof(BasicModel.ConfigurationUpdate)),
         ("ConfigurationUpdateState_", typeof(BasicModel.ConfigurationUpdateState)),
+        ("PlugInDataInstallation_", typeof(BasicModel.PlugInDataInstallation)),
+        ("PlugInDataOwnership_", typeof(BasicModel.PlugInDataOwnership)),
         ("Account_", typeof(BasicModel.Account)),
         ("GensMember_", typeof(BasicModel.GensMember)),
         ("GensAbuse_", typeof(BasicModel.GensAbuse)),
         ("CastleSiegeData_", typeof(BasicModel.CastleSiegeData)),
+        ("CrywolfData_", typeof(BasicModel.CrywolfData)),
     ];
 
     private readonly IPersistenceContextProvider _contextProvider;
@@ -86,6 +89,10 @@ public class BackupService : IBackupService
         await ExportAsync<ConfigurationUpdate, BasicModel.ConfigurationUpdate>(archive, "ConfigurationUpdate_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
         await ExportAsync<ConfigurationUpdateState, BasicModel.ConfigurationUpdateState>(archive, "ConfigurationUpdateState_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
 
+        // The plug-in data registry keeps the ownership of configuration rows, so it has to survive a restore.
+        await ExportAsync<PlugInDataInstallation, BasicModel.PlugInDataInstallation>(archive, "PlugInDataInstallation_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
+        await ExportAsync<PlugInDataOwnership, BasicModel.PlugInDataOwnership>(archive, "PlugInDataOwnership_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
+
         if (options.IncludeAccounts)
         {
             await ExportAsync<Account, BasicModel.Account>(archive, "Account_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
@@ -94,6 +101,7 @@ public class BackupService : IBackupService
         }
 
         await ExportAsync<CastleSiegeData, BasicModel.CastleSiegeData>(archive, "CastleSiegeData_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
+        await ExportAsync<CrywolfData, BasicModel.CrywolfData>(archive, "CrywolfData_", context, sharedHandler, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -258,6 +266,16 @@ public class BackupService : IBackupService
             return deserializer.Deserialize<BasicModel.ConfigurationUpdateState>(ms, referenceHandler);
         }
 
+        if (basicModelType == typeof(BasicModel.PlugInDataInstallation))
+        {
+            return deserializer.Deserialize<BasicModel.PlugInDataInstallation>(ms, referenceHandler);
+        }
+
+        if (basicModelType == typeof(BasicModel.PlugInDataOwnership))
+        {
+            return deserializer.Deserialize<BasicModel.PlugInDataOwnership>(ms, referenceHandler);
+        }
+
         if (basicModelType == typeof(BasicModel.Account))
         {
             return deserializer.Deserialize<BasicModel.Account>(ms, referenceHandler);
@@ -266,6 +284,11 @@ public class BackupService : IBackupService
         if (basicModelType == typeof(BasicModel.CastleSiegeData))
         {
             return deserializer.Deserialize<BasicModel.CastleSiegeData>(ms, referenceHandler);
+        }
+
+        if (basicModelType == typeof(BasicModel.CrywolfData))
+        {
+            return deserializer.Deserialize<BasicModel.CrywolfData>(ms, referenceHandler);
         }
 
         if (basicModelType == typeof(BasicModel.GensMember))
@@ -379,12 +402,15 @@ public class BackupService : IBackupService
             propertyName,
             BindingFlags.Public | BindingFlags.Instance | BindingFlags.FlattenHierarchy);
 
-        return property is not null
-               && property.CanRead
-               && property.GetIndexParameters().Length == 0
-               && IsCollectionType(property.PropertyType)
-            ? property
-            : null;
+        if (property is not null
+            && property.CanRead
+            && property.GetIndexParameters().Length == 0
+            && IsCollectionType(property.PropertyType))
+        {
+            return property;
+        }
+
+        return null;
     }
 
     private static PropertyInfo? FindWritableProperty(Type type, string propertyName)

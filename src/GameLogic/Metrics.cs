@@ -20,7 +20,7 @@ public static class Metrics
         get
         {
             yield return GameContext.MeterName;
-            yield return BaseTradeAction.MeterName;
+            yield return TradeMetrics.MeterName;
             yield return PathFinder.MeterName;
         }
     }

@@ -11,13 +11,14 @@ using MUnique.OpenMU.GameLogic.Views.Duel;
 using MUnique.OpenMU.Network.Packets.ServerToClient;
 using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.PlugIns;
+using PlayerMessage = MUnique.OpenMU.GameLogic.Properties.PlayerMessage;
 
 /// <summary>
 /// The implementation of the <see cref="IShowDuelRequestResultPlugIn"/> for the clients before Season 4.
 /// </summary>
 /// <remarks>
-/// These clients just know whether the duel started or not; the reason why it didn't start is
-/// shown to the player as a message by the game logic instead.
+/// These clients just know whether the duel started or not, so the reason why it didn't start is
+/// shown to the player as a message instead.
 /// </remarks>
 [PlugIn]
 [Display(Name = nameof(PlugInResources.ShowDuelRequestResultPlugInSeason3_Name), Description = nameof(PlugInResources.ShowDuelRequestResultPlugInSeason3_Description), ResourceType = typeof(PlugInResources))]
@@ -40,5 +41,19 @@ public class ShowDuelRequestResultPlugInSeason3 : IShowDuelRequestResultPlugIn
             ? Network.Packets.ServerToClient.DuelStartResultSeason3.DuelStartResultSeason3Type.Started
             : Network.Packets.ServerToClient.DuelStartResultSeason3.DuelStartResultSeason3Type.NotStarted;
         await this._player.Connection.SendDuelStartResultSeason3Async(packetResult, opponent.GetId(this._player), opponent.Name).ConfigureAwait(false);
+
+        // Refused and unknown errors have no message, like at the newer clients.
+        var message = result switch
+        {
+            GameLogic.Views.Duel.DuelStartResult.FailedByTooLowLevel => nameof(PlayerMessage.DuelFailedByTooLowLevel),
+            GameLogic.Views.Duel.DuelStartResult.FailedByNotEnoughMoney => nameof(PlayerMessage.DuelFailedByNotEnoughMoney),
+            GameLogic.Views.Duel.DuelStartResult.FailedByNoFreeRoom => nameof(PlayerMessage.DuelFailedByNoFreeRoom),
+            _ => null,
+        };
+
+        if (message is not null)
+        {
+            await this._player.ShowLocalizedBlueMessageAsync(message).ConfigureAwait(false);
+        }
     }
 }

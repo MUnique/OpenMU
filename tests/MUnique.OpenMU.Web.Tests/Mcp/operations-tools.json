@@ -1,0 +1,4508 @@
+[
+  {
+    "Name": "accounts_ban",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "loginName": {
+          "description": "Exact account login name.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Mandatory reason, 1-1000 characters. It's stored on the account and audited.",
+          "type": "string"
+        },
+        "until": {
+          "description": "End of the ban as ISO 8601 timestamp with offset; omit it for a permanent ban.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
+        }
+      },
+      "required": [
+        "loginName",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "accounts_banned",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "description": "Number of rows to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum rows (1 to 100).",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "accounts_create",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "loginName": {
+          "description": "Printable ASCII login name, 3-10 characters.",
+          "type": "string"
+        },
+        "password": {
+          "description": "Initial printable ASCII password, 3-20 characters; keep it out of conversation history.",
+          "type": "string"
+        },
+        "email": {
+          "description": "Optional valid email address.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "loginName",
+        "password"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "accounts_get",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "loginName": {
+          "description": "Exact account login name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loginName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "accounts_reset_password",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "loginName": {
+          "description": "Exact offline account login name.",
+          "type": "string"
+        },
+        "password": {
+          "description": "New printable ASCII password, 3-20 characters.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Mandatory audit reason.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loginName",
+        "password",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "accounts_search",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "Case-insensitive text to match.",
+          "type": "string",
+          "default": ""
+        },
+        "state": {
+          "description": "Optional account state.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "Normal",
+            "Spectator",
+            "GameMaster",
+            "GameMasterInvisible",
+            "Banned",
+            "TemporarilyBanned",
+            null
+          ],
+          "default": null
+        },
+        "offset": {
+          "description": "Number of matching rows to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum rows (1 to 100).",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "accounts_set_state",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "loginName": {
+          "description": "Exact offline account login name.",
+          "type": "string"
+        },
+        "state": {
+          "description": "New account state.",
+          "type": "string",
+          "enum": [
+            "Normal",
+            "Spectator",
+            "GameMaster",
+            "GameMasterInvisible",
+            "Banned",
+            "TemporarilyBanned"
+          ]
+        },
+        "reason": {
+          "description": "Mandatory audit reason, 1-1000 characters.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loginName",
+        "state",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "accounts_unban",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "loginName": {
+          "description": "Exact account login name.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Mandatory audit reason, 1-1000 characters.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loginName",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "audit_close",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "auditId": {
+          "description": "Pending audit identifier from audit_list.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "note": {
+          "description": "What the actual state is, 1-1000 characters.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "auditId",
+        "note"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "audit_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "description": "Number of records to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum number of records, 1-100.",
+          "type": "integer",
+          "default": 50
+        },
+        "operation": {
+          "description": "Optional part of the operation name.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "principal": {
+          "description": "Optional part of the name of who ran it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "outcome": {
+          "description": "Optional outcome: Pending, Succeeded, Refused, Failed or Closed.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "since": {
+          "description": "Optional inclusive lower bound of the start time.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
+        },
+        "until": {
+          "description": "Optional inclusive upper bound of the start time.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "audit_revert",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "auditId": {
+          "description": "Successful configuration update audit identifier.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "auditId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "cashshop_get_balance",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "loginName": {
+          "description": "Exact account login name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loginName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "cashshop_grant",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "loginName": {
+          "description": "Exact account login name.",
+          "type": "string"
+        },
+        "coinType": {
+          "description": "Cash shop coin type.",
+          "type": "string",
+          "enum": [
+            "WCoinC",
+            "WCoinP",
+            "GoblinPoints"
+          ]
+        },
+        "amount": {
+          "description": "Nonzero signed grant amount; negative amounts debit without going below zero.",
+          "type": "integer"
+        },
+        "reason": {
+          "description": "Mandatory audit reason.",
+          "type": "string"
+        },
+        "reference": {
+          "description": "Unique idempotency reference, at most 100 characters; reuse only with identical arguments.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loginName",
+        "coinType",
+        "amount",
+        "reason",
+        "reference"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "castle_siege_clear_tribute",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier.",
+          "type": "integer"
+        },
+        "reason": {
+          "description": "Mandatory audit reason.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "serverId",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "castle_siege_get",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier.",
+          "type": "integer",
+          "default": 0
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "castle_siege_remove_registration",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier.",
+          "type": "integer"
+        },
+        "guildId": {
+          "description": "Persistent guild identifier from castle_siege_get.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "reason": {
+          "description": "Mandatory audit reason.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "serverId",
+        "guildId",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "castle_siege_reset_cycle",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier.",
+          "type": "integer"
+        },
+        "reason": {
+          "description": "Mandatory audit reason.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "serverId",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "castle_siege_set_owner",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier.",
+          "type": "integer"
+        },
+        "guildName": {
+          "description": "Exact guild name, treated as data.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Mandatory audit reason.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "serverId",
+        "guildName",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "castle_siege_set_state",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier.",
+          "type": "integer"
+        },
+        "state": {
+          "description": "Requested Castle Siege state.",
+          "type": "string",
+          "enum": [
+            "Idle1",
+            "RegisterGuild",
+            "Idle2",
+            "RegisterMark",
+            "Idle3",
+            "Notify",
+            "Ready",
+            "Start",
+            "End",
+            "EndCycle"
+          ]
+        },
+        "reason": {
+          "description": "Mandatory audit reason.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "serverId",
+        "state",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "castle_siege_set_taxes",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier.",
+          "type": "integer"
+        },
+        "chaosTax": {
+          "description": "Chaos Machine tax percentage.",
+          "type": "integer"
+        },
+        "storeTax": {
+          "description": "Personal store tax percentage.",
+          "type": "integer"
+        },
+        "huntTax": {
+          "description": "Land of Trials entrance fee.",
+          "type": "integer"
+        },
+        "reason": {
+          "description": "Mandatory audit reason.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "serverId",
+        "chaosTax",
+        "storeTax",
+        "huntTax",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "channel_get",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "serverId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "channel_pause_logins",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        },
+        "paused": {
+          "description": "True refuses new logins; false allows them again.",
+          "type": "boolean"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId",
+        "paused"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "channel_reload_configuration",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        },
+        "disconnectPlayers": {
+          "description": "True approves to disconnect everyone; otherwise the game server has to be empty.",
+          "type": "boolean",
+          "default": false
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "channel_reload_drops",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "channel_restart",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        },
+        "disconnectPlayers": {
+          "description": "True approves to disconnect everyone; otherwise the game server has to be empty.",
+          "type": "boolean",
+          "default": false
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "channel_stop",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Game server identifier from server_overview.",
+          "type": "integer"
+        },
+        "disconnectPlayers": {
+          "description": "True approves to disconnect everyone; otherwise the game server has to be empty.",
+          "type": "boolean",
+          "default": false
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_add_item",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "itemId": {
+          "description": "Item definition identifier from config_query.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "level": {
+          "description": "Item level, bounded by the definition.",
+          "type": "integer",
+          "default": 0
+        },
+        "vault": {
+          "description": "Use the account vault; otherwise use the base bag.",
+          "type": "boolean",
+          "default": false
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "itemId"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_add_items",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "items": {
+          "description": "The items with their options from items_options, and their number of pieces.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "object",
+                "properties": {
+                  "group": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "skill": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "luck": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "optionLevel": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "excellentOptions": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "ancientSet": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "ancientBonusLevel": {
+                    "type": "integer",
+                    "default": 1
+                  },
+                  "harmonyOption": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "default": null
+                  },
+                  "harmonyLevel": {
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "sockets": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "element": {
+                          "type": "integer"
+                        },
+                        "number": {
+                          "type": "integer"
+                        },
+                        "level": {
+                          "type": "integer",
+                          "default": 1
+                        }
+                      },
+                      "required": [
+                        "element",
+                        "number"
+                      ]
+                    },
+                    "default": null
+                  }
+                },
+                "required": [
+                  "group",
+                  "number"
+                ]
+              },
+              "count": {
+                "type": "integer",
+                "default": 1,
+                "minimum": 1,
+                "maximum": 255
+              }
+            },
+            "required": [
+              "item"
+            ]
+          }
+        },
+        "vault": {
+          "description": "Use the account vault; otherwise use the base bag.",
+          "type": "boolean",
+          "default": false
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "items"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_ancient_sets",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of sets to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Page size.",
+          "type": "integer",
+          "default": 20
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "characters_details",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "characters_evolve_class",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_get",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "characters_move",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "mapId": {
+          "description": "Map identifier from config_query.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "x": {
+          "description": "Target horizontal coordinate.",
+          "type": "integer"
+        },
+        "y": {
+          "description": "Target vertical coordinate.",
+          "type": "integer"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "mapId",
+        "x",
+        "y"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_rename",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "newName": {
+          "description": "The new name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "newName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_rescue",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_reset_master_skills",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_reset_stats",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_set_quest_state",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "questId": {
+          "description": "Quest identifier from characters_details.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "status": {
+          "description": "Active, Finished, or None to reset the whole group of the quest.",
+          "type": "string",
+          "enum": [
+            "None",
+            "Active",
+            "Finished"
+          ]
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "questId",
+        "status"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_set_skill",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "skillId": {
+          "description": "Skill identifier from characters_details.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "learned": {
+          "description": "Whether the character should have the skill.",
+          "type": "boolean"
+        },
+        "level": {
+          "description": "Level of a master skill; ignored for other skills.",
+          "type": "integer",
+          "default": 0
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "skillId",
+        "learned"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_update",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "patch": {
+          "description": "JSON object: level, masterLevel, resets, strength, agility, vitality, energy, leadership, levelUpPoints, masterLevelUpPoints, money, mapNumber, x, y.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "patch"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "characters_update_item",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact offline character name.",
+          "type": "string"
+        },
+        "itemId": {
+          "description": "Item identifier from characters_details.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "item": {
+          "description": "The complete specification from characters_details with the changed values.",
+          "type": "object",
+          "properties": {
+            "group": {
+              "type": "integer"
+            },
+            "number": {
+              "type": "integer"
+            },
+            "level": {
+              "type": "integer",
+              "default": 0
+            },
+            "skill": {
+              "type": "boolean",
+              "default": false
+            },
+            "luck": {
+              "type": "boolean",
+              "default": false
+            },
+            "optionLevel": {
+              "type": "integer",
+              "default": 0
+            },
+            "excellentOptions": {
+              "type": "integer",
+              "default": 0
+            },
+            "ancientSet": {
+              "type": "integer",
+              "default": 0
+            },
+            "ancientBonusLevel": {
+              "type": "integer",
+              "default": 1
+            },
+            "harmonyOption": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "default": null
+            },
+            "harmonyLevel": {
+              "type": "integer",
+              "default": 0
+            },
+            "sockets": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "element": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "default": 1
+                  }
+                },
+                "required": [
+                  "element",
+                  "number"
+                ]
+              },
+              "default": null
+            }
+          },
+          "required": [
+            "group",
+            "number"
+          ]
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "itemId",
+        "item"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "compensation_campaigns",
+    "InputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "compensation_deliveries",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "campaign": {
+          "description": "Name of the campaign.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "campaign"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "compensation_resolve",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "deliveryId": {
+          "description": "Identifier from compensation_deliveries.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "wasDelivered": {
+          "description": "True if the recipient has the gift; false allows to send it again.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "deliveryId",
+        "wasDelivered"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "compensation_send",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "campaign": {
+          "description": "Name of the campaign, at most 100 characters.",
+          "type": "string"
+        },
+        "recipients": {
+          "description": "Names of the recipients.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "giftType": {
+          "description": "Type of the gift. Zen and items go to a character, coins to its account.",
+          "type": "string",
+          "enum": [
+            "Zen",
+            "Item",
+            "WCoinC",
+            "WCoinP",
+            "GoblinPoints"
+          ]
+        },
+        "areLoginNames": {
+          "description": "True for login names, false for character names.",
+          "type": "boolean",
+          "default": false
+        },
+        "amount": {
+          "description": "Amount of zen or coins.",
+          "type": "integer",
+          "default": 0
+        },
+        "item": {
+          "description": "Item group, number, level and configured options.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "group": {
+              "type": "integer"
+            },
+            "number": {
+              "type": "integer"
+            },
+            "level": {
+              "type": "integer",
+              "default": 0
+            },
+            "skill": {
+              "type": "boolean",
+              "default": false
+            },
+            "luck": {
+              "type": "boolean",
+              "default": false
+            },
+            "optionLevel": {
+              "type": "integer",
+              "default": 0
+            },
+            "excellentOptions": {
+              "type": "integer",
+              "default": 0
+            },
+            "ancientSet": {
+              "type": "integer",
+              "default": 0
+            },
+            "ancientBonusLevel": {
+              "type": "integer",
+              "default": 1
+            },
+            "harmonyOption": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "default": null
+            },
+            "harmonyLevel": {
+              "type": "integer",
+              "default": 0
+            },
+            "sockets": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "element": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "default": 1
+                  }
+                },
+                "required": [
+                  "element",
+                  "number"
+                ]
+              },
+              "default": null
+            }
+          },
+          "required": [
+            "group",
+            "number"
+          ],
+          "default": null
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "campaign",
+        "recipients",
+        "giftType"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "config_create",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "parentType": {
+          "description": "Parent configuration type.",
+          "type": "string"
+        },
+        "parentId": {
+          "description": "Parent object identifier.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "collection": {
+          "description": "Aggregate collection property name.",
+          "type": "string"
+        },
+        "values": {
+          "description": "JSON object containing initial scalar fields and explicit references.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "parentType",
+        "parentId",
+        "collection",
+        "values"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "config_delete",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "parentType": {
+          "description": "Owning parent type.",
+          "type": "string"
+        },
+        "parentId": {
+          "description": "Owning parent identifier.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "collection": {
+          "description": "Owning aggregate collection field.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Child identifier to remove.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "parentType",
+        "parentId",
+        "collection",
+        "id"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "config_describe",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Invariant type name from config_types.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "config_get",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Invariant type name from config_types.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Persistent identifier from config_query.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "depth": {
+          "description": "Nested object depth (0 to 2).",
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "required": [
+        "type",
+        "id"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "config_query",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Invariant type name from config_types.",
+          "type": "string"
+        },
+        "field": {
+          "description": "Optional scalar filter field.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "op": {
+          "description": "Comparison: eq, ne, contains, gt, ge, lt or le.",
+          "type": "string",
+          "default": "eq"
+        },
+        "value": {
+          "description": "Comparison value in invariant format; null matches null.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "fields": {
+          "description": "Optional comma-separated fields from config_describe.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "offset": {
+          "description": "Number of matching rows to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum rows (1 to 100).",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "config_search",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "Case-insensitive text to find.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of matching rows to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum rows (1 to 100).",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "config_types",
+    "InputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "config_update",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Invariant configuration type from config_types.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Object identifier from config_get.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "patch": {
+          "description": "JSON merge patch of scalar fields and references as {\"$ref\":\"id\"}; exact field names from config_describe.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "type",
+        "id",
+        "patch"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "content_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "description": "Content type.",
+          "type": "string",
+          "enum": [
+            "Maps",
+            "CharacterClasses",
+            "Monsters",
+            "Items",
+            "MiniGames",
+            "Skills",
+            "Quests"
+          ]
+        },
+        "isActive": {
+          "description": "Optional active state to filter by.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "text": {
+          "description": "Case-insensitive text which the key, name or version must contain.",
+          "type": "string",
+          "default": ""
+        },
+        "offset": {
+          "description": "Number of matching entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "type"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "content_restrict_to_version",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "target": {
+          "description": "Target version of the original game.",
+          "type": "string",
+          "enum": [
+            "Unknown",
+            "Version029",
+            "Version034",
+            "Version043",
+            "Version045",
+            "Version048",
+            "Version060",
+            "Version064",
+            "Version066",
+            "Version068",
+            "Version075",
+            "Version084",
+            "Version089c",
+            "Version094b",
+            "Version095d",
+            "Version095k",
+            "Version096y",
+            "Version097d",
+            "Version097p",
+            "Version097r",
+            "Version098r",
+            "Version099",
+            "Version099GPlus",
+            "Version100s",
+            "Season1",
+            "Season2",
+            "Season3Episode1",
+            "Season3Episode2",
+            "Season4Episode1",
+            "Season4Episode2",
+            "Season5Episode1",
+            "Season5Episode2",
+            "Season5Episode3",
+            "Season5Episode4",
+            "Season6Episode1",
+            "Season6Episode2",
+            "Season6Episode3"
+          ]
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "target"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "content_set_active",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "activateIds": {
+          "description": "Identifiers from content_list to activate.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "default": null
+        },
+        "deactivateIds": {
+          "description": "Identifiers from content_list to deactivate.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "default": null
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "diagnostics_check",
+    "InputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "drops_explain",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "monsterNumber": {
+          "description": "Monster number.",
+          "type": "integer"
+        },
+        "mapNumber": {
+          "description": "Map number.",
+          "type": "integer"
+        },
+        "offset": {
+          "description": "Number of groups to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum groups, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "monsterNumber",
+        "mapNumber"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "drops_update",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "groupId": {
+          "description": "Drop group identifier from drops_explain or config_query.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "chance": {
+          "description": "Probability from zero to one.",
+          "type": "number"
+        },
+        "addItemId": {
+          "description": "Optional item definition to add to the group.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid",
+          "default": null
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "groupId",
+        "chance"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "economy_census",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "refresh": {
+          "description": "Count again, which reads all items, unless the last count is less than five minutes old. Otherwise, a count of the last hour is returned, see countedAt.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "economy_duplicates",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "minimumOptions": {
+          "description": "Least number of options of identical items, 1-10.",
+          "type": "integer",
+          "default": 4
+        },
+        "offset": {
+          "description": "Number of groups of identical items to skip. Only the first 500 are available.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum groups, 1-100. Fewer are returned when they have many items, so continue with nextOffset until it is null.",
+          "type": "integer",
+          "default": 20
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "economy_item_holders",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "Item group.",
+          "type": "integer"
+        },
+        "number": {
+          "description": "Item number.",
+          "type": "integer"
+        },
+        "minimumLevel": {
+          "description": "Lowest item level.",
+          "type": "integer",
+          "default": 0
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "group",
+        "number"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "economy_trend",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "days": {
+          "description": "Number of days, 1-366.",
+          "type": "integer",
+          "default": 30
+        },
+        "offset": {
+          "description": "Number of samples to skip, starting with the oldest one.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum samples, 1-100.",
+          "type": "integer",
+          "default": 100
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "effect_times_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "sendsTime": {
+          "description": "Optional state to filter by.",
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "default": null
+        },
+        "text": {
+          "description": "Case-insensitive text which the number, the name or the name of a skill of the effect must contain.",
+          "type": "string",
+          "default": ""
+        },
+        "offset": {
+          "description": "Number of matching effects to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum effects, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "effect_times_set",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "sendIds": {
+          "description": "Identifiers from effect_times_list which send their time.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "default": null
+        },
+        "hideIds": {
+          "description": "Identifiers from effect_times_list which don't send their time.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "default": null
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "events_schedule",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Actual game server identifier.",
+          "type": "integer",
+          "default": 0
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "events_start",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Actual game server identifier.",
+          "type": "integer"
+        },
+        "eventType": {
+          "description": "Invariant type from events_schedule.",
+          "type": "string"
+        },
+        "restart": {
+          "description": "Explicitly allow removal of a running event before restarting it.",
+          "type": "boolean",
+          "default": false
+        },
+        "apply": {
+          "description": "Apply only after approving the event preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the identical preview.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId",
+        "eventType"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_add_member",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_disband",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_get",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Exact guild name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "guilds_join_alliance",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "allianceGuildName": {
+          "description": "Exact name of the guild which leads the alliance.",
+          "type": "string"
+        },
+        "guildName": {
+          "description": "Exact name of the guild which joins.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "allianceGuildName",
+        "guildName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_leave_alliance",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_remove_member",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "characterName": {
+          "description": "Exact character name of the member.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_search",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "Case-insensitive guild name text.",
+          "type": "string",
+          "default": ""
+        },
+        "offset": {
+          "description": "Number of matching rows to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum rows (1 to 100).",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "guilds_set_notice",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "notice": {
+          "description": "New notice, a single line of at most 100 characters; empty to remove it.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "notice"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_set_position",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "characterName": {
+          "description": "Exact character name of the member.",
+          "type": "string"
+        },
+        "position": {
+          "description": "New position: NormalMember, BattleMaster or AssistantMaster.",
+          "type": "string",
+          "enum": [
+            "Undefined",
+            "NormalMember",
+            "GuildMaster",
+            "BattleMaster",
+            "AssistantMaster"
+          ]
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "characterName",
+        "position"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_set_rivalry",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "rivalGuildName": {
+          "description": "Exact name of the other guild.",
+          "type": "string"
+        },
+        "create": {
+          "description": "True creates the rivalry; false ends it.",
+          "type": "boolean"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "rivalGuildName",
+        "create"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "guilds_transfer_leadership",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "guildName": {
+          "description": "Exact guild name.",
+          "type": "string"
+        },
+        "characterName": {
+          "description": "Exact character name of the new guild master.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "guildName",
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "item_sources",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "Item group.",
+          "type": "integer"
+        },
+        "number": {
+          "description": "Item number.",
+          "type": "integer"
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "group",
+        "number"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "items_options",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "description": "Item group.",
+          "type": "integer"
+        },
+        "number": {
+          "description": "Item number.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "group",
+        "number"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "logs_get_level",
+    "InputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "logs_search",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "Case-insensitive substring such as a character or account name; at most 200 characters.",
+          "type": "string",
+          "default": ""
+        },
+        "since": {
+          "description": "Inclusive lower bound; defaults to the last day.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
+        },
+        "until": {
+          "description": "Inclusive upper bound; range must not exceed 30 days.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
+        },
+        "level": {
+          "description": "Optional exact Serilog level.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "limit": {
+          "description": "Maximum lines including context, 1-100.",
+          "type": "integer",
+          "default": 50
+        },
+        "contextLines": {
+          "description": "Preceding and following context lines, 0-3.",
+          "type": "integer",
+          "default": 0
+        },
+        "newestFirst": {
+          "description": "True returns the newest matches first; false returns the oldest matches of the newest file first.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "logs_set_level",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "level": {
+          "description": "Verbose, Debug, Information, Warning, Error or Fatal.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "level"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "minigames_leaderboard",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "miniGameType": {
+          "description": "Optional mini game type; empty for the first type which has a leaderboard.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "Undefined",
+            "DevilSquare",
+            "BloodCastle",
+            "ChaosCastle",
+            "IllusionTemple",
+            "Doppelganger",
+            "Kanturu",
+            "ImperialGuardian",
+            null
+          ],
+          "default": null
+        },
+        "days": {
+          "description": "Optional number of past days (1 to 3650) of which finished games are counted; empty for all time.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null
+        },
+        "level": {
+          "description": "Optional level of the mini game; empty to combine all levels.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "players_ban",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact character name.",
+          "type": "string"
+        },
+        "reason": {
+          "description": "Mandatory reason, 1-1000 characters. It's stored on the account and audited.",
+          "type": "string"
+        },
+        "until": {
+          "description": "End of the ban as ISO 8601 timestamp with offset; omit it for a permanent ban.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time",
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "reason"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "players_change_money",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact online character name.",
+          "type": "string"
+        },
+        "amount": {
+          "description": "Amount to add; a negative amount is taken away.",
+          "type": "integer"
+        },
+        "apply": {
+          "description": "Apply only after approving the preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the identical preview.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "amount"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "players_disconnect",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "loginName": {
+          "description": "Exact account login name from players_list.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "loginName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "players_get",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact online character name.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "characterName"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "players_give_item",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact online character name.",
+          "type": "string"
+        },
+        "item": {
+          "description": "Item group, number, level and configured options.",
+          "type": "object",
+          "properties": {
+            "group": {
+              "type": "integer"
+            },
+            "number": {
+              "type": "integer"
+            },
+            "level": {
+              "type": "integer",
+              "default": 0
+            },
+            "skill": {
+              "type": "boolean",
+              "default": false
+            },
+            "luck": {
+              "type": "boolean",
+              "default": false
+            },
+            "optionLevel": {
+              "type": "integer",
+              "default": 0
+            },
+            "excellentOptions": {
+              "type": "integer",
+              "default": 0
+            },
+            "ancientSet": {
+              "type": "integer",
+              "default": 0
+            },
+            "ancientBonusLevel": {
+              "type": "integer",
+              "default": 1
+            },
+            "harmonyOption": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "default": null
+            },
+            "harmonyLevel": {
+              "type": "integer",
+              "default": 0
+            },
+            "sockets": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "object",
+                "properties": {
+                  "element": {
+                    "type": "integer"
+                  },
+                  "number": {
+                    "type": "integer"
+                  },
+                  "level": {
+                    "type": "integer",
+                    "default": 1
+                  }
+                },
+                "required": [
+                  "element",
+                  "number"
+                ]
+              },
+              "default": null
+            }
+          },
+          "required": [
+            "group",
+            "number"
+          ]
+        },
+        "apply": {
+          "description": "Apply only after approving the preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the identical preview.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "item"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "players_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Optional game server identifier.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null
+        },
+        "mapNumber": {
+          "description": "Optional map number; requires live data.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null
+        },
+        "guildName": {
+          "description": "Optional exact guild name; requires live data.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "offset": {
+          "description": "Number of matching rows to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum rows (1 to 100).",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "players_set_level",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact online character name.",
+          "type": "string"
+        },
+        "level": {
+          "description": "Requested level within the configured maximum.",
+          "type": "integer"
+        },
+        "master": {
+          "description": "Set master level instead of regular level.",
+          "type": "boolean",
+          "default": false
+        },
+        "apply": {
+          "description": "Apply only after approving the preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the identical preview.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "level"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "players_teleport",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "characterName": {
+          "description": "Exact online character name.",
+          "type": "string"
+        },
+        "mapNumber": {
+          "description": "Hosted target map number.",
+          "type": "integer"
+        },
+        "x": {
+          "description": "Target horizontal coordinate.",
+          "type": "integer"
+        },
+        "y": {
+          "description": "Target vertical coordinate.",
+          "type": "integer"
+        },
+        "apply": {
+          "description": "Apply only after approving the preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the identical preview.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "characterName",
+        "mapNumber",
+        "x",
+        "y"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "plugin_operations_execute",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Actual game server identifier.",
+          "type": "integer"
+        },
+        "plugInId": {
+          "description": "Plugin type identifier from plugin_operations_list.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "description": "Exact operation name from the catalog.",
+          "type": "string"
+        },
+        "arguments": {
+          "description": "JSON object matching the contributed input schema.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "Apply only after approving the preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the identical preview.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "serverId",
+        "plugInId",
+        "name",
+        "arguments"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "plugin_operations_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Actual game server identifier.",
+          "type": "integer",
+          "default": 0
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "plugin_operations_read",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Actual game server identifier.",
+          "type": "integer"
+        },
+        "plugInId": {
+          "description": "Plugin type identifier from plugin_operations_list.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "name": {
+          "description": "Exact operation name from the catalog.",
+          "type": "string"
+        },
+        "arguments": {
+          "description": "JSON object matching the contributed input schema.",
+          "type": "string",
+          "default": "{}"
+        }
+      },
+      "required": [
+        "serverId",
+        "plugInId",
+        "name"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "plugins_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "description": "Optional case-insensitive name filter.",
+          "type": "string",
+          "default": ""
+        },
+        "offset": {
+          "description": "Number of matching rows to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum rows (1 to 100).",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "plugins_set_active",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "pluginId": {
+          "description": "Plugin type identifier from plugins_list.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "active": {
+          "description": "Requested active state.",
+          "type": "boolean"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "pluginId",
+        "active"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "plugins_update_configuration",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "pluginId": {
+          "description": "Installed plugin type identifier.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "patch": {
+          "description": "JSON merge patch with exact custom setting property names.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "pluginId",
+        "patch"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "rates_get",
+    "InputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "rates_set",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "rate": {
+          "description": "experience, masterExperience or money; masterExperience and money are global.",
+          "type": "string"
+        },
+        "value": {
+          "description": "Finite nonnegative multiplier.",
+          "type": "number"
+        },
+        "serverId": {
+          "description": "Game server numeric identifier, or null for the global multiplier.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "rate",
+        "value"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "recipes_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "Optional part of the name of the recipe or NPC.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "targetPercent": {
+          "description": "Probability in percent with which attemptsForTarget succeed at least once, 1-99.",
+          "type": "integer",
+          "default": 90
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "recipes_update",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "recipeId": {
+          "description": "Recipe identifier from recipes_list.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "money": {
+          "description": "Base price in Zen.",
+          "type": "integer"
+        },
+        "successPercent": {
+          "description": "Base success rate, 0-100.",
+          "type": "integer"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "recipeId",
+        "money",
+        "successPercent"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "server_overview",
+    "InputSchema": {
+      "type": "object",
+      "properties": {}
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "server_send_message",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "description": "Announcement text, 1-512 characters.",
+          "type": "string"
+        },
+        "messageType": {
+          "description": "GoldenCenter, BlueNormal or SlideNotice.",
+          "type": "string",
+          "enum": [
+            "GoldenCenter",
+            "BlueNormal",
+            "GuildNotice",
+            "SlideNotice"
+          ],
+          "default": "GoldenCenter"
+        },
+        "serverId": {
+          "description": "Game server identifier, or null for all game servers.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "message"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "server_start",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Stable server identifier, never its dictionary position.",
+          "type": "integer"
+        },
+        "serverType": {
+          "description": "Server type; identifiers are unique within each type.",
+          "type": "string",
+          "enum": [
+            "Undefined",
+            "GameServer",
+            "ConnectServer",
+            "ChatServer",
+            "Discord"
+          ]
+        }
+      },
+      "required": [
+        "serverId",
+        "serverType"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "server_statistics",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "newAccountDays": {
+          "description": "Count accounts registered in this many days (1 to 365).",
+          "type": "integer",
+          "default": 7
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "server_stop",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "serverId": {
+          "description": "Stable server identifier.",
+          "type": "integer"
+        },
+        "serverType": {
+          "description": "Server type from server_overview.",
+          "type": "string",
+          "enum": [
+            "Undefined",
+            "GameServer",
+            "ConnectServer",
+            "ChatServer",
+            "Discord"
+          ]
+        }
+      },
+      "required": [
+        "serverId",
+        "serverType"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "source_items",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "description": "Source key from sources_search or item_sources.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "key"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "sources_search",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "description": "Part of the name of the source or its map.",
+          "type": "string"
+        },
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "query"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "spawns_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "mapNumber": {
+          "description": "Map number.",
+          "type": "integer"
+        },
+        "offset": {
+          "description": "Number of spawns to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum spawns, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      },
+      "required": [
+        "mapNumber"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "spawns_update",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "spawnId": {
+          "description": "Spawn identifier from spawns_list.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "patch": {
+          "description": "JSON merge patch using exact MonsterSpawnArea field names from config_describe.",
+          "type": "string"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "spawnId",
+        "patch"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  },
+  {
+    "Name": "warps_list",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "offset": {
+          "description": "Number of entries to skip.",
+          "type": "integer",
+          "default": 0
+        },
+        "limit": {
+          "description": "Maximum entries, 1-100.",
+          "type": "integer",
+          "default": 50
+        }
+      }
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false,
+      "readOnlyHint": true
+    }
+  },
+  {
+    "Name": "warps_update",
+    "InputSchema": {
+      "type": "object",
+      "properties": {
+        "warpId": {
+          "description": "Warp identifier from warps_list.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "costs": {
+          "description": "Price in Zen.",
+          "type": "integer"
+        },
+        "levelRequirement": {
+          "description": "Required character level.",
+          "type": "integer"
+        },
+        "apply": {
+          "description": "False returns a preview; true applies exactly that preview.",
+          "type": "boolean",
+          "default": false
+        },
+        "confirmationToken": {
+          "description": "Single-use token from the preview; expires after five minutes.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "warpId",
+        "costs",
+        "levelRequirement"
+      ]
+    },
+    "Annotations": {
+      "title": null,
+      "destructiveHint": true,
+      "idempotentHint": false,
+      "openWorldHint": false,
+      "readOnlyHint": false
+    }
+  }
+]

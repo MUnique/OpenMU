@@ -64,6 +64,66 @@ public class ConnectionTests
     }
 
     /// <summary>
+    /// Tests if a connection gets disconnected when the client doesn't take the sent data anymore,
+    /// instead of blocking the sender (and everybody waiting for the output lock) until the
+    /// operating system gives up on the connection.
+    /// </summary>
+    /// <returns>The async task.</returns>
+    [Test]
+    public async Task DisconnectedWhenSendingTimesOutAsync()
+    {
+        var previousTimeout = ConnectionExtensions.SendTimeout;
+        ConnectionExtensions.SendTimeout = TimeSpan.FromMilliseconds(100);
+        try
+        {
+            // Nobody reads from the send pipe, like a client which went away without closing the connection.
+            var duplexPipe = new DuplexPipe(new PipeOptions(pauseWriterThreshold: 10, resumeWriterThreshold: 5));
+            using var connection = new Connection(duplexPipe, null, null, new NullLogger<Connection>());
+            var disconnected = new TaskCompletionSource();
+            connection.Disconnected += async () => disconnected.TrySetResult();
+
+            var sendTask = SendPacketsAsync(connection, 3).AsTask();
+
+            Assert.That(await Task.WhenAny(sendTask, Task.Delay(TimeSpan.FromSeconds(5))).ConfigureAwait(false), Is.SameAs(sendTask), "The send didn't complete.");
+            Assert.That(await Task.WhenAny(disconnected.Task, Task.Delay(TimeSpan.FromSeconds(5))).ConfigureAwait(false), Is.SameAs(disconnected.Task), "The connection wasn't disconnected.");
+            Assert.That(connection.Connected, Is.False);
+        }
+        finally
+        {
+            ConnectionExtensions.SendTimeout = previousTimeout;
+        }
+    }
+
+    /// <summary>
+    /// Tests if a connection stays connected when the client takes the sent data.
+    /// </summary>
+    /// <returns>The async task.</returns>
+    [Test]
+    public async Task StaysConnectedWhenSentDataIsReadAsync()
+    {
+        var duplexPipe = new DuplexPipe(new PipeOptions(pauseWriterThreshold: 10, resumeWriterThreshold: 5));
+        using var connection = new Connection(duplexPipe, null, null, new NullLogger<Connection>());
+        var readTask = Task.Run(async () =>
+        {
+            while (true)
+            {
+                var result = await duplexPipe.SendPipe.Reader.ReadAsync().ConfigureAwait(false);
+                duplexPipe.SendPipe.Reader.AdvanceTo(result.Buffer.End);
+                if (result.IsCompleted)
+                {
+                    return;
+                }
+            }
+        });
+
+        await SendPacketsAsync(connection, 10).ConfigureAwait(false);
+
+        Assert.That(connection.Connected, Is.True);
+        await connection.DisconnectAsync().ConfigureAwait(false);
+        await readTask.ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Tests if the connection is initially connected.
     /// </summary>
     [Test]
@@ -72,5 +132,20 @@ public class ConnectionTests
         var duplexPipe = new DuplexPipe();
         using var connection = new Connection(duplexPipe, null, null, new NullLogger<Connection>());
         Assert.That(connection.Connected, Is.True);
+    }
+
+    private static async ValueTask SendPacketsAsync(Connection connection, int count)
+    {
+        for (var i = 0; i < count; i++)
+        {
+            await connection.SendAsync(() =>
+            {
+                var span = connection.Output.GetSpan(8);
+                span[0] = 0xC1;
+                span[1] = 8;
+                span[2..8].Clear();
+                return 8;
+            }).ConfigureAwait(false);
+        }
     }
 }

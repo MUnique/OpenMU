@@ -1,0 +1,72 @@
+@using MUnique.OpenMU.DataModel
+@using MUnique.OpenMU.Persistence
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+@if (this.Changes.Count == 0)
+{
+    <p class="text-muted mb-0">@Resources.UpdateChangesNothing</p>
+    return;
+}
+
+@if (this.CanKeepValues)
+{
+    <p class="small text-muted">@Resources.UncheckValuesToKeep</p>
+}
+
+<div class="table-responsive">
+    <table class="table table-sm align-middle mb-0 update-changes">
+        <thead>
+            <tr>
+                <th>@Resources.ChangedField</th>
+                <th>@Resources.CurrentValue</th>
+                <th>@Resources.NewValue</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var group in this._groups.Take(this._visibleGroups))
+            {
+                <tr class="table-active">
+                    <th colspan="3" scope="rowgroup">@group.Key.RootType.GetTypeCaption(): @group.Key.RootName</th>
+                </tr>
+                @foreach (var change in group)
+                {
+                    <tr>
+                        <td>
+                            @if (this.CanKeepValues && change.Key is { } key)
+                            {
+                                <label class="d-flex gap-2">
+                                    <input type="checkbox" class="form-check-input flex-shrink-0" checked="@(!this.KeptValues.Contains(key))" @onchange="@(args => this.OnValueToggled(key, args.Value is true))" />
+                                    <span>@GetCaption(change)</span>
+                                </label>
+                            }
+                            else
+                            {
+                                @GetCaption(change)
+                            }
+                        </td>
+                        @if (change.Kind == PendingChangeKind.Modified)
+                        {
+                            <td class="text-break">@Format(change.Before, change.After)</td>
+                            <td class="text-break">@Format(change.After, change.Before)</td>
+                        }
+                        else
+                        {
+                            <td colspan="2">
+                                <span class="badge @(change.Kind == PendingChangeKind.Added ? "text-bg-success" : "text-bg-danger")">@(change.Kind == PendingChangeKind.Added ? Resources.ChangeAdded : Resources.ChangeRemoved)</span>
+                                @if (change.MemberCount > 0)
+                                {
+                                    <span class="text-muted">@string.Format(Resources.WithRelatedEntries, change.MemberCount)</span>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (this._groups.Count > this._visibleGroups)
+{
+    <button type="button" class="btn btn-link btn-sm" @onclick="@(() => this._visibleGroups = int.MaxValue)">@string.Format(Resources.ShowAllChangedObjects, this._groups.Count)</button>
+}

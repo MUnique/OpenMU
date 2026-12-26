@@ -9,7 +9,8 @@ using System.Threading;
 /// <summary>
 /// Represents a <see cref="NonPlayerCharacter"/> which is a gate to another map.
 /// When a player gets close to the gate, it will warp the player to the target gate,
-/// if the player is in the same party as the summoner.
+/// if the player is in the same party as the summoner. With a <see cref="WarpDelay"/>,
+/// the gate starts to warp players only after this delay.
 /// </summary>
 public class GateNpc : NonPlayerCharacter, ISummonable
 {
@@ -18,6 +19,7 @@ public class GateNpc : NonPlayerCharacter, ISummonable
     private readonly Task _warpTask;
     private readonly CancellationTokenSource _cts;
     private int _enterCount;
+    private volatile bool _closedByWarpTask;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="GateNpc" /> class.
@@ -28,11 +30,13 @@ public class GateNpc : NonPlayerCharacter, ISummonable
     /// <param name="summonedBy">The summoned by.</param>
     /// <param name="targetGate">The target gate.</param>
     /// <param name="lifespan">The lifespan.</param>
-    public GateNpc(MonsterSpawnArea spawnInfo, MonsterDefinition stats, GameMap map, Player summonedBy, ExitGate targetGate, TimeSpan lifespan)
+    /// <param name="warpDelay">The delay after which the gate starts to warp players. It counts towards the lifespan.</param>
+    public GateNpc(MonsterSpawnArea spawnInfo, MonsterDefinition stats, GameMap map, Player summonedBy, ExitGate targetGate, TimeSpan lifespan, TimeSpan warpDelay = default)
         : base(spawnInfo, stats, map)
     {
         this.SummonedBy = summonedBy;
         this.TargetGate = targetGate;
+        this.WarpDelay = warpDelay;
         this._logger = summonedBy.GameContext.LoggerFactory.CreateLogger<GateNpc>();
         this._cts = new CancellationTokenSource(lifespan);
         this._warpTask = Task.Run(this.RunTaskAsync);
@@ -46,21 +50,38 @@ public class GateNpc : NonPlayerCharacter, ISummonable
     /// </summary>
     public ExitGate TargetGate { get; }
 
+    /// <summary>
+    /// Gets the delay after which the gate starts to warp players.
+    /// </summary>
+    public TimeSpan WarpDelay { get; }
+
     /// <inheritdoc />
     protected override void Dispose(bool disposing)
     {
-        this._cts.Cancel();
-        this._cts.Dispose();
+        if (disposing)
+        {
+            this._cts.Cancel();
+            this._cts.Dispose();
+        }
+
         base.Dispose(disposing);
     }
 
     /// <inheritdoc />
     protected override async ValueTask DisposeAsyncCore()
     {
-        await this._cts.CancelAsync().ConfigureAwait(false);
-        this._cts.Dispose();
+        if (!this._closedByWarpTask)
+        {
+            // Closed from outside (e.g. map shutdown): stop the warp task and wait for it.
+            // The CancellationTokenSource is disposed later in Dispose(bool).
+            await this._cts.CancelAsync().ConfigureAwait(false);
+#pragma warning disable VSTHRD003 // The task is started by this class itself (Task.Run in the constructor) and never completes by waiting on this context, so no deadlock is possible.
+            await this._warpTask.ConfigureAwait(false);
+#pragma warning restore VSTHRD003
+        }
 
-        await this._warpTask.ConfigureAwait(false);
+        // When the warp task closes the gate itself (lifespan over, summoner dead, gate full),
+        // it must not wait for itself here, otherwise the gate is never removed from the map.
         await base.DisposeAsyncCore().ConfigureAwait(false);
     }
 
@@ -70,6 +91,11 @@ public class GateNpc : NonPlayerCharacter, ISummonable
         {
             var cancellationToken = this._cts.Token;
             var playersInRange = new List<Player>();
+            if (this.WarpDelay > TimeSpan.Zero)
+            {
+                await Task.Delay(this.WarpDelay, cancellationToken).ConfigureAwait(false);
+            }
+
             while (true)
             {
                 cancellationToken.ThrowIfCancellationRequested();
@@ -119,6 +145,7 @@ public class GateNpc : NonPlayerCharacter, ISummonable
         }
         finally
         {
+            this._closedByWarpTask = true;
             await this.DisposeAsync().ConfigureAwait(false);
         }
     }

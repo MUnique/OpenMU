@@ -7,7 +7,7 @@
 
 @if (!string.IsNullOrWhiteSpace(this._actualLabel))
 {
-    <label for="@this._fieldIdentifier.FieldName">
+    <label class="form-label" for="@this._fieldIdentifier.FieldName">
         @this._actualLabel
         @if (!string.IsNullOrWhiteSpace(this._description))
         {

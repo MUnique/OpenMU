@@ -12,12 +12,14 @@ using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.MiniGames.Doppelganger;
 using MUnique.OpenMU.GameLogic.MiniGames.Kanturu;
 using MUnique.OpenMU.GameLogic.PlayerActions.ItemConsumeActions;
+using MUnique.OpenMU.GameLogic.PlayerShopCurrencies;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.PlugIns.PeriodicTasks;
 using MUnique.OpenMU.GameLogic.Resets;
 using MUnique.OpenMU.GameServer.MessageHandler;
 using MUnique.OpenMU.Network;
 using MUnique.OpenMU.Network.PlugIns;
+using MUnique.OpenMU.Persistence.Initialization.Items;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.PlugIns;
 
@@ -27,8 +29,8 @@ using MUnique.OpenMU.PlugIns;
 public abstract class DataInitializationBase : IDataInitializationPlugIn
 {
     private readonly IPersistenceContextProvider _persistenceContextProvider;
-
     private readonly ILoggerFactory _loggerFactory;
+    private readonly IPlugInConfigurationDefaults _plugInConfigurationDefaults = new PlugInConfigurationDefaults();
     private GameConfiguration? _gameConfiguration;
     private IContext? _context;
 
@@ -107,6 +109,10 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
         this.CreateGameClientDefinition();
         await this.CreateChatServerDefinitionAsync().ConfigureAwait(false);
         this.GameConfigurationInitializer.Initialize();
+        IntroducedGameVersions.Apply(this.GameConfiguration);
+
+        // After all items exist, for every version.
+        ItemStatProfiles.Apply(this.Context, this.GameConfiguration);
 
         var gameServerConfiguration = this.CreateGameServerConfiguration(this.GameConfiguration.Maps);
         await this.CreateGameServerDefinitionsAsync(gameServerConfiguration, numberOfGameServers).ConfigureAwait(false);
@@ -140,52 +146,7 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
             plugInConfiguration.IsActive = !plugInType.IsAssignableTo(typeof(IDisabledByDefault));
             this.GameConfiguration.PlugInConfigurations.Add(plugInConfiguration);
 
-            if (plugInType.GetInterfaces().Contains(typeof(ISupportDefaultCustomConfiguration)))
-            {
-                this.CreateDefaultPlugInConfiguration(plugInType, plugInConfiguration, referenceHandler);
-            }
-
-            if (plugInType == typeof(BlessJewelConsumeHandlerPlugIn))
-            {
-                var config = new BlessJewelConsumeHandlerPlugInConfiguration
-                {
-                    MaximumLevel = 5,
-                    MinimumLevel = 0,
-                    SuccessRatePercentage = 100,
-                    SuccessRateBonusWithLuckPercentage = 0,
-                    ResetToLevel0WhenFailMinLevel = 0,
-                };
-
-                if (this.GameConfiguration.Items.FirstOrDefault(item => item is { Group: 13, Number: 37 }) is { } fenrir)
-                {
-                    config.RepairTargetItems.Add(fenrir);
-                }
-
-                plugInConfiguration.SetConfiguration(config, referenceHandler);
-            }
-
-            if (plugInType.IsAssignableTo(typeof(NpcTalkPlugInBase)))
-            {
-                // The default configuration of the plug-in can't reference the NPC, because it's created without a game configuration.
-                var npcTalkPlugIn = (NpcTalkPlugInBase)Activator.CreateInstance(plugInType)!;
-                plugInConfiguration.SetConfiguration(npcTalkPlugIn.CreateDefaultConfig(this.GameConfiguration), referenceHandler);
-            }
-
-            if (plugInType == typeof(DoppelgangerFeaturePlugIn))
-            {
-                // The default configuration of the plug-in can't reference the monsters of the
-                // event, because it's created without a game configuration.
-                plugInConfiguration.SetConfiguration(DoppelgangerEventDefinition.CreateDefault(this.GameConfiguration), referenceHandler);
-            }
-
-            if (plugInType == typeof(KanturuStartPlugIn))
-            {
-                // The default configuration of the plug-in can't reference the monsters of the
-                // event, because it's created without a game configuration.
-                var config = KanturuStartConfiguration.Default;
-                config.EventDefinition = KanturuEventDefinition.CreateDefault(this.GameConfiguration);
-                plugInConfiguration.SetConfiguration(config, referenceHandler);
-            }
+            this.CreateDefaultPlugInConfiguration(plugInType, plugInConfiguration, referenceHandler);
 
             // We don't move the player anymore by his request. This was usually requested after a player performed a skill.
             // However, it adds way for cheaters to move through the map.
@@ -202,9 +163,21 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
             }
         });
 
-        this.AddAllUpdateEntries(plugInManager);
+        await this.AddAllUpdateEntriesAsync(plugInManager).ConfigureAwait(false);
 
         await this.Context.SaveChangesAsync().ConfigureAwait(false);
+        var dataLogger = this._loggerFactory.CreateLogger<PlugInDataService>();
+        var discovery = PlugInDataSourceDiscovery.DiscoverWithReport(
+            this.GameConfiguration.PlugInConfigurations,
+            (exception, assemblyName) => dataLogger.LogWarning(exception, "Could not load external plug-in assembly {AssemblyName}.", assemblyName));
+        await new PlugInDataService(
+                this._persistenceContextProvider,
+                discovery.DataSources,
+                dataLogger,
+                this._plugInConfigurationDefaults,
+                failedExternalAssemblies: discovery.FailedExternalAssemblies)
+            .InstallActiveAsync()
+            .ConfigureAwait(false);
     }
 
     /// <summary>
@@ -216,9 +189,10 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
     {
         try
         {
-            var plugin = (ISupportDefaultCustomConfiguration)Activator.CreateInstance(plugInType)!;
-            var defaultConfig = plugin.CreateDefaultConfig();
-            plugInConfiguration.SetConfiguration(defaultConfig, referenceHandler);
+            if (this._plugInConfigurationDefaults.CreateDefaultConfiguration(plugInType, this.GameConfiguration) is { } defaultConfig)
+            {
+                plugInConfiguration.SetConfiguration(defaultConfig, referenceHandler);
+            }
         }
         catch (Exception ex)
         {
@@ -226,28 +200,20 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
         }
     }
 
-    private void AddAllUpdateEntries(PlugInManager plugInManager)
+    /// <summary>
+    /// Installs the updates of this version on the new database (<see cref="NewDatabaseUpdates"/>).
+    /// </summary>
+    private async ValueTask AddAllUpdateEntriesAsync(PlugInManager plugInManager)
     {
         var updates = plugInManager.GetStrategyProvider<Guid, IConfigurationUpdatePlugIn>()
                           ?.AvailableStrategies.Where(up => up.DataInitializationKey == this.Key)
-                          .OrderBy(up => up.UpdatedAt)
                           .ToList();
         if (updates is not { Count: > 0 })
         {
             return;
         }
 
-        foreach (var update in updates)
-        {
-            var entry = this.Context.CreateNew<ConfigurationUpdate>();
-            entry.Key = update.Key;
-            entry.Version = update.Version;
-            entry.Name = update.Name;
-            entry.Description = update.Description;
-            entry.CreatedAt = update.CreatedAt;
-            entry.UpdatedAt = update.UpdatedAt;
-            entry.InstalledAt = DateTime.UtcNow;
-        }
+        await NewDatabaseUpdates.InstallAsync(this.Context, updates).ConfigureAwait(false);
 
         var updateState = this.Context.CreateNew<ConfigurationUpdateState>();
         updateState.InitializationKey = this.Key;

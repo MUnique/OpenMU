@@ -22,4 +22,13 @@ public class AppleConsumeHandlerPlugIn : HealthPotionConsumeHandlerPlugIn
 
     /// <inheritdoc/>
     protected override int Multiplier => 0;
+
+    /// <inheritdoc />
+    public override object CreateDefaultConfig()
+    {
+        var configuration = (RecoverConsumeHandlerConfiguration)base.CreateDefaultConfig();
+        configuration.RecoverSteps.Clear();
+        configuration.RecoverStepsForItemLevelOne.Clear();
+        return configuration;
+    }
 }

@@ -17,6 +17,11 @@ public static class MasterSkillExtensions
     private static readonly ConcurrentDictionary<string, float[]> ValueResultCache = new();
 
     /// <summary>
+    /// Gets the level which a master skill needs, so that the skills which depend on it can be learned.
+    /// </summary>
+    public static int MinimumLevelOfRequiredSkill => 10;
+
+    /// <summary>
     /// Calculates the effective value of the specified skill, depending on its formula and level.
     /// </summary>
     /// <param name="skillEntry">The skill entry of the master skill.</param>
@@ -64,6 +69,66 @@ public static class MasterSkillExtensions
         }
 
         return skill;
+    }
+
+    /// <summary>
+    /// Gets the skill's own data of a kind, or else the one of the nearest skill it replaces which has it:
+    /// a master skill behaves like the skill it replaces until it has data of that kind itself.
+    /// Explosions and rage attacks follow this rule.
+    /// </summary>
+    /// <typeparam name="T">The type of the data.</typeparam>
+    /// <param name="skill">The skill.</param>
+    /// <param name="select">Selects the data of a skill, or <c>null</c> if it has none.</param>
+    /// <returns>The data, or <c>null</c> if no skill of the chain has it.</returns>
+    public static T? OwnOrBase<T>(this Skill skill, Func<Skill, T?> select)
+        where T : class
+    {
+        return select(skill) ?? skill.GetBaseSkills().Select(select).FirstOrDefault(data => data is not null);
+    }
+
+    /// <summary>
+    /// Determines whether the skill is available in the game: it's active (<see cref="Skill.IsActive"/>),
+    /// and so are the skills which it replaces.
+    /// </summary>
+    /// <param name="skill">The <see cref="Skill"/>.</param>
+    /// <returns><c>true</c>, if the skill is available; Otherwise, <c>false</c>.</returns>
+    public static bool IsAvailable(this Skill skill)
+    {
+        return skill.IsActive && skill.GetBaseSkills().All(baseSkill => baseSkill.IsActive);
+    }
+
+    /// <summary>
+    /// Determines whether the character learned a skill of the previous rank of the same tree,
+    /// at the level which is required to learn the skills of the next one.
+    /// </summary>
+    /// <param name="definition">The definition of the skill which should be learned.</param>
+    /// <param name="learnedSkills">The learned skills of the character.</param>
+    /// <returns><c>true</c>, if the requirement is fulfilled; Otherwise, <c>false</c>.</returns>
+    public static bool HasRequiredRank(this MasterSkillDefinition definition, IEnumerable<SkillEntry> learnedSkills)
+    {
+        return definition.Rank <= 1
+               || learnedSkills.Any(l => l.Skill?.MasterDefinition?.Root is { } root
+                                         && l.Skill.IsAvailable()
+                                         && root.Equals(definition.Root)
+                                         && l.Skill.MasterDefinition.Rank == definition.Rank - 1
+                                         && l.Level >= MinimumLevelOfRequiredSkill);
+    }
+
+    /// <summary>
+    /// Determines whether the character has the skills which are required to learn a master skill.
+    /// </summary>
+    /// <param name="definition">The definition of the skill which should be learned.</param>
+    /// <param name="characterClass">The class of the character.</param>
+    /// <param name="learnedSkills">The learned skills of the character.</param>
+    /// <param name="hasBaseSkill">The function which determines if the character has a skill which isn't a master skill.</param>
+    /// <returns><c>true</c>, if the requirement is fulfilled; Otherwise, <c>false</c>.</returns>
+    public static bool HasRequiredSkills(this MasterSkillDefinition definition, CharacterClass characterClass, IEnumerable<SkillEntry> learnedSkills, Func<Skill, bool> hasBaseSkill)
+    {
+        // A required skill which the character class can't learn would block the skill forever.
+        return definition.RequiredMasterSkills is not { } requiredSkills
+               || requiredSkills.Where(s => s.QualifiedCharacters.Contains(characterClass)).All(s =>
+                   learnedSkills.Any(learned => learned.Skill == s && s.IsAvailable() && learned.Level >= MinimumLevelOfRequiredSkill)
+                   || (s.MasterDefinition is null && hasBaseSkill(s)));
     }
 
     /// <summary>

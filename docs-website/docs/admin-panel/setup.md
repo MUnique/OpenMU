@@ -6,13 +6,15 @@ description: Create, reinstall and update the OpenMU database from the admin pan
 
 # Setup
 
-**Navigation:** *Setup* — route `/setup`
+**Navigation:** *Setup and updates → Setup* — route `/setup`
 
 The setup page is where the database is created, reinstalled and updated. It is
 the first page you need on a fresh installation, and it is the only page shown in
 the navigation menu when no usable configuration exists yet.
 
 ## Database status
+
+![The setup page of an installed server](/img/admin-panel/setup.png)
 
 The page starts by telling you the state of the database:
 
@@ -65,6 +67,10 @@ have game master rights and their password is identical to their user name.
 Then click **Install** and wait. When the installation is finished, the page says
 so.
 
+If installation fails, the page shows an error instead. Check the server logs,
+correct the problem, and retry; the selected version and test account option stay
+selected.
+
 :::warning[All players are disconnected]
 The installation button is disabled while players are connected — the page shows
 *"First close all connections to the server"*. An installation **drops the
@@ -91,6 +97,9 @@ PostgreSQL database first if you care about it.
 
 If the running OpenMU version needs a newer database schema, the page offers
 **Update**. This migrates the schema; it does not touch your accounts.
+
+If a schema update fails, the page shows an error. Check the server logs, restore
+the database connection if needed, reload the page, and retry **Update**.
 
 Schema updates are separate from **configuration** updates — new drop tables,
 fixed monster stats or new plugin configurations are applied on the

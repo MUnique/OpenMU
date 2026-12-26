@@ -21,6 +21,27 @@ public class FixItemOptionsAndAttackSpeedPlugIn095D : FixItemOptionsAndAttackSpe
     public override string DataInitializationKey => Version095d.DataInitialization.Id;
 
     /// <inheritdoc />
+    public override int Version => 2;
+
+    /// <inheritdoc />
+    public override DateTime UpdatedAt => new(2026, 11, 30, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <inheritdoc />
+    protected override async ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration, int? installedVersion)
+    {
+        if (installedVersion is null)
+        {
+            await this.ApplyAsync(context, gameConfiguration).ConfigureAwait(false);
+            return;
+        }
+
+        if (installedVersion < this.Version)
+        {
+            this.RepairExcellentWizardryDamageOptions(gameConfiguration);
+        }
+    }
+
+    /// <inheritdoc />
     protected override async ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
     {
         await base.ApplyAsync(context, gameConfiguration).ConfigureAwait(false);

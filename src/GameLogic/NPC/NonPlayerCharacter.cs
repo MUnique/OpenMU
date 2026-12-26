@@ -14,6 +14,14 @@ using Nito.AsyncEx;
 public class NonPlayerCharacter : AsyncDisposable, IObservable, IRotatable, ILocateable, IHasBucketInformation
 {
     /// <summary>
+    /// The disposables which are disposed together with this instance, see <see cref="RegisterDisposable"/>.
+    /// Guarded by locking on itself.
+    /// </summary>
+    private readonly List<IDisposable> _registrations = new();
+
+    private bool _registrationsReleased;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="NonPlayerCharacter"/> class.
     /// </summary>
     /// <param name="spawnInfo">The spawn information.</param>
@@ -76,7 +84,7 @@ public class NonPlayerCharacter : AsyncDisposable, IObservable, IRotatable, ILoc
     /// <summary>
     /// Gets a value indicating whether this instance can spawn in a safe zone.
     /// </summary>
-    protected virtual bool CanSpawnInSafezone => this.Definition.ObjectKind != NpcObjectKind.Monster && this.Definition.ObjectKind != NpcObjectKind.Trap;
+    protected virtual bool CanSpawnInSafezone => SpawnRules.CanSpawnInSafezone(this.Definition.ObjectKind);
 
     /// <summary>
     /// Initializes this instance.
@@ -140,6 +148,26 @@ public class NonPlayerCharacter : AsyncDisposable, IObservable, IRotatable, ILoc
         this.OnObserverRemoved();
     }
 
+    /// <summary>
+    /// Registers a disposable (e.g. a configuration change registration) to be disposed
+    /// together with this instance.
+    /// </summary>
+    /// <param name="disposable">The disposable.</param>
+    public void RegisterDisposable(IDisposable disposable)
+    {
+        lock (this._registrations)
+        {
+            if (!this._registrationsReleased)
+            {
+                this._registrations.Add(disposable);
+                return;
+            }
+        }
+
+        // Registered after this instance was disposed, e.g. by a spawn which raced the teardown of its map.
+        disposable.Dispose();
+    }
+
     /// <inheritdoc/>
     public override string ToString()
     {
@@ -176,6 +204,28 @@ public class NonPlayerCharacter : AsyncDisposable, IObservable, IRotatable, ILoc
     protected virtual void OnLastObserverRemoved()
     {
         // can be overwritten.
+    }
+
+    /// <inheritdoc/>
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            IDisposable[] registrations;
+            lock (this._registrations)
+            {
+                this._registrationsReleased = true;
+                registrations = [.. this._registrations];
+                this._registrations.Clear();
+            }
+
+            foreach (var registration in registrations)
+            {
+                registration.Dispose();
+            }
+        }
+
+        base.Dispose(disposing);
     }
 
     /// <inheritdoc />
@@ -229,11 +279,5 @@ public class NonPlayerCharacter : AsyncDisposable, IObservable, IRotatable, ILoc
     }
 
     private bool IsValidSpawnPoint(Point spawnPoint)
-    {
-        var isSafezoneAllowed = this.CanSpawnInSafezone;
-        var isInSafezone = this.CurrentMap.Terrain.SafezoneMap[spawnPoint.X, spawnPoint.Y];
-        var npcCanWalk = this.Definition.ObjectKind == NpcObjectKind.Monster || this.Definition.ObjectKind == NpcObjectKind.Guard;
-        var isWalkable = this.CurrentMap.Terrain.WalkMap[spawnPoint.X, spawnPoint.Y];
-        return (isSafezoneAllowed || !isInSafezone) && (!npcCanWalk || isWalkable);
-    }
+        => SpawnRules.IsValidSpawnPoint(this.CurrentMap.Terrain, this.Definition.ObjectKind, this.CanSpawnInSafezone, spawnPoint.X, spawnPoint.Y);
 }

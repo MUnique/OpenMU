@@ -52,9 +52,9 @@ internal static class BotPartyHandler
             return false;
         }
 
-        if (bot.IsOnShoppingTrip || bot.IsOnBuffTrip || bot.HasRevengeIntent || bot.CurrentMiniGame is not null)
+        if (bot.IsOnShoppingTrip || bot.IsOnBuffTrip || bot.IsOnChaosMachineTrip || bot.MarketShift is not null || bot.HasRevengeIntent || bot.CurrentMiniGame is not null)
         {
-            // Busy - a player in the middle of an errand, a grudge or an event would not group up either.
+            // Busy - a player in the middle of an errand, a grudge, an event or behind the own store would not group up either.
             return false;
         }
 
@@ -68,7 +68,7 @@ internal static class BotPartyHandler
 
         // Blocks a second concurrent inviter (the request action treats a set requester like a busy
         // player) and is cleared again when the invitation is answered or dropped.
-        bot.LastPartyRequester = requester;
+        bot.BeginPartyInvitation(requester);
         bot.PendingPartyInvite = new PendingPartyInvite(requester, DateTime.UtcNow + delay);
 
         // The same feedback a human invitee's request flow gives, so the inviter knows it went out.
@@ -97,7 +97,7 @@ internal static class BotPartyHandler
             }
             finally
             {
-                bot.LastPartyRequester = null;
+                bot.ClearPartyInvitation();
             }
         }
 
@@ -187,6 +187,7 @@ internal static class BotPartyHandler
         if (success)
         {
             bot.Logger.LogDebug("Bot '{Name}' joined the party of '{Requester}'.", bot.Name, requester.Name);
+            bot.GameContext.PlugInManager.GetPlugInPoint<IBotPartyJoinedPlugIn>()?.BotJoinedParty(bot, requester);
         }
     }
 

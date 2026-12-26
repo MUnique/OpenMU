@@ -1,0 +1,26 @@
+@using System.Globalization
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+@if (this.IsVisible)
+{
+    <div class="session-expiry-notice alert @(this.HasEnded ? "alert-danger" : "alert-warning") shadow" role="alert">
+        <p class="fw-semibold mb-1">
+            <span class="oi oi-clock" aria-hidden="true"></span>
+            @(this.HasEnded ? Resources.SessionEnded : string.Format(CultureInfo.CurrentCulture, Resources.SessionEndsSoon, this.RemainingMinutes))
+        </p>
+        <p class="mb-2">@(this.HasEnded ? Resources.SessionEndedHint : Resources.SessionEndsSoonHint)</p>
+        @if (this._hasFailed)
+        {
+            <p class="mb-2">@Resources.SessionExtendFailed</p>
+        }
+        @if (this.HasEnded)
+        {
+            <a class="btn btn-primary btn-sm me-2" href="login" target="_blank">@Resources.SignInNewTab</a>
+        }
+        else
+        {
+            <button type="button" class="btn btn-primary btn-sm me-2" disabled="@this._isExtending" @onclick="this.ExtendAsync">@Resources.StaySignedIn</button>
+        }
+        <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="this.Dismiss">@Resources.Close</button>
+    </div>
+}

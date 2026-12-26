@@ -20,7 +20,9 @@ function CreateMap(serverId, mapId, containerId, appId) {
     const registration = { isCancelled: false, stats: stats };
     window.mapAppRegistrations[appId] = registration;
 
-    System.import("MapApp")
+    // The returned promise resolves when the world exists, so the server doesn't send any
+    // objects to it before.
+    return System.import("MapApp")
         .then((module) => {
             console.debug('MapApp module resolved');
             if (registration.isCancelled) {
@@ -52,6 +54,10 @@ function CreateMap(serverId, mapId, containerId, appId) {
                 }
             });
             window[appId] = window.mapApps[serverId][mapId];
+        })
+        .catch((error) => {
+            // The server can't do anything about it, so the error isn't passed on to it.
+            console.error("Creating the map failed", error);
         });
 }
 
@@ -101,6 +107,36 @@ function SelectMapObject(serverId, mapId, objectId) {
     var app = window.mapApps && window.mapApps[serverId] && window.mapApps[serverId][mapId];
     if (app && app.selectObject) {
         return app.selectObject(objectId);
+    }
+    return false;
+}
+
+// Shows only the monsters and players whose name contains the text (ignoring the case);
+// an empty text shows all of them again.
+function SetMapObjectFilter(serverId, mapId, text) {
+    var app = window.mapApps && window.mapApps[serverId] && window.mapApps[serverId][mapId];
+    if (app && app.setObjectFilter) {
+        app.setObjectFilter(text);
+        return true;
+    }
+    return false;
+}
+
+// Gets the monsters and players which match the object filter, with their name and position.
+function GetMapObjectFilterMatches(serverId, mapId) {
+    var app = window.mapApps && window.mapApps[serverId] && window.mapApps[serverId][mapId];
+    if (app && app.getObjectFilterMatches) {
+        return app.getObjectFilterMatches();
+    }
+    return [];
+}
+
+// Resets the zoom and panning of the map view, so that the whole map is visible again.
+function ResetMapView(serverId, mapId) {
+    var app = window.mapApps && window.mapApps[serverId] && window.mapApps[serverId][mapId];
+    if (app && app.resetView) {
+        app.resetView();
+        return true;
     }
     return false;
 }

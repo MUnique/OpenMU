@@ -206,10 +206,11 @@ public class DuelTests
         opponent.SelectedCharacter!.State = HeroState.Normal;
         bystander.SelectedCharacter!.State = HeroState.Normal;
 
-        await requester.AfterKilledPlayerAsync(opponent).ConfigureAwait(false);
+        var plugIn = new PlayerKillerStatePlugIn();
+        await plugIn.AttackableGotKilledAsync(opponent, requester).ConfigureAwait(false);
         var stateAfterOpponentKill = requester.SelectedCharacter.State;
 
-        await requester.AfterKilledPlayerAsync(bystander).ConfigureAwait(false);
+        await plugIn.AttackableGotKilledAsync(bystander, requester).ConfigureAwait(false);
 
         Assert.Multiple(() =>
         {
@@ -234,13 +235,67 @@ public class DuelTests
         var selfDefense = new SelfDefensePlugIn();
         var hitInfo = new HitInfo(100, 0, DamageAttributes.Undefined);
 
-        selfDefense.AttackableGotHit(opponent, requester, hitInfo);
-        selfDefense.AttackableGotHit(bystander, requester, hitInfo);
+        await selfDefense.AttackableGotHitAsync(opponent, requester, hitInfo).ConfigureAwait(false);
+        await selfDefense.AttackableGotHitAsync(bystander, requester, hitInfo).ConfigureAwait(false);
 
         Assert.Multiple(() =>
         {
             Assert.That(gameContext.SelfDefenseState.ContainsKey((requester, opponent)), Is.False);
             Assert.That(gameContext.SelfDefenseState.ContainsKey((requester, bystander)), Is.True);
+        });
+    }
+
+    /// <summary>
+    /// Tests that a duel which was only requested doesn't exempt the players from the self-defense
+    /// and the player killer penalty, but the kill which finishes the duel is still exempted.
+    /// </summary>
+    /// <param name="state">The state of the duel.</param>
+    /// <param name="isExempted">If set to <c>true</c>, the fight belongs to the duel.</param>
+    [TestCase(DuelState.DuelRequested, false)]
+    [TestCase(DuelState.DuelAccepted, false)]
+    [TestCase(DuelState.DuelStarted, true)]
+    [TestCase(DuelState.DuelFinished, true)]
+    [TestCase(DuelState.DuelCancelled, false)]
+    public async ValueTask OnlyRunningDuelExemptsTheDuelistsAsync(DuelState state, bool isExempted)
+    {
+        var gameContext = CreateGameContext(DuelVariant.CurrentMap);
+        var (requester, opponent) = await CreateDuelistsAsync(gameContext).ConfigureAwait(false);
+        var duelRoom = new DuelRoom(null, requester, opponent) { State = state };
+        requester.DuelRoom = duelRoom;
+        opponent.DuelRoom = duelRoom;
+        requester.SelectedCharacter!.State = HeroState.Normal;
+        opponent.SelectedCharacter!.State = HeroState.Normal;
+
+        // The kill comes first, because a kill in self-defense wouldn't be punished.
+        await new PlayerKillerStatePlugIn().AttackableGotKilledAsync(opponent, requester).ConfigureAwait(false);
+        await new SelfDefensePlugIn().AttackableGotHitAsync(opponent, requester, new HitInfo(100, 0, DamageAttributes.Undefined)).ConfigureAwait(false);
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(requester.SelectedCharacter.State, Is.EqualTo(isExempted ? HeroState.Normal : HeroState.PlayerKillWarning));
+            Assert.That(gameContext.SelfDefenseState.ContainsKey((requester, opponent)), Is.EqualTo(!isExempted));
+        });
+    }
+
+    /// <summary>
+    /// Tests that the duel opponents are recognized in both directions, no matter who requested the duel.
+    /// The damage reduction of duels without shield depends on it.
+    /// </summary>
+    [Test]
+    public async ValueTask BothDuelistsAreOpponentsAsync()
+    {
+        var gameContext = CreateGameContext(DuelVariant.CurrentMap);
+        var (requester, opponent) = await CreateDuelistsAsync(gameContext).ConfigureAwait(false);
+        var bystander = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+        var duelRoom = new DuelRoom(null, requester, opponent) { State = DuelState.DuelStarted };
+        requester.DuelRoom = duelRoom;
+        opponent.DuelRoom = duelRoom;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(requester.IsDuelOpponent(opponent), Is.True);
+            Assert.That(opponent.IsDuelOpponent(requester), Is.True);
+            Assert.That(requester.IsDuelOpponent(bystander), Is.False);
         });
     }
 

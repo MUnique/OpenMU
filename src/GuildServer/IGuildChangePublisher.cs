@@ -32,6 +32,16 @@ public interface IGuildChangePublisher
     ValueTask AssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status);
 
     /// <summary>
+    /// Assigns a guild to a player and waits for the answer of its game server. It must not be called while a lock of
+    /// the guild server is held, because the game server may answer late or not at all.
+    /// </summary>
+    /// <param name="serverId">The server identifier.</param>
+    /// <param name="characterName">Name of the character.</param>
+    /// <param name="status">The status.</param>
+    /// <returns><c>false</c>, if the game server confirmed that it doesn't have this player; otherwise, <c>true</c>.</returns>
+    ValueTask<bool> TryAssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status);
+
+    /// <summary>
     /// Notifies game servers that an alliance was created (or a guild was added to an existing alliance).
     /// </summary>
     /// <param name="masterGuildId">The identifier of the alliance master guild.</param>
@@ -50,9 +60,9 @@ public interface IGuildChangePublisher
     /// Notifies game servers that the hostility between two guilds (or alliances) has changed.
     /// </summary>
     /// <param name="guildIdA">The identifier of the first guild.</param>
-    /// <param name="allianceGuildIdsA">All guild IDs in the alliance of guild A (or just [guildIdA] if not in an alliance).</param>
+    /// <param name="allianceGuildIdsA">The affected guild IDs on the first side, including all alliance members for a direct hostility change.</param>
     /// <param name="guildIdB">The identifier of the second guild.</param>
-    /// <param name="allianceGuildIdsB">All guild IDs in the alliance of guild B (or just [guildIdB] if not in an alliance).</param>
+    /// <param name="allianceGuildIdsB">The affected guild IDs on the second side. Membership reconciliation may send a single changed pair.</param>
     /// <param name="created"><c>true</c> if the hostility was created; <c>false</c> if it was removed.</param>
     ValueTask GuildHostilityChangedAsync(uint guildIdA, IReadOnlyList<uint> allianceGuildIdsA, uint guildIdB, IReadOnlyList<uint> allianceGuildIdsB, bool created);
 }

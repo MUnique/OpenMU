@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Version095d;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.Initialization.Skills;
 
 /// <summary>
@@ -42,7 +43,7 @@ internal class InvasionMobsInitialization : InitializerBase
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 43;
-            monster.Designation = "Golden Budge Dragon";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.GoldenBudgeDragon);
             monster.MoveRange = 3;
             monster.AttackRange = 1;
             monster.ViewRange = 7;
@@ -54,23 +55,23 @@ internal class InvasionMobsInitialization : InitializerBase
             var attributes = new Dictionary<AttributeDefinition, float>
             {
                 { Stats.Level, 15 },
-                { Stats.MaximumHealth, 2500 },
+                { Stats.MaximumHealth, 2200 },
                 { Stats.MinimumPhysBaseDmg, 120 },
                 { Stats.MaximumPhysBaseDmg, 125 },
                 { Stats.DefenseBase, 45 },
                 { Stats.AttackRatePvm, 75 },
                 { Stats.DefenseRatePvm, 30 },
-                { Stats.PoisonResistance, 2f / 255 },
-                { Stats.IceResistance, 2f / 255 },
-                { Stats.WaterResistance, 2f / 255 },
-                { Stats.FireResistance, 2f / 255 },
+                { Stats.IceResistance, 2 },
+                { Stats.PoisonResistance, 2 },
+                { Stats.LightningResistance, 2 },
+                { Stats.FireResistance, 2 },
             };
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
 
             var itemDrop = this.Context.CreateNew<DropItemGroup>();
 
             itemDrop.Chance = 1;
-            itemDrop.Description = "Box of Luck";
+            itemDrop.Description = LocalizedString.FromResource(() => DropGroupDescriptions.BoxOfLuck);
             itemDrop.Monster = monster;
             itemDrop.PossibleItems.Add(this.GameConfiguration.Items.First(item => item.Group == 14 && item.Number == 11));
             monster.DropItemGroups.Add(itemDrop);
@@ -81,28 +82,28 @@ internal class InvasionMobsInitialization : InitializerBase
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 54;
-            monster.Designation = "Golden Soldier";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.GoldenSoldier);
             monster.MoveRange = 3;
             monster.AttackRange = 5;
             monster.ViewRange = 7;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(1800 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(600 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(20 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
                 { Stats.Level, 46 },
-                { Stats.MaximumHealth, 5000 },
+                { Stats.MaximumHealth, 3500 },
                 { Stats.MinimumPhysBaseDmg, 140 },
                 { Stats.MaximumPhysBaseDmg, 150 },
                 { Stats.DefenseBase, 75 },
                 { Stats.AttackRatePvm, 230 },
                 { Stats.DefenseRatePvm, 64 },
-                { Stats.PoisonResistance, 3f / 255 },
-                { Stats.IceResistance, 3f / 255 },
-                { Stats.WaterResistance, 3f / 255 },
-                { Stats.FireResistance, 3f / 255 },
+                { Stats.IceResistance, 3 },
+                { Stats.PoisonResistance, 3 },
+                { Stats.LightningResistance, 3 },
+                { Stats.FireResistance, 3 },
             };
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
             monster.SetGuid(monster.Number);
@@ -112,29 +113,29 @@ internal class InvasionMobsInitialization : InitializerBase
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 53;
-            monster.Designation = "Golden Titan";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.GoldenTitan);
             monster.MoveRange = 3;
             monster.AttackRange = 3;
             monster.AttackSkill = this.GameConfiguration.Skills.FirstOrDefault(s => s.Number == (short)SkillNumber.MonsterSkill);
             monster.ViewRange = 7;
             monster.MoveDelay = new TimeSpan(400 * TimeSpan.TicksPerMillisecond);
             monster.AttackDelay = new TimeSpan(2000 * TimeSpan.TicksPerMillisecond);
-            monster.RespawnDelay = new TimeSpan(600 * TimeSpan.TicksPerSecond);
+            monster.RespawnDelay = new TimeSpan(20 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
                 { Stats.Level, 53 },
-                { Stats.MaximumHealth, 6500 },
+                { Stats.MaximumHealth, 8000 },
                 { Stats.MinimumPhysBaseDmg, 170 },
                 { Stats.MaximumPhysBaseDmg, 180 },
                 { Stats.DefenseBase, 105 },
                 { Stats.AttackRatePvm, 265 },
                 { Stats.DefenseRatePvm, 77 },
-                { Stats.PoisonResistance, 5f / 255 },
-                { Stats.IceResistance, 5f / 255 },
-                { Stats.WaterResistance, 5f / 255 },
-                { Stats.FireResistance, 5f / 255 },
+                { Stats.IceResistance, 5 },
+                { Stats.PoisonResistance, 5 },
+                { Stats.LightningResistance, 5 },
+                { Stats.FireResistance, 5 },
             };
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
 
@@ -153,7 +154,7 @@ internal class InvasionMobsInitialization : InitializerBase
 
         itemDrop.Chance = 1;
         itemDrop.ItemLevel = (byte)(7 + lvl);
-        itemDrop.Description = $"Box of Kundun +{lvl}";
+        itemDrop.Description = DropGroupDescriptions.ResourceManager.GetLocalizedString($"BoxOfKundunPlus{lvl}");
         itemDrop.Monster = monster;
         itemDrop.PossibleItems.Add(this.GameConfiguration.Items.First(item => item.Group == 14 && item.Number == 11));
         monster.DropItemGroups.Add(itemDrop);
@@ -166,7 +167,7 @@ internal class InvasionMobsInitialization : InitializerBase
             var monster = this.Context.CreateNew<MonsterDefinition>();
             this.GameConfiguration.Monsters.Add(monster);
             monster.Number = 44;
-            monster.Designation = "Red Dragon";
+            monster.Designation = LocalizedString.FromResource(() => MonsterNames.RedDragon);
             monster.MoveRange = 3;
             monster.AttackRange = 2;
             monster.ViewRange = 7;
@@ -177,24 +178,24 @@ internal class InvasionMobsInitialization : InitializerBase
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
-                { Stats.Level, 47 },
+                { Stats.Level, 60 },
                 { Stats.MaximumHealth, 15000 },
                 { Stats.MinimumPhysBaseDmg, 190 },
                 { Stats.MaximumPhysBaseDmg, 210 },
                 { Stats.DefenseBase, 120 },
-                { Stats.AttackRatePvm, 400 },
+                { Stats.AttackRatePvm, 300 },
                 { Stats.DefenseRatePvm, 88 },
-                { Stats.PoisonResistance, 9f / 255 },
-                { Stats.IceResistance, 7f / 255 },
-                { Stats.WaterResistance, 9f / 255 },
-                { Stats.FireResistance, 9f / 255 },
+                { Stats.IceResistance, 9 },
+                { Stats.PoisonResistance, 7 },
+                { Stats.LightningResistance, 9 },
+                { Stats.FireResistance, 9 },
             };
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
 
             var itemDrop = this.Context.CreateNew<DropItemGroup>();
 
             itemDrop.Chance = 1;
-            itemDrop.Description = "Items from red dragon";
+            itemDrop.Description = LocalizedString.FromResource(() => DropGroupDescriptions.ItemsFromRedDragon);
             itemDrop.Monster = monster;
             itemDrop.PossibleItems.Add(this.GameConfiguration.Items.First(item => item.Group == 14 && item.Number == 13)); // Jewel of Bless
             itemDrop.PossibleItems.Add(this.GameConfiguration.Items.First(item => item.Group == 14 && item.Number == 14)); // Jewel of Soul

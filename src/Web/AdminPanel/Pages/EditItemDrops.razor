@@ -1,4 +1,5 @@
-﻿@page "/edit-item-drops"
+@page "/edit-item-drops"
+@attribute [Authorize(Policy = AdminPolicies.Administrator)]
 
 @using MUnique.OpenMU.DataModel.Configuration
 @using MUnique.OpenMU.DataModel.Configuration.Items
@@ -10,7 +11,7 @@
 <Breadcrumb IsFirstFromRoot="true" Caption="@Resources.ItemDrops" />
 
 <h1>@Resources.ItemDrops</h1>
-<p class="text-muted">@Resources.ItemDropsPageDescription</p>
+<p class="text-muted">@Resources.ItemDropsPageDescription <a href="item-sources">@Resources.ItemSources</a></p>
 
 @if (this._gameConfiguration is not { } gameConfiguration || this._persistenceContext is null)
 {
@@ -21,11 +22,8 @@
 <CascadingValue TValue="IContext" Name="PersistenceContext" Value="this._persistenceContext" IsFixed="true">
 
 <div class="item-drops-toolbar d-flex flex-wrap align-items-center gap-2 mb-3">
-    <div class="flex-grow-1 auto-form-search-group">
-        <input type="text" class="form-control" placeholder="@($"{Resources.Search}...")"
-               @bind="this._filter" @bind:event="oninput" />
-    </div>
-    <button type="button" class="btn btn-primary" @onclick="this.OnSaveButtonClickAsync">@Resources.SaveChanges</button>
+    <SearchInput Class="flex-grow-1" @bind-Value="this._filter" />
+    <button type="button" class="btn btn-primary" @onclick="this.OnSaveButtonClickAsync"><span class="oi oi-cloud-upload" aria-hidden="true"></span> @Resources.SaveChanges</button>
     <button type="button" class="btn btn-secondary" @onclick="this.OnCancelButtonClickAsync">@Resources.DiscardChanges</button>
 </div>
 
@@ -82,8 +80,8 @@
                         <td>@overview.Monster.NumberOfMaximumItemDrops</td>
                         <td title="@overview.GroupsTooltip">@overview.Groups.Count</td>
                         <td>@overview.GuaranteedDrops</td>
-                        <td class="@(overview.TotalChance > 1.0 ? "text-danger fw-bold" : string.Empty)" title="@(overview.TotalChance > 1.0 ? Resources.TotalChanceExceedsHint : null)">@overview.TotalChance.ToString("P2")</td>
-                        <td>@overview.NoDropChance.ToString("P2")</td>
+                        <td class="@(overview.TotalChance > 1.0 ? "text-danger fw-bold" : string.Empty)" title="@(overview.TotalChance > 1.0 ? Resources.TotalChanceExceedsHint : null)">@ChanceFormat.ToPercent(overview.TotalChance)</td>
+                        <td>@ChanceFormat.ToPercent(overview.NoDropChance)</td>
                     </tr>
                 }
                 </tbody>
@@ -96,11 +94,16 @@
     <DropItemGroupTable Groups="@this.MapGroups"
                         Maps="@this._maps"
                         ShowMonsterRestriction="true"
+                        WarnWhenUnassigned="true"
+                        ImpactProvider="@this.GetImpact"
                         OnMapsChanged="@this.StateHasChanged"
                         OnRemove="@this.OnDeleteGroupAsync"
                         RemoveTitle="@Resources.Delete" />
     <button type="button" class="btn btn-sm btn-outline-primary" @onclick="this.OnAddMapGroup">
         <span class="oi oi-plus" aria-hidden="true"></span> @Resources.AddDropItemGroup
+    </button>
+    <button type="button" class="btn btn-sm btn-outline-danger" @onclick="this.OnDeleteUnusedGroupsAsync">
+        <span class="oi oi-trash" aria-hidden="true"></span> @Resources.DeleteUnusedDropGroups
     </button>
 </CollapsibleSection>
 
@@ -118,6 +121,7 @@
             <DropItemGroupTable Groups="@this.GetMonsterGroups(monster)"
                                 ShowMonsterRestriction="false"
                                 UsageProvider="@this.GetUsage"
+                                ImpactProvider="@this.GetImpact"
                                 OnRemove="@(group => this.OnRemoveGroupFromMonsterAsync(monster, group))"
                                 RemoveTitle="@Resources.RemoveFromMonster" />
             <button type="button" class="btn btn-sm btn-outline-primary" @onclick="() => this.OnAddMonsterGroup(monster)">
@@ -144,6 +148,7 @@
                         Maps="@this._maps"
                         ShowMonsterRestriction="true"
                         UsageProvider="@this.GetUsage"
+                        ImpactProvider="@this.GetImpact"
                         OnMapsChanged="@this.StateHasChanged" />
 </CollapsibleSection>
 
@@ -235,7 +240,7 @@
 </CollapsibleSection>
 
 <div class="d-flex gap-2 mb-5">
-    <button type="button" class="btn btn-primary" @onclick="this.OnSaveButtonClickAsync">@Resources.SaveChanges</button>
+    <button type="button" class="btn btn-primary" @onclick="this.OnSaveButtonClickAsync"><span class="oi oi-cloud-upload" aria-hidden="true"></span> @Resources.SaveChanges</button>
     <button type="button" class="btn btn-secondary" @onclick="this.OnCancelButtonClickAsync">@Resources.DiscardChanges</button>
 </div>
 

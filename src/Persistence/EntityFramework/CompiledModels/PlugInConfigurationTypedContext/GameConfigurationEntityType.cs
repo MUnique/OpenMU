@@ -21,7 +21,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForPlugInCon
                 "MUnique.OpenMU.Persistence.EntityFramework.Model.GameConfiguration",
                 typeof(MUnique.OpenMU.Persistence.EntityFramework.Model.GameConfiguration),
                 baseEntityType,
-                propertyCount: 31,
+                propertyCount: 35,
                 navigationCount: 1,
                 keyCount: 1);
 
@@ -35,6 +35,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForPlugInCon
                 valueGeneratorFactory: new MUnique.OpenMU.Persistence.EntityFramework.GuidV7ValueGeneratorFactory().Create,
                 sentinel: new Guid("00000000-0000-0000-0000-000000000000"));
             id.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+
+            var ancientDropLevelBonus = runtimeEntityType.AddProperty(
+                "AncientDropLevelBonus",
+                typeof(byte),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("AncientDropLevelBonus", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<AncientDropLevelBonus>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: (byte)0);
+            ancientDropLevelBonus.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
             var areaSkillHitsPlayer = runtimeEntityType.AddProperty(
                 "AreaSkillHitsPlayer",
@@ -100,6 +108,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForPlugInCon
                 nullable: true);
             duelConfigurationId.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
+            var excellentDropLevelBonus = runtimeEntityType.AddProperty(
+                "ExcellentDropLevelBonus",
+                typeof(byte),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("ExcellentDropLevelBonus", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<ExcellentDropLevelBonus>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: (byte)0);
+            excellentDropLevelBonus.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+
             var excellentItemDropLevelDelta = runtimeEntityType.AddProperty(
                 "ExcellentItemDropLevelDelta",
                 typeof(byte),
@@ -154,6 +170,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForPlugInCon
             itemDropDuration.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
             itemDropDuration.AddAnnotation("Relational:DefaultValue", new TimeSpan(0, 0, 1, 0, 0));
 
+            var itemLevelRequirementCountsMasterLevel = runtimeEntityType.AddProperty(
+                "ItemLevelRequirementCountsMasterLevel",
+                typeof(bool),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("ItemLevelRequirementCountsMasterLevel", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<ItemLevelRequirementCountsMasterLevel>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: false);
+            itemLevelRequirementCountsMasterLevel.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+
             var letterSendPrice = runtimeEntityType.AddProperty(
                 "LetterSendPrice",
                 typeof(int),
@@ -161,6 +185,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForPlugInCon
                 fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<LetterSendPrice>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 sentinel: 0);
             letterSendPrice.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+
+            var limitMonsterRandomMovesToSpawnArea = runtimeEntityType.AddProperty(
+                "LimitMonsterRandomMovesToSpawnArea",
+                typeof(bool),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("LimitMonsterRandomMovesToSpawnArea", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<LimitMonsterRandomMovesToSpawnArea>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: false);
+            limitMonsterRandomMovesToSpawnArea.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
             var masterExperienceFormula = runtimeEntityType.AddProperty(
                 "MasterExperienceFormula",

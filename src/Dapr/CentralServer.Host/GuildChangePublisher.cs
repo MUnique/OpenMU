@@ -4,8 +4,10 @@
 
 namespace MUnique.OpenMU.CentralServer.Host;
 
+using System.Threading;
 using global::Dapr.Client;
 using Microsoft.Extensions.Logging;
+using MUnique.OpenMU.Dapr.Common;
 using MUnique.OpenMU.GuildServer;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.EntityFramework.Model;
@@ -54,6 +56,27 @@ public class GuildChangePublisher : IGuildChangePublisher
         {
             this._logger.LogError(ex, nameof(this.GuildDeletedAsync));
         }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<bool> TryAssignGuildToPlayerAsync(byte serverId, string characterName, GuildMemberStatus status)
+    {
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            return await this._daprClient.InvokeMethodAsync<GuildMemberAssignArguments, bool>(
+                GameServerClient.GetAdministrationAppId(serverId),
+                $"administration/{nameof(IGameServer.AssignGuildToPlayerAsync)}",
+                new GuildMemberAssignArguments(characterName, status),
+                timeout.Token).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            this._logger.LogWarning(ex, "Game server {ServerId} didn't confirm the guild assignment of a player. It's published instead.", serverId);
+        }
+
+        await this.AssignGuildToPlayerAsync(serverId, characterName, status).ConfigureAwait(false);
+        return true;
     }
 
     /// <inheritdoc />

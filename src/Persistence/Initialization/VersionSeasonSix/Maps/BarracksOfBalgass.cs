@@ -8,7 +8,6 @@ using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Interfaces;
-using MUnique.OpenMU.Persistence.Initialization.Properties;
 
 /// <summary>
 /// The initialization for the Barracks of Balgass map.
@@ -49,7 +48,7 @@ internal class BarracksOfBalgass : BaseMapInitializer
         var flameOfCondor = this.Context.CreateNew<DropItemGroup>();
         flameOfCondor.SetGuid(this.MapNumber, 1);
         flameOfCondor.Chance = 0.001;
-        flameOfCondor.Description = "Flame of Condor";
+        flameOfCondor.Description = LocalizedString.FromResource(() => DropGroupDescriptions.FlameOfCondor);
         flameOfCondor.PossibleItems.Add(this.GameConfiguration.Items.First(item => item.Group == 13 && item.Number == 52));
         this.MapDefinition!.DropItemGroups.Add(flameOfCondor);
         this.GameConfiguration.DropItemGroups.Add(flameOfCondor);
@@ -87,14 +86,13 @@ internal class BarracksOfBalgass : BaseMapInitializer
         yield return this.CreateMonsterSpawn(209, this.NpcDictionary[410], 121, 118); // Death Spirit (Trainee Soldier)
 
         yield return this.CreateMonsterSpawn(300, this.NpcDictionary[411], 127, 127); // Soram (Trainee Soldier)
-        yield return this.CreateMonsterSpawn(301, this.NpcDictionary[411], 126, 166, 164, 164); // Soram (Trainee Soldier)
+        yield return this.CreateMonsterSpawn(301, this.NpcDictionary[411], 126, 164); // Soram (Trainee Soldier)
         yield return this.CreateMonsterSpawn(302, this.NpcDictionary[411], 123, 160); // Soram (Trainee Soldier)
         yield return this.CreateMonsterSpawn(303, this.NpcDictionary[411], 132, 156); // Soram (Trainee Soldier)
         yield return this.CreateMonsterSpawn(304, this.NpcDictionary[411], 132, 136); // Soram (Trainee Soldier)
         yield return this.CreateMonsterSpawn(305, this.NpcDictionary[411], 116, 103); // Soram (Trainee Soldier)
         yield return this.CreateMonsterSpawn(306, this.NpcDictionary[411], 129, 146); // Soram (Trainee Soldier)
-        yield return this.CreateMonsterSpawn(307, this.NpcDictionary[411], 117, 098); // Soram (Trainee Soldier)
-        yield return this.CreateMonsterSpawn(308, this.NpcDictionary[411], 113, 109); // Soram (Trainee Soldier)
+        yield return this.CreateMonsterSpawn(309, this.NpcDictionary[409], 071, 101); // Balram (Trainee Soldier)
     }
 
     /// <inheritdoc/>
@@ -109,7 +107,7 @@ internal class BarracksOfBalgass : BaseMapInitializer
             monster.AttackRange = 4;
             monster.ViewRange = 7;
             monster.MoveDelay = new TimeSpan(500 * TimeSpan.TicksPerMillisecond);
-            monster.AttackDelay = new TimeSpan(1700 * TimeSpan.TicksPerMillisecond);
+            monster.AttackDelay = new TimeSpan(1500 * TimeSpan.TicksPerMillisecond);
             monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
@@ -122,10 +120,10 @@ internal class BarracksOfBalgass : BaseMapInitializer
                 { Stats.DefenseBase, 480 },
                 { Stats.AttackRatePvm, 1200 },
                 { Stats.DefenseRatePvm, 370 },
-                { Stats.PoisonResistance, 23f / 255 },
-                { Stats.IceResistance, 23f / 255 },
-                { Stats.LightningResistance, 23f / 255 },
-                { Stats.FireResistance, 23f / 255 },
+                { Stats.IceResistance, 23 },
+                { Stats.PoisonResistance, 23 },
+                { Stats.LightningResistance, 23 },
+                { Stats.FireResistance, 23 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -141,23 +139,23 @@ internal class BarracksOfBalgass : BaseMapInitializer
             monster.AttackRange = 4;
             monster.ViewRange = 7;
             monster.MoveDelay = new TimeSpan(500 * TimeSpan.TicksPerMillisecond);
-            monster.AttackDelay = new TimeSpan(1700 * TimeSpan.TicksPerMillisecond);
+            monster.AttackDelay = new TimeSpan(1500 * TimeSpan.TicksPerMillisecond);
             monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
             var attributes = new Dictionary<AttributeDefinition, float>
             {
-                { Stats.Level, 119 },
+                { Stats.Level, 118 },
                 { Stats.MaximumHealth, 85000 },
                 { Stats.MinimumPhysBaseDmg, 580 },
                 { Stats.MaximumPhysBaseDmg, 680 },
                 { Stats.DefenseBase, 490 },
                 { Stats.AttackRatePvm, 1200 },
                 { Stats.DefenseRatePvm, 390 },
-                { Stats.PoisonResistance, 25f / 255 },
-                { Stats.IceResistance, 25f / 255 },
-                { Stats.LightningResistance, 25f / 255 },
-                { Stats.FireResistance, 25f / 255 },
+                { Stats.IceResistance, 25 },
+                { Stats.PoisonResistance, 25 },
+                { Stats.LightningResistance, 25 },
+                { Stats.FireResistance, 25 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
@@ -173,7 +171,7 @@ internal class BarracksOfBalgass : BaseMapInitializer
             monster.AttackRange = 2;
             monster.ViewRange = 7;
             monster.MoveDelay = new TimeSpan(500 * TimeSpan.TicksPerMillisecond);
-            monster.AttackDelay = new TimeSpan(1700 * TimeSpan.TicksPerMillisecond);
+            monster.AttackDelay = new TimeSpan(1500 * TimeSpan.TicksPerMillisecond);
             monster.RespawnDelay = new TimeSpan(10 * TimeSpan.TicksPerSecond);
             monster.Attribute = 2;
             monster.NumberOfMaximumItemDrops = 1;
@@ -186,10 +184,10 @@ internal class BarracksOfBalgass : BaseMapInitializer
                 { Stats.DefenseBase, 500 },
                 { Stats.AttackRatePvm, 1200 },
                 { Stats.DefenseRatePvm, 390 },
-                { Stats.PoisonResistance, 25f / 255 },
-                { Stats.IceResistance, 25f / 255 },
-                { Stats.LightningResistance, 25f / 255 },
-                { Stats.FireResistance, 25f / 255 },
+                { Stats.IceResistance, 25 },
+                { Stats.PoisonResistance, 25 },
+                { Stats.LightningResistance, 25 },
+                { Stats.FireResistance, 25 },
             };
 
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);

@@ -117,59 +117,6 @@ public record FrustumBasedTargetFilter
         return relativePosition >= sectionStart && relativePosition <= sectionEnd;
     }
 
-    private double GetOverlap(Point attackerPos, Point targetPos, int extraProjectiles = 0)
-    {
-        var distance = attackerPos.EuclideanDistanceTo(targetPos);
-        if (distance == 0)
-        {
-            return 1;
-        }
-
-        // The overlap decreases over higher distance
-        var overlap = (1.0 / Math.Floor(distance)) / (this.ProjectileCount + extraProjectiles);
-        overlap += 0.001; // Adding a small epsilon to make it slightly more tolerant in the comparisons
-        return overlap;
-    }
-
-    private double CalculateRelativePositionInFrustum(Point attackerPos, Point targetPos, byte rotation)
-    {
-        // Calculate the vector from attacker to target
-        var dx = targetPos.X - attackerPos.X;
-        var dy = targetPos.Y - attackerPos.Y;
-
-        // Calculate the rotation angle (same logic as in CalculateRotationVectors)
-        var rotationAngle = (rotation * 360.0 / 256.0) + 180; // Add 180 offset as in the frustum calculation
-        var rotationRad = rotationAngle * Math.PI / 180.0;
-
-        // Rotate the vector to align with the frustum's coordinate system
-        // The frustum has Y pointing forward and X pointing right
-        var cos = Math.Cos(-rotationRad);
-        var sin = Math.Sin(-rotationRad);
-        var rotatedX = (dx * cos) - (dy * sin);
-        var rotatedY = (dx * sin) + (dy * cos);
-
-        // If target is behind us or too close, return 0
-        if (rotatedY <= 0)
-        {
-            return 0;
-        }
-
-        // Calculate the frustum width at the target's distance
-        // Linear interpolation between start and end width
-        var distanceRatio = Math.Min(rotatedY / this.Distance, 1.0);
-        var frustumWidthAtDistance = this.StartWidth + ((this.EndWidth - this.StartWidth) * distanceRatio);
-
-        // Normalize the X position by the frustum width at that distance
-        // Result will be in range [-1, 1] where -1 is left edge, 0 is center, 1 is right edge
-        if (Math.Abs(frustumWidthAtDistance) < DistanceEpsilon)
-        {
-            return 0;
-        }
-
-        var normalizedX = rotatedX / frustumWidthAtDistance;
-        return Math.Clamp(normalizedX, -1.0, 1.0);
-    }
-
     private static bool IsWithinFrustum((Vector4 X, Vector4 Y) frustum, Point target)
     {
         var isOutOfRange = (((frustum.X.X - target.X) * (frustum.Y.W - target.Y)) - ((frustum.X.W - target.X) * (frustum.Y.X - target.Y))) < 0.0f
@@ -213,6 +160,65 @@ public record FrustumBasedTargetFilter
         matrix.M33 = cr * cp;
 
         return matrix;
+    }
+
+    private double GetOverlap(Point attackerPos, Point targetPos, int extraProjectiles = 0)
+    {
+        var distance = attackerPos.EuclideanDistanceTo(targetPos);
+        if (distance == 0)
+        {
+            return 1;
+        }
+
+        // The fan converges at the caster: the outermost lane of N projectiles spans up to
+        // -1 + 2/N of the normalized frustum width, so covering the center target requires
+        // a point-blank overlap of 1 - 2/N = (N-2)/N, fading with distance as the fan
+        // spreads. It's never less than the previous 1/N, so two-projectile skills keep
+        // their old overlap.
+        var totalProjectiles = this.ProjectileCount + extraProjectiles;
+        var pointBlankOverlap = Math.Max((totalProjectiles - 2.0) / totalProjectiles, 1.0 / totalProjectiles);
+        var overlap = pointBlankOverlap / Math.Floor(distance);
+        overlap += 0.001; // Adding a small epsilon to make it slightly more tolerant in the comparisons
+        return overlap;
+    }
+
+    private double CalculateRelativePositionInFrustum(Point attackerPos, Point targetPos, byte rotation)
+    {
+        // Calculate the vector from attacker to target
+        var dx = targetPos.X - attackerPos.X;
+        var dy = targetPos.Y - attackerPos.Y;
+
+        // Calculate the rotation angle (same logic as in CalculateRotationVectors)
+        var rotationAngle = (rotation * 360.0 / 256.0) + 180; // Add 180 offset as in the frustum calculation
+        var rotationRad = rotationAngle * Math.PI / 180.0;
+
+        // Rotate the vector to align with the frustum's coordinate system
+        // The frustum has Y pointing forward and X pointing right
+        var cos = Math.Cos(-rotationRad);
+        var sin = Math.Sin(-rotationRad);
+        var rotatedX = (dx * cos) - (dy * sin);
+        var rotatedY = (dx * sin) + (dy * cos);
+
+        // If target is behind us or too close, return 0
+        if (rotatedY <= 0)
+        {
+            return 0;
+        }
+
+        // Calculate the frustum width at the target's distance
+        // Linear interpolation between start and end width
+        var distanceRatio = Math.Min(rotatedY / this.Distance, 1.0);
+        var frustumWidthAtDistance = this.StartWidth + ((this.EndWidth - this.StartWidth) * distanceRatio);
+
+        // Normalize the X position by the frustum width at that distance
+        // Result will be in range [-1, 1] where -1 is left edge, 0 is center, 1 is right edge
+        if (Math.Abs(frustumWidthAtDistance) < DistanceEpsilon)
+        {
+            return 0;
+        }
+
+        var normalizedX = rotatedX / frustumWidthAtDistance;
+        return Math.Clamp(normalizedX, -1.0, 1.0);
     }
 
     private Vector2[][] CalculateRotationVectors()

@@ -6,11 +6,15 @@ namespace MUnique.OpenMU.Web.Shared.Services;
 
 using System.ComponentModel.DataAnnotations;
 using System.Diagnostics.CodeAnalysis;
+using System.Threading;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Persistence.AdminAuth;
+using MUnique.OpenMU.Web.AdminPanel.Operations;
 using MUnique.OpenMU.Web.Shared.Components;
 using MUnique.OpenMU.Web.Shared.Components.Form.Modal;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
+using MUnique.OpenMU.Web.Shared.Components.Toast;
 using MUnique.OpenMU.Web.Shared.Properties;
 
 /// <summary>
@@ -18,9 +22,13 @@ using MUnique.OpenMU.Web.Shared.Properties;
 /// </summary>
 public class AccountService : IDataService<Account>, ISupportDataChangedNotification, IDisposable
 {
+    private readonly AdminOperationExecutor _executor;
+    private readonly IToastService _toastService;
+
     private readonly IDataSource<Account> _dataSource;
     private readonly IModalService _modalService;
     private readonly Debouncer _debouncer = new(300);
+    private readonly SemaphoreSlim _loadLock = new(1, 1);
 
     private string _searchFilter = string.Empty;
 
@@ -29,9 +37,13 @@ public class AccountService : IDataService<Account>, ISupportDataChangedNotifica
     /// </summary>
     /// <param name="dataSource">The player context.</param>
     /// <param name="modalService">The modal service.</param>
-    public AccountService(IDataSource<Account> dataSource, IModalService modalService)
+    /// <param name="executor">The shared audit executor.</param>
+    /// <param name="toastService">The error notifier.</param>
+    public AccountService(IDataSource<Account> dataSource, IModalService modalService, AdminOperationExecutor executor, IToastService toastService)
     {
         this._dataSource = dataSource;
+        this._executor = executor;
+        this._toastService = toastService;
         this._modalService = modalService;
     }
 
@@ -43,7 +55,10 @@ public class AccountService : IDataService<Account>, ISupportDataChangedNotifica
     /// </summary>
     public string SearchFilter
     {
-        get => this._searchFilter;
+        get
+        {
+            return this._searchFilter;
+        }
         set
         {
             var newValue = value ?? string.Empty;
@@ -71,8 +86,11 @@ public class AccountService : IDataService<Account>, ISupportDataChangedNotifica
     /// <returns>A slice of the account list, defined by an offset and a count.</returns>
     public async Task<List<Account>> GetAsync(int offset, int count)
     {
+        await this._loadLock.WaitAsync().ConfigureAwait(false);
         try
         {
+            // The context would return the accounts which it already tracks without the changes of other contexts, e.g. of the editor.
+            await this._dataSource.ForceDiscardChangesAsync().ConfigureAwait(false);
             var playerContext = (IPlayerContext)await this._dataSource.GetContextAsync().ConfigureAwait(false);
             var filter = this.SearchFilter.Trim();
             if (string.IsNullOrWhiteSpace(filter))
@@ -93,28 +111,10 @@ public class AccountService : IDataService<Account>, ISupportDataChangedNotifica
         {
             return new List<Account>();
         }
-    }
-
-    /// <summary>
-    /// Bans the specified account.
-    /// </summary>
-    /// <param name="account">The account.</param>
-    public async ValueTask BanAsync(Account account)
-    {
-        account.State = AccountState.Banned;
-        var context = await this._dataSource.GetContextAsync().ConfigureAwait(false);
-        await context.SaveChangesAsync().ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Unbans the specified account.
-    /// </summary>
-    /// <param name="account">The account.</param>
-    public async ValueTask UnbanAsync(Account account)
-    {
-        account.State = AccountState.Normal;
-        var context = await this._dataSource.GetContextAsync().ConfigureAwait(false);
-        await context.SaveChangesAsync().ConfigureAwait(false);
+        finally
+        {
+            this._loadLock.Release();
+        }
     }
 
     /// <summary>
@@ -134,24 +134,51 @@ public class AccountService : IDataService<Account>, ISupportDataChangedNotifica
         var result = await modal.Result.ConfigureAwait(false);
         if (!result.Cancelled)
         {
-            var context = await this._dataSource.GetContextAsync().ConfigureAwait(false);
-            await context.SaveChangesAsync().ConfigureAwait(false);
-            var item = context.CreateNew<Account>();
-            item.LoginName = accountParameters.LoginName;
-            item.PasswordHash = BCrypt.Net.BCrypt.HashPassword(accountParameters.Password);
-            item.EMail = accountParameters.EMail;
-            item.State = accountParameters.State;
-            item.SecurityCode = accountParameters.SecurityCode;
-            item.RegistrationDate = DateTime.UtcNow;
-            await context.SaveChangesAsync().ConfigureAwait(false);
-            this.DataChanged?.Invoke(this, EventArgs.Empty);
+            try
+            {
+                await this._executor.ExecuteAsync(
+                    AdminRoles.Operator,
+                    "accounts_create",
+                    new { accountParameters.LoginName, accountParameters.EMail, accountParameters.State },
+                    async _ =>
+                    {
+                        if (accountParameters.State is not (AccountState.Normal or AccountState.Banned or AccountState.TemporarilyBanned))
+                        {
+                            await this._executor.RequireAsync(AdminRoles.Administrator, default).ConfigureAwait(false);
+                        }
+
+                        var context = await this._dataSource.GetContextAsync().ConfigureAwait(false);
+                        await context.SaveChangesAsync().ConfigureAwait(false);
+                        var item = context.CreateNew<Account>();
+                        item.LoginName = accountParameters.LoginName;
+                        item.PasswordHash = BCrypt.Net.BCrypt.HashPassword(accountParameters.Password);
+                        item.EMail = accountParameters.EMail;
+                        item.State = accountParameters.State;
+                        item.SecurityCode = accountParameters.SecurityCode;
+                        item.RegistrationDate = DateTime.UtcNow;
+                        await context.SaveChangesAsync().ConfigureAwait(false);
+                        this.DataChanged?.Invoke(this, EventArgs.Empty);
+                        return true;
+                    },
+                    default).ConfigureAwait(false);
+            }
+            catch (AdminOperationException ex)
+            {
+                this._toastService.ShowError(ex.Message);
+            }
         }
     }
+
+    /// <summary>
+    /// Reloads the account list, e.g. after an account has been deleted.
+    /// </summary>
+    public Task RefreshAsync() => this.RaiseDataChangedAsync();
 
     /// <inheritdoc />
     public void Dispose()
     {
         this._debouncer.Dispose();
+        this._loadLock.Dispose();
     }
 
     private Task RaiseDataChangedAsync()

@@ -70,6 +70,13 @@ public sealed class HealingHandler
             return;
         }
 
+        // Regeneration can't be cast in the safezone (except in mini games), but potions still work.
+        if (this._player.IsAtSafezone() && this._player.CurrentMiniGame is null)
+        {
+            await this.PerformSelfPotionRecoveryAsync().ConfigureAwait(false);
+            return;
+        }
+
         await this.PerformSelfHealingAsync().ConfigureAwait(false);
 
         await this.PerformPartyHealingAsync().ConfigureAwait(false);
@@ -90,6 +97,11 @@ public sealed class HealingHandler
             }
         }
 
+        await this.PerformSelfPotionRecoveryAsync().ConfigureAwait(false);
+    }
+
+    private async ValueTask PerformSelfPotionRecoveryAsync()
+    {
         if (this._config!.UseHealPotion && this.IsHealthBelowThreshold(this._player, this._config.PotionThresholdPercent))
         {
             await this.UseHealthPotionAsync().ConfigureAwait(false);

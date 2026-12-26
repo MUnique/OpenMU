@@ -43,7 +43,7 @@ Five seconds after both duelists are in place, the fight begins.
 * The killer of the opponent doesn't become an outlaw, and the hits between the
   duelists don't start the self-defense. Everybody else keeps that protection,
   also against a player which is in a duel.
-* Kills during a duel don't change the [gens](gens.md) contribution points.
+* A kill of the opponent doesn't change the [gens](gens.md) contribution points.
 * For clients without the shield system (the versions 0.75 and 0.95d), the
   damage between the duelists is reduced to 60 %.
 * The duel is cancelled when a duelist leaves the map of the duel, logs out, or
@@ -73,7 +73,7 @@ The duel takes place where the two players stand, so:
 
 * nobody is teleported, neither for the duel nor after it;
 * a killed duelist respawns at the normal spawn point of the map and can walk
-  back into the fight;
+  back into the fight, even if that point is on another map;
 * other players and monsters can attack the duelists, and the duelists can
   attack others — with the usual consequences, like becoming an outlaw;
 * the duel can't be watched by spectators, because everybody around sees it
@@ -97,6 +97,10 @@ its client version is configured as Season 3 or older. For those clients:
   to those clients;
 * spectators don't exist, which fits the variant they use.
 
+This applies to every client version before Season 4. The data of the versions
+0.75 and 0.95d contains no duel configuration though, so no duel can be started
+there. The duel is younger than these clients.
+
 ## Configuration
 
 The duel is configured in the admin panel, in the game configuration, as
@@ -108,7 +112,7 @@ The duel is configured in the admin panel, in the game configuration, as
 | Maximum score | 10 | The number of kills with which a duelist wins the duel. |
 | Entrance fee | 30000 | The money which is taken from both duelists when the duel starts. |
 | Minimum character level | 30 | The level which both duelists need. |
-| Maximum spectators per duel room | 0 | How many players can watch one duel of the duel arena variant. The shipped configuration doesn't set it, so it has to be raised before spectators can join a duel. |
+| Maximum spectators per duel room | 10 | How many players can watch one duel of the duel arena variant. |
 | Exit | Vulcanus | The gate to which the players are teleported after a duel in the duel arena. Without it, they are teleported to the safezone. |
 | Duel areas | 4 areas of the duel arena | The gates of the duelists and of the spectators, per area. Only used by the duel arena variant. |
 

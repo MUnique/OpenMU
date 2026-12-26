@@ -46,6 +46,84 @@ internal partial class SimpleCraftingSettings : MUnique.OpenMU.DataModel.Configu
     [NotMapped]
     public override ICollection<MUnique.OpenMU.DataModel.Configuration.ItemCrafting.ItemCraftingResultItem> ResultItems => base.ResultItems ??= new CollectionAdapter<MUnique.OpenMU.DataModel.Configuration.ItemCrafting.ItemCraftingResultItem, ItemCraftingResultItem>(this.RawResultItems);
 
+    /// <summary>
+    /// Gets or sets the identifier of <see cref="ResultItemExcellentOptionCountTable"/>.
+    /// </summary>
+    public Guid? ResultItemExcellentOptionCountTableId { get; set; }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="ResultItemExcellentOptionCountTable" />.
+    /// </summary>
+    [ForeignKey(nameof(ResultItemExcellentOptionCountTableId))]
+    public WeightedValueTable RawResultItemExcellentOptionCountTable
+    {
+        get => base.ResultItemExcellentOptionCountTable as WeightedValueTable;
+        set => base.ResultItemExcellentOptionCountTable = value;
+    }
+
+    /// <inheritdoc/>
+    [NotMapped]
+    public override MUnique.OpenMU.DataModel.Configuration.WeightedValueTable ResultItemExcellentOptionCountTable
+    {
+        get => base.ResultItemExcellentOptionCountTable;set
+        {
+            base.ResultItemExcellentOptionCountTable = value;
+            this.ResultItemExcellentOptionCountTableId = this.RawResultItemExcellentOptionCountTable?.Id;
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the identifier of <see cref="ResultItemSocketCountTable"/>.
+    /// </summary>
+    public Guid? ResultItemSocketCountTableId { get; set; }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="ResultItemSocketCountTable" />.
+    /// </summary>
+    [ForeignKey(nameof(ResultItemSocketCountTableId))]
+    public WeightedValueTable RawResultItemSocketCountTable
+    {
+        get => base.ResultItemSocketCountTable as WeightedValueTable;
+        set => base.ResultItemSocketCountTable = value;
+    }
+
+    /// <inheritdoc/>
+    [NotMapped]
+    public override MUnique.OpenMU.DataModel.Configuration.WeightedValueTable ResultItemSocketCountTable
+    {
+        get => base.ResultItemSocketCountTable;set
+        {
+            base.ResultItemSocketCountTable = value;
+            this.ResultItemSocketCountTableId = this.RawResultItemSocketCountTable?.Id;
+        }
+    }
+
+    /// <summary>
+    /// Gets or sets the identifier of <see cref="ResultItemLevelTable"/>.
+    /// </summary>
+    public Guid? ResultItemLevelTableId { get; set; }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="ResultItemLevelTable" />.
+    /// </summary>
+    [ForeignKey(nameof(ResultItemLevelTableId))]
+    public WeightedValueTable RawResultItemLevelTable
+    {
+        get => base.ResultItemLevelTable as WeightedValueTable;
+        set => base.ResultItemLevelTable = value;
+    }
+
+    /// <inheritdoc/>
+    [NotMapped]
+    public override MUnique.OpenMU.DataModel.Configuration.WeightedValueTable ResultItemLevelTable
+    {
+        get => base.ResultItemLevelTable;set
+        {
+            base.ResultItemLevelTable = value;
+            this.ResultItemLevelTableId = this.RawResultItemLevelTable?.Id;
+        }
+    }
+
     /// <inheritdoc />
     public override MUnique.OpenMU.DataModel.Configuration.ItemCrafting.SimpleCraftingSettings Clone(MUnique.OpenMU.DataModel.Configuration.GameConfiguration gameConfiguration)
     {
@@ -67,6 +145,12 @@ internal partial class SimpleCraftingSettings : MUnique.OpenMU.DataModel.Configu
         var baseObject = obj as IIdentifiable;
         if (baseObject != null)
         {
+            if (baseObject.Id == Guid.Empty && this.Id == Guid.Empty)
+            {
+                // Objects without an id yet (e.g. new ones which are not saved) are only equal to themselves.
+                return ReferenceEquals(this, baseObject);
+            }
+
             return baseObject.Id == this.Id;
         }
 

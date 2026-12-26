@@ -12,8 +12,10 @@ using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
 using MUnique.OpenMU.PlugIns;
 using MUnique.OpenMU.ServerClients;
+using MUnique.OpenMU.Telemetry;
 using MUnique.OpenMU.Web.AdminPanel;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Mcp;
 
 var builder = DaprService.CreateBuilder("AdminPanel", args);
 
@@ -26,13 +28,22 @@ services.AddPeristenceProvider(true)
     .AddManageableServerRegistry()
     .AddTransient<IDictionary<int, IGameServer>>(s => s.GetRequiredService<IServerProvider>().Servers.OfType<IGameServer>().ToDictionary(server => server.Id))
     .AddSingleton<ILoginServer, LoginServer>()
+    .AddSingleton<IGuildServerAdministration, GuildServerAdministration>()
+
+    // To show the letter about a gift in the inbox to a player in the game.
+    .AddSingleton<IFriendServer, FriendServer>()
+
+    // E.g. to notify the Discord bot when an administrator removes the link of an account.
+    .AddSingleton<IEventPublisher, EventPublisher>()
     .AddSingleton<IGameServerInstanceManager, DockerGameServerInstanceManager>()
     .AddSingleton<IConnectServerInstanceManager, DockerConnectServerInstanceManager>()
     .AddSingleton<IBackupService, BackupService>()
     .AddSingleton<IDatabaseSnapshotService, DatabaseSnapshotService>()
-    .AddAdminUserRepository();
+    .AddAdminUserRepository()
+    .AddGameDatabaseQueries();
 
 builder.AddAdminPanel();
+builder.Services.AddAdminMcp(builder.Configuration);
 
 var metricsRegistry = new MetricsRegistry();
 
@@ -42,12 +53,14 @@ builder.AddOpenTelemetryMetrics(metricsRegistry);
 var app = builder.BuildAndConfigure(false);
 app.UseStaticFiles();
 app.UseRouting();
+app.UseAdminMcpProtection();
 app.UseAdminPanelAuth();
 app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<MUnique.OpenMU.Web.AdminPanel.Components.App>()
     .AddInteractiveServerRenderMode();
 app.MapAdminPanelAuthEndpoints();
+app.MapAdminMcp();
 
 await app.WaitForDatabaseConnectionInitializationAsync().ConfigureAwait(false);
 

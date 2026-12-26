@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.GameLogic.PlugIns;
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
+using MUnique.OpenMU.GameLogic.Views.Vault;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
@@ -40,6 +41,12 @@ public class PlayerLosesMoneyAfterDeathPlugIn : IAttackableGotKilledPlugIn, ISup
             return;
         }
 
+        if (attributes[Stats.DeathPenaltyProtection] > 0)
+        {
+            // E.g. the Talisman of Guardian protects from the death penalty.
+            return;
+        }
+
         this.Configuration ??= CreateDefaultConfiguration();
         var losses = this.GetLossPercentage((int)attributes[Stats.Level], characterClass.IsMasterClass);
         var inventoryLoss = (int)(player.Money * losses.InventoryLoss / 100.0);
@@ -48,7 +55,14 @@ public class PlayerLosesMoneyAfterDeathPlugIn : IAttackableGotKilledPlugIn, ISup
         inventoryLoss = Math.Min(inventoryLoss, player.Money);
         vaultLoss = Math.Min(vaultLoss, player.Account?.Vault?.Money ?? 0);
         player.TryRemoveMoney(inventoryLoss);
-        player.TryTakeVaultMoney(vaultLoss);
+        if (player.Account?.Vault is { } vault)
+        {
+            vault.Money -= vaultLoss;
+            if (player.Vault?.ItemStorage == vault)
+            {
+                await player.InvokeViewPlugInAsync<IUpdateVaultMoneyPlugIn>(p => p.UpdateVaultMoneyAsync(true)).ConfigureAwait(false);
+            }
+        }
     }
 
     /// <inheritdoc/>

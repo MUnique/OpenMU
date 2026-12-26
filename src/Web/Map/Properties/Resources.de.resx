@@ -174,4 +174,19 @@
   <data name="AnalyzeTraffic" xml:space="preserve">
     <value>Netzwerkverkehr analysieren</value>
   </data>
+  <data name="SearchObjectsPlaceholder" xml:space="preserve">
+    <value>Monster und Spieler suchen...</value>
+  </data>
+  <data name="MatchingObjects" xml:space="preserve">
+    <value>{0} passende Monster und Spieler</value>
+  </data>
+  <data name="NoMatchingObjects" xml:space="preserve">
+    <value>Kein passendes Monster oder Spieler auf dieser Karte</value>
+  </data>
+  <data name="ResetView" xml:space="preserve">
+    <value>Ansicht zurücksetzen</value>
+  </data>
+  <data name="ZoomHint" xml:space="preserve">
+    <value>Mit dem Mausrad zoomen, mit der mittleren Maustaste ziehen, um zu verschieben</value>
+  </data>
 </root>

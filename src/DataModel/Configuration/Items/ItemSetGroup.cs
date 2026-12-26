@@ -55,10 +55,12 @@ public partial class ItemSetGroup
     public int SetLevel { get; set; }
 
     /// <summary>
-    /// Gets or sets the options. If the options depend on the item count, this options need to be ordered correctly.
+    /// Gets or sets the options. If the options depend on the item count, their <see cref="ItemOption.Number"/> defines when they apply.
     /// </summary>
     /// <remarks>
-    /// The order is defined by <see cref="ItemOption.Number"/>.
+    /// When the set is incomplete, an option applies from (<see cref="ItemOption.Number"/> + 1) items on.
+    /// Options which share a number apply together, e.g. two options with number 1 both apply from two items on.
+    /// When the set is complete, all options apply.
     /// </remarks>
     public virtual ItemOptionDefinition? Options { get; set; } = null!;
 

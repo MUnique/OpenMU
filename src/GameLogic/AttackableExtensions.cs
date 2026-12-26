@@ -4,13 +4,16 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
+using System.Diagnostics.CodeAnalysis;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Attributes;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Pet;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Pathfinding;
 
@@ -34,7 +37,25 @@ public static class AttackableExtensions
         /// <summary>
         /// Gets a value indicating whether this instance is a summoned monster.
         /// </summary>
+        [SuppressMessage("StyleCop.CSharp.MaintainabilityRules", "SA1101:PrefixLocalCallsWithThis", Justification = "The receiver of an extension block can't be prefixed with 'this'.")]
         public bool IsSummonedMonster => attackable is Monster { SummonedBy: not null };
+    }
+
+    /// <summary>
+    /// Gets the player who is responsible for an attack or a kill: the attacking player itself,
+    /// the owner of an attacking pet like the Dark Raven, or the player who summoned an attacking monster.
+    /// </summary>
+    /// <param name="attacker">The attacker.</param>
+    /// <returns>The responsible player, or <c>null</c> when no player is behind the attacker.</returns>
+    public static Player? GetResponsiblePlayer(this IAttacker? attacker)
+    {
+        return attacker switch
+        {
+            Player player => player,
+            IPlayerSurrogate surrogate => surrogate.Owner,
+            Monster { SummonedBy: { } summoner } => summoner,
+            _ => null,
+        };
     }
 
     /// <summary>
@@ -69,13 +90,13 @@ public static class AttackableExtensions
     {
         if (!attacker.IsAttackSuccessfulTo(defender))
         {
-            return new HitInfo(0, 0, DamageAttributes.Undefined);
+            return new HitInfo(0, 0, DamageAttributes.Undefined, 0, 0, skill);
         }
 
         Player? attackerPlayer = attacker is AttackerSurrogate surrogate ? surrogate.Owner : (attacker is Player player ? player : null);
         bool isPvp = attackerPlayer is not null && defender is Player;
         bool isClassicPvp = isPvp && defender.Attributes[Stats.MaximumShield] == 0;
-        bool isClassicPvpDuel = isClassicPvp && attackerPlayer!.DuelRoom?.Opponent == defender;
+        bool isClassicPvpDuel = isClassicPvp && attackerPlayer!.IsDuelOpponent((Player)defender);
         var duelDmgDec = isClassicPvpDuel ? 0.6 : 1;
 
         DamageAttributes attributes = DamageAttributes.Undefined;
@@ -209,13 +230,19 @@ public static class AttackableExtensions
 
         dmg -= (int)(dmg * defender.Attributes[Stats.ArmorDamageDecrease]);
 
-        var attackerLevel = attacker is Player ? attacker.Attributes[Stats.TotalLevel] :
-            attacker is AttackerSurrogate ? attackerPlayer!.Attributes![Stats.Level] : attacker.Attributes[Stats.Level];
+        var attackerLevel = attacker switch
+        {
+            Player => attacker.Attributes[Stats.TotalLevel],
+            AttackerSurrogate => attackerPlayer!.Attributes![Stats.Level],
+            _ => attacker.Attributes[Stats.Level],
+        };
         var minLevelDmg = Math.Max(1, (int)attackerLevel / 10);
         if (dmg < minLevelDmg)
         {
             dmg = minLevelDmg;
         }
+
+        var petDamage = dmg;
 
         dmg = (int)(dmg * attacker.Attributes[Stats.AttackDamageIncrease]);
         if (dmg > 1)
@@ -232,10 +259,10 @@ public static class AttackableExtensions
                 dmg += (int)skillAttributes[Stats.SkillFinalDamageBonus];
 
                 var skillMultiplier = skillAttributes[Stats.SkillFinalMultiplier];
-                var pveSkillMultiplier = skillAttributes[Stats.SkillFinalMultiplierPve];
-                if (!isPvp && pveSkillMultiplier > 0)
+                var pvmSkillMultiplier = skillAttributes[Stats.SkillFinalMultiplierPvm];
+                if (!isPvp && pvmSkillMultiplier > 0)
                 {
-                    multiplier = pveSkillMultiplier;
+                    multiplier = pvmSkillMultiplier;
                 }
                 else if (skillMultiplier > 0)
                 {
@@ -284,8 +311,6 @@ public static class AttackableExtensions
 
         if (dmg > 0)
         {
-            // To-do: Ice arrow magic effect duration is reduced by 1s for every successful hit (dmg >0)
-            //        Sleep magic effect is canceled for successful hit (dmg > 0)
             if (isCombo)
             {
                 dmg += (int)attacker.Attributes[Stats.ComboBonus];
@@ -306,7 +331,7 @@ public static class AttackableExtensions
             }
         }
 
-        return defender.GetHitInfo((uint)dmg, attributes, attacker, (uint)manaToll);
+        return defender.GetHitInfo((uint)dmg, attributes, attacker, (uint)manaToll, skill, (uint)petDamage);
     }
 
     /// <summary>
@@ -317,21 +342,30 @@ public static class AttackableExtensions
     /// <param name="attributes">The attributes.</param>
     /// <param name="attacker">The attacker.</param>
     /// <param name="manaToll">The mana reduction amount that is traded for damage (e.g. from Soul Barrier).</param>
+    /// <param name="skill">The <paramref name="attacker"/>'s skill.</param>
+    /// <param name="petDamage">The pet damage.</param>
     /// <returns>The calculated hit info.</returns>
-    public static HitInfo GetHitInfo(this IAttackable defender, uint damage, DamageAttributes attributes, IAttacker attacker, uint manaToll = 0)
+    public static HitInfo GetHitInfo(this IAttackable defender, uint damage, DamageAttributes attributes, IAttacker attacker, uint manaToll = 0, SkillEntry? skill = null, uint petDamage = 0)
     {
+        var triggersHitShock = !attributes.HasFlag(DamageAttributes.Bleed) && defender.GetsHitShocked(damage);
+
+        if (skill?.EnsureSkillAttributes(attacker.Attributes) is { } skillAttributes
+            && Rand.NextRandomBool(skillAttributes[Stats.DragonSlasherShieldDamageChance]))
+        {
+            var slasherShieldDamage = defender.Attributes[Stats.CurrentShield] * skillAttributes[Stats.DragonSlasherShieldDamageRate];
+            return new HitInfo(damage, (uint)slasherShieldDamage, attributes, manaToll, petDamage, skill, triggersHitShock);
+        }
+
         var shieldBypass = Rand.NextRandomBool(attacker.Attributes[Stats.ShieldBypassChance]);
         if (shieldBypass || defender.Attributes[Stats.CurrentShield] < 1)
         {
-            return new HitInfo(damage, 0, attributes, manaToll);
+            return new HitInfo(damage, 0, attributes, manaToll, petDamage, skill, triggersHitShock);
         }
 
-        var shieldRatio = 0.90;
-        shieldRatio -= attacker.Attributes[Stats.ShieldDecreaseRateIncrease];
-        shieldRatio += defender.Attributes[Stats.ShieldRateIncrease];
+        var shieldRatio = defender.Attributes[Stats.ShieldRatio] - attacker.Attributes[Stats.ShieldDecreaseRateIncrease];
         shieldRatio = Math.Max(0, shieldRatio);
-        shieldRatio = Math.Min(1, shieldRatio);
-        return new HitInfo((uint)(damage * (1 - shieldRatio)), (uint)(damage * shieldRatio), attributes, manaToll);
+        var shieldDamage = (uint)(damage * shieldRatio);
+        return new HitInfo(damage - shieldDamage, shieldDamage, attributes, manaToll, petDamage, skill, triggersHitShock);
     }
 
     /// <summary>
@@ -378,19 +412,16 @@ public static class AttackableExtensions
         foreach (var powerUpDefinition in skill.MagicEffectDef?.PowerUpDefinitions ?? Enumerable.Empty<PowerUpDefinition>())
         {
             var regeneration = Stats.IntervalRegenerationAttributes.FirstOrDefault(r => r.CurrentAttribute == powerUpDefinition.TargetAttribute);
-            if (regeneration != null)
-            {
-                var regenerationValue = player.Attributes.CreateElement(powerUpDefinition);
-                var value = regenerationValue.Value + (skillEntry.Level == 0 ? 0 : regenerationValue.Value * skillEntry.CalculateValue() / 100);
-                target.Attributes[regeneration.CurrentAttribute] = Math.Min(
-                    target.Attributes[regeneration.CurrentAttribute] + value,
-                    target.Attributes[regeneration.MaximumAttribute]);
-            }
-            else
+            if (regeneration is null)
             {
                 player.Logger.LogWarning(
                     $"Regeneration skill {skill.Name} is configured to regenerate a non-regeneration-able target attribute {powerUpDefinition.TargetAttribute}.");
+                continue;
             }
+
+            var regenerationValue = player.Attributes.CreateElement(powerUpDefinition);
+            var value = regenerationValue.Value + (skillEntry.Level == 0 ? 0 : regenerationValue.Value * skillEntry.CalculateValue() / 100);
+            await target.RestoreAsync(regeneration.CurrentAttribute, value).ConfigureAwait(false);
         }
     }
 
@@ -402,11 +433,23 @@ public static class AttackableExtensions
     /// <param name="skillEntry">The skill entry.</param>
     /// <param name="hitInfo">The hit information.</param>
     /// <returns>The success of the appliance.</returns>
-    public static async ValueTask<bool> TryApplyElementalEffectsAsync(this IAttackable target, IAttacker attacker, SkillEntry skillEntry, HitInfo? hitInfo = null)
+    public static async ValueTask<bool> TryApplyElementalEffectsAsync(this IAttackable target, IAttacker attacker, SkillEntry skillEntry, HitInfo? hitInfo)
     {
         if (!target.IsAlive)
         {
             return false;
+        }
+
+        if (hitInfo is null)
+        {
+            // The attack was blocked (e.g. guard NPC, safezone, or another attack restriction),
+            // so no elemental effect may be applied.
+            return false;
+        }
+
+        if (hitInfo.Value.SkillEntry is { } hitSkillEntry)
+        {
+            skillEntry = hitSkillEntry;
         }
 
         skillEntry.ThrowNotInitializedProperty(skillEntry.Skill is null, nameof(skillEntry.Skill));
@@ -458,6 +501,13 @@ public static class AttackableExtensions
             return false;
         }
 
+        if (hitInfo is null)
+        {
+            // The attack was blocked (e.g. safezone or another attack restriction),
+            // so no elemental effect may be applied.
+            return false;
+        }
+
         var modifier = skill.ElementalModifierTarget;
         if (modifier is null)
         {
@@ -489,6 +539,78 @@ public static class AttackableExtensions
         }
 
         return applied;
+    }
+
+    /// <summary>
+    /// Replaces the used skill with the ice skill when the crystal sword ice effect triggers.
+    /// </summary>
+    /// <param name="attacker">The attacker.</param>
+    /// <param name="skill">The skill which the attacker used.</param>
+    /// <param name="gameContext">The game context, or <c>null</c> when the attacker can't trigger the effect.</param>
+    /// <returns>The skill which is effectively used.</returns>
+    public static SkillEntry? OverrideSkillWithCrystalSwordIce(this IAttacker attacker, SkillEntry? skill, IGameContext? gameContext)
+    {
+        if (gameContext is null || !Rand.NextRandomBool(attacker.Attributes[Stats.CrystalSwordIceChance]))
+        {
+            return skill;
+        }
+
+        return gameContext.Configuration.Skills.FirstOrDefault(s => s.Number == SkillConstants.Ice) is { } ice
+            ? new SkillEntry { Skill = ice }
+            : skill;
+    }
+
+    /// <summary>
+    /// Applies the ammunition consumption of a hit, except for the fenrir skill.
+    /// </summary>
+    /// <param name="attacker">The attacker.</param>
+    /// <param name="skill">The skill which was used.</param>
+    /// <param name="hitInfo">The hit information.</param>
+    public static void ApplyAmmunitionConsumptionForHit(this IAttacker attacker, SkillEntry? skill, HitInfo hitInfo)
+    {
+        if (skill?.Skill is not { } attackSkill || attackSkill.DamageType != DamageType.Fenrir)
+        {
+            attacker.ApplyAmmunitionConsumption(hitInfo);
+        }
+    }
+
+    /// <summary>
+    /// Shortens the frozen effect and clears the asleep effect of an accepted hit.
+    /// </summary>
+    /// <param name="attackable">The hit target.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    public static async ValueTask ShortenFrozenAndClearAsleepAsync(this IAttackable attackable)
+    {
+        if (attackable.Attributes[Stats.IsFrozen] > 0)
+        {
+            await attackable.MagicEffectList.ShortenEffectsProducingSpecificStatAsync(Stats.IsFrozen, 1).ConfigureAwait(false);
+        }
+
+        if (attackable.Attributes[Stats.IsAsleep] > 0)
+        {
+            await attackable.MagicEffectList.ClearAllEffectsProducingSpecificStatAsync(Stats.IsAsleep).ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Notifies the plugins which run when a player successfully hit a target.
+    /// </summary>
+    /// <param name="attacker">The attacker.</param>
+    /// <param name="target">The target which was hit.</param>
+    /// <param name="hitInfo">The hit information.</param>
+    /// <param name="skill">The skill which was used.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    public static async ValueTask ApplyAttackerHitTargetEffectsAsync(this IAttacker attacker, IAttackable target, HitInfo hitInfo, SkillEntry? skill)
+    {
+        if (attacker is not Player player)
+        {
+            return;
+        }
+
+        if (player.GameContext.PlugInManager.GetPlugInPoint<IAttackerHitTargetPlugIn>() is { } plugInPoint)
+        {
+            await plugInPoint.AttackerHitTargetAsync(player, target, hitInfo, skill).ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -541,6 +663,58 @@ public static class AttackableExtensions
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Determines whether the target can be hit by an area skill cast by <paramref name="attacker"/>.
+    /// </summary>
+    /// <param name="target">The target.</param>
+    /// <param name="attacker">The attacking player.</param>
+    /// <returns><c>true</c>, if the target can be hit by an area skill; otherwise, <c>false</c>.</returns>
+    public static bool CanBeHitByAreaSkill(this IAttackable target, Player attacker)
+    {
+        if (target is not Player targetPlayer)
+        {
+            return true;
+        }
+
+        // Configuration switch: area skills may hit any player.
+        if (attacker.GameContext.Configuration.AreaSkillHitsPlayer)
+        {
+            return true;
+        }
+
+        // Duel opponents can always be hit (existing behavior).
+        if (attacker.IsDuelOpponent(targetPlayer))
+        {
+            return true;
+        }
+
+        // Guild-war opponents can be hit, mirroring the handling of skills
+        // like Fire Scream / Chain Lightning / Dragon Roar.
+        if (targetPlayer.GuildWarContext is { State: GuildWarState.Started } targetGuildWarContext
+            && attacker.GuildWarContext is { State: GuildWarState.Started } attackerGuildWarContext
+            && targetGuildWarContext == attackerGuildWarContext)
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Determines whether <paramref name="other"/> is the active duel opponent of <paramref name="player"/>.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <param name="other">The other player.</param>
+    /// <returns><c>true</c>, if both players are duelists in the same started duel; otherwise, <c>false</c>.</returns>
+    public static bool IsDuelOpponent(this Player player, Player other)
+    {
+        return player != other
+               && player.DuelRoom is { State: DuelState.DuelStarted } duelRoom
+               && other.DuelRoom == duelRoom
+               && duelRoom.IsDuelist(player)
+               && duelRoom.IsDuelist(other);
     }
 
     /// <summary>Moves the target randomly.</summary>
@@ -686,16 +860,7 @@ public static class AttackableExtensions
             return skillAttributes;
         }
 
-        skillAttributes = skillEntry.Attributes = new AttributeSystem([], [], []);
-        var levelElement = new SimpleElement(skillEntry.Level, AggregateType.AddRaw);
-        skillEntry.PropertyChanged += (_, _) => levelElement.Value = skillEntry.Level;
-        skillAttributes.AddElement(levelElement, Stats.SkillLevel);
-        foreach (var relationship in baseSkills.SelectMany(s => s.AttributeRelationships))
-        {
-            skillAttributes.AddAttributeRelationship(relationship, attackerSystem, relationship.AggregateType);
-        }
-
-        return skillAttributes;
+        return skillEntry.Attributes = new SkillAttributeSystem(skillEntry, baseSkills.SelectMany(s => s.AttributeRelationships), attackerSystem);
     }
 
     /// <summary>
@@ -706,6 +871,69 @@ public static class AttackableExtensions
     public static float GetDefenseRatePvm(this IAttackable defender)
     {
         return defender.Attributes[Stats.DefenseRatePvm] + defender.Attributes[Stats.IncreaseBlockBonus];
+    }
+
+    /// <summary>
+    /// Restores the specified current value on the target, publishing the change for players and
+    /// writing directly for other attackables. Removes the player/NPC type switch at call sites.
+    /// </summary>
+    /// <param name="target">The attackable whose value is restored.</param>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    public static async ValueTask RestoreAsync(this IAttackable target, AttributeDefinition currentAttribute, double amount)
+    {
+        if (target is Player player)
+        {
+            await player.RestoreAsync(currentAttribute, amount).ConfigureAwait(false);
+            return;
+        }
+
+        if (target is AttackableNpcBase npc)
+        {
+            npc.RestoreAttribute(currentAttribute, amount);
+            return;
+        }
+
+        if (target.Attributes is { } attributes)
+        {
+            var maximumAttribute = Stats.IntervalRegenerationAttributes
+                .FirstOrDefault(regeneration => regeneration.CurrentAttribute == currentAttribute)?.MaximumAttribute;
+            if (maximumAttribute is { })
+            {
+                attributes[currentAttribute] = Math.Min(attributes[currentAttribute] + (float)amount, attributes[maximumAttribute]);
+            }
+            else
+            {
+                attributes[currentAttribute] += (float)amount;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Scales the specified current value on the target, publishing the change for players and
+    /// writing directly for other attackables.
+    /// </summary>
+    /// <param name="target">The attackable whose value is scaled.</param>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="factor">The factor to apply.</param>
+    public static async ValueTask ScaleAsync(this IAttackable target, AttributeDefinition currentAttribute, float factor)
+    {
+        if (target is Player player)
+        {
+            await player.ScaleAsync(currentAttribute, factor).ConfigureAwait(false);
+            return;
+        }
+
+        if (target is AttackableNpcBase npc)
+        {
+            npc.ScaleAttribute(currentAttribute, factor);
+            return;
+        }
+
+        if (target.Attributes is { } attributes)
+        {
+            attributes[currentAttribute] *= factor;
+        }
     }
 
     private static bool IsAttackSuccessfulTo(this IAttacker attacker, IAttackable defender)
@@ -908,6 +1136,11 @@ public static class AttackableExtensions
     {
         float finalDuration = duration.Value;
 
+        // The power-ups of the caster are bound to its attributes. The effect keeps the values of the cast instead,
+        // like its duration, so that it doesn't change with the caster's stats until it ends or is cast again.
+        // A recast updates these values (see MagicEffectsList).
+        powerUps = [.. powerUps.Select(p => (p.Target, (IElement)new SimpleElement(p.Boost.Value, p.Boost.AggregateType)))];
+
         if (magicEffectDefinition.DurationDependsOnTargetLevel)
         {
             var divisor = target is Player ? magicEffectDefinition.PlayerTargetLevelDivisor : magicEffectDefinition.MonsterTargetLevelDivisor;
@@ -1061,5 +1294,26 @@ public static class AttackableExtensions
         {
             return 0;
         }
+    }
+
+    /// <summary>
+    /// Whether the <paramref name="defender"/> (a <see cref="Player"/>) should be "hit-shocked".
+    /// This will cause a pain animation to be displayed on the client, interrupting other actions.
+    /// </summary>
+    /// <param name="defender">The defending player.</param>
+    /// <param name="damage">The damage caused.</param>
+    /// <returns><c>true</c> if the hit should shock the defender; <c>false</c> otherwise.</returns>
+    private static bool GetsHitShocked(this IAttackable defender, float damage)
+    {
+        if (defender is not Player
+            || defender.Attributes[Stats.IsUniriaEquipped] > 0
+            || defender.Attributes[Stats.IsDinorantEquipped] > 0
+            || defender.Attributes[Stats.IsHorseEquipped] > 0)
+        {
+            return false;
+        }
+
+        return damage >= defender.Attributes[Stats.HitShockDamageThreshold]
+            && Rand.NextRandomBool(defender.Attributes[Stats.HitShockChance]);
     }
 }

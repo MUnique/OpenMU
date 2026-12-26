@@ -122,22 +122,31 @@ public class RefineStoneCrafting : SimpleItemCraftingHandler
     public static byte HigherRefineStoneReference { get; } = 0x22;
 
     /// <inheritdoc />
+    /// <remarks>
+    /// It wasn't written for more than one run, so it runs once.
+    /// </remarks>
+    protected override bool ChecksOnlyItsSettings => false;
+
+    /// <inheritdoc />
     protected override bool RequiredItemMatches(Item item, ItemCraftingRequiredItem requiredItem)
     {
+        // An excellent item belongs to the higher refine stone. The required items are not ordered, so without
+        // the last check it would be linked to the lower refine stone, when that requirement comes first.
         return base.RequiredItemMatches(item, requiredItem)
                && item.IsWearable()
                && !item.IsAncient()
                && !item.ItemOptions.Any(o => o.ItemOption?.OptionType == ItemOptionTypes.HarmonyOption)
-               && (!this._excludedItems.Contains((item.Definition!.Group, item.Definition.Number)) || item.Level > 3);
+               && (!this._excludedItems.Contains((item.Definition!.Group, item.Definition.Number)) || item.Level > 3)
+               && (requiredItem.Reference != LowerRefineStoneReference || !item.IsExcellent());
     }
 
     /// <inheritdoc />
-    protected override async ValueTask<List<Item>> CreateOrModifyResultItemsAsync(IList<CraftingRequiredItemLink> referencedItems, Player player, byte socketSlot, byte successRate)
+    protected override async ValueTask<List<Item>> CreateOrModifyResultItemsAsync(IList<CraftingRequiredItemLink> requiredItems, Player player, byte socketSlot, byte successRate)
     {
-        var higherRefineStoneItems = referencedItems
+        var higherRefineStoneItems = requiredItems
             .FirstOrDefault(r => r.ItemRequirement.Reference == HigherRefineStoneReference)?.Items.Count() ?? 0;
 
-        var lowerRefineStoneItems = referencedItems
+        var lowerRefineStoneItems = requiredItems
             .FirstOrDefault(r => r.ItemRequirement.Reference == LowerRefineStoneReference)?.Items.Count() ?? 0;
 
         var result = new List<Item>();

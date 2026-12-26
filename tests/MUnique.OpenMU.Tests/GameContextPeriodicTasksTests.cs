@@ -58,6 +58,37 @@ public class GameContextPeriodicTasksTests
     }
 
     /// <summary>
+    /// When a stopped game server is started again, its periodic tasks have to run again as well.
+    /// </summary>
+    [Test]
+    public async ValueTask PeriodicTasksFireAgainAfterResumeAsync()
+    {
+        var gameContext = (GameContext)GameContextTestHelper.CreateGameContext(
+        [
+            new PlugInConfiguration
+            {
+                TypeId = CountingPeriodicTaskPlugIn.PlugInId,
+                IsActive = true,
+            },
+        ]);
+        try
+        {
+            gameContext.StopPeriodicTasks();
+            Assert.That(await WaitForQuiescenceAsync(gameContext, TimeSpan.FromSeconds(1.5), TimeSpan.FromSeconds(15)).ConfigureAwait(false), Is.True);
+            var invocationsWhileStopped = CountingPeriodicTaskPlugIn.CountFor(gameContext);
+
+            gameContext.ResumePeriodicTasks();
+
+            Assert.That(gameContext.ArePeriodicTasksStopped, Is.False);
+            Assert.That(await WaitUntilAsync(() => CountingPeriodicTaskPlugIn.CountFor(gameContext) > invocationsWhileStopped, TimeSpan.FromSeconds(10)).ConfigureAwait(false), Is.True);
+        }
+        finally
+        {
+            await gameContext.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
     /// A pass may run on a fresh context, but not once the tasks are stopped or the context is gone.
     /// </summary>
     [Test]
@@ -145,7 +176,7 @@ public class GameContextPeriodicTasksTests
         /// <summary>
         /// Gets the plug-in id, referenced by the test's plug-in configuration.
         /// </summary>
-        public static Guid PlugInId { get; } = new ("7D2A4C91-3B5E-4F8A-9C1D-6E5B0A7F3D82");
+        public static Guid PlugInId { get; } = new("7D2A4C91-3B5E-4F8A-9C1D-6E5B0A7F3D82");
 
         /// <summary>
         /// The invocations per game context: discovered plug-ins are active in every game context of

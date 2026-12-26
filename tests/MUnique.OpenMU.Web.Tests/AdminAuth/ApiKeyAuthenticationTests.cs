@@ -127,6 +127,8 @@ public class ApiKeyAuthenticationTests
         Assert.That(result.Succeeded, Is.True);
         Assert.That(result.Principal!.Identity!.IsAuthenticated, Is.True);
         Assert.That(result.Principal.FindFirstValue(ClaimTypes.Name), Is.EqualTo("launcher"));
+        var stored = (await this._repository.GetAllAsync().ConfigureAwait(false)).Single();
+        Assert.That(result.Principal.FindFirstValue(ApiKeyAuthenticationDefaults.ClientIdClaimType), Is.EqualTo(stored.Id.ToString()));
         Assert.That(result.Principal.IsInRole(AdminRoles.Viewer), Is.True);
     }
 
@@ -143,6 +145,20 @@ public class ApiKeyAuthenticationTests
         var result = await this.AuthenticateAsync(context).ConfigureAwait(false);
 
         Assert.That(result.Succeeded, Is.True);
+    }
+
+    /// <summary>
+    /// Tests that a bearer token which is not an API key is left to the OAuth scheme of hosted agents.
+    /// </summary>
+    [Test]
+    public async Task BearerTokenWithoutKeyPrefixIsNoResultAsync()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Headers[HeaderNames.Authorization] = "Bearer CfDJ8an-oauth-access-token";
+
+        var result = await this.AuthenticateAsync(context).ConfigureAwait(false);
+
+        Assert.That(result.None, Is.True);
     }
 
     /// <summary>
@@ -189,7 +205,7 @@ public class ApiKeyAuthenticationTests
         return generatedKey;
     }
 
-    private ApiKeyRegistry CreateRegistry() => new(this._repository);
+    private ApiKeyRegistry CreateRegistry() => new(this._repository, new InMemoryAdminUserRepository(), TimeProvider.System);
 
     private async Task<AuthenticateResult> AuthenticateAsync(HttpContext context)
     {

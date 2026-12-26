@@ -1,0 +1,63 @@
+@inherits CharacterPanel
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<div class="d-flex flex-wrap gap-3 align-items-center mb-3">
+    <SearchInput Id="set-search" @bind-Value="this._filter" />
+    <div class="form-check">
+        <input id="only-owned" type="checkbox" class="form-check-input" @bind="this._onlyOwned" />
+        <label class="form-check-label" for="only-owned">@Resources.OnlyOwnedSets</label>
+    </div>
+</div>
+
+@if (this._sets is not { } sets)
+{
+    <p>@Resources.Loading</p>
+}
+else
+{
+    var shown = sets.Where(set => (set.OwnedPieces > 0 || !this._onlyOwned) && set.Name.Contains(this._filter.Trim(), StringComparison.CurrentCultureIgnoreCase)).ToList();
+    if (shown.Count == 0)
+    {
+        <p class="text-muted">@Resources.NoAncientPieces</p>
+    }
+
+    <div class="row g-3">
+        @foreach (var set in shown)
+        {
+            <div class="col-md-6 col-xl-4" @key="set.SetId">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between">
+                        <strong>@set.Name</strong>
+                        <span class="badge @(set.OwnedPieces == set.Pieces.Count ? "text-bg-success" : "text-bg-secondary")">@set.OwnedPieces / @set.Pieces.Count</span>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        @foreach (var piece in set.Pieces)
+                        {
+                            <li class="list-group-item d-flex justify-content-between py-1">
+                                @piece.Name
+                                <span>
+                                    @if (piece.Equipped > 0)
+                                    {
+                                        <span class="badge text-bg-success">@Resources.EquippedItems</span>
+                                    }
+                                    @if (piece.InInventory > 0)
+                                    {
+                                        <span class="badge text-bg-secondary">@Resources.Inventory: @piece.InInventory</span>
+                                    }
+                                    @if (piece.InVault > 0)
+                                    {
+                                        <span class="badge text-bg-info">@Resources.Vault: @piece.InVault</span>
+                                    }
+                                    @if (piece.Equipped + piece.InInventory + piece.InVault == 0)
+                                    {
+                                        <span class="badge text-bg-warning">@Resources.MissingPiece</span>
+                                    }
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        }
+    </div>
+}

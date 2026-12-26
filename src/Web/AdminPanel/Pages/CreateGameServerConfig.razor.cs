@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.Components;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
@@ -25,6 +26,12 @@ public partial class CreateGameServerConfig : ComponentBase, IAsyncDisposable
 
     private GameServerViewModel? _viewModel;
     private bool _isProcessing;
+
+    /// <summary>
+    /// Gets or sets the guard which checks the permission of the current user before saving.
+    /// </summary>
+    [Inject]
+    public AdminPolicyGuard PolicyGuard { get; set; } = null!;
 
     /// <summary>
     /// Gets or sets the context provider.
@@ -115,7 +122,7 @@ public partial class CreateGameServerConfig : ComponentBase, IAsyncDisposable
         if (existingServerDefinitions.Count > 0)
         {
             nextServerId = existingServerDefinitions.Max(s => s.ServerID) + 1;
-            networkPort = existingServerDefinitions.Max(s => s.Endpoints.FirstOrDefault()?.NetworkPort ?? 45900) + 1;
+            networkPort = existingServerDefinitions.SelectMany(s => s.Endpoints).Select(e => e.NetworkPort).DefaultIfEmpty(45900).Max() + 1;
         }
 
         this._viewModel = new GameServerViewModel
@@ -156,6 +163,12 @@ public partial class CreateGameServerConfig : ComponentBase, IAsyncDisposable
 
     private async Task OnSaveButtonClickAsync()
     {
+        if (!await this.PolicyGuard.IsAuthorizedAsync(AdminPolicies.Administrator).ConfigureAwait(true))
+        {
+            this.ToastService.ShowError(Resources.ChangeNotPermitted);
+            return;
+        }
+
         try
         {
             this._isProcessing = true;

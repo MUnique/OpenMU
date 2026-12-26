@@ -5,6 +5,8 @@
 namespace MUnique.OpenMU.GameLogic.MiniGames.Doppelganger;
 
 using System.Runtime.InteropServices;
+using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
 
 /// <summary>
@@ -20,8 +22,14 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.DoppelgangerFeaturePlugIn_Name), Description = nameof(PlugInResources.DoppelgangerFeaturePlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("A4C7E2D9-3B5F-4E81-9C06-7D1F2B8E5A43")]
-public class DoppelgangerFeaturePlugIn : IFeaturePlugIn, ISupportCustomConfiguration<DoppelgangerEventDefinition>
+public class DoppelgangerFeaturePlugIn : IFeaturePlugIn, ISupportCustomConfiguration<DoppelgangerEventDefinition>, IPlugInConfigurationDefaultsProvider
 {
     /// <inheritdoc />
     public DoppelgangerEventDefinition? Configuration { get; set; }
+
+    /// <inheritdoc />
+    public object? CreateDefaultConfiguration(GameConfiguration configuration)
+    {
+        return DoppelgangerEventDefinition.CreateDefault(configuration);
+    }
 }

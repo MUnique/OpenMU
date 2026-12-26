@@ -3,45 +3,43 @@
 @using MUnique.OpenMU.DataModel.Configuration.Items
 @using MUnique.OpenMU.Web.AdminPanel.Properties
 
-<li class="nav-item px-3 dropdown@(this._expandGameConfig ? " expanded" : "")">
-    <a class="nav-link dropdown-toggle" href="" role="button" aria-haspopup="true" aria-expanded="@(this._expandGameConfig)" @onclick="ToggleGameConfig" @onclick:preventDefault="true">
-        <span class="oi oi-cog" aria-hidden="true"></span> @Resources.GameConfiguration
-    </a>
-    <div class="dropdown-menu@(this._expandGameConfig ? " show" : "")">
-        <NavLink class="dropdown-item" href="@($"edit-config/{typeof(SystemConfiguration).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.System</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(GameClientDefinition).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.GameClients</NavLink>
-        <hr class="dropdown-divider"/>
-        <NavLink class="dropdown-item" href="@($"edit-config/{typeof(GameConfiguration).FullName}/{this.GameConfigurationId}/hide-collections")" @onclick="() => NavigationHistory.Clear()">@Resources.General</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(MonsterDefinition).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.Monsters</NavLink>
-        <NavLink class="dropdown-item" href="@($"merchants/")" @onclick="() => NavigationHistory.Clear()">@Resources.MerchantStores</NavLink>
-        <AuthorizeView Policy="@AdminPolicies.Administrator">
-            <NavLink class="dropdown-item" href="cash-shop-catalog" @onclick="() => NavigationHistory.Clear()">@Resources.CashShopCatalog</NavLink>
-        </AuthorizeView>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(CharacterClass).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.CharacterClasses</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(Skill).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.Skills</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(ItemDefinition).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.Items</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(ItemOptionDefinition).FullName}/")" @onclick="() => NavigationHistory.Clear()">@(ModelResourceProvider.GetPluralizedTypeCaption<ItemOptionDefinition>())</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(ItemOptionType).FullName}/")" @onclick="() => NavigationHistory.Clear()">@(ModelResourceProvider.GetPluralizedTypeCaption<ItemOptionType>())</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(ItemSetGroup).FullName}/")" @onclick="() => NavigationHistory.Clear()">@(ModelResourceProvider.GetPluralizedTypeCaption<ItemSetGroup>())</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(DropItemGroup).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.DropItemGroups</NavLink>
-        <NavLink class="dropdown-item" href="edit-item-drops" @onclick="() => NavigationHistory.Clear()">@Resources.ItemDrops</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(GameMapDefinition).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.GameMaps</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(MiniGameDefinition).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.MiniGames</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(WarpInfo).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.WarpList</NavLink>
-        <NavLink class="dropdown-item" href="@($"edit-config-grid/{typeof(JewelMix).FullName}/")" @onclick="() => NavigationHistory.Clear()">@Resources.JewelMixes</NavLink>
-        <hr class="dropdown-divider"/>
-        <NavLink class="dropdown-item" href="plugins" @onclick="() => NavigationHistory.Clear()">
-            <span class="oi oi-puzzle-piece" aria-hidden="true"></span> @Resources.Plugins
-        </NavLink>
-        <NavLink class="dropdown-item" href="chat-commands" @onclick="() => NavigationHistory.Clear()">
-            <span class="oi oi-terminal" aria-hidden="true"></span> @Resources.ChatCommands
-        </NavLink>
-        <NavLink class="dropdown-item" href="map-editor" @onclick="() => NavigationHistory.Clear()">
-            <span class="oi oi-globe" aria-hidden="true"></span> @Resources.MapEditor
-        </NavLink>
-        <hr class="dropdown-divider"/>
-        <NavLink class="dropdown-item" href="@($"edit-config/{typeof(GameConfiguration).FullName}/")" Match="NavLinkMatch.All" @onclick="() => NavigationHistory.Clear()">
-            <span class="oi oi-cog" aria-hidden="true"></span> @Resources.FullConfiguration
-        </NavLink>
-    </div>
-</li>
+<NavMenuGroup Title="@Resources.NavGeneral" Icon="oi-cog">
+    <NavMenuGroupLink Href="@($"edit-config/{typeof(GameConfiguration).FullName}/{this.GameConfigurationId}/hide-collections")">@Resources.General</NavMenuGroupLink>
+    <NavMenuGroupLink Href="game-rules">@Resources.GameRules</NavMenuGroupLink>
+    <NavMenuGroupLink Href="content-activation">@Resources.ContentActivation</NavMenuGroupLink>
+    <NavMenuGroupLink Href="@($"edit-config/{typeof(SystemConfiguration).FullName}/")">@(ModelResourceProvider.GetTypeCaption<SystemConfiguration>())</NavMenuGroupLink>
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(GameClientDefinition).FullName}/")">@Resources.GameClients</NavMenuGroupLink>
+    <NavMenuGroupLink Href="@($"edit-config/{typeof(GameConfiguration).FullName}/")" Match="NavLinkMatch.All">@Resources.FullConfiguration</NavMenuGroupLink>
+</NavMenuGroup>
+<NavMenuGroup Title="@Resources.NavCharacters" Icon="oi-person">
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(CharacterClass).FullName}/")">@Resources.CharacterClasses</NavMenuGroupLink>
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(Skill).FullName}/")">@Resources.Skills</NavMenuGroupLink>
+    <NavMenuGroupLink Href="effect-times">@Resources.EffectTimes</NavMenuGroupLink>
+</NavMenuGroup>
+<NavMenuGroup Title="@Resources.Items" Icon="oi-layers">
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(ItemDefinition).FullName}/")">@Resources.Items</NavMenuGroupLink>
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(ItemOptionDefinition).FullName}/")">@(ModelResourceProvider.GetPluralizedTypeCaption<ItemOptionDefinition>())</NavMenuGroupLink>
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(ItemOptionType).FullName}/")">@(ModelResourceProvider.GetPluralizedTypeCaption<ItemOptionType>())</NavMenuGroupLink>
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(ItemSetGroup).FullName}/")">@(ModelResourceProvider.GetPluralizedTypeCaption<ItemSetGroup>())</NavMenuGroupLink>
+    <NavMenuGroupLink Href="recipes">@Resources.CraftingRecipes</NavMenuGroupLink>
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(JewelMix).FullName}/")">@Resources.JewelMixes</NavMenuGroupLink>
+</NavMenuGroup>
+<NavMenuGroup Title="@Resources.NavDropsAndShops" Icon="oi-cart">
+    <NavMenuGroupLink Href="edit-item-drops">@Resources.ItemDrops</NavMenuGroupLink>
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(DropItemGroup).FullName}/")">@Resources.DropItemGroups</NavMenuGroupLink>
+    <NavMenuGroupLink Href="item-sources">@Resources.ItemSources</NavMenuGroupLink>
+    <NavMenuGroupLink Href="merchants">@Resources.MerchantStores</NavMenuGroupLink>
+    <NavMenuGroupLink Href="cash-shop-catalog">@Resources.CashShopCatalog</NavMenuGroupLink>
+</NavMenuGroup>
+<NavMenuGroup Title="@Resources.NavWorld" Icon="oi-globe">
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(GameMapDefinition).FullName}/")">@Resources.GameMaps</NavMenuGroupLink>
+    <NavMenuGroupLink Href="map-editor">@Resources.MapEditor</NavMenuGroupLink>
+    <NavMenuGroupLink Href="terrain-editor">@Resources.TerrainEditor</NavMenuGroupLink>
+    <NavMenuGroupLink Href="warps">@Resources.WarpList</NavMenuGroupLink>
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(MonsterDefinition).FullName}/")">@Resources.Monsters</NavMenuGroupLink>
+    <NavMenuGroupLink Href="@($"edit-config-grid/{typeof(MiniGameDefinition).FullName}/")">@Resources.MiniGames</NavMenuGroupLink>
+</NavMenuGroup>
+<NavMenuGroup Title="@Resources.NavPlugins" Icon="oi-puzzle-piece">
+    <NavMenuGroupLink Href="plugins">@Resources.Plugins</NavMenuGroupLink>
+    <NavMenuGroupLink Href="chat-commands">@Resources.ChatCommands</NavMenuGroupLink>
+</NavMenuGroup>
