@@ -106,6 +106,38 @@ public class MapExportImportServiceTests
     }
 
     /// <summary>
+    /// The overrides of a spawn area are exported and imported again; an empty override stays empty.
+    /// </summary>
+    [Test]
+    public async Task Import_KeepsTheOverridesOfTheSpawnAreasAsync()
+    {
+        var source = this.CreateMap(6);
+        var monster = this.CreateMonster(1, NpcObjectKind.Monster);
+        var overridden = this.AddSpawn(source, monster, x1: 10);
+        overridden.MaximumHealthOverride = 1234;
+        overridden.RespawnDelayOverride = TimeSpan.FromSeconds(15);
+        this.AddSpawn(source, monster, x1: 20);
+        var json = this._service.BuildExport([source], new HashSet<MapObjectKind> { MapObjectKind.Monsters });
+
+        var target = this.CreateMap(6);
+        var preview = await this._service
+            .PreviewAsync(json, [target], includeGates: false, this._context)
+            .ConfigureAwait(false);
+
+        Assert.That(preview.Error, Is.Null);
+        await this._service
+            .ApplyAsync(preview, new HashSet<MapObjectKind> { MapObjectKind.Monsters }, this._context)
+            .ConfigureAwait(false);
+
+        var importedOverridden = target.MonsterSpawns.Single(spawn => spawn.X1 == 10);
+        Assert.That(importedOverridden.MaximumHealthOverride, Is.EqualTo(1234));
+        Assert.That(importedOverridden.RespawnDelayOverride, Is.EqualTo(TimeSpan.FromSeconds(15)));
+        var importedDefault = target.MonsterSpawns.Single(spawn => spawn.X1 == 20);
+        Assert.That(importedDefault.MaximumHealthOverride, Is.Null);
+        Assert.That(importedDefault.RespawnDelayOverride, Is.Null);
+    }
+
+    /// <summary>
     /// A single-map file is imported into the currently selected map, even if its number differs.
     /// </summary>
     [Test]

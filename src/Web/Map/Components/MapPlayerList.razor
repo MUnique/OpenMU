@@ -19,7 +19,7 @@
             <td>@player.Id</td>
             <td class="d-flex gap-2">
                 <button type="button" class="btn btn-secondary btn-sm" @onclick:stopPropagation="true" @onclick=@(async () => await player.DisconnectAsync()) title="@(Resources.Disconnect)"><i class="oi oi-account-logout"></i></button>
-                <button type="button" class="btn btn-secondary btn-sm" @onclick:stopPropagation="true" @onclick=@(async () => { if (player.Account is not null) { player.Account.State = AccountState.TemporarilyBanned; } await player.DisconnectAsync(); }) title="@(Resources.TemporarilyBan)"><i class="oi oi-ban"></i></button>
+                <button type="button" class="btn btn-secondary btn-sm" @onclick:stopPropagation="true" @onclick=@(async () => { if (player.Account is not null) { MUnique.OpenMU.GameLogic.AccountBan.Set(player.Account, AccountState.TemporarilyBanned, null, null, null); } await player.DisconnectAsync(); }) title="@(Resources.TemporarilyBan)"><i class="oi oi-ban"></i></button>
                 @if (!string.IsNullOrEmpty(this.NetworkAnalyzerRoute) && !string.IsNullOrEmpty(player.Name))
                 {
                     <a class="btn btn-secondary btn-sm" @onclick:stopPropagation="true" title="@(Resources.AnalyzeTraffic)"

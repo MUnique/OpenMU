@@ -46,7 +46,7 @@ public sealed class OfflinePartyMember : IPartyMember
     public Party? Party { get; set; }
 
     /// <inheritdoc />
-    public IPartyMember? LastPartyRequester { get; set; }
+    public IPartyMember? LastPartyRequester { get; internal set; }
 
     /// <inheritdoc />
     public uint MaximumHealth { get; }

@@ -1,6 +1,7 @@
 @page "/api-keys"
 
 @using MUnique.OpenMU.Web.AdminPanel.Properties
+@using MUnique.OpenMU.Web.AdminPanel.Services
 @attribute [Authorize(Policy = AdminPolicies.Administrator)]
 
 @{
@@ -42,13 +43,22 @@ else
         </div>
     }
 
+    @if (this._apiKeys.Any(k => !k.IsDisabled && this.IsExpiringSoon(k)))
+    {
+        <div class="alert alert-warning" role="alert">
+            <span class="oi oi-clock" aria-hidden="true"></span> @ApiKeyOwnershipResources.ExpiringKeysHint
+        </div>
+    }
+
     <div>
         <table class="table table-striped table-hover">
             <thead>
             <tr>
-                <th class="col-4">@Resources.ApiKeyName</th>
-                <th class="col-2">@Resources.ApiKeyPrefix</th>
-                <th class="col-2">@Resources.Role</th>
+                <th class="col-3">@Resources.ApiKeyName</th>
+                <th class="col-1">@Resources.ApiKeyPrefix</th>
+                <th class="col-1">@Resources.Role</th>
+                <th class="col-1">@ApiKeyOwnershipResources.Owner</th>
+                <th class="col-1">@ApiKeyOwnershipResources.ExpiresAt</th>
                 <th>@MUnique.OpenMU.Web.AdminPanel.Services.ApiKeyToolGroupResources.Caption</th>
                 <th class="col-4">@Resources.Actions</th>
             </tr>
@@ -66,6 +76,25 @@ else
                     </td>
                     <td><code>@apiKey.KeyPrefix…</code></td>
                     <td>@MUnique.OpenMU.Web.AdminPanel.Auth.RoleCaption.Get(apiKey.Roles)</td>
+                    <td>@this.GetOwnerName(apiKey)</td>
+                    <td>
+                        @if (apiKey.ExpiresAt is { } expiresAt)
+                        {
+                            <span title="@expiresAt.ToString("u")">@expiresAt.ToLocalTime().ToShortDateString()</span>
+                            @if (this.IsExpired(apiKey))
+                            {
+                                <span class="badge bg-danger ms-1">@ApiKeyOwnershipResources.Expired</span>
+                            }
+                            else if (this.IsExpiringSoon(apiKey))
+                            {
+                                <span class="badge bg-warning text-dark ms-1">@ApiKeyOwnershipResources.ExpiresSoon</span>
+                            }
+                        }
+                        else
+                        {
+                            @ApiKeyOwnershipResources.NeverExpires
+                        }
+                    </td>
                     <td>
                         <code>@apiKey.AllowedToolGroups</code>
                         <button type="button" class="btn btn-sm btn-secondary me-1" @onclick="@(() => this.OnEditToolGroupsAsync(apiKey))">@MUnique.OpenMU.Web.Shared.Properties.Resources.Change</button>
@@ -86,7 +115,7 @@ else
             @if (this._apiKeys.Count == 0)
             {
                 <tr>
-                    <td colspan="5" class="text-muted">@Resources.NoApiKeys</td>
+                    <td colspan="7" class="text-muted">@Resources.NoApiKeys</td>
                 </tr>
             }
             </tbody>

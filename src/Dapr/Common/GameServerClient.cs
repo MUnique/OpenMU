@@ -97,8 +97,12 @@ public sealed partial class GameServerClient : ManageableServerClient, IGameServ
     }
 
     /// <inheritdoc />
-    public ValueTask AssignGuildToPlayerAsync(string characterName, GuildMemberStatus guildStatus)
-        => this.PublishAsync(nameof(this.AssignGuildToPlayerAsync), new GuildMemberAssignArguments(characterName, guildStatus));
+    /// <returns><c>true</c>, when the request got published. The result of the game server which hosts the player is unknown.</returns>
+    public async ValueTask<bool> AssignGuildToPlayerAsync(string characterName, GuildMemberStatus guildStatus)
+    {
+        await this.PublishAsync(nameof(this.AssignGuildToPlayerAsync), new GuildMemberAssignArguments(characterName, guildStatus)).ConfigureAwait(false);
+        return true;
+    }
 
     /// <inheritdoc />
     public ValueTask PlayerAlreadyLoggedInAsync(byte serverId, string loginName)

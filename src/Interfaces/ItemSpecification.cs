@@ -14,4 +14,7 @@ namespace MUnique.OpenMU.Interfaces;
 /// <param name="ExcellentOptions">The excellent option bit mask.</param>
 /// <param name="AncientSet">The ancient set discriminator, or zero.</param>
 /// <param name="AncientBonusLevel">The ancient bonus level.</param>
-public sealed record ItemSpecification(byte Group, short Number, byte Level = 0, bool Skill = false, bool Luck = false, byte OptionLevel = 0, byte ExcellentOptions = 0, byte AncientSet = 0, byte AncientBonusLevel = 1);
+/// <param name="HarmonyOption">The number of the Jewel of Harmony option, or null for none.</param>
+/// <param name="HarmonyLevel">The level of the harmony option.</param>
+/// <param name="Sockets">The sockets of the item, with null for each empty one. Without the list, the item gets the maximum number of empty sockets.</param>
+public sealed record ItemSpecification(byte Group, short Number, byte Level = 0, bool Skill = false, bool Luck = false, byte OptionLevel = 0, byte ExcellentOptions = 0, byte AncientSet = 0, byte AncientBonusLevel = 1, byte? HarmonyOption = null, byte HarmonyLevel = 0, IReadOnlyList<SocketSpecification?>? Sockets = null);

@@ -1,0 +1,787 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 
+    Microsoft ResX Schema 
+    
+    Version 2.0
+    
+    The primary goals of this format is to allow a simple XML format 
+    that is mostly human readable. The generation and parsing of the 
+    various data types are done through the TypeConverter classes 
+    associated with the data types.
+    
+    Example:
+    
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+                
+    There are any number of "resheader" rows that contain simple 
+    name/value pairs.
+    
+    Each data row contains a name, and value. The row also contains a 
+    type or mimetype. Type corresponds to a .NET class that support 
+    text/value conversion through the TypeConverter architecture. 
+    Classes that don't support this are serialized and stored with the 
+    mimetype set.
+    
+    The mimetype is used for serialized objects, and tells the 
+    ResXResourceReader how to depersist the object. This is currently not 
+    extensible. For a given mimetype the value must be set accordingly:
+    
+    Note - application/x-microsoft.net.object.binary.base64 is the format 
+    that the ResXResourceWriter will generate, however the reader can 
+    read any of the formats listed below.
+    
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+    
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with 
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array 
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Loading" xml:space="preserve">
+    <value>Cargando ...</value>
+  </data>
+  <data name="All" xml:space="preserve">
+    <value>Todos</value>
+  </data>
+  <data name="TargetMap" xml:space="preserve">
+    <value>Mapa de destino</value>
+  </data>
+  <data name="Target" xml:space="preserve">
+    <value>Destino</value>
+  </data>
+  <data name="SelectedMap" xml:space="preserve">
+    <value>Mapa elegido</value>
+  </data>
+  <data name="Map" xml:space="preserve">
+    <value>Mapa</value>
+  </data>
+  <data name="Toolbar" xml:space="preserve">
+    <value>Barra de herramientas</value>
+  </data>
+  <data name="CreationGroup" xml:space="preserve">
+    <value>Grupo de creación</value>
+  </data>
+  <data name="ControlGroup" xml:space="preserve">
+    <value>Grupo de control</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="TerrainOf" xml:space="preserve">
+    <value>Terreno de {0}</value>
+  </data>
+  <data name="SelectedObject" xml:space="preserve">
+    <value>Objeto elegido</value>
+  </data>
+  <data name="AncientOptionLevel" xml:space="preserve">
+    <value>Nivel de la opción Ancient</value>
+  </data>
+  <data name="Bonus" xml:space="preserve">
+    <value>Bonus</value>
+  </data>
+  <data name="OptionLevel" xml:space="preserve">
+    <value>Nivel de la opción</value>
+  </data>
+  <data name="HasGuardianOption" xml:space="preserve">
+    <value>Tiene opción Guardian (nivel 380 PvP)</value>
+  </data>
+  <data name="SocketNumber" xml:space="preserve">
+    <value>Socket {0}</value>
+  </data>
+  <data name="AccountCreationParameters_LoginName_Name" xml:space="preserve">
+    <value>Nombre de usuario</value>
+  </data>
+  <data name="AccountCreationParameters_Password_Name" xml:space="preserve">
+    <value>Contraseña</value>
+  </data>
+  <data name="AccountCreationParameters_SecurityCode_Name" xml:space="preserve">
+    <value>Código de seguridad</value>
+  </data>
+  <data name="AccountCreationParameters_EMail_Name" xml:space="preserve">
+    <value>Correo electrónico</value>
+  </data>
+  <data name="AccountCreationParameters_State_Name" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="UserCreationParameters_LoginName_Name" xml:space="preserve">
+    <value>Nombre de usuario</value>
+  </data>
+  <data name="UserCreationParameters_Password_Name" xml:space="preserve">
+    <value>Contraseña</value>
+  </data>
+  <data name="TheValueMustNotContain" xml:space="preserve">
+    <value>{0}: el valor no puede contener "{1}".</value>
+  </data>
+  <data name="ShowAllLanguages" xml:space="preserve">
+    <value>Mostrar todos los idiomas</value>
+  </data>
+  <data name="ShowSelectedLanguageOnly" xml:space="preserve">
+    <value>Mostrar solo el idioma elegido</value>
+  </data>
+  <data name="PleaseSelectItemDefinition" xml:space="preserve">
+    <value>&lt;Elige una definición&gt;</value>
+  </data>
+  <data name="Duplicate" xml:space="preserve">
+    <value>Duplicar</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filtro</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="NoResultsFound" xml:space="preserve">
+    <value>No se encontraron resultados</value>
+  </data>
+  <data name="Monster" xml:space="preserve">
+    <value>Monstruo</value>
+  </data>
+  <data name="TargetMaps" xml:space="preserve">
+    <value>Mapas de destino</value>
+  </data>
+  <data name="Quantity" xml:space="preserve">
+    <value>Cantidad</value>
+  </data>
+  <data name="SpawnRules" xml:space="preserve">
+    <value>Reglas de aparición</value>
+  </data>
+  <data name="SpawnOnAllSelectedMaps" xml:space="preserve">
+    <value>Aparecer en todos los mapas elegidos</value>
+  </data>
+  <data name="SpawnOnAllSelectedMapsTooltip" xml:space="preserve">
+    <value>Si está activado, el monstruo aparece en todos los mapas elegidos; si no, se elige un mapa al azar.</value>
+  </data>
+  <data name="AnnounceDeath" xml:space="preserve">
+    <value>Anunciar muerte</value>
+  </data>
+  <data name="AnnounceDeathTooltip" xml:space="preserve">
+    <value>Envía un mensaje global cuando se derrota a un monstruo de este tipo.</value>
+  </data>
+  <data name="AddValue" xml:space="preserve">
+    <value>Agregar valor</value>
+  </data>
+  <data name="ResetZoom" xml:space="preserve">
+    <value>Restablecer zoom (100%)</value>
+  </data>
+  <data name="ToggleGrid" xml:space="preserve">
+    <value>Mostrar u ocultar la cuadrícula</value>
+  </data>
+  <data name="NoSelection" xml:space="preserve">
+    <value>Sin selección</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Deshacer</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="TypeFilter" xml:space="preserve">
+    <value>Filtro de tipo</value>
+  </data>
+  <data name="Monsters" xml:space="preserve">
+    <value>Monstruos</value>
+  </data>
+  <data name="Npcs" xml:space="preserve">
+    <value>NPC</value>
+  </data>
+  <data name="Gates" xml:space="preserve">
+    <value>Portales</value>
+  </data>
+  <data name="Others" xml:space="preserve">
+    <value>Otros</value>
+  </data>
+  <data name="Submit" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="DiscardEntryTitle" xml:space="preserve">
+    <value>¿Descartar la entrada actual?</value>
+  </data>
+  <data name="DiscardEntryQuestion" xml:space="preserve">
+    <value>Estás creando un objeto '{0}'. ¿Quieres descartarlo y empezar uno nuevo?</value>
+  </data>
+  <data name="Reload" xml:space="preserve">
+    <value>Recargar</value>
+  </data>
+  <data name="ToggleTheme" xml:space="preserve">
+    <value>Cambiar tema</value>
+  </data>
+  <data name="Theme" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="ThemeLight" xml:space="preserve">
+    <value>Claro</value>
+  </data>
+  <data name="ThemeDark" xml:space="preserve">
+    <value>Oscuro</value>
+  </data>
+  <data name="ThemeAuto" xml:space="preserve">
+    <value>Automático (sistema)</value>
+  </data>
+  <data name="MapEditorShortcutPan" xml:space="preserve">
+    <value>Clic con el botón central y arrastrar para mover el mapa</value>
+  </data>
+  <data name="MapEditorShortcutDrag" xml:space="preserve">
+    <value>CTRL + clic en un objeto para arrastrarlo</value>
+  </data>
+  <data name="MapEditorShortcutCycle" xml:space="preserve">
+    <value>SHIFT + clic para alternar entre objetos superpuestos</value>
+  </data>
+  <data name="MapEditorShortcutDelete" xml:space="preserve">
+    <value>SUPR para quitar el objeto elegido</value>
+  </data>
+  <data name="ExportMap" xml:space="preserve">
+    <value>Exportar mapa</value>
+  </data>
+  <data name="ImportMap" xml:space="preserve">
+    <value>Importar mapa</value>
+  </data>
+  <data name="Yes" xml:space="preserve">
+    <value>Sí</value>
+  </data>
+  <data name="No" xml:space="preserve">
+    <value>No</value>
+  </data>
+  <data name="UnknownSkill" xml:space="preserve">
+    <value>Habilidad desconocida</value>
+  </data>
+  <data name="AddSkill" xml:space="preserve">
+    <value>Agregar habilidad</value>
+  </data>
+  <data name="MasterSkillTree" xml:space="preserve">
+    <value>Árbol de habilidades Master</value>
+  </data>
+  <data name="SpentMasterPoints" xml:space="preserve">
+    <value>Puntos gastados: {0}</value>
+  </data>
+  <data name="ResetMasterSkillTree" xml:space="preserve">
+    <value>Resetear el árbol de habilidades Master</value>
+  </data>
+  <data name="ResetMasterSkillTreeQuestion" xml:space="preserve">
+    <value>¿Seguro que quieres quitar todas las habilidades Master del personaje?</value>
+  </data>
+  <data name="ResetMasterSkillTreeAndRefundQuestion" xml:space="preserve">
+    <value>¿Seguro que quieres quitar todas las habilidades Master del personaje? Los {0} puntos gastados se agregarán a los puntos de Master Level.</value>
+  </data>
+  <data name="MasterSkillTooltip" xml:space="preserve">
+    <value>{0} (#{1})
+Nivel: {2} - {3}</value>
+  </data>
+  <data name="MasterSkillRequirementsNotFulfilled" xml:space="preserve">
+    <value>Atención: no se cumplen los requisitos para aprender esta habilidad. Las habilidades necesarias y una habilidad del rango anterior necesitan al menos el nivel {0}.</value>
+  </data>
+  <data name="MasterSkillRequirementsNotYetFulfilled" xml:space="preserve">
+    <value>Requiere las habilidades necesarias y una habilidad del rango anterior con al menos el nivel {0}.</value>
+  </data>
+  <data name="Create" xml:space="preserve">
+    <value>Crear</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Agregar</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="Change" xml:space="preserve">
+    <value>Cambiar</value>
+  </data>
+  <data name="OK" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="Collapse" xml:space="preserve">
+    <value>Contraer</value>
+  </data>
+  <data name="ExpandItems" xml:space="preserve">
+    <value>Desplegar ({0} elementos)</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Anterior</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Siguiente</value>
+  </data>
+  <data name="Navigation" xml:space="preserve">
+    <value>Navegación</value>
+  </data>
+  <data name="Breadcrumb" xml:space="preserve">
+    <value>Ruta de navegación</value>
+  </data>
+  <data name="Home" xml:space="preserve">
+    <value>Inicio</value>
+  </data>
+  <data name="PageNumber" xml:space="preserve">
+    <value>Página {0}</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Descargar</value>
+  </data>
+  <data name="LoadFile" xml:space="preserve">
+    <value>Cargar archivo</value>
+  </data>
+  <data name="CurrentByteSize" xml:space="preserve">
+    <value>Tamaño actual: {0} bytes</value>
+  </data>
+  <data name="EmptyBinaryValue" xml:space="preserve">
+    <value>Está vacío. Escribe el valor como texto hexadecimal o sube un archivo.</value>
+  </data>
+  <data name="NewPasswordPlaceholder" xml:space="preserve">
+    <value>Nueva contraseña ...</value>
+  </data>
+  <data name="RepeatPasswordPlaceholder" xml:space="preserve">
+    <value>Repite la contraseña ...</value>
+  </data>
+  <data name="PasswordMinimumLength" xml:space="preserve">
+    <value>Escribe al menos 3 caracteres.</value>
+  </data>
+  <data name="PasswordsDoNotMatch" xml:space="preserve">
+    <value>Las contraseñas no coinciden.</value>
+  </data>
+  <data name="ExtensionNumber" xml:space="preserve">
+    <value>Extensión {0}</value>
+  </data>
+  <data name="PersonalStore" xml:space="preserve">
+    <value>Tienda personal</value>
+  </data>
+  <data name="SelectType" xml:space="preserve">
+    <value>Elegir {0}</value>
+  </data>
+  <data name="CreateType" xml:space="preserve">
+    <value>Crear {0}</value>
+  </data>
+  <data name="NoMoreAvailable" xml:space="preserve">
+    <value>No hay más disponibles</value>
+  </data>
+  <data name="AddPlaceholder" xml:space="preserve">
+    <value>Agregar ...</value>
+  </data>
+  <data name="Object" xml:space="preserve">
+    <value>Objeto</value>
+  </data>
+  <data name="ExitGateSelector" xml:space="preserve">
+    <value>Selector de portal de salida</value>
+  </data>
+  <data name="NumberRangeError" xml:space="preserve">
+    <value>El campo {0} debe ser un número entre {1} y {2}.</value>
+  </data>
+  <data name="InvalidField" xml:space="preserve">
+    <value>El campo {0} no es válido.</value>
+  </data>
+  <data name="ItemBonusAtLevel" xml:space="preserve">
+    <value>+{0} {1} (nivel {2})</value>
+  </data>
+  <data name="ItemEdit_ItemSlot" xml:space="preserve">
+    <value>Espacio del item</value>
+  </data>
+  <data name="ItemEdit_Definition" xml:space="preserve">
+    <value>Definición</value>
+  </data>
+  <data name="ItemEdit_Level" xml:space="preserve">
+    <value>Nivel</value>
+  </data>
+  <data name="ItemEdit_Durability" xml:space="preserve">
+    <value>Durabilidad</value>
+  </data>
+  <data name="ItemEdit_Amount" xml:space="preserve">
+    <value>Cantidad</value>
+  </data>
+  <data name="ItemEdit_PetExperience" xml:space="preserve">
+    <value>Experiencia de la mascota</value>
+  </data>
+  <data name="ItemEdit_HasSkill" xml:space="preserve">
+    <value>Tiene Skill</value>
+  </data>
+  <data name="ItemEdit_HasLuck" xml:space="preserve">
+    <value>Tiene Luck</value>
+  </data>
+  <data name="ItemEdit_AncientSet" xml:space="preserve">
+    <value>Set Ancient</value>
+  </data>
+  <data name="ItemEdit_ExcellentOptions" xml:space="preserve">
+    <value>Opciones Excellent</value>
+  </data>
+  <data name="ItemEdit_WingOptions" xml:space="preserve">
+    <value>Opciones de alas</value>
+  </data>
+  <data name="ItemEdit_NormalOption" xml:space="preserve">
+    <value>Opción adicional</value>
+  </data>
+  <data name="ItemEdit_HasOption" xml:space="preserve">
+    <value>Tiene opción adicional</value>
+  </data>
+  <data name="ItemEdit_HarmonyOption" xml:space="preserve">
+    <value>Opción Harmony</value>
+  </data>
+  <data name="ItemEdit_SocketCount" xml:space="preserve">
+    <value>Cantidad de sockets</value>
+  </data>
+  <data name="ItemEdit_SocketBonusOption" xml:space="preserve">
+    <value>Opción de bonus de sockets</value>
+  </data>
+  <data name="ItemEdit_FenrirOption" xml:space="preserve">
+    <value>Opción Fenrir</value>
+  </data>
+  <data name="ItemEdit_HasGuardianOption" xml:space="preserve">
+    <value>Tiene opción Guardian</value>
+  </data>
+  <data name="WrongFormat" xml:space="preserve">
+    <value>Formato incorrecto.</value>
+  </data>
+  <data name="HexFormatError" xml:space="preserve">
+    <value>Formato incorrecto. Ejemplo esperado: AB 03 DC</value>
+  </data>
+  <data name="IntegerListFormatError" xml:space="preserve">
+    <value>Formato incorrecto. Ejemplo esperado: 1;2;3</value>
+  </data>
+  <data name="UnknownTimeZone" xml:space="preserve">
+    <value>Zona horaria desconocida: '{0}'. Déjalo vacío para UTC o elige una sugerencia, p. ej. Europe/Warsaw.</value>
+  </data>
+  <data name="MillisecondsHint" xml:space="preserve">
+    <value>{0} en milisegundos</value>
+  </data>
+  <data name="FileLoaded" xml:space="preserve">
+    <value>Se cargó {0} con {1} bytes.</value>
+  </data>
+  <data name="InvalidNumber" xml:space="preserve">
+    <value>El campo {0} debe ser un número.</value>
+  </data>
+  <data name="MonsterLabel" xml:space="preserve">
+    <value>Monstruo</value>
+  </data>
+  <data name="MapsLabel" xml:space="preserve">
+    <value>Mapas</value>
+  </data>
+  <data name="CharacterCreationHint" xml:space="preserve">
+    <value>El personaje recibe los stats de su clase con sus valores iniciales, empieza en el mapa inicial de su clase y recibe un inventario vacío y la configuración de teclas predeterminada. Después se ejecutan los plugins "Character created" activos, que le dan p. ej. sus items y habilidades iniciales, como en el juego.</value>
+  </data>
+  <data name="CharacterNameRequired" xml:space="preserve">
+    <value>Escribe un nombre.</value>
+  </data>
+  <data name="CharacterNameInvalid" xml:space="preserve">
+    <value>El nombre no corresponde al patrón configurado: {0}</value>
+  </data>
+  <data name="CharacterClassRequired" xml:space="preserve">
+    <value>Elige una clase de personaje.</value>
+  </data>
+  <data name="CharacterClassWithoutHomeMap" xml:space="preserve">
+    <value>La clase de personaje no tiene mapa inicial, así que el personaje no tendría posición de inicio.</value>
+  </data>
+  <data name="NoFreeCharacterSlot" xml:space="preserve">
+    <value>La cuenta no tiene ningún lugar libre para un personaje. Una cuenta puede tener hasta {0} personajes.</value>
+  </data>
+  <data name="CharacterCreatedPlugInsFailed" xml:space="preserve">
+    <value>Se creó el personaje, pero fallaron los plugins "Character created", así que es posible que le falten items o habilidades iniciales: {0}</value>
+  </data>
+  <data name="GameServerSelection_AllServersHint" xml:space="preserve">
+    <value>Sin selección, el evento tiene lugar en todos los servidores de juego, también en los que se agreguen después. Usa Seleccionar todo para fijar los servidores actuales.</value>
+  </data>
+  <data name="GameServerSelection_SelectAll" xml:space="preserve">
+    <value>Seleccionar todo</value>
+  </data>
+  <data name="GameServerSelection_Clear" xml:space="preserve">
+    <value>Limpiar</value>
+  </data>
+  <data name="GameServerSelection_NoServers" xml:space="preserve">
+    <value>No se encontraron servidores de juego.</value>
+  </data>
+  <data name="GameServerSelection_PvpBadge" xml:space="preserve">
+    <value>PvP</value>
+  </data>
+  <data name="GameServerSelection_PveBadge" xml:space="preserve">
+    <value>PvE</value>
+  </data>
+  <data name="GameServerSelection_UnknownServer" xml:space="preserve">
+    <value>Servidor {0} (ya no está disponible)</value>
+  </data>
+  <data name="GameServerSelection_LoadFailed" xml:space="preserve">
+    <value>No se pudieron cargar los servidores de juego. Cierra el diálogo e inténtalo de nuevo.</value>
+  </data>
+  <data name="TerrainEditorTerrain" xml:space="preserve">
+    <value>Terreno</value>
+  </data>
+  <data name="DefaultTerrain" xml:space="preserve">
+    <value>Terreno predeterminado</value>
+  </data>
+  <data name="TerrainTool" xml:space="preserve">
+    <value>Herramienta</value>
+  </data>
+  <data name="TerrainToolBrush" xml:space="preserve">
+    <value>Pincel</value>
+  </data>
+  <data name="TerrainToolRectangle" xml:space="preserve">
+    <value>Rectángulo</value>
+  </data>
+  <data name="TerrainToolFill" xml:space="preserve">
+    <value>Rellenar</value>
+  </data>
+  <data name="TerrainBrushSize" xml:space="preserve">
+    <value>Tamaño del pincel</value>
+  </data>
+  <data name="TerrainEditMode" xml:space="preserve">
+    <value>Modo</value>
+  </data>
+  <data name="TerrainEditModeAdd" xml:space="preserve">
+    <value>Agregar atributos</value>
+  </data>
+  <data name="TerrainEditModeRemove" xml:space="preserve">
+    <value>Quitar atributos</value>
+  </data>
+  <data name="TerrainEditModeReplace" xml:space="preserve">
+    <value>Reemplazar todos los atributos</value>
+  </data>
+  <data name="TerrainAttributes" xml:space="preserve">
+    <value>Atributos</value>
+  </data>
+  <data name="TerrainWalkable" xml:space="preserve">
+    <value>Transitable</value>
+  </data>
+  <data name="TerrainOtherAttributes" xml:space="preserve">
+    <value>Otros atributos</value>
+  </data>
+  <data name="TerrainLegend" xml:space="preserve">
+    <value>Leyenda</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Rehacer</value>
+  </data>
+  <data name="ImportTerrain" xml:space="preserve">
+    <value>Importar archivo de terreno</value>
+  </data>
+  <data name="ImportTerrainHint" xml:space="preserve">
+    <value>Acepta el archivo *.att del servidor y el archivo EncTerrain*.att del cliente.</value>
+  </data>
+  <data name="DownloadServerTerrain" xml:space="preserve">
+    <value>Archivo de terreno del servidor</value>
+  </data>
+  <data name="DownloadServerTerrainHint" xml:space="preserve">
+    <value>Descarga el terreno en el formato *.att del servidor original.</value>
+  </data>
+  <data name="DownloadClientTerrain" xml:space="preserve">
+    <value>Archivo de terreno del cliente</value>
+  </data>
+  <data name="DownloadClientTerrainHint" xml:space="preserve">
+    <value>Descarga el archivo de terreno cifrado del cliente del juego. Colócalo en el cliente como Data\World{0}\EncTerrain{0}.att.</value>
+  </data>
+  <data name="InvalidTerrainFile" xml:space="preserve">
+    <value>El archivo no es un archivo de terreno ni del servidor ni del cliente.</value>
+  </data>
+  <data name="TerrainImported" xml:space="preserve">
+    <value>Se importó el archivo de terreno. Guarda para aplicarlo.</value>
+  </data>
+  <data name="TerrainEditorShortcutPaint" xml:space="preserve">
+    <value>Clic izquierdo para editar las casillas con la herramienta elegida</value>
+  </data>
+  <data name="TerrainEditorShortcutPan" xml:space="preserve">
+    <value>Clic derecho y arrastrar para mover el terreno</value>
+  </data>
+  <data name="TerrainEditorShortcutZoom" xml:space="preserve">
+    <value>Rueda del ratón para hacer zoom</value>
+  </data>
+  <data name="TerrainEditorRestartHint" xml:space="preserve">
+    <value>Los terrenos cambiados se aplican al juego después de reiniciar los servidores de juego. Los jugadores también necesitan el archivo de terreno del cliente para ver el cambio.</value>
+  </data>
+  <data name="TerrainTransferFailed" xml:space="preserve">
+    <value>No se pudo transferir el terreno editado: {0}</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Acercar</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Alejar</value>
+  </data>
+  <data name="ItemEdit_IsTimeLimited" xml:space="preserve">
+    <value>Temporal</value>
+  </data>
+  <data name="ItemEdit_ExpiresAt" xml:space="preserve">
+    <value>Caduca el (UTC)</value>
+  </data>
+  <data name="ItemEdit_CannotBeTimeLimited" xml:space="preserve">
+    <value>Este item no puede ser temporal: solo puede serlo un item que se lleva puesto, que no se consume y que se puede tirar o vender a un NPC cuando caduca.</value>
+  </data>
+  <data name="ExportAllMaps" xml:space="preserve">
+    <value>Exportar todos los mapas</value>
+  </data>
+  <data name="ImportAllMaps" xml:space="preserve">
+    <value>Importar todos los mapas</value>
+  </data>
+  <data name="GatesRequireAllMaps" xml:space="preserve">
+    <value>Los portales solo se pueden exportar e importar para todos los mapas a la vez.</value>
+  </data>
+  <data name="ImportPreview" xml:space="preserve">
+    <value>Vista previa de la importación</value>
+  </data>
+  <data name="Import" xml:space="preserve">
+    <value>Importar</value>
+  </data>
+  <data name="Warnings" xml:space="preserve">
+    <value>Advertencias</value>
+  </data>
+  <data name="ImportInvalidJson" xml:space="preserve">
+    <value>El archivo no es una exportación de mapas válida.</value>
+  </data>
+  <data name="ImportUnsupportedFormatVersion" xml:space="preserve">
+    <value>La versión de formato del archivo no es compatible.</value>
+  </data>
+  <data name="ImportNoMaps" xml:space="preserve">
+    <value>El archivo no contiene mapas.</value>
+  </data>
+  <data name="ImportNoKinds" xml:space="preserve">
+    <value>El archivo no indica ningún tipo de objeto.</value>
+  </data>
+  <data name="ImportMapNotFound" xml:space="preserve">
+    <value>El archivo no contiene el mapa elegido.</value>
+  </data>
+  <data name="NothingToImport" xml:space="preserve">
+    <value>No hay nada que importar.</value>
+  </data>
+  <data name="ImportSucceeded" xml:space="preserve">
+    <value>Se importaron {0} objetos.</value>
+  </data>
+  <data name="ImportCompletedWithWarnings" xml:space="preserve">
+    <value>La importación terminó con {0} advertencias.</value>
+  </data>
+  <data name="ImportWarningUnknownMap" xml:space="preserve">
+    <value>El mapa {0} no está disponible en esta base de datos y se omitió.</value>
+  </data>
+  <data name="ImportWarningUnknownMonster" xml:space="preserve">
+    <value>El monstruo {0} del mapa {1} es desconocido y se omitió.</value>
+  </data>
+  <data name="ImportWarningKindMismatch" xml:space="preserve">
+    <value>Una aparición de {0} en el mapa {1} hace referencia a {2} y se omitió.</value>
+  </data>
+  <data name="ImportWarningKindNotDeclared" xml:space="preserve">
+    <value>Una aparición de {0} en el mapa {1} no está indicada en el archivo y se omitió.</value>
+  </data>
+  <data name="ImportWarningUnresolvedGate" xml:space="preserve">
+    <value>Un portal de entrada del mapa {0} lleva al portal de salida {1}, que no está en el archivo; se omitió.</value>
+  </data>
+  <data name="MapObjectKinds" xml:space="preserve">
+    <value>Tipos de objeto</value>
+  </data>
+  <data name="SelectKindsToImport" xml:space="preserve">
+    <value>Elige qué tipos de objeto se importan:</value>
+  </data>
+  <data name="KindNotAvailable" xml:space="preserve">
+    <value>Este tipo no está disponible para esta importación.</value>
+  </data>
+  <data name="MapExportImportTitle" xml:space="preserve">
+    <value>Exportar e importar objetos de mapas</value>
+  </data>
+  <data name="MapExportImportInfo" xml:space="preserve">
+    <value>Elige qué tipos de objeto se exportan. Al importar, puedes elegir de nuevo entre los tipos que contiene el archivo.</value>
+  </data>
+  <data name="MapExportImportGatesInfo" xml:space="preserve">
+    <value>Los portales hacen referencia a otros mapas, así que solo se exportan e importan junto con todos los mapas.</value>
+  </data>
+  <data name="AllMaps" xml:space="preserve">
+    <value>Todos los mapas</value>
+  </data>
+  <data name="ActivatePlugInTitle" xml:space="preserve">
+    <value>Activar plugin</value>
+  </data>
+  <data name="DeactivatePlugInTitle" xml:space="preserve">
+    <value>Desactivar plugin</value>
+  </data>
+  <data name="ActivatePlugInQuestion" xml:space="preserve">
+    <value>¿Quieres activar el plugin "{0}"?</value>
+  </data>
+  <data name="DeactivatePlugInQuestion" xml:space="preserve">
+    <value>¿Quieres desactivar el plugin "{0}"?</value>
+  </data>
+  <data name="SpawnAreaNotUsable" xml:space="preserve">
+    <value>Aquí no puede aparecer nada. Los monstruos necesitan terreno transitable fuera de la zona segura.</value>
+  </data>
+  <data name="SpawnAreaPartlyUsable" xml:space="preserve">
+    <value>Se pueden usar {0} de {1} posiciones. Las demás están bloqueadas o en la zona segura.</value>
+  </data>
+  <data name="FormulaOverriddenByFixedPrices" xml:space="preserve">
+    <value>No se usa para estos niveles de objeto, porque tienen un precio fijo: {0}</value>
+  </data>
+</root>

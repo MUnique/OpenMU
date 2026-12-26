@@ -162,6 +162,12 @@
   <data name="GuildWarKillScorePlugIn_Description" xml:space="preserve">
     <value>Dieses Plugin erhöht die Punktzahl des Soccer-Ergebnisses, wenn ein Kill erfolgt ist.</value>
   </data>
+  <data name="PlayerKillerStatePlugIn_Name" xml:space="preserve">
+    <value>Spieler-Killer-Status</value>
+  </data>
+  <data name="PlayerKillerStatePlugIn_Description" xml:space="preserve">
+    <value>Erhöht den Spieler-Killer-Status eines Spielers, der einen anderen Spieler getötet hat, sofern der Kill erlaubt ist.</value>
+  </data>
   <data name="PeriodicSaveProgressPlugIn_Name" xml:space="preserve">
     <value>Fortschritt periodisch speichern</value>
   </data>
@@ -752,6 +758,12 @@
   </data>
   <data name="SkipMiniGameWaitChatCommandPlugIn_Description" xml:space="preserve">
     <value>Verarbeitet den Chatbefehl '/skipwait'. Überspringt die aktuelle Wartephase des Minispiel-Events (Betreten, Countdown, Bereitschaft); übersprungene Wartezeiten gelten als abgeschlossen.</value>
+  </data>
+  <data name="TestEventChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Chatbefehl Test-Event</value>
+  </data>
+  <data name="TestEventChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Verarbeitet '/testevent &lt;event&gt; [delay] [level]'. Startet für Game Master ohne Ticket einen privaten Testlauf eines Minispiel-Events (ds, bc, cc, it, dg, ig). Beginn nach der Verzögerung (Standard 2 Minuten); ohne Stufe wird die passende Stufe genommen.</value>
   </data>
   <data name="StartBloodCastleEventChatCommandPlugIn_Name" xml:space="preserve">
     <value>Chatbefehl Blutburg-Event starten</value>
@@ -1614,6 +1626,15 @@
   <data name="ResetItemCostTier_RequiredItemAmount_Name" xml:space="preserve">
     <value>Erforderliche Gegenstandsmenge</value>
   </data>
+  <data name="ResetConfiguration_RequiredLevelTiers_Name" xml:space="preserve">
+    <value>Stufen des erforderlichen Levels</value>
+  </data>
+  <data name="ResetLevelTier_MinimumResetCount_Name" xml:space="preserve">
+    <value>Minimale Anzahl an Resets</value>
+  </data>
+  <data name="ResetLevelTier_RequiredLevel_Name" xml:space="preserve">
+    <value>Erforderliches Level</value>
+  </data>
   <data name="ActorHitRecorderPlugIn_Name" xml:space="preserve">
     <value>Treffer-Aufzeichnung für Testakteure</value>
   </data>
@@ -1951,7 +1972,7 @@
     <value>Befehl Discord</value>
   </data>
   <data name="DiscordChatCommandPlugIn_Description" xml:space="preserve">
-    <value>Verknüpft das Konto mit einem Discord-Benutzer: '/discord link' erstellt einen Code, der in Discord eingegeben wird, '/discord unlink' entfernt die Verknüpfung, '/discord notify letter' schaltet Direktnachrichten über Briefe ein oder aus (auch 'login' und 'friend').</value>
+    <value>Verknüpft das Konto mit einem Discord-Benutzer: '/discord link' erstellt einen Code für Discord, '/discord unlink' entfernt die Verknüpfung, '/discord notify letter' schaltet Direktnachrichten über Briefe ein oder aus (auch 'login' und 'friend').</value>
   </data>
   <data name="WorldChatChatCommandPlugIn_Name" xml:space="preserve">
     <value>Befehl Weltchat</value>
@@ -2066,6 +2087,18 @@
   </data>
   <data name="WaitingItemsCommandConfiguration_ItemsNamed_Description" xml:space="preserve">
     <value>Die Anzahl der wartenden Gegenstände, die genannt werden, einer pro Nachricht.</value>
+  </data>
+  <data name="ClaimChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Chatbefehl Posteingang</value>
+  </data>
+  <data name="ClaimChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Verarbeitet den Chatbefehl '/claim'. Listet die Geschenke im Posteingang des Charakters auf und legt sie in das Inventar. Ist er deaktiviert, legt die Entschädigungsseite keine Geschenke in Posteingänge.</value>
+  </data>
+  <data name="ClaimCommandConfiguration_EntriesListed_Name" xml:space="preserve">
+    <value>Aufgelistete Geschenke</value>
+  </data>
+  <data name="ClaimCommandConfiguration_EntriesListed_Description" xml:space="preserve">
+    <value>Die Anzahl der Geschenke im Posteingang, die aufgelistet werden, eines pro Nachricht.</value>
   </data>
   <data name="ItemExpirationPlugIn_Name" xml:space="preserve">
     <value>Ablauf zeitlich begrenzter Gegenstände</value>
@@ -2276,5 +2309,17 @@
   </data>
   <data name="MossRewardItem_ClearOverrides_Caption" xml:space="preserve">
     <value>Standardwerte verwenden</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Name" xml:space="preserve">
+    <value>Kalima-Tor nach der Illusion von Kundun</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Description" xml:space="preserve">
+    <value>Öffnet für den Spieler, der eine Illusion von Kundun in Kalima 1 bis 5 besiegt, und seine Gruppe ein Tor zur nächsten Kalima-Stufe.</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name" xml:space="preserve">
+    <value>Monsternummern der Illusionen von Kundun</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
+    <value>Verzögerung, bis das Tor teleportiert</value>
   </data>
 </root>

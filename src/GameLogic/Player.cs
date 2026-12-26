@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameLogic;
 
 using System;
 using System.ComponentModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Threading;
 using MUnique.OpenMU.AttributeSystem;
@@ -18,13 +19,13 @@ using MUnique.OpenMU.GameLogic.Pet;
 using MUnique.OpenMU.GameLogic.PlayerActions;
 using MUnique.OpenMU.GameLogic.PlayerActions.Items;
 using MUnique.OpenMU.GameLogic.PlayerActions.Skills;
-using MUnique.OpenMU.GameLogic.PlayerActions.Trade;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.Character;
 using MUnique.OpenMU.GameLogic.Views.Guild;
 using MUnique.OpenMU.GameLogic.Views.Inventory;
 using MUnique.OpenMU.GameLogic.Views.MuHelper;
+using MUnique.OpenMU.GameLogic.Views.NPC;
 using MUnique.OpenMU.GameLogic.Views.Quest;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Interfaces;
@@ -38,8 +39,6 @@ using Nito.AsyncEx;
 /// </summary>
 public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacker, ITrader, IPartyMember, IRotatable, IHasBucketInformation, ISupportWalk, IMovable, ILoggerOwner<Player>
 {
-    private const int IceSkillNumber = 7;
-
     private static readonly MagicEffectDefinition GMEffect = new GameMasterMagicEffectDefinition
     {
         InformObservers = true,
@@ -47,20 +46,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         Number = 28,
         StopByDeath = false,
     };
-
-    /// <summary>
-    /// How long an outlaw (player killer) state lasts until it falls back one step. Each player kill
-    /// (re)starts it, and kills which can't escalate the state any further stack on top of it.
-    /// It can be shortened by killing monsters.
-    /// </summary>
-    private static readonly TimeSpan PlayerKillerStateDuration = TimeSpan.FromHours(3);
-
-    /// <summary>
-    /// The duration until a hero state falls back one step.
-    /// </summary>
-    private static readonly TimeSpan HeroStateDuration = TimeSpan.FromHours(1);
-
-    private readonly MoveItemAction _moveAction = new();
 
     private readonly PlayerExperience _experience;
 
@@ -79,6 +64,10 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private readonly PlayerStorages _storages;
 
+    private readonly PlayerCombat _combat;
+
+    private readonly PlayerItemDurability _itemDurability;
+
     private readonly PlayerAppearanceData _appearanceData;
 
     private readonly ObserverToWorldViewAdapter _observerToWorldViewAdapter;
@@ -89,13 +78,15 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private readonly AccountAttributeGrantPowerUps _accountAttributeGrantPowerUps = new();
 
-    private CancellationTokenSource? _respawnAfterDeathCts;
+    private readonly RespawnCoordinator _respawnCoordinator;
 
     private Character? _selectedCharacter;
 
     private ICustomPlugInContainer<IViewPlugIn>? _viewPlugIns;
 
     private DateTime _lastRegenerate = DateTime.UtcNow;
+
+    private PlayerVitals? _vitals;
 
     /// <summary>
     /// The fraction of a second which elapsed since the last regeneration, but wasn't subtracted from
@@ -140,6 +131,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         this._summon = new PlayerSummon(this);
         this._storages = new PlayerStorages(this);
         this._mapTransitions = new PlayerMapTransitions(this, this._movement, this._summon);
+        this._respawnCoordinator = new RespawnCoordinator(this, this._mapTransitions);
+        this._combat = new PlayerCombat(this, this._summon, this._respawnCoordinator, this._mapTransitions);
+        this._itemDurability = new PlayerItemDurability(this);
 
         this.MagicEffectList = new MagicEffectsList(this);
         this._appearanceData = new PlayerAppearanceData(this);
@@ -350,17 +344,23 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     public MagicEffectsList MagicEffectList { get; }
 
     /// <summary>
-    /// Gets or sets the Monster of the current opened Monster dialog.
+    /// Gets the Monster of the current opened Monster dialog.
     /// </summary>
-    public NonPlayerCharacter? OpenedNpc { get; set; }
+    public NonPlayerCharacter? OpenedNpc { get; internal set; }
+
+    /// <summary>
+    /// Gets the active dialog session, if any.
+    /// </summary>
+    public DialogSession? DialogSession { get; internal set; }
 
     /// <inheritdoc/>
     public StateMachine PlayerState { get; } = new(GameLogic.PlayerState.Initial);
 
-    // TODO: TradeContext-object?
+    /// <inheritdoc/>
+    public TradeSession? TradeSession { get; set; }
 
     /// <inheritdoc/>
-    public ITrader? TradingPartner { get; set; }
+    public ITrader? TradingPartner => this.TradeSession?.GetPartner(this);
 
     /// <inheritdoc/>
     public int TradingMoney { get; set; }
@@ -415,7 +415,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     public AsyncReaderWriterLock ObserverLock { get; } = new();
 
     /// <inheritdoc/>
-    public IPartyMember? LastPartyRequester { get; set; }
+    public IPartyMember? LastPartyRequester { get; private set; }
 
     /// <summary>
     /// Gets or sets the last guild requester.
@@ -569,6 +569,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     public IGameContext GameContext { get; }
 
+    /// <summary>
+    /// Gets the expected client serial configured for the endpoint accepting this connection.
+    /// </summary>
+    public ReadOnlyMemory<byte> ExpectedClientSerial { get; init; }
+
     /// <inheritdoc/>
     public IList<Bucket<ILocateable>> ObservingBuckets => this._observerToWorldViewAdapter.ObservingBuckets;
 
@@ -664,6 +669,31 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     public DateTime LastShieldRecoveryHiatusAccrual { get; set; } = DateTime.UtcNow;
 
     /// <summary>
+    /// Gets the vitals of the character which is in the game, i.e. its current values.
+    /// </summary>
+    internal PlayerVitals Vitals => this._vitals ?? throw this.NotInGameException();
+
+    /// <summary>
+    /// Gets the active pending party invitation, if any.
+    /// </summary>
+    internal PartyInvitation? PendingPartyInvitation { get; private set; }
+
+    /// <summary>
+    /// Gets a value indicating whether a death, respawn, or forced placement already owns this life
+    /// and is closing or blocking new interactions. A player without vitals is blocked too, because
+    /// it is not in the game and must not start an interaction.
+    /// </summary>
+    internal bool IsInteractionBlocked => this._vitals is not { } vitals
+        || this._respawnCoordinator.IsForcedPlacementInProgress
+        || vitals.IsDeathOwned
+        || !this.IsAlive;
+
+    /// <summary>
+    /// Gets the phase of the current life, as owned by the respawn coordinator.
+    /// </summary>
+    internal LifeState CurrentLifeState => this._respawnCoordinator.CurrentLifeState;
+
+    /// <summary>
     /// Gets a value indicating whether opening the player store after entering the game is supported by this instance.
     /// </summary>
     protected virtual bool IsPlayerStoreOpeningAfterEnterSupported => true;
@@ -754,8 +784,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             if (this.DuelRoom is { State: DuelState.DuelStarted } duelRoom && duelRoom.IsDuelist(this))
             {
                 await duelRoom.CancelDuelAsync().ConfigureAwait(false);
-                if (this.GameContext.Configuration.DuelConfiguration?.Exit is { } exit)
+                if (!duelRoom.IsInCurrentMap
+                    && this.GameContext.Configuration.DuelConfiguration?.Exit is { } exit)
                 {
+                    // Without this, the player would log in at the duel arena again.
+                    // A duel in the current map took place where the player wants to stay.
                     await this._mapTransitions.PlaceAtGateAsync(exit).ConfigureAwait(false);
                 }
             }
@@ -795,151 +828,19 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <inheritdoc />
-    public async ValueTask KillInstantlyAsync()
-    {
-        if (this.Attributes is null)
-        {
-            throw new InvalidOperationException("AttributeSystem not set.");
-        }
-
-        var hitInfo = new HitInfo((uint)this.Attributes[Stats.CurrentHealth], (uint)this.Attributes[Stats.CurrentShield], DamageAttributes.Undefined);
-        this.Attributes[Stats.CurrentHealth] = 0;
-
-        this.LastDeath = new DeathInformation(0, string.Empty, hitInfo, 0);
-        await this.OnDeathAsync(null).ConfigureAwait(false);
-    }
+    public ValueTask KillInstantlyAsync() => this._combat.KillInstantlyAsync();
 
     /// <inheritdoc/>
-    public async ValueTask<HitInfo?> AttackByAsync(IAttacker attacker, SkillEntry? skill, bool isCombo, double damageFactor = 1.0, bool? isFinalStreakHit = null)
-    {
-        if (this.Attributes is null)
-        {
-            throw new InvalidOperationException("AttributeSystem not set.");
-        }
-
-        if (!this.IsAlive
-            || this.IsAttackBlockedBySafezone(attacker)
-            || this.IsAttackPreventedByPlugIns(attacker))
-        {
-            return null;
-        }
-
-        if (!this.GameContext.PvpEnabled && this.CurrentMap?.Definition.BattleZone == null &&
-            this.CurrentMiniGame?.AllowPlayerKilling is false)
-        {
-            return null;
-        }
-
-        if (Rand.NextRandomBool(attacker.Attributes[Stats.CrystalSwordIceChance])
-            && this.GameContext.Configuration.Skills.FirstOrDefault(s => s.Number == IceSkillNumber) is { } ice)
-        {
-            skill = new SkillEntry { Skill = ice };
-        }
-
-        var hitInfo = await attacker.CalculateDamageAsync(this, skill, isCombo, damageFactor).ConfigureAwait(false);
-
-        if (skill?.Skill is not { } attackSkill || attackSkill.DamageType != DamageType.Fenrir)
-        {
-            attacker.ApplyAmmunitionConsumption(hitInfo);
-        }
-
-        if (hitInfo is { HealthDamage: 0, ShieldDamage: 0 })
-        {
-            await this.InvokeViewPlugInAsync<IShowHitPlugIn>(p => p.ShowHitAsync(this, hitInfo)).ConfigureAwait(false);
-            if (attacker is IWorldObserver observer)
-            {
-                await observer.InvokeViewPlugInAsync<IShowHitPlugIn>(p => p.ShowHitAsync(this, hitInfo)).ConfigureAwait(false);
-            }
-
-            return hitInfo;
-        }
-
-        if (this.Attributes[Stats.IsFrozen] > 0)
-        {
-            await this.MagicEffectList.ShortenEffectsProducingSpecificStatAsync(Stats.IsFrozen, 1).ConfigureAwait(false);
-        }
-
-        if (this.Attributes[Stats.IsAsleep] > 0)
-        {
-            await this.MagicEffectList.ClearAllEffectsProducingSpecificStatAsync(Stats.IsAsleep).ConfigureAwait(false);
-        }
-
-        this.Attributes[Stats.CurrentHealth] -= this.Attributes[Stats.HealthLossAfterHit];
-        if (Rand.NextRandomBool(this.Attributes[Stats.FullyRecoverHealthAfterHitChance]))
-        {
-            this.Attributes[Stats.CurrentHealth] = this.Attributes[Stats.MaximumHealth];
-        }
-
-        var manaFullyRecovered = Rand.NextRandomBool(this.Attributes[Stats.FullyRecoverManaAfterHitChance]);
-        if (hitInfo.ManaToll > 0 || manaFullyRecovered)
-        {
-            this.Attributes[Stats.CurrentMana] = (manaFullyRecovered ? this.Attributes[Stats.MaximumMana] : this.Attributes[Stats.CurrentMana]) - hitInfo.ManaToll;
-        }
-
-        await this.HitAsync(hitInfo, attacker, skill?.Skill, isFinalStreakHit).ConfigureAwait(false);
-
-        bool isPvpDamage = attacker is Player or IPlayerSurrogate;
-        float damage = isPvpDamage ? hitInfo.TotalDamage : attacker.Attributes[Stats.MinimumPhysBaseDmg];
-        await this.DecreaseItemDurabilityAfterHitAsync(damage, isPvpDamage, skill, hitInfo.PetDamage).ConfigureAwait(false);
-
-        if (attacker as IPlayerSurrogate is { } playerSurrogate)
-        {
-            await playerSurrogate.AfterHitTargetAsync(hitInfo.TotalDamage, this).ConfigureAwait(false);
-        }
-
-        if (attacker is Player attackerPlayer)
-        {
-            await attackerPlayer.AfterHitTargetAsync(this.Attributes[Stats.DefenseFinal], skill, this).ConfigureAwait(false);
-
-            if (this.IsAlive && Rand.NextRandomBool(attackerPlayer.Attributes![Stats.MaceMasteryStunChance]))
-            {
-                await attackerPlayer.ApplyMaceMasteryStunEffectAsync(this).ConfigureAwait(false);
-            }
-        }
-
-        return hitInfo;
-    }
-
-    /// <summary>
-    /// Is called after the player successfully hit a target.
-    /// </summary>
-    /// <param name="targetDefense">The target's defense.</param>
-    /// <param name="skill">The attacking skill.</param>
-    /// <param name="target">The target player.</param>
-    public async ValueTask AfterHitTargetAsync(float targetDefense, SkillEntry? skill, Player? target = null)
-    {
-        var healthToll = this.Attributes![Stats.HealthLossAfterDealtHit] + (target?.Attributes?[Stats.HealthLossInflictedOnAttacker] ?? 0);
-        if (skill?.EnsureSkillAttributes(this.Attributes) is { } skillAttributes && skillAttributes[Stats.SkillHealthLossAfterDealtHit] > 0)
-        {
-            healthToll += skillAttributes[Stats.SkillHealthLossAfterDealtHit];
-        }
-
-        this.Attributes[Stats.CurrentHealth] -= healthToll;
-        if (this.Attributes[Stats.CurrentHealth] < 1)
-        {
-            this.LastDeath = new DeathInformation(0, string.Empty, default, 0);
-            await this.OnDeathAsync(null).ConfigureAwait(false);
-        }
-
-        await this.DecreaseWeaponDurabilityAfterHitAsync(targetDefense, skill?.Skill?.DamageType ?? DamageType.Physical).ConfigureAwait(false);
-    }
+    public ValueTask<HitInfo?> AttackByAsync(IAttacker attacker, SkillEntry? skill, bool isCombo, double damageFactor = 1.0, bool? isFinalStreakHit = null)
+        => this._combat.AttackByAsync(attacker, skill, isCombo, damageFactor, isFinalStreakHit);
 
     /// <inheritdoc/>
     public ValueTask ApplyPoisonDamageAsync(IAttacker initialAttacker, uint damage)
-    {
-        if (initialAttacker is Player)
-        {
-            return this.HitAsync(new HitInfo(0, damage, DamageAttributes.Poison), initialAttacker, null);
-        }
-
-        return this.HitAsync(new HitInfo(damage, 0, DamageAttributes.Poison), initialAttacker, null);
-    }
+        => this._combat.ApplyPoisonDamageAsync(initialAttacker, damage);
 
     /// <inheritdoc/>
     public ValueTask ApplyDamageAsync(IAttacker attacker, uint damage, DamageAttributes damageAttributes = DamageAttributes.Undefined)
-    {
-        return this.HitAsync(this.GetHitInfo(damage, damageAttributes, attacker), attacker, null);
-    }
+        => this._combat.ApplyDamageAsync(attacker, damage, damageAttributes);
 
     /// <summary>
     /// Teleports this player to the specified target with the specified skill animation.
@@ -959,14 +860,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// Is called after the player killed a <see cref="Monster"/>.
     /// Adds recovered mana and health to the player attributes.
     /// </summary>
-    public async ValueTask AfterKilledMonsterAsync()
-    {
-        foreach (var recoverAfterMonsterKill in Stats.AfterMonsterKillRegenerationAttributes)
-        {
-            var additionalValue = (uint)((this.Attributes![recoverAfterMonsterKill.RegenerationMultiplier] * this.Attributes[recoverAfterMonsterKill.MaximumAttribute]) + this.Attributes[recoverAfterMonsterKill.AbsoluteAttribute]);
-            this.Attributes[recoverAfterMonsterKill.CurrentAttribute] = (uint)Math.Min(this.Attributes[recoverAfterMonsterKill.MaximumAttribute], this.Attributes[recoverAfterMonsterKill.CurrentAttribute] + additionalValue);
-        }
-    }
+    public ValueTask AfterKilledMonsterAsync() => this._combat.AfterKilledMonsterAsync();
 
     /// <summary>
     /// Resets the appearance cache.
@@ -988,7 +882,22 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// Respawns the player to the specified gate.
     /// </summary>
     /// <param name="gate">The gate at which the player should be respawned.</param>
-    public virtual ValueTask RespawnAtAsync(ExitGate gate) => this._mapTransitions.RespawnAtAsync(gate);
+    /// <returns><c>true</c> if the player was placed at the gate; otherwise, <c>false</c>.</returns>
+    public virtual async ValueTask<bool> RespawnAtAsync(ExitGate gate)
+    {
+        if (this._vitals is { IsDeathOwned: true })
+        {
+            // A dead player which is moved by a feature like Castle Siege still has to start its next
+            // life. A plain placement would clear the pending respawn token without reviving it.
+            // Only a completed respawn means that the player is at the requested gate; a deferred
+            // attempt is retried with the same gate by the coordinator.
+            return await this._respawnCoordinator
+                .RespawnAfterDeathAsync(gate)
+                .ConfigureAwait(false) == RespawnResult.Completed;
+        }
+
+        return await this._mapTransitions.RespawnAtAsync(gate).ConfigureAwait(false);
+    }
 
     /// <summary>
     /// Signals that the game client of the player is ready after a map change (data has been loaded etc.).
@@ -1063,7 +972,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     {
         try
         {
-            if (this.Attributes is not { } attributes)
+            if (this.Attributes is not { } attributes || !this.TryGetVitals(out _))
             {
                 return;
             }
@@ -1092,10 +1001,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
                 factor += (float)((now - this._lastRegenerate) / interval);
 
-                attributes[r.CurrentAttribute] = Math.Min(
-                    attributes[r.CurrentAttribute] +
-                        (((attributes[r.MaximumAttribute] * attributes[r.RegenerationMultiplier]) + attributes[r.AbsoluteAttribute]) * factor),
-                    attributes[r.MaximumAttribute]);
+                await this.RestoreAsync(
+                    r.CurrentAttribute,
+                    ((attributes[r.MaximumAttribute] * attributes[r.RegenerationMultiplier]) + attributes[r.AbsoluteAttribute]) * factor).ConfigureAwait(false);
 
                 // this.Logger.LogDebug($"Regenerated {r.CurrentAttribute} with elapsed time {now - this._lastRegenerate} and factor {factor}");
             }
@@ -1347,51 +1255,31 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// In other words, it's more like a weapon than a pet.
     /// </remarks>
     /// <param name="damage">The damage dealt.</param>
-    public async ValueTask DecreaseRavenDurabilityAfterHitAsync(float damage)
-    {
-        var item = this.Inventory?.GetItem(InventoryConstants.RightHandSlot);
-        if (item is null || !item.IsTrainablePet() || item.Durability == 0 || this.Attributes is not { } attributes)
-        {
-            return;
-        }
-
-        double hitsPerOneItemDurability = this.GameContext.Configuration.HitsPerOneItemDurability;
-        hitsPerOneItemDurability *= 800f / 564; // The original values. We keep the same relative factor.
-        var decrement = damage * 0.02 / (hitsPerOneItemDurability + attributes[Stats.TrainablePetDurationIncrease]);
-        await this.DecreaseItemDurabilityAsync(item, decrement).ConfigureAwait(false);
-
-        if (item.Durability == 0.0)
-        {
-            var minimumExp = item.Definition!.GetExperienceOfPetLevel(item.Level, item.Definition!.MaximumItemLevel);
-            item.PetExperience = (int)Math.Max((int)(item.PetExperience * 0.9), minimumExp);
-            await this.ResetPetBehaviorAsync().ConfigureAwait(false);
-        }
-    }
+    public ValueTask DecreaseRavenDurabilityAfterHitAsync(float damage) => this._itemDurability.DecreaseRavenDurabilityAfterHitAsync(damage);
 
     /// <summary>
     /// Decreases an item's durability and raises the <see cref="InventoryStorage.EquippedItemsChanged"/> event, if justified.
     /// </summary>
     /// <param name="item">The item.</param>
     /// <param name="decrement">The decrement.</param>
-    public async ValueTask DecreaseItemDurabilityAsync(Item item, double decrement)
+    public ValueTask DecreaseItemDurabilityAsync(Item item, double decrement) => this._itemDurability.DecreaseItemDurabilityAsync(item, decrement);
+
+    /// <summary>
+    /// Clears <see cref="OpenedNpc"/> and ends any active <see cref="DialogSession"/>.
+    /// </summary>
+    public void ClearOpenedNpc()
     {
-        if (this.Attributes?[Stats.ItemDurabilityProtection] > 0
-            && item.ItemSlot != InventoryConstants.PetSlot
-            && !item.IsTrainablePet())
-        {
-            // E.g. the Talisman of Item Protection keeps the durability of all equipped items, except pets.
-            return;
-        }
+        var npc = this.OpenedNpc;
+        this.DialogSession?.TryEnd();
+        this.DialogSession = null;
+        this.OpenedNpc = null;
+        this.Vault = null;
 
-        var previousFactor = item.GetCurrentDurabilityFactor();
-        if (item.DecreaseDurability(decrement))
+        if (npc?.Definition.ItemCraftings?.Count > 0)
         {
-            await this.InvokeViewPlugInAsync<IItemDurabilityChangedPlugIn>(p => p.ItemDurabilityChangedAsync(item, false)).ConfigureAwait(false);
-        }
-
-        if (previousFactor != item.GetCurrentDurabilityFactor())
-        {
-            await this._storages.Inventory!.AsInventoryStorage!.RaiseEquippedItemsChangedAsync(item, true, true).ConfigureAwait(false);
+            // The backup only guards an open crafting dialog. Kept beyond, a disconnect would roll the
+            // inventory back to the moment the dialog was opened.
+            this.BackupInventory = null;
         }
     }
 
@@ -1402,7 +1290,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     public async ValueTask ReturnTemporaryStorageItemsAsync()
     {
-        if (await this._storages.TryReturnTemporaryStorageItemsAsync().ConfigureAwait(false))
+        if (await this.TryReturnTemporaryStorageItemsAsync().ConfigureAwait(false))
         {
             await this.InvokeViewPlugInAsync<IUpdateInventoryListPlugIn>(p => p.UpdateInventoryListAsync()).ConfigureAwait(false);
         }
@@ -1415,7 +1303,15 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     {
         if (this.Party is { } party)
         {
-            await party.LeaveTemporarilyAsync(this).ConfigureAwait(false);
+            // Only reserve the slot for a reconnection when the auto-rejoin feature is enabled.
+            if (this.GameContext.PlugInManager.IsPlugInActive(typeof(PartyAutoRejoinPlugIn)))
+            {
+                await party.LeaveTemporarilyAsync(this).ConfigureAwait(false);
+            }
+            else
+            {
+                await party.KickMySelfAsync(this).ConfigureAwait(false);
+            }
         }
 
         await this.HandleMoveToNextSafezoneAsync().ConfigureAwait(false);
@@ -1429,7 +1325,13 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         await this._storages.RestoreTemporaryStorageItemsAsync().ConfigureAwait(false);
 
-        this.OpenedNpc = null;
+        // A trade can't continue without this character; cancel it for the partner and restore its
+        // items. This happens after the storage restore above, so an in-progress trade still counts
+        // as one while its backup is restored.
+        await this.CloseTradeIfNeededAsync().ConfigureAwait(false);
+
+        this.ClearOpenedNpc();
+        this.ClearPartyInvitation();
 
         await this.SetSelectedCharacterAsync(null).ConfigureAwait(false);
 
@@ -1531,88 +1433,179 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <summary>
-    /// Is called after the player killed a <see cref="Player"/>.
-    /// Increment PK Level.
+    /// Gets the vitals of the character, if it is still in the game.
     /// </summary>
-    /// <param name="killedPlayer">The player killed.</param>
-    internal async ValueTask AfterKilledPlayerAsync(Player killedPlayer)
+    /// <remarks>
+    /// The attribute system and the vitals are released together when the character leaves the game.
+    /// A delayed continuation, e.g. the remaining steps of a potion, can outlive that release, so it
+    /// must not read <see cref="Attributes"/> alone to decide whether the vitals are still usable.
+    /// </remarks>
+    /// <param name="vitals">The vitals, if the character is still in the game.</param>
+    /// <returns><c>true</c>, if the character is still in the game; otherwise, <c>false</c>.</returns>
+    internal bool TryGetVitals([NotNullWhen(true)] out PlayerVitals? vitals)
     {
-        if (this.DuelRoom?.State == DuelState.DuelStarted)
-        {
-            return;
-        }
-
-        var killedPlayerState = killedPlayer.SelectedCharacter?.State;
-        if (killedPlayerState is null)
-        {
-            return;
-        }
-
-        if (killedPlayerState >= HeroState.PlayerKiller1stStage)
-        {
-            // Killing PKs is allowed.
-            return;
-        }
-
-        if (killedPlayerState <= HeroState.PlayerKillWarning
-            && this.IsSelfDefenseActive(killedPlayer))
-        {
-            // Self-defense is allowed.
-            return;
-        }
-
-        if (this.IsExemptedFromPlayerKillPenalty(killedPlayer))
-        {
-            // e.g. a kill between the members of different gens in a battle zone.
-            return;
-        }
-
-        // Killing a rival guild member (hostility) is allowed without PK penalty.
-        if (this.GuildStatus is { } killerStatus
-            && killedPlayer.GuildStatus is { } killedStatus
-            && this.GameContext is IGameServerContext serverContext
-            && serverContext.AreGuildsRival(killerStatus.GuildId, killedStatus.GuildId))
-        {
-            return;
-        }
-
-        if (this._selectedCharacter!.State != HeroState.PlayerKiller2ndStage)
-        {
-            if (this._selectedCharacter.State < HeroState.Normal)
-            {
-                this._selectedCharacter.State = HeroState.PlayerKillWarning;
-            }
-            else
-            {
-                this._selectedCharacter.State++;
-            }
-
-            // Stepping up to the next outlaw state restarts the clock for that state. Math.Max, so that
-            // a kill can never shorten an already longer remaining time.
-            this._selectedCharacter.StateRemainingSeconds = Math.Max(
-                this._selectedCharacter.StateRemainingSeconds,
-                (int)PlayerKillerStateDuration.TotalSeconds);
-        }
-        else
-        {
-            // Further kills as a 2nd stage outlaw can't escalate the state anymore, so they stack on
-            // top of the remaining time instead.
-            this._selectedCharacter.StateRemainingSeconds += (int)PlayerKillerStateDuration.TotalSeconds;
-        }
-
-        this._selectedCharacter.PlayerKillCount += 1;
-        await this.ForEachWorldObserverAsync<IUpdateCharacterHeroStatePlugIn>(o => o.UpdateCharacterHeroStateAsync(this), true).ConfigureAwait(false);
+        vitals = this._vitals;
+        return vitals is not null;
     }
 
     /// <summary>
-    /// Sets the current values of the regeneration attributes to their maximum values.
+    /// Gets the vitals and the attributes of this player, if it is still in the game. Both are released
+    /// together, so a single check is enough.
     /// </summary>
-    internal void SetReclaimableAttributesToMaximum()
+    /// <param name="vitals">The vitals, if the character is still in the game.</param>
+    /// <param name="attributes">The attributes, if the character is still in the game.</param>
+    /// <returns><c>true</c>, if the character is still in the game; otherwise, <c>false</c>.</returns>
+    internal bool TryGetInGame([NotNullWhen(true)] out PlayerVitals? vitals, [NotNullWhen(true)] out IAttributeSystem? attributes)
     {
-        foreach (var regeneration in Stats.IntervalRegenerationAttributes)
+        vitals = this._vitals;
+        attributes = this.Attributes;
+        return vitals is not null && attributes is not null;
+    }
+
+    /// <summary>
+    /// Opens a new <see cref="DialogSession"/> for the specified NPC, ending any previous session.
+    /// </summary>
+    /// <param name="npc">The NPC.</param>
+    /// <param name="expectedState">The player state expected while the dialog is open.</param>
+    /// <returns>The newly created <see cref="DialogSession"/>.</returns>
+    internal DialogSession BeginDialog(NonPlayerCharacter npc, State expectedState)
+    {
+        this.DialogSession?.TryEnd();
+        var session = new DialogSession(this, npc, expectedState);
+        this.DialogSession = session;
+        this.OpenedNpc = npc;
+        this.RegisterInteractionParticipant(session);
+        return session;
+    }
+
+    /// <summary>
+    /// Starts a new <see cref="PartyInvitation"/> from the specified requester, ending any previous invitation.
+    /// </summary>
+    /// <param name="requester">The inviting player.</param>
+    /// <returns>The newly created <see cref="PartyInvitation"/>.</returns>
+    internal PartyInvitation BeginPartyInvitation(Player requester)
+    {
+        this.PendingPartyInvitation?.TryEnd();
+        var invitation = new PartyInvitation(this, requester);
+        this.PendingPartyInvitation = invitation;
+        this.LastPartyRequester = requester;
+        this.RegisterInteractionParticipant(invitation);
+        requester.RegisterInteractionParticipant(invitation);
+        return invitation;
+    }
+
+    /// <summary>
+    /// Clears <see cref="LastPartyRequester"/> and ends any active <see cref="PendingPartyInvitation"/>.
+    /// </summary>
+    internal void ClearPartyInvitation()
+    {
+        this.PendingPartyInvitation?.TryEnd();
+        this.PendingPartyInvitation = null;
+        this.LastPartyRequester = null;
+    }
+
+    /// <summary>
+    /// Returns the items which are still in the temporary storage (the tray of a crafting NPC)
+    /// to the inventory without notifying the client.
+    /// </summary>
+    /// <returns><c>true</c>, if items have been moved; <c>false</c> otherwise.</returns>
+    internal ValueTask<bool> TryReturnTemporaryStorageItemsAsync() => this._storages.TryReturnTemporaryStorageItemsAsync();
+
+    /// <summary>
+    /// Applies the health which this player pays for a hit it dealt, e.g. a skill's toll, and lets it
+    /// die when the cost took the last health.
+    /// </summary>
+    /// <param name="amount">The health which the player pays.</param>
+    internal ValueTask ApplyHealthTollAsync(float amount) => this._combat.ApplyHealthTollAsync(amount);
+
+    /// <summary>
+    /// Restores the specified current value by the amount, publishing the change. A no-op when the
+    /// vitals are no longer available.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal ValueTask RestoreAsync(AttributeDefinition currentAttribute, double amount)
+        => this.ApplyVitalsAsync(vitals => vitals.Restore(currentAttribute, amount));
+
+    /// <summary>
+    /// Restores the specified current value by the amount, limited to whole points, publishing the
+    /// change. A no-op when the vitals are no longer available.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="amount">The amount to add.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal ValueTask RestoreWholePointsAsync(AttributeDefinition currentAttribute, double amount)
+        => this.ApplyVitalsAsync(vitals => vitals.RestoreWholePoints(currentAttribute, amount));
+
+    /// <summary>
+    /// Scales the specified current value by the factor, publishing the change. A no-op when the
+    /// vitals are no longer available.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentHealth"/>.</param>
+    /// <param name="factor">The factor to apply.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal ValueTask ScaleAsync(AttributeDefinition currentAttribute, float factor)
+        => this.ApplyVitalsAsync(vitals => vitals.Scale(currentAttribute, factor));
+
+    /// <summary>
+    /// Reduces the specified current value by the amount, publishing the change. A no-op when the
+    /// vitals are no longer available.
+    /// </summary>
+    /// <param name="currentAttribute">The current value, e.g. <see cref="Stats.CurrentMana"/>.</param>
+    /// <param name="amount">The amount to subtract.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal ValueTask ReduceAsync(AttributeDefinition currentAttribute, double amount)
+        => this.ApplyVitalsAsync(vitals => vitals.Reduce(currentAttribute, amount));
+
+    /// <summary>
+    /// Sets the current values of the regeneration attributes to their maximum values and publishes the changes.
+    /// </summary>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal ValueTask SetReclaimableAttributesToMaximumAsync()
+    {
+        if (!this.TryGetVitals(out var vitals))
         {
-            this.Attributes![regeneration.CurrentAttribute] = this.Attributes[regeneration.MaximumAttribute];
+            return ValueTask.CompletedTask;
         }
+
+        if (vitals.IsDeathOwned)
+        {
+            // Setting the values to their maximums would make the character look alive while its
+            // death is still owned, so hits would be rejected and restores ignored. Refuse instead
+            // of leaving that inconsistent state behind.
+            this.Logger.LogDebug("Ignored setting the current values of {Player} to their maximums while its death is still owned.", this);
+            return ValueTask.CompletedTask;
+        }
+
+        return this.PublishStatChangesAsync(vitals.SetToMaximums());
+    }
+
+    /// <summary>
+    /// Sends the changes which were collected while the attribute notifications were deferred, one
+    /// after another. A failing update is logged and doesn't stop the next one.
+    /// </summary>
+    /// <param name="changes">The changed attributes.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal ValueTask PublishStatChangesAsync(IReadOnlyList<IAttribute> changes)
+    {
+        return changes.Count == 0 ? ValueTask.CompletedTask : this.PublishStatChangesCoreAsync(changes);
+    }
+
+    /// <summary>
+    /// Applies an operation to the vitals and publishes the attributes it changed. A no-op when the
+    /// vitals are no longer available, e.g. because a delayed continuation outlived the game.
+    /// </summary>
+    /// <param name="operation">The operation to apply.</param>
+    /// <returns>A task representing the asynchronous operation.</returns>
+    internal async ValueTask ApplyVitalsAsync(Func<PlayerVitals, IReadOnlyList<IAttribute>> operation)
+    {
+        if (!this.TryGetVitals(out var vitals))
+        {
+            return;
+        }
+
+        await this.PublishStatChangesAsync(operation(vitals)).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -1631,8 +1624,115 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// </summary>
     internal void ClearRespawnAfterDeathToken()
     {
-        this._respawnAfterDeathCts?.Dispose();
-        this._respawnAfterDeathCts = null;
+        this._respawnCoordinator.ClearCurrentLifeToken();
+    }
+
+    /// <summary>
+    /// Registers an interaction participant to be cleaned up when this player dies or is forcibly placed.
+    /// </summary>
+    /// <param name="participant">The participant.</param>
+    internal void RegisterInteractionParticipant(IInteractionParticipant participant)
+    {
+        this._respawnCoordinator.RegisterParticipant(participant);
+    }
+
+    /// <summary>
+    /// Unregisters an interaction participant.
+    /// </summary>
+    /// <param name="participant">The participant.</param>
+    internal void UnregisterInteractionParticipant(IInteractionParticipant participant)
+    {
+        this._respawnCoordinator.UnregisterParticipant(participant);
+    }
+
+    /// <summary>
+    /// Places the player at the specified gate as part of a forced placement which owns resources that
+    /// have to be committed under the player state transition lock.
+    /// </summary>
+    /// <param name="gate">The target gate.</param>
+    /// <param name="plan">The placement plan with its callbacks.</param>
+    /// <returns><c>true</c> if the player was placed at the gate; otherwise, <c>false</c>.</returns>
+    internal ValueTask<bool> RespawnWithPreparationAsync(ExitGate gate, ForcedPlacementPlan plan)
+        => this._mapTransitions.RespawnWithPreparationAsync(gate, plan);
+
+    /// <summary>
+    /// Schedules the respawn of the current life after a death. It doesn't wait for the respawn.
+    /// </summary>
+    internal void ScheduleRespawnAfterDeath()
+        => this._respawnCoordinator.ScheduleRespawnAfterDeath();
+
+    /// <summary>
+    /// Closes any active interactions and prepares the player for forced placement.
+    /// </summary>
+    /// <param name="plan">The placement plan, including the callbacks which have to run under the state transition lock.</param>
+    /// <returns><c>true</c> if the player entered <see cref="PlayerState.ChangingMap"/>; otherwise, <c>false</c>.</returns>
+    internal ValueTask<bool> PrepareForForcedPlacementAsync(ForcedPlacementPlan plan)
+        => this._respawnCoordinator.PrepareForForcedPlacementAsync(plan);
+
+    /// <summary>
+    /// Advances the player from <see cref="PlayerState.ChangingMap"/> to <see cref="PlayerState.EnteredWorld"/>
+    /// and restores liveness if no death owns this life.
+    /// </summary>
+    /// <returns><c>true</c> if the player entered the world; otherwise, <c>false</c>.</returns>
+    internal async ValueTask<bool> EnterWorldAfterMapChangeAsync()
+    {
+        if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.EnteredWorld).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        if (!this.Vitals.IsDeathOwned)
+        {
+            this.IsAlive = true;
+        }
+
+        return true;
+    }
+
+    /// <summary>
+    /// Completes any pending death or deferred respawn after a map change finishes.
+    /// </summary>
+    internal ValueTask CompleteMapChangeDeathAsync() => this._respawnCoordinator.CompleteMapChangeDeathAsync();
+
+    /// <summary>
+    /// Completes a lethal hit that was deferred while changing map.
+    /// </summary>
+    /// <param name="killer">The killer, if any.</param>
+    /// <param name="death">The death information.</param>
+    internal async ValueTask CompletePendingDeathAsync(IAttacker? killer, DeathInformation? death)
+    {
+        if (death is not null)
+        {
+            this.RecordDeath(death);
+        }
+
+        await this._combat.CompletePendingDeathAsync(killer).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Records the death of this player, so that the death event names the killer and the final hit.
+    /// </summary>
+    /// <param name="death">The information about the death.</param>
+    internal void RecordDeath(DeathInformation death)
+    {
+        this.LastDeath = death;
+    }
+
+    /// <summary>
+    /// Forgets the recorded death, because it couldn't be announced and a later hit has to retry it.
+    /// </summary>
+    internal void ForgetDeath()
+    {
+        this.LastDeath = null;
+    }
+
+    /// <summary>
+    /// Raises the <see cref="Died"/> event for a death which was already announced.
+    /// </summary>
+    /// <param name="deathInformation">The information about the death.</param>
+    internal void RaiseDied(DeathInformation deathInformation)
+    {
+        this.Died?.Invoke(this, deathInformation);
     }
 
     /// <summary>
@@ -1686,7 +1786,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         await this.MagicEffectList.DisposeAsync().ConfigureAwait(false);
         this.ReleaseSkillList();
         this.ReleaseAttributeSystem();
-        this._respawnAfterDeathCts?.Dispose();
+        await this._respawnCoordinator.DisposeAsync().ConfigureAwait(false);
         (this._viewPlugIns as IDisposable)?.Dispose();
 
         this.PlayerDisconnected = null;
@@ -1715,15 +1815,26 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <summary>
+    /// Cancels a trade which is still in progress, so that the partner doesn't stay stuck.
+    /// </summary>
+    private async ValueTask CloseTradeIfNeededAsync()
+    {
+        // A trade request which wasn't answered yet has a session, too, and would keep the partner stuck.
+        if (this.TradeSession is { } tradeSession)
+        {
+            await tradeSession.CancelIfNotEndedAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
     /// Handles the move to next safezone logic after death or disconnect.
     /// </summary>
     private async ValueTask HandleMoveToNextSafezoneAsync()
     {
         bool moveToNextSafezone = false;
 
-        if (this._respawnAfterDeathCts is { IsCancellationRequested: false })
+        if (await this._respawnCoordinator.CancelPendingRespawnAsync().ConfigureAwait(false))
         {
-            await this._respawnAfterDeathCts.CancelAsync().ConfigureAwait(false);
             moveToNextSafezone = true;
         }
 
@@ -1738,7 +1849,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             moveToNextSafezone = true;
         }
 
-        if (this.DuelRoom is { })
+        if (this.DuelRoom is { IsInCurrentMap: false })
         {
             moveToNextSafezone = true;
         }
@@ -1789,7 +1900,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
         else
         {
-            var stateDuration = currentCharacter.State > HeroState.Normal ? PlayerKillerStateDuration : HeroStateDuration;
+            var stateDuration = currentCharacter.State > HeroState.Normal ? HeroStateRules.PlayerKillerStateDuration : HeroStateRules.HeroStateDuration;
 
             // May still be below zero, if the surplus exceeds this step as well. Then the next tick steps down again.
             currentCharacter.StateRemainingSeconds = (int)stateDuration.TotalSeconds - surplusSeconds;
@@ -1814,9 +1925,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         var maximumSeconds = character.State switch
         {
             // Every kill after the one which reached the 2nd stage adds another state duration on top.
-            HeroState.PlayerKiller2ndStage => (int)PlayerKillerStateDuration.TotalSeconds * Math.Max(character.PlayerKillCount - 2, 1),
-            > HeroState.Normal => (int)PlayerKillerStateDuration.TotalSeconds,
-            _ => (int)HeroStateDuration.TotalSeconds,
+            HeroState.PlayerKiller2ndStage => (int)HeroStateRules.PlayerKillerStateDuration.TotalSeconds * Math.Max(character.PlayerKillCount - 2, 1),
+            > HeroState.Normal => (int)HeroStateRules.PlayerKillerStateDuration.TotalSeconds,
+            _ => (int)HeroStateRules.HeroStateDuration.TotalSeconds,
         };
 
         if (character.StateRemainingSeconds > maximumSeconds)
@@ -1828,185 +1939,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
                 character.StateRemainingSeconds,
                 maximumSeconds);
             character.StateRemainingSeconds = maximumSeconds;
-        }
-    }
-
-    private async ValueTask HitAsync(HitInfo hitInfo, IAttacker attacker, Skill? skill, bool? isFinalStreakHit = null)
-    {
-        this._summon.RegisterHit(attacker);
-        var healthDamage = hitInfo.HealthDamage;
-        int oversd = (int)(this.Attributes![Stats.CurrentShield] - hitInfo.ShieldDamage);
-        if (oversd < 0)
-        {
-            healthDamage += (uint)(oversd * (-1));
-
-            if (this.Attributes[Stats.CurrentShield] > 0
-                && this.CurrentMiniGame?.Definition.Type != MiniGameType.ChaosCastle
-                && healthDamage > this.Attributes[Stats.MaximumHealth] * this.Attributes[Stats.OverShieldBurstDamageRatio])
-            {
-                await this.ForEachWorldObserverAsync<IShowEffectPlugIn>(p => p.ShowEffectAsync(this, IShowEffectPlugIn.EffectType.ShieldBurst), true).ConfigureAwait(false);
-            }
-
-            this.Attributes[Stats.CurrentShield] = 0;
-        }
-        else
-        {
-            this.Attributes[Stats.CurrentShield] = oversd;
-        }
-
-        this.Attributes[Stats.CurrentHealth] -= healthDamage;
-
-        if (isFinalStreakHit.HasValue)
-        {
-            hitInfo.Attributes |= DamageAttributes.RageFighterStreakHit;
-
-            if (isFinalStreakHit.Value || this.Attributes[Stats.CurrentHealth] < 1)
-            {
-                hitInfo.Attributes |= DamageAttributes.RageFighterStreakFinalHit;
-            }
-        }
-
-        await this.InvokeViewPlugInAsync<IShowHitPlugIn>(p => p.ShowHitAsync(this, hitInfo)).ConfigureAwait(false);
-        if (attacker is IWorldObserver observer)
-        {
-            await observer.InvokeViewPlugInAsync<IShowHitPlugIn>(p => p.ShowHitAsync(this, hitInfo)).ConfigureAwait(false);
-        }
-
-        this.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotHitPlugIn>()?.AttackableGotHit(this, attacker, hitInfo);
-
-        if (this.Attributes[Stats.CurrentHealth] < 1)
-        {
-            this.LastDeath = new DeathInformation(attacker.Id, attacker.GetName(), hitInfo, skill?.Number ?? 0);
-            await this.OnDeathAsync(attacker).ConfigureAwait(false);
-        }
-
-        if (hitInfo.Attributes.HasFlag(DamageAttributes.Poison)
-            || hitInfo.Attributes.HasFlag(DamageAttributes.Bleed))
-        {
-            // Neither Poison nor Bleed damage reflect to the attacker.
-            return;
-        }
-
-        if (attacker is IAttackable or AttackerSurrogate)
-        {
-            var attackableAttacker = attacker is AttackerSurrogate surrogate ? surrogate.Owner : (IAttackable)attacker;
-
-            var reflectPercentage = this.Attributes[Stats.DamageReflection];
-            if (reflectPercentage > 0)
-            {
-                var reflectedDamage = hitInfo.TotalDamage * reflectPercentage;
-                ReflectDamage((int)reflectedDamage, attackableAttacker);
-            }
-
-            if (attacker is not AttackerSurrogate)
-            {
-                // Raven does not cause full reflect.
-                var fullReflectPercentage = this.Attributes[Stats.FullyReflectDamageAfterHitChance];
-                if (fullReflectPercentage > 0 && Rand.NextRandomBool(fullReflectPercentage))
-                {
-                    var reflectedDamage = attackableAttacker is Player
-                        ? hitInfo.TotalDamage
-                        : attackableAttacker.Attributes[Stats.MaximumPhysBaseDmg];
-                    ReflectDamage((int)reflectedDamage, attackableAttacker);
-                }
-            }
-        }
-
-        void ReflectDamage(int reflectedDamage, IAttackable attackable)
-        {
-            if (reflectedDamage <= 0)
-            {
-                return;
-            }
-
-            _ = Task.Run(async () =>
-            {
-                await Task.Delay(500).ConfigureAwait(false);
-                if (attackable.IsAlive)
-                {
-                    await attackable.ReflectDamageAsync(this, (uint)reflectedDamage).ConfigureAwait(false);
-                }
-            });
-        }
-    }
-
-    private async ValueTask OnDeathAsync(IAttacker? killer)
-    {
-        if (!await this.PlayerState.TryAdvanceToAsync(GameLogic.PlayerState.Dead).ConfigureAwait(false))
-        {
-            return;
-        }
-
-        await this._movement.StopWalkingAsync().ConfigureAwait(false);
-        await this.ResetPetBehaviorAsync().ConfigureAwait(false);
-        this.IsAlive = false;
-        this._respawnAfterDeathCts = new CancellationTokenSource();
-        await this.ForEachWorldObserverAsync<IObjectGotKilledPlugIn>(p => p.ObjectGotKilledAsync(this, killer), true).ConfigureAwait(false);
-
-        if (killer is Player killerAfterKilled
-            && !(killerAfterKilled.GuildWarContext?.Score is { } score && score == this.GuildWarContext?.Score)
-            && this.CurrentMiniGame?.AllowPlayerKilling is not true)
-        {
-            await killerAfterKilled.AfterKilledPlayerAsync(this).ConfigureAwait(false);
-        }
-
-        // TODO: Drop items
-        async Task RespawnAsync(CancellationToken cancellationToken)
-        {
-            try
-            {
-                await Task.Delay(3000, cancellationToken).ConfigureAwait(false);
-
-                if (cancellationToken.IsCancellationRequested || this.CurrentMap is null)
-                {
-                    return;
-                }
-
-                await this._summon.RemoveAsync().ConfigureAwait(false);
-
-                await this.MagicEffectList.ClearEffectsAfterDeathAsync().ConfigureAwait(false);
-                this.SetReclaimableAttributesToMaximum();
-                await this.RespawnAtAsync(await this._mapTransitions.GetSpawnGateOfCurrentMapAsync().ConfigureAwait(false)).ConfigureAwait(false);
-                await this.RespawnOfDuelPartnerIfInDuelAsync().ConfigureAwait(false);
-            }
-            catch (OperationCanceledException)
-            {
-                // Intended exception, so no need to handle that.
-            }
-            catch (Exception ex)
-            {
-                this.Logger.LogError(ex, "Unexpected error during respawning the character {this}: {ex}", this, ex);
-            }
-        }
-
-        _ = RespawnAsync(this._respawnAfterDeathCts.Token);
-
-        if (this.GameContext.PlugInManager.GetPlugInPoint<IAttackableGotKilledPlugIn>() is { } plugInPoint)
-        {
-            await plugInPoint.AttackableGotKilledAsync(this, killer).ConfigureAwait(false);
-        }
-
-        if (this.LastDeath is { } deathInformation)
-        {
-            this.Died?.Invoke(this, deathInformation);
-        }
-    }
-
-    /// <summary>
-    /// Called when this player is in a duel and was killed.
-    /// Sets the player back to its starting position and reclaims the attributes
-    /// so that they're ready for the next round.
-    /// </summary>
-    private async ValueTask RespawnOfDuelPartnerIfInDuelAsync()
-    {
-        if (this.DuelRoom is { State: DuelState.DuelStarted } duelRoom
-            && duelRoom.IsDuelist(this)
-            && (duelRoom.Requester == this ? duelRoom.Opponent : duelRoom.Requester) is { IsAlive: true, CurrentMap: not null } duelPartner
-            && duelRoom.GetSpawnGate(duelPartner) is { } partnerSpawnGate)
-        {
-            duelPartner.IsAlive = false; // Avoid ending the duel...
-            duelPartner.SetReclaimableAttributesToMaximum();
-            await duelPartner.RespawnAtAsync(partnerSpawnGate).ConfigureAwait(false);
         }
     }
 
@@ -2098,6 +2030,12 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     }
 
     /// <summary>
+    /// Creates the exception for an operation which needs a character in the game, but there is none.
+    /// </summary>
+    /// <returns>The exception.</returns>
+    private InvalidOperationException NotInGameException() => new("The character is not in the game.");
+
+    /// <summary>
     /// Releases the attribute system of the character which was in the game.
     /// </summary>
     /// <remarks>
@@ -2115,6 +2053,8 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             attributes.GetOrCreateAttribute(Stats.AmmunitionAmount).ValueChanged -= this.OnAmmunitionAmountChanged;
             attributes.Dispose();
         }
+
+        this._vitals = null;
     }
 
     /// <summary>
@@ -2149,16 +2089,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
                 character.Name);
         }
 
-        // The character class itself may define a stat attribute more than once (a data update which
-        // added an attribute the class already had), so the missing ones are taken distinctly - otherwise
-        // we would create the duplicates we just removed all over again.
-        var missingStats = characterClass.StatAttributes
-            .Where(a => a.Attribute is not null)
-            .DistinctBy(a => a.Attribute)
-            .Where(a => character.Attributes.All(c => c.Definition != a.Attribute));
-
-        var attributes = missingStats.Select(a => this.PersistenceContext.CreateNew<StatAttribute>(a.Attribute!, a.BaseValue)).ToList();
-        attributes.ForEach(character.Attributes.Add);
+        this.PersistenceContext.AddMissingStats(character, characterClass);
     }
 
     /// <summary>
@@ -2241,6 +2172,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         // The previous character of this connection may still hold its attribute system.
         this.ReleaseAttributeSystem();
         this.Attributes = new ItemAwareAttributeSystem(this.Account!, selectedCharacter, this.GameContext.Configuration);
+        this._vitals = new PlayerVitals(this.Attributes);
         this._accountAttributeGrantPowerUps.Apply(this.Account!, this.Attributes);
         this.Attributes[Stats.NearbyPartyMemberCount] = 0;
         this.Attributes[Stats.IsResting] = 0;
@@ -2249,7 +2181,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         this._storages.CreateForCharacter(selectedCharacter);
         this.ReleaseSkillList();
         this.SkillList = new SkillList(this);
-        this.SetReclaimableAttributesBeforeEnterGame();
+        this.Vitals.ResetForEnterGame();
         if (this.DetermineComboDefinition() is { } comboDefinition)
         {
             this._comboStateLazy = new Lazy<ComboStateMachine>(() => ComboStateMachine.Create(comboDefinition));
@@ -2276,6 +2208,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
 
         await this.ClientReadyAfterMapChangeAsync().ConfigureAwait(false);
+        await this.ResendPartyStateAsync().ConfigureAwait(false);
         this.LimitHeroStateRemainingTime();
         this._lastRegenerate = DateTime.UtcNow;
         this._heroStateSecondsRemainder = 0;
@@ -2301,6 +2234,22 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         await openStoreAction.RestoreAfterEnterWorldAsync(this, this.IsPlayerStoreOpeningAfterEnterSupported).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Sends the party state to the client again, now that the player is on the map.
+    /// </summary>
+    /// <remarks>
+    /// A rejoined member gets its party at the state change to <see cref="PlayerState.EnteredWorld"/>, which is
+    /// before the player is added to the map. A client which builds its party window together with its own
+    /// character ignores that first message, so the member stayed invisible in the party of its group.
+    /// </remarks>
+    private async ValueTask ResendPartyStateAsync()
+    {
+        if (this.Party is { } party)
+        {
+            await party.SendStateToAsync(this).ConfigureAwait(false);
+        }
+    }
+
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "Catching all Exceptions.")]
     private async void OnTransformationSkinChanged(object? sender, EventArgs args)
     {
@@ -2314,65 +2263,49 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
     }
 
-    /// <summary>
-    /// Determines whether a plugin prevents the attacking player, or the owner of the attacking pet, from damaging this player.
-    /// </summary>
-    /// <param name="attacker">The attacker.</param>
-    /// <returns><c>true</c>, if the attack is prevented; otherwise, <c>false</c>.</returns>
-    private bool IsAttackPreventedByPlugIns(IAttacker attacker)
-    {
-        if ((attacker as Player ?? (attacker as IPlayerSurrogate)?.Owner) is not { } attackerPlayer
-            || attackerPlayer == this
-            || this.GameContext.PlugInManager.GetPlugInPoint<IPlayerAttackRestrictionPlugIn>() is not { } plugInPoint)
-        {
-            return false;
-        }
-
-        var eventArgs = new CancelEventArgs();
-        plugInPoint.CheckAttack(attackerPlayer, this, eventArgs);
-        return eventArgs.Cancel;
-    }
-
-    /// <summary>
-    /// Sets the reclaimable attributes before a character enters the game.
-    /// Current shield and mana are set to their maximum values.
-    /// Current ability starts at the half of the maximum (as at the original server).
-    /// The current health value was restored from the previous session and is not set to the maximum value - it's just limited by the maximum value.
-    /// </summary>
-    private void SetReclaimableAttributesBeforeEnterGame()
-    {
-        this.Attributes![Stats.CurrentShield] = this.Attributes[Stats.MaximumShield];
-        this.Attributes[Stats.CurrentMana] = this.Attributes[Stats.MaximumMana];
-        this.Attributes[Stats.CurrentAbility] = this.Attributes[Stats.MaximumAbility] / 2;
-        this.Attributes[Stats.CurrentHealth] = Math.Min(this.Attributes[Stats.CurrentHealth], this.Attributes[Stats.MaximumHealth]);
-    }
-
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "VSTHRD100:Avoid async void methods", Justification = "Catching all Exceptions.")]
     private async void OnAttributeValueChanged(object? sender, IAttribute attribute)
     {
         try
         {
-            _ = LimitCurrentAttribute(Stats.MaximumHealth, Stats.CurrentHealth)
-                || LimitCurrentAttribute(Stats.MaximumMana, Stats.CurrentMana)
-                || LimitCurrentAttribute(Stats.MaximumShield, Stats.CurrentShield)
-                || LimitCurrentAttribute(Stats.MaximumAbility, Stats.CurrentAbility);
-
-            await this.InvokeViewPlugInAsync<IUpdateStatsPlugIn>(p => p.UpdateStatsAsync(attribute.Definition, attribute.Value)).ConfigureAwait(false);
+            await this.HandleStatChangeAsync(attribute).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
             this.Logger.LogError(ex, $"{nameof(this.OnAttributeValueChanged)} failed for attribute {attribute.Definition}.");
         }
+    }
 
-        bool LimitCurrentAttribute(AttributeDefinition maximumDefinition, AttributeDefinition currentDefinition)
+    /// <summary>
+    /// Applies the consequences of a changed attribute to the current values and sends it to the client.
+    /// </summary>
+    /// <param name="attribute">The changed attribute.</param>
+    private async ValueTask HandleStatChangeAsync(IAttribute attribute)
+    {
+        var clampedChanges = this.TryGetVitals(out var vitals) ? vitals.EnforceMaximum(attribute.Definition) : [];
+        await this.SendStatChangeAsync(attribute).ConfigureAwait(false);
+        await this.PublishStatChangesAsync(clampedChanges).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Sends the changed attribute to the client.
+    /// </summary>
+    /// <param name="attribute">The changed attribute.</param>
+    private ValueTask SendStatChangeAsync(IAttribute attribute)
+        => this.InvokeViewPlugInAsync<IUpdateStatsPlugIn>(p => p.UpdateStatsAsync(attribute.Definition, attribute.Value));
+
+    private async ValueTask PublishStatChangesCoreAsync(IReadOnlyList<IAttribute> changes)
+    {
+        foreach (var attribute in changes)
         {
-            if (attribute.Definition == maximumDefinition && attribute.Value < this.Attributes![currentDefinition])
+            try
             {
-                this.Attributes![currentDefinition] = attribute.Value;
-                return true;
+                await this.HandleStatChangeAsync(attribute).ConfigureAwait(false);
             }
-
-            return false;
+            catch (Exception ex)
+            {
+                this.Logger.LogError(ex, $"{nameof(this.PublishStatChangesAsync)} failed for attribute {attribute.Definition}.");
+            }
         }
     }
 
@@ -2399,283 +2332,6 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         catch (Exception ex)
         {
             this.Logger.LogError(ex, nameof(this.OnAmmunitionAmountChanged));
-        }
-    }
-
-    private async ValueTask DecreaseItemDurabilityAfterHitAsync(float damage, bool isPvpDamage, SkillEntry? skill, float petDamage)
-    {
-        if (!isPvpDamage)
-        {
-            var randomDefensiveItem = this.Inventory?.EquippedItems.Where(ItemExtensions.IsDefensiveItem).SelectRandom();
-            if (randomDefensiveItem is { Durability: > 0.0 })
-            {
-                await this.DecreaseDefenseItemDurabilityAsync(randomDefensiveItem, damage).ConfigureAwait(false);
-            }
-        }
-
-        if (skill?.Skill?.DamageType == DamageType.Fenrir)
-        {
-            var randomItem = this.Inventory?.EquippedItems.Where(i => i.ItemSlot <= InventoryConstants.BootsSlot).SelectRandom();
-            if (randomItem is { Durability: > 0.0 })
-            {
-                await this.DecreaseItemDurabilityAsync(randomItem, randomItem.Durability * 0.5).ConfigureAwait(false);
-            }
-        }
-
-        if (Rand.NextRandomBool(skill?.Attributes?[Stats.RagefulBlowMasteryDurabilityDecChance] ?? 0))
-        {
-            var randomArmorItem = this.Inventory?.EquippedItems.Where(ItemExtensions.IsArmorItem).SelectRandom();
-            if (randomArmorItem is { Durability: > 0.0 })
-            {
-                await this.DecreaseItemDurabilityAsync(
-                    randomArmorItem,
-                    randomArmorItem.GetMaximumDurabilityOfOnePiece() * this.Attributes![Stats.DurabilityReductionFactor])
-                .ConfigureAwait(false);
-            }
-        }
-
-        if (this.Inventory?.GetItem(InventoryConstants.PetSlot) is { Durability: > 0.0 } pet)
-        {
-            await this.DecreasePetDurabilityAsync(pet, petDamage).ConfigureAwait(false);
-        }
-    }
-
-    private async ValueTask DecreaseDefenseItemDurabilityAsync(Item targetItem, float damage)
-    {
-        if (targetItem.Durability == 0 || this.Attributes is not { } attributes)
-        {
-            return;
-        }
-
-        float itemDurationIncrease = attributes[Stats.WeaponAndArmorDurationIncrease];
-        if (itemDurationIncrease == 0)
-        {
-            itemDurationIncrease = 1;
-        }
-
-        float itemDefense;
-        int itemDefenseFactor;
-        if (targetItem.IsShield())
-        {
-            itemDefense = attributes[Stats.DefenseShield];
-            itemDefenseFactor = 5;
-        }
-        else
-        {
-            if (!attributes.ItemPowerUps.TryGetValue(targetItem, out var itemPowerUps))
-            {
-                return;
-            }
-
-            itemDefense = attributes.GetComposableAttribute(Stats.DefenseBase)?.Elements
-                .Where(e => e.AggregateType == AggregateType.AddRaw && itemPowerUps.Contains(e))
-                .Sum(e => e.Value) ?? 0;
-
-            if (attributes[Stats.ArcheryMinDmg] > 0)
-            {
-                itemDefenseFactor = 2;
-            }
-            else if (attributes[Stats.TotalLeadership] > 0)
-            {
-                itemDefenseFactor = 6;
-            }
-            else if (attributes[Stats.SkillMultiplier] > 1 && attributes[Stats.WizardryAttackDamageIncrease] > 0)
-            {
-                itemDefenseFactor = 7; // MG classes
-            }
-            else
-            {
-                itemDefenseFactor = 3;
-            }
-        }
-
-        if (itemDefense == 0)
-        {
-            return;
-        }
-
-        var damageToDefenseRatio = damage / (itemDefense * itemDefenseFactor);
-        var decrement = damageToDefenseRatio / (this.GameContext.Configuration.DamagePerOneItemDurability * itemDurationIncrease);
-        await this.DecreaseItemDurabilityAsync(targetItem, decrement).ConfigureAwait(false);
-    }
-
-    private async ValueTask DecreasePetDurabilityAsync(Item pet, float damage)
-    {
-        if (pet.Durability == 0 || pet.Definition is null || this.Attributes is not { } attributes)
-        {
-            return;
-        }
-
-        float itemDurationIncrease;
-        var identifier = new ItemIdentifier(pet.Definition.Number, pet.Definition.Group);
-        if (identifier == ItemConstants.DarkHorse)
-        {
-            itemDurationIncrease = attributes[Stats.TrainablePetDurationIncrease];
-        }
-        else
-        {
-            itemDurationIncrease = attributes[Stats.PetDurationIncrease];
-            if (itemDurationIncrease == 0 || identifier.Number >= ItemConstants.Demon.Number)
-            {
-                // Excludes cash shop pets: demon, spirit of guardian, rudolf, panda, unicorn, skeleton
-                itemDurationIncrease = 1;
-            }
-        }
-
-        double damageFactor = identifier switch
-        {
-            var item when item == ItemConstants.Angel
-                       || item == ItemConstants.Rudolf => 3,
-            var item when item == ItemConstants.Imp
-                       || item == ItemConstants.DarkHorse
-                       || item == ItemConstants.Fenrir => 2,
-            var item when item == ItemConstants.Dinorant => 10,
-            var item when item == ItemConstants.Demon => 1.5,
-            _ => 1,
-        };
-
-        double decrement;
-        double damagePerOnePetDurability = this.GameContext.Configuration.DamagePerOnePetDurability;
-        if (identifier == ItemConstants.DarkHorse)
-        {
-            decrement = 1 + (damage * damageFactor / damagePerOnePetDurability);
-            decrement /= 1500 + itemDurationIncrease;
-        }
-        else if (identifier == ItemConstants.Fenrir)
-        {
-            decrement = 1 + (damage * damageFactor / (damagePerOnePetDurability * itemDurationIncrease));
-            decrement /= attributes[Stats.ArcheryMaxDmg] > 0 ? 160 : 200;
-        }
-        else
-        {
-            decrement = damage * damageFactor / (damagePerOnePetDurability * itemDurationIncrease);
-        }
-
-        await this.DecreaseItemDurabilityAsync(pet, decrement).ConfigureAwait(false);
-
-        if (pet.Durability == 0.0)
-        {
-            if (identifier == ItemConstants.DarkHorse)
-            {
-                var minimumExp = pet.Definition!.GetExperienceOfPetLevel(pet.Level, pet.Definition.MaximumItemLevel);
-                pet.PetExperience = (int)Math.Max((int)(pet.PetExperience * 0.9), minimumExp);
-            }
-            else
-            {
-                await this.DestroyInventoryItemAsync(pet).ConfigureAwait(false);
-            }
-
-            if ((identifier == ItemConstants.Dinorant || identifier == ItemConstants.DarkHorse || identifier == ItemConstants.Fenrir)
-                && (this.CurrentMap?.Definition.MapRequirements.Any(req => req.Attribute == Stats.CanFly) ?? false)
-                && attributes[Stats.CanFly] < 1)
-            {
-                if (this.Inventory?.GetItem(InventoryConstants.PetSlot) is null
-                    && this.GameContext.Configuration.Items.FirstOrDefault(i =>
-                        i.Group == ItemConstants.Dinorant.Group && i.Number == ItemConstants.Dinorant.Number) is { } dinorantDef
-                    && this.Inventory?.FindItemsByDefinition(dinorantDef).FirstOrDefault() is { } dinorantItem)
-                {
-                    await this._moveAction.MoveItemAsync(this, dinorantItem.ItemSlot, Storages.Inventory, InventoryConstants.PetSlot, Storages.Inventory).ConfigureAwait(false);
-                    if (this.Inventory.GetItem(InventoryConstants.PetSlot) == dinorantItem)
-                    {
-                        await this.InvokeViewPlugInAsync<IUpdateInventoryListPlugIn>(p => p.UpdateInventoryListAsync()).ConfigureAwait(false);
-                        await this.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.EquipmentHasChangedMessage)).ConfigureAwait(false);
-                        return;
-                    }
-                }
-
-                await this._movement.StopWalkingAsync().ConfigureAwait(false);
-                await this.WarpToSafezoneAsync().ConfigureAwait(false);
-            }
-        }
-    }
-
-    private async ValueTask DecreaseWeaponDurabilityAfterHitAsync(float targetDefense, DamageType damageType)
-    {
-        var weapon = this.Inventory?.GetRandomWeapon(damageType);
-        if (weapon is null || weapon.Durability == 0 || this.Attributes is not { } attributes)
-        {
-            return;
-        }
-
-        float itemDurationIncrease = attributes[Stats.WeaponAndArmorDurationIncrease];
-        if (itemDurationIncrease == 0)
-        {
-            itemDurationIncrease = 1;
-        }
-
-        bool isMagicWeapon = false;
-        AttributeDefinition weaponAttribute;
-        if (weapon.IsWizardryWeapon(out _) && !weapon.CanHaveSkill())
-        {
-            isMagicWeapon = true;
-            weaponAttribute = Stats.StaffRise;
-        }
-        else if (weapon.IsBook(out _))
-        {
-            isMagicWeapon = true;
-            weaponAttribute = Stats.BookRise;
-        }
-        else if (attributes[Stats.HasDoubleWield] > 0 && weapon.ItemSlot == InventoryConstants.RightHandSlot)
-        {
-            weaponAttribute = Stats.MinPhysBaseDmgByRightWeapon;
-        }
-        else
-        {
-            weaponAttribute = Stats.MinimumPhysBaseDmgByWeapon;
-        }
-
-        if (!attributes.ItemPowerUps.TryGetValue(weapon, out var itemPowerUps))
-        {
-            return;
-        }
-
-        var weaponAttributeValue = attributes.GetComposableAttribute(weaponAttribute)?.Elements
-            .Where(e => e.AggregateType == AggregateType.AddRaw && itemPowerUps.Contains(e))
-            .Sum(e => e.Value) ?? 0;
-
-        int defenseFactor = 1;
-        double weaponDamageFactor;
-        double hitsPerOneItemDurability = this.GameContext.Configuration.HitsPerOneItemDurability;
-        if (isMagicWeapon)
-        {
-            weaponDamageFactor = 1.33 * weaponAttributeValue;
-            hitsPerOneItemDurability *= 1056f / 564;
-        }
-        else
-        {
-            defenseFactor = 2;
-            weaponDamageFactor = 1.5 * weaponAttributeValue;
-
-            if (attributes[Stats.ArcheryAttackMode] > 0)
-            {
-                hitsPerOneItemDurability *= 780f / 564;
-            }
-        }
-
-        if (weaponDamageFactor == 0)
-        {
-            return;
-        }
-
-        var defenseToDamageRatio = targetDefense * defenseFactor / weaponDamageFactor;
-        if (weapon.ItemOptions.FirstOrDefault(o => o.ItemOption?.PowerUpDefinition?.TargetAttribute == Stats.WeaponDurationIncrease) is { } opt
-            && opt.ItemOption?.LevelDependentOptions.FirstOrDefault(o => o.Level == opt.Level)?.PowerUpDefinition is { } pu
-            && pu.Boost?.ConstantValue is { } socketInc)
-        {
-            defenseToDamageRatio -= defenseToDamageRatio * socketInc.Value;
-        }
-
-        var decrement = defenseToDamageRatio / (hitsPerOneItemDurability * itemDurationIncrease);
-        await this.DecreaseItemDurabilityAsync(weapon, decrement).ConfigureAwait(false);
-    }
-
-    private async ValueTask CloseTradeIfNeededAsync()
-    {
-        if (this.PlayerState.CurrentState == GameLogic.PlayerState.TradeButtonPressed
-            || this.PlayerState.CurrentState == GameLogic.PlayerState.TradeOpened)
-        {
-            var cancelAction = new TradeCancelAction();
-            await cancelAction.CancelTradeAsync(this).ConfigureAwait(false);
         }
     }
 }

@@ -54,7 +54,7 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
     /// <param name="item">The item.</param>
     internal async ValueTask RecoverAsync(Player player, Item item)
     {
-        if (player.Attributes is null)
+        if (!player.TryGetVitals(out _))
         {
             return;
         }
@@ -68,7 +68,7 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
         AdvancePendingRecoveries(player, this.CurrentAttribute);
         if (recoverSteps.Count == 0)
         {
-            player.Attributes[this.CurrentAttribute] = (uint)Math.Min(player.Attributes[this.MaximumAttribute], player.Attributes[this.CurrentAttribute] + totalRecoverAmount);
+            await player.RestoreWholePointsAsync(this.CurrentAttribute, totalRecoverAmount).ConfigureAwait(false);
             await this.OnAfterRecoverAsync(player).ConfigureAwait(false);
         }
         else
@@ -137,6 +137,7 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
         foreach (var step in recoverSteps)
         {
             if (!player.IsAlive
+                || !player.TryGetVitals(out _)
                 || player.Attributes is not { } playerAttributes
                 || playerAttributes[this.CurrentAttribute] >= playerAttributes[this.MaximumAttribute])
             {
@@ -169,6 +170,7 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
             }
 
             if (!player.IsAlive
+                || !player.TryGetVitals(out _)
                 || player.Attributes is not { } attributes
                 || attributes[this.CurrentAttribute] >= attributes[this.MaximumAttribute])
             {
@@ -176,7 +178,7 @@ public abstract class RecoverConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, IS
             }
 
             var recoverAmount = totalRecoverAmount * (step.RecoverPercentage / 100.0);
-            attributes[this.CurrentAttribute] = (uint)Math.Min(attributes[this.MaximumAttribute], attributes[this.CurrentAttribute] + recoverAmount);
+            await player.RestoreWholePointsAsync(this.CurrentAttribute, recoverAmount).ConfigureAwait(false);
             await this.OnAfterRecoverAsync(player).ConfigureAwait(false);
         }
     }

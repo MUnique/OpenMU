@@ -9,7 +9,8 @@ using System.Threading;
 /// <summary>
 /// Represents a <see cref="NonPlayerCharacter"/> which is a gate to another map.
 /// When a player gets close to the gate, it will warp the player to the target gate,
-/// if the player is in the same party as the summoner.
+/// if the player is in the same party as the summoner. With a <see cref="WarpDelay"/>,
+/// the gate starts to warp players only after this delay.
 /// </summary>
 public class GateNpc : NonPlayerCharacter, ISummonable
 {
@@ -29,11 +30,13 @@ public class GateNpc : NonPlayerCharacter, ISummonable
     /// <param name="summonedBy">The summoned by.</param>
     /// <param name="targetGate">The target gate.</param>
     /// <param name="lifespan">The lifespan.</param>
-    public GateNpc(MonsterSpawnArea spawnInfo, MonsterDefinition stats, GameMap map, Player summonedBy, ExitGate targetGate, TimeSpan lifespan)
+    /// <param name="warpDelay">The delay after which the gate starts to warp players. It counts towards the lifespan.</param>
+    public GateNpc(MonsterSpawnArea spawnInfo, MonsterDefinition stats, GameMap map, Player summonedBy, ExitGate targetGate, TimeSpan lifespan, TimeSpan warpDelay = default)
         : base(spawnInfo, stats, map)
     {
         this.SummonedBy = summonedBy;
         this.TargetGate = targetGate;
+        this.WarpDelay = warpDelay;
         this._logger = summonedBy.GameContext.LoggerFactory.CreateLogger<GateNpc>();
         this._cts = new CancellationTokenSource(lifespan);
         this._warpTask = Task.Run(this.RunTaskAsync);
@@ -46,6 +49,11 @@ public class GateNpc : NonPlayerCharacter, ISummonable
     /// Gets the target gate.
     /// </summary>
     public ExitGate TargetGate { get; }
+
+    /// <summary>
+    /// Gets the delay after which the gate starts to warp players.
+    /// </summary>
+    public TimeSpan WarpDelay { get; }
 
     /// <inheritdoc />
     protected override void Dispose(bool disposing)
@@ -83,6 +91,11 @@ public class GateNpc : NonPlayerCharacter, ISummonable
         {
             var cancellationToken = this._cts.Token;
             var playersInRange = new List<Player>();
+            if (this.WarpDelay > TimeSpan.Zero)
+            {
+                await Task.Delay(this.WarpDelay, cancellationToken).ConfigureAwait(false);
+            }
+
             while (true)
             {
                 cancellationToken.ThrowIfCancellationRequested();

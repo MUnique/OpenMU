@@ -21,7 +21,7 @@ using MUnique.OpenMU.PlugIns;
 public class BotSelfDefensePlugIn : IAttackableGotHitPlugIn
 {
     /// <inheritdoc />
-    public void AttackableGotHit(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
+    public ValueTask AttackableGotHitAsync(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
     {
         if (attackable is OfflinePlayer bot
             && bot.Account?.IsBot == true
@@ -32,5 +32,7 @@ public class BotSelfDefensePlugIn : IAttackableGotHitPlugIn
         {
             bot.RegisterAggressor(aggressor);
         }
+
+        return ValueTask.CompletedTask;
     }
 }

@@ -23,7 +23,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 "MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSpawnArea",
                 typeof(MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSpawnArea),
                 baseEntityType,
-                propertyCount: 12,
+                propertyCount: 13,
                 navigationCount: 2,
                 foreignKeyCount: 2,
                 unnamedIndexCount: 2,
@@ -79,6 +79,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.MonsterSpawnArea).GetField("<Quantity>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 sentinel: (short)0);
             quantity.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+
+            var respawnDelayOverride = runtimeEntityType.AddProperty(
+                "RespawnDelayOverride",
+                typeof(TimeSpan?),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.MonsterSpawnArea).GetProperty("RespawnDelayOverride", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.MonsterSpawnArea).GetField("<RespawnDelayOverride>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                nullable: true);
+            respawnDelayOverride.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
             var spawnTrigger = runtimeEntityType.AddProperty(
                 "SpawnTrigger",

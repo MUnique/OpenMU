@@ -6,13 +6,15 @@ description: Create, reinstall and update the OpenMU database from the admin pan
 
 # Setup
 
-**Navigation:** *System → Setup* — route `/setup`
+**Navigation:** *Setup and updates → Setup* — route `/setup`
 
 The setup page is where the database is created, reinstalled and updated. It is
 the first page you need on a fresh installation, and it is the only page shown in
 the navigation menu when no usable configuration exists yet.
 
 ## Database status
+
+![The setup page of an installed server](/img/admin-panel/setup.png)
 
 The page starts by telling you the state of the database:
 

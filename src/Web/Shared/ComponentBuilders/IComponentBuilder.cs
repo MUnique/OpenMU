@@ -14,6 +14,16 @@ using MUnique.OpenMU.Web.Shared.Services;
 public interface IComponentBuilder
 {
     /// <summary>
+    /// Determines whether the component of the specified property needs the full width of the form, e.g. a table or
+    /// a nested form. Other components are shown side by side, when there is enough space.
+    /// </summary>
+    /// <param name="propertyInfo">The property information.</param>
+    /// <returns>
+    ///   <c>true</c> if the component needs the full width of the form; otherwise, <c>false</c>.
+    /// </returns>
+    bool IsFullWidth(PropertyInfo propertyInfo) => false;
+
+    /// <summary>
     /// Determines whether this instance can build a component for the specified property.
     /// </summary>
     /// <param name="propertyInfo">The property information.</param>

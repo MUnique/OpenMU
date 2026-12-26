@@ -28,6 +28,15 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("BanReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("BanUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("BannedBy")
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("ChatBanUntil")
                         .HasColumnType("timestamp with time zone");
 
@@ -1385,6 +1394,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<int?>("SkippedVersion")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1556,6 +1568,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("ItemType")
                         .HasColumnType("integer");
 
+                    b.Property<byte?>("MaximumItemLevel")
+                        .HasColumnType("smallint");
+
                     b.Property<byte?>("MaximumMonsterLevel")
                         .HasColumnType("smallint");
 
@@ -1647,6 +1662,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("MinimumCharacterLevel")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Variant")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -1844,8 +1862,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasColumnType("interval")
                         .HasDefaultValue(new TimeSpan(0, 0, 1, 0, 0));
 
+                    b.Property<bool>("ItemLevelRequirementCountsMasterLevel")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("LetterSendPrice")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("LimitMonsterRandomMovesToSpawnArea")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("MasterExperienceFormula")
                         .ValueGeneratedOnAdd()
@@ -2256,6 +2280,55 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.ToTable("GuildMember", "guild");
                 });
 
+            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.InboxEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AttachmentsId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CharacterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ClaimedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("LetterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Reference")
+                        .HasColumnType("text");
+
+                    b.Property<string>("SenderName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AttachmentsId")
+                        .IsUnique();
+
+                    b.HasIndex("Reference")
+                        .IsUnique();
+
+                    b.HasIndex("CharacterId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("InboxEntry", "data");
+                });
+
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.IncreasableItemOption", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2428,9 +2501,15 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int>("IntroducedIn")
+                        .HasColumnType("integer");
+
                     b.Property<string>("ItemCraftingHandlerClassName")
                         .IsRequired()
                         .HasColumnType("text");
+
+                    b.Property<byte>("MaximumRunCount")
+                        .HasColumnType("smallint");
 
                     b.Property<Guid?>("MonsterDefinitionId")
                         .HasColumnType("uuid");
@@ -2439,7 +2518,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<byte>("Number")
+                    b.Property<short>("Number")
                         .HasColumnType("smallint");
 
                     b.Property<Guid?>("SimpleCraftingSettingsId")
@@ -2466,6 +2545,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<int>("FailResult")
                         .HasColumnType("integer");
+
+                    b.Property<byte>("LevelAfterFail")
+                        .HasColumnType("smallint");
 
                     b.Property<byte>("MaximumAmount")
                         .HasColumnType("smallint");
@@ -2773,6 +2855,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<int>("ItemType")
                         .HasColumnType("integer");
+
+                    b.Property<byte?>("MaximumItemLevel")
+                        .HasColumnType("smallint");
 
                     b.Property<byte>("MaximumLevel")
                         .HasColumnType("smallint");
@@ -4064,6 +4149,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<short>("Quantity")
                         .HasColumnType("smallint");
 
+                    b.Property<TimeSpan?>("RespawnDelayOverride")
+                        .HasColumnType("interval");
+
                     b.Property<int>("SpawnTrigger")
                         .HasColumnType("integer");
 
@@ -4120,6 +4208,70 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.HasIndex("GameConfigurationId");
 
                     b.ToTable("PlugInConfiguration", "config");
+                });
+
+            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.PlugInDataInstallation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("DataVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("InstalledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("PlugInId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlugInId")
+                        .IsUnique();
+
+                    b.ToTable("PlugInDataInstallation", "config");
+                });
+
+            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.PlugInDataOwnership", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CreationSequence")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("EntityId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsAdopted")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("LogicalKey")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("PlugInId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntityId")
+                        .IsUnique();
+
+                    b.HasIndex("PlugInId", "LogicalKey")
+                        .IsUnique();
+
+                    b.ToTable("PlugInDataOwnership", "config");
                 });
 
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.PowerUpDefinition", b =>
@@ -4432,6 +4584,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<Guid?>("ResultItemExcellentOptionCountTableId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ResultItemLevelTableId")
+                        .HasColumnType("uuid");
+
                     b.Property<byte>("ResultItemLuckOptionChance")
                         .HasColumnType("smallint");
 
@@ -4468,6 +4623,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ResultItemExcellentOptionCountTableId");
+
+                    b.HasIndex("ResultItemLevelTableId");
 
                     b.HasIndex("ResultItemSocketCountTableId");
 
@@ -5728,6 +5885,22 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Navigation("Character");
                 });
 
+            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.InboxEntry", b =>
+                {
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStorage", "RawAttachments")
+                        .WithOne()
+                        .HasForeignKey("MUnique.OpenMU.Persistence.EntityFramework.Model.InboxEntry", "AttachmentsId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.Character", null)
+                        .WithMany()
+                        .HasForeignKey("CharacterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("RawAttachments");
+                });
+
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.IncreasableItemOption", b =>
                 {
                     b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.ItemOptionDefinition", null)
@@ -6709,11 +6882,17 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .WithMany()
                         .HasForeignKey("ResultItemExcellentOptionCountTableId");
 
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable", "RawResultItemLevelTable")
+                        .WithMany()
+                        .HasForeignKey("ResultItemLevelTableId");
+
                     b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.WeightedValueTable", "RawResultItemSocketCountTable")
                         .WithMany()
                         .HasForeignKey("ResultItemSocketCountTableId");
 
                     b.Navigation("RawResultItemExcellentOptionCountTable");
+
+                    b.Navigation("RawResultItemLevelTable");
 
                     b.Navigation("RawResultItemSocketCountTable");
                 });

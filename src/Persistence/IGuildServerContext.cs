@@ -70,6 +70,13 @@ public interface IGuildServerContext : IContext
     ValueTask<IReadOnlyList<DataModel.Entities.Guild>> GetAlliancesAsync(Guid guildId);
 
     /// <summary>
+    /// Gets the guilds which have the given guild as their rival.
+    /// </summary>
+    /// <param name="guildId">The guild identifier.</param>
+    /// <returns>The identifiers of the guilds.</returns>
+    ValueTask<IReadOnlyList<Guid>> GetHostileGuildIdsAsync(Guid guildId);
+
+    /// <summary>
     /// Gets a page of guilds, ordered by name, without loading the whole guild table into memory.
     /// </summary>
     /// <param name="skip">The number of guilds to skip.</param>

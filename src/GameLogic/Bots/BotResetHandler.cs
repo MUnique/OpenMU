@@ -38,7 +38,8 @@ internal static class BotResetHandler
     /// character is back at the configured <see cref="ResetConfiguration.LevelAfterReset"/> but
     /// fights with the accumulated power of all its resets, so the
     /// plain level would misjudge it everywhere (target safety, map choice, party matching). Each
-    /// reset counts as the level span it took (<see cref="ResetConfiguration.RequiredLevel"/>).
+    /// reset counts as the level span it took (its required level, see
+    /// <see cref="ResetProgressionCalculator.GetRequiredLevel"/>).
     /// Master levels count on top (like the game's own total level), so an evolved master keeps
     /// being judged stronger than a plain level-capped character.
     /// Without the reset feature this is the character level plus the master level.
@@ -55,7 +56,18 @@ internal static class BotResetHandler
         }
 
         var resets = (int)(player.Attributes?[Stats.Resets] ?? 0f);
-        return (resets * Math.Max(0, configuration.RequiredLevel)) + level;
+        if (configuration.RequiredLevelTiers.Count == 0)
+        {
+            return (resets * Math.Max(0, configuration.RequiredLevel)) + level;
+        }
+
+        var resetLevels = 0;
+        for (var reset = 1; reset <= resets; reset++)
+        {
+            resetLevels += ResetProgressionCalculator.GetRequiredLevel(configuration, reset);
+        }
+
+        return resetLevels + level;
     }
 
     /// <summary>
@@ -72,12 +84,12 @@ internal static class BotResetHandler
             return false;
         }
 
-        if (player.Level < configuration.RequiredLevel)
+        var nextResetCount = (int)attributes[Stats.Resets] + 1;
+        if (player.Level < ResetProgressionCalculator.GetRequiredLevel(configuration, nextResetCount))
         {
             return false;
         }
 
-        var nextResetCount = (int)attributes[Stats.Resets] + 1;
         return configuration.ResetLimit is not > 0 || nextResetCount <= configuration.ResetLimit;
     }
 

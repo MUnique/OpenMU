@@ -35,7 +35,7 @@ public class AddDefenseReductionChancePlugIn : UpdatePlugInBase
     public override string Description => PlugInDescription;
 
     /// <inheritdoc />
-    public override bool IsMandatory => true;
+    public override bool IsMandatory => false;
 
     /// <inheritdoc />
     public override DateTime CreatedAt => new(2026, 10, 13, 16, 0, 0, DateTimeKind.Utc);

@@ -1,0 +1,30 @@
+@using System.Globalization
+@using MUnique.OpenMU.Persistence.Economy
+@using MUnique.OpenMU.Web.AdminPanel.Operations.Economy
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<tr>
+    <td>@this.Item.Description.Name @if (this.Item.Pieces is > 1) { <span class="text-muted">× @this.Item.Pieces.Value.ToString("N0", CultureInfo.CurrentCulture)</span> }</td>
+    @if (this.ShowOptions)
+    {
+        <td class="small">@string.Join(", ", this.Item.Description.Options)</td>
+    }
+    <td>@if (this.Item.CharacterName is { } character) { <a href="characters/@Uri.EscapeDataString(character)">@character</a> }</td>
+    <td>@this.Item.LoginName</td>
+    <td>@(this.Item.Place switch { ItemPlace.Vault => Resources.Vault, ItemPlace.Waiting => Resources.WaitingForSpace, ItemPlace.Inbox => Resources.Inbox, _ => Resources.Inventory })</td>
+</tr>
+
+@code {
+    /// <summary>
+    /// Gets or sets the item.
+    /// </summary>
+    [Parameter]
+    [EditorRequired]
+    public HeldItem Item { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether the options are shown.
+    /// </summary>
+    [Parameter]
+    public bool ShowOptions { get; set; } = true;
+}

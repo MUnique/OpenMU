@@ -2963,6 +2963,32 @@ public class PacketStructureTests
     }
 
     /// <summary>
+    /// Tests the packet size calculation for ChaosMachineMixRequestExtended.
+    /// </summary>
+    [Test]
+    public void ChaosMachineMixRequestExtended_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 7;
+        var actualLength = ChaosMachineMixRequestExtendedRef.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+        
+        // Validate field 'MixNumber' boundary
+        Assert.That(3 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'MixNumber' exceeds packet boundary");
+        
+        // Validate field 'SocketSlot' boundary
+        Assert.That(5 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'SocketSlot' exceeds packet boundary");
+        
+        // Validate field 'RunCount' boundary
+        Assert.That(6 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'RunCount' exceeds packet boundary");
+    }
+
+    /// <summary>
     /// Tests the packet size calculation for CraftingDialogCloseRequest.
     /// </summary>
     [Test]
@@ -3986,6 +4012,68 @@ public class PacketStructureTests
         // Validate field 'ChannelId' boundary
         Assert.That(4 + 1, Is.LessThanOrEqualTo(expectedLength), 
             "Field 'ChannelId' exceeds packet boundary");
+    }
+
+    /// <summary>
+    /// Tests the packet size calculation for DuelStartRequestSeason3.
+    /// </summary>
+    [Test]
+    public void DuelStartRequestSeason3_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 15;
+        var actualLength = DuelStartRequestSeason3Ref.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+        
+        // Validate field 'PlayerId' boundary
+        Assert.That(3 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'PlayerId' exceeds packet boundary");
+        
+        // Validate field 'PlayerName' boundary
+        Assert.That(5 + 10, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'PlayerName' exceeds packet boundary");
+    }
+
+    /// <summary>
+    /// Tests the packet size calculation for DuelStopRequestSeason3.
+    /// </summary>
+    [Test]
+    public void DuelStopRequestSeason3_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 3;
+        var actualLength = DuelStopRequestSeason3Ref.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+    }
+
+    /// <summary>
+    /// Tests the packet size calculation for DuelStartResponseSeason3.
+    /// </summary>
+    [Test]
+    public void DuelStartResponseSeason3_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 16;
+        var actualLength = DuelStartResponseSeason3Ref.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+        
+        // Validate field 'Response' boundary
+        Assert.That(3 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'Response' exceeds packet boundary");
+        
+        // Validate field 'PlayerId' boundary
+        Assert.That(4 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'PlayerId' exceeds packet boundary");
+        
+        // Validate field 'PlayerName' boundary
+        Assert.That(6 + 10, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'PlayerName' exceeds packet boundary");
     }
 
     /// <summary>

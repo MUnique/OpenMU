@@ -55,6 +55,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Fruit Level.
+        /// </summary>
+        public static string FruitLevel {
+            get {
+                return ResourceManager.GetString("FruitLevel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The level of the fruits which the fruit crafting creates, from 0 to 4: the higher levels are less likely..
+        /// </summary>
+        public static string FruitLevelDescription {
+            get {
+                return ResourceManager.GetString("FruitLevelDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Excellent Option Count (Lord&apos;s Mix).
         /// </summary>
         public static string LordsMixExcellentOptionCount {

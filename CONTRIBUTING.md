@@ -59,3 +59,12 @@ npm start
 
 The deeper, code-bound technical documentation stays next to the code, in
 [docs](docs) and in the `Readme.md` files of the projects under [src](src).
+
+When you change packet definitions or their documentation generator, regenerate
+the packet reference from the repository root and include the updated files in
+the same change. A normal build does not regenerate packet Markdown. The
+explicit target uses Node.js/npm:
+
+```bash
+dotnet msbuild src/Network/Packets/MUnique.OpenMU.Network.Packets.csproj -t:GeneratePacketDocumentation
+```

@@ -62,6 +62,17 @@ else
         </div>
     </div>
 
+    @if (this.AreAgentConnectionsAvailable)
+    {
+        <div class="card mb-3" style="max-width: 40rem;">
+            <div class="card-body">
+                <h2 class="h5 card-title">@MUnique.OpenMU.Web.AdminPanel.Services.AgentConnectionResources.Connections</h2>
+                <p class="small">@MUnique.OpenMU.Web.AdminPanel.Services.AgentConnectionResources.ConnectionsHint</p>
+                <a class="btn btn-secondary btn-sm" href="agent-connections">@MUnique.OpenMU.Web.AdminPanel.Services.AgentConnectionResources.Connections</a>
+            </div>
+        </div>
+    }
+
     @if (this._recoveryCodes is { Count: > 0 } recoveryCodes)
     {
         <div class="card border-warning" style="max-width: 40rem;">

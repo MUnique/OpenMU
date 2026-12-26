@@ -120,7 +120,7 @@ public class ItemPriceCalculatorGoldenMasterTest
     private static void AssertPricesAreUnchanged(GameConfiguration gameConfiguration)
     {
         Assert.That(gameConfiguration.ItemPriceDefinitions, Is.Not.Empty);
-        var calculator = new ItemPriceCalculator();
+        var calculator = new ItemPriceCalculator(gameConfiguration);
         var legacyCalculator = new LegacyItemPriceCalculator();
         var differences = new List<string>();
         var comparedItems = 0;
@@ -134,7 +134,7 @@ public class ItemPriceCalculatorGoldenMasterTest
             foreach (var item in CreateItems(definition))
             {
                 comparedItems++;
-                Compare(item, "unrounded buying", ItemPriceCalculator.CalculateBuyingPrice, LegacyItemPriceCalculator.CalculateBuyingPrice, differences);
+                Compare(item, "unrounded buying", calculator.CalculateBuyingPrice, LegacyItemPriceCalculator.CalculateBuyingPrice, differences);
                 Compare(item, "buying", calculator.CalculateFinalBuyingPrice, legacyCalculator.CalculateFinalBuyingPrice, differences);
                 Compare(item, "old buying", calculator.CalculateFinalOldBuyingPrice, legacyCalculator.CalculateFinalOldBuyingPrice, differences);
                 Compare(item, "selling", i => calculator.CalculateSellingPrice(i, i.Durability()), i => legacyCalculator.CalculateSellingPrice(i, i.Durability()), differences);

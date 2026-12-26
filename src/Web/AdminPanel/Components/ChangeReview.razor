@@ -1,0 +1,37 @@
+@using System.Text.Json.Nodes
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+@for (var i = 0; i < this.Previews.Count; i++)
+{
+    @if (i < this.Captions.Count)
+    {
+        <h3 class="h6">@this.Captions[i]</h3>
+    }
+
+    <ChangeDiff Change="@(this.Previews[i]["change"])" />
+}
+
+<div class="d-flex justify-content-end gap-2" role="toolbar" aria-label="@Resources.ReviewChange">
+    <button type="button" class="btn btn-primary" @onclick="@(() => this.Modal.CloseAsync(ModalResult.Ok(true)))">@Resources.ApplyChange</button>
+    <button type="button" class="btn btn-secondary" @onclick="@(() => this.Modal.CloseAsync(ModalResult.Ok(false)))">@Resources.Cancel</button>
+</div>
+
+@code {
+    /// <summary>
+    /// Gets or sets the modal.
+    /// </summary>
+    [Parameter]
+    public ModalInstance Modal { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets the previews of the operations, which contain the changes.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<JsonObject> Previews { get; set; } = [];
+
+    /// <summary>
+    /// Gets or sets the captions of the previews. They're only needed when there are several.
+    /// </summary>
+    [Parameter]
+    public IReadOnlyList<string> Captions { get; set; } = [];
+}

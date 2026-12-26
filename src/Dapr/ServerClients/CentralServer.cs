@@ -28,6 +28,11 @@ public static class CentralServer
     public const string GuildServerRoute = "guild";
 
     /// <summary>
+    /// The route prefix of the administrative methods of the guild server.
+    /// </summary>
+    public const string GuildServerAdministrationRoute = "guild-administration";
+
+    /// <summary>
     /// The route prefix of the methods of the friend server.
     /// </summary>
     public const string FriendServerRoute = "friend";

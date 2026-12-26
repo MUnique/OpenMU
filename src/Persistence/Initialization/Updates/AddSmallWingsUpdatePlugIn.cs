@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Updates;
 
 using System.Runtime.InteropServices;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.Persistence.Initialization.Items;
 using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.Items;
 using MUnique.OpenMU.PlugIns;
 
@@ -38,7 +39,7 @@ public class AddSmallWingsUpdatePlugIn : UpdatePlugInBase
     public override string Description => PlugInDescription;
 
     /// <inheritdoc />
-    public override bool IsMandatory => true;
+    public override bool IsMandatory => false;
 
     /// <inheritdoc />
     public override DateTime CreatedAt => new(2026, 10, 02, 0, 0, 0, DateTimeKind.Utc);
@@ -54,6 +55,11 @@ public class AddSmallWingsUpdatePlugIn : UpdatePlugInBase
     {
         var addedItems = new Wings(context, gameConfiguration).AddSmallWings();
         ItemRules.Apply(addedItems);
+
+        // As an optional update, it may be applied after the updates which set these values on all items.
+        IntroducedGameVersions.Apply(addedItems);
+        ItemStatProfiles.AssignExistingProfiles(gameConfiguration, addedItems);
+        new ItemPriceDefinitions(context, gameConfiguration).AssignPrices(addedItems);
         return ValueTask.CompletedTask;
     }
 }

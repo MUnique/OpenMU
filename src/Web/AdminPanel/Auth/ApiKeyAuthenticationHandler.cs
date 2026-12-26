@@ -100,7 +100,9 @@ public class ApiKeyAuthenticationHandler : AuthenticationHandler<AuthenticationS
             && authorization.StartsWith(ApiKeyAuthenticationDefaults.AuthorizationHeaderScheme + " ", StringComparison.OrdinalIgnoreCase))
         {
             presentedKey = authorization[(ApiKeyAuthenticationDefaults.AuthorizationHeaderScheme.Length + 1)..].Trim();
-            return presentedKey.Length > 0;
+
+            // Other bearer tokens are OAuth access tokens of hosted agents, which are handled by another scheme.
+            return presentedKey.StartsWith(ApiKeyAuthenticationDefaults.KeyPrefix, StringComparison.Ordinal);
         }
 
         return false;

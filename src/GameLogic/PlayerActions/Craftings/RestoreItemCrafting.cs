@@ -22,6 +22,12 @@ public class RestoreItemCrafting : SimpleItemCraftingHandler
     {
     }
 
+    /// <inheritdoc />
+    /// <remarks>
+    /// It wasn't written for more than one run, so it runs once.
+    /// </remarks>
+    protected override bool ChecksOnlyItsSettings => false;
+
     private static int[] PricePerOptLvl => [100_000, 110_000, 120_000, 130_000, 140_000, 150_000, 200_000, 220_000, 240_000, 280_000, 320_000, 360_000, 400_000, 500_000];
 
     /// <inheritdoc />

@@ -332,6 +332,39 @@ public class MagicEffectsList : AsyncDisposable
         await base.DisposeAsyncCore().ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Tries to take the values of a recast into the elements of the active effect, one by one,
+    /// instead of replacing the elements.
+    /// </summary>
+    /// <remarks>
+    /// Replacing the elements would remove or add all of them at once, so that a maximum (e.g. of the health)
+    /// could drop for a moment, e.g. below both its old and its new value when the effect also has a penalty,
+    /// and the current value (e.g. the current health) would be cut down to it.
+    /// The effects of skills get <see cref="SimpleElement"/>s with the values at cast time, so they can be updated.
+    /// </remarks>
+    /// <param name="activeEffect">The active effect.</param>
+    /// <param name="recastEffect">The effect of the recast.</param>
+    /// <returns><c>true</c>, if the values were taken into the elements of the active effect.</returns>
+    private static bool TryUpdateValuesInPlace(MagicEffect activeEffect, MagicEffect recastEffect)
+    {
+        var activePowerUps = activeEffect.PowerUpElements.ToList();
+        var recastPowerUps = recastEffect.PowerUpElements.ToList();
+        if (activePowerUps.Count != recastPowerUps.Count
+            || activePowerUps.Zip(recastPowerUps).Any(pair => pair.First.Target != pair.Second.Target
+                                                             || pair.First.Element is not SimpleElement
+                                                             || pair.First.Element.AggregateType != pair.Second.Element.AggregateType))
+        {
+            return false;
+        }
+
+        foreach (var (active, recast) in activePowerUps.Zip(recastPowerUps))
+        {
+            ((SimpleElement)active.Element).Value = recast.Element.Value;
+        }
+
+        return true;
+    }
+
     private async ValueTask OnEffectTimeOutAsync(MagicEffect effect)
     {
         lock (this._sync)
@@ -484,6 +517,11 @@ public class MagicEffectsList : AsyncDisposable
             .SequenceEqual(effect.PowerUpElements.Select(e => e.Element)))
         {
             // if the effect power ups are the same, we can leave it like that
+            return false;
+        }
+
+        if (TryUpdateValuesInPlace(magicEffect, effect))
+        {
             return false;
         }
 

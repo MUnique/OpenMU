@@ -38,6 +38,10 @@ public sealed class InProcessMapHostLocator : IMapHostLocator
             .Where(server => server.Id != requester.Id && server.ServerState == ServerState.Started)
             .OfType<IGameServerContextProvider>()
             .Select(provider => provider.Context)
+
+            // After a reload, a game server has its own instance of the configuration. A player of another one would
+            // bring its objects (e.g. maps and monsters) to the map, which are compared by reference.
+            .Where(context => ReferenceEquals(context.Configuration, requester.Configuration))
             .OrderBy(context => context.Id)
             .ToList();
 

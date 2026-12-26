@@ -17,7 +17,7 @@ using MUnique.OpenMU.PlugIns;
 /// clone of the general-goods (potion girl) store carried by Thompson the Merchant (231).
 /// Two other NPCs are intentionally left out: Market Union Member Julia (547) is a warp NPC, so a
 /// general-goods store would not fit her, and Moss The Merchant (492) is the gambler, who gets his own
-/// store and window from the <see cref="AddMossMerchantUpdatePlugIn"/>.
+/// store and window from his plug-in data source.
 /// </remarks>
 [PlugIn]
 [Display(Name = nameof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources.AddMissingMerchantStoresPlugIn_Name), Description = nameof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources.AddMissingMerchantStoresPlugIn_Description), ResourceType = typeof(MUnique.OpenMU.Persistence.Initialization.Properties.PlugInResources))]

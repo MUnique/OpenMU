@@ -79,24 +79,6 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Adds arrows to a created fairy elf character..
-        /// </summary>
-        public static string AddArrowsForFairyElf_Description {
-            get {
-                return ResourceManager.GetString("AddArrowsForFairyElf_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to AddArrowsForFairyElf.
-        /// </summary>
-        public static string AddArrowsForFairyElf_Name {
-            get {
-                return ResourceManager.GetString("AddArrowsForFairyElf_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to This update adds the seals, scrolls, elixirs and auras of the in-game shop, which apply a timed effect when they are used. Existing items with the same numbers are left unchanged..
         /// </summary>
         public static string AddBuffItemsUpdatePlugIn_Description {
@@ -183,6 +165,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         public static string AddChargeForRageFighter_Name {
             get {
                 return ResourceManager.GetString("AddChargeForRageFighter_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Adds the total level attribute, the level plus the master level, and its relationships to every character class where they are missing. The level requirements of items are held against the total level..
+        /// </summary>
+        public static string AddTotalLevelRelationshipsPlugInBase_Description {
+            get {
+                return ResourceManager.GetString("AddTotalLevelRelationshipsPlugInBase_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Add total level relationships.
+        /// </summary>
+        public static string AddTotalLevelRelationshipsPlugInBase_Name {
+            get {
+                return ResourceManager.GetString("AddTotalLevelRelationshipsPlugInBase_Name", resourceCulture);
             }
         }
         
@@ -1087,42 +1087,6 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Adds the ring, which can be dropped at level 40..
-        /// </summary>
-        public static string AddRingOfWarriorLevel40ForNewCharacters_Description {
-            get {
-                return ResourceManager.GetString("AddRingOfWarriorLevel40ForNewCharacters_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to AddRingOfWarriorLevel40ForNewCharacters.
-        /// </summary>
-        public static string AddRingOfWarriorLevel40ForNewCharacters_Name {
-            get {
-                return ResourceManager.GetString("AddRingOfWarriorLevel40ForNewCharacters_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Adds the ring, which can be dropped at level 80..
-        /// </summary>
-        public static string AddRingOfWarriorLevel80ForNewCharacters_Description {
-            get {
-                return ResourceManager.GetString("AddRingOfWarriorLevel80ForNewCharacters_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to AddRingOfWarriorLevel80ForNewCharacters.
-        /// </summary>
-        public static string AddRingOfWarriorLevel80ForNewCharacters_Name {
-            get {
-                return ResourceManager.GetString("AddRingOfWarriorLevel80ForNewCharacters_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to This update adds the invitation to the santa village, which warps the player to the santa village, and a spawn gate to the santa village..
         /// </summary>
         public static string AddSantaVillageInvitationUpdatePlugIn_Description {
@@ -1173,114 +1137,6 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         public static string AddShieldRatioAttributesPlugIn_Name {
             get {
                 return ResourceManager.GetString("AddShieldRatioAttributesPlugIn_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Adds a short bow to a created fairy elf character..
-        /// </summary>
-        public static string AddShortBowForFairyElf_Description {
-            get {
-                return ResourceManager.GetString("AddShortBowForFairyElf_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to AddShortBowForFairyElf.
-        /// </summary>
-        public static string AddShortBowForFairyElf_Name {
-            get {
-                return ResourceManager.GetString("AddShortBowForFairyElf_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Adds a short sword to a created dark lord character..
-        /// </summary>
-        public static string AddShortSwordForDarkLord_Description {
-            get {
-                return ResourceManager.GetString("AddShortSwordForDarkLord_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to AddShortSwordForDarkLord.
-        /// </summary>
-        public static string AddShortSwordForDarkLord_Name {
-            get {
-                return ResourceManager.GetString("AddShortSwordForDarkLord_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Adds a short sword to a created magic gladiator character..
-        /// </summary>
-        public static string AddShortSwordForMagicGladiator_Description {
-            get {
-                return ResourceManager.GetString("AddShortSwordForMagicGladiator_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to AddShortSwordForMagicGladiator.
-        /// </summary>
-        public static string AddShortSwordForMagicGladiator_Name {
-            get {
-                return ResourceManager.GetString("AddShortSwordForMagicGladiator_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Adds a small axe to a created dark knight character..
-        /// </summary>
-        public static string AddSmallAxeForDarkKnight_Description {
-            get {
-                return ResourceManager.GetString("AddSmallAxeForDarkKnight_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to AddSmallAxeForDarkKnight.
-        /// </summary>
-        public static string AddSmallAxeForDarkKnight_Name {
-            get {
-                return ResourceManager.GetString("AddSmallAxeForDarkKnight_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Adds a small shield to a created dark lord character..
-        /// </summary>
-        public static string AddSmallShieldForDarkLord_Description {
-            get {
-                return ResourceManager.GetString("AddSmallShieldForDarkLord_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to AddSmallShieldForDarkLord.
-        /// </summary>
-        public static string AddSmallShieldForDarkLord_Name {
-            get {
-                return ResourceManager.GetString("AddSmallShieldForDarkLord_Name", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Adds a small shield to a created magic gladiator character..
-        /// </summary>
-        public static string AddSmallShieldForMagicGladiator_Description {
-            get {
-                return ResourceManager.GetString("AddSmallShieldForMagicGladiator_Description", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to AddSmallShieldForMagicGladiator.
-        /// </summary>
-        public static string AddSmallShieldForMagicGladiator_Name {
-            get {
-                return ResourceManager.GetString("AddSmallShieldForMagicGladiator_Name", resourceCulture);
             }
         }
         
@@ -3083,5 +2939,47 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized AddSecondClassesUpdatePlugIn095D_Description text.</summary>
         public static string AddSecondClassesUpdatePlugIn095D_Description => ResourceManager.GetString("AddSecondClassesUpdatePlugIn095D_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized AddGatesOfTarkanAndIcarusPlugIn095d_Name text.</summary>
+        public static string AddGatesOfTarkanAndIcarusPlugIn095d_Name => ResourceManager.GetString("AddGatesOfTarkanAndIcarusPlugIn095d_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized AddGatesOfTarkanAndIcarusPlugIn095d_Description text.</summary>
+        public static string AddGatesOfTarkanAndIcarusPlugIn095d_Description => ResourceManager.GetString("AddGatesOfTarkanAndIcarusPlugIn095d_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized FixMasterSkillDisplayValuesPlugInSeason6_Name text.</summary>
+        public static string FixMasterSkillDisplayValuesPlugInSeason6_Name => ResourceManager.GetString("FixMasterSkillDisplayValuesPlugInSeason6_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FixMasterSkillDisplayValuesPlugInSeason6_Description text.</summary>
+        public static string FixMasterSkillDisplayValuesPlugInSeason6_Description => ResourceManager.GetString("FixMasterSkillDisplayValuesPlugInSeason6_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized LimitBaseStatsUpdatePlugIn_Name text.</summary>
+        public static string LimitBaseStatsUpdatePlugIn_Name => ResourceManager.GetString("LimitBaseStatsUpdatePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized LimitBaseStatsUpdatePlugIn_Description text.</summary>
+        public static string LimitBaseStatsUpdatePlugIn_Description => ResourceManager.GetString("LimitBaseStatsUpdatePlugIn_Description", resourceCulture)!;
+
+        /// <summary>
+        ///   Looks up a localized string similar to Updates elemental modifiers and movement settings for Rage Fighter skills and their master skills..
+        /// </summary>
+        public static string FixSkillBehaviorUpdatePlugInBase_Description {
+            get {
+                return ResourceManager.GetString("FixSkillBehaviorUpdatePlugInBase_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Fix Rage Fighter skill behavior.
+        /// </summary>
+        public static string FixSkillBehaviorUpdatePlugInBase_Name {
+            get {
+                return ResourceManager.GetString("FixSkillBehaviorUpdatePlugInBase_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>Gets the localized MoveInitialItemsToConfigurationPlugIn_Name text.</summary>
+        public static string MoveInitialItemsToConfigurationPlugIn_Name => ResourceManager.GetString("MoveInitialItemsToConfigurationPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized MoveInitialItemsToConfigurationPlugIn_Description text.</summary>
+        public static string MoveInitialItemsToConfigurationPlugIn_Description => ResourceManager.GetString("MoveInitialItemsToConfigurationPlugIn_Description", resourceCulture)!;
     }
 }

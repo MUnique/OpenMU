@@ -70,12 +70,7 @@ public class AttackerSurrogate : IAttacker, IWorldObserver, IPlayerSurrogate
     {
         var healthToll = target?.Attributes?[Stats.HealthLossInflictedOnAttacker] ?? 0;
 
-        this.Owner.Attributes![Stats.CurrentHealth] -= healthToll;
-        if (this.Owner.Attributes[Stats.CurrentHealth] < 1)
-        {
-            await this.Owner.KillInstantlyAsync().ConfigureAwait(false);
-        }
-
+        await this.Owner.ApplyHealthTollAsync(healthToll).ConfigureAwait(false);
         await this.Owner.DecreaseRavenDurabilityAfterHitAsync(damage).ConfigureAwait(false);
     }
 }

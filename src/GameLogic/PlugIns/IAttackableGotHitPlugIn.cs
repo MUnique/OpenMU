@@ -1,4 +1,4 @@
-﻿// <copyright file="IAttackableGotHitPlugIn.cs" company="MUnique">
+// <copyright file="IAttackableGotHitPlugIn.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -20,5 +20,5 @@ public interface IAttackableGotHitPlugIn
     /// <param name="attackable">The attackable.</param>
     /// <param name="attacker">The attacker.</param>
     /// <param name="hitInfo">The hit information.</param>
-    void AttackableGotHit(IAttackable attackable, IAttacker attacker, HitInfo hitInfo);
+    ValueTask AttackableGotHitAsync(IAttackable attackable, IAttacker attacker, HitInfo hitInfo);
 }

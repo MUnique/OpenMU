@@ -34,6 +34,12 @@ public class MountSeedSphereCrafting : SimpleItemCraftingHandler
     public static byte SocketItemReference { get; } = 0x88;
 
     /// <inheritdoc />
+    /// <remarks>
+    /// It wasn't written for more than one run, so it runs once.
+    /// </remarks>
+    protected override bool ChecksOnlyItsSettings => false;
+
+    /// <inheritdoc />
     public override CraftingResult? TryGetRequiredItems(Player player, out IList<CraftingRequiredItemLink> items, out byte successRateByItems)
     {
         var result = base.TryGetRequiredItems(player, out items, out successRateByItems);
@@ -104,7 +110,7 @@ public class MountSeedSphereCrafting : SimpleItemCraftingHandler
         var currentSocketOptionCount = socketItem.ItemOptions.Count(optionLink => optionLink.ItemOption?.OptionType == ItemOptionTypes.SocketOption);
         if (currentSocketOptionCount == 3
             && Rand.NextRandomBool(30)
-            && this.GetPossibleBonusOption(socketItem) is { } bonusOption)
+            && socketItem.GetPossibleSocketBonusOption() is { } bonusOption)
         {
             var bonusOptionLink = player.PersistenceContext.CreateNew<ItemOptionLink>();
             bonusOptionLink.ItemOption = bonusOption;
@@ -112,68 +118,5 @@ public class MountSeedSphereCrafting : SimpleItemCraftingHandler
         }
 
         return new List<Item> { socketItem };
-    }
-
-    private IncreasableItemOption? GetPossibleBonusOption(Item socketItem)
-    {
-        socketItem.ThrowNotInitializedProperty(socketItem.Definition is null, nameof(socketItem.Definition));
-
-        var possibleBonusOptions = socketItem.Definition.PossibleItemOptions
-            .FirstOrDefault(p => p.PossibleOptions.Any(o => o.OptionType == ItemOptionTypes.SocketBonusOption));
-
-        if (possibleBonusOptions is null)
-        {
-            return null;
-        }
-
-        var options = socketItem.ItemOptions
-            .Where(link => link.ItemOption?.OptionType == ItemOptionTypes.SocketOption && link.Index < 3)
-            .OrderBy(link => link.Index)
-            .Select(link => link.ItemOption!)
-            .Distinct()
-            .ToList();
-
-        if (options.Count < 3)
-        {
-            return null;
-        }
-
-        /* About the numbers:
-            0   Attack +11
-            1   Skill Attack Increase +11
-            2   Attack/Wiz +5
-            3   Skill Attack Increase +11
-            4   Defense Increase +24
-            5   Max Life +29
-         */
-        if (options[0].SubOptionType == (int)SocketSubOptionType.Fire
-            && options[1].SubOptionType == (int)SocketSubOptionType.Lightning
-            && options[2].SubOptionType == (int)SocketSubOptionType.Ice)
-        {
-            return possibleBonusOptions.PossibleOptions.OrderBy(p => p.Number).FirstOrDefault();
-        }
-
-        if (options[0].SubOptionType == (int)SocketSubOptionType.Lightning
-            && options[1].SubOptionType == (int)SocketSubOptionType.Ice
-            && options[2].SubOptionType == (int)SocketSubOptionType.Fire)
-        {
-            return possibleBonusOptions.PossibleOptions.OrderBy(p => p.Number).LastOrDefault();
-        }
-
-        if (options[0].SubOptionType == (int)SocketSubOptionType.Water
-            && options[1].SubOptionType == (int)SocketSubOptionType.Earth
-            && options[2].SubOptionType == (int)SocketSubOptionType.Wind)
-        {
-            return possibleBonusOptions.PossibleOptions.OrderBy(p => p.Number).FirstOrDefault();
-        }
-
-        if (options[0].SubOptionType == (int)SocketSubOptionType.Earth
-            && options[1].SubOptionType == (int)SocketSubOptionType.Wind
-            && options[2].SubOptionType == (int)SocketSubOptionType.Water)
-        {
-            return possibleBonusOptions.PossibleOptions.OrderBy(p => p.Number).LastOrDefault();
-        }
-
-        return null;
     }
 }

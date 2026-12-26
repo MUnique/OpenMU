@@ -16,6 +16,9 @@ using MUnique.OpenMU.Web.Shared.Services;
 public class InvasionSpawnTableFieldBuilder : BaseComponentBuilder, IComponentBuilder
 {
     /// <inheritdoc/>
+    public bool IsFullWidth(PropertyInfo propertyInfo) => true;
+
+    /// <inheritdoc/>
     public int BuildComponent(object model, PropertyInfo propertyInfo, RenderTreeBuilder treeBuilder, int currentIndex, IChangeNotificationService notificationService)
         => this.BuildField<IList<InvasionSpawnConfiguration>>(model, typeof(InvasionSpawnTable), propertyInfo, treeBuilder, currentIndex, notificationService);
 

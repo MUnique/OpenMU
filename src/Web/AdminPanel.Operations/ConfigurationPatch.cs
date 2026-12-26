@@ -13,6 +13,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
@@ -65,9 +66,25 @@ internal static class ConfigurationPatch
     /// <summary>Returns supported scalar and reference fields, excluding identities and credentials.</summary>
     /// <param name="type">The configuration model type.</param>
     /// <param name="pluginSettings">Whether plugin metadata, rather than legacy model name exclusions, defines sensitive fields.</param>
-    internal static IEnumerable<PropertyInfo> Fields(Type type, bool pluginSettings = false) => type.GetProperties().Where(p => p.GetIndexParameters().Length == 0
-        && p.CanRead && (p.SetMethod?.IsPublic == true || IsReferenceCollection(p)) && p.Name != "Id" && !p.IsDefined(typeof(SecretAttribute)) && (pluginSettings || !SecretNames.Any(n => p.Name.Contains(n, StringComparison.OrdinalIgnoreCase)))
-        && (IsScalar(p.PropertyType) || IsReference(p.PropertyType) || IsReferenceCollection(p))).OrderBy(p => p.Name, StringComparer.Ordinal);
+    internal static IEnumerable<PropertyInfo> Fields(Type type, bool pluginSettings = false) => SnapshotFields(type, pluginSettings).Where(p => !IsOwned(p));
+
+    /// <summary>
+    /// Removes the empty owned objects of a snapshot, so that it can be used as a patch to restore a deleted object.
+    /// Objects which own others can't be deleted, so there are no other ones.
+    /// </summary>
+    /// <param name="snapshot">The snapshot.</param>
+    /// <param name="type">The configuration model type.</param>
+    /// <returns>The patch.</returns>
+    internal static JsonObject ToPatch(JsonObject snapshot, Type type)
+    {
+        var patch = snapshot.DeepClone().AsObject();
+        foreach (var property in SnapshotFields(type, false).Where(p => IsOwned(p) && patch[p.Name] is null))
+        {
+            patch.Remove(property.Name);
+        }
+
+        return patch;
+    }
 
     /// <summary>Projects safe scalar values and reference identifiers, never full entity graphs.</summary>
     /// <param name="item">The configuration object.</param>
@@ -75,7 +92,7 @@ internal static class ConfigurationPatch
     internal static JsonObject Snapshot(object item, Type type)
     {
         var result = new JsonObject();
-        foreach (var property in Fields(type))
+        foreach (var property in SnapshotFields(type, false))
         {
             var value = property.GetValue(item);
             if (value is null)
@@ -263,8 +280,22 @@ internal static class ConfigurationPatch
     /// <param name="property">The configuration property.</param>
     internal static bool IsReferenceCollection(PropertyInfo property) => property.PropertyType.IsGenericType
         && property.PropertyType.GetGenericTypeDefinition() == typeof(ICollection<>)
-        && !property.IsDefined(typeof(MUnique.OpenMU.DataModel.Composition.MemberOfAggregateAttribute))
+        && !IsOwned(property)
         && IsReference(property.PropertyType.GetGenericArguments()[0]);
+
+    /// <summary>
+    /// Gets the patchable fields and the references to owned objects. The audit entries contain fingerprints of all of
+    /// them, so a field which isn't patchable anymore has to stay, or else previous changes can't be reverted. For the
+    /// same reason, the settings of a crafting are left out: They weren't part of the previous fingerprints.
+    /// </summary>
+    private static IEnumerable<PropertyInfo> SnapshotFields(Type type, bool pluginSettings) => type.GetProperties().Where(p => p.GetIndexParameters().Length == 0
+        && p.CanRead && (p.SetMethod?.IsPublic == true || IsReferenceCollection(p)) && p.Name != "Id" && !p.IsDefined(typeof(SecretAttribute)) && (pluginSettings || !SecretNames.Any(n => p.Name.Contains(n, StringComparison.OrdinalIgnoreCase)))
+        && (IsScalar(p.PropertyType) || (IsReference(p.PropertyType) && p.PropertyType != typeof(SimpleCraftingSettings)) || IsReferenceCollection(p))).OrderBy(p => p.Name, StringComparer.Ordinal);
+
+    /// <summary>
+    /// Determines whether the value belongs to the object. Such a value can't be exchanged with one of another object.
+    /// </summary>
+    private static bool IsOwned(PropertyInfo property) => property.IsDefined(typeof(MUnique.OpenMU.DataModel.Composition.MemberOfAggregateAttribute));
 
     private static bool IsReference(Type type) => GameConfigurationHelper.Enumerables.ContainsKey(type) && type != typeof(PlugInConfiguration);
 }

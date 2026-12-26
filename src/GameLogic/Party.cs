@@ -220,6 +220,16 @@ public sealed class Party : AsyncDisposable
     }
 
     /// <summary>
+    /// Sends the party list and the health values to one member.
+    /// </summary>
+    /// <param name="member">The member which gets the state.</param>
+    public async ValueTask SendStateToAsync(IPartyMember member)
+    {
+        await this.SendPartyListToAsync(member).ConfigureAwait(false);
+        await member.InvokeViewPlugInAsync<IPartyHealthViewPlugIn>(p => p.UpdatePartyHealthAsync()).ConfigureAwait(false);
+    }
+
+    /// <summary>
     /// Sends a chat message to all party members.
     /// </summary>
     /// <param name="message">The message to send.</param>
@@ -603,15 +613,20 @@ public sealed class Party : AsyncDisposable
     {
         foreach (var member in this._partyMembers)
         {
-            try
-            {
-                await member.InvokeViewPlugInAsync<IUpdatePartyListPlugIn>(
-                    p => p.UpdatePartyListAsync()).ConfigureAwait(false);
-            }
-            catch (Exception ex)
-            {
-                this._logger.LogDebug(ex, "Error sending party list to {Name}", member.Name);
-            }
+            await this.SendPartyListToAsync(member).ConfigureAwait(false);
+        }
+    }
+
+    private async ValueTask SendPartyListToAsync(IPartyMember member)
+    {
+        try
+        {
+            await member.InvokeViewPlugInAsync<IUpdatePartyListPlugIn>(
+                p => p.UpdatePartyListAsync()).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            this._logger.LogDebug(ex, "Error sending party list to {Name}", member.Name);
         }
     }
 

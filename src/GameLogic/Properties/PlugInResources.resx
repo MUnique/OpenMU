@@ -165,6 +165,54 @@
   <data name="GuildWarKillScorePlugIn_Description" xml:space="preserve">
     <value>This plugin increases the score of the soccer result, if a kill occurred.</value>
   </data>
+  <data name="PlayerKillerStatePlugIn_Name" xml:space="preserve">
+    <value>Player killer state</value>
+  </data>
+  <data name="PlayerKillerStatePlugIn_Description" xml:space="preserve">
+    <value>Increases the player killer state of a player who killed another player, unless the kill is allowed.</value>
+  </data>
+  <data name="AttackerHitTollPlugIn_Name" xml:space="preserve">
+    <value>Attacker hit toll</value>
+  </data>
+  <data name="AttackerHitTollPlugIn_Description" xml:space="preserve">
+    <value>Applies the health toll which an attacker pays when it hit a target.</value>
+  </data>
+  <data name="WeaponDurabilityPlugIn_Name" xml:space="preserve">
+    <value>Weapon durability</value>
+  </data>
+  <data name="WeaponDurabilityPlugIn_Description" xml:space="preserve">
+    <value>Decreases the durability of the weapon which a player attacked with.</value>
+  </data>
+  <data name="MaceMasteryStunPlugIn_Name" xml:space="preserve">
+    <value>Mace mastery stun</value>
+  </data>
+  <data name="MaceMasteryStunPlugIn_Description" xml:space="preserve">
+    <value>Stuns the target of a hit with the chance of the mace mastery.</value>
+  </data>
+  <data name="DamageReflectionPlugIn_Name" xml:space="preserve">
+    <value>Damage reflection</value>
+  </data>
+  <data name="DamageReflectionPlugIn_Description" xml:space="preserve">
+    <value>Reflects the damage of a hit to the attacker, as the reflection attributes of the hit player define it.</value>
+  </data>
+  <data name="DefensiveItemDurabilityPlugIn_Name" xml:space="preserve">
+    <value>Defensive item durability</value>
+  </data>
+  <data name="DefensiveItemDurabilityPlugIn_Description" xml:space="preserve">
+    <value>Decreases the durability of the defensive items of a player who got hit.</value>
+  </data>
+  <data name="PetDurabilityPlugIn_Name" xml:space="preserve">
+    <value>Pet durability</value>
+  </data>
+  <data name="PetDurabilityPlugIn_Description" xml:space="preserve">
+    <value>Decreases the durability of the pet of a player who got hit and applies its consequences.</value>
+  </data>
+  <data name="RespawnAfterDeathPlugIn_Name" xml:space="preserve">
+    <value>Respawn after death</value>
+  </data>
+  <data name="RespawnAfterDeathPlugIn_Description" xml:space="preserve">
+    <value>Schedules the respawn of a player which died.</value>
+  </data>
   <data name="PeriodicSaveProgressPlugIn_Name" xml:space="preserve">
     <value>Periodic Save Progress</value>
   </data>
@@ -752,6 +800,12 @@
   </data>
   <data name="SkipMiniGameWaitChatCommandPlugIn_Description" xml:space="preserve">
     <value>Handles the chat command '/skipwait'. Skips the current waiting phase of the mini game event (entering, countdown, standby); skipped waits count as completed.</value>
+  </data>
+  <data name="TestEventChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Test event chat command</value>
+  </data>
+  <data name="TestEventChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Handles '/testevent &lt;event&gt; [delay] [level]'. Moves the game master into a private test run of a mini game event (ds, bc, cc, it, dg, ig) without a ticket. It starts after the delay (default 2 minutes); without a level, the matching level is used.</value>
   </data>
   <data name="StartBloodCastleEventChatCommandPlugIn_Name" xml:space="preserve">
     <value>Start Blood Castle Event Chat Command</value>
@@ -1425,6 +1479,18 @@
   <data name="NpcItemRegistrationRule_RewardDropItemGroup_Name" xml:space="preserve"><value>Reward Drop Item Group</value></data>
   <data name="NpcItemRegistrationRule_RewardDropItemGroup_Description" xml:space="preserve"><value>The DropItemGroup used to generate the item reward drop. If empty, no item drops (Zen reward only).</value></data>
   <data name="ChaosCastleStartPlugIn_Name" xml:space="preserve"><value>ChaosCastleStartPlugIn</value></data>
+  <data name="ChaosCastleExplosionConfiguration_ExplosionChancePercent_Caption" xml:space="preserve"><value>Explosion chance (%)</value></data>
+  <data name="ChaosCastleExplosionConfiguration_ExplosionChancePercent_Description" xml:space="preserve"><value>The chance in percent, that a died monster explodes and pushes the players nearby away. The default is 50. 0 turns the explosions off.</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push0Min_Caption" xml:space="preserve"><value>Minimum push next to the monster</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push0Max_Caption" xml:space="preserve"><value>Maximum push next to the monster</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push1Min_Caption" xml:space="preserve"><value>Minimum push at distance 1</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push1Max_Caption" xml:space="preserve"><value>Maximum push at distance 1</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push2Min_Caption" xml:space="preserve"><value>Minimum push at distance 2</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push2Max_Caption" xml:space="preserve"><value>Maximum push at distance 2</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push3Min_Caption" xml:space="preserve"><value>Minimum push at distance 3</value></data>
+  <data name="ChaosCastleExplosionConfiguration_Push3Max_Caption" xml:space="preserve"><value>Maximum push at distance 3</value></data>
+  <data name="ChaosCastleExplosionFeaturePlugIn_Description" xml:space="preserve"><value>The chance of the explosions of died monsters in the Chaos Castle, and how far they push the players. The defaults are the values of the original game.</value></data>
+  <data name="ChaosCastleExplosionFeaturePlugIn_Name" xml:space="preserve"><value>Chaos Castle Explosions</value></data>
   <data name="ChaosCastleStartPlugIn_Description" xml:space="preserve"><value>Chaos Castle event</value></data>
   <data name="KanturuStartPlugIn_Name" xml:space="preserve"><value>KanturuStartPlugIn</value></data>
   <data name="KanturuStartPlugIn_Description" xml:space="preserve"><value>Kanturu Refinery Tower event</value></data>
@@ -1449,6 +1515,9 @@
   <data name="ResetPointTier_PointsGranted_Name" xml:space="preserve"><value>Points granted</value></data>
   <data name="ResetItemCostTier_MinimumResetCount_Name" xml:space="preserve"><value>Minimum reset count</value></data>
   <data name="ResetItemCostTier_RequiredItemAmount_Name" xml:space="preserve"><value>Required item amount</value></data>
+  <data name="ResetConfiguration_RequiredLevelTiers_Name" xml:space="preserve"><value>Required level tiers</value></data>
+  <data name="ResetLevelTier_MinimumResetCount_Name" xml:space="preserve"><value>Minimum reset count</value></data>
+  <data name="ResetLevelTier_RequiredLevel_Name" xml:space="preserve"><value>Required level</value></data>
   <data name="ActorHitRecorderPlugIn_Name" xml:space="preserve"><value>Test actor hit recorder</value></data>
   <data name="ActorHitRecorderPlugIn_Description" xml:space="preserve"><value>Records hits dealt and received by scripted test actors in their event stream.</value></data>
   <data name="MonsterAttributeScalerConfiguration_HealthPercentage_Caption" xml:space="preserve"><value>Health Percentage</value></data>
@@ -1658,6 +1727,12 @@
   </data>
   <data name="GoblinPointsForPlayTimePlugIn_Description" xml:space="preserve">
     <value>Gives players Goblin Points of the cash shop for their play time.</value>
+  </data>
+  <data name="ClientSerialCheckFeaturePlugIn_Name" xml:space="preserve">
+    <value>Client serial check</value>
+  </data>
+  <data name="ClientSerialCheckFeaturePlugIn_Description" xml:space="preserve">
+    <value>Refuses the login of clients which don't send the configured serial, so players have to update to the current client release. Their client then shows that a new version of the game is required. The check is deactivated by default.</value>
   </data>
   <data name="GuildMasterInactivityPlugIn_Name" xml:space="preserve">
     <value>Guild master inactivity</value>
@@ -2118,6 +2193,18 @@
   <data name="WaitingItemsCommandConfiguration_ItemsNamed_Description" xml:space="preserve">
     <value>The number of waiting items which are named, one per message.</value>
   </data>
+  <data name="ClaimChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Claim chat command</value>
+  </data>
+  <data name="ClaimChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Handles the chat command '/claim'. Lists the gifts in the inbox of the character and moves them to the inventory. When it's deactivated, the compensation page doesn't put gifts into inboxes.</value>
+  </data>
+  <data name="ClaimCommandConfiguration_EntriesListed_Name" xml:space="preserve">
+    <value>Listed gifts</value>
+  </data>
+  <data name="ClaimCommandConfiguration_EntriesListed_Description" xml:space="preserve">
+    <value>The number of gifts in the inbox which are listed, one per message.</value>
+  </data>
   <data name="ItemExpirationPlugIn_Name" xml:space="preserve">
     <value>Expiration of time-limited items</value>
   </data>
@@ -2470,5 +2557,98 @@
   </data>
   <data name="MossRewardItem_ClearOverrides_Caption" xml:space="preserve">
     <value>Use default values</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Name" xml:space="preserve">
+    <value>Kalima gate after the Illusion of Kundun</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugIn_Description" xml:space="preserve">
+    <value>Opens a gate to the next level of Kalima for the killer and his party, when an Illusion of Kundun is killed on Kalima 1 to 5.</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_IllusionOfKundunNumbers_Name" xml:space="preserve">
+    <value>Monster numbers of the Illusions of Kundun</value>
+  </data>
+  <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
+    <value>Delay until the gate warps</value>
+  </data>
+  <data name="TopDamageTrackingPlugIn_Name" xml:space="preserve">
+    <value>Top damage tracking</value>
+  </data>
+  <data name="TopDamageTrackingPlugIn_Description" xml:space="preserve">
+    <value>Remembers the damage which players deal to the configured monsters, and logs the player who dealt the most damage when one of them dies.</value>
+  </data>
+  <data name="TopDamageTrackingPlugInConfiguration_Settings_Caption" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="TopDamageTrackingPlugInConfiguration_MonsterNumbers_Caption" xml:space="preserve">
+    <value>Monster numbers</value>
+  </data>
+  <data name="TopDamageSettings_MaximumAttackers_Caption" xml:space="preserve">
+    <value>Maximum number of attackers</value>
+  </data>
+  <data name="TopDamageSettings_MaximumDistance_Caption" xml:space="preserve">
+    <value>Maximum distance</value>
+  </data>
+  <data name="TopDamageSettings_LastHitMaximumAge_Caption" xml:space="preserve">
+    <value>Maximum age of the last hit</value>
+  </data>
+  <data name="TopDamageSettings_IsPartyPooled_Caption" xml:space="preserve">
+    <value>Party damage is pooled</value>
+  </data>
+  <data name="InitialItemsPlugIn_Name" xml:space="preserve">
+    <value>Initial items</value>
+  </data>
+  <data name="InitialItemsPlugIn_Description" xml:space="preserve">
+    <value>Adds the configured items to the inventory of newly created characters. The items can be added and removed in the configuration of this plug-in.</value>
+  </data>
+  <data name="InitialItemsConfiguration_Items_Name" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="InitialItemsConfiguration_Items_Description" xml:space="preserve">
+    <value>The items which newly created characters get.</value>
+  </data>
+  <data name="InitialItem_CharacterClass_Name" xml:space="preserve">
+    <value>Character class</value>
+  </data>
+  <data name="InitialItem_CharacterClass_Description" xml:space="preserve">
+    <value>The character class which gets the item. When it's empty, every created character gets it.</value>
+  </data>
+  <data name="InitialItem_Item_Name" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="InitialItem_ItemSlot_Name" xml:space="preserve">
+    <value>Item slot</value>
+  </data>
+  <data name="InitialItem_ItemSlot_Description" xml:space="preserve">
+    <value>The slot of the item: 0 to 11 are the equipment slots (e.g. 0 = left hand, 1 = right hand). When it's empty, the item is put into the first free place of the inventory.</value>
+  </data>
+  <data name="InitialItem_Level_Name" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="InitialItem_Durability_Name" xml:space="preserve">
+    <value>Durability</value>
+  </data>
+  <data name="InitialItem_Durability_Description" xml:space="preserve">
+    <value>The durability of the item, which is the quantity for stackable items like potions or arrows. When it's 0, the default of the item definition is used.</value>
+  </data>
+  <data name="InitialItem_Skill_Name" xml:space="preserve">
+    <value>Skill</value>
+  </data>
+  <data name="InitialItem_Luck_Name" xml:space="preserve">
+    <value>Luck</value>
+  </data>
+  <data name="InitialItem_OptionLevel_Name" xml:space="preserve">
+    <value>Option level</value>
+  </data>
+  <data name="InitialItem_ExcellentOptions_Name" xml:space="preserve">
+    <value>Excellent options</value>
+  </data>
+  <data name="InitialItem_ExcellentOptions_Description" xml:space="preserve">
+    <value>The excellent options as bit mask: 1, 2, 4, 8, 16 and 32 are the first to sixth excellent option; add them up to combine them. 0 means no excellent option.</value>
+  </data>
+  <data name="InitialItem_Duration_Name" xml:space="preserve">
+    <value>Duration</value>
+  </data>
+  <data name="InitialItem_Duration_Description" xml:space="preserve">
+    <value>The time for which the item is usable, starting when the character is created. 0 means that the item doesn't expire. A time-limited item can't be traded or stored, and it stays in the inventory without effect when it expired.</value>
   </data>
 </root>

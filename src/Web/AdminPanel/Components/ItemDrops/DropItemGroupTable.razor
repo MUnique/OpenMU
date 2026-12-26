@@ -18,6 +18,7 @@
         <th title="@Resources.ChanceHint">@Resources.ChancePercent</th>
         @if (this.IsItemBoxDrop)
         {
+            <th title="@Resources.RealChanceHint">@Resources.RealChance</th>
             <th title="@Resources.SourceItemLevelHint">@Resources.SourceItemLevel</th>
             <th>@Resources.MinimumItemLevel</th>
             <th>@Resources.MaximumItemLevel</th>
@@ -28,6 +29,7 @@
         else
         {
             <th title="@Resources.ItemLevelHint">@Resources.ItemLevel</th>
+            <th title="@Resources.MaximumItemLevelHint">@Resources.MaximumItemLevel</th>
             <th>@Resources.MinimumMonsterLevel</th>
             <th>@Resources.MaximumMonsterLevel</th>
         }
@@ -68,6 +70,7 @@
             </td>
             @if (this.IsItemBoxDrop && boxGroup is not null)
             {
+                <td class="text-nowrap">@ChanceFormat.ToPercent(this.GetBoxChance(boxGroup))</td>
                 <td><input type="number" class="form-control form-control-sm number-input" min="0" max="15" @bind="boxGroup.SourceItemLevel" /></td>
                 <td><input type="number" class="form-control form-control-sm number-input" min="0" max="15" @bind="boxGroup.MinimumLevel" /></td>
                 <td><input type="number" class="form-control form-control-sm number-input" min="0" max="15" @bind="boxGroup.MaximumLevel" /></td>
@@ -85,6 +88,7 @@
             else
             {
                 <td><input type="number" class="form-control form-control-sm number-input" min="0" max="15" @bind="group.ItemLevel" /></td>
+                <td><input type="number" class="form-control form-control-sm number-input" min="0" max="15" @bind="group.MaximumItemLevel" disabled="@(group.ItemLevel is null || this.UsageProvider?.Invoke(group) is not null)" /></td>
                 <td><input type="number" class="form-control form-control-sm number-input" min="0" max="255" @bind="group.MinimumMonsterLevel" /></td>
                 <td><input type="number" class="form-control form-control-sm number-input" min="0" max="255" @bind="group.MaximumMonsterLevel" /></td>
             }
@@ -115,6 +119,13 @@
             var assignedMaps = this.Maps is null ? null : this.GetAssignedMaps(group);
             <tr @key="(group, true)" class="details-row">
                 <td colspan="@this.ColumnCount">
+                    @if (this.ImpactProvider is { } impactProvider)
+                    {
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold mb-0">@Resources.ChangesAffect</label>
+                            <DropGroupImpact Usage="@impactProvider(group)" />
+                        </div>
+                    }
                     <CascadingValue Value="this.GetEditContext(group)" IsFixed="true">
                         <div class="row">
                             <div class="col-lg-6">

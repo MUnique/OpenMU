@@ -30,9 +30,16 @@ internal class ChaosMixHandlerPlugIn : IPacketHandlerPlugIn
     /// <inheritdoc/>
     public async ValueTask HandlePacketAsync(Player player, Memory<byte> packet)
     {
+        if (packet.Length >= ChaosMachineMixRequestExtended.Length)
+        {
+            ChaosMachineMixRequestExtended extended = packet;
+            await this._mixAction.MixItemsAsync(player, (short)extended.MixNumber, extended.SocketSlot, Math.Max((byte)1, extended.RunCount)).ConfigureAwait(false);
+            return;
+        }
+
         ChaosMachineMixRequest message = packet;
 
-        byte mixType;
+        short mixType;
         if (packet.Length == 3)
         {
             // Older versions (e.g. 0.75, 0.95d) don't provide a mix type identifier, so we have to infer the item crafting

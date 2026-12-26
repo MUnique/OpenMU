@@ -12,6 +12,7 @@ using Microsoft.AspNetCore.Components.Web;
 using Microsoft.JSInterop;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Web.Shared.Services;
 
@@ -38,6 +39,7 @@ public partial class MapEditor : IAsyncDisposable
     private MapZoomManager? _zoomManager;
     private MapObjectFactory? _objectFactory;
     private string? _terrainImageDataUrl;
+    private GameMapTerrain? _terrain;
     private ElementReference _mapHostRef;
     private ElementReference _mapSelectRef;
     private ElementReference _objectSelectRef;
@@ -120,7 +122,8 @@ public partial class MapEditor : IAsyncDisposable
         set
         {
             this._selectedMap = value;
-            this._terrainImageDataUrl = new GameMapTerrain(this.SelectedMap).ToPngDataUrl();
+            this._terrain = new GameMapTerrain(value);
+            this._terrainImageDataUrl = this._terrain.ToPngDataUrl();
         }
     }
 
@@ -698,6 +701,11 @@ public partial class MapEditor : IAsyncDisposable
 
         this._focusedObject = affected;
     }
+
+    private (int Total, int Usable)? GetSpawnPoints(MonsterSpawnArea spawn)
+        => this._terrain is { } terrain && spawn.MonsterDefinition is { } monster
+            ? SpawnRules.CountPoints(terrain, monster.ObjectKind, spawn.X1, spawn.Y1, spawn.X2, spawn.Y2)
+            : null;
 
     private async Task SaveAsync()
     {

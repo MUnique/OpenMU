@@ -10,6 +10,7 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.Pet;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using Moq;
 
 /// <summary>
@@ -25,6 +26,7 @@ public class PlayerHitTollTests
     public async Task SkillTollAddsToRegularTollAsync()
     {
         var attacker = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var target = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         attacker.Attributes![Stats.CurrentHealth] = 10;
         attacker.Attributes.AddElement(new SimpleElement(3, AggregateType.AddRaw), Stats.HealthLossAfterDealtHit);
         attacker.Attributes.AddElement(new SimpleElement(1, AggregateType.AddRaw), Stats.IsImpEquipped);
@@ -36,7 +38,7 @@ public class PlayerHitTollTests
         ]);
         var skillEntry = new SkillEntry { Skill = skill.Object };
 
-        await attacker.AfterHitTargetAsync(0, skillEntry).ConfigureAwait(false);
+        await new AttackerHitTollPlugIn().AttackerHitTargetAsync(attacker, target, default, skillEntry).ConfigureAwait(false);
 
         Assert.That(attacker.Attributes[Stats.CurrentHealth], Is.EqualTo(5));
     }
@@ -53,7 +55,7 @@ public class PlayerHitTollTests
         attacker.Attributes.AddElement(new SimpleElement(3, AggregateType.AddRaw), Stats.HealthLossAfterDealtHit);
         target.Attributes!.AddElement(new SimpleElement(1, AggregateType.AddRaw), Stats.HealthLossInflictedOnAttacker);
 
-        await attacker.AfterHitTargetAsync(0, null, target).ConfigureAwait(false);
+        await new AttackerHitTollPlugIn().AttackerHitTargetAsync(attacker, target, default, null).ConfigureAwait(false);
 
         Assert.That(attacker.Attributes[Stats.CurrentHealth], Is.EqualTo(6));
     }
@@ -88,10 +90,11 @@ public class PlayerHitTollTests
     public async Task HitTollCanKillAttackerAsync()
     {
         var attacker = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var target = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         attacker.Attributes![Stats.CurrentHealth] = 3;
         attacker.Attributes.AddElement(new SimpleElement(3, AggregateType.AddRaw), Stats.HealthLossAfterDealtHit);
 
-        await attacker.AfterHitTargetAsync(0, null).ConfigureAwait(false);
+        await new AttackerHitTollPlugIn().AttackerHitTargetAsync(attacker, target, default, null).ConfigureAwait(false);
 
         Assert.Multiple(() =>
         {

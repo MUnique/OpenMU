@@ -56,7 +56,7 @@ public class GensBattleZoneTest
         var (killer, victim) = await CreateEnemiesAsync().ConfigureAwait(false);
         var stateBefore = killer.SelectedCharacter!.State;
 
-        await killer.AfterKilledPlayerAsync(victim).ConfigureAwait(false);
+        await new PlayerKillerStatePlugIn().AttackableGotKilledAsync(victim, killer).ConfigureAwait(false);
 
         Assert.That(killer.SelectedCharacter.State, Is.EqualTo(stateBefore));
         Assert.That(killer.SelectedCharacter.PlayerKillCount, Is.Zero);

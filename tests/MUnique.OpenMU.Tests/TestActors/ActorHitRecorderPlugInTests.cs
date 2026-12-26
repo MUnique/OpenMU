@@ -30,7 +30,7 @@ public class ActorHitRecorderPlugInTests
         attacker.SelectedCharacter!.Name = "Human";
         var lastSeq = victim.EventLog.LastSequence;
 
-        new ActorHitRecorderPlugIn().AttackableGotHit(victim, attacker, Hit);
+        await new ActorHitRecorderPlugIn().AttackableGotHitAsync(victim, attacker, Hit).ConfigureAwait(false);
 
         var hits = victim.EventLog.Since(lastSeq).Where(e => e.Type == "hit").ToList();
         Assert.That(hits.Count, Is.EqualTo(1));
@@ -53,7 +53,7 @@ public class ActorHitRecorderPlugInTests
         target.Setup(t => t.Id).Returns(123);
         var lastSeq = actor.EventLog.LastSequence;
 
-        new ActorHitRecorderPlugIn().AttackableGotHit(target.Object, actor, Hit);
+        await new ActorHitRecorderPlugIn().AttackableGotHitAsync(target.Object, actor, Hit).ConfigureAwait(false);
 
         var hits = actor.EventLog.Since(lastSeq).Where(e => e.Type == "hit").ToList();
         Assert.That(hits.Count, Is.EqualTo(1));
@@ -74,7 +74,7 @@ public class ActorHitRecorderPlugInTests
         var attackerSeq = attacker.EventLog.LastSequence;
         var victimSeq = victim.EventLog.LastSequence;
 
-        new ActorHitRecorderPlugIn().AttackableGotHit(victim, attacker, Hit);
+        await new ActorHitRecorderPlugIn().AttackableGotHitAsync(victim, attacker, Hit).ConfigureAwait(false);
 
         var dealt = attacker.EventLog.Since(attackerSeq).Where(e => e.Type == "hit").ToList();
         var received = victim.EventLog.Since(victimSeq).Where(e => e.Type == "hit").ToList();
@@ -101,7 +101,7 @@ public class ActorHitRecorderPlugInTests
         var victim = await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
         var lastSeq = bystander.EventLog.LastSequence;
 
-        new ActorHitRecorderPlugIn().AttackableGotHit(victim, attacker, Hit);
+        await new ActorHitRecorderPlugIn().AttackableGotHitAsync(victim, attacker, Hit).ConfigureAwait(false);
 
         Assert.That(bystander.EventLog.Since(lastSeq).Where(e => e.Type == "hit"), Is.Empty);
     }
@@ -120,7 +120,7 @@ public class ActorHitRecorderPlugInTests
         bot.SelectedCharacter!.Name = "BotName";
         var lastSeq = victim.EventLog.LastSequence;
 
-        new ActorHitRecorderPlugIn().AttackableGotHit(victim, bot, Hit);
+        await new ActorHitRecorderPlugIn().AttackableGotHitAsync(victim, bot, Hit).ConfigureAwait(false);
 
         var hit = victim.EventLog.Since(lastSeq).Single(e => e.Type == "hit");
         Assert.That(hit.Fields.First(f => f.Name == "attacker_kind").Value, Is.EqualTo(ActorObjects.BotKind));

@@ -1368,6 +1368,24 @@ namespace MUnique.OpenMU.Web.Shared.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Nothing can spawn here. Monsters need walkable terrain outside of the safezone.
+        /// </summary>
+        public static string SpawnAreaNotUsable {
+            get {
+                return ResourceManager.GetString("SpawnAreaNotUsable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} of {1} positions can be used. The others are blocked or in the safezone.
+        /// </summary>
+        public static string SpawnAreaPartlyUsable {
+            get {
+                return ResourceManager.GetString("SpawnAreaPartlyUsable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Spawn on All Selected Maps.
         /// </summary>
         public static string SpawnOnAllSelectedMaps {
@@ -2021,6 +2039,87 @@ namespace MUnique.OpenMU.Web.Shared.Properties {
         public static string AllMaps {
             get {
                 return ResourceManager.GetString("AllMaps", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset to defaults.
+        /// </summary>
+        public static string ResetPlugInDataTitle {
+            get {
+                return ResourceManager.GetString("ResetPlugInDataTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Reset the data of {0}? Customizations of its owned rows are lost..
+        /// </summary>
+        public static string ResetPlugInDataQuestion {
+            get {
+                return ResourceManager.GetString("ResetPlugInDataQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete orphaned data.
+        /// </summary>
+        public static string DeleteOrphanedPlugInDataTitle {
+            get {
+                return ResourceManager.GetString("DeleteOrphanedPlugInDataTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete the orphaned data of {0}?.
+        /// </summary>
+        public static string DeleteOrphanedPlugInDataQuestion {
+            get {
+                return ResourceManager.GetString("DeleteOrphanedPlugInDataQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete orphaned plug-in configurations.
+        /// </summary>
+        public static string DeleteOrphanedPlugInConfigurationsTitle {
+            get {
+                return ResourceManager.GetString("DeleteOrphanedPlugInConfigurationsTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete all orphaned plug-in configuration rows?.
+        /// </summary>
+        public static string DeleteOrphanedPlugInConfigurationsQuestion {
+            get {
+                return ResourceManager.GetString("DeleteOrphanedPlugInConfigurationsQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete orphaned configuration updates.
+        /// </summary>
+        public static string DeleteOrphanedConfigurationUpdatesTitle {
+            get {
+                return ResourceManager.GetString("DeleteOrphanedConfigurationUpdatesTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete all orphaned configuration update rows?.
+        /// </summary>
+        public static string DeleteOrphanedConfigurationUpdatesQuestion {
+            get {
+                return ResourceManager.GetString("DeleteOrphanedConfigurationUpdatesQuestion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not used for these item levels, because they have a fixed price: {0}.
+        /// </summary>
+        public static string FormulaOverriddenByFixedPrices {
+            get {
+                return ResourceManager.GetString("FormulaOverriddenByFixedPrices", resourceCulture);
             }
         }
     }

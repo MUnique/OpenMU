@@ -17,6 +17,8 @@ using MUnique.OpenMU.Web.Shared.Services;
 /// </summary>
 public partial class NavMenu : IDisposable
 {
+    private readonly NavMenuAccordion _accordion = new();
+
     private bool _collapseNavMenu = true;
 
     private bool _isLoadingConfig = false;
@@ -24,10 +26,6 @@ public partial class NavMenu : IDisposable
     private bool _onlyShowSetup;
 
     private int _availableConfigUpdates;
-
-    private bool _expandSystem;
-
-    private bool _expandInspect;
 
     [Inject]
     private IMigratableDatabaseContextProvider PersistenceContextProvider { get; set; } = null!;
@@ -40,6 +38,11 @@ public partial class NavMenu : IDisposable
 
     [Inject]
     private NavigationHistory NavigationHistory { get; set; } = null!;
+
+    /// <summary>
+    /// Gets or sets a value indicating whether hosted agents can connect, which requires the MCP endpoint and OAuth.
+    /// </summary>
+    private bool AreAgentConnectionsAvailable { get; set; }
 
     [Inject]
     private IServiceProvider ServiceProvider { get; set; } = null!;
@@ -74,6 +77,7 @@ public partial class NavMenu : IDisposable
     protected override async Task OnInitializedAsync()
     {
         this.IsNetworkAnalyzerAvailable = this.ServiceProvider.GetService(typeof(IPacketCaptureService)) is not null;
+        this.AreAgentConnectionsAvailable = this.ServiceProvider.GetService(typeof(MUnique.OpenMU.Web.AdminPanel.Auth.IAgentConnectionService)) is not null;
         await base.OnInitializedAsync().ConfigureAwait(false);
         this.SetupService.DatabaseInitialized += this.OnDatabaseInitializedAsync;
         this.UpdateService.UpdatesInstalled += this.OnUpdatesInstalledAsync;
@@ -158,15 +162,5 @@ public partial class NavMenu : IDisposable
     private void ToggleNavMenu()
     {
         this._collapseNavMenu = !this._collapseNavMenu;
-    }
-
-    private void ToggleSystem()
-    {
-        this._expandSystem = !this._expandSystem;
-    }
-
-    private void ToggleInspect()
-    {
-        this._expandInspect = !this._expandInspect;
     }
 }

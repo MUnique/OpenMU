@@ -148,6 +148,20 @@ public class ApiKeyAuthenticationTests
     }
 
     /// <summary>
+    /// Tests that a bearer token which is not an API key is left to the OAuth scheme of hosted agents.
+    /// </summary>
+    [Test]
+    public async Task BearerTokenWithoutKeyPrefixIsNoResultAsync()
+    {
+        var context = new DefaultHttpContext();
+        context.Request.Headers[HeaderNames.Authorization] = "Bearer CfDJ8an-oauth-access-token";
+
+        var result = await this.AuthenticateAsync(context).ConfigureAwait(false);
+
+        Assert.That(result.None, Is.True);
+    }
+
+    /// <summary>
     /// Tests that a request without a key is not a failure, so that the authentication cookie of
     /// the admin panel still gets its chance on the same request.
     /// </summary>
@@ -191,7 +205,7 @@ public class ApiKeyAuthenticationTests
         return generatedKey;
     }
 
-    private ApiKeyRegistry CreateRegistry() => new(this._repository);
+    private ApiKeyRegistry CreateRegistry() => new(this._repository, new InMemoryAdminUserRepository(), TimeProvider.System);
 
     private async Task<AuthenticateResult> AuthenticateAsync(HttpContext context)
     {

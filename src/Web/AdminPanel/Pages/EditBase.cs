@@ -13,7 +13,9 @@ using Microsoft.JSInterop;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
+using MUnique.OpenMU.Web.AdminPanel.Operations;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
+using MUnique.OpenMU.Web.AdminPanel.Services;
 using MUnique.OpenMU.Web.Shared;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
@@ -159,7 +161,7 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
     protected string? DownloadMarkup => this.GetDownloadMarkup();
 
     /// <inheritdoc />
-    public async ValueTask DisposeAsync()
+    public virtual async ValueTask DisposeAsync()
     {
         this._navigationLockDisposable?.Dispose();
         this._navigationLockDisposable = null;
@@ -258,14 +260,22 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
 
             if (this._persistenceContext is { } context)
             {
-                var success = await context.SaveChangesAsync().ConfigureAwait(true);
-                var text = success ? Resources.SavedChanges : Resources.NoChangesToSave;
-                this.ToastService.ShowSuccess(text);
+                // An item which was created in an item storage, but got no definition, can't be used by the game.
+                if (await EmptyItemCleanup.RemoveAsync(this._model, context).ConfigureAwait(true) is var removed and > 0)
+                {
+                    this.ToastService.ShowWarning(string.Format(Resources.ItemsWithoutDefinitionNotSaved, removed));
+                }
+
+                await this.PersistAsync(context).ConfigureAwait(true);
             }
             else
             {
                 this.ToastService.ShowError(Resources.FailedByUninitializedContext);
             }
+        }
+        catch (AdminOperationException ex)
+        {
+            this.ToastService.ShowError(ex.Message);
         }
         catch (ObjectDisposedException)
         {
@@ -291,6 +301,14 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
             return;
         }
 
+        await this.LoadAgainAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// Discards the changes and reads the data again, without asking.
+    /// </summary>
+    protected async Task LoadAgainAsync()
+    {
         // StateHasChanged below requires the renderer context after asynchronous data-source waits.
         if (await this.HasCurrentContextAsync().ConfigureAwait(true))
         {
@@ -302,6 +320,34 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
         this._disposeCts = cts;
         this._loadTask = Task.Run(() => this.LoadDataAsync(cts.Token), cts.Token);
         this.StateHasChanged();
+    }
+
+    /// <summary>
+    /// Persists the pending changes of the context and informs the user about the result.
+    /// </summary>
+    /// <param name="context">The context with the pending changes.</param>
+    /// <returns><see langword="true"/>, if the changes were not refused.</returns>
+    protected virtual async Task<bool> PersistAsync(IContext context)
+    {
+        var success = await context.SaveChangesAsync().ConfigureAwait(true);
+        this.ToastService.ShowSuccess(success ? Resources.SavedChanges : Resources.NoChangesToSave);
+        return true;
+    }
+
+    /// <summary>
+    /// Leaves the page without asking about unsaved changes, e.g. after the edited object has been deleted.
+    /// </summary>
+    /// <param name="uri">The uri of the page to navigate to.</param>
+    protected async Task LeaveDiscardingChangesAsync(string uri)
+    {
+        this._navigationLockDisposable?.Dispose();
+        this._navigationLockDisposable = null;
+        if (await this.HasCurrentContextAsync().ConfigureAwait(true))
+        {
+            await this.EditDataSource.ForceDiscardChangesAsync().ConfigureAwait(true);
+        }
+
+        this.NavigationManager.NavigateTo(uri);
     }
 
     /// <summary>

@@ -62,7 +62,8 @@ public class SpeedHackDetectPlugIn : IFeaturePlugIn, ISupportCustomConfiguration
         await this.WalkCheatCheckAsync(player, steps, speedHackArgs).ConfigureAwait(false);
 
         // Soft violations are only recorded; just a Reject blocks the walk.
-        eventArgs.IsWalkAllowed = speedHackArgs.Severity is not SpeedHackViolationSeverity.Reject;
+        // Another validation plugin may have rejected the walk already, so a clean result must not allow it again.
+        eventArgs.IsWalkAllowed &= speedHackArgs.Severity is not SpeedHackViolationSeverity.Reject;
     }
 
     /// <inheritdoc/>
