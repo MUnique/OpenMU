@@ -165,6 +165,10 @@ When writing the update plugin:
      plugin whose re-run would clobber owner customizations may override the
      `ApplyAsync` overload which additionally receives the installed version
      (`null` when not installed) and apply just the delta from there.
+* `DataInitializationPostgreSqlTest` applies every update to a new database and
+  fails if one changes anything. Then either the initialization data doesn't
+  contain the change, or the update isn't idempotent. Fix that instead of adding
+  the update to its list of old exceptions.
 * `CreatedAt` is the date the update was first written — today's actual date
   for a new update. Don't invent one.
 * Decide `IsMandatory` deliberately: mandatory updates cannot be deselected, so
