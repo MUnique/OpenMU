@@ -6,14 +6,14 @@
     <h5 class="card-header">@Resources.PricePreview</h5>
     <div class="card-body">
         <div class="alert alert-info" role="note">@Resources.PriceClientNote</div>
-        @if (this.SelectedItem is not { } selectedItem)
+        @if (this._gameConfiguration is not { } gameConfiguration || this.SelectedItem is not { } selectedItem)
         {
             <p class="text-muted mb-0">@Resources.PricePreviewNoItems</p>
         }
         else
         {
             var hasQuantity = ItemPricePreviewCalculation.HasQuantity(selectedItem);
-            var rows = ItemPricePreviewCalculation.Calculate(selectedItem, this.Quantity);
+            var rows = ItemPricePreviewCalculation.Calculate(selectedItem, this.Quantity, gameConfiguration);
             <p class="text-muted small">@Resources.PricePreviewDescription</p>
             <div class="row">
                 <div class="col-md-6 mb-3">

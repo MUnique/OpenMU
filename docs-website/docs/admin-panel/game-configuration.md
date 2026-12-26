@@ -314,7 +314,9 @@ The formula can use the variables `level`, `durability`, `maxDurability`,
 `value` (the value of the item), `dropLevel`, `optionLevel`, `optionCount`,
 `healthRecoveryOptionLevel` and `automaticPrice` (the equipment price). When some
 item levels have a fixed price, the formula field names these levels, because
-the formula isn't used for them.
+the formula isn't used for them. `dropLevel` is the drop level of the item, plus
+3 per item level, and for excellent items plus the *excellent drop level bonus*
+of the game configuration. The equipment price uses the same drop level.
 
 :::note
 The game client calculates the prices in the merchant window by itself. A
@@ -358,10 +360,12 @@ have no profile in a warning when it starts.
 | Stat terms | One per stat: defense, defense rate and defense of shields, physical damage (the minimum, which also applies to the maximum), and the rises of staffs, sceptres and books. The excellent part and the ancient part are each `value × times ÷ drop level + add + drop level ÷ drop level divisor`; a divisor of 0 leaves out the last term. A part is *not written* (the part of `default` applies), *none* (the item gets nothing more) or has values. *After level bonus* lets the ancient part start from the value with the level bonus. |
 
 For an excellent item, the formulas add the *excellent drop level bonus* (25) of
-the game configuration to the drop level of its requirements, and for an ancient
-item the *ancient drop level bonus* (30) to the drop level of its requirements
-and of its ancient part. An item with an *Excellent bonus* gets this fixed value
-on its damage and magic power instead of the excellent part.
+the game configuration to the drop level of its requirements. The [item
+prices](#item-prices) use the same bonus. For an ancient item, the formulas add
+the *ancient drop level bonus* (30) to the drop level of its requirements and of
+its ancient part; it doesn't change the price. An item with an *Excellent bonus*
+gets this fixed value on its damage and magic power instead of the excellent
+part.
 
 The level bonus of these stats still comes from the level table of the item's
 base power-up. The table which a profile names for a stat, and *per level after

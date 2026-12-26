@@ -228,7 +228,7 @@ internal class ItemFormulasEqualTodayTest
 
         private readonly Legacy.LegacyItemPriceCalculator _legacyPrices = new();
 
-        private readonly ItemPriceCalculator _prices = new();
+        private readonly ItemPriceCalculator _prices;
 
         private readonly IncreasableItemOption _madeUpExcellentOption;
 
@@ -249,6 +249,7 @@ internal class ItemFormulasEqualTodayTest
         {
             this._gameConfiguration = gameConfiguration;
             this._powerUps = new ItemPowerUpFactory(NullLogger<ItemPowerUpFactory>.Instance, gameConfiguration);
+            this._prices = new ItemPriceCalculator(gameConfiguration);
             this._madeUpExcellentOption = context.CreateNew<IncreasableItemOption>();
             this._madeUpExcellentOption.OptionType = ItemOptionTypes.Excellent;
 

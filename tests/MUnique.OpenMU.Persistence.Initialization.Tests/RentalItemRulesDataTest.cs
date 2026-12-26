@@ -182,7 +182,7 @@ internal class RentalItemRulesDataTest
             gameConfiguration.Items.Where(item => item.IsSellableWhenExpired).Select(item => (item.Group, item.Number)),
             Is.EquivalentTo(ItemRules.SellableWhenExpired));
 
-        var calculator = new ItemPriceCalculator();
+        var calculator = new ItemPriceCalculator(gameConfiguration);
         foreach (var ((group, number), expectedPrice) in ClientSellingPrices)
         {
             var definition = gameConfiguration.Items.Single(item => item.Group == group && item.Number == number);
