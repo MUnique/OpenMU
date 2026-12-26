@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using System.Globalization;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -12,6 +13,7 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.CastleSiege;
 using MUnique.OpenMU.GameLogic.PlugIns;
+using MUnique.OpenMU.GameLogic.Properties;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.InMemory;
@@ -1144,8 +1146,8 @@ public class CastleSiegeStateMachineTests
         gameContext.SetupGet(game => game.LoggerFactory).Returns(NullLoggerFactory.Instance);
         gameContext.SetupGet(game => game.ServerTimeZone).Returns(TimeZoneInfo.Utc);
         gameContext
-            .Setup(game => game.SendGlobalNotificationAsync(It.IsAny<string>()))
-            .Callback<string>(notifications.Add)
+            .Setup(game => game.ShowGlobalLocalizedMessageAsync(MessageType.GoldenCenter, It.IsAny<string>(), It.IsAny<object?[]>()))
+            .Callback<MessageType, string, object?[]>((_, key, arguments) => notifications.Add(string.Format(PlayerMessage.ResourceManager.GetString(key, CultureInfo.InvariantCulture)!, arguments)))
             .Returns(ValueTask.CompletedTask);
 
         return new(

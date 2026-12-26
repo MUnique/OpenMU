@@ -99,4 +99,61 @@
   <data name="MossMerchantRareReward" xml:space="preserve">
     <value>{0} 在赌徒莫斯处赢得了稀有物品！</value>
   </data>
+  <data name="NotEnoughMoneyToWarp" xml:space="preserve">
+    <value>传送需要 {0} 金币。</value>
+  </data>
+  <data name="LevelTooLowToWarp" xml:space="preserve">
+    <value>传送需要达到 {0} 级。</value>
+  </data>
+  <data name="WarpTargetNotInitialized" xml:space="preserve">
+    <value>传送目标尚未初始化。</value>
+  </data>
+  <data name="ItemRegistrationItemMissing" xml:space="preserve">
+    <value>你的背包中没有所需的物品。</value>
+  </data>
+  <data name="ItemRegistrationMoneyLimitReached" xml:space="preserve">
+    <value>你背包中的金币已达到上限。</value>
+  </data>
+  <data name="ItemRegistrationCompleted" xml:space="preserve">
+    <value>已登记 {0}/{0} 个物品！奖励已领取。</value>
+  </data>
+  <data name="ItemRegistrationTotal" xml:space="preserve">
+    <value>累计登记物品总数：{0}。</value>
+  </data>
+  <data name="ItemRegistrationProgress" xml:space="preserve">
+    <value>已登记 {0}/{1} 个物品。</value>
+  </data>
+  <data name="ItemRegistrationNotAvailable" xml:space="preserve">
+    <value>该 NPC 的登记功能尚未开放。</value>
+  </data>
+  <data name="NpcHasNoQuests" xml:space="preserve">
+    <value>我没有任务给你。</value>
+  </data>
+  <data name="NpcQuestLevelTooLow" xml:space="preserve">
+    <value>我没有事情交给你。等你变得更强再来吧。</value>
+  </data>
+  <data name="NpcQuestsAllSolved" xml:space="preserve">
+    <value>我没有事情交给你。你已经完成了我的所有任务。</value>
+  </data>
+  <data name="GuildMasterLevelTooLow" xml:space="preserve">
+    <value>你的等级至少需要达到 {0} 级</value>
+  </data>
+  <data name="AlreadyInGuild" xml:space="preserve">
+    <value>你已经加入了一个公会</value>
+  </data>
+  <data name="CastleSiegeStartsInMinutes" xml:space="preserve">
+    <value>攻城战将在 {0} 分钟后开始。</value>
+  </data>
+  <data name="CastleSiegeGuildRegistrationOpen" xml:space="preserve">
+    <value>攻城战公会登记已开放。</value>
+  </data>
+  <data name="CastleSiegeMarkRegistrationOpen" xml:space="preserve">
+    <value>攻城战标记登记已开放。</value>
+  </data>
+  <data name="CastleSiegePreparing" xml:space="preserve">
+    <value>攻城战正在准备中。</value>
+  </data>
+  <data name="CastleSiegeInProgress" xml:space="preserve">
+    <value>攻城战正在进行中。</value>
+  </data>
 </root>
