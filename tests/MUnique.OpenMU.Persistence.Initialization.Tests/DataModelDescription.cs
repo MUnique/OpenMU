@@ -22,7 +22,7 @@ internal static class DataModelDescription
     /// <param name="configuration">The configuration.</param>
     /// <returns>The sorted values, by the names of the type and property.</returns>
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> Describe(GameConfiguration configuration)
-        => Describe(configuration, type => type.Namespace != typeof(Account).Namespace);
+        => Describe(configuration, IsConfiguration);
 
     /// <summary>
     /// Describes the account and all of its objects, without the ones of the configuration.
@@ -30,7 +30,24 @@ internal static class DataModelDescription
     /// <param name="account">The account.</param>
     /// <returns>The sorted values, by the names of the type and property.</returns>
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> Describe(Account account)
-        => Describe(account, type => type.Namespace != typeof(GameConfiguration).Namespace && type != typeof(AttributeDefinition));
+        => Describe(account, IsPlayerData);
+
+    /// <summary>
+    /// Describes every value of the account and all of its objects, without the ones of the configuration.
+    /// The values keep their object and references their target, so it's only useful for the same account in the same database.
+    /// </summary>
+    /// <param name="account">The account.</param>
+    /// <returns>The sorted values, by the names of the type and property.</returns>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> DescribeWithIdentities(Account account)
+        => Describe(account, IsPlayerData, true);
+
+    /// <summary>
+    /// Gets all configuration objects which can be reached from the configuration.
+    /// </summary>
+    /// <param name="configuration">The configuration.</param>
+    /// <returns>The objects.</returns>
+    public static IEnumerable<object> GetObjects(GameConfiguration configuration)
+        => GetObjects(configuration, IsConfiguration);
 
     /// <summary>
     /// Determines the differences between two descriptions.
@@ -55,17 +72,59 @@ internal static class DataModelDescription
         return differences;
     }
 
-    private static IReadOnlyDictionary<string, IReadOnlyList<string>> Describe(object root, Predicate<Type> isIncluded)
+    /// <summary>
+    /// Gets the type of the data model, from which the types of the persistence implementations are derived.
+    /// </summary>
+    /// <param name="type">The type of an object.</param>
+    /// <returns>The type of the data model.</returns>
+    public static Type GetModelType(Type type)
     {
-        var values = new Dictionary<string, List<string>>();
+        while (type.Assembly.GetName().Name!.StartsWith("MUnique.OpenMU.Persistence", StringComparison.Ordinal) && type.BaseType is { } baseType && baseType != typeof(object))
+        {
+            type = baseType;
+        }
+
+        return type;
+    }
+
+    /// <summary>
+    /// Gets the readable properties of a type of the data model.
+    /// </summary>
+    /// <param name="type">The type of the data model.</param>
+    /// <returns>The properties.</returns>
+    public static IEnumerable<PropertyInfo> GetProperties(Type type)
+        => type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(property => property.GetIndexParameters().Length == 0 && property.CanRead);
+
+    private static bool IsConfiguration(Type type) => type.Namespace != typeof(Account).Namespace;
+
+    private static bool IsPlayerData(Type type) => !type.Namespace!.StartsWith(typeof(GameConfiguration).Namespace!, StringComparison.Ordinal) && type != typeof(AttributeDefinition);
+
+    private static IEnumerable<object> GetObjects(object root, Predicate<Type> isIncluded)
+    {
         var visited = new HashSet<object>(ReferenceEqualityComparer.Instance) { root };
         var remaining = new Queue<object>(visited);
         while (remaining.TryDequeue(out var current))
         {
-            var type = GetModelType(current.GetType());
-            foreach (var property in type.GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(property => property.GetIndexParameters().Length == 0 && property.CanRead))
+            yield return current;
+            foreach (var property in GetProperties(GetModelType(current.GetType())))
             {
-                if (IsDifferentInEveryDatabase(property))
+                foreach (var next in GetReferencedObjects(property.GetValue(current)).Where(next => isIncluded(GetModelType(next.GetType())) && visited.Add(next)))
+                {
+                    remaining.Enqueue(next);
+                }
+            }
+        }
+    }
+
+    private static IReadOnlyDictionary<string, IReadOnlyList<string>> Describe(object root, Predicate<Type> isIncluded, bool withIdentities = false)
+    {
+        var values = new Dictionary<string, List<string>>();
+        foreach (var current in GetObjects(root, isIncluded))
+        {
+            var type = GetModelType(current.GetType());
+            foreach (var property in GetProperties(type))
+            {
+                if (!withIdentities && IsDifferentInEveryDatabase(property))
                 {
                     continue;
                 }
@@ -77,13 +136,8 @@ internal static class DataModelDescription
                     values.Add(name, propertyValues);
                 }
 
-                var value = property.GetValue(current);
-                foreach (var next in GetReferencedObjects(value).Where(next => isIncluded(GetModelType(next.GetType())) && visited.Add(next)))
-                {
-                    remaining.Enqueue(next);
-                }
-
-                propertyValues.Add(DescribeValue(value));
+                var value = DescribeValue(property.GetValue(current), withIdentities);
+                propertyValues.Add(withIdentities ? $"{DescribeValue(current, true)}: {value}" : value);
             }
         }
 
@@ -105,7 +159,7 @@ internal static class DataModelDescription
         };
     }
 
-    private static string DescribeValue(object? value)
+    private static string DescribeValue(object? value, bool withIdentities)
     {
         switch (value)
         {
@@ -113,15 +167,22 @@ internal static class DataModelDescription
                 return "null";
             case string text:
                 return text;
+            case DateTime dateTime:
+                return dateTime.ToString("O", CultureInfo.InvariantCulture);
             case byte[] bytes:
                 return Convert.ToHexString(bytes);
             case IDictionary dictionary:
                 return $"{dictionary.Count} entries";
             case IEnumerable items:
-                var descriptions = items.Cast<object?>().Select(DescribeValue).GroupBy(description => description).OrderBy(group => group.Key, StringComparer.Ordinal);
+                var descriptions = items.Cast<object?>().Select(item => DescribeValue(item, withIdentities)).GroupBy(description => description).OrderBy(group => group.Key, StringComparer.Ordinal);
                 return $"[{string.Join(", ", descriptions.Select(group => $"{group.Count()} x {group.Key}"))}]";
             default:
                 var type = GetModelType(value.GetType());
+                if (withIdentities && value is IIdentifiable identifiable)
+                {
+                    return $"{type.Name} {identifiable.Id}";
+                }
+
                 return type.IsClass ? type.Name : Convert.ToString(value, CultureInfo.InvariantCulture)!;
         }
     }
@@ -136,18 +197,5 @@ internal static class DataModelDescription
                 // The test characters start at a random position.
                 or nameof(Character.PositionX)
                 or nameof(Character.PositionY);
-    }
-
-    /// <summary>
-    /// Gets the type of the data model, from which the types of the persistence implementations are derived.
-    /// </summary>
-    private static Type GetModelType(Type type)
-    {
-        while (type.Assembly.GetName().Name!.StartsWith("MUnique.OpenMU.Persistence", StringComparison.Ordinal) && type.BaseType is { } baseType && baseType != typeof(object))
-        {
-            type = baseType;
-        }
-
-        return type;
     }
 }
