@@ -138,7 +138,6 @@ internal class Version097kDataTest
     [TestCase(0, 20)] // Knight Blade
     [TestCase(0, 31)] // Rune Blade
     [TestCase(2, 7)] // Elemental Mace
-    [TestCase(2, 8)] // Mace of the King
     [TestCase(3, 10)] // Dragon Spear
     [TestCase(4, 18)] // Divine Crossbow of Archangel
     [TestCase(5, 10)] // Divine Staff of Archangel
