@@ -42,6 +42,15 @@ internal static class DataModelDescription
         => Describe(account, IsPlayerData, true);
 
     /// <summary>
+    /// Describes every value of all configuration objects which can be reached from the configuration.
+    /// The values keep their object and references their target, so it's only useful for the same configuration in the same database.
+    /// </summary>
+    /// <param name="configuration">The configuration.</param>
+    /// <returns>The sorted values, by the names of the type and property.</returns>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> DescribeWithIdentities(GameConfiguration configuration)
+        => Describe(configuration, IsConfiguration, true);
+
+    /// <summary>
     /// Gets all configuration objects which can be reached from the configuration.
     /// </summary>
     /// <param name="configuration">The configuration.</param>

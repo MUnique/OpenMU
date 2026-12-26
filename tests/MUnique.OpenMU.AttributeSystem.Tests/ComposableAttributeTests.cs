@@ -252,6 +252,45 @@ public class ComposableAttributeTests
     }
 
     /// <summary>
+    /// Tests that a reader which races the write of the cached value never sees a value which was never
+    /// calculated. The race only shows up in optimized builds, where a nullable cache would be read in two parts.
+    /// </summary>
+    /// <returns>The task representing the asynchronous test.</returns>
+    [Test]
+    public async Task ConcurrentReadsNeverSeeUncalculatedValueAsync()
+    {
+        const int cycles = 300000;
+        var input = new SimpleElement { Value = 1, AggregateType = AggregateType.AddRaw };
+        this._composableAttribute.AddElement(input);
+        var writer = Task.Run(() =>
+        {
+            for (var i = 0; i < cycles; i++)
+            {
+                input.Value = 1 + (i % 2);
+            }
+        });
+
+        var readers = Enumerable.Range(0, 3).Select(_ => Task.Run(() =>
+        {
+            var wrongValues = 0;
+            while (!writer.IsCompleted)
+            {
+                if (this._composableAttribute.Value is not (1 or 2))
+                {
+                    wrongValues++;
+                }
+            }
+
+            return wrongValues;
+        })).ToArray();
+
+        await writer.WaitAsync(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+        var results = await Task.WhenAll(readers).WaitAsync(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+
+        Assert.That(results.Sum(), Is.Zero);
+    }
+
+    /// <summary>
     /// Tests that a removal happening while the value is being recalculated is not latched into the cache
     /// as a stale value. The reentrant element removes another element mid-aggregation - the same lost
     /// update the version guard in <see cref="ComposableAttribute"/> closes - so without the guard the

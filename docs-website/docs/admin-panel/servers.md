@@ -165,7 +165,7 @@ The **+ Game server** button opens a small form:
 | Server id | The numeric id of the new server. It must be unique. |
 | Description | The name shown in the panel |
 | Experience rate | The experience multiplier of this server |
-| PvP enabled | Whether players can attack each other on this server |
+| PvP enabled | Whether players can attack each other on this server. When it's disabled, monsters still attack, and duels, guild wars, the castle siege, battle zones and events with player fights (e.g. Chaos Castle) still work |
 | Server configuration | Which `GameServerConfiguration` to use — this defines the maps the server hosts |
 | Client | The `GameClientDefinition` which is expected to connect |
 | Network port | The TCP port of the listener, e.g. 45907 |
