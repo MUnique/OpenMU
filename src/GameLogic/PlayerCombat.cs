@@ -7,7 +7,6 @@ namespace MUnique.OpenMU.GameLogic;
 using System.ComponentModel;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
-using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.Pet;
 using MUnique.OpenMU.GameLogic.PlugIns;
@@ -483,40 +482,14 @@ internal sealed class PlayerCombat
     }
 
     /// <summary>
-    /// Determines whether the attack is prevented, because PvP is disabled on this server.
-    /// </summary>
-    /// <remarks>
+    /// Determines whether the attack is prevented, because the server doesn't allow the fight between the players.
     /// Attacks of monsters are never prevented by this, unless they are summoned by a player.
-    /// Fights which both sides joined on purpose remain possible: battle zones, mini games which allow
-    /// player killing, duels, guild wars, and the fights which are exempted from the player killer
-    /// penalty by plugins, e.g. the ones of the castle siege.
-    /// </remarks>
+    /// </summary>
     /// <param name="attacker">The attacker.</param>
     /// <returns><c>true</c>, if the attack is prevented; otherwise, <c>false</c>.</returns>
     private bool IsAttackPreventedByDisabledPvp(IAttacker attacker)
-    {
-        if (this._player.GameContext.PvpEnabled
-            || attacker.GetResponsiblePlayer() is not { } attackerPlayer
-            || attackerPlayer == this._player
-            || this._player.CurrentMap?.Definition.BattleZone is not null)
-        {
-            return false;
-        }
-
-        if (this._player.CurrentMiniGame is { } miniGame)
-        {
-            return !miniGame.AllowPlayerKilling;
-        }
-
-        var isGuildWarEnemy = attackerPlayer.GuildWarContext is { State: GuildWarState.Started } attackerWar
-                              && this._player.GuildWarContext is { } playerWar
-                              && attackerWar.Score == playerWar.Score
-                              && attackerWar.Team != playerWar.Team;
-
-        return !isGuildWarEnemy
-               && !attackerPlayer.IsDuelOpponent(this._player)
-               && !attackerPlayer.IsExemptedFromPlayerKillPenalty(this._player);
-    }
+        => attacker.GetResponsiblePlayer() is { } attackerPlayer
+           && !attackerPlayer.IsPvpAllowedAgainst(this._player);
 
     /// <summary>
     /// The data of a hit which is applied to this player.

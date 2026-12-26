@@ -8,8 +8,10 @@ using System.Runtime.InteropServices;
 using Moq;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.Bots;
 using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.MiniGames;
 using MUnique.OpenMU.GameLogic.NPC;
@@ -163,6 +165,24 @@ public class PvpDisabledServerTests
         var hitInfo = await target.AttackByAsync(attacker, null, false).ConfigureAwait(false);
 
         Assert.That(hitInfo, Is.Not.Null);
+    }
+
+    /// <summary>
+    /// Verifies that bots and offline players only select an outlaw as target when they are able to hit it.
+    /// </summary>
+    /// <param name="isInBattleZone">If set to <c>true</c>, the players are on a map with a battle zone, where fights are possible.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task OutlawIsOnlyTargetOfBotIfAttackIsPossibleAsync(bool isInBattleZone)
+    {
+        var (bot, outlaw) = await CreatePlayersAsync().ConfigureAwait(false);
+        outlaw.SelectedCharacter!.State = HeroState.PlayerKiller2ndStage;
+        outlaw.CurrentMap!.Definition.BattleZone = isInBattleZone ? new BattleZoneDefinition() : null;
+
+        var hitInfo = await outlaw.AttackByAsync(bot, null, false).ConfigureAwait(false);
+
+        Assert.That(BotPvpRules.IsLegalPvpTarget(bot, outlaw), Is.EqualTo(isInBattleZone));
+        Assert.That(hitInfo.HasValue, Is.EqualTo(isInBattleZone));
     }
 
     private static async ValueTask<(Player Attacker, Player Target)> CreatePlayersAsync()

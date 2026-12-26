@@ -14,6 +14,8 @@ namespace MUnique.OpenMU.GameLogic.Bots;
 /// <c>PlayerKillerStatePlugIn</c>) unless the victim is already an outlaw or the kill happened
 /// in active self-defense (duels and rival-guild wars are exempt as well, but bots have neither),
 /// so those two cases are exactly what this rule allows.
+/// If the server doesn't allow the fight at all (see <see cref="PvpExtensions.IsPvpAllowedAgainst"/>),
+/// none of them applies.
 /// The bot's grudge memory (<see cref="Offline.OfflinePlayer.RecentAggressor"/>, ~5 minutes, and the
 /// revenge march after a death) is deliberately longer than the game's self-defense window: the
 /// grudge only decides WHOM the bot prioritizes and where it walks; whether it may actually strike
@@ -39,6 +41,12 @@ public static class BotPvpRules
     /// <returns><c>true</c> if attacking is free of PK consequences; otherwise, <c>false</c>.</returns>
     public static bool IsLegalPvpTarget(Player bot, Player target)
     {
+        // On a server without PvP, the attacks would be rejected, so the bot would swing at the target forever.
+        if (!bot.IsPvpAllowedAgainst(target))
+        {
+            return false;
+        }
+
         // A running mini game with free player killing (Chaos Castle): every fellow participant
         // is fair game - such kills never escalate the hero state (see PlayerKillerStatePlugIn), the
         // game's self-defense bookkeeping doesn't even track them. Gated on the running state, so
