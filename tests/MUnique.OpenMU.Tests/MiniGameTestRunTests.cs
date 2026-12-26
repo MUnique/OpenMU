@@ -180,6 +180,7 @@ public class MiniGameTestRunTests
     private static async ValueTask<Player> CreateGameMasterAsync(int level)
     {
         var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.GameContext.PlugInManager.RegisterPlugIn<IMiniGameContextFactoryPlugIn, DevilSquareContextFactoryPlugIn>();
         player.Attributes![Stats.Level] = level;
         player.SelectedCharacter!.Name = "GameMaster";
         player.IsAlive = true;
