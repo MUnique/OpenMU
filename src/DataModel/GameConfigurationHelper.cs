@@ -118,6 +118,59 @@ public static class GameConfigurationHelper
     }.AsReadOnly();
 
     /// <summary>
+    /// The objects which are missing in <see cref="Enumerables"/>. They're separate, because the admin panel offers the
+    /// types of <see cref="Enumerables"/> for searching and editing, while these are edited as part of their parent.
+    /// </summary>
+    private static readonly IReadOnlyDictionary<Type, Func<GameConfiguration, IEnumerable>> AdditionalEnumerables = new Dictionary<Type, Func<GameConfiguration, IEnumerable>>
+    {
+        { typeof(DuelConfiguration), c => GetSingle(c.DuelConfiguration) },
+        { typeof(DuelArea), c => GetSingle(c.DuelConfiguration).SelectMany(d => d.DuelAreas) },
+        { typeof(CashShopConfiguration), c => GetSingle(c.CashShopConfiguration) },
+        { typeof(CashShopPackage), c => GetSingle(c.CashShopConfiguration).SelectMany(s => s.Packages) },
+        { typeof(CashShopProduct), c => GetSingle(c.CashShopConfiguration).SelectMany(s => s.Packages).SelectMany(p => p.Products) },
+        { typeof(CastleSiegeConfiguration), c => GetSingle(c.CastleSiegeConfiguration) },
+        { typeof(CastleSiegeStateScheduleEntry), c => GetSingle(c.CastleSiegeConfiguration).SelectMany(s => s.StateSchedule) },
+        { typeof(CastleSiegeNpcDefinition), c => GetSingle(c.CastleSiegeConfiguration).SelectMany(s => s.NpcDefinitions) },
+        {
+            typeof(CastleSiegeUpgradeDefinition), c => GetSingle(c.CastleSiegeConfiguration)
+                .SelectMany(s => s.GateDefenseUpgrades
+                    .Concat(s.GateLifeUpgrades)
+                    .Concat(s.StatueDefenseUpgrades)
+                    .Concat(s.StatueLifeUpgrades)
+                    .Concat(s.StatueRegenUpgrades))
+        },
+        {
+            typeof(CastleSiegeZoneDefinition), c => GetSingle(c.CastleSiegeConfiguration)
+                .SelectMany(s => s.AttackMachineZones
+                    .Concat(s.DefenseMachineZones)
+                    .Concat(GetSingle(s.AttackRespawnArea))
+                    .Concat(GetSingle(s.DefenseRespawnArea)))
+        },
+        {
+            typeof(Rectangle), c => c.Maps.Select(m => m.BattleZone).WhereNotNull()
+                .SelectMany(z => new[] { z.Ground, z.LeftGoal, z.RightGoal }).WhereNotNull()
+        },
+        { typeof(ItemOptionOfLevel), c => c.ItemOptions.SelectMany(o => o.PossibleOptions).SelectMany(o => o.LevelDependentOptions) },
+        { typeof(Buff), c => c.Monsters.SelectMany(m => m.Buffs) },
+        { typeof(QuestItemRequirement), c => c.Monsters.SelectMany(m => m.Quests).SelectMany(q => q.RequiredItems) },
+        { typeof(QuestMonsterKillRequirement), c => c.Monsters.SelectMany(m => m.Quests).SelectMany(q => q.RequiredMonsterKills) },
+        { typeof(QuestReward), c => c.Monsters.SelectMany(m => m.Quests).SelectMany(q => q.Rewards) },
+        { typeof(ItemCraftingRequiredItem), c => GetCraftingSettings(c).SelectMany(s => s.RequiredItems) },
+        { typeof(ItemCraftingResultItem), c => GetCraftingSettings(c).SelectMany(s => s.ResultItems) },
+        { typeof(AreaSkillSettings), c => c.Skills.Select(s => s.AreaSkillSettings).WhereNotNull() },
+        { typeof(SkillExplosionSettings), c => c.Skills.Select(s => s.ExplosionSettings).WhereNotNull() },
+        { typeof(RageSkillSettings), c => c.Skills.Select(s => s.RageSettings).WhereNotNull() },
+        { typeof(MasterSkillDefinition), c => c.Skills.Select(s => s.MasterDefinition).WhereNotNull() },
+        { typeof(PowerUpDefinition), GetAdditionalPowerUps },
+        { typeof(PowerUpDefinitionValue), c => GetAdditionalPowerUps(c).Select(p => p.Boost).WhereNotNull() },
+        { typeof(SimpleElement), c => GetAdditionalPowerUps(c).Select(p => p.Boost?.ConstantValue).WhereNotNull() },
+        {
+            typeof(AttributeRelationship), c => c.Skills.SelectMany(s => s.AttributeRelationships)
+                .Concat(GetAdditionalPowerUps(c).Select(p => p.Boost).WhereNotNull().SelectMany(b => b.RelatedValues))
+        },
+    }.AsReadOnly();
+
+    /// <summary>
     /// Gets the objects of the specified type.
     /// </summary>
     /// <typeparam name="T">The type of the wanted objects.</typeparam>
@@ -125,12 +178,7 @@ public static class GameConfigurationHelper
     /// <returns>The objects of the specified type.</returns>
     public static IEnumerable<T> GetObjectsOf<T>(this GameConfiguration gameConfiguration)
     {
-        if (Enumerables.TryGetValue(typeof(T), out var enumerableGetter))
-        {
-            return enumerableGetter(gameConfiguration).OfType<T>();
-        }
-
-        return Enumerable.Empty<T>();
+        return gameConfiguration.GetObjectsOf(typeof(T)).OfType<T>();
     }
 
     /// <summary>
@@ -141,12 +189,10 @@ public static class GameConfigurationHelper
     /// <returns>The objects of the specified type.</returns>
     public static IEnumerable<object> GetObjectsOf(this GameConfiguration gameConfiguration, Type type)
     {
-        if (Enumerables.TryGetValue(type, out var enumerableGetter))
-        {
-            return enumerableGetter(gameConfiguration).OfType<object>();
-        }
-
-        return Enumerable.Empty<object>();
+        return new[] { Enumerables, AdditionalEnumerables }
+            .Select(enumerables => enumerables.GetValueOrDefault(type))
+            .WhereNotNull()
+            .SelectMany(enumerableGetter => enumerableGetter(gameConfiguration).OfType<object>());
     }
 
     /// <summary>
@@ -195,4 +241,15 @@ public static class GameConfigurationHelper
             ?? gameConfiguration.GetObjectsOf(other.GetType()).FirstOrDefault(o => object.Equals(o, other));
         return result;
     }
+
+    private static IEnumerable<T> GetSingle<T>(T? item)
+        where T : class
+        => item is null ? [] : [item];
+
+    private static IEnumerable<SimpleCraftingSettings> GetCraftingSettings(GameConfiguration gameConfiguration)
+        => gameConfiguration.Monsters.SelectMany(m => m.ItemCraftings).Select(crafting => crafting.SimpleCraftingSettings).WhereNotNull();
+
+    private static IEnumerable<PowerUpDefinition> GetAdditionalPowerUps(GameConfiguration gameConfiguration)
+        => gameConfiguration.Maps.SelectMany(m => m.CharacterPowerUpDefinitions)
+            .Concat(gameConfiguration.Skills.Select(s => s.MasterDefinition).WhereNotNull().SelectMany(m => m.PassivePowerUps));
 }
