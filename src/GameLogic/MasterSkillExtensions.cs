@@ -14,7 +14,7 @@ public static class MasterSkillExtensions
 {
     private const string FormulaManaRateIncrease = "(2 + (((((((level - 30) ^ 3) + 25000) / 499) / 6)))) * 1.5";
 
-    private static readonly ConcurrentDictionary<string, float[]> ValueResultCache = new();
+    private static readonly ConcurrentDictionary<(string Formula, int MaximumLevel), float[]> ValueResultCache = new();
 
     /// <summary>
     /// Gets the level which a master skill needs, so that the skills which depend on it can be learned.
@@ -171,22 +171,22 @@ public static class MasterSkillExtensions
             return 0f;
         }
 
-        if (!ValueResultCache.TryGetValue(formula, out var results))
+        var results = ValueResultCache.GetOrAdd((formula, maximumLevel), static key => CalculateValues(key.Formula, key.MaximumLevel));
+        return results[level - 1];
+    }
+
+    private static float[] CalculateValues(string formula, int maximumLevel)
+    {
+        var results = new float[maximumLevel];
+        var argument = new Argument("level", 0);
+        var expression = new Expression(formula);
+        expression.addArguments(argument);
+        for (int i = 0; i < maximumLevel; i++)
         {
-            results = new float[maximumLevel];
-
-            var argument = new Argument("level", 0);
-            var expression = new Expression(formula);
-            expression.addArguments(argument);
-            for (int i = 0; i < maximumLevel; i++)
-            {
-                argument.setArgumentValue(i + 1);
-                results[i] = (float)expression.calculate();
-            }
-
-            ValueResultCache.TryAdd(formula, results);
+            argument.setArgumentValue(i + 1);
+            results[i] = (float)expression.calculate();
         }
 
-        return results[level - 1];
+        return results;
     }
 }
