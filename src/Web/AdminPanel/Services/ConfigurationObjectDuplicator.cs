@@ -7,7 +7,9 @@ namespace MUnique.OpenMU.Web.AdminPanel.Services;
 using System.Collections;
 using System.Reflection;
 using System.Threading;
+using MUnique.OpenMU.DataModel;
 using MUnique.OpenMU.DataModel.Composition;
+using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Persistence;
 
 /// <summary>
@@ -33,14 +35,47 @@ public sealed class ConfigurationObjectDuplicator
     }
 
     /// <summary>
-    /// Duplicates the object.
+    /// Determines whether objects of the type can be duplicated completely.
     /// </summary>
-    /// <param name="original">The original with all of its members. It isn't changed.</param>
     /// <param name="type">The type of the data model.</param>
+    /// <returns><c>true</c>, if the type is part of the game configuration, or has no members which would be needed as well.</returns>
+    public static bool IsSupported(Type type) => IsPartOfGameConfiguration(type) || !GetProperties(type).Any(IsMember);
+
+    /// <summary>
+    /// Duplicates the stored object. Changes which aren't saved yet are not part of the duplicate.
+    /// </summary>
+    /// <param name="id">The identifier of the original. It isn't changed.</param>
+    /// <param name="type">The type of the data model.</param>
+    /// <param name="contextProvider">The context provider, to load the original.</param>
     /// <param name="context">The context in which the duplicate is created.</param>
     /// <param name="cancellationToken">The cancellation token.</param>
-    /// <returns>The duplicate.</returns>
-    public static async ValueTask<object> DuplicateAsync(object original, Type type, IContext context, CancellationToken cancellationToken = default)
+    /// <returns>The duplicate, or <c>null</c>, if the original doesn't exist.</returns>
+    public static async ValueTask<object?> DuplicateAsync(Guid id, Type type, IPersistenceContextProvider contextProvider, IContext context, CancellationToken cancellationToken = default)
+    {
+        if (!IsSupported(type))
+        {
+            throw new NotSupportedException($"Objects of type {type} can't be duplicated completely.");
+        }
+
+        if (!IsPartOfGameConfiguration(type))
+        {
+            return await context.GetByIdAsync(id, type, cancellationToken).ConfigureAwait(false) is { } simpleObject
+                ? await DuplicateAsync(simpleObject, type, context, cancellationToken).ConfigureAwait(false)
+                : null;
+        }
+
+        // Only a complete configuration contains all members of the members. It's loaded in its own context,
+        // because the ones for editing may contain changes which aren't saved.
+        using var originalContext = contextProvider.CreateNewContext();
+        var configurations = await originalContext.GetAsync<GameConfiguration>(cancellationToken).ConfigureAwait(false);
+        return configurations.SelectMany(configuration => configuration.GetObjectsOf(type)).FirstOrDefault(item => item.GetId() == id) is { } original
+            ? await DuplicateAsync(original, type, context, cancellationToken).ConfigureAwait(false)
+            : null;
+    }
+
+    private static bool IsPartOfGameConfiguration(Type type) => GameConfigurationHelper.Enumerables.ContainsKey(type);
+
+    private static async ValueTask<object> DuplicateAsync(object original, Type type, IContext context, CancellationToken cancellationToken)
     {
         var duplicator = new ConfigurationObjectDuplicator(context);
 

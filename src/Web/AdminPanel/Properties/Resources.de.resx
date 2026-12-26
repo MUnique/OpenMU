@@ -144,6 +144,9 @@
   <data name="CouldNotFindToDuplicate" xml:space="preserve">
     <value>'{0}' konnte zum Duplizieren nicht gefunden werden.</value>
   </data>
+  <data name="TypeDoesNotSupportCloning" xml:space="preserve">
+    <value>Der Typ '{0}' unterstützt kein Klonen.</value>
+  </data>
   <data name="ErrorDuplicating" xml:space="preserve">
     <value>Fehler beim Duplizieren von '{0}': {1}</value>
   </data>
