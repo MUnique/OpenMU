@@ -4,7 +4,6 @@
 
 namespace MUnique.OpenMU.Server.Tests;
 
-using System.Net;
 using System.Net.NetworkInformation;
 using MUnique.OpenMU.Startup;
 
