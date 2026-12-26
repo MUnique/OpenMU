@@ -1261,6 +1261,12 @@
   <data name="DuelConfiguration_TypeDescription" xml:space="preserve">
     <value></value>
   </data>
+  <data name="DuelConfiguration_Variant_Caption" xml:space="preserve">
+    <value>模式</value>
+  </data>
+  <data name="DuelConfiguration_Variant_Description" xml:space="preserve">
+    <value>定义决斗的地点：决斗竞技场，或两名玩家所在的地图。</value>
+  </data>
   <data name="DuelConfiguration_MaximumScore_Caption" xml:space="preserve">
     <value>最高分数</value>
   </data>
@@ -1296,6 +1302,24 @@
   </data>
   <data name="DuelConfiguration_DuelAreas_Description" xml:space="preserve">
     <value></value>
+  </data>
+  <data name="DuelVariant_TypeCaption" xml:space="preserve">
+    <value>决斗模式</value>
+  </data>
+  <data name="DuelVariant_TypeDescription" xml:space="preserve">
+    <value>决斗系统的模式，定义决斗的地点。</value>
+  </data>
+  <data name="DuelVariant_DuelArena_Caption" xml:space="preserve">
+    <value>决斗竞技场</value>
+  </data>
+  <data name="DuelVariant_DuelArena_Description" xml:space="preserve">
+    <value>决斗双方被传送到决斗竞技场的空闲区域，其他玩家可以观战。</value>
+  </data>
+  <data name="DuelVariant_CurrentMap_Caption" xml:space="preserve">
+    <value>当前地图</value>
+  </data>
+  <data name="DuelVariant_CurrentMap_Description" xml:space="preserve">
+    <value>决斗在双方所在的地图上进行，与第四季之前相同。</value>
   </data>
   <data name="EnterGate_TypeCaption" xml:space="preserve">
     <value>入口传送门</value>

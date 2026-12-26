@@ -96,7 +96,7 @@ public static class AttackableExtensions
         Player? attackerPlayer = attacker is AttackerSurrogate surrogate ? surrogate.Owner : (attacker is Player player ? player : null);
         bool isPvp = attackerPlayer is not null && defender is Player;
         bool isClassicPvp = isPvp && defender.Attributes[Stats.MaximumShield] == 0;
-        bool isClassicPvpDuel = isClassicPvp && attackerPlayer!.DuelRoom?.Opponent == defender;
+        bool isClassicPvpDuel = isClassicPvp && attackerPlayer!.IsDuelOpponent((Player)defender);
         var duelDmgDec = isClassicPvpDuel ? 0.6 : 1;
 
         DamageAttributes attributes = DamageAttributes.Undefined;

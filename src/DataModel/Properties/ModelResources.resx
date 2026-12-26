@@ -1330,6 +1330,12 @@
   <data name="DuelConfiguration_TypeDescription" xml:space="preserve">
     <value></value>
   </data>
+  <data name="DuelConfiguration_Variant_Caption" xml:space="preserve">
+    <value>Variant</value>
+  </data>
+  <data name="DuelConfiguration_Variant_Description" xml:space="preserve">
+    <value>Defines where a duel takes place: in the duel arena, or on the map where the two players are standing.</value>
+  </data>
   <data name="DuelConfiguration_MaximumScore_Caption" xml:space="preserve">
     <value>Maximum Score</value>
   </data>
@@ -1365,6 +1371,24 @@
   </data>
   <data name="DuelConfiguration_DuelAreas_Description" xml:space="preserve">
     <value></value>
+  </data>
+  <data name="DuelVariant_TypeCaption" xml:space="preserve">
+    <value>Duel Variant</value>
+  </data>
+  <data name="DuelVariant_TypeDescription" xml:space="preserve">
+    <value>The variant of the duel system, which defines where a duel takes place.</value>
+  </data>
+  <data name="DuelVariant_DuelArena_Caption" xml:space="preserve">
+    <value>Duel Arena</value>
+  </data>
+  <data name="DuelVariant_DuelArena_Description" xml:space="preserve">
+    <value>The duelists are teleported into a free area of the duel arena, where other players can watch them.</value>
+  </data>
+  <data name="DuelVariant_CurrentMap_Caption" xml:space="preserve">
+    <value>Current Map</value>
+  </data>
+  <data name="DuelVariant_CurrentMap_Description" xml:space="preserve">
+    <value>The duel takes place on the map where the duelists are standing, like before Season 4.</value>
   </data>
   <data name="EnterGate_TypeCaption" xml:space="preserve">
     <value>Enter Gate</value>

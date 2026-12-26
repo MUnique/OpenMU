@@ -50,7 +50,7 @@ public class PlayerKillerStatePlugIn : IAttackableGotKilledPlugIn
     /// <returns><c>true</c>, if the kill is allowed; otherwise, <c>false</c>.</returns>
     private static bool IsAllowedKill(Player killer, Player killedPlayer)
     {
-        if (killer == killedPlayer || killer.DuelRoom?.State == DuelState.DuelStarted)
+        if (killer == killedPlayer || killer.DuelRoom?.IsFightBetween(killer, killedPlayer) is true)
         {
             return true;
         }

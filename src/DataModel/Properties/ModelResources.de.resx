@@ -621,6 +621,12 @@
   <data name="DuelConfiguration_TypeCaptionPlural" xml:space="preserve">
     <value>Duellkonfigurationen</value>
   </data>
+  <data name="DuelConfiguration_Variant_Caption" xml:space="preserve">
+    <value>Variante</value>
+  </data>
+  <data name="DuelConfiguration_Variant_Description" xml:space="preserve">
+    <value>Legt fest, wo ein Duell stattfindet: in der Duellarena oder auf der Karte, auf der die beiden Spieler stehen.</value>
+  </data>
   <data name="DuelConfiguration_MaximumScore_Caption" xml:space="preserve">
     <value>Maximale Punktzahl</value>
   </data>
@@ -638,6 +644,24 @@
   </data>
   <data name="DuelConfiguration_DuelAreas_Caption" xml:space="preserve">
     <value>Duellbereiche</value>
+  </data>
+  <data name="DuelVariant_TypeCaption" xml:space="preserve">
+    <value>Duellvariante</value>
+  </data>
+  <data name="DuelVariant_TypeDescription" xml:space="preserve">
+    <value>Die Variante des Duellsystems, die festlegt, wo ein Duell stattfindet.</value>
+  </data>
+  <data name="DuelVariant_DuelArena_Caption" xml:space="preserve">
+    <value>Duellarena</value>
+  </data>
+  <data name="DuelVariant_DuelArena_Description" xml:space="preserve">
+    <value>Die Duellanten werden in einen freien Bereich der Duellarena teleportiert, wo ihnen andere Spieler zusehen können.</value>
+  </data>
+  <data name="DuelVariant_CurrentMap_Caption" xml:space="preserve">
+    <value>Aktuelle Karte</value>
+  </data>
+  <data name="DuelVariant_CurrentMap_Description" xml:space="preserve">
+    <value>Das Duell findet auf der Karte statt, auf der die Duellanten stehen, wie vor Season 4.</value>
   </data>
   <data name="EnterGate_TypeCaption" xml:space="preserve">
     <value>Eingangstor</value>
