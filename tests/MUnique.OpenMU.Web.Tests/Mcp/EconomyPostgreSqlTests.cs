@@ -18,11 +18,10 @@ using MUnique.OpenMU.Persistence.EntityFramework.Json;
 using MUnique.OpenMU.Persistence.EntityFramework.Search;
 using MUnique.OpenMU.Persistence.Search;
 using MUnique.OpenMU.PlugIns;
+using MUnique.OpenMU.Tests.PostgreSql;
 
 /// <summary>Verifies the queries of the economy reports with a real database and the test accounts.</summary>
-/// <remarks>Run alone with OPENMU_TEST_MCP_POSTGRES pointing to an empty disposable PostgreSQL database.</remarks>
 [TestFixture]
-[Explicit("Requires an empty disposable PostgreSQL database and a separate test process.")]
 [NonParallelizable]
 public sealed class EconomyPostgreSqlTests
 {
@@ -30,26 +29,15 @@ public sealed class EconomyPostgreSqlTests
 
     private static readonly Guid[] RareTypes = [ItemOptionTypes.Excellent.Id, ItemOptionTypes.AncientOption.Id, ItemOptionTypes.AncientBonus.Id, ItemOptionTypes.HarmonyOption.Id, ItemOptionTypes.SocketOption.Id];
 
-    private EconomyRepository _repository = null!;
+    private PostgreSqlTestDatabase? _database;
+    private EconomyRepository? _repository;
 
     /// <summary>Creates the data of the game with its test accounts.</summary>
     [OneTimeSetUp]
     public async Task CreateDataAsync()
     {
-        var connection = Environment.GetEnvironmentVariable("OPENMU_TEST_MCP_POSTGRES");
-        Assert.That(connection, Is.Not.Null.And.Not.Empty, "Set OPENMU_TEST_MCP_POSTGRES to an empty disposable database.");
         JsonConverterRegistry.RegisterConverter(new BinaryAsHexJsonConverter());
-        ConnectionConfigurator.Initialize(new PostgreSqlTestDatabaseSettings(connection!));
-        await using (var game = new EntityDataContext())
-        {
-            await game.Database.MigrateAsync().ConfigureAwait(false);
-        }
-
-        await using (var admin = new AdminPanelContext())
-        {
-            await admin.Database.MigrateAsync().ConfigureAwait(false);
-        }
-
+        this._database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
         var persistence = new PersistenceContextProvider(NullLoggerFactory.Instance, null);
         await new MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix.DataInitialization(persistence, NullLoggerFactory.Instance).CreateInitialDataAsync(1, true).ConfigureAwait(false);
         var users = new Mock<IAdminUserRepository>();
@@ -57,9 +45,16 @@ public sealed class EconomyPostgreSqlTests
         this._repository = new EconomyRepository(users.Object);
     }
 
-    /// <summary>Releases the repository.</summary>
+    /// <summary>Releases the repository and drops the database.</summary>
     [OneTimeTearDown]
-    public void TearDown() => this._repository.Dispose();
+    public async Task TearDownAsync()
+    {
+        this._repository?.Dispose();
+        if (this._database is { } database)
+        {
+            await database.DisposeAsync().ConfigureAwait(false);
+        }
+    }
 
     /// <summary>The money and items of the players are counted once, without the ones of bots.</summary>
     [Test]
@@ -80,17 +75,17 @@ public sealed class EconomyPostgreSqlTests
                 OR i."ItemStorageId" IN (SELECT "VaultId" FROM data."Account" WHERE "LoginName" <> 'test3'))
             """).ConfigureAwait(false);
 
-        var count = await this._repository.CountAsync([bless]).ConfigureAwait(false);
+        var count = await this._repository!.CountAsync([bless]).ConfigureAwait(false);
         Assert.That((count.InventoryZen, count.VaultZen), Is.EqualTo((4_000_000_000L, 7L)));
         Assert.That(count.Items.Sum(item => item.Items), Is.EqualTo(expected).And.Positive);
         Assert.That(count.Unreadable.WithoutDefinition, Is.Zero);
 
-        var page = await this._repository.FindItemsAsync(bless, 0, 0, 10000).ConfigureAwait(false);
+        var page = await this._repository!.FindItemsAsync(bless, 0, 0, 10000).ConfigureAwait(false);
         Assert.That(page.Total, Is.EqualTo(expected));
         Assert.That(page.Items.Any(item => item is { CharacterName: "test1Dk", LoginName: "test1", Place: ItemPlace.Inventory, Slot: 60 }), Is.True);
         Assert.That(page.Items.Any(item => item.LoginName == "test3"), Is.False);
-        Assert.That((await this._repository.FindItemsAsync(bless, 1, 0, 100).ConfigureAwait(false)).Total, Is.Zero);
-        Assert.That((await this._repository.FindItemsAsync(bless, 0, expected - 1, 100).ConfigureAwait(false)).Items, Has.Count.EqualTo(1));
+        Assert.That((await this._repository!.FindItemsAsync(bless, 1, 0, 100).ConfigureAwait(false)).Total, Is.Zero);
+        Assert.That((await this._repository!.FindItemsAsync(bless, 0, expected - 1, 100).ConfigureAwait(false)).Items, Has.Count.EqualTo(1));
     }
 
     /// <summary>What waits in the inbox of a character belongs to its account, and claimed entries have no storage anymore.</summary>
@@ -99,7 +94,7 @@ public sealed class EconomyPostgreSqlTests
     public async Task CountsInboxesAsync()
     {
         var bless = await QueryAsync<Guid>("""SELECT "Id" AS "Value" FROM config."ItemDefinition" WHERE "Group" = 14 AND "Number" = 13""").ConfigureAwait(false);
-        var before = await this._repository.CountAsync([bless]).ConfigureAwait(false);
+        var before = await this._repository!.CountAsync([bless]).ConfigureAwait(false);
         var storage = Guid.NewGuid();
         await ExecuteAsync($"""
             INSERT INTO data."ItemStorage" ("Id", "Money") VALUES ('{storage}', 50);
@@ -111,11 +106,11 @@ public sealed class EconomyPostgreSqlTests
         var item = await InsertItemAsync(bless, "test1Dk", 0).ConfigureAwait(false);
         await ExecuteAsync($"""UPDATE data."Item" SET "ItemStorageId" = '{storage}' WHERE "Id" = '{item}'""").ConfigureAwait(false);
 
-        var count = await this._repository.CountAsync([bless]).ConfigureAwait(false);
+        var count = await this._repository!.CountAsync([bless]).ConfigureAwait(false);
         Assert.That((count.InventoryZen, count.VaultZen), Is.EqualTo((before.InventoryZen + 50, before.VaultZen)));
         Assert.That(count.Items.Sum(i => i.Items), Is.EqualTo(before.Items.Sum(i => i.Items) + 1));
         Assert.That(count.Unreadable, Is.EqualTo(before.Unreadable));
-        var page = await this._repository.FindItemsAsync(bless, 0, 0, 10000).ConfigureAwait(false);
+        var page = await this._repository!.FindItemsAsync(bless, 0, 0, 10000).ConfigureAwait(false);
         Assert.That(page.Items.Count(i => i is { Place: ItemPlace.Inbox, CharacterName: "test1Dk", LoginName: "test1" }), Is.EqualTo(1));
     }
 
@@ -124,7 +119,7 @@ public sealed class EconomyPostgreSqlTests
     [Order(2)]
     public async Task FindsCopiesOfRareItemsAsync()
     {
-        var before = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
+        var before = await this._repository!.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
         var definition = await QueryAsync<Guid>("""SELECT "Id" AS "Value" FROM config."ItemDefinition" WHERE "Group" = 0 AND "Number" = 3""").ConfigureAwait(false);
         var options = $"""
             SELECT o."Id" FROM config."IncreasableItemOption" o WHERE o."OptionTypeId" = '{ItemOptionTypes.Excellent.Id}' ORDER BY o."Id"
@@ -138,23 +133,23 @@ public sealed class EconomyPostgreSqlTests
         }
 
         await AddOptionsAsync(other, $"{options} OFFSET 1 LIMIT 3").ConfigureAwait(false);
-        var scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
+        var scan = await this._repository!.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
         Assert.That(scan.IdenticalTotal, Is.EqualTo(before.IdenticalTotal + 1));
         var group = scan.Identical.Single(items => items.Items.Any(item => item.Id == original));
         Assert.That(group.Items.Select(item => (item.Id, item.CharacterName, item.Level)), Is.EqualTo(new[] { (original, "test1Dk", (byte)0), (copy, "test2Dk", (byte)5) }));
         Assert.That(group.Items[0].Options, Has.Count.EqualTo(3));
-        Assert.That((await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 4, 0, 100).ConfigureAwait(false)).Identical.SelectMany(items => items.Items).Any(item => item.Id == original), Is.False);
+        Assert.That((await this._repository!.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 4, 0, 100).ConfigureAwait(false)).Identical.SelectMany(items => items.Items).Any(item => item.Id == original), Is.False);
 
         // A copy is found as well when both belong to the same character.
         await ExecuteAsync($"""UPDATE data."Item" SET "ItemStorageId" = {string.Format(InventoryOf, "test1Dk")}, "ItemSlot" = 63 WHERE "Id" = '{copy}'""").ConfigureAwait(false);
-        var sameOwner = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
+        var sameOwner = await this._repository!.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
         Assert.That(sameOwner.Identical.Single(items => items.Items.Any(item => item.Id == original)).Items.Select(item => item.CharacterName), Is.EqualTo(new[] { "test1Dk", "test1Dk" }));
 
         // Each group is on one page, and the total is known after the last one, too.
         var pages = new List<DuplicateScan>();
         for (var offset = 0; offset <= scan.IdenticalTotal; offset++)
         {
-            pages.Add(await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, offset, 1).ConfigureAwait(false));
+            pages.Add(await this._repository!.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, offset, 1).ConfigureAwait(false));
         }
 
         Assert.That(pages.Select(page => page.IdenticalTotal), Is.All.EqualTo(scan.IdenticalTotal));
@@ -163,7 +158,7 @@ public sealed class EconomyPostgreSqlTests
 
         // An option which doesn't exist anymore makes the item unreadable instead of equal to others.
         await ExecuteAsync($"""INSERT INTO data."ItemOptionLink" ("Id", "ItemId", "Level", "Index") VALUES (gen_random_uuid(), '{copy}', 0, 0)""").ConfigureAwait(false);
-        scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
+        scan = await this._repository!.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 100).ConfigureAwait(false);
         Assert.That(scan.IdenticalTotal, Is.EqualTo(before.IdenticalTotal));
         Assert.That(scan.Unreadable.WithIncompleteOptions, Is.EqualTo(before.Unreadable.WithIncompleteOptions + 1));
     }
@@ -175,9 +170,9 @@ public sealed class EconomyPostgreSqlTests
     {
         var definition = await QueryAsync<Guid>("""SELECT "Id" AS "Value" FROM config."ItemDefinition" WHERE "Group" = 0 AND "Number" = 3""").ConfigureAwait(false);
         var item = await InsertItemAsync(definition, "test1Dk", 62).ConfigureAwait(false);
-        Assert.That((await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 1).ConfigureAwait(false)).InSeveralPlaces, Is.Empty);
+        Assert.That((await this._repository!.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 1).ConfigureAwait(false)).InSeveralPlaces, Is.Empty);
         await ExecuteAsync($"""INSERT INTO data."WaitingItem" ("Id", "ItemId", "CharacterId", "Reason", "AddedAt") SELECT gen_random_uuid(), '{item}', "Id", 0, now() FROM data."Character" WHERE "Name" = 'test2Dk'""").ConfigureAwait(false);
-        var scan = await this._repository.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 1).ConfigureAwait(false);
+        var scan = await this._repository!.FindDuplicatesAsync(RareTypes, ItemOptionTypes.SocketOption.Id, 3, 0, 1).ConfigureAwait(false);
         Assert.That(scan.InSeveralPlaces.Select(place => (place.Id, place.CharacterName, place.Place)), Is.EqualTo(new[] { (item, "test1Dk", ItemPlace.Inventory), (item, "test2Dk", ItemPlace.Waiting) }));
         Assert.That(scan.InSeveralPlacesTotal, Is.EqualTo(1));
     }
@@ -223,12 +218,12 @@ public sealed class EconomyPostgreSqlTests
         var date = new DateOnly(2026, 5, 20);
         foreach (var zen in new[] { 1L, 3_000_000_000L })
         {
-            await this._repository.SaveSampleAsync(new EconomySample { Date = date, CountedAt = DateTime.UtcNow, InventoryZen = zen, JewelsJson = """{"14-13":5}""" }).ConfigureAwait(false);
+            await this._repository!.SaveSampleAsync(new EconomySample { Date = date, CountedAt = DateTime.UtcNow, InventoryZen = zen, JewelsJson = """{"14-13":5}""" }).ConfigureAwait(false);
         }
 
-        var samples = await this._repository.GetSamplesAsync(date).ConfigureAwait(false);
+        var samples = await this._repository!.GetSamplesAsync(date).ConfigureAwait(false);
         Assert.That(samples.Select(sample => (sample.Date, sample.InventoryZen, sample.JewelsJson)), Is.EqualTo(new[] { (date, 3_000_000_000L, """{"14-13":5}""") }));
-        Assert.That(await this._repository.GetSamplesAsync(date.AddDays(1)).ConfigureAwait(false), Is.Empty);
+        Assert.That(await this._repository!.GetSamplesAsync(date.AddDays(1)).ConfigureAwait(false), Is.Empty);
     }
 
     private static async Task<Guid> InsertItemAsync(Guid definition, string character, int slot, int level = 0)

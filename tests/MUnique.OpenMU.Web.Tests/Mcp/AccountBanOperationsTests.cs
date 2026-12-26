@@ -6,9 +6,6 @@ namespace MUnique.OpenMU.Web.Tests.Mcp;
 
 using System.Text.Json.Nodes;
 using System.Threading;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
@@ -19,6 +16,7 @@ using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.InMemory;
+using MUnique.OpenMU.Tests.PostgreSql;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
 using Account = MUnique.OpenMU.DataModel.Entities.Account;
 using Character = MUnique.OpenMU.DataModel.Entities.Character;
@@ -165,17 +163,10 @@ public sealed class AccountBanOperationsTests
         => await this.VerifyOrderAsync().ConfigureAwait(false);
 
     /// <summary>The real persistence returns the banned accounts in the same order.</summary>
-    /// <remarks>Run alone with OPENMU_TEST_MCP_POSTGRES pointing to an empty disposable PostgreSQL database.</remarks>
     [Test]
-    [Explicit("Requires an empty disposable PostgreSQL database and a separate test process.")]
     public async Task PostgreSqlBannedAccountsAreOrderedAsync()
     {
-        ConnectionConfigurator.Initialize(new PostgreSqlTestDatabaseSettings(Environment.GetEnvironmentVariable("OPENMU_TEST_MCP_POSTGRES")!));
-        await using (var schema = new EntityDataContext())
-        {
-            await schema.GetService<IRelationalDatabaseCreator>().CreateTablesAsync().ConfigureAwait(false);
-        }
-
+        await using var testDatabase = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
         this._persistence = new PersistenceContextProvider(NullLoggerFactory.Instance, null);
         using (var setup = this._persistence.CreateNewContext())
         {

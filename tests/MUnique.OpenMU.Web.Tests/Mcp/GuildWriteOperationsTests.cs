@@ -6,9 +6,6 @@ namespace MUnique.OpenMU.Web.Tests.Mcp;
 
 using System.Text.Json.Nodes;
 using System.Threading;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.AttributeSystem;
@@ -21,6 +18,7 @@ using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.InMemory;
 using MUnique.OpenMU.PlugIns;
+using MUnique.OpenMU.Tests.PostgreSql;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
 using MUnique.OpenMU.Web.AdminPanel.Operations.Guilds;
 using Account = MUnique.OpenMU.DataModel.Entities.Account;
@@ -31,17 +29,15 @@ using Guild = MUnique.OpenMU.DataModel.Entities.Guild;
 /// Verifies the changes of guilds with the real guild server. The guild server keeps loaded guilds in memory, so each
 /// change is checked in the database and in the memory of the guild server.
 /// </summary>
-/// <remarks>
-/// Run the PostgreSQL variant alone with OPENMU_TEST_MCP_POSTGRES pointing to an empty disposable PostgreSQL database.
-/// </remarks>
 [TestFixture(false)]
-[TestFixture(true, Explicit = true, Reason = "Requires an empty disposable PostgreSQL database and a separate test process.")]
+[TestFixture(true)]
 [NonParallelizable]
 public sealed class GuildWriteOperationsTests(bool usePostgreSql)
 {
     private const byte ServerId = 1;
     private readonly Dictionary<string, Guid> _characterIds = [];
     private readonly Dictionary<string, LivePlayerInfo> _livePlayers = [];
+    private PostgreSqlTestDatabase? _database;
     private IPersistenceContextProvider _persistence = null!;
     private GameConfiguration _configuration = null!;
     private MUnique.OpenMU.LoginServer.LoginServer _login = null!;
@@ -58,9 +54,7 @@ public sealed class GuildWriteOperationsTests(bool usePostgreSql)
         this._persistence = new InMemoryPersistenceContextProvider();
         if (usePostgreSql)
         {
-            ConnectionConfigurator.Initialize(new PostgreSqlTestDatabaseSettings(Environment.GetEnvironmentVariable("OPENMU_TEST_MCP_POSTGRES")!));
-            await using var schema = new EntityDataContext();
-            await schema.GetService<IRelationalDatabaseCreator>().CreateTablesAsync().ConfigureAwait(false);
+            this._database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
             this._persistence = new PersistenceContextProvider(NullLoggerFactory.Instance, null);
         }
 
@@ -81,6 +75,16 @@ public sealed class GuildWriteOperationsTests(bool usePostgreSql)
 
         using var context = this._persistence.CreateNewContext();
         this._configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+    }
+
+    /// <summary>Drops the database, if there is one.</summary>
+    [OneTimeTearDown]
+    public async Task DropDatabaseAsync()
+    {
+        if (this._database is { } database)
+        {
+            await database.DisposeAsync().ConfigureAwait(false);
+        }
     }
 
     /// <summary>Creates a guild server without loaded guilds.</summary>

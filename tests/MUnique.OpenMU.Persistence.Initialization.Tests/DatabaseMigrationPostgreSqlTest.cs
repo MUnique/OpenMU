@@ -4,69 +4,39 @@
 
 namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 
-using System.Threading;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
+using MUnique.OpenMU.Tests.PostgreSql;
 using Npgsql;
 
 /// <summary>
 /// Tests the migrations with a PostgreSQL database: all of them apply to an empty database, and they create the
 /// database roles with the expected privileges.
-/// Set <c>OPENMU_TEST_POSTGRES</c> to the connection string of a disposable PostgreSQL server, with a user which
-/// may create databases and roles, to run it. It creates a database with a unique name and drops it afterwards.
-/// The migrations also create the login roles <c>account</c>, <c>config</c>, <c>guild</c> and <c>friend</c> with their
-/// default passwords. They stay on the server, because roles don't belong to a database and others could use them.
+/// See <see cref="PostgreSqlTestDatabase"/> for how to run it.
 /// </summary>
 [TestFixture]
 [NonParallelizable]
 internal class DatabaseMigrationPostgreSqlTest
 {
-    private readonly string _databaseName = "openmu_migration_" + Guid.NewGuid().ToString("N");
-    private TestDatabaseSettingProvider _settingProvider = null!;
-    private IDisposable? _connectionSettings;
-    private PersistenceContextProvider _contextProvider = null!;
+    private PostgreSqlTestDatabase? _database;
 
     /// <summary>
-    /// Creates the database with all migrations, in the order of a new installation: the admin panel comes first.
+    /// Creates the database with all migrations.
     /// </summary>
     [OneTimeSetUp]
-    public async Task CreateDatabaseAsync()
-    {
-        var connectionString = Environment.GetEnvironmentVariable("OPENMU_TEST_POSTGRES");
-        if (string.IsNullOrEmpty(connectionString))
-        {
-            // Without this check, nobody would notice that the CI doesn't run any PostgreSQL test anymore.
-            Assert.That(Environment.GetEnvironmentVariable("CI"), Is.Null.Or.Empty, "The CI has to set OPENMU_TEST_POSTGRES.");
-            Assert.Ignore("Set OPENMU_TEST_POSTGRES to run the PostgreSQL tests of the migrations.");
-        }
-
-        this._settingProvider = new TestDatabaseSettingProvider(connectionString, this._databaseName);
-        this._connectionSettings = ConnectionConfigurator.UseTemporarily(this._settingProvider);
-        this._contextProvider = new PersistenceContextProvider(new NullLoggerFactory(), null);
-        await this.MigrateAsync().ConfigureAwait(false);
-    }
+    public async Task CreateDatabaseAsync() => this._database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
 
     /// <summary>
-    /// Drops the database and brings back the previous connection settings.
+    /// Drops the database.
     /// </summary>
     [OneTimeTearDown]
     public async Task DropDatabaseAsync()
     {
-        if (this._connectionSettings is null)
+        if (this._database is { } database)
         {
-            return;
-        }
-
-        try
-        {
-            await using var context = new EntityDataContext();
-            await context.Database.EnsureDeletedAsync().ConfigureAwait(false);
-        }
-        finally
-        {
-            this._connectionSettings.Dispose();
+            await database.DisposeAsync().ConfigureAwait(false);
         }
     }
 
@@ -81,7 +51,7 @@ internal class DatabaseMigrationPostgreSqlTest
 
         Assert.That(await gameContext.Database.GetAppliedMigrationsAsync().ConfigureAwait(false), Is.EqualTo(gameContext.Database.GetMigrations()).And.Not.Empty);
         Assert.That(await adminContext.Database.GetAppliedMigrationsAsync().ConfigureAwait(false), Is.EqualTo(adminContext.Database.GetMigrations()).And.Not.Empty);
-        Assert.That(await this._contextProvider.IsDatabaseUpToDateAsync().ConfigureAwait(false), Is.True);
+        Assert.That(await new PersistenceContextProvider(new NullLoggerFactory(), null).IsDatabaseUpToDateAsync().ConfigureAwait(false), Is.True);
     }
 
     /// <summary>
@@ -93,7 +63,7 @@ internal class DatabaseMigrationPostgreSqlTest
         var expected = await GetColumnsAsync().ConfigureAwait(false);
         Assert.That(expected, Is.Not.Empty);
 
-        await this.MigrateAsync().ConfigureAwait(false);
+        await this._database!.MigrateAsync().ConfigureAwait(false);
 
         Assert.That(await GetColumnsAsync().ConfigureAwait(false), Is.EqualTo(expected));
     }
@@ -152,7 +122,7 @@ internal class DatabaseMigrationPostgreSqlTest
     /// </summary>
     private async Task<string> GetPrivilegesAsync(Type contextType, string table)
     {
-        await using var connection = new NpgsqlConnection(this._settingProvider.GetConnectionSetting(contextType).ConnectionString);
+        await using var connection = new NpgsqlConnection(this._database!.Settings.GetConnectionSetting(contextType).ConnectionString);
         await connection.OpenAsync().ConfigureAwait(false);
         await using var command = new NpgsqlCommand(
             """
@@ -171,53 +141,5 @@ internal class DatabaseMigrationPostgreSqlTest
         // to_regclass can't be used to find it, because it fails for a role which may not use the schema.
         Assert.That(privileges, Is.Not.Null, $"The table {table} doesn't exist.");
         return (string)privileges!;
-    }
-
-    private async Task MigrateAsync()
-    {
-        await using (var adminContext = new AdminPanelContext())
-        {
-            await adminContext.Database.MigrateAsync().ConfigureAwait(false);
-        }
-
-        await this._contextProvider.ApplyAllPendingUpdatesAsync().ConfigureAwait(false);
-    }
-
-    /// <summary>
-    /// Provides the shipped connection settings, so that every context uses its own role, for a database on the test server.
-    /// </summary>
-    private sealed class TestDatabaseSettingProvider(string serverConnectionString, string databaseName) : IDatabaseConnectionSettingProvider
-    {
-        private readonly ConfigFileDatabaseConnectionStringProvider _shippedSettings = new();
-        private readonly NpgsqlConnectionStringBuilder _server = new(serverConnectionString);
-
-        public Task? Initialization => null;
-
-        public Task InitializeAsync(CancellationToken cancellationToken)
-            => cancellationToken.IsCancellationRequested ? Task.FromCanceled(cancellationToken) : Task.CompletedTask;
-
-        public ConnectionSetting GetConnectionSetting<TContextType>()
-            where TContextType : DbContext
-            => this.GetConnectionSetting(typeof(TContextType));
-
-        public ConnectionSetting GetConnectionSetting(Type contextType)
-        {
-            var adminUser = this.GetShippedSetting(typeof(EntityDataContext)).Username;
-            var shipped = this.GetShippedSetting(contextType);
-            var (user, password) = shipped.Username == adminUser
-                ? (this._server.Username, this._server.Password)
-                : (shipped.Username, shipped.Password);
-
-            // The migrations read the role names from 'User Id=...;' and their passwords from 'Password=...;'.
-            return new ConnectionSetting
-            {
-                ContextTypeName = contextType.FullName,
-                ConnectionString = $"Server={this._server.Host};Port={this._server.Port};User Id={user};Password={password};Database={databaseName};Command Timeout=120;",
-                DatabaseEngine = DatabaseEngine.Npgsql,
-            };
-        }
-
-        private NpgsqlConnectionStringBuilder GetShippedSetting(Type contextType)
-            => new(this._shippedSettings.GetConnectionSetting(contextType).ConnectionString);
     }
 }
