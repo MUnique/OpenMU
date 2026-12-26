@@ -1,0 +1,65 @@
+@using MUnique.OpenMU.DataModel
+@using MUnique.OpenMU.Persistence
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<div class="card mb-3 item-price-preview">
+    <h5 class="card-header">@Resources.PricePreview</h5>
+    <div class="card-body">
+        <div class="alert alert-info" role="note">@Resources.PriceClientNote</div>
+        @if (this.SelectedItem is not { } selectedItem)
+        {
+            <p class="text-muted mb-0">@Resources.PricePreviewNoItems</p>
+        }
+        else
+        {
+            var hasQuantity = ItemPricePreviewCalculation.HasQuantity(selectedItem);
+            var rows = ItemPricePreviewCalculation.Calculate(selectedItem, this.Quantity);
+            <p class="text-muted small">@Resources.PricePreviewDescription</p>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="price-preview-item">@Resources.Item</label>
+                    <select id="price-preview-item" class="form-select" value="@selectedItem.GetId()" @onchange="this.OnItemSelected">
+                        @foreach (var item in this._items)
+                        {
+                            <option value="@item.GetId()">@item.GetName()</option>
+                        }
+                    </select>
+                </div>
+                @if (hasQuantity)
+                {
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label" for="price-preview-quantity">@Resources.PricePreviewQuantity</label>
+                        <input id="price-preview-quantity" type="number" class="form-control" min="1" max="@selectedItem.Durability" value="@this.Quantity" @onchange="this.OnQuantityChanged" />
+                    </div>
+                }
+            </div>
+            @if (rows.Any(row => row.BuyingPrice is null))
+            {
+                <div class="alert alert-warning" role="alert">@Resources.PricePreviewError</div>
+            }
+            <div class="table-responsive">
+                <table class="table table-striped table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>@Resources.Level</th>
+                            <th class="text-end">@Resources.PriceCharged</th>
+                            <th class="text-end">@Resources.PricePaid</th>
+                            <th class="ps-4">@Resources.PriceSource</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in rows)
+                        {
+                            <tr>
+                                <td>+@row.Level</td>
+                                <td class="text-end">@(row.IsPurchaseRefused ? Resources.PricePurchaseRefused : Format(row.BuyingPrice))</td>
+                                <td class="text-end">@Format(row.SellingPrice)</td>
+                                <td class="ps-4">@GetSourceCaption(row.Source)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -14,16 +14,27 @@ items, the option chances and a few general settings. This page brings all of
 them together, so you don't have to walk through the
 [generic edit pages](game-configuration.md#the-generic-edit-pages).
 
+![The item drops page](/img/admin-panel/item-drops.png)
+
 Each part of the page is a section which can be expanded and collapsed. The
 search box at the top filters all sections at once — by the name of a map,
 monster, item or drop group. **Save changes** and **Discard changes** are at the
 top and at the bottom of the page; if you try to leave the page with unsaved
 changes, you are asked to confirm.
 
+When you save changed drop groups, you first see everything they affect: the
+monsters, maps, boxes, quests and events which use them. Many groups are shared
+by several maps, so a change for one map can affect monsters on others, too. The
+details of a group (▾) show the same.
+
+![What the changes affect](/img/admin-panel/drop-change-review.png)
+
 :::warning[Changes need a reload]
 Like all configuration data, the drops are loaded when a game server starts.
-After saving, use **Reload configuration and restart all game servers** on the
-[Servers page](servers.md).
+After saving, use **Reload drop rules** of a game server on the
+[Servers page](servers.md#maintaining-a-single-game-server). Nobody is
+disconnected by that. The *drop money* and *item drop duration* settings need
+**Reload configuration** instead.
 :::
 
 ## How drops are determined
@@ -106,6 +117,7 @@ Each group is one row, where you can edit:
 | Type | What drops: `Money`, `RandomItem`, `Excellent`, `Ancient`, `SocketItem`, `Jewel`, or `None` for one of the possible items |
 | Chance (%) | The chance of the group to be selected in a roll, from 0 to 100 % |
 | Item level | The level of the dropped item. When empty, random items get a level which fits to the monster level, and the possible items drop at +0. |
+| Max. item level | When it's higher than the item level, the level of the dropped item is random between both. Quests and events only use the item level. |
 | Min./Max. monster level | The level range of monsters this group applies to. Empty means no limit. |
 
 The possible items are listed in a second row below each group. The ▾ button
@@ -132,7 +144,8 @@ A group which isn't assigned to any map doesn't drop anywhere; such a group is
 marked with **Not assigned to any map** in the list. **Add drop item group**
 creates a new one and assigns it to all maps, so that it takes effect right away;
 remove the maps it shouldn't apply to in its details. The 🗑 button deletes a
-group.
+group. **Delete unused groups** deletes all groups which no map, monster, quest,
+event, plugin or character uses.
 
 ### Monster drops
 
@@ -162,6 +175,7 @@ map drop groups, a group has:
 
 | Field | Meaning |
 |---|---|
+| Real chance | The chance of the group per opened box. It's lower than the configured one, if the chances of all groups for the same source item level add up to more than 100 %. |
 | Source item level | The level of the box this group applies to, e.g. *Box of Kundun +3* |
 | Min./Max. item level | The level range of the dropped item |
 | Money amount | The amount of money, for groups of type `Money` |
@@ -208,3 +222,30 @@ option and the excellent options:
 | Adds randomly | Whether the option is added randomly to dropped items at all. Excellent options are only added to excellent items. |
 | Add chance (%) | The chance that the option is added |
 | Maximum options per item | For options with several possibilities, like the excellent options: how many of them an item can get at most |
+
+## Item sources
+
+**Navigation:** *Configuration → Item sources* — route `/item-sources`
+
+Answers two questions:
+
+* **By item:** where does an item come from? The page lists the monsters which
+  drop it, the boxes which contain it, merchants, the cash shop, crafting
+  recipes, ancient sets, quests and events. Each entry has a link to the page
+  where you edit it.
+* **By source:** what does a monster on a map, a box, a merchant or an event
+  provide? For a monster, you also see the real chance of each drop group.
+
+![The sources of an item](/img/admin-panel/item-sources.png)
+
+The **real chance** is the chance that at least one of the item drops per kill,
+opened box or given reward. It follows the [rules above](#how-drops-are-determined):
+it considers how many rolls a monster has, which groups use them up, and how many
+items a group selects from. A chance which isn't certain is never shown as 100 %.
+
+:::note[What isn't included]
+The chances are the ones of the saved configuration. Drops which depend on the
+player are not included: the drops of active quests, drop groups of a character,
+and bonuses on the item drop rate. Monsters which don't spawn on a map by
+themselves, e.g. the ones of an invasion, are only listed with their own groups.
+:::

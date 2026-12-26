@@ -32,11 +32,11 @@ with different rates: open the game server on the
 
 ## Ban a player
 
-1. If the player is online: disconnect them on the
-   [Online accounts](online-accounts.md) page — or use **Temporarily ban** on the
-   [live map](live-map.md), which does both at once.
-2. Open the account on the [Accounts page](accounts.md) with **Edit**.
-3. Set the **state** to `Banned` or `TemporarilyBanned` and save.
+1. Open the account on the [Accounts page](accounts.md) with **Edit** and select
+   **Ban**.
+2. Choose the duration, enter the reason and confirm. A player who is online
+   gets disconnected first. See
+   [Banning a player](accounts.md#banning-a-player).
 
 ## Make somebody a game master
 

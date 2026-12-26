@@ -67,7 +67,8 @@ public class GuildActionTest : GuildTestBase
                 {
                     this._guildMasterPlayer.GuildStatus = status;
                 }
-            });
+            })
+            .ReturnsAsync(true);
     }
 
     /// <summary>

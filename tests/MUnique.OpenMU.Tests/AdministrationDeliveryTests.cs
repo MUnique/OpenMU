@@ -58,6 +58,29 @@ public sealed class AdministrationDeliveryTests
         Assert.That(calls, Is.EqualTo(1));
     }
 
+    /// <summary>When too many requests are remembered, a new one is refused before anything is changed.</summary>
+    [Test]
+    public async Task FullCacheRefusesNewDeliveriesAsync()
+    {
+        var deliveries = new AdministrationDeliveries();
+        var calls = 0;
+        ValueTask<GameServerAdminResult> ExecuteAsync()
+        {
+            calls++;
+            return new(GameServerAdminResult.Success);
+        }
+
+        var results = new List<GameServerAdminResult>();
+        for (var i = 0; i <= AdministrationDeliveries.Capacity; i++)
+        {
+            results.Add(await deliveries.RunAsync("GiveItemAsync", new GameServerAdministrationRequest { RequestId = Guid.NewGuid() }, ExecuteAsync).ConfigureAwait(false));
+        }
+
+        Assert.That(calls, Is.EqualTo(AdministrationDeliveries.Capacity));
+        Assert.That(results.Count(result => !result.Succeeded), Is.EqualTo(1));
+        Assert.That(results[^1].Error, Does.Contain("nothing was changed"));
+    }
+
     /// <summary>The controller refuses a request addressed to a different server.</summary>
     [Test]
     public void ControllerRejectsWrongOwner()
@@ -87,5 +110,26 @@ public sealed class AdministrationDeliveryTests
         dapr.Verify(c => c.CreateInvokeMethodRequest(HttpMethod.Post, "game-server-4", "administration/SetLevelAsync", It.IsAny<IReadOnlyCollection<KeyValuePair<string, string>>>(),
             It.Is<GameServerAdministrationRequest>(r => r.ServerId == 4 && r.CharacterName == "Hero" && r.CharacterId == id && r.Level == 100 && r.RequestId != Guid.Empty)), Times.Once);
         dapr.Verify(c => c.InvokeMethodAsync<GameServerAdminResult>(request, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    /// <summary>
+    /// The process would start a stopped game server again, so its configuration isn't reloaded.
+    /// </summary>
+    [Test]
+    public async Task StoppedServerIsNotReloadedAsync()
+    {
+        var instanceId = Guid.NewGuid();
+        var server = new Mock<IGameServer>();
+        server.SetupGet(s => s.Id).Returns(4);
+        server.As<IGameServerAdministration>();
+        server.As<IGameServerLifecycle>().Setup(s => s.GetLifecycleStateAsync(It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new GameServerLifecycleState(instanceId, ServerState.Stopped, false, 0, 0));
+        var lifetime = new Mock<Microsoft.Extensions.Hosting.IHostApplicationLifetime>();
+        var controller = new GameServerAdministrationController(server.Object, new AdministrationDeliveries());
+
+        var result = await controller.ReloadConfigurationAsync(new() { RequestId = Guid.NewGuid(), ServerId = 4, InstanceId = instanceId }, lifetime.Object).ConfigureAwait(false);
+
+        Assert.That(result.Succeeded, Is.False);
+        lifetime.Verify(l => l.StopApplication(), Times.Never);
     }
 }

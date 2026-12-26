@@ -122,6 +122,12 @@ public class RefineStoneCrafting : SimpleItemCraftingHandler
     public static byte HigherRefineStoneReference { get; } = 0x22;
 
     /// <inheritdoc />
+    /// <remarks>
+    /// It wasn't written for more than one run, so it runs once.
+    /// </remarks>
+    protected override bool ChecksOnlyItsSettings => false;
+
+    /// <inheritdoc />
     protected override bool RequiredItemMatches(Item item, ItemCraftingRequiredItem requiredItem)
     {
         // An excellent item belongs to the higher refine stone. The required items are not ordered, so without

@@ -19,7 +19,7 @@ public abstract class FixTransformationRingRulesUpdatePlugInBase : UpdatePlugInB
     public override string Description => PlugInResources.FixTransformationRingRulesUpdatePlugIn_Description;
 
     /// <inheritdoc />
-    public override bool IsMandatory => true;
+    public override bool IsMandatory => false;
 
     /// <inheritdoc />
     public override DateTime CreatedAt => new(2026, 10, 15, 0, 0, 0, DateTimeKind.Utc);

@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.AdminPanel.Host;
 
+using System.Threading;
 using MUnique.OpenMU.Dapr.Common;
 using MUnique.OpenMU.Interfaces;
 
@@ -39,6 +40,15 @@ public class DockerGameServerInstanceManager : IGameServerInstanceManager
     {
         // TODO: Implement this... by starting a new docker container
     }
+
+    /// <inheritdoc />
+    /// <remarks>
+    /// Each game server is an own process, so it reloads its configuration by ending it. It's started again by the restart policy of its container.
+    /// </remarks>
+    public async ValueTask<GameServerAdminResult> ReloadGameServerAsync(byte serverId, Guid instanceId, bool disconnectPlayers, CancellationToken cancellationToken)
+        => this._serverProvider.Servers.OfType<GameServerClient>().FirstOrDefault(server => server.Id == serverId) is { } gameServer
+            ? await gameServer.ReloadConfigurationAsync(instanceId, disconnectPlayers, cancellationToken).ConfigureAwait(false)
+            : new GameServerAdminResult(false, "The game server doesn't exist.");
 
     /// <inheritdoc />
     public async ValueTask RemoveGameServerAsync(byte serverId)

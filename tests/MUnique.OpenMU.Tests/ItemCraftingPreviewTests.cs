@@ -42,7 +42,7 @@ public class ItemCraftingPreviewTests
         await new MoveItemAction().MoveItemAsync(player, ingredient.ItemSlot, Storages.Inventory, 0, Storages.ChaosMachine).ConfigureAwait(false);
 
         Mock.Get(player.ViewPlugIns.GetPlugIn<IShowItemCraftingPreviewPlugIn>()!)
-            .Verify(p => p.ShowCraftingPreviewAsync(crafting, SuccessRate, Price), Times.Once);
+            .Verify(p => p.ShowCraftingPreviewAsync(crafting, SuccessRate, Price, 1), Times.Once);
     }
 
     /// <summary>
@@ -59,7 +59,7 @@ public class ItemCraftingPreviewTests
         await moveAction.MoveItemAsync(player, 0, Storages.ChaosMachine, inventorySlot, Storages.Inventory).ConfigureAwait(false);
 
         Mock.Get(player.ViewPlugIns.GetPlugIn<IShowItemCraftingPreviewPlugIn>()!)
-            .Verify(p => p.ShowCraftingPreviewAsync(null, 0, 0), Times.Once);
+            .Verify(p => p.ShowCraftingPreviewAsync(null, 0, 0, 0), Times.Once);
     }
 
     /// <summary>
@@ -74,7 +74,7 @@ public class ItemCraftingPreviewTests
         await new MoveItemAction().MoveItemAsync(player, ingredient.ItemSlot, Storages.Inventory, 0, Storages.ChaosMachine).ConfigureAwait(false);
 
         Mock.Get(player.ViewPlugIns.GetPlugIn<IShowItemCraftingPreviewPlugIn>()!)
-            .Verify(p => p.ShowCraftingPreviewAsync(crafting, (byte)(SuccessRate + 5), Price), Times.Once);
+            .Verify(p => p.ShowCraftingPreviewAsync(crafting, (byte)(SuccessRate + 5), Price, 1), Times.Once);
     }
 
     /// <summary>
@@ -89,7 +89,7 @@ public class ItemCraftingPreviewTests
         await new MoveItemAction().MoveItemAsync(player, ingredient.ItemSlot, Storages.Inventory, 0, Storages.ChaosMachine).ConfigureAwait(false);
 
         Mock.Get(player.ViewPlugIns.GetPlugIn<IShowItemCraftingPreviewPlugIn>()!)
-            .Verify(p => p.ShowCraftingPreviewAsync(crafting, SuccessRate, Price), Times.Once);
+            .Verify(p => p.ShowCraftingPreviewAsync(crafting, SuccessRate, Price, 1), Times.Once);
     }
 
     /// <summary>
@@ -104,7 +104,7 @@ public class ItemCraftingPreviewTests
         await new MoveItemAction().MoveItemAsync(player, ingredient.ItemSlot, Storages.Inventory, 0, Storages.ChaosMachine).ConfigureAwait(false);
 
         Mock.Get(player.ViewPlugIns.GetPlugIn<IShowItemCraftingPreviewPlugIn>()!)
-            .Verify(p => p.ShowCraftingPreviewAsync(crafting, 0, 0), Times.Once);
+            .Verify(p => p.ShowCraftingPreviewAsync(crafting, 0, 0, 1), Times.Once);
     }
 
     /// <summary>
@@ -121,7 +121,7 @@ public class ItemCraftingPreviewTests
         await moveAction.MoveItemAsync(player, 0, Storages.ChaosMachine, inventorySlot, Storages.Inventory).ConfigureAwait(false);
 
         Mock.Get(player.ViewPlugIns.GetPlugIn<IShowItemCraftingPreviewPlugIn>()!)
-            .Verify(p => p.ShowCraftingPreviewAsync(null, 0, 0), Times.Once);
+            .Verify(p => p.ShowCraftingPreviewAsync(null, 0, 0, 0), Times.Once);
     }
 
     private static NonPlayerCharacter CreateCraftingNpc(ItemCrafting crafting)

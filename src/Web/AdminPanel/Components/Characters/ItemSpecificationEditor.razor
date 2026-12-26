@@ -1,0 +1,155 @@
+@using MUnique.OpenMU.Interfaces
+@using MUnique.OpenMU.Web.AdminPanel.Operations.Characters
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-8">
+        <div class="row g-2 mb-3">
+            <div class="col-sm-4">
+                <label class="form-label" for="@this.Id-level">@Resources.Level</label>
+                <select id="@this.Id-level" class="form-select" value="@this.Value.Level" @onchange="@(args => this.SetAsync(this.Value with { Level = Parse(args) }))">
+                    @for (var level = 0; level <= this.Choices.MaximumLevel; level++)
+                    {
+                        <option value="@level">+@level</option>
+                    }
+                </select>
+            </div>
+            @if (this.Choices.Options.Count > 0 && !this.Choices.HasFixedOptions)
+            {
+                <div class="col-sm-8">
+                    <label class="form-label" for="@this.Id-option">@Resources.ItemOption</label>
+                    <select id="@this.Id-option" class="form-select" value="@this.Value.OptionLevel" @onchange="@(args => this.SetAsync(this.Value with { OptionLevel = Parse(args) }))">
+                        <option value="0">@Resources.NoOption</option>
+                        @foreach (var option in this.Choices.Options)
+                        {
+                            <option value="@option.Value">@option.Caption</option>
+                        }
+                    </select>
+                </div>
+            }
+        </div>
+        @if (this.Choices.HasSkill)
+        {
+            <div class="form-check form-check-inline">
+                <input id="@this.Id-skill" type="checkbox" class="form-check-input" checked="@this.Value.Skill" @onchange="@(args => this.SetAsync(this.Value with { Skill = args.Value is true }))" />
+                <label class="form-check-label" for="@this.Id-skill">@Resources.ItemSkill</label>
+            </div>
+        }
+        @if (this.Choices.HasLuck)
+        {
+            <div class="form-check form-check-inline">
+                <input id="@this.Id-luck" type="checkbox" class="form-check-input" checked="@this.Value.Luck" @onchange="@(args => this.SetAsync(this.Value with { Luck = args.Value is true }))" />
+                <label class="form-check-label" for="@this.Id-luck">@Resources.ItemLuck</label>
+            </div>
+        }
+        @if (this.Choices.HasFixedOptions)
+        {
+            <fieldset class="mt-3">
+                <legend class="fs-6 fw-bold">@Resources.ItemOption</legend>
+                @foreach (var option in this.Choices.Options)
+                {
+                    <div class="form-check">
+                        <input id="@this.Id-option-@option.Value" type="checkbox" class="form-check-input" checked="@((this.Value.OptionLevel & option.Value) != 0)" @onchange="@(_ => this.SetAsync(this.Value with { OptionLevel = (byte)(this.Value.OptionLevel ^ option.Value) }))" />
+                        <label class="form-check-label" for="@this.Id-option-@option.Value">@option.Caption</label>
+                    </div>
+                }
+            </fieldset>
+        }
+        @if (this.Choices.Excellent.Count > 0)
+        {
+            <fieldset class="mt-3">
+                <legend class="fs-6 fw-bold">@Resources.ExcellentOptions</legend>
+                @foreach (var option in this.Choices.Excellent)
+                {
+                    <div class="form-check">
+                        <input id="@this.Id-excellent-@option.Value" type="checkbox" class="form-check-input" checked="@((this.Value.ExcellentOptions & option.Value) != 0)" @onchange="@(_ => this.SetAsync(this.Value with { ExcellentOptions = (byte)(this.Value.ExcellentOptions ^ option.Value) }))" />
+                        <label class="form-check-label" for="@this.Id-excellent-@option.Value">@option.Caption</label>
+                    </div>
+                }
+            </fieldset>
+        }
+        @if (this.Choices.AncientSets.Count > 0)
+        {
+            <fieldset class="mt-3">
+                <legend class="fs-6 fw-bold">@Resources.AncientSet</legend>
+                <div class="row g-2">
+                    <div class="col-sm-8">
+                        <select id="@this.Id-ancient" class="form-select" aria-label="@Resources.AncientSet" value="@this.Value.AncientSet" @onchange="@(args => this.SetAsync(this.Value with { AncientSet = Parse(args) }))">
+                            <option value="0">@Resources.NoOption</option>
+                            @foreach (var set in this.Choices.AncientSets)
+                            {
+                                <option value="@set.Value">@set.Caption</option>
+                            }
+                        </select>
+                    </div>
+                    @if (this.Value.AncientSet != 0)
+                    {
+                        <div class="col-sm-4">
+                            <select id="@this.Id-ancient-bonus" class="form-select" aria-label="@Resources.AncientBonus" value="@this.Value.AncientBonusLevel" @onchange="@(args => this.SetAsync(this.Value with { AncientBonusLevel = Parse(args) }))">
+                                <option value="1">@string.Format(Resources.AncientBonusLevel, 1)</option>
+                                <option value="2">@string.Format(Resources.AncientBonusLevel, 2)</option>
+                            </select>
+                        </div>
+                    }
+                </div>
+            </fieldset>
+        }
+        @if (this.Choices.Harmony.Count > 0)
+        {
+            <fieldset class="mt-3">
+                <legend class="fs-6 fw-bold">@Resources.HarmonyOption</legend>
+                <select id="@this.Id-harmony" class="form-select" aria-label="@Resources.HarmonyOption" value="@this.HarmonyIndex" @onchange="@this.OnHarmonyChangedAsync">
+                    <option value="-1">@Resources.NoOption</option>
+                    @for (var i = 0; i < this.Choices.Harmony.Count; i++)
+                    {
+                        var option = this.Choices.Harmony[i];
+                        <option value="@i" disabled="@(option.RequiredItemLevel > this.Value.Level)">@option.Caption@(option.RequiredItemLevel > 0 ? $" (≥ +{option.RequiredItemLevel})" : null)</option>
+                    }
+                </select>
+            </fieldset>
+        }
+        @if (this.Choices.MaximumSockets > 0)
+        {
+            <fieldset class="mt-3">
+                <legend class="fs-6 fw-bold">@Resources.Sockets</legend>
+                @for (var i = 0; i < this.Choices.MaximumSockets; i++)
+                {
+                    var index = i;
+                    <div class="input-group input-group-sm mb-1">
+                        <label class="input-group-text" for="@this.Id-socket-@index">@(index + 1)</label>
+                        <select id="@this.Id-socket-@index" class="form-select" value="@this.GetSocketIndex(index)" @onchange="@(args => this.OnSocketChangedAsync(index, args))">
+                            @* Sockets can only be missing at the end. *@
+                            <option value="@NoSocket" disabled="@(index + 1 < this.Sockets.Count)">@Resources.NoSocket</option>
+                            <option value="@EmptySocket">@Resources.EmptySocket</option>
+                            @for (var j = 0; j < this.Choices.Sockets.Count; j++)
+                            {
+                                <option value="@j">@this.Choices.Sockets[j].Caption (@this.Choices.Sockets[j].Level)</option>
+                            }
+                        </select>
+                    </div>
+                }
+            </fieldset>
+        }
+    </div>
+    <div class="col-lg-4">
+        <div class="card" role="status">
+            <div class="card-header">@Resources.Preview</div>
+            <div class="card-body">
+                @if (this._description is { } description)
+                {
+                    <p class="fw-bold mb-1 @(this.Value.AncientSet != 0 ? "text-info-emphasis" : this.Value.ExcellentOptions != 0 ? "text-success" : null)">@description.Name</p>
+                    <ul class="list-unstyled small mb-0">
+                        @foreach (var option in description.Options.Concat(this.KeptOptions))
+                        {
+                            <li>@option</li>
+                        }
+                    </ul>
+                }
+                else
+                {
+                    <p class="text-danger mb-0">@Resources.ItemOptionsInvalid</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

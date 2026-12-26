@@ -242,6 +242,13 @@
                 }
                 else if (this._focusedObject is MonsterSpawnArea spawn)
                 {
+                    @if (this.GetSpawnPoints(spawn) is { } points && points.Usable < points.Total)
+                    {
+                        <div class="@(points.Usable == 0 ? "alert alert-danger py-1 px-2" : "text-muted mb-2") small" role="status">
+                            @(points.Usable == 0 ? Resources.SpawnAreaNotUsable : string.Format(CultureInfo.CurrentCulture, Resources.SpawnAreaPartlyUsable, points.Usable, points.Total))
+                        </div>
+                    }
+
                     <AutoForm Model="@spawn" OnValidSubmit="@this.OnValidSubmit" />
                 }
             </div>

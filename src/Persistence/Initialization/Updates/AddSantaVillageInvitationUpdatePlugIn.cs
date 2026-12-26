@@ -30,7 +30,7 @@ public class AddSantaVillageInvitationUpdatePlugIn : UpdatePlugInBase
     public override string Description => PlugInResources.AddSantaVillageInvitationUpdatePlugIn_Description;
 
     /// <inheritdoc />
-    public override bool IsMandatory => true;
+    public override bool IsMandatory => false;
 
     /// <inheritdoc />
     public override DateTime CreatedAt => new(2026, 11, 02, 16, 0, 0, DateTimeKind.Utc);

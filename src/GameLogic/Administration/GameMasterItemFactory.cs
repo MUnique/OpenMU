@@ -39,6 +39,11 @@ public static class GameMasterItemFactory
             return false;
         }
 
+        if (!IsValidHarmonyOption(options, item) || !AreValidSockets(definition, options, item.Sockets))
+        {
+            return false;
+        }
+
         return item.AncientSet == 0 || (item.AncientBonusLevel is 1 or 2
             && definition.PossibleItemSetGroups.Any(g => g.Items.Any(i => i.ItemDefinition == definition && i.AncientSetDiscriminator == item.AncientSet)));
     }
@@ -59,12 +64,14 @@ public static class GameMasterItemFactory
             : itemDefinition.Durability;
         item.HasSkill = item.Definition.Skill != null && arguments.Skill;
         item.Level = arguments.Level;
-        item.SocketCount = item.Definition.MaximumSockets;
+        item.SocketCount = arguments.Sockets?.Count ?? item.Definition.MaximumSockets;
 
         AddOption(item, arguments);
         AddLuckOption(item, arguments);
         AddExcellentOptions(item, arguments);
         AddAncientBonusOption(item, arguments);
+        AddHarmonyOption(item, arguments);
+        AddSocketOptions(item, arguments);
 
         return item;
     }
@@ -81,6 +88,20 @@ public static class GameMasterItemFactory
 
         return normal.Any(o => level == 1 || o.LevelDependentOptions.Any(l => l.Level == level));
     }
+
+    private static bool IsValidHarmonyOption(IncreasableItemOption[] options, ItemSpecification item)
+        => item.HarmonyOption is not { } number
+           || options.Any(o => o.OptionType == ItemOptionTypes.HarmonyOption
+                               && o.Number == number
+                               && o.LevelDependentOptions.Any(l => l.Level == item.HarmonyLevel && l.RequiredItemLevel <= item.Level));
+
+    private static bool AreValidSockets(ItemDefinition definition, IncreasableItemOption[] options, IReadOnlyList<SocketSpecification?>? sockets)
+        => sockets is null
+           || (sockets.Count <= definition.MaximumSockets
+               && sockets.OfType<SocketSpecification>().All(s => options.Any(o => IsSocketOption(o, s) && o.LevelDependentOptions.Any(l => l.Level == s.Level))));
+
+    private static bool IsSocketOption(IncreasableItemOption option, SocketSpecification socket)
+        => option.OptionType == ItemOptionTypes.SocketOption && option.SubOptionType == socket.Element && option.Number == socket.Number;
 
     private static void AddOption(TemporaryItem item, ItemSpecification arguments)
     {
@@ -154,6 +175,29 @@ public static class GameMasterItemFactory
             var optionLink = new ItemOptionLink { ItemOption = itemOfItemSet.BonusOption, Level = arguments.AncientBonusLevel };
             item.ItemOptions.Add(optionLink);
             item.ItemSetGroups.Add(itemOfItemSet);
+        }
+    }
+
+    private static void AddHarmonyOption(TemporaryItem item, ItemSpecification arguments)
+    {
+        if (arguments.HarmonyOption is { } number
+            && item.Definition!.PossibleItemOptions.SelectMany(o => o.PossibleOptions)
+                .FirstOrDefault(o => o.OptionType == ItemOptionTypes.HarmonyOption && o.Number == number) is { } option)
+        {
+            item.ItemOptions.Add(new ItemOptionLink { ItemOption = option, Level = arguments.HarmonyLevel });
+        }
+    }
+
+    private static void AddSocketOptions(TemporaryItem item, ItemSpecification arguments)
+    {
+        for (var i = 0; i < arguments.Sockets?.Count; i++)
+        {
+            if (arguments.Sockets[i] is { } socket
+                && item.Definition!.PossibleItemOptions.SelectMany(o => o.PossibleOptions)
+                    .FirstOrDefault(o => IsSocketOption(o, socket)) is { } option)
+            {
+                item.ItemOptions.Add(new ItemOptionLink { ItemOption = option, Level = socket.Level, Index = i });
+            }
         }
     }
 }

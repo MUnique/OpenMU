@@ -1,7 +1,7 @@
 # Refactoring plan: breaking up the `Player` class
 
-**Status:** in progress — phases 0b, 1, 2, 3 and 4 are done, phase 5 is partial
-(see the phase table in §6)
+**Status:** in progress — phases 0b, 1, 2, 3, 4 and 5 are done (see the phase
+table in §6)
 **Subject:** `src/GameLogic/Player.cs` (3,098 lines and ~150 members when this
 plan was written; 2,614 after phase 1)
 
@@ -304,10 +304,18 @@ New plugin implementations created by the moves above (all in
 
 * ✔ `PlayerKillerStatePlugIn` — PK state increase, self-defense/rival-guild/duel
   exemptions.
-* `RespawnAfterDeathPlugIn` — 3 s delay, effect clearing, attribute restore, respawn at gate.
-* `DuelPartnerRespawnPlugIn` — the duel-specific half of the above.
-* `DamageReflectionPlugIn` — `DamageReflection` and `FullyReflectDamageAfterHitChance`.
-* `DefensiveItemDurabilityPlugIn` / `WeaponDurabilityPlugIn` / `PetDurabilityPlugIn`.
+* ✔ `RespawnAfterDeathPlugIn` — schedules the respawn after death. The
+  life-token based respawn flow itself stays in `RespawnCoordinator`; the
+  duel-partner reset is part of that lifecycle and stays there as well (a
+  state-change hook would also fire on warps).
+* ✔ `DuelPartnerRespawnPlugIn` — not extracted, see
+  `RespawnAfterDeathPlugIn`.
+* ✔ `DamageReflectionPlugIn` — `DamageReflection` and
+  `FullyReflectDamageAfterHitChance`.
+* ✔ `DefensiveItemDurabilityPlugIn` / `WeaponDurabilityPlugIn` /
+  `PetDurabilityPlugIn`.
+* ✔ `AttackerHitTollPlugIn` / `MaceMasteryStunPlugIn` — P8
+  (`IAttackerHitTargetPlugIn`).
 * `PetExperiencePlugIn` — the 20 % share and pet level-ups.
 * `MapCharacterPowerUpPlugIn` — map-bound power-ups via the map plugin points.
 * `IntervalRegenerationPlugIn`, `HeroStateRecoveryPlugIn`.
@@ -345,7 +353,7 @@ Each phase is independently mergeable and leaves the build green.
 | **2** | ✔ done — `PlayerMovement`, `PlayerPersistence`, `PlayerSummon`, `PlayerStorages` components | low | 2,269 |
 | **3** | ✔ done — `PlayerExperience` + P5/P6/P7 + `PetExperiencePlugIn` | medium | 2,058 |
 | **4** | ✔ done — `PlayerMapTransitions` + P4 spawn gate plugins | medium | 1,828 |
-| **5** | 🚧 partial — `PlayerCombat` + `PlayerKillerStatePlugIn` done; open: `AttackableNpcBase` dedup, P8 and the `IAttackableGotHit`/`GotKilled` plugins (respawn, reflection, durability) | **high** | 2,300 |
+| **5** | ✔ done — `PlayerCombat`, `AttackableExtensions` dedup, `PlayerKillerStatePlugIn`, P8 (`IAttackerHitTargetPlugIn`), async `IAttackableGotHitPlugIn` with reflection/durability plugins, `RespawnAfterDeathPlugIn` | **high** | 2,300 |
 | **6** | Enter-world / leave-game moved onto `IPlayerStateChangedPlugIn` (+ P3 if needed) + `PlayerAttributeHost` + P9 regeneration | medium-high | ~900 |
 | **7** | §5.4 property consolidation, final cleanup of `virtual` members nobody overrides | low | ~700-800 |
 

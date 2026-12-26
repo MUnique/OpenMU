@@ -32,9 +32,9 @@ public class TopDamageTrackingPlugInTests
     {
         var (plugIn, monster, a, b) = await CreateSetupAsync(TrackedNumber).ConfigureAwait(false);
 
-        plugIn.AttackableGotHit(monster, a, new HitInfo(300, 0, default));
-        plugIn.AttackableGotHit(monster, b, new HitInfo(200, 0, default));
-        plugIn.AttackableGotHit(monster, b, new HitInfo(50, 0, default));
+        await plugIn.AttackableGotHitAsync(monster, a, new HitInfo(300, 0, default)).ConfigureAwait(false);
+        await plugIn.AttackableGotHitAsync(monster, b, new HitInfo(200, 0, default)).ConfigureAwait(false);
+        await plugIn.AttackableGotHitAsync(monster, b, new HitInfo(50, 0, default)).ConfigureAwait(false);
         Assert.That(plugIn.Tracker.GetTopDamagePlayer(monster), Is.SameAs(a));
         Assert.That(plugIn.Tracker.GetDamage(monster, b), Is.EqualTo(250));
 
@@ -52,7 +52,7 @@ public class TopDamageTrackingPlugInTests
     {
         var (plugIn, monster, a, _) = await CreateSetupAsync(TrackedNumber + 1).ConfigureAwait(false);
 
-        plugIn.AttackableGotHit(monster, a, new HitInfo(300, 0, default));
+        await plugIn.AttackableGotHitAsync(monster, a, new HitInfo(300, 0, default)).ConfigureAwait(false);
 
         Assert.That(plugIn.Tracker.GetDamage(monster, a), Is.Zero);
     }

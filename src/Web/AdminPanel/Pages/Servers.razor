@@ -43,7 +43,7 @@ else
     <tbody>
     @foreach (var server in this._servers.OrderBy(s => s.Type).ThenBy(s => s.Description))
     {
-      <ServerItem Server=@server/>
+      <ServerItem @key="server" Server=@server OnReplaced="@this.StateHasChanged"/>
     }
     
     <tr>
@@ -101,6 +101,12 @@ else
     public IGameServerInstanceManager? ServerInstanceManager { get; set; }
 
     /// <summary>
+    /// Gets or sets the modal service.
+    /// </summary>
+    [Inject]
+    public IModalService ModalService { get; set; } = null!;
+
+    /// <summary>
     /// Gets or sets the service provider, used to optionally resolve the game server dictionary.
     /// </summary>
     [Inject]
@@ -139,6 +145,12 @@ else
 
     private async Task OnReloadAndRestartClickAsync()
     {
+      var players = this._servers!.Where(s => s.Type == ServerType.GameServer).Sum(s => s.CurrentConnections);
+      if (!await this.ModalService.ShowQuestionAsync(Resources.ReloadConfigurationAndRestartAllGameServers, string.Format(Resources.RestartAllGameServersQuestion, players)))
+      {
+        return;
+      }
+
       this._isRestarting = true;
       try
       {

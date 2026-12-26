@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.Startup;
 
 using System;
+using System.Collections.Concurrent;
 using System.ComponentModel.Design;
 using System.Diagnostics;
 using System.IO;
@@ -21,6 +22,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.Discord;
 using MUnique.OpenMU.FriendServer;
 using MUnique.OpenMU.GameLogic;
+using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.PlugIns.GameEvents;
 using MUnique.OpenMU.GameLogic.TestActors;
 using MUnique.OpenMU.GameServer;
@@ -60,11 +62,12 @@ internal sealed class Program : IDisposable
     private static bool _confirmExit;
     private static SystemConfiguration? _systemConfiguration;
 
-    private readonly IDictionary<int, IGameServer> _gameServers = new Dictionary<int, IGameServer>();
-    private readonly IList<IManageableServer> _servers = new List<IManageableServer>();
+    private readonly IDictionary<int, IGameServer> _gameServers = new ConcurrentDictionary<int, IGameServer>();
+    private readonly ManageableServerList _servers = new();
     private readonly Serilog.ILogger _logger;
     private readonly LoggerProviderCollection _loggerProviders = new();
     private readonly IConfiguration _configuration;
+    private readonly IPlugInConfigurationDefaults _plugInConfigurationDefaults = new PlugInConfigurationDefaults();
 
     private IHost? _serverHost;
 
@@ -397,8 +400,9 @@ internal sealed class Program : IDisposable
             });
             if (!args.Contains("-demo"))
             {
-                // A snapshot of the database is only possible when there is a real database.
+                // Snapshots and reports of the database are only possible when there is a real database.
                 builder.Services.AddSingleton<IDatabaseSnapshotService, DatabaseSnapshotService>();
+                builder.Services.AddGameDatabaseQueries();
             }
 
             builder.Services.AddSingleton(new MUnique.OpenMU.Web.AdminPanel.Operations.AdminAuditSettings { IsDemo = args.Contains("-demo") });
@@ -407,6 +411,7 @@ internal sealed class Program : IDisposable
         }
 
         builder.Services.AddSingleton(this._servers)
+            .AddSingleton<IList<IManageableServer>>(this._servers)
             .AddSingleton<IConfigurationChangePublisher, ConfigurationChangeHandler>()
             .AddSingleton<IConfigurationChangeListener, ConfigurationChangeListener>()
             .AddSingleton<ConfigurationChangeMediator>()
@@ -426,6 +431,7 @@ internal sealed class Program : IDisposable
             .AddSingleton<Lazy<IPersistenceContextProvider>>(s => new(() => s.GetService<IMigratableDatabaseContextProvider>()!))
             .AddSingleton<ILoginServer, LoginServer>()
             .AddSingleton<IGuildServer, GuildServer>()
+            .AddSingleton<IGuildServerAdministration>(s => (GuildServer)s.GetRequiredService<IGuildServer>())
             .AddSingleton<IFriendServer, FriendServer>()
             .AddDiscordIntegration(builder.Configuration.GetSection(DiscordSettings.SectionName), () => ServerTimeZone)
             .AddSingleton<IGameEventListener, GameEventPlugInListener>()
@@ -571,20 +577,25 @@ internal sealed class Program : IDisposable
 
         var configs = context.GetAsync<PlugInConfiguration>().AsTask().WaitAndUnwrapException().ToList();
 
-        var referenceHandler = new ByDataSourceReferenceHandler(
-            new GameConfigurationDataSource(serviceProvider.GetService<ILogger<GameConfigurationDataSource>>()!, persistenceContextProvider));
+        var gameConfigurationSource = new GameConfigurationDataSource(
+            serviceProvider.GetService<ILogger<GameConfigurationDataSource>>()!,
+            persistenceContextProvider);
+        var referenceHandler = new ByDataSourceReferenceHandler(gameConfigurationSource);
 
         // We check if we miss any plugin configurations in the database. If we do, we try to add them.
         var pluginManager = new PlugInManager(null, serviceProvider.GetService<ILoggerFactory>()!, serviceProvider, referenceHandler);
         pluginManager.DiscoverAndRegisterPlugIns();
 
-        var typesWithCustomConfig = pluginManager.KnownPlugInTypes.Where(t => t.GetInterfaces().Contains(typeof(ISupportDefaultCustomConfiguration))).ToDictionary(t => t.GUID, t => t);
+        var knownPlugInTypes = pluginManager.KnownPlugInTypes.ToDictionary(t => t.GUID, t => t);
 
         using var notificationSuspension = context.SuspendChangeNotifications();
-        var typesWithMissingCustomConfigs = configs.Where(c => string.IsNullOrWhiteSpace(c.CustomConfiguration) && typesWithCustomConfig.ContainsKey(c.TypeId)).ToList();
+        var typesWithMissingCustomConfigs = configs
+            .Where(c => string.IsNullOrWhiteSpace(c.CustomConfiguration) && knownPlugInTypes.ContainsKey(c.TypeId))
+            .ToList();
         if (typesWithMissingCustomConfigs.Any())
         {
-            typesWithMissingCustomConfigs.ForEach(c => this.CreateDefaultPlugInConfiguration(typesWithCustomConfig[c.TypeId]!, c, referenceHandler));
+            var gameConfiguration = ((IDataSource<GameConfiguration>)gameConfigurationSource).GetOwnerAsync().AsTask().WaitAndUnwrapException();
+            typesWithMissingCustomConfigs.ForEach(c => this.CreateDefaultPlugInConfiguration(knownPlugInTypes[c.TypeId], c, gameConfiguration, referenceHandler));
             _ = context.SaveChangesAsync().AsTask().WaitAndUnwrapException();
         }
 
@@ -691,10 +702,7 @@ internal sealed class Program : IDisposable
             plugInConfiguration.TypeId = plugInType.GUID;
             plugInConfiguration.IsActive = !plugInType.IsAssignableTo(typeof(IDisabledByDefault));
             gameConfiguration.PlugInConfigurations.Add(plugInConfiguration);
-            if (plugInType.GetInterfaces().Contains(typeof(ISupportDefaultCustomConfiguration)))
-            {
-                this.CreateDefaultPlugInConfiguration(plugInType, plugInConfiguration, referenceHandler);
-            }
+            this.CreateDefaultPlugInConfiguration(plugInType, plugInConfiguration, gameConfiguration, referenceHandler);
 
             this._logger.Information("Created missing plugin configuration for plugin type {plugInType}", plugInType);
             yield return plugInConfiguration;
@@ -704,13 +712,14 @@ internal sealed class Program : IDisposable
         _ = saveContext.SaveChangesAsync().AsTask().WaitAndUnwrapException();
     }
 
-    private void CreateDefaultPlugInConfiguration(Type plugInType, PlugInConfiguration plugInConfiguration, ReferenceHandler referenceHandler)
+    private void CreateDefaultPlugInConfiguration(Type plugInType, PlugInConfiguration plugInConfiguration, GameConfiguration gameConfiguration, ReferenceHandler referenceHandler)
     {
         try
         {
-            var plugin = (ISupportDefaultCustomConfiguration)Activator.CreateInstance(plugInType)!;
-            var defaultConfig = plugin.CreateDefaultConfig();
-            plugInConfiguration.SetConfiguration(defaultConfig, referenceHandler);
+            if (this._plugInConfigurationDefaults.CreateDefaultConfiguration(plugInType, gameConfiguration) is { } defaultConfig)
+            {
+                plugInConfiguration.SetConfiguration(defaultConfig, referenceHandler);
+            }
         }
         catch (Exception ex)
         {
@@ -828,6 +837,7 @@ internal sealed class Program : IDisposable
         }
 
         await this.ApplyMandatoryConfigurationUpdatesAsync(contextProvider, loggerFactory).ConfigureAwait(false);
+        await this.InstallActivePlugInDataAsync(contextProvider, loggerFactory).ConfigureAwait(false);
         return contextProvider;
     }
 
@@ -880,6 +890,35 @@ internal sealed class Program : IDisposable
 
         await updateService.ApplyUpdatesAsync(updates, new Progress<(Guid CurrentUpdatingKey, bool IsCompleted)>()).ConfigureAwait(false);
         Console.WriteLine("The mandatory configuration updates have been successfully applied.");
+    }
+
+    private async Task InstallActivePlugInDataAsync(PersistenceContextProvider contextProvider, ILoggerFactory loggerFactory)
+    {
+        if (!await contextProvider.ConfigurationExistsAsync().ConfigureAwait(false))
+        {
+            return;
+        }
+
+        // The changes are not published: nothing listens to them yet, and the change listener
+        // would require the context provider which is created right now.
+        var dataContextProvider = new PersistenceContextProvider(loggerFactory, null);
+        using var context = dataContextProvider.CreateNewContext();
+        var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).FirstOrDefault();
+        var serviceLogger = loggerFactory.CreateLogger<PlugInDataService>();
+        var discovery = PlugInDataSourceDiscovery.DiscoverWithReport(
+            configuration?.PlugInConfigurations,
+            (exception, assemblyName) => serviceLogger.LogWarning(exception, "Could not load external plug-in assembly {AssemblyName}.", assemblyName));
+        var service = new PlugInDataService(
+            dataContextProvider,
+            discovery.DataSources,
+            serviceLogger,
+            this._plugInConfigurationDefaults,
+            failedExternalAssemblies: discovery.FailedExternalAssemblies);
+        var installed = await service.InstallActiveAsync().ConfigureAwait(false);
+        foreach (var plugInId in installed)
+        {
+            loggerFactory.CreateLogger<Program>().LogInformation("Installed the data of plug-in {PlugInId}.", plugInId);
+        }
     }
 
     private async Task ReadSystemConfigurationAsync(IPersistenceContextProvider persistenceContextProvider)

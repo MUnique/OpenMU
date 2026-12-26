@@ -29,6 +29,7 @@ using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.AdminAuth;
+using MUnique.OpenMU.Persistence.Economy;
 using MUnique.OpenMU.Persistence.InMemory;
 using MUnique.OpenMU.PlugIns;
 using MUnique.OpenMU.Web.AdminPanel.API;
@@ -98,6 +99,7 @@ public sealed class McpIntegrationTests : System.IDisposable
         config.Maps.Add(map);
         var monster = context.CreateNew<MonsterDefinition>();
         monster.Number = 1;
+        monster.MerchantStore = context.CreateNew<ItemStorage>();
         config.Monsters.Add(monster);
         var plugin = context.CreateNew<PlugInConfiguration>();
         plugin.CustomConfiguration = "secret-plugin-token";
@@ -123,10 +125,17 @@ public sealed class McpIntegrationTests : System.IDisposable
         login.Setup(l => l.GetSnapshotAsync()).ReturnsAsync(new Dictionary<string, byte> { ["tester"] = 4 });
         builder.Services.AddSingleton(login.Object);
         builder.Services.AddSingleton(Mock.Of<IGuildServer>());
+        builder.Services.AddSingleton(Mock.Of<IFriendServer>());
         var servers = new Mock<IServerProvider>();
         servers.SetupGet(s => s.Servers).Returns(new List<IManageableServer>());
         builder.Services.AddSingleton(servers.Object);
         builder.Services.AddSingleton<IAdminReadModel, TestReadModel>();
+        var economy = new Mock<IEconomyRepository>();
+        economy.Setup(e => e.CountAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(new EconomyCount(1, 2, 1, 1, [], new UnreadableItems(0, 0, 0)));
+        economy.Setup(e => e.GetSamplesAsync(It.IsAny<DateOnly>(), It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync([]);
+        economy.Setup(e => e.FindItemsAsync(It.IsAny<Guid>(), It.IsAny<byte>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(new StoredItemPage([], 0, 0));
+        economy.Setup(e => e.FindDuplicatesAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<Guid>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<int>(), It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(new DuplicateScan([], 0, [], 0, new UnreadableItems(0, 0, 0)));
+        builder.Services.AddSingleton(economy.Object);
         builder.Services.AddSingleton(services => new PlugInManager([], Microsoft.Extensions.Logging.Abstractions.NullLoggerFactory.Instance, null, new ByDataSourceReferenceHandler(services.GetRequiredService<IDataSource<GameConfiguration>>())));
         this._app = builder.Build();
         this._app.UseRouting();
@@ -194,7 +203,7 @@ public sealed class McpIntegrationTests : System.IDisposable
     {
         await using var client = await this.ConnectAsync().ConfigureAwait(false);
         var tools = await client.ListToolsAsync().ConfigureAwait(false);
-        Assert.That(tools.Count, Is.EqualTo(26));
+        Assert.That(tools.Count, Is.EqualTo(40));
         var servers = new List<IManageableServer>();
         foreach (var id in new[] { 0, 4 })
         {
@@ -202,6 +211,8 @@ public sealed class McpIntegrationTests : System.IDisposable
             server.SetupGet(s => s.Id).Returns(id);
             server.SetupGet(s => s.ServerState).Returns(ServerState.Started);
             var live = server.As<IGameServerAdministration>();
+            server.SetupGet(s => s.Type).Returns(ServerType.GameServer);
+            server.As<IGameServerLifecycle>().Setup(s => s.GetLifecycleStateAsync(It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(new GameServerLifecycleState(Guid.NewGuid(), ServerState.Started, false, 1, 0));
             var player = new LivePlayerInfo(Guid.NewGuid(), "tester", "Hero", 0, 1, 2, 10, 0, null, false);
             live.Setup(s => s.GetPlayerAsync("Hero", It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(player);
             live.Setup(s => s.GetPlayerSnapshotAsync(It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(new[] { player });
@@ -217,8 +228,16 @@ public sealed class McpIntegrationTests : System.IDisposable
             ["spawns_list"] = new() { ["mapNumber"] = 0 },
             ["accounts_get"] = new() { ["loginName"] = "tester" },
             ["characters_get"] = new() { ["characterName"] = "Hero" },
+            ["characters_details"] = new() { ["characterName"] = "Hero" },
+            ["characters_ancient_sets"] = new() { ["characterName"] = "Hero" },
+            ["items_options"] = new() { ["group"] = 0, ["number"] = 0 },
+            ["channel_get"] = new() { ["serverId"] = 0 },
             ["players_get"] = new() { ["characterName"] = "Hero" },
             ["guilds_get"] = new() { ["name"] = "Knights" },
+            ["item_sources"] = new() { ["group"] = 0, ["number"] = 0 },
+            ["economy_item_holders"] = new() { ["group"] = 0, ["number"] = 0 },
+            ["sources_search"] = new() { ["query"] = "a" },
+            ["source_items"] = new() { ["key"] = "merchant:1" },
             ["config_describe"] = new() { ["type"] = "GameConfiguration" },
             ["config_query"] = new() { ["type"] = "GameConfiguration" },
             ["config_get"] = new() { ["type"] = "GameConfiguration", ["id"] = this._configurationId, ["depth"] = 2 },

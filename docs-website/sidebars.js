@@ -43,6 +43,9 @@ const sidebars = {
         "admin-panel/servers",
         "admin-panel/accounts",
         "admin-panel/online-accounts",
+        "admin-panel/guilds",
+        "admin-panel/economy",
+        "admin-panel/compensation",
         "admin-panel/game-configuration",
         "admin-panel/item-drops",
         "admin-panel/plugins",
@@ -71,6 +74,7 @@ const sidebars = {
         "server-features/player-shop-currencies",
         "server-features/lucky-coins",
         "server-features/waiting-items",
+        "server-features/inbox",
       ],
     },
     {

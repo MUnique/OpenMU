@@ -319,15 +319,15 @@ as the MCP authorization specification describes it:
 
 | Area | Tools |
 | --- | --- |
-| Server | `server_overview`, `server_statistics`, `diagnostics_check`, `server_start`, `server_stop`, `server_send_message` |
-| Accounts and characters | `accounts_search`, `accounts_get`, `characters_get`, `accounts_create`, `accounts_set_state`, `accounts_reset_password` |
+| Server | `server_overview`, `server_statistics`, `diagnostics_check`, `channel_get`, `server_start`, `server_stop`, `server_send_message` |
+| Accounts and characters | `accounts_search`, `accounts_get`, `accounts_banned`, `characters_get`, `characters_details`, `characters_ancient_sets`, `items_options`, `accounts_create`, `accounts_ban`, `accounts_unban`, `accounts_set_state`, `accounts_reset_password` |
 | Online players | `players_list`, `players_disconnect`, `players_ban` |
 | Guilds | `guilds_search`, `guilds_get` |
 | Mini games | `minigames_leaderboard` |
 | Castle siege | `castle_siege_get`, `castle_siege_set_state`, `castle_siege_set_owner`, `castle_siege_reset_cycle`, `castle_siege_set_taxes`, `castle_siege_clear_tribute`, `castle_siege_remove_registration` |
 | Cash shop | `cashshop_get_balance`, `cashshop_grant` |
 | Logs | `logs_search`, `logs_get_level`, `logs_set_level` |
-| Audit | `audit_list` |
+| Audit | `audit_list`, `audit_close` |
 | Plugins | `plugins_list` |
 | Configuration | `config_types`, `config_describe`, `config_search`, `config_query`, `config_get` |
 
@@ -388,15 +388,21 @@ Entries contain the stable caller ID, display name, front end (`mcp`, `panel`,
 Password and credential fields are excluded. A `Pending` outcome means the
 process stopped or its completion update failed: inspect current state before
 retrying. The game action and audit completion are separate operations.
+Then close the entry with a note about what you found, on the page or with
+`audit_close`. It's refused within five minutes after the operation started.
 
 Server identifiers are scoped by server type. Select both from `server_overview`
 for `server_start` and `server_stop`. Remote listener commands may complete
-asynchronously; poll the overview for the resulting state. A broadcast is capped
+asynchronously; poll the overview for the resulting state. `server_stop` refuses
+to stop a game server while somebody is online; use `channel_stop` to review and
+approve that. A broadcast is capped
 by `MaxBulkSize` (default 100 targets).
 
-`players_disconnect` takes an account login name. `players_ban` takes a live
-character name and a reason, and routes to its owning game server. Use
-`accounts_set_state` for offline accounts. State changes and password resets
+`players_disconnect` takes an account login name. `accounts_ban` takes a login
+name and `players_ban` a character name. Both need a reason, disconnect the
+player if necessary, and take an optional `until`, after which the ban ends on
+its own; without it, the ban is permanent. `accounts_banned` lists the bans with
+their reason, end and issuer. Unbanning, state changes and password resets
 refuse online accounts. Changes involving spectator or game master accounts
 require Administrator, including password resets. New accounts use the same
 validation as the public registration API and always start in the normal state.
@@ -451,8 +457,10 @@ expose host details. A missing kind is not evidence that retrying is safe.
 
 Configuration tools require Administrator and explicitly enabled MCP writes.
 The read-only catalog also includes `rates_get`, `drops_explain`,
-`spawns_list`, `content_list` and `effect_times_list`. Every configuration
-write and offline character write uses two calls:
+`spawns_list`, `content_list`, `effect_times_list`, `item_sources`,
+`economy_census`, `economy_trend`, `economy_item_holders`, `economy_duplicates`,
+`sources_search`, `source_items`, `recipes_list` and `warps_list`. Every
+configuration write and offline character write uses two calls:
 
 1. Call the tool with its proposed arguments and `apply: false` (the default).
    Inspect `change`, `affectedObjects`, and the restart guidance.
@@ -490,8 +498,20 @@ it does not restart servers automatically.
 | `effect_times_list`, `effect_times_set` | Inspect/switch which magic effects send their remaining time to the client |
 | `rates_get`, `rates_set` | Inspect/set experience and money rates |
 | `drops_explain`, `drops_update` | Inspect groups/change chances or add items |
-| `spawns_list`, `spawns_update` | Inspect/change monster spawn rectangles |
-| `characters_update`, `characters_add_item` | Edit characters/add items |
+| `economy_census`, `economy_trend`, `economy_item_holders`, `economy_duplicates` | Read the [economy reports](economy.md): zen and jewels (counted within the last hour, or again with `refresh`), who has an item, possible duplicates |
+| `item_sources`, `sources_search`, `source_items` | Find [where an item comes from](item-drops.md#item-sources), and what a source provides, with real chances |
+| `spawns_list`, `spawns_update` | Inspect/change monster spawn rectangles; areas where nothing can spawn are refused |
+| `recipes_list`, `recipes_update` | Inspect/change the price and success rate of [crafting recipes](game-configuration.md#crafting-recipes) |
+| `warps_list`, `warps_update` | Inspect/change the price and required level of warps |
+| `characters_update` | Change the level, points, stats, money and position of a character |
+| `characters_add_item`, `characters_add_items`, `characters_update_item` | Add one or several items, change the options of an item |
+| `characters_move`, `characters_rescue`, `characters_rename` | Move a character to a tile or a safe zone, rename it |
+| `channel_pause_logins`, `channel_stop`, `channel_restart`, `channel_reload_configuration`, `channel_reload_drops` | [Maintain a single game server](servers.md#maintaining-a-single-game-server) |
+| `guilds_set_notice`, `guilds_add_member`, `guilds_remove_member`, `guilds_set_position`, `guilds_transfer_leadership` | Change the notice, members and leadership of a [guild](guilds.md) |
+| `guilds_join_alliance`, `guilds_leave_alliance`, `guilds_set_rivalry`, `guilds_disband` | Change alliances and rivalries, disband a guild (administrators only) |
+| `characters_reset_stats`, `characters_set_skill`, `characters_reset_master_skills` | Return stat points, learn/forget skills, reset the master skill tree |
+| `characters_set_quest_state`, `characters_evolve_class` | Change the state of a quest, evolve a character to its next class |
+| `compensation_campaigns`, `compensation_deliveries`, `compensation_send`, `compensation_resolve` | Send a gift to [many characters or accounts](compensation.md) at once (administrators only) |
 | `audit_revert` | Preview restoration of a successful configuration change |
 
 Use `config_describe` to find exact field names and the `writable` flag. A
@@ -522,7 +542,9 @@ multiplier. Master experience and money are global. Money changes require one
 existing global `MoneyAmountRate` attribute; conflicting or missing definitions
 must be repaired in the panel. Drop chances live in individual drop groups,
 rather than a single server rate. `drops_explain` reports candidate group
-chances and conditions, not final per-item probabilities.
+chances and conditions, not final per-item probabilities; use `item_sources` or
+`source_items` for these. The preview of `drops_update` lists the monsters, maps,
+quests and events which it affects.
 
 Deletion refuses objects which own children or remain referenced by other
 configuration objects, and refuses binary or other fields outside the safe
@@ -542,14 +564,20 @@ report `revertAvailable: false`; their original values are never recorded.
 
 Offline character tools require Operator; privileged accounts require
 Administrator. `characters_update` accepts `level`, `masterLevel`, `resets`,
-`strength`, `agility`, `vitality`, `energy`, `leadership`, `money`, `mapNumber`,
-`x`, and `y`. Level and master-level changes do not adjust experience or
-level-up points. Existing configured character attributes and limits are
-validated.
-`characters_add_item` creates one plain item, with its definition, level and a
-free rectangle in the base bag or vault. It does not add
-excellent/ancient/socket
-options or equip the item. Open an uninitialized bag/vault in game first.
+`levelUpPoints`, `masterLevelUpPoints`, `strength`, `agility`, `vitality`,
+`energy`, `leadership`, `money`, `mapNumber`, `x`, and `y`. Level and
+master-level changes do not adjust experience or level-up points. Existing
+configured character attributes and limits are validated. `characters_add_item`
+creates one plain item, with its definition, level and a free rectangle in the
+base bag or vault. It does not add excellent/ancient/socket options or equip the
+item. Open an uninitialized bag/vault in game first.
+
+`characters_add_items` adds several items, together or not at all, with their
+excellent, ancient, harmony and socket options. `items_options` returns the
+values which an item offers. `characters_details` returns the ids of the items,
+skills and quests which the other tools need. The [character
+page](accounts.md#character-page) of the admin panel offers the same tasks, with
+the same rules.
 
 Both preview and apply reserve the offline account at the login server and
 release it afterward. Real logins are refused during the reservation; online
@@ -582,11 +610,12 @@ channel. These reads require Viewer and never include IP addresses or secrets.
 A character at character selection or in a map transition may temporarily be
 unavailable; wait and refresh.
 
-Operator can use `players_teleport`, `players_give_item`, and `players_set_level`
-with writes enabled. They use the same preview/apply flow as offline character
-changes. Privileged accounts and GM characters require Administrator. Live
-changes run in the player's own persistence context, serialized with packet
-handlers and progress saves. They do not write a second offline copy.
+Operator can use `players_teleport`, `players_give_item`, `players_set_level`
+and `players_change_money` with writes enabled. They use the same preview/apply
+flow as offline character changes. Privileged accounts and GM characters require
+Administrator. Live changes run in the player's own persistence context,
+serialized with packet handlers and progress saves. They do not write a second
+offline copy.
 
 For example, preview a level change with:
 
@@ -602,11 +631,12 @@ refuses dead, teleporting or mini game participants. A cross-map teleport waits
 for the normal client map-load acknowledgment before the character is available
 again.
 
-`players_give_item` accepts an `item` object: `group`, `number`, `level`, `skill`,
-`luck`, `optionLevel`, `excellentOptions` (bit mask), `ancientSet`, and
-`ancientBonusLevel`. Options must exist in the item definition. One persistent
-item is inserted into a free rectangle in the live bag; a full inventory is
-refused. It neither equips the item nor drops it on the ground.
+`players_give_item` accepts an `item` object: `group`, `number`, `level`,
+`skill`, `luck`, `optionLevel`, `excellentOptions` (bit mask), `ancientSet`,
+`ancientBonusLevel`, `harmonyOption`, `harmonyLevel`, and `sockets`. Options
+must exist in the item definition. One persistent item is inserted into a free
+rectangle in the live bag; a full inventory is refused. It neither equips the
+item nor drops it on the ground.
 
 `events_schedule` reads periodic mini game schedules and live enabled/active
 state and active participant count for `serverId`. `events_start` takes that id
@@ -621,9 +651,10 @@ Disabled events are never force-started.
 
 In distributed deployments, each sidecar must use the unique app id
 `game-server-{GS_ID}`. The supplied Compose and Helm deployments configure this.
-The internal `/administration/*` routes also require the sidecar's
-`dapr-api-token` header. Configure the same `APP_API_TOKEN` on each game server
-and its sidecar; missing configuration disables these routes. Compose requires
+The internal `/administration/*` routes, and the `/guild-administration/*` routes
+of the central server, also require the sidecar's `dapr-api-token` header.
+Configure the same `APP_API_TOKEN` on each of these servers and its sidecar;
+missing configuration disables these routes. Compose requires
 `OPENMU_GAME_SERVER_APP_TOKEN` and binds game server HTTP ports to loopback.
 Helm creates a reusable random token Secret, or accepts `gameServer.appTokenSecret`
 with key `token`. Never put this token in agent prompts or client requests.

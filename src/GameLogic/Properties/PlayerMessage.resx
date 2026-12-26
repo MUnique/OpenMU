@@ -1225,6 +1225,45 @@ Inventory Extensions: {18}</value>
   <data name="MoreWaitingItemsNotNamed" xml:space="preserve">
     <value>... and {0} more.</value>
   </data>
+  <data name="InboxIsEmpty" xml:space="preserve">
+    <value>Nothing waits in your inbox.</value>
+  </data>
+  <data name="InboxEntriesWait" xml:space="preserve">
+    <value>Gifts in your inbox: {0}. Take one with /claim and its number, or everything with /claim all.</value>
+  </data>
+  <data name="InboxEntryLine" xml:space="preserve">
+    <value>#{0} {1}, from {2}</value>
+  </data>
+  <data name="InboxEntryNotFound" xml:space="preserve">
+    <value>There is no #{0} in your inbox.</value>
+  </data>
+  <data name="InboxClaimed" xml:space="preserve">
+    <value>Taken from #{0}: {1}.</value>
+  </data>
+  <data name="InboxNoSpace" xml:space="preserve">
+    <value>No space in your inventory. This stays in your inbox as #{0}: {1}.</value>
+  </data>
+  <data name="InboxCantClaimNow" xml:space="preserve">
+    <value>You can't take anything from your inbox now. Close open windows, e.g. a trade or the vault, and try again.</value>
+  </data>
+  <data name="InboxClaimUsage" xml:space="preserve">
+    <value>Use /claim to list your inbox, /claim 3 to take #3, or /claim all to take everything.</value>
+  </data>
+  <data name="InboxAdminSender" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="InboxLetterSubject" xml:space="preserve">
+    <value>#{0} Gift: {1}</value>
+  </data>
+  <data name="InboxLetterGift" xml:space="preserve">
+    <value>{0} sent you a gift: {1}</value>
+  </data>
+  <data name="InboxLetterClaim" xml:space="preserve">
+    <value>Type {0} in the chat to take it.</value>
+  </data>
+  <data name="CantDeleteCharacterWithInboxEntries" xml:space="preserve">
+    <value>Can't delete a character while gifts wait in its inbox. Enter the game with it and take them with /claim first.</value>
+  </data>
   <data name="CantDeleteCharacterWithUndeliverableWaitingItems" xml:space="preserve">
     <value>Can't delete a character while items wait for it whose item type doesn't exist anymore. Please ask an admin.</value>
   </data>

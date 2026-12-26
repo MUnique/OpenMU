@@ -91,6 +91,11 @@ public partial class ItemCraftingRequiredItem
         string amount = this.MinimumAmount == this.MaximumAmount
             ? this.MinimumAmount.ToString(CultureInfo.InvariantCulture)
             : $"{this.MinimumAmount}~{this.MaximumAmount}";
+        if (this.MaximumAmount == 0)
+        {
+            // The amount isn't limited.
+            amount = $"{this.MinimumAmount}+";
+        }
 
         string level;
         if (this.MinimumItemLevel == this.MaximumItemLevel && this.MinimumItemLevel == 0)

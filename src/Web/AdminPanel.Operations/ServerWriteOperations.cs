@@ -54,6 +54,11 @@ public sealed class ServerWriteOperations(IServerProvider servers, AdminOperatio
                 var server = this.Resolve(serverId, serverType);
                 if (server.ServerState is not (ServerState.Stopped or ServerState.Stopping))
                 {
+                    if (server is IGameServerLifecycle lifecycle && !(await lifecycle.GetLifecycleStateAsync(cancellationToken).ConfigureAwait(false)).IsEmpty)
+                    {
+                        throw new AdminOperationException("The game server is not empty. Use channel_stop to review and approve that everyone is disconnected.");
+                    }
+
                     await server.ShutdownAsync().ConfigureAwait(false);
                 }
 

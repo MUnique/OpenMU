@@ -99,6 +99,7 @@ internal sealed class BasicModelConverter
             GensMember value => this.Convert(value),
             GuildChatBinding value => this.Convert(value),
             GuildMember value => this.Convert(value),
+            InboxEntry value => this.Convert(value),
             Item value => this.Convert(value),
             ItemAppearance value => this.Convert(value),
             ItemBasePowerUpDefinition value => this.Convert(value),
@@ -141,6 +142,8 @@ internal sealed class BasicModelConverter
             MonsterDefinition value => this.Convert(value),
             MonsterSpawnArea value => this.Convert(value),
             PlugInConfiguration value => this.Convert(value),
+            PlugInDataInstallation value => this.Convert(value),
+            PlugInDataOwnership value => this.Convert(value),
             PowerUpDefinition value => this.Convert(value),
             PowerUpDefinitionValue value => this.Convert(value),
             QuestDefinition value => this.Convert(value),
@@ -193,6 +196,9 @@ internal sealed class BasicModelConverter
         target.RegistrationDate = source.RegistrationDate;
         target.LastSeenDate = source.LastSeenDate;
         target.State = source.State;
+        target.BanUntil = source.BanUntil;
+        target.BanReason = source.BanReason;
+        target.BannedBy = source.BannedBy;
         target.TimeZone = source.TimeZone;
         target.VaultPassword = source.VaultPassword;
         target.Vault = (MUnique.OpenMU.DataModel.Entities.ItemStorage)this.ConvertObject(source.Vault)!;
@@ -1039,6 +1045,7 @@ internal sealed class BasicModelConverter
         target.CreatedAt = source.CreatedAt;
         target.UpdatedAt = source.UpdatedAt;
         target.InstalledAt = source.InstalledAt;
+        target.SkippedVersion = source.SkippedVersion;
         return target;
     }
 
@@ -1135,6 +1142,7 @@ internal sealed class BasicModelConverter
         target.MaximumMonsterLevel = source.MaximumMonsterLevel;
         target.Monster = (MUnique.OpenMU.DataModel.Configuration.MonsterDefinition)this.ConvertObject(source.Monster)!;
         target.ItemLevel = source.ItemLevel;
+        target.MaximumItemLevel = source.MaximumItemLevel;
         target.ItemType = source.ItemType;
         target.ExcellentOptionsAddChance = source.ExcellentOptionsAddChance;
         target.ExcellentOptionsMaximumOptionsPerItem = source.ExcellentOptionsMaximumOptionsPerItem;
@@ -1793,6 +1801,28 @@ internal sealed class BasicModelConverter
         return target;
     }
 
+    private BasicModel.InboxEntry Convert(InboxEntry source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.InboxEntry)converted;
+        }
+
+        var target = new BasicModel.InboxEntry();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.CharacterId = source.CharacterId;
+        target.Number = source.Number;
+        target.SenderName = source.SenderName;
+        target.Subject = source.Subject;
+        target.Reference = source.Reference;
+        target.LetterId = source.LetterId;
+        target.CreatedAt = source.CreatedAt;
+        target.ClaimedAt = source.ClaimedAt;
+        target.Attachments = (MUnique.OpenMU.DataModel.Entities.ItemStorage)this.ConvertObject(source.Attachments)!;
+        return target;
+    }
+
     private BasicModel.IncreasableItemOption Convert(IncreasableItemOption source)
     {
         if (this._converted.TryGetValue(source, out var converted))
@@ -1915,6 +1945,7 @@ internal sealed class BasicModelConverter
         target.Name = source.Name;
         target.ItemCraftingHandlerClassName = source.ItemCraftingHandlerClassName;
         target.IntroducedIn = source.IntroducedIn;
+        target.MaximumRunCount = source.MaximumRunCount;
         target.SimpleCraftingSettings = (MUnique.OpenMU.DataModel.Configuration.ItemCrafting.SimpleCraftingSettings)this.ConvertObject(source.SimpleCraftingSettings)!;
         return target;
     }
@@ -2095,6 +2126,7 @@ internal sealed class BasicModelConverter
         target.MaximumMonsterLevel = source.MaximumMonsterLevel;
         target.Monster = (MUnique.OpenMU.DataModel.Configuration.MonsterDefinition)this.ConvertObject(source.Monster)!;
         target.ItemLevel = source.ItemLevel;
+        target.MaximumItemLevel = source.MaximumItemLevel;
         target.ItemType = source.ItemType;
         target.ExcellentOptionsAddChance = source.ExcellentOptionsAddChance;
         target.ExcellentOptionsMaximumOptionsPerItem = source.ExcellentOptionsMaximumOptionsPerItem;
@@ -2952,6 +2984,42 @@ internal sealed class BasicModelConverter
         target.ExternalAssemblyName = source.ExternalAssemblyName;
         target.CustomConfiguration = source.CustomConfiguration;
         // Name has no setter.
+        return target;
+    }
+
+    private BasicModel.PlugInDataInstallation Convert(PlugInDataInstallation source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.PlugInDataInstallation)converted;
+        }
+
+        var target = new BasicModel.PlugInDataInstallation();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.PlugInId = source.PlugInId;
+        target.DataVersion = source.DataVersion;
+        target.InstalledAt = source.InstalledAt;
+        target.Name = source.Name;
+        return target;
+    }
+
+    private BasicModel.PlugInDataOwnership Convert(PlugInDataOwnership source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.PlugInDataOwnership)converted;
+        }
+
+        var target = new BasicModel.PlugInDataOwnership();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.PlugInId = source.PlugInId;
+        target.LogicalKey = source.LogicalKey;
+        target.EntityType = source.EntityType;
+        target.EntityId = source.EntityId;
+        target.CreationSequence = source.CreationSequence;
+        target.IsAdopted = source.IsAdopted;
         return target;
     }
 

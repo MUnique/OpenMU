@@ -104,4 +104,72 @@ public class PacketAnalyzerTest
         Assert.That(information, Does.Contain("10"));
         Assert.That(information, Does.Contain("20"));
     }
+
+    /// <summary>
+    /// Tests if the structure contains the header length and the byte range of each field.
+    /// </summary>
+    [Test]
+    public void StructureContainsByteRangesOfFields()
+    {
+        using var analyzer = new PacketAnalyzer();
+        var packet = new Packet(TimeSpan.Zero, [0xC1, 0x05, 0x15, 0x0A, 0x14], true);
+
+        var structure = analyzer.ExtractStructure(packet, Season6);
+
+        Assert.That(structure, Is.Not.Null);
+        Assert.That(structure!.Caption, Does.Contain("move").IgnoreCase);
+        Assert.That(structure.HeaderLength, Is.EqualTo(3));
+        Assert.That(structure.Fields, Is.EqualTo(new[]
+        {
+            new PacketFieldInfo("TargetX", 3, 1, "10"),
+            new PacketFieldInfo("TargetY", 4, 1, "20"),
+        }));
+    }
+
+    /// <summary>
+    /// Tests if the elements of a structure array are flattened, with the byte range of each
+    /// element field relative to the start of the packet.
+    /// </summary>
+    [Test]
+    public void StructureContainsFieldsOfArrayElements()
+    {
+        using var analyzer = new PacketAnalyzer();
+        var packet = new Packet(TimeSpan.Zero, [0xC1, 0x08, 0x14, 0x02, 0x00, 0x0A, 0x01, 0x0B], false);
+
+        var structure = analyzer.ExtractStructure(packet, Season6);
+
+        Assert.That(structure?.Fields, Is.EqualTo(new[]
+        {
+            new PacketFieldInfo("ObjectCount", 3, 1, "2"),
+            new PacketFieldInfo("Objects[0].Id", 4, 2, "10"),
+            new PacketFieldInfo("Objects[1].Id", 6, 2, "267"),
+        }));
+    }
+
+    /// <summary>
+    /// Tests if fields of less than 8 bits share the range of their byte.
+    /// </summary>
+    [Test]
+    public void BitFieldsShareTheirByte()
+    {
+        using var analyzer = new PacketAnalyzer();
+        var packet = new Packet(TimeSpan.Zero, [0xC1, 0x05, 0x44, 0x01, 0x25], false);
+
+        var structure = analyzer.ExtractStructure(packet, Season6);
+
+        Assert.That(structure?.Fields.Where(f => f.Name.StartsWith("Members[0].", StringComparison.Ordinal)).Select(f => (f.Offset, f.Length)), Is.All.EqualTo((4, 1)));
+        Assert.That(structure!.Fields, Has.Count.EqualTo(3));
+    }
+
+    /// <summary>
+    /// Tests if there is no structure for a packet without definition.
+    /// </summary>
+    [Test]
+    public void NoStructureWithoutDefinition()
+    {
+        using var analyzer = new PacketAnalyzer(PacketDefinitionSet.ConnectServer);
+        var packet = new Packet(TimeSpan.Zero, [0xC1, 0x05, 0x15, 0x01, 0x02], true);
+
+        Assert.That(analyzer.ExtractStructure(packet, Season6), Is.Null);
+    }
 }

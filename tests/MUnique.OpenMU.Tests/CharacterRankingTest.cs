@@ -45,6 +45,21 @@ public class CharacterRankingTest
     }
 
     /// <summary>
+    /// Tests that the query of characters and accounts by their names can be translated to SQL.
+    /// </summary>
+    /// <param name="areLoginNames">If set to <c>true</c>, the names are login names.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AccountCharactersQueryIsTranslatable(bool areLoginNames)
+    {
+        using var context = new AccountContext();
+
+        var sql = PlayerContext.CreateAccountCharactersQuery(context.Set<Persistence.EntityFramework.Model.Account>(), new[] { "Hero", "Elf" }, areLoginNames).ToQueryString();
+
+        Assert.That(sql, Does.Contain(areLoginNames ? "LEFT JOIN" : "INNER JOIN").And.Contain("upper(").And.Contain("\"IsBot\"").And.Contain("\"IsTemplate\""));
+    }
+
+    /// <summary>
     /// Tests that the characters are ranked by resets, master level and level,
     /// and that bots and game masters are not ranked.
     /// </summary>
@@ -129,6 +144,32 @@ public class CharacterRankingTest
             (await queryContext.GetCharacterSummaryAsync("Wizard", Stats.Level.Id, Stats.MasterLevel.Id, Stats.Resets.Id).ConfigureAwait(false))! with { CharacterClassId = null },
             Is.EqualTo(new CharacterSummary("Wizard", "Dark Wizard", 250, 0, 2)));
         Assert.That(await queryContext.GetCharacterSummaryAsync("Unknown", Stats.Level.Id, Stats.MasterLevel.Id, Stats.Resets.Id).ConfigureAwait(false), Is.Null);
+    }
+
+    /// <summary>
+    /// Tests that the drop item groups which are assigned to characters are found, each of them once.
+    /// </summary>
+    [Test]
+    public async Task DropItemGroupsOfCharactersAreFoundAsync()
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        Guid groupId;
+        using (var context = contextProvider.CreateNewPlayerContext(new GameConfiguration()))
+        {
+            var characterClass = context.CreateNew<CharacterClass>();
+            AddAccount(context, characterClass, isBot: false, ("First", 1, 0, 0, CharacterStatus.Normal), ("Second", 1, 0, 0, CharacterStatus.Normal));
+            var group = context.CreateNew<DropItemGroup>();
+            groupId = group.GetId();
+            foreach (var character in (await context.GetAsync<Account>().ConfigureAwait(false)).SelectMany(account => account.Characters))
+            {
+                character.DropItemGroups.Add(group);
+            }
+
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        using var queryContext = contextProvider.CreateNewPlayerContext(new GameConfiguration());
+        Assert.That(await queryContext.GetDropItemGroupIdsOfCharactersAsync().ConfigureAwait(false), Is.EqualTo(new[] { groupId }));
     }
 
     /// <summary>

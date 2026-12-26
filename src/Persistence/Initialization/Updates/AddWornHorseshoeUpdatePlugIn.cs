@@ -33,7 +33,7 @@ public class AddWornHorseshoeUpdatePlugIn : UpdatePlugInBase
     public override string Description => PlugInResources.AddWornHorseshoeUpdatePlugIn_Description;
 
     /// <inheritdoc />
-    public override bool IsMandatory => true;
+    public override bool IsMandatory => false;
 
     /// <inheritdoc />
     public override DateTime CreatedAt => new(2026, 11, 16, 13, 0, 0, DateTimeKind.Utc);

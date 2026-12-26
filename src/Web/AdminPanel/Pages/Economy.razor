@@ -1,0 +1,232 @@
+@page "/economy"
+
+@using System.Globalization
+@using MUnique.OpenMU.Web.AdminPanel.Components.Economy
+@using MUnique.OpenMU.Web.AdminPanel.Operations.Economy
+@using MUnique.OpenMU.Web.AdminPanel.Properties
+
+<PageTitle>OpenMU: @Resources.Economy</PageTitle>
+<Breadcrumb IsFirstFromRoot="true" Caption="@Resources.Economy" />
+
+<h1>@Resources.Economy</h1>
+<p class="text-muted">@Resources.EconomyDescription</p>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item"><a class="nav-link @(this.IsCensus ? "active" : null)" href="economy">@Resources.ZenAndJewels</a></li>
+    <li class="nav-item"><a class="nav-link @(this.View == ItemsView ? "active" : null)" href="economy?view=@ItemsView">@Resources.WhoHasItem</a></li>
+    <li class="nav-item"><a class="nav-link @(this.View == DuplicatesView ? "active" : null)" href="economy?view=@DuplicatesView">@Resources.Duplicates</a></li>
+</ul>
+
+@if (this.View == ItemsView)
+{
+    <div class="row g-3 mb-3">
+        <div class="col-md-8">
+            <label class="form-label" for="item-search">@Resources.Item</label>
+            <SearchInput Id="item-search" Value="@this._search" ValueChanged="@this.SearchAsync" Placeholder="@Resources.SearchItemByName" />
+            @if (this._matches is { } matches)
+            {
+                <div class="list-group mt-1" id="matches">
+                    @foreach (var match in matches)
+                    {
+                        <button type="button" class="list-group-item list-group-item-action py-1" @onclick="@(() => this.SelectItemAsync(match))">
+                            @match.Name <span class="text-muted">(@match.Group, @match.Number)</span>
+                        </button>
+                    }
+                    @if (matches.Count == 0)
+                    {
+                        <span class="list-group-item text-muted py-1">@Resources.NoItemsFound</span>
+                    }
+                </div>
+            }
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="minimum-level">@Resources.MinimumLevel</label>
+            <input id="minimum-level" type="number" min="0" max="15" class="form-control" @bind:get="this._minimumLevel" @bind:set="@this.ChangeMinimumLevelAsync" />
+        </div>
+    </div>
+    @if (this._holders is { } holders)
+    {
+        <h2 class="h4">@holders.ItemName</h2>
+        <p id="holders-total">
+            @string.Format(CultureInfo.CurrentCulture, Resources.FoundItems, holders.Total)
+            @if (holders.Pieces is { } pieces)
+            {
+                <text>(@string.Format(CultureInfo.CurrentCulture, Resources.TotalPieces, pieces))</text>
+            }
+        </p>
+        @if (holders.Items.Count > 0)
+        {
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle" id="holders">
+                    <thead>
+                    <tr>
+                        <th>@Resources.Item</th>
+                        <th>@Resources.Options</th>
+                        <th>@Resources.Character</th>
+                        <th>@Resources.Account</th>
+                        <th>@Resources.StoragePlace</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in holders.Items)
+                    {
+                        <HeldItemRow Item="@item" />
+                    }
+                    </tbody>
+                </table>
+            </div>
+            @if (holders.Total > PageSize)
+            {
+                <Pager CurrentPage="@this._page" TotalPages="@((holders.Total + PageSize - 1) / PageSize)" Disabled="@this._isLoadingHolders" PageChanged="@this.LoadHoldersAsync" />
+            }
+        }
+    }
+}
+else if (this.View == DuplicatesView)
+{
+    <p>@Resources.DuplicatesDescription</p>
+    <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
+        <div>
+            <label class="form-label" for="minimum-options">@Resources.MinimumOptions</label>
+            <input id="minimum-options" type="number" min="1" max="10" class="form-control" @bind="this._minimumOptions" />
+        </div>
+        <button id="scan" type="button" class="btn btn-primary" disabled="@this._isProcessing" @onclick="@this.ScanAsync">@Resources.SearchDuplicates</button>
+    </div>
+    @if (this._duplicates is { } report)
+    {
+        <UnreadableItemsHint Items="@report.Unreadable" />
+        <h2 class="h4">@Resources.ItemsInSeveralPlaces</h2>
+        @if (report.InSeveralPlaces.Count == 0)
+        {
+            <p class="text-muted">@Resources.NoItemsFound</p>
+        }
+        else
+        {
+            var shownItems = report.InSeveralPlaces.DistinctBy(item => item.Id).Count();
+            @if (report.InSeveralPlacesTotal > shownItems)
+            {
+                <p class="text-muted" id="several-places-limit">@string.Format(CultureInfo.CurrentCulture, Resources.FirstItemsOf, shownItems, report.InSeveralPlacesTotal)</p>
+            }
+            <div class="table-responsive">
+                <table class="table table-sm align-middle" id="several-places">
+                    <tbody>
+                    @foreach (var item in report.InSeveralPlaces)
+                    {
+                        <HeldItemRow Item="@item" />
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        <h2 class="h4">@Resources.IdenticalRareItems</h2>
+        <p class="text-muted">
+            @(report.IdenticalTotal > report.Identical.Count
+                ? string.Format(CultureInfo.CurrentCulture, Resources.FirstGroupsOf, report.Identical.Count, report.IdenticalTotal)
+                : string.Format(CultureInfo.CurrentCulture, Resources.GroupsFound, report.IdenticalTotal))
+        </p>
+        @foreach (var group in report.Identical)
+        {
+            <section class="card mb-3 identical-items">
+                <div class="card-header"><strong>@group.Total × @group.Items[0].Description.Name</strong> @string.Join(", ", group.Items[0].Description.Options)</div>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <tbody>
+                        @foreach (var item in group.Items)
+                        {
+                            <HeldItemRow Item="@item" ShowOptions="false" />
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        }
+    }
+}
+else if (this._census is { } census)
+{
+    <UnreadableItemsHint Items="@census.Unreadable" />
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+        <span class="text-body-secondary" id="counted-at">@string.Format(CultureInfo.CurrentCulture, Resources.EconomyCountedAt, census.CountedAt)</span>
+        <button id="refresh" type="button" class="btn btn-sm btn-outline-secondary" disabled="@this._isProcessing" @onclick="@this.RefreshCensusAsync">@Resources.Refresh</button>
+    </div>
+    <div class="row g-3 mb-4" id="census">
+        <div class="col-sm-4">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-body-secondary">@Resources.TotalZen</div>
+                <div class="fs-3">@Format(census.InventoryZen + census.VaultZen)</div>
+            </div></div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-body-secondary">@Resources.ZenInInventories</div>
+                <div class="fs-3">@Format(census.InventoryZen)</div>
+                <small class="text-body-secondary">@string.Format(CultureInfo.CurrentCulture, Resources.CharacterCount, census.Characters)</small>
+            </div></div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-body-secondary">@Resources.ZenInVaults</div>
+                <div class="fs-3">@Format(census.VaultZen)</div>
+                <small class="text-body-secondary">@string.Format(CultureInfo.CurrentCulture, Resources.AccountCount, census.Accounts)</small>
+            </div></div>
+        </div>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <h2 class="h4">@Resources.Jewels</h2>
+            <table class="table table-sm" id="jewels">
+                <tbody>
+                @foreach (var jewel in census.Jewels)
+                {
+                    <tr>
+                        <td>@jewel.Name</td>
+                        <td class="text-end">@Format(jewel.Pieces)</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="col-lg-8">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <h2 class="h4 mb-0 me-auto">@Resources.Trend</h2>
+                <select id="measure" class="form-select form-select-sm w-auto" aria-label="@Resources.ShownValue" @bind="this._measure">
+                    <option value="">@Resources.TotalZen</option>
+                    @foreach (var jewel in census.Jewels)
+                    {
+                        <option value="@EconomyCounter.GetKey(jewel.Group, jewel.Number)">@jewel.Name</option>
+                    }
+                </select>
+                <select id="days" class="form-select form-select-sm w-auto" aria-label="@Resources.Period" @bind:get="this._days" @bind:set="@this.ChangeDaysAsync">
+                    @foreach (var days in Periods)
+                    {
+                        <option value="@days">@string.Format(CultureInfo.CurrentCulture, Resources.LastDays, days)</option>
+                    }
+                </select>
+            </div>
+            <TrendChartView Values="@this.TrendValues" Caption="@this.MeasureName" />
+            <details class="mt-3">
+                <summary>@Resources.ShowAsTable</summary>
+                <table class="table table-sm" id="trend-table">
+                    <tbody>
+                    @foreach (var (date, value) in this.TrendValues.Reverse())
+                    {
+                        <tr>
+                            <td>@date.ToString("d", CultureInfo.CurrentCulture)</td>
+                            <td class="text-end">@Format(value)</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </details>
+        </div>
+    </div>
+}
+else if (this._hasFailed && !this._isProcessing)
+{
+    <button id="retry" type="button" class="btn btn-outline-secondary" @onclick="@this.RefreshCensusAsync">@Resources.Refresh</button>
+}
+
+@if (this._isProcessing || this._isLoadingHolders)
+{
+    <p class="mt-3"><span class="spinner-border spinner-border-sm" role="status"></span> @Resources.Loading</p>
+}

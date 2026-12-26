@@ -3247,6 +3247,114 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Explosion chance (%).
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_ExplosionChancePercent_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_ExplosionChancePercent_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The chance in percent, that a died monster explodes and pushes the players nearby away. The default is 50. 0 turns the explosions off..
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_ExplosionChancePercent_Description {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_ExplosionChancePercent_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum push next to the monster.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push0Min_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push0Min_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maximum push next to the monster.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push0Max_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push0Max_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum push at distance 1.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push1Min_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push1Min_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maximum push at distance 1.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push1Max_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push1Max_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum push at distance 2.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push2Min_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push2Min_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maximum push at distance 2.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push2Max_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push2Max_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Minimum push at distance 3.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push3Min_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push3Min_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Maximum push at distance 3.
+        /// </summary>
+        public static string ChaosCastleExplosionConfiguration_Push3Max_Caption {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionConfiguration_Push3Max_Caption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The chance of the explosions of died monsters in the Chaos Castle, and how far they push the players. The defaults are the values of the original game..
+        /// </summary>
+        public static string ChaosCastleExplosionFeaturePlugIn_Description {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionFeaturePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Chaos Castle Explosions.
+        /// </summary>
+        public static string ChaosCastleExplosionFeaturePlugIn_Name {
+            get {
+                return ResourceManager.GetString("ChaosCastleExplosionFeaturePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Chaos Castle event.
         /// </summary>
         public static string ChaosCastleStartPlugIn_Description {
@@ -4584,6 +4692,132 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         public static string PlayerKillerStatePlugIn_Name {
             get {
                 return ResourceManager.GetString("PlayerKillerStatePlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Attacker hit toll.
+        /// </summary>
+        public static string AttackerHitTollPlugIn_Name {
+            get {
+                return ResourceManager.GetString("AttackerHitTollPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Applies the health toll which an attacker pays when it hit a target..
+        /// </summary>
+        public static string AttackerHitTollPlugIn_Description {
+            get {
+                return ResourceManager.GetString("AttackerHitTollPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Weapon durability.
+        /// </summary>
+        public static string WeaponDurabilityPlugIn_Name {
+            get {
+                return ResourceManager.GetString("WeaponDurabilityPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Decreases the durability of the weapon which a player attacked with..
+        /// </summary>
+        public static string WeaponDurabilityPlugIn_Description {
+            get {
+                return ResourceManager.GetString("WeaponDurabilityPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Mace mastery stun.
+        /// </summary>
+        public static string MaceMasteryStunPlugIn_Name {
+            get {
+                return ResourceManager.GetString("MaceMasteryStunPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Stuns the target of a hit with the chance of the mace mastery..
+        /// </summary>
+        public static string MaceMasteryStunPlugIn_Description {
+            get {
+                return ResourceManager.GetString("MaceMasteryStunPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Damage reflection.
+        /// </summary>
+        public static string DamageReflectionPlugIn_Name {
+            get {
+                return ResourceManager.GetString("DamageReflectionPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reflects the damage of a hit to the attacker, as the reflection attributes of the hit player define it..
+        /// </summary>
+        public static string DamageReflectionPlugIn_Description {
+            get {
+                return ResourceManager.GetString("DamageReflectionPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Defensive item durability.
+        /// </summary>
+        public static string DefensiveItemDurabilityPlugIn_Name {
+            get {
+                return ResourceManager.GetString("DefensiveItemDurabilityPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Decreases the durability of the defensive items of a player who got hit..
+        /// </summary>
+        public static string DefensiveItemDurabilityPlugIn_Description {
+            get {
+                return ResourceManager.GetString("DefensiveItemDurabilityPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Pet durability.
+        /// </summary>
+        public static string PetDurabilityPlugIn_Name {
+            get {
+                return ResourceManager.GetString("PetDurabilityPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Decreases the durability of the pet of a player who got hit and applies its consequences..
+        /// </summary>
+        public static string PetDurabilityPlugIn_Description {
+            get {
+                return ResourceManager.GetString("PetDurabilityPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Respawn after death.
+        /// </summary>
+        public static string RespawnAfterDeathPlugIn_Name {
+            get {
+                return ResourceManager.GetString("RespawnAfterDeathPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Schedules the respawn of a player which died..
+        /// </summary>
+        public static string RespawnAfterDeathPlugIn_Description {
+            get {
+                return ResourceManager.GetString("RespawnAfterDeathPlugIn_Description", resourceCulture);
             }
         }
 
@@ -8989,6 +9223,42 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Claim chat command.
+        /// </summary>
+        public static string ClaimChatCommandPlugIn_Name {
+            get {
+                return ResourceManager.GetString("ClaimChatCommandPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Handles the chat command '/claim'. Lists the gifts in the inbox of the character and moves them to the inventory. When it's deactivated, the compensation page doesn't put gifts into inboxes..
+        /// </summary>
+        public static string ClaimChatCommandPlugIn_Description {
+            get {
+                return ResourceManager.GetString("ClaimChatCommandPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Listed gifts.
+        /// </summary>
+        public static string ClaimCommandConfiguration_EntriesListed_Name {
+            get {
+                return ResourceManager.GetString("ClaimCommandConfiguration_EntriesListed_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The number of gifts in the inbox which are listed, one per message..
+        /// </summary>
+        public static string ClaimCommandConfiguration_EntriesListed_Description {
+            get {
+                return ResourceManager.GetString("ClaimCommandConfiguration_EntriesListed_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Named items.
         /// </summary>
         public static string WaitingItemsCommandConfiguration_ItemsNamed_Name {
@@ -9344,5 +9614,62 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized TopDamageSettings_IsPartyPooled_Caption text.</summary>
         public static string TopDamageSettings_IsPartyPooled_Caption => ResourceManager.GetString("TopDamageSettings_IsPartyPooled_Caption", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItemsPlugIn_Name text.</summary>
+        public static string InitialItemsPlugIn_Name => ResourceManager.GetString("InitialItemsPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItemsPlugIn_Description text.</summary>
+        public static string InitialItemsPlugIn_Description => ResourceManager.GetString("InitialItemsPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItemsConfiguration_Items_Name text.</summary>
+        public static string InitialItemsConfiguration_Items_Name => ResourceManager.GetString("InitialItemsConfiguration_Items_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItemsConfiguration_Items_Description text.</summary>
+        public static string InitialItemsConfiguration_Items_Description => ResourceManager.GetString("InitialItemsConfiguration_Items_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_CharacterClass_Name text.</summary>
+        public static string InitialItem_CharacterClass_Name => ResourceManager.GetString("InitialItem_CharacterClass_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_CharacterClass_Description text.</summary>
+        public static string InitialItem_CharacterClass_Description => ResourceManager.GetString("InitialItem_CharacterClass_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Item_Name text.</summary>
+        public static string InitialItem_Item_Name => ResourceManager.GetString("InitialItem_Item_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_ItemSlot_Name text.</summary>
+        public static string InitialItem_ItemSlot_Name => ResourceManager.GetString("InitialItem_ItemSlot_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_ItemSlot_Description text.</summary>
+        public static string InitialItem_ItemSlot_Description => ResourceManager.GetString("InitialItem_ItemSlot_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Level_Name text.</summary>
+        public static string InitialItem_Level_Name => ResourceManager.GetString("InitialItem_Level_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Durability_Name text.</summary>
+        public static string InitialItem_Durability_Name => ResourceManager.GetString("InitialItem_Durability_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Durability_Description text.</summary>
+        public static string InitialItem_Durability_Description => ResourceManager.GetString("InitialItem_Durability_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Skill_Name text.</summary>
+        public static string InitialItem_Skill_Name => ResourceManager.GetString("InitialItem_Skill_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Luck_Name text.</summary>
+        public static string InitialItem_Luck_Name => ResourceManager.GetString("InitialItem_Luck_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_OptionLevel_Name text.</summary>
+        public static string InitialItem_OptionLevel_Name => ResourceManager.GetString("InitialItem_OptionLevel_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_ExcellentOptions_Name text.</summary>
+        public static string InitialItem_ExcellentOptions_Name => ResourceManager.GetString("InitialItem_ExcellentOptions_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_ExcellentOptions_Description text.</summary>
+        public static string InitialItem_ExcellentOptions_Description => ResourceManager.GetString("InitialItem_ExcellentOptions_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Duration_Name text.</summary>
+        public static string InitialItem_Duration_Name => ResourceManager.GetString("InitialItem_Duration_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized InitialItem_Duration_Description text.</summary>
+        public static string InitialItem_Duration_Description => ResourceManager.GetString("InitialItem_Duration_Description", resourceCulture)!;
     }
 }

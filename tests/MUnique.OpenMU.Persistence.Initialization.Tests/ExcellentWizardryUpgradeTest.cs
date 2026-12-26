@@ -87,6 +87,7 @@ public class ExcellentWizardryUpgradeTest
         var entry = context.CreateNew<ConfigurationUpdate>();
         entry.Key = update.Key;
         entry.Version = 1;
+        entry.InstalledAt = DateTime.UtcNow;
         var option = GetOption(configuration, ItemOptionDefinitionNumbers.ExcellentWizardry);
         option.PowerUpDefinition!.TargetAttribute = Stats.TotalEnergy.GetPersistent(configuration);
 

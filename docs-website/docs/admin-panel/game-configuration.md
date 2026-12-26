@@ -39,6 +39,26 @@ These settings can also be given as
 [start parameters or environment variables](../deployment/startup-parameters.md),
 which take precedence over what is configured here.
 
+## Rates and game rules
+
+Route `/game-rules`
+
+This page collects the settings which are changed most often: the experience,
+master experience and Zen rates, the experience rate of each game server, and
+simple rules like the maximum level, the party size or the drop duration of
+items.
+
+![Rates and game rules](/img/admin-panel/game-rules.png)
+
+**Save** first shows the old and new values. Nothing is stored before you select
+**Apply**. Every change is recorded in the
+[audit history](logs-and-monitoring.md#audit-history), where you can revert it.
+
+![Review of the old and new values](/img/admin-panel/review-change.png)
+
+The experience rate of a player is the global rate multiplied by the rate of the
+game server.
+
 ## Game clients
 
 Route `edit-config-grid/…GameClientDefinition/`
@@ -292,9 +312,26 @@ can be shared by several items.
 
 The formula can use the variables `level`, `durability`, `maxDurability`,
 `value` (the value of the item), `dropLevel`, `optionLevel`, `optionCount`,
-`healthRecoveryOptionLevel` and `automaticPrice` (the equipment price). The game
-client calculates the prices it shows by itself, so changed prices only show up
-correctly in clients which calculate them the same way.
+`healthRecoveryOptionLevel` and `automaticPrice` (the equipment price). When some
+item levels have a fixed price, the formula field names these levels, because
+the formula isn't used for them.
+
+:::note
+The game client calculates the prices in the merchant window by itself. A
+changed price therefore only shows up correctly in clients which calculate it
+the same way, while the server charges the configured price.
+:::
+
+The **price preview** below the settings shows what the server really charges
+for each item level, what a player gets when selling the item, and whether the
+base price comes from a fixed price, the formula or the equipment price. It
+includes unsaved changes, so you can check a formula before you save it. Choose
+one of the items which use the price definition, and for stackable items and
+ammunition also the quantity. Item options and the castle siege tax of the
+merchants aren't considered. The server refuses a purchase when the price is
+negative or higher than 2,147,483,647 Zen.
+
+![Price preview of a price definition](/img/admin-panel/item-price-preview.png)
 
 ### Item stat profiles
 
@@ -399,17 +436,44 @@ be limited to a range of ranked players and to a range of rank percentages
 four reward tiers: up to six players by rank, with more players by rank
 percentage, so that every ranked player gets a reward.
 
+## Crafting recipes
+
+**Navigation:** *Configuration → Crafting recipes* — route `/recipes`
+
+All crafting recipes of the NPCs with their price and success rate.
+Administrators can change both after a review. The other settings of a recipe,
+like the required items, are part of its NPC.
+
+![Crafting recipes](/img/admin-panel/recipes.png)
+
+The page also plans how many attempts a recipe needs. **Average attempts** is the
+average until the first success. For the number of attempts which succeed at
+least once with a certain probability, enter the **target probability**; the
+page shows the Zen for these attempts, too. It uses the base success rate,
+without items which increase it. For recipes whose rate depends on the price of
+the items, there is no plan.
+
+:::note[One percent more than configured]
+The game accepts rolls from 0 up to *and including* the success rate. So the real
+chance of a recipe with 50 % is 51 %, and 99 % always succeeds. The plan considers
+that.
+:::
+
 ## Warp list
 
-Route `edit-config-grid/…WarpInfo/`
+**Navigation:** *Configuration → Warp list* — route `/warps`
 
-The entries of the in-game warp list: index, name, target gate, level requirement,
-cost and requirements.
+The price and the required level of each warp of the in-game warp list, which
+administrators can change after a review. **All settings** opens the generic
+pages (`edit-config-grid/…WarpInfo/`), where you can also change the index, name,
+target gate and requirements, and add new warps.
 
 The [open source client](https://github.com/sven-n/MuMain) gets this list when a
 character enters the game and shows it in its warp window, so changes show up
 there after the next character selection. The original client shows the warp
 list of its data files; a warp which isn't in there can't be selected with it.
+
+![The warp list](/img/admin-panel/warps.png)
 
 *Warpable* only restricts players, and only when it's off: then the warp isn't
 in the list of the open source client, and the server refuses it when a player
@@ -441,6 +505,8 @@ The jewel stacking (mix/unmix) definitions.
 ## Content activation
 
 Route `content-activation`
+
+![The content of the game with its versions](/img/admin-panel/content-activation.png)
 
 Maps, character classes, monsters, items, mini games, skills and quests can be
 deactivated without deleting them from the configuration. This is how a server
@@ -528,6 +594,8 @@ speed, damage, defense, maximum health or maximum mana. Switching it off for
 such an item doesn't hide its time in MuMain: it gets 0 seconds and then shows
 the duration from its own item data instead.
 
+![The effects which send their time](/img/admin-panel/effect-times.png)
+
 The page lists all magic effects with this switch and, in the last column, the
 value of the data which the configuration was created from, e.g. Season 6 or
 0.75, for comparison. Several effects can have the same number and name, e.g.
@@ -583,12 +651,18 @@ actions per row:
 
 ### The form (`edit-config/{type}/{id}`)
 
-A form with one input per property of the object, grouped by category. Referenced
-objects are shown as drop-downs, collections as editable sub-lists which lead
-deeper into the tree. The breadcrumb at the top is how you find your way back.
-The sub-lists of items, monsters, skills and maps additionally show their number
-(and the group of an item) next to the name, so that entries with similar
-names are easy to tell apart.
+A form with one input per property of the object. On a wide screen, up to three
+inputs are shown side by side; on a phone, they are below each other. Fields
+which belong together can have a common heading. Tables and nested objects use
+the full width and follow after the simple fields.
+
+![The form of the system configuration, with headings for the IP resolving and the network analyzer](/img/admin-panel/edit-form.png)
+
+Referenced objects are shown as drop-downs, collections as editable sub-lists
+which lead deeper into the tree. The breadcrumb at the top is how you find your
+way back. The sub-lists of items, monsters, skills and maps additionally show
+their number (and the group of an item) next to the name, so that entries with
+similar names are easy to tell apart.
 
 Some types have a specialized editor instead of (or in addition to) the generic
 form — items, item storages and maps.
@@ -605,6 +679,6 @@ edits.
 
 ## Configuration search
 
-The search box in the navigation area searches the whole configuration by name
+The search box at the top also searches the whole configuration by name
 and jumps directly to the edit page of a result. It is usually much faster than
 walking the tree — if you know an item, monster or skill by name, search for it.

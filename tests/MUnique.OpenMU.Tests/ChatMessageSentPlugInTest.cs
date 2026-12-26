@@ -12,6 +12,7 @@ using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Gens;
 using MUnique.OpenMU.GameLogic.PlayerActions.Chat;
 using MUnique.OpenMU.GameLogic.PlugIns;
+using MUnique.OpenMU.GameLogic.PlugIns.ChatCommands;
 using MUnique.OpenMU.GameLogic.Views;
 
 /// <summary>
@@ -98,6 +99,41 @@ public class ChatMessageSentPlugInTest
     }
 
     /// <summary>
+    /// Tests that a post is sent to the players of the game server, unless an <see cref="IChatMessageReceivedPlugIn"/> cancels it.
+    /// </summary>
+    /// <param name="isCancelled">If set to <c>true</c>, a plugin cancels the message.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task PostIsDeliveredUnlessCancelledAsync(bool isCancelled)
+    {
+        var (sender, _) = await CreateSenderAsync().ConfigureAwait(false);
+        var received = new List<string>();
+        if (isCancelled)
+        {
+            ((GameContext)sender.GameContext).PlugInManager.RegisterPlugInAtPlugInPoint<IChatMessageReceivedPlugIn>(new CancellingPlugIn(received));
+        }
+
+        await new PostChatCommandPlugIn().HandleCommandAsync(sender, "/post Hello").ConfigureAwait(false);
+
+        Assert.That(received, Is.EqualTo(isCancelled ? new[] { "Hello" } : Array.Empty<string>()));
+        VerifyPosts(sender, isCancelled ? Times.Never() : Times.Once());
+    }
+
+    /// <summary>
+    /// Tests that the post of a chat banned player isn't delivered.
+    /// </summary>
+    [Test]
+    public async Task PostOfChatBannedPlayerIsNotDeliveredAsync()
+    {
+        var (sender, _) = await CreateSenderAsync().ConfigureAwait(false);
+        sender.Account!.ChatBanUntil = DateTime.UtcNow.AddHours(1);
+
+        await new PostChatCommandPlugIn().HandleCommandAsync(sender, "/post Hello").ConfigureAwait(false);
+
+        VerifyPosts(sender, Times.Never());
+    }
+
+    /// <summary>
     /// Tests that a global notification of a player which isn't a game master isn't reported, because it isn't delivered.
     /// </summary>
     [Test]
@@ -135,6 +171,12 @@ public class ChatMessageSentPlugInTest
         await new ChatMessageAction().ChatMessageAsync(sender, sender.Name, "/unknown", false).ConfigureAwait(false);
 
         Assert.That(plugIn.Messages, Is.Empty);
+    }
+
+    private static void VerifyPosts(Player player, Times times)
+    {
+        Mock.Get(player.ViewPlugIns.GetPlugIn<IChatViewPlugIn>()!)
+            .Verify(v => v.ChatMessageAsync(It.IsAny<string>(), It.IsAny<string>(), ChatMessageType.Gens), times);
     }
 
     private static async ValueTask<(Player Sender, RecordingPlugIn PlugIn)> CreateSenderAsync()

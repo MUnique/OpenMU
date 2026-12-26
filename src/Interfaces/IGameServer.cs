@@ -77,7 +77,8 @@ public interface IGameServer : IManageableServer, IFriendSystemSubscriber
     /// </summary>
     /// <param name="characterName">Name of the character.</param>
     /// <param name="guildStatus">The guild status of the character.</param>
-    ValueTask AssignGuildToPlayerAsync(string characterName, GuildMemberStatus guildStatus);
+    /// <returns><c>true</c>, if the player was found on this server; otherwise, <c>false</c>.</returns>
+    ValueTask<bool> AssignGuildToPlayerAsync(string characterName, GuildMemberStatus guildStatus);
 
     /// <summary>
     /// Notifies that a client tried to log into an already logged-in account.

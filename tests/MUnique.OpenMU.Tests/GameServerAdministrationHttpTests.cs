@@ -32,6 +32,7 @@ public sealed class GameServerAdministrationHttpTests
     [TestCase("TeleportAsync")]
     [TestCase("GiveItemAsync")]
     [TestCase("SetLevelAsync")]
+    [TestCase("ChangeMoneyAsync")]
     [TestCase("StartEventAsync")]
     [TestCase("ExecuteAdminOperationAsync")]
     public async Task RejectsUnauthenticatedActionsAsync(string operation)

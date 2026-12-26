@@ -290,6 +290,25 @@ public class PowerUpFactoryTest
     }
 
     /// <summary>
+    /// Tests that options which share a number apply together, from (number + 1) items on.
+    /// </summary>
+    /// <param name="itemCount">The item count.</param>
+    /// <param name="expectedOptionCount">The expected count of applied set options.</param>
+    [TestCase(1, 0)]
+    [TestCase(2, 2)]
+    [TestCase(3, 4)]
+    [TestCase(4, 5)]
+    public void SetOptionsOfATierApplyTogether(int itemCount, int expectedOptionCount)
+    {
+        var factory = this.GetPowerUpFactory();
+        var setItems = this.GetAncientSet([1, 1, 2, 2, 3], 5).ToList();
+        var items = setItems.Take(itemCount).ToList();
+
+        var result = factory.GetSetPowerUps(items, this.GetAttributeSystem(), new GameConfiguration());
+        Assert.That(result.Count(), Is.EqualTo(expectedOptionCount));
+    }
+
+    /// <summary>
     /// Tests that an expired time-limited item has no power-ups, and that a valid one has them.
     /// </summary>
     [Test]
@@ -419,6 +438,11 @@ public class PowerUpFactoryTest
 
     private IEnumerable<Item> GetAncientSet(int ancientOptionCount, int itemCount)
     {
+        return this.GetAncientSet(Enumerable.Range(1, ancientOptionCount).ToArray(), itemCount);
+    }
+
+    private IEnumerable<Item> GetAncientSet(int[] optionNumbers, int itemCount)
+    {
         var itemOptionDef = new Mock<ItemOptionDefinition>();
         itemOptionDef.Setup(a => a.PossibleOptions).Returns(new List<IncreasableItemOption>());
         var ancientSet = new Mock<ItemSetGroup>();
@@ -426,10 +450,10 @@ public class PowerUpFactoryTest
         ancientSet.Setup(a => a.Options).Returns(itemOptionDef.Object);
 
         ancientSet.Object.MinimumItemCount = 2;
-        for (int i = 0; i < ancientOptionCount; i++)
+        for (int i = 0; i < optionNumbers.Length; i++)
         {
             var setOption = this.GetOption(Stats.DefenseBase, i + 10).ItemOption;
-            setOption!.Number = i + 1;
+            setOption!.Number = optionNumbers[i];
             itemOptionDef.Object.PossibleOptions.Add(setOption);
         }
 

@@ -80,6 +80,8 @@ public class ConfigurationChangeMediator : IConfigurationChangeMediator, IConfig
 
         return disposable;
 
+        // After a restart or reload, several instances of the same configuration may exist. The registration is
+        // shared by their identifier, so each handler gets the instance for which it was registered.
         async ValueTask InvokeOnChangeAsync(TConfig changedConfig)
         {
             await onChange(
@@ -91,13 +93,13 @@ public class ConfigurationChangeMediator : IConfigurationChangeMediator, IConfig
                         registration.OnDelete -= InvokeOnDeleteAsync;
                     }
                 },
-                changedConfig,
+                config,
                 obj).ConfigureAwait(false);
         }
 
         async ValueTask InvokeOnDeleteAsync(TConfig changedConfig)
         {
-            await onDelete(changedConfig, obj).ConfigureAwait(false);
+            await onDelete(config, obj).ConfigureAwait(false);
         }
     }
 

@@ -1225,6 +1225,45 @@ Extensões de inventário: {18}</value>
   <data name="MoreWaitingItemsNotNamed" xml:space="preserve">
     <value>... e mais {0}.</value>
   </data>
+  <data name="InboxIsEmpty" xml:space="preserve">
+    <value>Nada aguarda na sua caixa de entrada.</value>
+  </data>
+  <data name="InboxEntriesWait" xml:space="preserve">
+    <value>Presentes na sua caixa de entrada: {0}. Pegue um com /claim e o número dele, ou todos com /claim all.</value>
+  </data>
+  <data name="InboxEntryLine" xml:space="preserve">
+    <value>#{0} {1}, de {2}</value>
+  </data>
+  <data name="InboxEntryNotFound" xml:space="preserve">
+    <value>Não há nenhum nº {0} na sua caixa de entrada.</value>
+  </data>
+  <data name="InboxClaimed" xml:space="preserve">
+    <value>Retirado do nº {0}: {1}.</value>
+  </data>
+  <data name="InboxNoSpace" xml:space="preserve">
+    <value>Não há espaço no seu inventário. Isto fica na sua caixa de entrada como nº {0}: {1}.</value>
+  </data>
+  <data name="InboxCantClaimNow" xml:space="preserve">
+    <value>Você não pode pegar nada da sua caixa de entrada agora. Feche as janelas abertas, p. ex. uma troca ou o baú, e tente de novo.</value>
+  </data>
+  <data name="InboxClaimUsage" xml:space="preserve">
+    <value>Use /claim para listar sua caixa de entrada, /claim 3 para pegar o nº 3 ou /claim all para pegar tudo.</value>
+  </data>
+  <data name="InboxAdminSender" xml:space="preserve">
+    <value>Admin</value>
+  </data>
+  <data name="InboxLetterSubject" xml:space="preserve">
+    <value>#{0} Presente: {1}</value>
+  </data>
+  <data name="InboxLetterGift" xml:space="preserve">
+    <value>{0} enviou um presente para você: {1}</value>
+  </data>
+  <data name="InboxLetterClaim" xml:space="preserve">
+    <value>Digite {0} no chat para pegá-lo.</value>
+  </data>
+  <data name="CantDeleteCharacterWithInboxEntries" xml:space="preserve">
+    <value>Não é possível excluir um personagem enquanto houver presentes na caixa de entrada dele. Entre no jogo com ele e pegue-os primeiro com /claim.</value>
+  </data>
   <data name="CantDeleteCharacterWithUndeliverableWaitingItems" xml:space="preserve">
     <value>Não é possível excluir um personagem enquanto aguardam itens cujo tipo de item não existe mais. Peça ajuda a um administrador.</value>
   </data>

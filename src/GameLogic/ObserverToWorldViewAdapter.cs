@@ -49,14 +49,22 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
             return;
         }
 
-        if (!item.IsActive())
+        // An object which arrives by teleport is still flagged as teleporting here. It has to be observed nevertheless,
+        // otherwise it would stay invisible for this observer. The view is updated by the following
+        // IObjectMovedPlugIn call with MoveType.Teleport, which is only sent to the observers of the object.
+        var arrivesByTeleport = item is IAttackable { IsAlive: true, IsTeleporting: true };
+        if (!item.IsActive() && !arrivesByTeleport)
         {
             return;
         }
 
         using (await this._observingLock.WriterLockAsync().ConfigureAwait(false))
         {
-            if (item is Player { IsInvisible: false } player)
+            if (arrivesByTeleport)
+            {
+                // shown by the teleport itself, see above.
+            }
+            else if (item is Player { IsInvisible: false } player)
             {
                 await this._adaptee.InvokeViewPlugInAsync<INewPlayersInScopePlugIn>(p => p.NewPlayersInScopeAsync(player.GetAsEnumerable())).ConfigureAwait(false);
             }
@@ -70,7 +78,7 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
             }
             else if (item is DroppedMoney droppedMoney)
             {
-                await this._adaptee.InvokeViewPlugInAsync<IShowMoneyDropPlugIn>(p => p.ShowMoneyAsync(droppedMoney.Id, true, droppedMoney.Amount, droppedMoney.Position)).ConfigureAwait(false);
+                await this._adaptee.InvokeViewPlugInAsync<IShowMoneyDropPlugIn>(p => p.ShowMoneyAsync(droppedMoney.Id, true, this.GetVisibleAmount(droppedMoney), droppedMoney.Position)).ConfigureAwait(false);
             }
             else
             {
@@ -211,7 +219,7 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
         var droppedMoney = newObjects.OfType<DroppedMoney>();
         foreach (var money in droppedMoney)
         {
-            await this._adaptee.InvokeViewPlugInAsync<IShowMoneyDropPlugIn>(p => p.ShowMoneyAsync(money.Id, false, money.Amount, money.Position)).ConfigureAwait(false);
+            await this._adaptee.InvokeViewPlugInAsync<IShowMoneyDropPlugIn>(p => p.ShowMoneyAsync(money.Id, false, this.GetVisibleAmount(money), money.Position)).ConfigureAwait(false);
         }
 
         await newItems.ForEachAsync(item => item.AddObserverAsync(this._adaptee)).ConfigureAwait(false);
@@ -258,6 +266,16 @@ public sealed class ObserverToWorldViewAdapter : AsyncDisposable, IBucketMapObse
         {
             return this.ObservingBuckets.Contains(bucket);
         }
+    }
+
+    /// <summary>
+    /// Gets the amount to show for the dropped money. It depends on the observer, because every player has its own money rate.
+    /// </summary>
+    private uint GetVisibleAmount(DroppedMoney money)
+    {
+        return this._adaptee is Player player
+            ? MoneyDistribution.GetVisibleAmount(player, money.Amount)
+            : money.Amount;
     }
 
     private bool ObjectWillBeOutOfScope(ILocateable locateable)

@@ -26,6 +26,8 @@ schema is also not readable by the game servers.
 
 ## What you can do
 
+![The users of the admin panel](/img/admin-panel/users.png)
+
 | Action | Effect |
 |---|---|
 | **Create user** | Adds a user with a password and a role |

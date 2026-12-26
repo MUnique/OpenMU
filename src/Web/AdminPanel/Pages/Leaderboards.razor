@@ -37,6 +37,15 @@ else
             </ul>
         </div>
         <div class="col-auto ms-md-auto">
+            <select class="form-select" aria-label="@Resources.LeaderboardLevel" value="@this._level" @onchange="this.OnLevelChangedAsync">
+                <option value="">@Resources.LeaderboardAllLevels</option>
+                @foreach (var level in this.Levels)
+                {
+                    <option value="@level">@string.Format(Resources.LeaderboardLevelNumber, level)</option>
+                }
+            </select>
+        </div>
+        <div class="col-auto">
             <select class="form-select" aria-label="@Resources.LeaderboardPeriod" value="@this._period" @onchange="this.OnPeriodChangedAsync">
                 <option value="@LeaderboardPeriod.AllTime">@Resources.LeaderboardPeriodAllTime</option>
                 <option value="@LeaderboardPeriod.Last30Days">@Resources.LeaderboardPeriodLast30Days</option>

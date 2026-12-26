@@ -760,12 +760,12 @@ public class RivalGuildCombatTest
     /// Hitting a rival guild member does not initiate a self-defense state on the victim.
     /// </summary>
     [Test]
-    public void HitRivalGuildMember_DoesNotInitiateSelfDefense()
+    public async ValueTask HitRivalGuildMember_DoesNotInitiateSelfDefense()
     {
         this._gameServerContext.UpdateGuildHostility(KillerGuildId, [KillerGuildId], VictimGuildId, [VictimGuildId], true);
 
         var plugIn = new SelfDefensePlugIn();
-        plugIn.AttackableGotHit(this._victim, this._killer, new HitInfo(100, 0, DamageAttributes.Undefined));
+        await plugIn.AttackableGotHitAsync(this._victim, this._killer, new HitInfo(100, 0, DamageAttributes.Undefined)).ConfigureAwait(false);
 
         Assert.That(this._gameServerContext.SelfDefenseState, Is.Empty,
             "No self-defense should be initiated between rival guild members.");
@@ -775,11 +775,11 @@ public class RivalGuildCombatTest
     /// Hitting a non-rival guild member DOES initiate a self-defense state on the victim.
     /// </summary>
     [Test]
-    public void HitNonRivalGuildMember_InitiatesSelfDefense()
+    public async ValueTask HitNonRivalGuildMember_InitiatesSelfDefense()
     {
         // guilds are NOT rivals
         var plugIn = new SelfDefensePlugIn();
-        plugIn.AttackableGotHit(this._victim, this._killer, new HitInfo(100, 0, DamageAttributes.Undefined));
+        await plugIn.AttackableGotHitAsync(this._victim, this._killer, new HitInfo(100, 0, DamageAttributes.Undefined)).ConfigureAwait(false);
 
         Assert.That(this._gameServerContext.SelfDefenseState, Is.Not.Empty,
             "Self-defense should be initiated when hit by a non-rival player.");

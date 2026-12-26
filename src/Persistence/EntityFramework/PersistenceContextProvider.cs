@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.Persistence.EntityFramework;
 
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Threading;
 using Microsoft.EntityFrameworkCore;
@@ -15,9 +16,10 @@ using Npgsql;
 /// <summary>
 /// The persistence context provider for the persistence implemented with entity framework core.
 /// </summary>
-public class PersistenceContextProvider : IMigratableDatabaseContextProvider
+public class PersistenceContextProvider : IMigratableDatabaseContextProvider, IConfigurationReloadSupport
 {
     private readonly ILoggerFactory _loggerFactory;
+    private readonly ConcurrentDictionary<PersistenceContextProvider, bool> _independentProviders = new();
     private IConfigurationChangeListener? _changeListener;
 
     /// <summary>
@@ -42,6 +44,12 @@ public class PersistenceContextProvider : IMigratableDatabaseContextProvider
     /// The repository provider.
     /// </value>
     internal CacheAwareRepositoryProvider RepositoryProvider { get; private set; }
+
+    /// <summary>
+    /// Gets this provider and the ones which were created by <see cref="CreateIndependentProvider"/>.
+    /// Each of them caches its own instance of the configuration.
+    /// </summary>
+    internal IReadOnlyCollection<PersistenceContextProvider> ProvidersWithOwnCache => [this, .. this._independentProviders.Keys];
 
     /// <inheritdoc />
     public async Task<bool> IsDatabaseUpToDateAsync(CancellationToken cancellationToken = default)
@@ -200,6 +208,35 @@ public class PersistenceContextProvider : IMigratableDatabaseContextProvider
     public void ResetCache()
     {
         this.RepositoryProvider = new CacheAwareRepositoryProvider(this._loggerFactory, this._changeListener);
+        this._independentProviders.Clear();
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<DataModel.Configuration.GameConfiguration?> LoadSavedConfigurationAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        using var context = new PersistenceContextProvider(this._loggerFactory, null).CreateNewConfigurationContext();
+        var configurations = await context.GetAsync<DataModel.Configuration.GameConfiguration>(cancellationToken).ConfigureAwait(false);
+        return configurations.FirstOrDefault(configuration => configuration.GetId() == id);
+    }
+
+    /// <inheritdoc />
+    public void RefreshConfigurationCaches() => this.RepositoryProvider.RefreshConfigurationCaches();
+
+    /// <inheritdoc />
+    public IPersistenceContextProvider CreateIndependentProvider()
+    {
+        var provider = new PersistenceContextProvider(this._loggerFactory, this._changeListener);
+        this._independentProviders.TryAdd(provider, true);
+        return provider;
+    }
+
+    /// <inheritdoc />
+    public void ReleaseIndependentProvider(IPersistenceContextProvider provider)
+    {
+        if (provider is PersistenceContextProvider independentProvider)
+        {
+            this._independentProviders.TryRemove(independentProvider, out _);
+        }
     }
 
     /// <inheritdoc />

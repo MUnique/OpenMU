@@ -82,6 +82,24 @@
   <data name="Account_State_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="Account_BanUntil_Caption" xml:space="preserve">
+    <value>Banned Until</value>
+  </data>
+  <data name="Account_BanUntil_Description" xml:space="preserve">
+    <value>The end (UTC) of a temporary ban. After that, the account can log in again.</value>
+  </data>
+  <data name="Account_BanReason_Caption" xml:space="preserve">
+    <value>Ban Reason</value>
+  </data>
+  <data name="Account_BanReason_Description" xml:space="preserve">
+    <value>The reason of the ban.</value>
+  </data>
+  <data name="Account_BannedBy_Caption" xml:space="preserve">
+    <value>Banned By</value>
+  </data>
+  <data name="Account_BannedBy_Description" xml:space="preserve">
+    <value>The user who banned the account.</value>
+  </data>
   <data name="Account_TimeZone_Caption" xml:space="preserve">
     <value>Time Zone</value>
   </data>
@@ -949,6 +967,12 @@
   <data name="ConfigurationUpdate_InstalledAt_Description" xml:space="preserve">
     <value></value>
   </data>
+  <data name="ConfigurationUpdate_SkippedVersion_Caption" xml:space="preserve">
+    <value>Skipped Version</value>
+  </data>
+  <data name="ConfigurationUpdate_SkippedVersion_Description" xml:space="preserve">
+    <value>The version of the optional update which the operator decided not to install.</value>
+  </data>
   <data name="ConfigurationUpdateState_TypeCaption" xml:space="preserve">
     <value>Configuration Update State</value>
   </data>
@@ -1227,6 +1251,12 @@
   </data>
   <data name="DropItemGroup_Monster_Description" xml:space="preserve">
     <value></value>
+  </data>
+  <data name="DropItemGroup_MaximumItemLevel_Caption" xml:space="preserve">
+    <value>Maximum Item Level</value>
+  </data>
+  <data name="DropItemGroup_MaximumItemLevel_Description" xml:space="preserve">
+    <value>If it is higher than the item level, the level of the dropped item is random between both.</value>
   </data>
   <data name="DropItemGroup_ItemLevel_Caption" xml:space="preserve">
     <value>Item Level</value>
@@ -2541,6 +2571,12 @@
   </data>
   <data name="ItemCrafting_IntroducedIn_Description" xml:space="preserve">
     <value>The version of the original game which introduced this crafting. It is informational.</value>
+  </data>
+  <data name="ItemCrafting_MaximumRunCount_Caption" xml:space="preserve">
+    <value>Maximum Run Count</value>
+  </data>
+  <data name="ItemCrafting_MaximumRunCount_Description" xml:space="preserve">
+    <value>How many times the crafting can be executed at once, with the items of all runs in the dialog. Only clients which send a run count can execute more than one run. More than one run also needs the plain simple crafting handler (no handler class name), results which don't modify referenced items and aren't one randomly selected out of more, and every required item to disappear on success and on failure; otherwise, the crafting runs once.</value>
   </data>
   <data name="ItemCrafting_SimpleCraftingSettings_Caption" xml:space="preserve">
     <value>Simple Crafting Settings</value>

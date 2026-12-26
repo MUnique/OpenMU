@@ -69,6 +69,71 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<bool> TrySetLetterReceiverAsync(Interfaces.LetterHeader letterHeader, Guid characterId, CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        var name = await this.Context.Set<Character>()
+            .Where(c => c.Id == characterId)
+            .Select(c => c.Name)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (name is null || letterHeader is not Model.LetterHeader persistentHeader)
+        {
+            return false;
+        }
+
+        persistentHeader.ReceiverName = name;
+        persistentHeader.ReceiverId = characterId;
+        return true;
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<bool> TryDeleteCharacterAsync(Guid characterId, CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using var c = this.RepositoryProvider.ContextStack.UseContext(this);
+        await using var transaction = await this.Context.Database.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+
+        // Adding an inbox entry locks the row of its character by the foreign key. So, an entry which is being added is
+        // awaited here, and later ones have to wait for the end of this transaction and are rejected then.
+        await this.Context.Database.ExecuteSqlAsync($"""SELECT 1 FROM data."Character" WHERE "Id" = {characterId} FOR UPDATE""", cancellationToken).ConfigureAwait(false);
+        if (await this.Context.Set<InboxEntry>().AnyAsync(entry => entry.CharacterId == characterId && entry.ClaimedAt == null, cancellationToken).ConfigureAwait(false))
+        {
+            return false;
+        }
+
+        var accountId = await this.Context.Set<Account>()
+            .Where(account => account.RawCharacters.Any(character => character.Id == characterId))
+            .Select(account => account.Id)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var accounts = this.RepositoryProvider.GetRepository<Account, AccountRepository>() ?? throw new InvalidOperationException("The account repository is missing.");
+        var letters = this.RepositoryProvider.GetRepository<LetterBody, LetterBodyRepository>() ?? throw new InvalidOperationException("The letter repository is missing.");
+        if (accountId == Guid.Empty
+            || await accounts.GetByIdAsync(accountId, cancellationToken).ConfigureAwait(false) is not { } owner
+            || owner.Characters.FirstOrDefault(character => character.GetId() == characterId) is not { } deletedCharacter)
+        {
+            // It was never saved, or it's deleted already.
+            return true;
+        }
+
+        // The foreign key of the bodies would prevent the deletion of the letters.
+        foreach (var letter in deletedCharacter.Letters.ToList())
+        {
+            if (await letters.GetBodyByHeaderIdAsync(letter.Id, cancellationToken).ConfigureAwait(false) is { } body)
+            {
+                this.DeleteInternal(body);
+            }
+        }
+
+        owner.Characters.Remove(deletedCharacter);
+        this.DeleteInternal(deletedCharacter);
+        await this.Context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+        return true;
+    }
+
+    /// <inheritdoc />
     public async ValueTask<(Guid AccountId, string? CharacterName, string? PreviousUserId)?> TryLinkAccountAsync(
         string provider,
         string codeHash,
@@ -202,6 +267,36 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<DateTime?> GetAccountBanUntilAsync(string loginName, CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using var scope = this.RepositoryProvider.ContextStack.UseContext(this);
+        return await this.Context.Set<Account>().AsNoTracking()
+            .Where(a => a.LoginName == loginName)
+            .Select(a => a.BanUntil)
+            .FirstOrDefaultAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<(IReadOnlyList<DataModel.Entities.Account> Accounts, int Total)> GetBannedAccountsAsync(int offset, int limit, CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using var scope = this.RepositoryProvider.ContextStack.UseContext(this);
+        var now = DateTime.UtcNow;
+        var query = this.Context.Set<Account>().AsNoTracking()
+            .Where(a => a.State == DataModel.Entities.AccountState.Banned
+                || (a.State == DataModel.Entities.AccountState.TemporarilyBanned && (a.BanUntil == null || a.BanUntil > now)));
+        var total = await query.CountAsync(cancellationToken).ConfigureAwait(false);
+        var accounts = await query
+            .OrderBy(a => a.State == DataModel.Entities.AccountState.TemporarilyBanned ? 0 : 1)
+            .ThenBy(a => a.BanUntil == null)
+            .ThenBy(a => a.BanUntil)
+            .ThenBy(a => a.LoginName)
+            .Skip(offset).Take(limit).ToListAsync(cancellationToken).ConfigureAwait(false);
+        return (accounts, total);
+    }
+
+    /// <inheritdoc />
     public async ValueTask<AccountStatistics> GetAccountStatisticsAsync(DateTime registeredSince, CancellationToken cancellationToken = default)
     {
         using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
@@ -210,8 +305,9 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
             var accounts = this.Context.Set<Account>().AsNoTracking().Where(a => !a.IsTemplate && !a.IsBot);
             var accountCount = await accounts.CountAsync(cancellationToken).ConfigureAwait(false);
             var newAccountCount = await accounts.CountAsync(a => a.RegistrationDate >= registeredSince, cancellationToken).ConfigureAwait(false);
+            var now = DateTime.UtcNow;
             var bannedAccountCount = await accounts
-                .CountAsync(a => a.State == DataModel.Entities.AccountState.Banned || a.State == DataModel.Entities.AccountState.TemporarilyBanned, cancellationToken)
+                .CountAsync(a => a.State == DataModel.Entities.AccountState.Banned || (a.State == DataModel.Entities.AccountState.TemporarilyBanned && (a.BanUntil == null || a.BanUntil > now)), cancellationToken)
                 .ConfigureAwait(false);
             var characterCount = await accounts.SelectMany(a => a.RawCharacters).CountAsync(cancellationToken).ConfigureAwait(false);
             return new AccountStatistics(accountCount, newAccountCount, bannedAccountCount, characterCount);
@@ -294,6 +390,59 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
         }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<IReadOnlyList<DataModel.Entities.InboxEntry>> GetUnclaimedInboxEntriesAsync(
+        Guid characterId,
+        CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using (this.RepositoryProvider.ContextStack.UseContext(this))
+        {
+            var ids = await this.Context.Set<InboxEntry>()
+                .Where(entry => entry.CharacterId == characterId && entry.ClaimedAt == null)
+                .OrderBy(entry => entry.Number)
+                .Select(entry => entry.Id)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+            var entries = new List<DataModel.Entities.InboxEntry>(ids.Count);
+            var repository = this.RepositoryProvider.GetRepository<InboxEntry>();
+            foreach (var id in ids)
+            {
+                // The repository loads the items as well. An entry which was claimed in this context, but
+                // couldn't be saved yet, is still tracked with its new state, so it must be left out here.
+                if (repository is not null
+                    && await repository.GetByIdAsync(id, cancellationToken).ConfigureAwait(false) is { ClaimedAt: null } entry)
+                {
+                    entries.Add(entry);
+                }
+            }
+
+            return entries;
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<int?> GetInboxEntryNumberAsync(string reference, CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        return await this.Context.Set<InboxEntry>()
+            .Where(entry => entry.Reference == reference)
+            .Select(entry => (int?)entry.Number)
+            .FirstOrDefaultAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<int> GetNextInboxNumberAsync(Guid characterId, CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        var last = await this.Context.Set<InboxEntry>()
+            .Where(entry => entry.CharacterId == characterId)
+            .MaxAsync(entry => (int?)entry.Number, cancellationToken)
+            .ConfigureAwait(false);
+        return (last ?? 0) + 1;
     }
 
     /// <inheritdoc />
@@ -460,6 +609,21 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
             return rows.ToDictionary(row => row.Name, row => row.AccountId);
+        }
+    }
+
+    /// <inheritdoc />
+    public async ValueTask<IReadOnlyList<AccountCharacter>> FindAccountCharactersAsync(
+        IReadOnlyCollection<string> names,
+        bool areLoginNames,
+        CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using (this.RepositoryProvider.ContextStack.UseContext(this))
+        {
+            return await CreateAccountCharactersQuery(this.Context.Set<Account>(), names, areLoginNames)
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
         }
     }
 
@@ -674,6 +838,20 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
     }
 
     /// <inheritdoc />
+    public async ValueTask<IReadOnlyCollection<Guid>> GetDropItemGroupIdsOfCharactersAsync(CancellationToken cancellationToken = default)
+    {
+        using var l = await this.LockAsync(cancellationToken).ConfigureAwait(false);
+        using (this.RepositoryProvider.ContextStack.UseContext(this))
+        {
+            return await this.Context.Set<CharacterDropItemGroup>()
+                .Select(join => join.DropItemGroupId)
+                .Distinct()
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+        }
+    }
+
+    /// <inheritdoc />
     public async ValueTask<DataModel.Entities.GensAbuse?> GetGensAbuseAsync(
         Guid killerId,
         Guid victimId,
@@ -748,6 +926,33 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
                from character in account.RawCharacters
                where characterNames.Contains(character.Name)
                select new CharacterAccountRow(character.Name, account.Id);
+    }
+
+    /// <summary>
+    /// Creates the query of characters and accounts by their names.
+    /// </summary>
+    /// <param name="accounts">The accounts.</param>
+    /// <param name="names">The names.</param>
+    /// <param name="areLoginNames">If set to <c>true</c>, the names are login names; otherwise, names of characters.</param>
+    /// <returns>The query.</returns>
+    internal static IQueryable<AccountCharacter> CreateAccountCharactersQuery(IQueryable<Account> accounts, IReadOnlyCollection<string> names, bool areLoginNames)
+    {
+        accounts = accounts.Where(account => !account.IsBot && !account.IsTemplate);
+
+        // The collation of the database may not convert all letters, so the exact names are compared as well.
+        var upperNames = names.Select(name => name.ToUpperInvariant()).ToList();
+        if (areLoginNames)
+        {
+            return from account in accounts
+                   where names.Contains(account.LoginName) || upperNames.Contains(account.LoginName.ToUpper())
+                   from character in account.RawCharacters.DefaultIfEmpty()
+                   select new AccountCharacter(account.Id, account.LoginName, character == null ? null : character.Id, character == null ? null : character.Name, character == null ? 0 : character.Experience, account.LanguageIsoCode);
+        }
+
+        return from account in accounts
+               from character in account.RawCharacters
+               where names.Contains(character.Name) || upperNames.Contains(character.Name.ToUpper())
+               select new AccountCharacter(account.Id, account.LoginName, character.Id, character.Name, character.Experience, account.LanguageIsoCode);
     }
 
     /// <summary>

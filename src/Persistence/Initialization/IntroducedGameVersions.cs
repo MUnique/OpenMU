@@ -549,7 +549,16 @@ public static class IntroducedGameVersions
                 .Version;
         }
 
-        foreach (var item in gameConfiguration.Items.Where(i => i.IntroducedIn == GameVersion.Unknown))
+        Apply(gameConfiguration.Items);
+    }
+
+    /// <summary>
+    /// Sets the versions of the given items. Versions which were already set are kept.
+    /// </summary>
+    /// <param name="items">The items.</param>
+    public static void Apply(IEnumerable<ItemDefinition> items)
+    {
+        foreach (var item in items.Where(i => i.IntroducedIn == GameVersion.Unknown))
         {
             item.IntroducedIn = Items
                 .FirstOrDefault(range => range.Group == item.Group && range.From <= item.Number && item.Number <= range.To)

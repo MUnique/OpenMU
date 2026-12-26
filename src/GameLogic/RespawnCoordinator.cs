@@ -40,6 +40,7 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
     private static readonly TimeSpan MaxRespawnRetryDelay = TimeSpan.FromSeconds(30);
 
     private readonly Player _player;
+    private readonly PlayerMapTransitions _mapTransitions;
     private readonly object _syncRoot = new();
     private readonly InteractionParticipantRegistry _participants;
 
@@ -54,9 +55,11 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
     /// Initializes a new instance of the <see cref="RespawnCoordinator"/> class.
     /// </summary>
     /// <param name="player">The owning player.</param>
-    public RespawnCoordinator(Player player)
+    /// <param name="mapTransitions">The map transitions of the player.</param>
+    public RespawnCoordinator(Player player, PlayerMapTransitions mapTransitions)
     {
         this._player = player;
+        this._mapTransitions = mapTransitions;
         this._participants = new InteractionParticipantRegistry(player.Logger);
     }
 
@@ -255,11 +258,10 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
     /// Executes the respawn sequence for the specified <see cref="LifeToken"/>, or defers it if the
     /// player is currently mid-map-change or another forced placement is in progress.
     /// </summary>
-    /// <param name="mapTransitions">The player's map transitions helper.</param>
     /// <param name="gate">The target respawn gate, or <c>null</c> to resolve the map's spawn gate.</param>
     /// <param name="expectedLife">The life token that scheduled this respawn, if any.</param>
     /// <returns>The outcome of the attempt.</returns>
-    public async ValueTask<RespawnResult> RespawnAfterDeathAsync(PlayerMapTransitions mapTransitions, ExitGate? gate = null, LifeToken? expectedLife = null)
+    public async ValueTask<RespawnResult> RespawnAfterDeathAsync(ExitGate? gate = null, LifeToken? expectedLife = null)
     {
         if (!this.IsPlayerEligibleForRespawn())
         {
@@ -276,14 +278,14 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
         var placement = new RespawnPlacement(this, this._player, life);
         try
         {
-            var (resolvedGate, deferred) = await this.PrepareRespawnAsync(mapTransitions, gate, life).ConfigureAwait(false);
+            var (resolvedGate, deferred) = await this.PrepareRespawnAsync(gate, life).ConfigureAwait(false);
             if (deferred)
             {
                 await this.DeferRespawnClaimAsync(life).ConfigureAwait(false);
                 return RespawnResult.Deferred;
             }
 
-            if (!await mapTransitions.RespawnWithPreparationAsync(resolvedGate!, placement.Plan).ConfigureAwait(false))
+            if (!await this._mapTransitions.RespawnWithPreparationAsync(resolvedGate!, placement.Plan).ConfigureAwait(false))
             {
                 if (!placement.IsPrepared)
                 {
@@ -325,48 +327,20 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
     }
 
     /// <summary>
-    /// Schedules the respawn of the specified life and retries it with a growing delay while the
+    /// Starts the respawn of the current life in the background and retries it with a growing delay while the
     /// coordinator reports that it could not start yet.
     /// </summary>
-    /// <param name="mapTransitions">The player's map transitions helper.</param>
-    /// <param name="life">The life token that owns the death.</param>
-    /// <returns>A <see cref="ValueTask"/> representing the asynchronous operation.</returns>
-    public async ValueTask ScheduleRespawnAfterDeathAsync(PlayerMapTransitions mapTransitions, LifeToken life)
+    public void ScheduleRespawnAfterDeath()
     {
-        var delay = InitialRespawnDelay;
-        var attempts = 0;
-        try
+        LifeToken? life;
+        lock (this._syncRoot)
         {
-            while (!life.CancellationToken.IsCancellationRequested)
-            {
-                await Task.Delay(delay, life.CancellationToken).ConfigureAwait(false);
-                if (await this.RespawnAfterDeathAsync(mapTransitions, expectedLife: life).ConfigureAwait(false) != RespawnResult.Deferred)
-                {
-                    return;
-                }
-
-                attempts++;
-                if (attempts >= MaxRespawnAttempts)
-                {
-                    this._player.Logger.LogError(
-                        "Could not respawn player {Player} after {Attempts} attempts; disconnecting it instead of retrying forever.",
-                        this._player,
-                        attempts);
-                    await this._player.DisconnectAsync().ConfigureAwait(false);
-                    return;
-                }
-
-                delay = TimeSpan.FromMilliseconds(
-                    Math.Min(delay.TotalMilliseconds * 2, MaxRespawnRetryDelay.TotalMilliseconds));
-            }
+            life = this._currentLife;
         }
-        catch (OperationCanceledException)
+
+        if (life is { } currentLife)
         {
-            // The player left the game or a newer life replaced this one.
-        }
-        catch (Exception ex)
-        {
-            this._player.Logger.LogError(ex, "Unexpected error while waiting for the respawn of player {Player}.", this._player);
+            _ = this.RespawnAfterDeathWithRetriesAsync(currentLife);
         }
     }
 
@@ -457,9 +431,8 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
     /// <summary>
     /// Completes any lethal hit or unclaimed respawn that was deferred while the player was changing map.
     /// </summary>
-    /// <param name="mapTransitions">The player's map transitions helper.</param>
     /// <returns>A <see cref="ValueTask"/> representing the asynchronous operation.</returns>
-    public async ValueTask CompleteMapChangeDeathAsync(PlayerMapTransitions mapTransitions)
+    public async ValueTask CompleteMapChangeDeathAsync()
     {
         PendingDeath? pendingDeath;
         LifeToken? unclaimedLife;
@@ -484,7 +457,7 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
 
         if (unclaimedLife is not null)
         {
-            await this.RespawnAfterDeathAsync(mapTransitions, expectedLife: unclaimedLife).ConfigureAwait(false);
+            await this.RespawnAfterDeathAsync(expectedLife: unclaimedLife).ConfigureAwait(false);
         }
     }
 
@@ -612,6 +585,51 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
     }
 
     /// <summary>
+    /// Retries the respawn of the specified life with a growing delay while the coordinator reports that it
+    /// could not start yet.
+    /// </summary>
+    /// <param name="life">The life token that owns the death.</param>
+    /// <returns>A <see cref="ValueTask"/> representing the asynchronous operation.</returns>
+    private async ValueTask RespawnAfterDeathWithRetriesAsync(LifeToken life)
+    {
+        var delay = InitialRespawnDelay;
+        var attempts = 0;
+        try
+        {
+            while (!life.CancellationToken.IsCancellationRequested)
+            {
+                await Task.Delay(delay, life.CancellationToken).ConfigureAwait(false);
+                if (await this.RespawnAfterDeathAsync(expectedLife: life).ConfigureAwait(false) != RespawnResult.Deferred)
+                {
+                    return;
+                }
+
+                attempts++;
+                if (attempts >= MaxRespawnAttempts)
+                {
+                    this._player.Logger.LogError(
+                        "Could not respawn player {Player} after {Attempts} attempts; disconnecting it instead of retrying forever.",
+                        this._player,
+                        attempts);
+                    await this._player.DisconnectAsync().ConfigureAwait(false);
+                    return;
+                }
+
+                delay = TimeSpan.FromMilliseconds(
+                    Math.Min(delay.TotalMilliseconds * 2, MaxRespawnRetryDelay.TotalMilliseconds));
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // The player left the game or a newer life replaced this one.
+        }
+        catch (Exception ex)
+        {
+            this._player.Logger.LogError(ex, "Unexpected error while waiting for the respawn of player {Player}.", this._player);
+        }
+    }
+
+    /// <summary>
     /// Tries to advance the player into <see cref="PlayerState.ChangingMap"/>, closing an open interaction
     /// state first if necessary. The number of attempts is capped, so a broken participant can't spin forever.
     /// </summary>
@@ -725,11 +743,10 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
     /// Removes the death-specific state and resolves the gate, but only while the life is still claimed.
     /// A concurrent map change or a newer life aborts the preparation and defers the attempt.
     /// </summary>
-    /// <param name="mapTransitions">The player's map transitions helper.</param>
     /// <param name="gate">The gate which the caller requested, if any.</param>
     /// <param name="life">The claimed life.</param>
     /// <returns>The resolved gate, and whether the attempt was deferred.</returns>
-    private async ValueTask<(ExitGate? Gate, bool Deferred)> PrepareRespawnAsync(PlayerMapTransitions mapTransitions, ExitGate? gate, LifeToken life)
+    private async ValueTask<(ExitGate? Gate, bool Deferred)> PrepareRespawnAsync(ExitGate? gate, LifeToken life)
     {
         await this._player.RemoveSummonAsync().ConfigureAwait(false);
         if (!this.IsLifeStillClaimed(life))
@@ -753,7 +770,7 @@ internal sealed class RespawnCoordinator : IAsyncDisposable
             }
         }
 
-        gate ??= await mapTransitions.GetSpawnGateOfCurrentMapAsync().ConfigureAwait(false);
+        gate ??= await this._mapTransitions.GetSpawnGateOfCurrentMapAsync().ConfigureAwait(false);
         if (!this.IsLifeStillClaimed(life))
         {
             return (null, true);
