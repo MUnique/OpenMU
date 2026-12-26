@@ -147,9 +147,6 @@
   <data name="TypeDoesNotSupportCloning" xml:space="preserve">
     <value>类型“{0}”不支持创建副本。</value>
   </data>
-  <data name="FailedToClone" xml:space="preserve">
-    <value>无法创建“{0}”的副本。</value>
-  </data>
   <data name="ErrorDuplicating" xml:space="preserve">
     <value>为“{0}”创建副本时出错：{1}</value>
   </data>
@@ -1325,9 +1322,6 @@
   </data>
   <data name="DeletedSuccessfully" xml:space="preserve">
     <value>已成功删除“{0}”。</value>
-  </data>
-  <data name="InvalidCloneMethod" xml:space="preserve">
-    <value>类型“{0}”必须提供接收“{1}”并返回“{0}”的 Clone 方法。</value>
   </data>
   <data name="ConfigurationEntryName" xml:space="preserve">
     <value>名称</value>
