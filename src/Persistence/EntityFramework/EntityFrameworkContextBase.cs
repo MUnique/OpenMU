@@ -899,25 +899,13 @@ internal class EntityFrameworkContextBase : IContext, IConfigurationEditContext,
             return (null, null);
         }
 
-        object? parent = null;
-        INavigationBase? parentCollectionNavigation = null;
-        if (trackedEntriesById.TryGetValue(parentId.Value, out var parentEntry) && propertyToParent is not null)
-        {
-            parent = parentEntry.Entity;
-            var parentCollection = parentEntry.Collections
-                .FirstOrDefault(c => c.Metadata.IsCollection
-                                     && (c.Metadata as INavigation)?.ForeignKey == propertyToParent.Metadata.GetContainingForeignKeys().FirstOrDefault());
-            parentCollectionNavigation = parentCollection?.Metadata;
-        }
-
-        if (parentCollectionNavigation is null && propertyToParent is not null)
-        {
-            // The parent isn't tracked, e.g. the game configuration when an object is added in a typed context.
-            // Its collection is still known by the relationship, so that the change can be applied to the cached parent.
-            parentCollectionNavigation = propertyToParent.Metadata.GetContainingForeignKeys()
-                .Select(foreignKey => foreignKey.PrincipalToDependent)
-                .FirstOrDefault(navigation => navigation?.IsCollection is true);
-        }
+        // The collection is taken from the model, because it's also known when the parent isn't tracked, e.g. the game
+        // configuration when an object is added in a typed context. Asking the entry of a tracked parent for its collections
+        // would additionally search for changes in all of them, each time.
+        var parentCollectionNavigation = propertyToParentMetadata?.GetContainingForeignKeys()
+            .Select(foreignKey => foreignKey.PrincipalToDependent)
+            .FirstOrDefault(navigation => navigation?.IsCollection is true);
+        var parent = trackedEntriesById.GetValueOrDefault(parentId.Value)?.Entity;
 
         return (parent ?? parentId, parentCollectionNavigation);
     }
