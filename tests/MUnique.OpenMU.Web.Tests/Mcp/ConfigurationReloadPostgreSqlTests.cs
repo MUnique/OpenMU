@@ -4,8 +4,6 @@
 
 namespace MUnique.OpenMU.Web.Tests.Mcp;
 
-using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
@@ -13,18 +11,16 @@ using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.EntityFramework;
+using MUnique.OpenMU.Tests.PostgreSql;
 
 /// <summary>
 /// Verifies that the saved configuration can be loaded next to the one which is used by running game servers.
 /// </summary>
-/// <remarks>
-/// Run it alone with OPENMU_TEST_MCP_POSTGRES pointing to an empty disposable PostgreSQL database.
-/// </remarks>
 [TestFixture]
-[Explicit("Requires an empty disposable PostgreSQL database and a separate test process.")]
 [NonParallelizable]
 public sealed class ConfigurationReloadPostgreSqlTests
 {
+    private PostgreSqlTestDatabase? _database;
     private PersistenceContextProvider _provider = null!;
     private GameConfiguration _running = null!;
 
@@ -32,9 +28,7 @@ public sealed class ConfigurationReloadPostgreSqlTests
     [OneTimeSetUp]
     public async Task CreateConfigurationAsync()
     {
-        ConnectionConfigurator.Initialize(new PostgreSqlTestDatabaseSettings(Environment.GetEnvironmentVariable("OPENMU_TEST_MCP_POSTGRES")!));
-        await using var schema = new EntityDataContext();
-        await schema.GetService<IRelationalDatabaseCreator>().CreateTablesAsync().ConfigureAwait(false);
+        this._database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
         using (var setup = new PersistenceContextProvider(NullLoggerFactory.Instance, null).CreateNewContext())
         {
             var configuration = setup.CreateNew<GameConfiguration>();
@@ -57,6 +51,16 @@ public sealed class ConfigurationReloadPostgreSqlTests
         var listener = new ConfigurationChangeListener(new Lazy<IPersistenceContextProvider>(() => provider!), Mock.Of<IConfigurationChangePublisher>());
         this._provider = provider = new PersistenceContextProvider(NullLoggerFactory.Instance, listener);
         this._running = await LoadAsync(this._provider).ConfigureAwait(false);
+    }
+
+    /// <summary>Drops the database.</summary>
+    [OneTimeTearDown]
+    public async Task DropDatabaseAsync()
+    {
+        if (this._database is { } database)
+        {
+            await database.DisposeAsync().ConfigureAwait(false);
+        }
     }
 
     /// <summary>

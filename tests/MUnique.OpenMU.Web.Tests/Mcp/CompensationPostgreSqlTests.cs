@@ -4,33 +4,38 @@
 
 namespace MUnique.OpenMU.Web.Tests.Mcp;
 
-using Microsoft.EntityFrameworkCore;
 using Moq;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.AdminAuth;
+using MUnique.OpenMU.Tests.PostgreSql;
 
 /// <summary>Verifies with a real database that overlapping campaigns can't pay twice or mix their gifts.</summary>
-/// <remarks>Run alone with OPENMU_TEST_MCP_POSTGRES pointing to an empty disposable PostgreSQL database.</remarks>
 [TestFixture]
-[Explicit("Requires an empty disposable PostgreSQL database and a separate test process.")]
 [NonParallelizable]
 public sealed class CompensationPostgreSqlTests
 {
+    private PostgreSqlTestDatabase? _database;
     private CompensationRepository _repository = null!;
 
     /// <summary>Creates the tables.</summary>
     [OneTimeSetUp]
     public async Task CreateTablesAsync()
     {
-        var connection = Environment.GetEnvironmentVariable("OPENMU_TEST_MCP_POSTGRES");
-        Assert.That(connection, Is.Not.Null.And.Not.Empty, "Set OPENMU_TEST_MCP_POSTGRES to an empty disposable database.");
-        ConnectionConfigurator.Initialize(new PostgreSqlTestDatabaseSettings(connection!));
-        await using var context = new AdminPanelContext();
-        await context.Database.MigrateAsync().ConfigureAwait(false);
+        this._database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
         var users = new Mock<IAdminUserRepository>();
         users.Setup(u => u.EnsureStorageAsync(It.IsAny<System.Threading.CancellationToken>())).ReturnsAsync(true);
         this._repository = new CompensationRepository(users.Object);
+    }
+
+    /// <summary>Drops the database.</summary>
+    [OneTimeTearDown]
+    public async Task DropDatabaseAsync()
+    {
+        if (this._database is { } database)
+        {
+            await database.DisposeAsync().ConfigureAwait(false);
+        }
     }
 
     /// <summary>When two campaigns with the same name and different gifts overlap, only one of them gets reservations.</summary>
