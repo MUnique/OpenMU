@@ -12,7 +12,6 @@ using MUnique.OpenMU.Persistence.Initialization.Version095d.Events;
 using MUnique.OpenMU.Persistence.Initialization.Version095d.Items;
 using MUnique.OpenMU.Persistence.Initialization.Version097k.Events;
 using Armors = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.Armors;
-using BoxOfLuck = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.BoxOfLuck;
 using EventTicketItems = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.EventTicketItems;
 using Fruits = MUnique.OpenMU.Persistence.Initialization.Version097k.Items.Fruits;
 using Jewels = MUnique.OpenMU.Persistence.Initialization.Version097d.Items.Jewels;

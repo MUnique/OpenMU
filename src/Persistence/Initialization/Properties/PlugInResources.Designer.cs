@@ -2964,6 +2964,12 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         /// <summary>Gets the localized AddGatesOfTarkanAndIcarusPlugIn095d_Description text.</summary>
         public static string AddGatesOfTarkanAndIcarusPlugIn095d_Description => ResourceManager.GetString("AddGatesOfTarkanAndIcarusPlugIn095d_Description", resourceCulture)!;
 
+        /// <summary>Gets the localized AddBoxesOfKundunUpdatePlugIn095D_Name text.</summary>
+        public static string AddBoxesOfKundunUpdatePlugIn095D_Name => ResourceManager.GetString("AddBoxesOfKundunUpdatePlugIn095D_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized AddBoxesOfKundunUpdatePlugIn095D_Description text.</summary>
+        public static string AddBoxesOfKundunUpdatePlugIn095D_Description => ResourceManager.GetString("AddBoxesOfKundunUpdatePlugIn095D_Description", resourceCulture)!;
+
         /// <summary>Gets the localized FixMasterSkillDisplayValuesPlugInSeason6_Name text.</summary>
         public static string FixMasterSkillDisplayValuesPlugInSeason6_Name => ResourceManager.GetString("FixMasterSkillDisplayValuesPlugInSeason6_Name", resourceCulture)!;
 

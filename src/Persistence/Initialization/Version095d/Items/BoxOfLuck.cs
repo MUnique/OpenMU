@@ -15,6 +15,16 @@ using MUnique.OpenMU.Persistence.Initialization.Items;
 internal class BoxOfLuck : InitializerBase
 {
     /// <summary>
+    /// The level of the Box of Luck which is the Box of Kundun +1.
+    /// </summary>
+    private const byte BoxOfKundun1Level = 8;
+
+    /// <summary>
+    /// The level of the Box of Luck which is the Box of Kundun +5.
+    /// </summary>
+    private const byte BoxOfKundun5Level = 12;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="BoxOfLuck"/> class.
     /// </summary>
     /// <param name="context">The context.</param>
@@ -28,6 +38,30 @@ internal class BoxOfLuck : InitializerBase
     public override void Initialize()
     {
         this.CreateBoxOfLuck();
+        this.AddBoxesOfKundun();
+    }
+
+    /// <summary>
+    /// Adds the Boxes of Kundun +1 to +5 as the levels 8 to 12 of the Box of Luck, if they don't exist yet.
+    /// </summary>
+    /// <remarks>
+    /// The golden monsters drop them, like the Golden Titan the Box of Kundun +2. Their drops are the ones of season 6,
+    /// without the items which don't exist in the configuration.
+    /// </remarks>
+    internal void AddBoxesOfKundun()
+    {
+        var box = this.GameConfiguration.Items.First(item => item is { Group: 14, Number: 11 });
+        if (box.MaximumItemLevel < BoxOfKundun5Level)
+        {
+            box.MaximumItemLevel = BoxOfKundun5Level;
+        }
+
+        if (box.DropItems.Any(drop => drop.SourceItemLevel == BoxOfKundun1Level))
+        {
+            return;
+        }
+
+        new VersionSeasonSix.Items.BoxOfLuck(this.Context, this.GameConfiguration).AddBoxesOfKundun(box);
     }
 
     /// <summary>
@@ -43,7 +77,8 @@ internal class BoxOfLuck : InitializerBase
     /// +8: Box of Kundun+1
     /// +9: Box of Kundun+2
     /// +10: Box of Kundun+3
-    /// +11: Box of Kundun+4.
+    /// +11: Box of Kundun+4
+    /// +12: Box of Kundun+5.
     /// </summary>
     /// <remarks>
     /// Regex for ExTeam Files:
