@@ -648,7 +648,9 @@ actions per row:
 
 * **Edit** — open the object in the form
 * **Duplicate** — create a copy, which is the fastest way to add a variant of an
-  existing monster or item
+  existing monster or item. What belongs to the object is copied as well, e.g.
+  the attributes, shop and quests of a monster, so changing the copy doesn't
+  affect the original
 * **Delete** — remove the object
 
 …and an **Add new** button at the bottom.

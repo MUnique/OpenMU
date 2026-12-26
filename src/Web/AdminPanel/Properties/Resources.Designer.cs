@@ -6487,15 +6487,6 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Failed to clone &apos;{0}&apos;..
-        /// </summary>
-        public static string FailedToClone {
-            get {
-                return ResourceManager.GetString("FailedToClone", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to File name.
         /// </summary>
         public static string FileName {
@@ -7158,15 +7149,6 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string IntroducedIn {
             get {
                 return ResourceManager.GetString("IntroducedIn", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Type &apos;{0}&apos; must have a Clone method that takes &apos;{1}&apos; and returns &apos;{0}&apos;..
-        /// </summary>
-        public static string InvalidCloneMethod {
-            get {
-                return ResourceManager.GetString("InvalidCloneMethod", resourceCulture);
             }
         }
         
@@ -11370,15 +11352,6 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         public static string TwoFactorTitle {
             get {
                 return ResourceManager.GetString("TwoFactorTitle", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Type &apos;{0}&apos; does not support cloning..
-        /// </summary>
-        public static string TypeDoesNotSupportCloning {
-            get {
-                return ResourceManager.GetString("TypeDoesNotSupportCloning", resourceCulture);
             }
         }
         

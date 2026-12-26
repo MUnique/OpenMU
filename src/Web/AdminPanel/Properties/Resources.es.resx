@@ -144,12 +144,6 @@
   <data name="CouldNotFindToDuplicate" xml:space="preserve">
     <value>No se encontró '{0}' para duplicarlo.</value>
   </data>
-  <data name="TypeDoesNotSupportCloning" xml:space="preserve">
-    <value>El tipo '{0}' no admite la clonación.</value>
-  </data>
-  <data name="FailedToClone" xml:space="preserve">
-    <value>No se pudo clonar '{0}'.</value>
-  </data>
   <data name="ErrorDuplicating" xml:space="preserve">
     <value>Error al duplicar '{0}': {1}</value>
   </data>
@@ -1331,9 +1325,6 @@
   </data>
   <data name="DeletedSuccessfully" xml:space="preserve">
     <value>Se eliminó '{0}' correctamente.</value>
-  </data>
-  <data name="InvalidCloneMethod" xml:space="preserve">
-    <value>El tipo '{0}' debe tener un método Clone que reciba '{1}' y devuelva '{0}'.</value>
   </data>
   <data name="ConfigurationEntryName" xml:space="preserve">
     <value>Nombre</value>

@@ -120,7 +120,14 @@ internal class TypedContext : EntityDataContext, ITypedContext
     {
         var modelTypes = completeModel.GetEntityTypes().ToList();
 
-        var editTypes = DetermineEditTypes(modelTypes, editType).DistinctBy(t => t.EntityType).ToList();
+        // A type may be a member of the aggregate and referenced by another member, too. Then it's not read-only,
+        // e.g. the exit gates of a map, which are also the targets of its enter gates.
+        var allEditTypes = DetermineEditTypes(modelTypes, editType).ToList();
+        var memberTypes = allEditTypes.Where(t => t is { IsReadOnly: false, IsBackReference: false }).Select(t => t.EntityType).ToHashSet();
+        var editTypes = allEditTypes
+            .Where(t => !t.IsReadOnly || !memberTypes.Contains(t.EntityType))
+            .DistinctBy(t => t.EntityType)
+            .ToList();
         var mainType = editTypes.FirstOrDefault().EntityType;
 
         var gameConfigType = modelTypes.FirstOrDefault(mt => mt.ClrType == typeof(EntityFramework.Model.GameConfiguration));
