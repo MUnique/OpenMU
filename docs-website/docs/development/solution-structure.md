@@ -88,7 +88,7 @@ roles. Use a disposable server for them, not the one with your game data:
 ```bash
 docker run --rm -d --name openmu-tests -e POSTGRES_PASSWORD=admin -p 5433:5432 postgres:18
 export OPENMU_TEST_POSTGRES="Host=localhost;Port=5433;Username=postgres;Password=admin;Database=postgres"
-dotnet test tests/MUnique.OpenMU.Persistence.Initialization.Tests --filter "FullyQualifiedName~PostgreSql"
+dotnet test tests/MUnique.OpenMU.Persistence.Initialization.Tests
 ```
 
 The CI runs them with every push.

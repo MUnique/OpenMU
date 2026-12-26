@@ -6,29 +6,70 @@ namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 
 using System.Collections;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.EntityFramework.Json;
 using MUnique.OpenMU.Persistence.EntityFramework.Loading;
-using MUnique.OpenMU.PlugIns;
+using MUnique.OpenMU.Tests.PostgreSql;
 
 /// <summary>
 /// Tests for the <see cref="GameConfigurationLoader"/>.
 /// </summary>
 [TestFixture]
+[NonParallelizable]
 public class GameConfigurationLoaderTests
 {
+    private PostgreSqlTestDatabase? _database;
+
+    /// <summary>
+    /// Creates the database with the initial data.
+    /// </summary>
+    [OneTimeSetUp]
+    public async Task CreateDatabaseAsync()
+    {
+        this._database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
+        await new VersionSeasonSix.DataInitialization(new PersistenceContextProvider(new NullLoggerFactory(), null), new NullLoggerFactory())
+            .CreateInitialDataAsync(1, false).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Drops the database.
+    /// </summary>
+    [OneTimeTearDown]
+    public async Task DropDatabaseAsync()
+    {
+        if (this._database is { } database)
+        {
+            await database.DisposeAsync().ConfigureAwait(false);
+        }
+    }
+
+    /// <summary>
+    /// Tests that the <see cref="GameConfigurationJsonObjectLoader"/> can load all configurations with the role of the configuration context.
+    /// </summary>
+    [Test]
+    public async Task LoadsAllConfigurationsByJsonQueryAsync()
+    {
+        await using var context = new ConfigurationContext();
+        await context.Database.OpenConnectionAsync().ConfigureAwait(false);
+
+        var configurations = await new GameConfigurationJsonObjectLoader().LoadAllObjectsAsync<EntityFramework.Model.GameConfiguration>(context).ConfigureAwait(false);
+
+        var configuration = configurations.Single();
+        Assert.That(configuration.RawMaps, Is.Not.Empty);
+        Assert.That(configuration.RawItems, Is.Not.Empty);
+        Assert.That(configuration.RawMonsters, Is.Not.Empty);
+    }
+
     /// <summary>
     /// Tests that the <see cref="GameConfigurationLoader"/> loads the same object graph as the <see cref="GameConfigurationJsonObjectLoader"/>.
     /// The order of the items of many-to-many collections isn't compared, because the json query doesn't define it, either.
     /// </summary>
     /// <returns>The task.</returns>
     [Test]
-    [Ignore("This is not a real test which should run automatically. It requires a database.")]
     public async Task LoadsSameGraphAsJsonQueryAsync()
     {
-        JsonConverterRegistry.RegisterConverter(new LocalizedStringJsonConverter());
-        JsonConverterRegistry.RegisterConverter(new BinaryAsHexJsonConverter());
         await using var context = new EntityDataContext();
         await context.Database.OpenConnectionAsync().ConfigureAwait(false);
         var id = await context.Set<EntityFramework.Model.GameConfiguration>().AsNoTracking().Select(c => c.Id).FirstAsync().ConfigureAwait(false);
