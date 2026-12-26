@@ -6,7 +6,7 @@ description: Activate, deactivate and configure the plugins which implement the 
 
 # Plugins
 
-**Navigation:** *Configuration → Plugins* — route `/plugins`
+**Navigation:** *Plugins and commands → Plugins* — route `/plugins`
 
 Large parts of OpenMU are implemented as plugins: packet handlers, view plugins,
 chat commands, periodic tasks, item crafting, quest logic, and much more. Each

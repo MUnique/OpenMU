@@ -10,6 +10,7 @@
 
     <!-- Hiding it programmatically is not a good idea here, because we want to hide it based on the width of the device/window. -->
     <div class="@NavMenuCssClass">
+        <CascadingValue Value="this._accordion" IsFixed="true">
         <ul class="nav flex-column">
             @if (this._isLoadingConfig)
             {
@@ -29,23 +30,18 @@
             }
             else
             {
+                <li class="nav-section">@Resources.NavSectionOverview</li>
                 <li class="nav-item px-3">
                     <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="() => NavigationHistory.Clear()">
                         <span class="oi oi-home" aria-hidden="true"></span> @Resources.Home
                     </NavLink>
                 </li>
-                <AuthorizeView Policy="@AdminPolicies.Administrator">
-                    <li class="nav-item px-3">
-                        <NavLink class="nav-link" href="audit" @onclick="() => NavigationHistory.Clear()">
-                            <span class="oi oi-script" aria-hidden="true"></span> @Resources.AuditHistory
-                        </NavLink>
-                    </li>
-                </AuthorizeView>
                 <li class="nav-item px-3">
                     <NavLink class="nav-link" href="servers" @onclick="() => NavigationHistory.Clear()">
                         <span class="oi oi-project" aria-hidden="true"></span> @Resources.Servers
                     </NavLink>
                 </li>
+                <li class="nav-section">@Resources.Players</li>
                 <li class="nav-item px-3">
                   <NavLink class="nav-link" href="accounts" @onclick="() => NavigationHistory.Clear()">
                     <span class="oi oi-list" aria-hidden="true"></span> @Resources.Accounts
@@ -77,6 +73,9 @@
                             <span class="oi oi-heart" aria-hidden="true"></span> @Resources.Compensation
                         </NavLink>
                     </li>
+                </AuthorizeView>
+                <AuthorizeView Policy="@AdminPolicies.Administrator">
+                    <li class="nav-section">@Resources.NavSectionGame</li>
                     <li class="nav-item px-3">
                         <NavLink class="nav-link" href="castle-siege" @onclick="() => NavigationHistory.Clear()">
                             <span class="oi oi-shield" aria-hidden="true"></span> @Resources.CastleSiege
@@ -90,88 +89,75 @@
                     </AuthorizeView>
                 }
             }
-            <li class="nav-item px-3 dropdown@(this._expandSystem ? " expanded" : "")">
-                <a class="nav-link dropdown-toggle" href="" role="button" aria-haspopup="true" aria-expanded="@(this._expandSystem ? "true" : "false")" @onclick="this.ToggleSystem" @onclick:preventDefault="true">
-                    <span class="oi oi-cog" aria-hidden="true"></span> @Resources.System
-                    @if (!this._expandSystem && this._availableConfigUpdates > 0)
-                    {
-                        <span class="badge text-bg-light ms-2">@this._availableConfigUpdates</span>
-                        <span class="visually-hidden">@Resources.AvailableUpdates</span>
-                    }
-                </a>
-                <div class="dropdown-menu@(this._expandSystem ? " show" : "")">
-                    @* The links of the configuration are only shown when it's loaded. The group itself is always rendered,
-                       so that its authorization views don't get created again after the configuration was loaded. *@
-                    @if (!this._isLoadingConfig && !this._onlyShowSetup)
-                    {
-                        <NavLink class="dropdown-item" href="setup" @onclick="() => NavigationHistory.Clear()">
-                            <span class="oi oi-cog" aria-hidden="true"></span> @Resources.Setup
-                        </NavLink>
-                        <NavLink class="dropdown-item" href="config-updates" @onclick="() => NavigationHistory.Clear()">
-                            <span class="oi oi-medical-cross" aria-hidden="true"></span> @Resources.Updates
+            <li class="nav-section">@Resources.System</li>
+            @if (!this._isLoadingConfig && !this._onlyShowSetup)
+            {
+                <NavMenuGroup Title="@Resources.NavInstallation" Icon="oi-hard-drive">
+                    <ClosedBadge>
+                        @if (this._availableConfigUpdates > 0)
+                        {
+                            <span class="badge text-bg-light ms-2">@this._availableConfigUpdates</span>
+                            <span class="visually-hidden">@Resources.AvailableUpdates</span>
+                        }
+                    </ClosedBadge>
+                    <ChildContent>
+                        <NavMenuGroupLink Href="setup">@Resources.Setup</NavMenuGroupLink>
+                        <NavMenuGroupLink Href="config-updates">
+                            @Resources.Updates
                             @if (this._availableConfigUpdates > 0)
                             {
                                 <span class="badge text-bg-primary ms-2">@this._availableConfigUpdates</span>
                                 <span class="visually-hidden">@Resources.AvailableUpdates</span>
                             }
-                        </NavLink>
-                        <NavLink class="dropdown-item" href="config-captions" @onclick="() => NavigationHistory.Clear()">
-                            <span class="oi oi-globe" aria-hidden="true"></span> @Resources.Captions
-                        </NavLink>
+                        </NavMenuGroupLink>
+                        <NavMenuGroupLink Href="config-captions">@Resources.Captions</NavMenuGroupLink>
+                    </ChildContent>
+                </NavMenuGroup>
+            }
+            @* The following groups don't depend on the configuration and are always rendered, so that their
+               authorization views don't get created again after the configuration was loaded. *@
+            <AuthorizeView Policy="@AdminPolicies.Administrator">
+                <NavMenuGroup Title="@Resources.NavAccess" Icon="oi-key">
+                    <NavMenuGroupLink Href="users">@Resources.Users</NavMenuGroupLink>
+                    <NavMenuGroupLink Href="api-keys">@Resources.ApiKeys</NavMenuGroupLink>
+                    @if (this.AreAgentConnectionsAvailable)
+                    {
+                        <NavMenuGroupLink Href="agent-connections">@MUnique.OpenMU.Web.AdminPanel.Services.AgentConnectionResources.Connections</NavMenuGroupLink>
                     }
-                    <AuthorizeView Policy="@AdminPolicies.Administrator">
-                        <NavLink class="dropdown-item" href="users" @onclick="() => NavigationHistory.Clear()">
-                            <span class="oi oi-key" aria-hidden="true"></span> @Resources.Users
-                        </NavLink>
-                        <NavLink class="dropdown-item" href="api-keys" @onclick="() => NavigationHistory.Clear()">
-                            <span class="oi oi-share-boxed" aria-hidden="true"></span> @Resources.ApiKeys
-                        </NavLink>
-                        @if (this.AreAgentConnectionsAvailable)
-                        {
-                            <NavLink class="dropdown-item" href="agent-connections" @onclick="() => NavigationHistory.Clear()">
-                                <span class="oi oi-link-intact" aria-hidden="true"></span> @MUnique.OpenMU.Web.AdminPanel.Services.AgentConnectionResources.Connections
-                            </NavLink>
-                        }
-                        @if (AdminPanelEnvironment.IsHostingEmbedded)
-                        {
-                            <NavLink class="dropdown-item" href="discord" @onclick="() => NavigationHistory.Clear()">
-                                <span class="oi oi-chat" aria-hidden="true"></span> @Resources.Discord
-                            </NavLink>
-                        }
-                    </AuthorizeView>
-                </div>
-            </li>
+                    @if (AdminPanelEnvironment.IsHostingEmbedded)
+                    {
+                        <NavMenuGroupLink Href="discord">@Resources.Discord</NavMenuGroupLink>
+                    }
+                </NavMenuGroup>
+            </AuthorizeView>
             @if (AdminPanelEnvironment.IsHostingEmbedded || this.IsNetworkAnalyzerAvailable)
             {
-                <li class="nav-item px-3 dropdown@(this._expandInspect ? " expanded" : "")">
-                    <a class="nav-link dropdown-toggle" href="" role="button" aria-haspopup="true" aria-expanded="@(this._expandInspect ? "true" : "false")" @onclick="this.ToggleInspect" @onclick:preventDefault="true">
-                        <span class="oi oi-magnifying-glass" aria-hidden="true"></span> @Resources.Inspect
-                    </a>
-                    <div class="dropdown-menu@(this._expandInspect ? " show" : "")">
-                        @if (AdminPanelEnvironment.IsHostingEmbedded)
-                        {
-                            <NavLink class="dropdown-item" href="logfiles" @onclick="() => NavigationHistory.Clear()">
-                                <span class="oi oi-list" aria-hidden="true"></span> @Resources.LogFiles
-                            </NavLink>
-                            <AuthorizeView Policy="@AdminPolicies.Administrator">
-                                <NavLink class="dropdown-item" href="log-search" @onclick="() => NavigationHistory.Clear()">
-                                    <span class="oi oi-magnifying-glass" aria-hidden="true"></span> @Resources.LogSearch
-                                </NavLink>
-                                <NavLink class="dropdown-item" href="logging-configuration" @onclick="() => NavigationHistory.Clear()">
-                                    <span class="oi oi-wrench" aria-hidden="true"></span> @Resources.LoggingConfiguration
-                                </NavLink>
-                            </AuthorizeView>
-                        }
-                        @if (this.IsNetworkAnalyzerAvailable)
-                        {
-                            <AuthorizeView Policy="@AdminPolicies.Administrator">
-                                <NavLink class="dropdown-item" href="network-analyzer" @onclick="() => NavigationHistory.Clear()">
-                                    <span class="oi oi-pulse" aria-hidden="true"></span> @Resources.NetworkAnalyzer
-                                </NavLink>
-                            </AuthorizeView>
-                        }
-                    </div>
-                </li>
+                <NavMenuGroup Title="@Resources.Inspect" Icon="oi-magnifying-glass">
+                    @if (AdminPanelEnvironment.IsHostingEmbedded)
+                    {
+                        <NavMenuGroupLink Href="logfiles">@Resources.LogFiles</NavMenuGroupLink>
+                        <AuthorizeView Policy="@AdminPolicies.Administrator">
+                            <NavMenuGroupLink Href="log-search">@Resources.LogSearch</NavMenuGroupLink>
+                            <NavMenuGroupLink Href="logging-configuration">@Resources.LoggingConfiguration</NavMenuGroupLink>
+                        </AuthorizeView>
+                    }
+                    @if (this.IsNetworkAnalyzerAvailable)
+                    {
+                        <AuthorizeView Policy="@AdminPolicies.Administrator">
+                            <NavMenuGroupLink Href="network-analyzer">@Resources.NetworkAnalyzer</NavMenuGroupLink>
+                        </AuthorizeView>
+                    }
+                </NavMenuGroup>
+            }
+            @if (!this._isLoadingConfig && !this._onlyShowSetup)
+            {
+                <AuthorizeView Policy="@AdminPolicies.Administrator">
+                    <li class="nav-item px-3">
+                        <NavLink class="nav-link" href="audit" @onclick="() => NavigationHistory.Clear()">
+                            <span class="oi oi-script" aria-hidden="true"></span> @Resources.AuditHistory
+                        </NavLink>
+                    </li>
+                </AuthorizeView>
             }
             @if (AdminPanelEnvironment.IsGrafanaAvailable)
             {
@@ -203,5 +189,6 @@
                 </a>
             </li>
         </ul>
+        </CascadingValue>
     </div>
 </nav>

@@ -6,27 +6,16 @@ namespace MUnique.OpenMU.Web.AdminPanel.Components.Layout;
 
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Components;
-using MUnique.OpenMU.Web.Shared.Services;
 
 /// <summary>
-/// Navigation menu of the admin panel.
+/// The groups of the game configuration in the <see cref="NavMenu"/>.
 /// </summary>
 public partial class ConfigNavMenu
 {
-    private bool _expandGameConfig;
-
     /// <summary>
     /// Gets or sets the game configuration identifier.
     /// </summary>
     [Parameter]
     [Required]
     public Guid GameConfigurationId { get; set; }
-
-    [Inject]
-    private NavigationHistory NavigationHistory { get; set; } = null!;
-
-    private void ToggleGameConfig()
-    {
-        this._expandGameConfig = !this._expandGameConfig;
-    }
 }

@@ -2860,4 +2860,31 @@
   <data name="NoOrphanedPlugInData" xml:space="preserve">
     <value>Nenhum dado ou configuração órfã de plugin.</value>
   </data>
+  <data name="NavSectionOverview" xml:space="preserve">
+    <value>Visão geral</value>
+  </data>
+  <data name="NavSectionGame" xml:space="preserve">
+    <value>Jogo</value>
+  </data>
+  <data name="NavGeneral" xml:space="preserve">
+    <value>Geral e sistema</value>
+  </data>
+  <data name="NavCharacters" xml:space="preserve">
+    <value>Personagens e habilidades</value>
+  </data>
+  <data name="NavDropsAndShops" xml:space="preserve">
+    <value>Quedas e lojas</value>
+  </data>
+  <data name="NavWorld" xml:space="preserve">
+    <value>Mundo e monstros</value>
+  </data>
+  <data name="NavPlugins" xml:space="preserve">
+    <value>Plugins e comandos</value>
+  </data>
+  <data name="NavInstallation" xml:space="preserve">
+    <value>Instalação e atualizações</value>
+  </data>
+  <data name="NavAccess" xml:space="preserve">
+    <value>Acesso e integrações</value>
+  </data>
 </root>

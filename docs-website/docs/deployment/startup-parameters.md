@@ -9,8 +9,8 @@ description: Command line parameters, environment variables and their priority.
 
 :::tip[Most of this is not needed]
 Except for `-demo` and `-adminpanel`, most of these settings can be changed more
-conveniently in the admin panel at **Configuration → System** — see
-[System configuration](../admin-panel/game-configuration.md#system). Start
+conveniently in the admin panel at **General and system → System Configuration**
+— see [System configuration](../admin-panel/game-configuration.md#system). Start
 parameters and environment variables are meant for special cases and experienced
 users.
 :::
@@ -103,7 +103,7 @@ The same option can be set in different ways, so there is a clear priority:
 
 1. Start parameters
 2. Environment variables
-3. Settings in the admin panel (**Configuration → System**)
+3. Settings in the admin panel (**General and system → System Configuration**)
 
 The idea is that start parameters and environment variables should only be used
 in special cases by experienced users.

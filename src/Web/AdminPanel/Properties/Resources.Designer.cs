@@ -8458,6 +8458,87 @@ namespace MUnique.OpenMU.Web.AdminPanel.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Access and integrations.
+        /// </summary>
+        public static string NavAccess {
+            get {
+                return ResourceManager.GetString("NavAccess", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Characters and skills.
+        /// </summary>
+        public static string NavCharacters {
+            get {
+                return ResourceManager.GetString("NavCharacters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Drops and shops.
+        /// </summary>
+        public static string NavDropsAndShops {
+            get {
+                return ResourceManager.GetString("NavDropsAndShops", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to General and system.
+        /// </summary>
+        public static string NavGeneral {
+            get {
+                return ResourceManager.GetString("NavGeneral", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Setup and updates.
+        /// </summary>
+        public static string NavInstallation {
+            get {
+                return ResourceManager.GetString("NavInstallation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Plugins and commands.
+        /// </summary>
+        public static string NavPlugins {
+            get {
+                return ResourceManager.GetString("NavPlugins", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Game.
+        /// </summary>
+        public static string NavSectionGame {
+            get {
+                return ResourceManager.GetString("NavSectionGame", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Overview.
+        /// </summary>
+        public static string NavSectionOverview {
+            get {
+                return ResourceManager.GetString("NavSectionOverview", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to World and monsters.
+        /// </summary>
+        public static string NavWorld {
+            get {
+                return ResourceManager.GetString("NavWorld", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to New value.
         /// </summary>
         public static string NewValue {
