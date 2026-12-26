@@ -330,7 +330,6 @@ public class Wings : WingsInitializerBase
         definition.SetGuid(ItemOptionDefinitionNumbers.Cape);
         definition.Name = LocalizedString.FromResource(() => ItemOptionNames.CapeOfLordOptions);
         definition.PossibleOptions.Add(this.CreateWingOption(4, Stats.TotalLeadership, 10f, AggregateType.AddRaw, 5f)); // Increase Command +10~85. Increases your Command by 10 plus 5 for each level. Only Cape of Lord can have it (PvM, PvP)
-        this.GameConfiguration.ItemOptions.Add(definition);
         foreach (var option in definition.PossibleOptions)
         {
             option.SetGuid(ItemOptionDefinitionNumbers.Cape, option.PowerUpDefinition!.TargetAttribute!.Id.ExtractFirstTwoBytes());

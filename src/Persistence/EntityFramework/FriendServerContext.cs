@@ -98,5 +98,5 @@ internal class FriendServerContext : CachingEntityFrameworkContext, IFriendServe
                select friend;
     }
 
-    private async ValueTask<Guid?> GetCharacterIdByNameAsync(string name) => await this.Context.Set<CharacterName>().Where(character => character.Name == name).Select(character => character.Id).FirstOrDefaultAsync().ConfigureAwait(false);
+    private async ValueTask<Guid?> GetCharacterIdByNameAsync(string name) => await this.Context.Set<CharacterName>().Where(character => character.Name == name).Select(character => (Guid?)character.Id).FirstOrDefaultAsync().ConfigureAwait(false);
 }

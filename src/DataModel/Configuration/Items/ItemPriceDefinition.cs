@@ -42,7 +42,7 @@ public partial class ItemPriceDefinition
     ///   <item><c>durability</c>: the current durability, which is the number of pieces for stackable items.</item>
     ///   <item><c>maxDurability</c>: the <see cref="ItemDefinition.Durability"/>.</item>
     ///   <item><c>value</c>: the <see cref="ItemDefinition.Value"/>.</item>
-    ///   <item><c>dropLevel</c>: the <see cref="ItemDefinition.DropLevel"/> plus 3 per item level, plus 25 for excellent items.</item>
+    ///   <item><c>dropLevel</c>: the <see cref="ItemDefinition.DropLevel"/> plus 3 per item level, plus the <see cref="GameConfiguration.ExcellentDropLevelBonus"/> for excellent items.</item>
     ///   <item><c>optionLevel</c>: the level of the normal option (<see cref="ItemOptionTypes.Option"/>), or 0.</item>
     ///   <item><c>optionCount</c>: the number of normal options.</item>
     ///   <item><c>healthRecoveryOptionLevel</c>: the level of the normal option, if it's a health recovery option; otherwise 0.</item>

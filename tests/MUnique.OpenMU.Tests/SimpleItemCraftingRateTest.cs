@@ -50,7 +50,7 @@ public class SimpleItemCraftingRateTest
     public async ValueTask ExpensiveItemsGiveTheMaximumRateAsync()
     {
         var player = await PlayerTestHelper.CreatePlayerAsync(this._gameContext).ConfigureAwait(false);
-        var priceCalculator = new ItemPriceCalculator();
+        var priceCalculator = new ItemPriceCalculator(this._gameConfiguration);
 
         // An item whose price wraps around to less than 100 percent, when it's cast to a byte.
         Item? item = null;

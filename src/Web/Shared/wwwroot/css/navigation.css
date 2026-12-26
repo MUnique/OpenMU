@@ -29,14 +29,49 @@
   background: none;
   border: none;
   border-radius: 4px;
-  height: 3rem;
+  min-height: 2.5rem;
+  padding: 0.25rem 0.5rem;
   display: flex;
   align-items: center;
-  line-height: 3rem;
+  line-height: 1.25;
   width: 100%;
 }
 
+.sidebar .nav-item {
+  font-size: 0.9rem;
+}
+
+/* The links inside of a group are dropdown items, whose colors come from Bootstrap and the theme. */
+.sidebar > nav .nav-item .nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: white;
+}
+
+.sidebar > nav .nav-item .nav-link.active {
+  background-color: rgba(255, 255, 255, 0.37);
+  color: white;
+}
+
+.sidebar .nav-section {
+  color: var(--omu-nav-link);
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  opacity: 0.75;
+  padding: 1rem 1.5rem 0.25rem;
+  text-transform: uppercase;
+}
+
+.sidebar .nav-group__title {
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar .dropdown-toggle {
+  white-space: normal;
+}
+
 .sidebar > nav .oi {
+  flex-shrink: 0;
   width: 2rem;
   font-size: 1.1rem;
   vertical-align: text-top;

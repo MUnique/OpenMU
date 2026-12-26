@@ -26,14 +26,14 @@ using MUnique.OpenMU.Persistence.InMemory;
 public class ItemPriceCalculatorTest
 {
     /// <summary>
-    /// The calculator which is tested.
-    /// </summary>
-    private readonly ItemPriceCalculator _calculator = new();
-
-    /// <summary>
     /// The initialized season 6 configuration, which provides the price definitions.
     /// </summary>
     private GameConfiguration _gameConfiguration = null!;
+
+    /// <summary>
+    /// The calculator which is tested.
+    /// </summary>
+    private ItemPriceCalculator _calculator = null!;
 
     /// <summary>
     /// Initializes the season 6 configuration.
@@ -47,6 +47,7 @@ public class ItemPriceCalculatorTest
         await dataInitialization.CreateInitialDataAsync(1, false).ConfigureAwait(false);
         using var context = contextProvider.CreateNewContext();
         this._gameConfiguration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
+        this._calculator = new ItemPriceCalculator(this._gameConfiguration);
     }
 
     /// <summary>

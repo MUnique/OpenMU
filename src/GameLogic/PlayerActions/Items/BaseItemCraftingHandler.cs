@@ -209,10 +209,11 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
     /// A derived handler which enables more than one run must override it, if its <see cref="TryGetRequiredItems(Player, out IList{CraftingRequiredItemLink}, out byte)"/>
     /// adds own rate logic; otherwise its runs get the rate of the base handler.
     /// </remarks>
+    /// <param name="player">The player.</param>
     /// <param name="itemsOfRun">The required items of the run.</param>
     /// <param name="successRateOfAllRuns">The success rate which <see cref="GetRequiredItemsOfRuns"/> returned for all runs.</param>
     /// <returns>The success rate of the run by its items.</returns>
-    protected virtual byte GetSuccessRateOfRun(IList<CraftingRequiredItemLink> itemsOfRun, byte successRateOfAllRuns)
+    protected virtual byte GetSuccessRateOfRun(Player player, IList<CraftingRequiredItemLink> itemsOfRun, byte successRateOfAllRuns)
     {
         return successRateOfAllRuns;
     }
@@ -356,7 +357,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
         }
 
         IList<CraftingRequiredItemLink>[] itemsOfRuns = runCount == 1 ? [items] : SplitIntoRuns(items, runCount);
-        byte[] successRates = runCount == 1 ? [successRate] : itemsOfRuns.Select(run => this.GetSuccessRateOfRun(run, successRate)).ToArray();
+        byte[] successRates = runCount == 1 ? [successRate] : itemsOfRuns.Select(run => this.GetSuccessRateOfRun(player, run, successRate)).ToArray();
 
         // The price is based on the success rate of the items, so a bonus doesn't make the crafting more expensive.
         var price = itemsOfRuns.Select((run, index) => (long)this.GetPrice(successRates[index], run)).Sum();

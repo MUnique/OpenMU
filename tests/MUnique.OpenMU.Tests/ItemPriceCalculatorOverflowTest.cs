@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
@@ -18,7 +19,7 @@ public class ItemPriceCalculatorOverflowTest
 {
     private const long MaximumPrice = 3_000_000_000;
 
-    private readonly ItemPriceCalculator _calculator = new();
+    private readonly ItemPriceCalculator _calculator = new(new GameConfiguration());
 
     /// <summary>
     /// Tests that multiplying a large price by the quantity doesn't overflow.

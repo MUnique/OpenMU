@@ -3241,6 +3241,36 @@ public class PacketStructureTests
     }
 
     /// <summary>
+    /// Tests the packet size calculation for CharacterStatIncreaseResponse097.
+    /// </summary>
+    [Test]
+    public void CharacterStatIncreaseResponse097_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 10;
+        var actualLength = CharacterStatIncreaseResponse097Ref.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+        
+        // Validate field 'Success' boundary
+        Assert.That(4 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'Success' exceeds packet boundary");
+        
+        // Validate field 'Attribute' boundary
+        Assert.That(4 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'Attribute' exceeds packet boundary");
+        
+        // Validate field 'UpdatedDependentMaximumStat' boundary
+        Assert.That(6 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'UpdatedDependentMaximumStat' exceeds packet boundary");
+        
+        // Validate field 'UpdatedMaximumAbility' boundary
+        Assert.That(8 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'UpdatedMaximumAbility' exceeds packet boundary");
+    }
+
+    /// <summary>
     /// Tests the packet size calculation for CharacterStatIncreaseResponseExtended.
     /// </summary>
     [Test]
@@ -3347,6 +3377,56 @@ public class PacketStructureTests
         
         // Validate field 'MaximumNegativeFruitPoints' boundary
         Assert.That(22 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'MaximumNegativeFruitPoints' exceeds packet boundary");
+    }
+
+    /// <summary>
+    /// Tests the packet size calculation for CharacterLevelUpdate097.
+    /// </summary>
+    [Test]
+    public void CharacterLevelUpdate097_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 22;
+        var actualLength = CharacterLevelUpdate097Ref.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+        
+        // Validate field 'Level' boundary
+        Assert.That(4 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'Level' exceeds packet boundary");
+        
+        // Validate field 'LevelUpPoints' boundary
+        Assert.That(6 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'LevelUpPoints' exceeds packet boundary");
+        
+        // Validate field 'MaximumHealth' boundary
+        Assert.That(8 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'MaximumHealth' exceeds packet boundary");
+        
+        // Validate field 'MaximumMana' boundary
+        Assert.That(10 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'MaximumMana' exceeds packet boundary");
+        
+        // Validate field 'MaximumAbility' boundary
+        Assert.That(12 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'MaximumAbility' exceeds packet boundary");
+        
+        // Validate field 'FruitPoints' boundary
+        Assert.That(14 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'FruitPoints' exceeds packet boundary");
+        
+        // Validate field 'MaximumFruitPoints' boundary
+        Assert.That(16 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'MaximumFruitPoints' exceeds packet boundary");
+        
+        // Validate field 'NegativeFruitPoints' boundary
+        Assert.That(18 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'NegativeFruitPoints' exceeds packet boundary");
+        
+        // Validate field 'MaximumNegativeFruitPoints' boundary
+        Assert.That(20 + 2, Is.LessThanOrEqualTo(expectedLength), 
             "Field 'MaximumNegativeFruitPoints' exceeds packet boundary");
     }
 
@@ -5504,6 +5584,106 @@ public class PacketStructureTests
         // Validate field 'Loser' boundary
         Assert.That(14 + 10, Is.LessThanOrEqualTo(expectedLength), 
             "Field 'Loser' exceeds packet boundary");
+    }
+
+    /// <summary>
+    /// Tests the packet size calculation for DuelStartResultSeason3.
+    /// </summary>
+    [Test]
+    public void DuelStartResultSeason3_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 16;
+        var actualLength = DuelStartResultSeason3Ref.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+        
+        // Validate field 'Result' boundary
+        Assert.That(3 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'Result' exceeds packet boundary");
+        
+        // Validate field 'OpponentId' boundary
+        Assert.That(4 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'OpponentId' exceeds packet boundary");
+        
+        // Validate field 'OpponentName' boundary
+        Assert.That(6 + 10, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'OpponentName' exceeds packet boundary");
+    }
+
+    /// <summary>
+    /// Tests the packet size calculation for DuelEndSeason3.
+    /// </summary>
+    [Test]
+    public void DuelEndSeason3_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 15;
+        var actualLength = DuelEndSeason3Ref.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+        
+        // Validate field 'PlayerId' boundary
+        Assert.That(3 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'PlayerId' exceeds packet boundary");
+        
+        // Validate field 'PlayerName' boundary
+        Assert.That(5 + 10, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'PlayerName' exceeds packet boundary");
+    }
+
+    /// <summary>
+    /// Tests the packet size calculation for DuelStartRequestSeason3.
+    /// </summary>
+    [Test]
+    public void DuelStartRequestSeason3_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 15;
+        var actualLength = DuelStartRequestSeason3Ref.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+        
+        // Validate field 'RequesterId' boundary
+        Assert.That(3 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'RequesterId' exceeds packet boundary");
+        
+        // Validate field 'RequesterName' boundary
+        Assert.That(5 + 10, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'RequesterName' exceeds packet boundary");
+    }
+
+    /// <summary>
+    /// Tests the packet size calculation for DuelScoreSeason3.
+    /// </summary>
+    [Test]
+    public void DuelScoreSeason3_PacketSizeValidation()
+    {
+        // Fixed-length packet validation
+        const int expectedLength = 9;
+        var actualLength = DuelScoreSeason3Ref.Length;
+        
+        Assert.That(actualLength, Is.EqualTo(expectedLength), 
+            "Packet length mismatch: declared length does not match calculated size");
+        
+        // Validate field 'Player1Id' boundary
+        Assert.That(3 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'Player1Id' exceeds packet boundary");
+        
+        // Validate field 'Player2Id' boundary
+        Assert.That(5 + 2, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'Player2Id' exceeds packet boundary");
+        
+        // Validate field 'Player1Score' boundary
+        Assert.That(7 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'Player1Score' exceeds packet boundary");
+        
+        // Validate field 'Player2Score' boundary
+        Assert.That(8 + 1, Is.LessThanOrEqualTo(expectedLength), 
+            "Field 'Player2Score' exceeds packet boundary");
     }
 
     /// <summary>

@@ -6,7 +6,7 @@ description: Apply the configuration data updates which ship with new OpenMU ver
 
 # Configuration updates
 
-**Navigation:** *System → Updates* — route `/config-updates`
+**Navigation:** *Setup and updates → Updates* — route `/config-updates`
 
 OpenMU is under active development, and new versions regularly bring changes to
 the **game configuration data**: a corrected monster stat, a new drop item group,
@@ -17,8 +17,8 @@ so those changes cannot simply be applied by updating the software. Instead they
 come as *configuration updates*, which you apply here.
 
 The navigation menu shows a badge with the number of available updates, so you
-notice them after an upgrade. While the *System* group is collapsed, the badge
-is shown beside *System*.
+notice them after an upgrade. While the *Setup and updates* group is collapsed,
+the badge is shown beside its title.
 
 ## Applying updates
 
@@ -111,6 +111,24 @@ The correct target is wizardry damage.
 The repair changes only the affected damage target.
 The earlier attack-speed and item changes are not reapplied.
 Fresh databases already contain the correct option.
+
+## Second classes for 0.95d
+
+The 0.95d client already supports the second classes, although they weren't
+available on the official servers of that version. The optional update *Add the
+second classes* adds them to existing 0.95d configurations:
+
+* the Soul Master, Blade Knight and Muse Elf,
+* the quests of Sevina the Priestess in Devias, which change a character to its
+  second class from level 150 on,
+* the Storm Crow, Black Dragon, Dark Phoenix, Grand Soul, Divine and Thunder
+  Hawk sets, the Celestial Bow and the Dragon Soul Staff,
+* the Summon Soldier skill of the Fairy Elf, which the Orb of Summoning +6
+  teaches.
+
+A second class can use every item and skill of its first class. Fresh 0.95d
+databases already contain all of this. If you don't want it on your server,
+deactivate the content on the *Content activation* page.
 
 ## At startup
 

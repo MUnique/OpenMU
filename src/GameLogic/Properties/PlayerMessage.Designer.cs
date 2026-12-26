@@ -905,6 +905,33 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to You cannot start the duel, because one of the players has a too low level..
+        /// </summary>
+        public static string DuelFailedByTooLowLevel {
+            get {
+                return ResourceManager.GetString("DuelFailedByTooLowLevel", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You cannot start the duel, because one of the players has not enough zen..
+        /// </summary>
+        public static string DuelFailedByNotEnoughMoney {
+            get {
+                return ResourceManager.GetString("DuelFailedByNotEnoughMoney", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You cannot start the duel at the moment..
+        /// </summary>
+        public static string DuelFailedByNoFreeRoom {
+            get {
+                return ResourceManager.GetString("DuelFailedByNoFreeRoom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to You can only duel players which are in the same map..
         /// </summary>
         public static string DuelRequestMustBeOnSameMap {

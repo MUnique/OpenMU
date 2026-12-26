@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.Persistence.Initialization.Version095d.Items;
 
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
 using MUnique.OpenMU.Persistence.Initialization.Items;
@@ -137,6 +138,64 @@ public class Armors : ArmorInitializerBase
         this.CreateBoots(13, 6, 2, 2, LocalizedString.FromResource(() => ItemNames.SpiritBoots), 40, 10, 0, 38, 40, 80, CharacterClasses.FairyElf);
         this.CreateBoots(14, 6, 2, 2, LocalizedString.FromResource(() => ItemNames.GuardianBoots), 52, 16, 0, 45, 40, 80, CharacterClasses.FairyElf);
 
+        this.CreateSecondClassArmors();
+
         this.BuildSets();
+    }
+
+    /// <summary>
+    /// Adds the armors of the second character classes and of the magic gladiator to an existing configuration,
+    /// including their set bonuses.
+    /// </summary>
+    /// <returns>The added armors. If one of them already exists, nothing is added.</returns>
+    internal IReadOnlyList<ItemDefinition> AddSecondClassArmors()
+    {
+        if (this.GameConfiguration.Items.Any(item => item.Group is >= 7 and <= 11 && item.Number is >= 15 and <= 20))
+        {
+            return [];
+        }
+
+        this.UseBonusTablesOfExistingItems();
+        var existingItems = this.GameConfiguration.Items.ToHashSet();
+        this.CreateSecondClassArmors();
+        var addedItems = this.GameConfiguration.Items.Where(item => !existingItems.Contains(item)).ToList();
+        this.BuildSetsOfAddedItems(addedItems);
+        return addedItems;
+    }
+
+    /// <summary>
+    /// Creates the armors of the second character classes and of the magic gladiator, which the client of this version already supports.
+    /// The values are the same as in season 6.
+    /// </summary>
+    private void CreateSecondClassArmors()
+    {
+        this.CreateArmor(16, 2, 2, 2, LocalizedString.FromResource(() => ItemNames.BlackDragonHelm), 82, 30, 74, 0, 170, 60, 0, 0, 0, CharacterClasses.DarkKnight | CharacterClasses.BladeKnight);
+        this.CreateArmor(17, 2, 2, 2, LocalizedString.FromResource(() => ItemNames.DarkPhoenixHelm), 92, 43, 80, 0, 205, 62, 0, 0, 0, CharacterClasses.BladeKnight);
+        this.CreateArmor(18, 2, 2, 2, LocalizedString.FromResource(() => ItemNames.GrandSoulHelm), 81, 27, 67, 0, 59, 20, 0, 0, 0, CharacterClasses.SoulMaster);
+        this.CreateArmor(19, 2, 2, 2, LocalizedString.FromResource(() => ItemNames.DivineHelm), 85, 37, 74, 0, 50, 110, 0, 0, 0, CharacterClasses.MuseElf);
+        this.CreateArmor(15, 3, 2, 3, LocalizedString.FromResource(() => ItemNames.StormCrowArmor), 80, 44, 80, 0, 150, 70, 0, 0, 0, CharacterClasses.MagicGladiator);
+        this.CreateArmor(16, 3, 2, 3, LocalizedString.FromResource(() => ItemNames.BlackDragonArmor), 90, 48, 74, 0, 170, 60, 0, 0, 0, CharacterClasses.DarkKnight | CharacterClasses.BladeKnight);
+        this.CreateArmor(17, 3, 2, 3, LocalizedString.FromResource(() => ItemNames.DarkPhoenixArmor), 100, 63, 80, 0, 214, 65, 0, 0, 0, CharacterClasses.BladeKnight);
+        this.CreateArmor(18, 3, 2, 3, LocalizedString.FromResource(() => ItemNames.GrandSoulArmor), 91, 33, 67, 0, 59, 20, 0, 0, 0, CharacterClasses.SoulMaster);
+        this.CreateArmor(19, 3, 2, 2, LocalizedString.FromResource(() => ItemNames.DivineArmor), 92, 44, 74, 0, 50, 110, 0, 0, 0, CharacterClasses.MuseElf);
+        this.CreateArmor(20, 3, 2, 3, LocalizedString.FromResource(() => ItemNames.ThunderHawkArmor), 107, 60, 82, 0, 170, 70, 0, 0, 0, CharacterClasses.MagicGladiator);
+        this.CreateArmor(15, 4, 2, 2, LocalizedString.FromResource(() => ItemNames.StormCrowPants), 74, 34, 80, 0, 150, 70, 0, 0, 0, CharacterClasses.MagicGladiator);
+        this.CreateArmor(16, 4, 2, 2, LocalizedString.FromResource(() => ItemNames.BlackDragonPants), 84, 40, 74, 0, 170, 60, 0, 0, 0, CharacterClasses.DarkKnight | CharacterClasses.BladeKnight);
+        this.CreateArmor(17, 4, 2, 2, LocalizedString.FromResource(() => ItemNames.DarkPhoenixPants), 96, 54, 80, 0, 207, 63, 0, 0, 0, CharacterClasses.BladeKnight);
+        this.CreateArmor(18, 4, 2, 2, LocalizedString.FromResource(() => ItemNames.GrandSoulPants), 86, 30, 67, 0, 59, 20, 0, 0, 0, CharacterClasses.SoulMaster);
+        this.CreateArmor(19, 4, 2, 2, LocalizedString.FromResource(() => ItemNames.DivinePants), 88, 39, 74, 0, 50, 110, 0, 0, 0, CharacterClasses.MuseElf);
+        this.CreateArmor(20, 4, 2, 2, LocalizedString.FromResource(() => ItemNames.ThunderHawkPants), 99, 49, 82, 0, 150, 70, 0, 0, 0, CharacterClasses.MagicGladiator);
+        this.CreateGloves(15, LocalizedString.FromResource(() => ItemNames.StormCrowGloves), 70, 20, 6, 80, 0, 150, 70, CharacterClasses.MagicGladiator);
+        this.CreateGloves(16, LocalizedString.FromResource(() => ItemNames.BlackDragonGloves), 76, 22, 6, 74, 0, 170, 60, CharacterClasses.DarkKnight | CharacterClasses.BladeKnight);
+        this.CreateGloves(17, LocalizedString.FromResource(() => ItemNames.DarkPhoenixGloves), 86, 37, 6, 80, 0, 205, 63, CharacterClasses.BladeKnight);
+        this.CreateGloves(18, LocalizedString.FromResource(() => ItemNames.GrandSoulGloves), 70, 20, 5, 67, 0, 49, 10, CharacterClasses.SoulMaster);
+        this.CreateGloves(19, LocalizedString.FromResource(() => ItemNames.DivineGloves), 72, 29, 6, 74, 0, 50, 110, CharacterClasses.MuseElf);
+        this.CreateGloves(20, LocalizedString.FromResource(() => ItemNames.ThunderHawkGloves), 88, 34, 7, 82, 0, 150, 70, CharacterClasses.MagicGladiator);
+        this.CreateBoots(15, LocalizedString.FromResource(() => ItemNames.StormCrowBoots), 72, 22, 2, 80, 0, 150, 70, 0, 0, 0, CharacterClasses.MagicGladiator);
+        this.CreateBoots(16, LocalizedString.FromResource(() => ItemNames.BlackDragonBoots), 78, 24, 2, 74, 0, 170, 60, 0, 0, 0, CharacterClasses.DarkKnight | CharacterClasses.BladeKnight);
+        this.CreateBoots(17, LocalizedString.FromResource(() => ItemNames.DarkPhoenixBoots), 93, 40, 2, 80, 0, 198, 60, 0, 0, 0, CharacterClasses.BladeKnight);
+        this.CreateBoots(18, LocalizedString.FromResource(() => ItemNames.GrandSoulBoots), 76, 22, 0, 67, 0, 59, 10, 0, 0, 0, CharacterClasses.SoulMaster);
+        this.CreateBoots(19, LocalizedString.FromResource(() => ItemNames.DivineBoots), 81, 30, 0, 74, 0, 50, 110, 0, 0, 0, CharacterClasses.MuseElf);
+        this.CreateBoots(20, LocalizedString.FromResource(() => ItemNames.ThunderHawkBoots), 92, 37, 2, 82, 0, 150, 70, 0, 0, 0, CharacterClasses.MagicGladiator);
     }
 }

@@ -69,7 +69,10 @@ complexity and effort). Complexity 0 means we wont implement it.
 | *SetQuestState*               | 0xA2              | 100%     | 2          |                                               |
 | PetItemCommand              | 0xA7              | 100%     | 5          |                                               |
 | RequestPetItemInfo          | 0xA9              | 100%     | 3          |                                               |
-| *DuelGroup*                 | 0xAA              | 100%     | 6          |                                               |
+| *RequestDuelStart*          | 0xAA              | 100%     | 4          | Duel of the clients before Season 4           |
+| *RequestDuelEnd*            | 0xAB              | 100%     | 2          | Duel of the clients before Season 4           |
+| *RequestDuelOK*             | 0xAC              | 100%     | 2          | Duel of the clients before Season 4           |
+| *DuelGroup*                 | 0xAA              | 100%     | 6          | Duel of the clients since Season 4            |
 |   - *Duel start request* | 0xAA01            |      |          |                                               |
 |   - *Duel start response* | 0xAA02            |      |          |                                               |
 |   - *Duel stop request* | 0xAA03            |      |          |                                               |

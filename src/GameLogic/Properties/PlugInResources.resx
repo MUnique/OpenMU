@@ -267,6 +267,12 @@
   <data name="GatekeeperNpcPlugin_Description" xml:space="preserve">
     <value>Handle Gatekeeper NPC Request</value>
   </data>
+  <data name="WerewolfQuarrelTalkPlugIn_Name" xml:space="preserve">
+    <value>Werewolf Quarrel</value>
+  </data>
+  <data name="WerewolfQuarrelTalkPlugIn_Description" xml:space="preserve">
+    <value>Handles talking to the Werewolf Quarrel in Crywolf, who lets players enter the Barracks of Balgass during their quest.</value>
+  </data>
   <data name="ResetCharacterNpcPlugin_Name" xml:space="preserve">
     <value>ResetCharacterNpcPlugin</value>
   </data>

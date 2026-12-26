@@ -102,7 +102,7 @@ public class CraftingTalismansTest
         var player = await PlayerTestHelper.CreatePlayerAsync(this._gameContext).ConfigureAwait(false);
         var item = await AddItemAsync(player, this._gameConfiguration.Items.First(i => i.Group == 0), 9, 20).ConfigureAwait(false);
         await AddItemAsync(player, this.TalismanOfLuck, 0, 5).ConfigureAwait(false);
-        var price = new ItemPriceCalculator().CalculateFinalOldBuyingPrice(item);
+        var price = new ItemPriceCalculator(this._gameConfiguration).CalculateFinalOldBuyingPrice(item);
         var settings = new Persistence.BasicModel.SimpleCraftingSettings { NpcPriceDivisor = (int)Math.Max(1, price / 50) };
         var requiredItem = new Persistence.BasicModel.ItemCraftingRequiredItem { MinimumAmount = 1, MaximumAmount = 1, MaximumItemLevel = 15 };
         requiredItem.PossibleItems.Add(item.Definition!);

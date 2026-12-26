@@ -1,0 +1,15 @@
+<li class="nav-item px-3 dropdown@(this.IsOpen ? " expanded" : "")">
+    <a class="nav-link dropdown-toggle" href="" role="button" aria-expanded="@(this.IsOpen ? "true" : "false")" @onclick="this.Toggle" @onclick:preventDefault="true">
+        <span class="oi @this.Icon" aria-hidden="true"></span>
+        <span class="nav-group__title">@this.Title</span>
+        @if (!this.IsOpen)
+        {
+            @this.ClosedBadge
+        }
+    </a>
+    <div class="dropdown-menu@(this.IsOpen ? " show" : "")">
+        <CascadingValue Value="this" IsFixed="true">
+            @this.ChildContent
+        </CascadingValue>
+    </div>
+</li>

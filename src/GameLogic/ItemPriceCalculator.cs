@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic;
 
+using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
 
@@ -22,11 +23,6 @@ public class ItemPriceCalculator
     private const float DestroyedPetPenalty = 2.0f;
     private const float DestroyedItemPenalty = 1.4f;
 
-    /// <summary>
-    /// The drop level increase of excellent items, for the price calculation.
-    /// </summary>
-    private const int ExcellentDropLevelIncrease = 25;
-
     private static readonly Dictionary<byte, int> DropLevelIncreaseByLevel = new()
     {
         { 5, 4 },
@@ -41,6 +37,17 @@ public class ItemPriceCalculator
         { 14, 305 },
         { 15, 365 },
     };
+
+    private readonly GameConfiguration _gameConfiguration;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ItemPriceCalculator"/> class.
+    /// </summary>
+    /// <param name="gameConfiguration">The game configuration, whose <see cref="GameConfiguration.ExcellentDropLevelBonus"/> is used for the prices of excellent items.</param>
+    public ItemPriceCalculator(GameConfiguration gameConfiguration)
+    {
+        this._gameConfiguration = gameConfiguration;
+    }
 
     /// <summary>
     /// Calculates the selling price of the item for its maximum durability.
@@ -60,7 +67,7 @@ public class ItemPriceCalculator
     {
         item.ThrowNotInitializedProperty(item.Definition is null, nameof(item.Definition));
 
-        var sellingPrice = CalculateBuyingPrice(item) / 3;
+        var sellingPrice = this.CalculateBuyingPrice(item) / 3;
         if (item.Definition.PriceDefinition?.SellingPriceRounding == ItemPriceRounding.Tens)
         {
             return sellingPrice / 10 * 10;
@@ -127,7 +134,7 @@ public class ItemPriceCalculator
     /// </summary>
     /// <param name="item">The item.</param>
     /// <returns>The buying price.</returns>
-    public long CalculateFinalBuyingPrice(Item item) => RoundPrice(CalculateBuyingPrice(item));
+    public long CalculateFinalBuyingPrice(Item item) => RoundPrice(this.CalculateBuyingPrice(item));
 
     /// <summary>
     /// Calculates the final "old" buying price of the item.
@@ -150,7 +157,7 @@ public class ItemPriceCalculator
     /// </summary>
     /// <param name="item">The item.</param>
     /// <returns>The buying price, before it's rounded.</returns>
-    internal static long CalculateBuyingPrice(Item item)
+    internal long CalculateBuyingPrice(Item item)
     {
         item.ThrowNotInitializedProperty(item.Definition is null, nameof(item.Definition));
 
@@ -158,7 +165,7 @@ public class ItemPriceCalculator
         var dropLevel = item.Definition.DropLevel + (item.Level * 3);
         if (item.IsExcellent())
         {
-            dropLevel += ExcellentDropLevelIncrease;
+            dropLevel += this._gameConfiguration.ExcellentDropLevelBonus;
         }
 
         var price = GetBasePrice(item, priceDefinition, dropLevel);

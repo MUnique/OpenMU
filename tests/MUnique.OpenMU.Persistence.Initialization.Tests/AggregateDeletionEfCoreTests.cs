@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.Persistence.EntityFramework;
+using MUnique.OpenMU.Tests.PostgreSql;
 using ItemStorageEntity = MUnique.OpenMU.Persistence.EntityFramework.Model.ItemStorage;
 
 /// <summary>
@@ -18,6 +19,7 @@ using ItemStorageEntity = MUnique.OpenMU.Persistence.EntityFramework.Model.ItemS
 /// The interesting part is what the database is left with, so this can't be tested without one.
 /// </remarks>
 [TestFixture]
+[NonParallelizable]
 internal class AggregateDeletionEfCoreTests
 {
     /// <summary>
@@ -27,15 +29,18 @@ internal class AggregateDeletionEfCoreTests
     /// aggregate didn't go deeper than the account's own members.
     /// </summary>
     [Test]
-    [Ignore("This is not a real test which should run automatically. It requires a database.")]
     public async Task DeletingAnAccountDeletesTheItemStoragesOfItsCharactersAsync()
     {
-        var contextProvider = await CreateInitializedDatabaseAsync().ConfigureAwait(false);
+        await using var database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
+        var contextProvider = await CreateInitialDataAsync().ConfigureAwait(false);
         GameConfiguration configuration;
         using (var context = contextProvider.CreateNewContext())
         {
             configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).Single();
         }
+
+        // The initial data contains item storages as well, e.g. the ones of the merchants.
+        var initialCount = await CountItemStoragesAsync().ConfigureAwait(false);
 
         using (var context = contextProvider.CreateNewPlayerContext(configuration))
         {
@@ -57,7 +62,7 @@ internal class AggregateDeletionEfCoreTests
             await context.SaveChangesAsync().ConfigureAwait(false);
         }
 
-        Assert.That(await CountItemStoragesAsync().ConfigureAwait(false), Is.EqualTo(2), "The vault and the inventory should have been created.");
+        Assert.That(await CountItemStoragesAsync().ConfigureAwait(false), Is.EqualTo(initialCount + 2), "The vault and the inventory should have been created.");
 
         using (var context = contextProvider.CreateNewPlayerContext(configuration))
         {
@@ -69,24 +74,16 @@ internal class AggregateDeletionEfCoreTests
             await context.SaveChangesAsync().ConfigureAwait(false);
         }
 
-        Assert.That(await CountItemStoragesAsync().ConfigureAwait(false), Is.EqualTo(0));
+        Assert.That(await CountItemStoragesAsync().ConfigureAwait(false), Is.EqualTo(initialCount));
     }
 
-    private static async ValueTask<PersistenceContextProvider> CreateInitializedDatabaseAsync()
+    private static async ValueTask<PersistenceContextProvider> CreateInitialDataAsync()
     {
-        await ReCreateDatabaseAsync().ConfigureAwait(false);
-
         var contextProvider = new PersistenceContextProvider(new NullLoggerFactory(), null);
         await new VersionSeasonSix.DataInitialization(contextProvider, new NullLoggerFactory())
-            .CreateInitialDataAsync(1, true).ConfigureAwait(false);
+            .CreateInitialDataAsync(1, false).ConfigureAwait(false);
 
         return contextProvider;
-    }
-
-    private static async ValueTask ReCreateDatabaseAsync()
-    {
-        var contextProvider = new PersistenceContextProvider(new NullLoggerFactory(), null);
-        using var update = await contextProvider.ReCreateDatabaseAsync().ConfigureAwait(false);
     }
 
     private static async ValueTask<int> CountItemStoragesAsync()
