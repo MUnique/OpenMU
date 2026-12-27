@@ -18,19 +18,18 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.NovaSkillStartPlugin_Name), Description = nameof(PlugInResources.NovaSkillStartPlugin_Description), ResourceType = typeof(PlugInResources))]
 [Guid("e966e7eb-58b8-4356-8725-5da9f43c1fa4")]
-public class NovaSkillStartPlugin : TargetedSkillPluginBase
+public class NovaSkillStartPlugin : TargetedSkillPluginBase, ISupportCustomConfiguration<NovaSkillConfiguration>, ISupportDefaultCustomConfiguration
 {
     private const ushort NovaEndSkillId = 40;
 
-    private static readonly TimeSpan NovaStepDelay = TimeSpan.FromMilliseconds(500);
-
-    /// <summary>
-    /// The nova damage per stage, which is still hardcoded. May be configurable later.
-    /// </summary>
-    private static readonly int[] NovaDamageTable = { 0, 20, 50, 99, 160, 225, 325, 425, 550, 700, 880, 1090, 1320 };
+    /// <inheritdoc />
+    public NovaSkillConfiguration? Configuration { get; set; }
 
     /// <inheritdoc/>
     public override short Key => 58;
+
+    /// <inheritdoc />
+    public object CreateDefaultConfig() => new NovaSkillConfiguration();
 
     /// <inheritdoc />
     public override async ValueTask PerformSkillAsync(Player player, IAttackable target, ushort skillId)
@@ -92,6 +91,9 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
             return;
         }
 
+        var configuration = this.Configuration ??= new NovaSkillConfiguration();
+        var stageDamages = configuration.StageDamages;
+        var stageCount = Math.Min(stageDamages.Count, byte.MaxValue);
         byte completedSteps = 0;
 
         var stepDamageElement = new SimpleElement(0, AggregateType.AddRaw);
@@ -100,7 +102,7 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
         {
             try
             {
-                while (completedSteps < NovaDamageTable.Length - 1)
+                while (completedSteps < stageCount)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
@@ -109,11 +111,11 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
                         break;
                     }
 
+                    stepDamageElement.Value = stageDamages[completedSteps];
                     completedSteps++;
-                    stepDamageElement.Value = NovaDamageTable[completedSteps];
                     var steps = completedSteps;
                     await player.ForEachWorldObserverAsync<IShowSkillStageUpdatePlugIn>(p => p.UpdateSkillStageAsync(player, this.Key, steps), true).ConfigureAwait(false);
-                    await Task.Delay(NovaStepDelay, cancellationToken).ConfigureAwait(false); // Hint: Player could cancel the nova 500 ms before end without damage loss - if he is good
+                    await Task.Delay(configuration.StageDelay, cancellationToken).ConfigureAwait(false); // Hint: Player could cancel the nova during the last stage without damage loss - if he is good
                 }
             }
             catch (OperationCanceledException)
@@ -121,7 +123,7 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
                 // This is expected when the player stopped nova before.
             }
 
-            await this.AttackTargetsAsync(player, skillEntry, cancellationTokenSource).ConfigureAwait(false);
+            await this.AttackTargetsAsync(player, skillEntry, cancellationTokenSource, configuration.HitDelay).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
@@ -136,7 +138,7 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
         }
     }
 
-    private async ValueTask AttackTargetsAsync(Player player, SkillEntry skillEntry, SkillCancellationTokenSource cancellationTokenSource)
+    private async ValueTask AttackTargetsAsync(Player player, SkillEntry skillEntry, SkillCancellationTokenSource cancellationTokenSource, TimeSpan hitDelay)
     {
         if (!player.IsAlive || player.IsAtSafezone() || skillEntry.Skill is not { } skill)
         {
@@ -150,7 +152,7 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
         // The next nova can already be started while the targets of this one get hit.
         ReleaseTokenSource(player, cancellationTokenSource);
 
-        await Task.Delay(500, CancellationToken.None).ConfigureAwait(false);
+        await Task.Delay(hitDelay, CancellationToken.None).ConfigureAwait(false);
 
         foreach (var target in targets)
         {

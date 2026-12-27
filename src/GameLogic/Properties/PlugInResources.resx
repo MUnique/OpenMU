@@ -2705,4 +2705,76 @@
   <data name="ImperialGuardianContextFactoryPlugIn_Description" xml:space="preserve">
     <value>Hosts the Imperial Guardian event with its own rules. When it's deactivated, and no other plugin replaces it, the event runs without these rules.</value>
   </data>
+  <data name="NovaSkillConfiguration_StageDamages_Name" xml:space="preserve">
+    <value>Damage per stage</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDamages_Description" xml:space="preserve">
+    <value>The additional damage of each stage. The number of entries is the number of stages. The game client shows up to 12 stages.</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDelay_Name" xml:space="preserve">
+    <value>Duration of a stage</value>
+  </data>
+  <data name="NovaSkillConfiguration_HitDelay_Name" xml:space="preserve">
+    <value>Delay of the hits after the release</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterEnergyDivisor_Name" xml:space="preserve">
+    <value>Energy divisor (monsters)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterEnergyDivisor_Description" xml:space="preserve">
+    <value>The total energy divided by this value is restored as health when a monster is hit.</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterLevelDivisor_Name" xml:space="preserve">
+    <value>Level divisor (monsters)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterLevelDivisor_Description" xml:space="preserve">
+    <value>The level of the monster divided by this value is additionally restored as health.</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerEnergyDivisor_Name" xml:space="preserve">
+    <value>Energy divisor (players)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerEnergyDivisor_Description" xml:space="preserve">
+    <value>The total energy divided by this value is restored as health when a player is hit.</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerDamageFactor_Name" xml:space="preserve">
+    <value>Damage factor (players)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerDamageFactor_Description" xml:space="preserve">
+    <value>The damage to a player multiplied by this value is additionally restored as health.</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_JumpRange_Name" xml:space="preserve">
+    <value>Range to the next target</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_JumpDelay_Name" xml:space="preserve">
+    <value>Delay until the next target is hit</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_SecondTargetDamagePercent_Name" xml:space="preserve">
+    <value>Damage to the second target (percent)</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_ThirdTargetDamagePercent_Name" xml:space="preserve">
+    <value>Damage to the third target (percent)</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_Range_Name" xml:space="preserve">
+    <value>Range to additional targets</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_MaximumAdditionalTargets_Name" xml:space="preserve">
+    <value>Maximum number of additional targets</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_GuaranteedAdditionalTargets_Name" xml:space="preserve">
+    <value>Number of additional targets which are always hit</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_AdditionalHitChancePercent_Name" xml:space="preserve">
+    <value>Hit chance of the other additional targets (percent)</value>
+  </data>
+  <data name="ElectricSpikeSkillConfiguration_HealthCostPercent_Name" xml:space="preserve">
+    <value>Health cost of nearby party members (percent)</value>
+  </data>
+  <data name="ElectricSpikeSkillConfiguration_ManaCostPercent_Name" xml:space="preserve">
+    <value>Mana cost of nearby party members (percent)</value>
+  </data>
+  <data name="ElectricSpikeSkillPlugIn_Name" xml:space="preserve">
+    <value>Electric Spike Skill</value>
+  </data>
+  <data name="ElectricSpikeSkillPlugIn_Description" xml:space="preserve">
+    <value>Handles the electric spike skill of the lord class. When it hits, the nearby party members lose some health and mana.</value>
+  </data>
 </root>

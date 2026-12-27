@@ -9749,5 +9749,77 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized ImperialGuardianContextFactoryPlugIn_Description text.</summary>
         public static string ImperialGuardianContextFactoryPlugIn_Description => ResourceManager.GetString("ImperialGuardianContextFactoryPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized NovaSkillConfiguration_StageDamages_Name text.</summary>
+        public static string NovaSkillConfiguration_StageDamages_Name => ResourceManager.GetString("NovaSkillConfiguration_StageDamages_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized NovaSkillConfiguration_StageDamages_Description text.</summary>
+        public static string NovaSkillConfiguration_StageDamages_Description => ResourceManager.GetString("NovaSkillConfiguration_StageDamages_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized NovaSkillConfiguration_StageDelay_Name text.</summary>
+        public static string NovaSkillConfiguration_StageDelay_Name => ResourceManager.GetString("NovaSkillConfiguration_StageDelay_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized NovaSkillConfiguration_HitDelay_Name text.</summary>
+        public static string NovaSkillConfiguration_HitDelay_Name => ResourceManager.GetString("NovaSkillConfiguration_HitDelay_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DrainLifeSkillConfiguration_MonsterEnergyDivisor_Name text.</summary>
+        public static string DrainLifeSkillConfiguration_MonsterEnergyDivisor_Name => ResourceManager.GetString("DrainLifeSkillConfiguration_MonsterEnergyDivisor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DrainLifeSkillConfiguration_MonsterEnergyDivisor_Description text.</summary>
+        public static string DrainLifeSkillConfiguration_MonsterEnergyDivisor_Description => ResourceManager.GetString("DrainLifeSkillConfiguration_MonsterEnergyDivisor_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized DrainLifeSkillConfiguration_MonsterLevelDivisor_Name text.</summary>
+        public static string DrainLifeSkillConfiguration_MonsterLevelDivisor_Name => ResourceManager.GetString("DrainLifeSkillConfiguration_MonsterLevelDivisor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DrainLifeSkillConfiguration_MonsterLevelDivisor_Description text.</summary>
+        public static string DrainLifeSkillConfiguration_MonsterLevelDivisor_Description => ResourceManager.GetString("DrainLifeSkillConfiguration_MonsterLevelDivisor_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized DrainLifeSkillConfiguration_PlayerEnergyDivisor_Name text.</summary>
+        public static string DrainLifeSkillConfiguration_PlayerEnergyDivisor_Name => ResourceManager.GetString("DrainLifeSkillConfiguration_PlayerEnergyDivisor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DrainLifeSkillConfiguration_PlayerEnergyDivisor_Description text.</summary>
+        public static string DrainLifeSkillConfiguration_PlayerEnergyDivisor_Description => ResourceManager.GetString("DrainLifeSkillConfiguration_PlayerEnergyDivisor_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized DrainLifeSkillConfiguration_PlayerDamageFactor_Name text.</summary>
+        public static string DrainLifeSkillConfiguration_PlayerDamageFactor_Name => ResourceManager.GetString("DrainLifeSkillConfiguration_PlayerDamageFactor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DrainLifeSkillConfiguration_PlayerDamageFactor_Description text.</summary>
+        public static string DrainLifeSkillConfiguration_PlayerDamageFactor_Description => ResourceManager.GetString("DrainLifeSkillConfiguration_PlayerDamageFactor_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChainLightningSkillConfiguration_JumpRange_Name text.</summary>
+        public static string ChainLightningSkillConfiguration_JumpRange_Name => ResourceManager.GetString("ChainLightningSkillConfiguration_JumpRange_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChainLightningSkillConfiguration_JumpDelay_Name text.</summary>
+        public static string ChainLightningSkillConfiguration_JumpDelay_Name => ResourceManager.GetString("ChainLightningSkillConfiguration_JumpDelay_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChainLightningSkillConfiguration_SecondTargetDamagePercent_Name text.</summary>
+        public static string ChainLightningSkillConfiguration_SecondTargetDamagePercent_Name => ResourceManager.GetString("ChainLightningSkillConfiguration_SecondTargetDamagePercent_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChainLightningSkillConfiguration_ThirdTargetDamagePercent_Name text.</summary>
+        public static string ChainLightningSkillConfiguration_ThirdTargetDamagePercent_Name => ResourceManager.GetString("ChainLightningSkillConfiguration_ThirdTargetDamagePercent_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DragonRoarSkillConfiguration_Range_Name text.</summary>
+        public static string DragonRoarSkillConfiguration_Range_Name => ResourceManager.GetString("DragonRoarSkillConfiguration_Range_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DragonRoarSkillConfiguration_MaximumAdditionalTargets_Name text.</summary>
+        public static string DragonRoarSkillConfiguration_MaximumAdditionalTargets_Name => ResourceManager.GetString("DragonRoarSkillConfiguration_MaximumAdditionalTargets_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DragonRoarSkillConfiguration_GuaranteedAdditionalTargets_Name text.</summary>
+        public static string DragonRoarSkillConfiguration_GuaranteedAdditionalTargets_Name => ResourceManager.GetString("DragonRoarSkillConfiguration_GuaranteedAdditionalTargets_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DragonRoarSkillConfiguration_AdditionalHitChancePercent_Name text.</summary>
+        public static string DragonRoarSkillConfiguration_AdditionalHitChancePercent_Name => ResourceManager.GetString("DragonRoarSkillConfiguration_AdditionalHitChancePercent_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ElectricSpikeSkillConfiguration_HealthCostPercent_Name text.</summary>
+        public static string ElectricSpikeSkillConfiguration_HealthCostPercent_Name => ResourceManager.GetString("ElectricSpikeSkillConfiguration_HealthCostPercent_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ElectricSpikeSkillConfiguration_ManaCostPercent_Name text.</summary>
+        public static string ElectricSpikeSkillConfiguration_ManaCostPercent_Name => ResourceManager.GetString("ElectricSpikeSkillConfiguration_ManaCostPercent_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ElectricSpikeSkillPlugIn_Name text.</summary>
+        public static string ElectricSpikeSkillPlugIn_Name => ResourceManager.GetString("ElectricSpikeSkillPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ElectricSpikeSkillPlugIn_Description text.</summary>
+        public static string ElectricSpikeSkillPlugIn_Description => ResourceManager.GetString("ElectricSpikeSkillPlugIn_Description", resourceCulture)!;
     }
 }
