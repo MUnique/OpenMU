@@ -375,7 +375,7 @@ internal class ServerFlowTests
     /// Creates and starts the server.
     /// </summary>
     /// <returns>The started server.</returns>
-    protected virtual Task<TestServer> CreateServerAsync() => TestServer.StartWithDemoDataAsync();
+    protected virtual Task<TestServer> CreateServerAsync() => TestServer.StartWithDemoDataAsync(TestClientVersion.Season6);
 
     /// <summary>
     /// Cleans up the data of the server, after it was stopped.
