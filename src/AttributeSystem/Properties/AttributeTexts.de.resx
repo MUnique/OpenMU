@@ -1254,4 +1254,10 @@
   <data name="Name_MasterSkillValueskillattribute" xml:space="preserve">
     <value>Wert der Meisterfertigkeit (Fertigkeitsattribut)</value>
   </data>
+  <data name="Name_AttackDamageIncreaseWithoutSkill" xml:space="preserve">
+    <value>Schadenserhöhung bei Angriffen ohne Fähigkeit</value>
+  </data>
+  <data name="Description_AttackDamageIncreaseWithoutSkill" xml:space="preserve">
+    <value>Der Multiplikator des Schadens von Angriffen ohne Fähigkeit, z.B. eines Reittiers. Er wird nicht angewendet, wenn er 0 ist.</value>
+  </data>
 </root>

@@ -1263,4 +1263,10 @@
   <data name="Description_ShieldRecoveryActiveEverywhere" xml:space="preserve">
     <value>默认仅能在安全区恢复防护值。此属性值大于或等于 1 时，可在地图的所有区域恢复防护值。</value>
   </data>
+  <data name="Name_AttackDamageIncreaseWithoutSkill" xml:space="preserve">
+    <value>无技能攻击伤害提升</value>
+  </data>
+  <data name="Description_AttackDamageIncreaseWithoutSkill" xml:space="preserve">
+    <value>无技能攻击的伤害倍率，例如来自坐骑。为 0 时不生效。</value>
+  </data>
 </root>

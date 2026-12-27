@@ -274,13 +274,13 @@ public static class AttackableExtensions
 
             dmg = (int)(dmg * multiplier * damageFactor);
         }
-        else if (attacker.Attributes[Stats.IsDinorantEquipped] > 0)
-        {
-            dmg = (int)(dmg * 1.3);
-        }
         else
         {
-            // Nothing to do
+            float increaseWithoutSkill = attacker.Attributes[Stats.AttackDamageIncreaseWithoutSkill];
+            if (increaseWithoutSkill > 0)
+            {
+                dmg = (int)(dmg * increaseWithoutSkill);
+            }
         }
 
         float manaToll = 0;
