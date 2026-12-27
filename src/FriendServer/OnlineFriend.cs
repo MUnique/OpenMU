@@ -10,7 +10,7 @@ using Nito.AsyncEx.Synchronous;
 /// <summary>
 /// Represents an online friend who can observe his other friends, and be subscribed by other friends.
 /// </summary>
-public sealed class OnlineFriend : IObservable<OnlineFriend>, IObserver<OnlineFriend>, IDisposable
+public sealed class OnlineFriend : IObservable<OnlineFriend>, IObserver<OnlineFriend>
 {
     private readonly IFriendNotifier _gameServer;
 
@@ -22,6 +22,10 @@ public sealed class OnlineFriend : IObservable<OnlineFriend>, IObserver<OnlineFr
     /// <summary>
     /// The synchronize object which is used for locks.
     /// </summary>
+    /// <remarks>
+    /// It's not disposed when this player leaves the game, because friends may access this instance at the same time.
+    /// The garbage collector releases it together with this instance.
+    /// </remarks>
     private readonly ReaderWriterLockSlim _readerWriterLock = new();
 
     /// <summary>
@@ -29,7 +33,11 @@ public sealed class OnlineFriend : IObservable<OnlineFriend>, IObserver<OnlineFr
     /// </summary>
     private readonly List<Unsubscriber> _subscriptions;
 
-    private bool _isDisposed;
+    /// <summary>
+    /// A value indicating whether this player left the game, so that it can't have subscriptions anymore.
+    /// It's protected by a lock on <see cref="_subscriptions"/>.
+    /// </summary>
+    private bool _isCompleted;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="OnlineFriend" /> class.
@@ -90,10 +98,22 @@ public sealed class OnlineFriend : IObservable<OnlineFriend>, IObserver<OnlineFr
     /// <param name="subscription">The subscription.</param>
     public void AddSubscription(IDisposable subscription)
     {
-        if (subscription is Unsubscriber item)
+        if (subscription is not Unsubscriber item)
         {
-            this._subscriptions.Add(item);
+            return;
         }
+
+        lock (this._subscriptions)
+        {
+            if (!this._isCompleted)
+            {
+                this._subscriptions.Add(item);
+                return;
+            }
+        }
+
+        // The player left the game in the meantime, so nobody else would end this subscription.
+        item.Dispose();
     }
 
     /// <summary>
@@ -101,8 +121,15 @@ public sealed class OnlineFriend : IObservable<OnlineFriend>, IObserver<OnlineFr
     /// </summary>
     public void OnCompleted()
     {
-        this._subscriptions.ForEach(subscription => subscription.Dispose());
-        this.Dispose();
+        List<Unsubscriber> subscriptions;
+        lock (this._subscriptions)
+        {
+            this._isCompleted = true;
+            subscriptions = [.. this._subscriptions];
+            this._subscriptions.Clear();
+        }
+
+        subscriptions.ForEach(subscription => subscription.Dispose());
     }
 
     /// <inheritdoc/>
@@ -178,23 +205,8 @@ public sealed class OnlineFriend : IObservable<OnlineFriend>, IObserver<OnlineFr
             .WaitWithoutException();
     }
 
-    /// <inheritdoc/>
-    public void Dispose()
-    {
-        if (!this._isDisposed)
-        {
-            this._readerWriterLock.Dispose();
-            this._isDisposed = true;
-        }
-    }
-
     private void Unsubscribe(IObserver<OnlineFriend> observer)
     {
-        if (this._isDisposed)
-        {
-            return;
-        }
-
         this._readerWriterLock.EnterWriteLock();
         try
         {
