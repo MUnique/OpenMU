@@ -188,6 +188,6 @@ public class TypeNameFactoryTest
         public override string FullName => "Unreadable";
 
         /// <inheritdoc />
-        public override object[] GetCustomAttributes(Type attributeType, bool inherit) => throw new FileNotFoundException();
+        public override object[] GetCustomAttributes(Type attributeType, bool inherit) => throw new FileNotFoundException($"Could not load {attributeType}.");
     }
 }
