@@ -2733,6 +2733,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<bool>("IsTradable")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsTwoHanded")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid?>("ItemSlotId")
                         .HasColumnType("uuid");
 

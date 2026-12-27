@@ -19,5 +19,5 @@ public class PhoenixShotSkillPlugIn : DragonRoarSkillPlugIn
     public override short Key => 270;
 
     /// <inheritdoc />
-    protected override short Range => 2;
+    public override object CreateDefaultConfig() => new DragonRoarSkillConfiguration { Range = 2 };
 }

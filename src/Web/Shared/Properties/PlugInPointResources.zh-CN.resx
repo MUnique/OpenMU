@@ -282,4 +282,10 @@
   <data name="Is called when a trade ended, whether it was completed, cancelled or failed." xml:space="preserve">
     <value>在交易结束时调用，无论交易是完成、取消还是失败。</value>
   </data>
+  <data name="Area skill performed" xml:space="preserve">
+    <value>范围技能已施放</value>
+  </data>
+  <data name="Is called once after an area skill was performed, and all of its hits are scheduled." xml:space="preserve">
+    <value>在范围技能施放且所有命中均已安排后调用一次。</value>
+  </data>
 </root>

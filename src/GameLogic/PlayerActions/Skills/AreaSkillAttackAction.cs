@@ -17,18 +17,6 @@ using MUnique.OpenMU.Pathfinding;
 /// </summary>
 public class AreaSkillAttackAction
 {
-    private const short ElectricSpikeSkillId = 65;
-
-    /// <summary>
-    /// The fraction of the current health which a nearby party member pays when Electric Spike hits.
-    /// </summary>
-    private const float ElectricSpikeHealthFactor = 0.8f;
-
-    /// <summary>
-    /// The fraction of the current mana which a nearby party member pays when Electric Spike hits.
-    /// </summary>
-    private const float ElectricSpikeManaFactor = 0.95f;
-
     /// <summary>
     /// The hit chance used once the minimum number of attacks has been reached.
     /// </summary>
@@ -144,23 +132,14 @@ public class AreaSkillAttackAction
         return hitChance >= 1.0 || Rand.NextRandomBool(hitChance);
     }
 
-    /// <summary>
-    /// Applies the party costs of Electric Spike: nearby party members lose
-    /// some health and mana when the skill hits.
-    /// </summary>
-    /// <param name="player">The player who performed the skill.</param>
-    /// <param name="attackCount">The number of scheduled attacks.</param>
-    private static async ValueTask ApplyElectricSpikePartyCostAsync(Player player, int attackCount)
+    private static async ValueTask NotifyPerformedAsync(Player player, SkillEntry skillEntry, int hitCount)
     {
-        if (attackCount == 0 || player.Attributes![Stats.NearbyPartyMemberCount] <= 0)
+        var plugInManager = player.GameContext.PlugInManager;
+        var strategy = plugInManager.GetStrategy<short, IAreaSkillPerformedPlugIn>(skillEntry.Skill!.Number)
+                       ?? plugInManager.GetStrategy<short, IAreaSkillPerformedPlugIn>(skillEntry.GetBaseSkill().Number);
+        if (strategy is not null)
         {
-            return;
-        }
-
-        foreach (var partyMember in player.Party?.PartyList.OfType<Player>().Where(m => m.Observers.Contains(player)) ?? [])
-        {
-            await partyMember.ScaleAsync(Stats.CurrentHealth, ElectricSpikeHealthFactor).ConfigureAwait(false);
-            await partyMember.ScaleAsync(Stats.CurrentMana, ElectricSpikeManaFactor).ConfigureAwait(false);
+            await strategy.AreaSkillPerformedAsync(player, skillEntry, hitCount).ConfigureAwait(false);
         }
     }
 
@@ -180,6 +159,7 @@ public class AreaSkillAttackAction
             || AreaSkillSettingsAreDefault(areaSkillSettings))
         {
             // Just hit all targets once.
+            var hitCount = 0;
             foreach (var target in targets)
             {
                 if (target.Id == extraTargetId)
@@ -194,7 +174,10 @@ public class AreaSkillAttackAction
                 }
 
                 await this.ApplySkillAsync(player, skillEntry, target, targetAreaCenter, isCombo).ConfigureAwait(false);
+                hitCount++;
             }
+
+            await NotifyPerformedAsync(player, skillEntry, hitCount).ConfigureAwait(false);
         }
         else
         {
@@ -308,10 +291,7 @@ public class AreaSkillAttackAction
             }
         }
 
-        if (skillEntry.Skill?.Number == ElectricSpikeSkillId)
-        {
-            await ApplyElectricSpikePartyCostAsync(player, attackCount).ConfigureAwait(false);
-        }
+        await NotifyPerformedAsync(player, skillEntry, attackCount).ConfigureAwait(false);
 
         return extraTarget;
     }

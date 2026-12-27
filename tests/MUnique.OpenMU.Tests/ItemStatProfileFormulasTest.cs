@@ -288,7 +288,7 @@ public class ItemStatProfileFormulasTest
     public void AncientPartAfterLevelBonusAddsTheLevelBonus()
     {
         var configuration = TestItemStatProfiles.Create();
-        var shield = MakeAncient(CreateItem(group: 6, slot: InventoryConstants.RightHandSlot, (Stats.DefenseShield, 10)));
+        var shield = MakeAncient(CreateItem(group: 6, slot: InventoryConstants.RightHandSlot, (Stats.DefenseShield, 10), (Stats.IsShieldEquipped, 1)));
         shield.Level = 5;
         var table = new BasicModel.ItemLevelBonusTable();
         table.BonusPerLevel.Add(new BasicModel.LevelBonus { Level = 5, AdditionalValue = 7 });
@@ -312,7 +312,7 @@ public class ItemStatProfileFormulasTest
     {
         var configuration = TestItemStatProfiles.Create();
         configuration.AncientDropLevelBonus = bonus;
-        var shield = MakeAncient(CreateItem(group: 6, slot: InventoryConstants.RightHandSlot, (Stats.DefenseShield, 35)));
+        var shield = MakeAncient(CreateItem(group: 6, slot: InventoryConstants.RightHandSlot, (Stats.DefenseShield, 35), (Stats.IsShieldEquipped, 1)));
         TestItemStatProfiles.ForItem(shield.Definition, configuration);
 
         // base 35, and the ancient part of the shield profile: 2 + 35 * 20 / (40 + bonus)

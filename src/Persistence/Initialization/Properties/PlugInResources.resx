@@ -551,6 +551,12 @@
   <data name="SetDinorantDamagePlugIn_Description" xml:space="preserve">
     <value>This update adds the 30 % higher damage of attacks without a skill to the Horn of Dinorant. Before, it was part of the server code. Without this update, these attacks cause less damage.</value>
   </data>
+  <data name="SetTwoHandedItemsPlugIn_Name" xml:space="preserve">
+    <value>Set two-handed items</value>
+  </data>
+  <data name="SetTwoHandedItemsPlugIn_Description" xml:space="preserve">
+    <value>This update marks the weapons which need both hands. Before, the server detected them by their width.</value>
+  </data>
   <data name="MoveWeaponBonusesPlugInSeasonSix_Name" xml:space="preserve">
     <value>Move the weapon bonuses of the master skills into the configuration</value>
   </data>
