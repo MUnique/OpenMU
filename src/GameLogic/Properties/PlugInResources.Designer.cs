@@ -9707,5 +9707,47 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized InitialItem_Duration_Description text.</summary>
         public static string InitialItem_Duration_Description => ResourceManager.GetString("InitialItem_Duration_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosCastleContextFactoryPlugIn_Name text.</summary>
+        public static string ChaosCastleContextFactoryPlugIn_Name => ResourceManager.GetString("ChaosCastleContextFactoryPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ChaosCastleContextFactoryPlugIn_Description text.</summary>
+        public static string ChaosCastleContextFactoryPlugIn_Description => ResourceManager.GetString("ChaosCastleContextFactoryPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized DevilSquareContextFactoryPlugIn_Name text.</summary>
+        public static string DevilSquareContextFactoryPlugIn_Name => ResourceManager.GetString("DevilSquareContextFactoryPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DevilSquareContextFactoryPlugIn_Description text.</summary>
+        public static string DevilSquareContextFactoryPlugIn_Description => ResourceManager.GetString("DevilSquareContextFactoryPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized BloodCastleContextFactoryPlugIn_Name text.</summary>
+        public static string BloodCastleContextFactoryPlugIn_Name => ResourceManager.GetString("BloodCastleContextFactoryPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized BloodCastleContextFactoryPlugIn_Description text.</summary>
+        public static string BloodCastleContextFactoryPlugIn_Description => ResourceManager.GetString("BloodCastleContextFactoryPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized DoppelgangerContextFactoryPlugIn_Name text.</summary>
+        public static string DoppelgangerContextFactoryPlugIn_Name => ResourceManager.GetString("DoppelgangerContextFactoryPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DoppelgangerContextFactoryPlugIn_Description text.</summary>
+        public static string DoppelgangerContextFactoryPlugIn_Description => ResourceManager.GetString("DoppelgangerContextFactoryPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized KanturuContextFactoryPlugIn_Name text.</summary>
+        public static string KanturuContextFactoryPlugIn_Name => ResourceManager.GetString("KanturuContextFactoryPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized KanturuContextFactoryPlugIn_Description text.</summary>
+        public static string KanturuContextFactoryPlugIn_Description => ResourceManager.GetString("KanturuContextFactoryPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized IllusionTempleContextFactoryPlugIn_Name text.</summary>
+        public static string IllusionTempleContextFactoryPlugIn_Name => ResourceManager.GetString("IllusionTempleContextFactoryPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized IllusionTempleContextFactoryPlugIn_Description text.</summary>
+        public static string IllusionTempleContextFactoryPlugIn_Description => ResourceManager.GetString("IllusionTempleContextFactoryPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ImperialGuardianContextFactoryPlugIn_Name text.</summary>
+        public static string ImperialGuardianContextFactoryPlugIn_Name => ResourceManager.GetString("ImperialGuardianContextFactoryPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ImperialGuardianContextFactoryPlugIn_Description text.</summary>
+        public static string ImperialGuardianContextFactoryPlugIn_Description => ResourceManager.GetString("ImperialGuardianContextFactoryPlugIn_Description", resourceCulture)!;
     }
 }
