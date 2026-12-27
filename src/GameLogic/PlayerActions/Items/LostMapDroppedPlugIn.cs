@@ -12,7 +12,6 @@ using MUnique.OpenMU.PlugIns;
 
 /// <summary>
 /// This plugin transforms a stack of symbol of kundun into a lost map.
-/// todo: implement plugin configuration to resolve magic numbers.
 /// </summary>
 [PlugIn]
 [Display(Name = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.LostMapDroppedPlugIn_Name), Description = nameof(MUnique.OpenMU.GameLogic.Properties.PlugInResources.LostMapDroppedPlugIn_Description), ResourceType = typeof(MUnique.OpenMU.GameLogic.Properties.PlugInResources))]
@@ -33,7 +32,7 @@ public sealed class LostMapDroppedPlugIn : IItemDropPlugIn
             return;
         }
 
-        if (item.Level is < 1 or > KalimaGate.MaximumLevel)
+        if (item.Level < 1 || item.Level > KalimaGate.GetMaximumLevel(player.GameContext))
         {
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.InvalidLostMap)).ConfigureAwait(false);
             return;
