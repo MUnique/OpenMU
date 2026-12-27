@@ -76,6 +76,15 @@ public sealed class ChaosCastleContext : MiniGameContext
     public override bool AllowPlayerKilling => true;
 
     /// <inheritdoc />
+    public override double PvpDamageFactor => 0.5;
+
+    /// <inheritdoc />
+    public override double ClassicPvpDamageFactor => 0.5;
+
+    /// <inheritdoc />
+    public override bool ShowShieldBurst => false;
+
+    /// <inheritdoc />
     protected override Player? Winner => this._winner;
 
     /// <inheritdoc />
