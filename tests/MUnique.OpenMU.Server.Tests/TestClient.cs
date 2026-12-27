@@ -162,14 +162,11 @@ internal sealed class TestClient : IAsyncDisposable
 
         // The server sends the data of the character before others can find it by its name. It handles the packets of a
         // connection one after another, so the answer to another request tells that the character entered the game completely.
-        // If the character entered on a blocked field, the server moved it in the meantime, which has to be completed first.
-        do
-        {
-            await this.Connection.SendLegacyQuestStateRequestAsync().ConfigureAwait(false);
-            await this.WaitForAsync(LegacyQuestStateList.Code).ConfigureAwait(false);
-        }
-        while (this.RemoveReceivedPackets(MapChanged.Code, MapChanged.SubCode));
+        await this.Connection.SendLegacyQuestStateRequestAsync().ConfigureAwait(false);
+        await this.WaitForAsync(LegacyQuestStateList.Code).ConfigureAwait(false);
 
+        // The server moves a character which enters on a blocked field, so that the client loads the map twice.
+        Assert.That(this.HasReceivedPacket(MapChanged.Code, MapChanged.SubCode), Is.False, $"{characterName} was moved right after entering the game.");
         return information;
     }
 
@@ -280,11 +277,11 @@ internal sealed class TestClient : IAsyncDisposable
         }
     }
 
-    private bool RemoveReceivedPackets(byte code, byte subCode)
+    private bool HasReceivedPacket(byte code, byte subCode)
     {
         lock (this._lock)
         {
-            return this._receivedPackets.RemoveAll(packet => IsMatch(packet, code, subCode)) > 0;
+            return this._receivedPackets.Exists(packet => IsMatch(packet, code, subCode));
         }
     }
 

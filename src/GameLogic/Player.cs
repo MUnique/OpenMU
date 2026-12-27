@@ -1998,8 +1998,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         this.Logger.LogInformation("Character {character} is on the inactive map {map}, moving it to {targetMap}.", character, inactiveMap, targetMap);
         character.CurrentMap = targetMap;
-        character.PositionX = (byte)Rand.NextInt(spawnGate.X1, spawnGate.X2 + 1);
-        character.PositionY = (byte)Rand.NextInt(spawnGate.Y1, spawnGate.Y2 + 1);
+        var spawnPoint = spawnGate.GetRandomPoint();
+        character.PositionX = spawnPoint.X;
+        character.PositionY = spawnPoint.Y;
     }
 
     /// <summary>
@@ -2025,8 +2026,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         this.Logger.LogInformation("Character {character} is on the mini game map {map} without a running game, moving it to {targetMap}.", character, map, targetMap);
         character.CurrentMap = targetMap;
-        character.PositionX = (byte)Rand.NextInt(spawnGate.X1, spawnGate.X2 + 1);
-        character.PositionY = (byte)Rand.NextInt(spawnGate.Y1, spawnGate.Y2 + 1);
+        var spawnPoint = spawnGate.GetRandomPoint();
+        character.PositionX = spawnPoint.X;
+        character.PositionY = spawnPoint.Y;
     }
 
     /// <summary>
