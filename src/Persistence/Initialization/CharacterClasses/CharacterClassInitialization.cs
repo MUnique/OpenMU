@@ -63,6 +63,12 @@ internal partial class CharacterClassInitialization : InitializerBase
 
         var fistMaster = this.CreateFistMaster();
         this.CreateRageFighter(CharacterClassNumber.RageFighter, LocalizedString.FromResource(() => CharacterClassNames.RageFighter), false, fistMaster, true);
+
+        // The previous versions don't call this method, because they have no master skills.
+        foreach (var characterClass in this.GameConfiguration.CharacterClasses)
+        {
+            WeaponBonusHelper.AddWeaponBonuses(this.Context, this.GameConfiguration, characterClass);
+        }
     }
 
     private StatAttributeDefinition CreateStatAttributeDefinition(AttributeDefinition attribute, int value, bool increasableByPlayer)

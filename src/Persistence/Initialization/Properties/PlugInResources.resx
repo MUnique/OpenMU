@@ -557,4 +557,10 @@
   <data name="SetTwoHandedItemsPlugIn_Description" xml:space="preserve">
     <value>This update marks the weapons which need both hands. Before, the server detected them by their width.</value>
   </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Name" xml:space="preserve">
+    <value>Move the weapon bonuses of the master skills into the configuration</value>
+  </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Description" xml:space="preserve">
+    <value>This update adds the damage bonuses of the master skills for the equipped weapon type to the character classes. Before, they were part of the server code. Without this update, these bonuses have no effect.</value>
+  </data>
 </root>

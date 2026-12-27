@@ -1109,4 +1109,10 @@
   <data name="SetTwoHandedItemsPlugIn_Description" xml:space="preserve">
     <value>Dieses Update markiert die Waffen, die beide Hände benötigen. Bisher hat der Server sie an ihrer Breite erkannt.</value>
   </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Name" xml:space="preserve">
+    <value>Waffenboni der Meisterfähigkeiten in die Konfiguration verschieben</value>
+  </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Description" xml:space="preserve">
+    <value>Dieses Update fügt den Charakterklassen die Schadensboni der Meisterfähigkeiten für den ausgerüsteten Waffentyp hinzu. Vorher waren sie Teil des Servercodes. Ohne dieses Update haben diese Boni keine Wirkung.</value>
+  </data>
 </root>

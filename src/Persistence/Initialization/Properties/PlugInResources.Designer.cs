@@ -2993,5 +2993,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized SetTwoHandedItemsPlugIn_Description text.</summary>
         public static string SetTwoHandedItemsPlugIn_Description => ResourceManager.GetString("SetTwoHandedItemsPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MoveWeaponBonusesPlugInSeasonSix_Name text.</summary>
+        public static string MoveWeaponBonusesPlugInSeasonSix_Name => ResourceManager.GetString("MoveWeaponBonusesPlugInSeasonSix_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized MoveWeaponBonusesPlugInSeasonSix_Description text.</summary>
+        public static string MoveWeaponBonusesPlugInSeasonSix_Description => ResourceManager.GetString("MoveWeaponBonusesPlugInSeasonSix_Description", resourceCulture)!;
     }
 }

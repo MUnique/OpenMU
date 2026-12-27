@@ -467,6 +467,7 @@ internal class Weapons : InitializerBase
                 if (width == 1)
                 {
                     item.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.IsOneHandedSwordEquipped, 1, AggregateType.AddRaw));
+                    item.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.OneHandedSwordCount, 1, AggregateType.AddRaw));
                 }
                 else
                 {

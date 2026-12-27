@@ -1269,4 +1269,22 @@
   <data name="Description_AttackDamageIncreaseWithoutSkill" xml:space="preserve">
     <value>无技能攻击的伤害倍率，例如来自坐骑。为 0 时不生效。</value>
   </data>
+  <data name="Name_OneHandedSwordCount" xml:space="preserve">
+    <value>单手剑数量</value>
+  </data>
+  <data name="Description_OneHandedSwordCount" xml:space="preserve">
+    <value>已装备的单手剑数量。</value>
+  </data>
+  <data name="Name_WeaponTypeBonusDamage" xml:space="preserve">
+    <value>武器类型伤害加成</value>
+  </data>
+  <data name="Description_WeaponTypeBonusDamage" xml:space="preserve">
+    <value>可双手各持一把的已装备武器类型的伤害加成。双持时减半，即取两把武器加成的平均值。</value>
+  </data>
+  <data name="Name_PhysicalDamageBonusBeforeBuffs" xml:space="preserve">
+    <value>增益前的物理伤害加成</value>
+  </data>
+  <data name="Description_PhysicalDamageBonusBeforeBuffs" xml:space="preserve">
+    <value>固定的物理伤害加成，在扣除防御之后、增益和技能改变伤害之前加入。</value>
+  </data>
 </root>
