@@ -564,4 +564,10 @@
   <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
     <value>更新狂战士技能及其大师技能的元素修正和移动设置。</value>
   </data>
+  <data name="SetBleedingDamagePlugIn_Name" xml:space="preserve">
+    <value>设置流血效果的伤害</value>
+  </data>
+  <data name="SetBleedingDamagePlugIn_Description" xml:space="preserve">
+    <value>此更新设置召唤师技能“爆炸”和“安魂曲”的流血效果每秒伤害。此前它写在服务器代码中。没有此更新，这些效果会造成过高的伤害。</value>
+  </data>
 </root>

@@ -43,6 +43,6 @@ public class RequiemEffectInitializer : InitializerBase
         magicEffect.PowerUpDefinitions.Add(isBleedingPowerUpDefinition);
         isBleedingPowerUpDefinition.TargetAttribute = Stats.IsBleeding.GetPersistent(this.GameConfiguration);
         isBleedingPowerUpDefinition.Boost = this.Context.CreateNew<PowerUpDefinitionValue>();
-        isBleedingPowerUpDefinition.Boost.ConstantValue.Value = 1;
+        isBleedingPowerUpDefinition.Boost.ConstantValue.Value = 0.6f; // 60 % of the damage of the hit per second
     }
 }
