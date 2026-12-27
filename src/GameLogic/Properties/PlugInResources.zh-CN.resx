@@ -2227,6 +2227,78 @@
   <data name="MarketPlaceFeaturePlugIn_Description" xml:space="preserve">
     <value>配置往返罗兰市场的传送。</value>
   </data>
+  <data name="NovaSkillConfiguration_StageDamages_Name" xml:space="preserve">
+    <value>各阶段伤害</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDamages_Description" xml:space="preserve">
+    <value>每个阶段的附加伤害。条目数量即阶段数量。游戏客户端最多显示 12 个阶段。</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDelay_Name" xml:space="preserve">
+    <value>每个阶段的持续时间</value>
+  </data>
+  <data name="NovaSkillConfiguration_HitDelay_Name" xml:space="preserve">
+    <value>释放后命中的延迟</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterEnergyDivisor_Name" xml:space="preserve">
+    <value>智力除数（怪物）</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterEnergyDivisor_Description" xml:space="preserve">
+    <value>命中怪物时，恢复的生命值为总智力除以该值。</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterLevelDivisor_Name" xml:space="preserve">
+    <value>等级除数（怪物）</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterLevelDivisor_Description" xml:space="preserve">
+    <value>额外恢复的生命值为怪物等级除以该值。</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerEnergyDivisor_Name" xml:space="preserve">
+    <value>智力除数（玩家）</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerEnergyDivisor_Description" xml:space="preserve">
+    <value>命中玩家时，恢复的生命值为总智力除以该值。</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerDamageFactor_Name" xml:space="preserve">
+    <value>伤害系数（玩家）</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerDamageFactor_Description" xml:space="preserve">
+    <value>额外恢复的生命值为对玩家造成的伤害乘以该值。</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_JumpRange_Name" xml:space="preserve">
+    <value>到下一个目标的范围</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_JumpDelay_Name" xml:space="preserve">
+    <value>命中下一个目标的延迟</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_SecondTargetDamagePercent_Name" xml:space="preserve">
+    <value>对第二个目标的伤害（百分比）</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_ThirdTargetDamagePercent_Name" xml:space="preserve">
+    <value>对第三个目标的伤害（百分比）</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_Range_Name" xml:space="preserve">
+    <value>额外目标的范围</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_MaximumAdditionalTargets_Name" xml:space="preserve">
+    <value>额外目标的最大数量</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_GuaranteedAdditionalTargets_Name" xml:space="preserve">
+    <value>必定命中的额外目标数量</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_AdditionalHitChancePercent_Name" xml:space="preserve">
+    <value>其余额外目标的命中几率（百分比）</value>
+  </data>
+  <data name="ElectricSpikeSkillConfiguration_HealthCostPercent_Name" xml:space="preserve">
+    <value>附近队员损失的生命值（百分比）</value>
+  </data>
+  <data name="ElectricSpikeSkillConfiguration_ManaCostPercent_Name" xml:space="preserve">
+    <value>附近队员损失的魔法值（百分比）</value>
+  </data>
+  <data name="ElectricSpikeSkillPlugIn_Name" xml:space="preserve">
+    <value>圣雷闪技能</value>
+  </data>
+  <data name="ElectricSpikeSkillPlugIn_Description" xml:space="preserve">
+    <value>处理圣导师的圣雷闪技能。命中时，附近的队员会损失部分生命值和魔法值。</value>
+  </data>
   <data name="WeaponDurabilityConfiguration_PhysicalWeaponDefenseFactor_Name" xml:space="preserve">
     <value>物理武器：目标防御系数</value>
   </data>

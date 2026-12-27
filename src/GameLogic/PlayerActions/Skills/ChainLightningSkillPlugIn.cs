@@ -19,10 +19,16 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.ChainLightningSkillPlugIn_Name), Description = nameof(PlugInResources.ChainLightningSkillPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("298C5FF8-03A2-476B-B064-A59E73DFCEB9")]
-public class ChainLightningSkillPlugIn : IAreaSkillPlugIn
+public class ChainLightningSkillPlugIn : IAreaSkillPlugIn, ISupportCustomConfiguration<ChainLightningSkillConfiguration>, ISupportDefaultCustomConfiguration
 {
     /// <inheritdoc />
     public short Key => 215;
+
+    /// <inheritdoc />
+    public ChainLightningSkillConfiguration? Configuration { get; set; }
+
+    /// <inheritdoc />
+    public object CreateDefaultConfig() => new ChainLightningSkillConfiguration();
 
     /// <inheritdoc />
     public async ValueTask AfterTargetGotAttackedAsync(IAttacker attacker, IAttackable target, SkillEntry skillEntry, Point targetAreaCenter, HitInfo? hitInfo)
@@ -62,8 +68,9 @@ public class ChainLightningSkillPlugIn : IAreaSkillPlugIn
             return false;
         }
 
-        var secondTarget = target.CurrentMap?.GetAttackablesInRange(target.Position, 2).FirstOrDefault(FilterTarget) ?? target;
-        var thirdTarget = secondTarget.CurrentMap?.GetAttackablesInRange(secondTarget.Position, 2).Where(FilterTarget).FirstOrDefault(t => t != secondTarget && t != target) ?? secondTarget;
+        var configuration = this.Configuration ??= new ChainLightningSkillConfiguration();
+        var secondTarget = target.CurrentMap?.GetAttackablesInRange(target.Position, configuration.JumpRange).FirstOrDefault(FilterTarget) ?? target;
+        var thirdTarget = secondTarget.CurrentMap?.GetAttackablesInRange(secondTarget.Position, configuration.JumpRange).Where(FilterTarget).FirstOrDefault(t => t != secondTarget && t != target) ?? secondTarget;
 
         var observable = attacker as IObservable;
         if (observable is null)
@@ -75,16 +82,14 @@ public class ChainLightningSkillPlugIn : IAreaSkillPlugIn
 
         _ = Task.Run(async () =>
         {
-            await Task.Delay(300).ConfigureAwait(false);
+            await SkillDelay.WaitAsync(configuration.JumpDelay).ConfigureAwait(false);
 
-            // first attack 70 %
-            var hit2Info = await secondTarget.AttackByAsync(attacker, skillEntry, false, 0.7).ConfigureAwait(false);
+            var hit2Info = await secondTarget.AttackByAsync(attacker, skillEntry, false, configuration.SecondTargetDamagePercent / 100.0).ConfigureAwait(false);
             await secondTarget.TryApplyElementalEffectsAsync(attacker, skillEntry, hit2Info).ConfigureAwait(false);
 
-            await Task.Delay(300).ConfigureAwait(false);
+            await SkillDelay.WaitAsync(configuration.JumpDelay).ConfigureAwait(false);
 
-            // second attack 50%
-            var hit3Info = await thirdTarget.AttackByAsync(attacker, skillEntry, false, 0.5).ConfigureAwait(false);
+            var hit3Info = await thirdTarget.AttackByAsync(attacker, skillEntry, false, configuration.ThirdTargetDamagePercent / 100.0).ConfigureAwait(false);
             await thirdTarget.TryApplyElementalEffectsAsync(attacker, skillEntry, hit3Info).ConfigureAwait(false);
         });
     }

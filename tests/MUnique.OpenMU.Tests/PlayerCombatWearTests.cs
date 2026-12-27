@@ -112,6 +112,7 @@ public class PlayerCombatWearTests
     {
         await using var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         var shield = new BasicModel.Item { Definition = new BasicModel.ItemDefinition { Group = 6 }, ItemSlot = InventoryConstants.LeftHandSlot };
+        shield.Definition.BasePowerUpAttributes.Add(new BasicModel.ItemBasePowerUpDefinition { TargetAttribute = Stats.IsShieldEquipped, BaseValue = 1 });
 
         var wear = ItemWear.DetermineDefenseItemWear(shield, player.Attributes!, null, new DefensiveItemDurabilityConfiguration());
 

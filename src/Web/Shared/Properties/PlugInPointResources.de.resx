@@ -282,4 +282,10 @@
   <data name="Is called when a trade ended, whether it was completed, cancelled or failed." xml:space="preserve">
     <value>Wird aufgerufen, wenn ein Handel beendet wurde, egal ob er abgeschlossen, abgebrochen oder fehlgeschlagen ist.</value>
   </data>
+  <data name="Area skill performed" xml:space="preserve">
+    <value>Flächenfähigkeit ausgeführt</value>
+  </data>
+  <data name="Is called once after an area skill was performed, and all of its hits are scheduled." xml:space="preserve">
+    <value>Wird einmal aufgerufen, nachdem eine Flächenfähigkeit ausgeführt wurde und alle ihre Treffer eingeplant sind.</value>
+  </data>
 </root>

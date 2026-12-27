@@ -2439,6 +2439,78 @@
   <data name="MarketPlaceFeaturePlugIn_Description" xml:space="preserve">
     <value>Konfiguration des Warps zum Loren-Markt und zurück.</value>
   </data>
+  <data name="NovaSkillConfiguration_StageDamages_Name" xml:space="preserve">
+    <value>Schaden pro Stufe</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDamages_Description" xml:space="preserve">
+    <value>Der zusätzliche Schaden jeder Stufe. Die Anzahl der Einträge ist die Anzahl der Stufen. Der Spielclient zeigt bis zu 12 Stufen an.</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDelay_Name" xml:space="preserve">
+    <value>Dauer einer Stufe</value>
+  </data>
+  <data name="NovaSkillConfiguration_HitDelay_Name" xml:space="preserve">
+    <value>Verzögerung der Treffer nach dem Auslösen</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterEnergyDivisor_Name" xml:space="preserve">
+    <value>Energie-Divisor (Monster)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterEnergyDivisor_Description" xml:space="preserve">
+    <value>Die gesamte Energie geteilt durch diesen Wert wird als Leben wiederhergestellt, wenn ein Monster getroffen wird.</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterLevelDivisor_Name" xml:space="preserve">
+    <value>Level-Divisor (Monster)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterLevelDivisor_Description" xml:space="preserve">
+    <value>Das Level des Monsters geteilt durch diesen Wert wird zusätzlich als Leben wiederhergestellt.</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerEnergyDivisor_Name" xml:space="preserve">
+    <value>Energie-Divisor (Spieler)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerEnergyDivisor_Description" xml:space="preserve">
+    <value>Die gesamte Energie geteilt durch diesen Wert wird als Leben wiederhergestellt, wenn ein Spieler getroffen wird.</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerDamageFactor_Name" xml:space="preserve">
+    <value>Schadensfaktor (Spieler)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerDamageFactor_Description" xml:space="preserve">
+    <value>Der Schaden an einem Spieler multipliziert mit diesem Wert wird zusätzlich als Leben wiederhergestellt.</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_JumpRange_Name" xml:space="preserve">
+    <value>Reichweite zum nächsten Ziel</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_JumpDelay_Name" xml:space="preserve">
+    <value>Verzögerung bis zum Treffer des nächsten Ziels</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_SecondTargetDamagePercent_Name" xml:space="preserve">
+    <value>Schaden am zweiten Ziel (Prozent)</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_ThirdTargetDamagePercent_Name" xml:space="preserve">
+    <value>Schaden am dritten Ziel (Prozent)</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_Range_Name" xml:space="preserve">
+    <value>Reichweite zu zusätzlichen Zielen</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_MaximumAdditionalTargets_Name" xml:space="preserve">
+    <value>Maximale Anzahl zusätzlicher Ziele</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_GuaranteedAdditionalTargets_Name" xml:space="preserve">
+    <value>Anzahl zusätzlicher Ziele, die immer getroffen werden</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_AdditionalHitChancePercent_Name" xml:space="preserve">
+    <value>Trefferchance der übrigen zusätzlichen Ziele (Prozent)</value>
+  </data>
+  <data name="ElectricSpikeSkillConfiguration_HealthCostPercent_Name" xml:space="preserve">
+    <value>Lebenskosten der Gruppenmitglieder in der Nähe (Prozent)</value>
+  </data>
+  <data name="ElectricSpikeSkillConfiguration_ManaCostPercent_Name" xml:space="preserve">
+    <value>Manakosten der Gruppenmitglieder in der Nähe (Prozent)</value>
+  </data>
+  <data name="ElectricSpikeSkillPlugIn_Name" xml:space="preserve">
+    <value>Fähigkeit Electric Spike</value>
+  </data>
+  <data name="ElectricSpikeSkillPlugIn_Description" xml:space="preserve">
+    <value>Verarbeitet die Fähigkeit Electric Spike der Klasse Lord. Wenn sie trifft, verlieren die Gruppenmitglieder in der Nähe etwas Leben und Mana.</value>
+  </data>
   <data name="WeaponDurabilityConfiguration_PhysicalWeaponDefenseFactor_Name" xml:space="preserve">
     <value>Physische Waffe: Faktor der Verteidigung des Ziels</value>
   </data>
