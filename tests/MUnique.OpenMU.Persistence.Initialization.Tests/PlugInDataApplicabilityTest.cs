@@ -67,6 +67,21 @@ internal class PlugInDataApplicabilityTest
             typeof(ItemRegistrationFeaturePlugIn).GUID).ConfigureAwait(false);
     }
 
+    /// <summary>
+    /// Tests that a new 0.97k database installs wandering merchants and item registration data.
+    /// </summary>
+    [Test]
+    public async Task Version097kInstallsWanderingMerchantsAndItemRegistrationAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        await new Version097k.DataInitialization(provider, new NullLoggerFactory()).CreateInitialDataAsync(1, true).ConfigureAwait(false);
+
+        await AssertInstalledAsync(
+            provider,
+            typeof(WanderingMerchantsPlugIn).GUID,
+            typeof(ItemRegistrationFeaturePlugIn).GUID).ConfigureAwait(false);
+    }
+
     private static async Task AssertInstalledAsync(IPersistenceContextProvider provider, params Guid[] expectedPlugInIds)
     {
         using var context = provider.CreateNewContext();

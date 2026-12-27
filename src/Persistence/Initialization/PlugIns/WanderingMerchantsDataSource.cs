@@ -98,6 +98,7 @@ internal sealed class WanderingMerchantsDataSource : IPlugInDataSource
     {
         return context.InitializationKey == Version075.DataInitialization.Id
             || context.InitializationKey == Version095d.DataInitialization.Id
+            || context.InitializationKey == Version097k.DataInitialization.Id
             || context.InitializationKey == VersionSeasonSix.DataInitialization.Id;
     }
 
