@@ -21,7 +21,6 @@ using MUnique.OpenMU.Pathfinding;
 /// </remarks>
 public sealed class SelupanIntelligence : INpcIntelligence, IDisposable
 {
-    private const short StunnedMagicEffectNumber = 61;
     private const int TeleportTries = 10;
     private const short TeleportSkillNumber = 6;
     private const short PoisonSkillNumber = 250;
@@ -197,20 +196,6 @@ public sealed class SelupanIntelligence : INpcIntelligence, IDisposable
                && target.IsInRange(monster.Position, monster.Definition.AttackRange);
     }
 
-    private static async ValueTask FreezeAsync(Player target, TimeSpan duration)
-    {
-        if (target.Attributes is not { } attributes
-            || target.GameContext.Configuration.MagicEffects.FirstOrDefault(m => m.Number == StunnedMagicEffectNumber) is not { } effectDefinition
-            || effectDefinition.PowerUpDefinitions.FirstOrDefault(pu => pu.TargetAttribute == Stats.IsStunned) is not { } powerUpDefinition)
-        {
-            return;
-        }
-
-        var powerUp = attributes.CreateElement(powerUpDefinition);
-        var magicEffect = new MagicEffect(duration, effectDefinition, [new MagicEffect.ElementWithTarget(powerUp, Stats.IsStunned)]);
-        await target.MagicEffectList.AddEffectAsync(magicEffect).ConfigureAwait(false);
-    }
-
     private async Task SafeTickAsync()
     {
         if (Interlocked.Exchange(ref this._isRunning, 1) != 0)
@@ -340,7 +325,7 @@ public sealed class SelupanIntelligence : INpcIntelligence, IDisposable
                 await target.AttackByAsync(monster, null, false).ConfigureAwait(false);
                 if (target is Player player && player.IsAlive)
                 {
-                    await FreezeAsync(player, this._definition.FreezeDuration).ConfigureAwait(false);
+                    await player.ApplyStunEffectAsync(player.GameContext.Configuration, this._definition.FreezeDuration).ConfigureAwait(false);
                 }
 
                 break;

@@ -14,8 +14,14 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.MaceMasteryStunPlugIn_Name), Description = nameof(PlugInResources.MaceMasteryStunPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("7CECD197-4453-4E23-BD5D-AC103DC93DFF")]
-public class MaceMasteryStunPlugIn : IAttackerHitTargetPlugIn
+public class MaceMasteryStunPlugIn : IAttackerHitTargetPlugIn, ISupportCustomConfiguration<MaceMasteryStunConfiguration>, ISupportDefaultCustomConfiguration
 {
+    /// <inheritdoc />
+    public MaceMasteryStunConfiguration? Configuration { get; set; }
+
+    /// <inheritdoc />
+    public object CreateDefaultConfig() => new MaceMasteryStunConfiguration();
+
     /// <inheritdoc />
     public async ValueTask AttackerHitTargetAsync(IAttacker attacker, IAttackable target, HitInfo hitInfo, SkillEntry? skill)
     {
@@ -27,6 +33,7 @@ public class MaceMasteryStunPlugIn : IAttackerHitTargetPlugIn
             return;
         }
 
-        await player.ApplyMaceMasteryStunEffectAsync(target).ConfigureAwait(false);
+        var configuration = this.Configuration ??= new MaceMasteryStunConfiguration();
+        await target.ApplyStunEffectAsync(player.GameContext.Configuration, configuration.StunDuration).ConfigureAwait(false);
     }
 }
