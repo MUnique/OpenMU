@@ -28,25 +28,32 @@ internal sealed class TestServer : IDisposable
 
     private readonly Program _program;
 
-    private TestServer(Program program, int portOffset)
+    private TestServer(Program program, TestClientVersion clientVersion, int portOffset)
     {
+        this.ClientVersion = clientVersion;
         this._program = program;
         this.ConnectServerPort = DefaultConnectServerPort + portOffset;
     }
 
     /// <summary>
-    /// Gets the port of the connect server for the english client of season 6 episode 3.
+    /// Gets the version of the clients which can play on this server.
+    /// </summary>
+    public TestClientVersion ClientVersion { get; }
+
+    /// <summary>
+    /// Gets the port of the connect server for the clients of the <see cref="ClientVersion"/>.
     /// </summary>
     public int ConnectServerPort { get; }
 
     /// <summary>
     /// Starts the server with in-memory data, on free ports of the loopback interface.
     /// </summary>
+    /// <param name="clientVersion">The version of the clients which will play on it.</param>
     /// <returns>The started server.</returns>
-    public static Task<TestServer> StartWithDemoDataAsync()
+    public static Task<TestServer> StartWithDemoDataAsync(TestClientVersion clientVersion)
     {
         var offset = FindFreePortOffset();
-        return StartAsync(offset, "-demo", $"-portOffset:{offset}");
+        return StartAsync(clientVersion, offset, "-demo", $"-version:{clientVersion.DataVersion}", $"-portOffset:{offset}");
     }
 
     /// <summary>
@@ -68,12 +75,12 @@ internal sealed class TestServer : IDisposable
     /// </summary>
     /// <param name="portOffset">The offset of the ports, see <see cref="InitializeDatabaseAsync"/>.</param>
     /// <returns>The started server.</returns>
-    public static Task<TestServer> StartWithDatabaseAsync(int portOffset) => StartAsync(portOffset);
+    public static Task<TestServer> StartWithDatabaseAsync(int portOffset) => StartAsync(TestClientVersion.Season6, portOffset);
 
     /// <inheritdoc />
     public void Dispose() => this._program.Dispose();
 
-    private static async Task<TestServer> StartAsync(int portOffset, params string[] args)
+    private static async Task<TestServer> StartAsync(TestClientVersion clientVersion, int portOffset, params string[] args)
     {
         var program = new Program();
         try
@@ -86,7 +93,7 @@ internal sealed class TestServer : IDisposable
                 "--urls=http://127.0.0.1:0",
                 .. args,
             ]).ConfigureAwait(false);
-            return new TestServer(program, portOffset);
+            return new TestServer(program, clientVersion, portOffset);
         }
         catch
         {

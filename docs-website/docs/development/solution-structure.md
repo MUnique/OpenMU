@@ -97,9 +97,10 @@ The CI runs them with every push.
 ports of the local machine, and plays with scripted clients over the network:
 they log in, create characters, walk, chat and trade. It needs no game client.
 The same tests run a second time with a PostgreSQL database, if there is a test
-server (see above). Use it for things which only show up when all parts work
-together. If a test fails, the log of the server is in the `logs` folder next to
-the test assembly.
+server (see above). Basic flows run with the clients of version 0.75, 0.95d and
+0.97k, too. Use it for things which only show up when all parts work together.
+If a test fails, the log of the server is in the `logs` folder next to the test
+assembly.
 
 See also
 [Packet structure tests](https://github.com/MUnique/OpenMU/blob/master/docs/PacketStructureTests.md).

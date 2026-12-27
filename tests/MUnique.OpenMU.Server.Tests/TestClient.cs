@@ -18,26 +18,26 @@ using MUnique.OpenMU.Network.Xor;
 using Pipelines.Sockets.Unofficial;
 
 /// <summary>
-/// A scripted game client, which talks to the server like the english client of season 6 episode 3.
+/// A scripted game client, which talks to the server like a real client of the <see cref="TestClientVersion"/>.
 /// </summary>
 internal sealed class TestClient : IAsyncDisposable
 {
     private const int LoginNameLength = 10;
-    private const int PasswordLength = 20;
-    private const int StoredItemLength = 13;
 
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
-    private static readonly byte[] ClientVersion = [0x31, 0x30, 0x34, 0x30, 0x34];
-    private static readonly byte[] ClientSerial = Encoding.ASCII.GetBytes("k1Pk2jcET48mxL3b");
 
+    private readonly TestClientVersion _version;
     private readonly Connection _connection;
     private readonly TaskCompletionSource _disconnected = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly Lock _lock = new();
     private readonly List<byte[]> _receivedPackets = [];
     private TaskCompletionSource _packetReceived = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    private TestClient(Connection connection)
+    private int _lastUnknownReceiver;
+
+    private TestClient(TestClientVersion version, Connection connection)
     {
+        this._version = version;
         this._connection = connection;
         connection.PacketReceived += this.OnPacketReceivedAsync;
         connection.Disconnected += this.OnDisconnectedAsync;
@@ -57,7 +57,7 @@ internal sealed class TestClient : IAsyncDisposable
     public static async Task<TestClient> ConnectToConnectServerAsync(TestServer server)
     {
         // The connect server doesn't encrypt its packets.
-        var client = await ConnectAsync(new IPEndPoint(IPAddress.Loopback, server.ConnectServerPort), null).ConfigureAwait(false);
+        var client = await ConnectAsync(server.ClientVersion, new IPEndPoint(IPAddress.Loopback, server.ConnectServerPort), null).ConfigureAwait(false);
         await client.WaitForAsync(Hello.Code, Hello.SubCode).ConfigureAwait(false);
         return client;
     }
@@ -78,7 +78,7 @@ internal sealed class TestClient : IAsyncDisposable
             endPoint = new IPEndPoint(IPAddress.Parse(info.IpAddress), info.Port);
         }
 
-        var client = await ConnectAsync(endPoint, new Season6Episode3NetworkEncryptionFactoryPlugIn()).ConfigureAwait(false);
+        var client = await ConnectAsync(server.ClientVersion, endPoint, server.ClientVersion.Encryption).ConfigureAwait(false);
         await client.WaitForAsync(GameServerEntered.Code, GameServerEntered.SubCode).ConfigureAwait(false);
         return client;
     }
@@ -133,7 +133,7 @@ internal sealed class TestClient : IAsyncDisposable
     /// <returns>The answer of the server.</returns>
     public async Task<LoginResponse.LoginResult> LoginAsync(string account, string password)
     {
-        await this.Connection.SendLoginLongPasswordAsync(Encrypt(account, LoginNameLength), Encrypt(password, PasswordLength), (uint)Environment.TickCount, ClientVersion, ClientSerial).ConfigureAwait(false);
+        await this._version.LoginAsync(this.Connection, Encrypt(account, LoginNameLength), Encrypt(password, this._version.PasswordLength)).ConfigureAwait(false);
         LoginResponse response = await this.WaitForAsync(LoginResponse.Code, LoginResponse.SubCode).ConfigureAwait(false);
         return response.Success;
     }
@@ -145,38 +145,37 @@ internal sealed class TestClient : IAsyncDisposable
     public async Task<IReadOnlyList<string>> GetCharacterNamesAsync()
     {
         await this.Connection.SendRequestCharacterListAsync(0).ConfigureAwait(false);
-        CharacterList list = await this.WaitForAsync(CharacterList.Code, CharacterList.SubCode).ConfigureAwait(false);
-        return Enumerable.Range(0, list.CharacterCount).Select(i => list[i]).OrderBy(character => character.SlotIndex).Select(character => character.Name).ToList();
+        return this._version.GetCharacterNames(await this.WaitForAsync(CharacterList.Code, CharacterList.SubCode).ConfigureAwait(false));
     }
 
     /// <summary>
     /// Enters the game world. Afterwards, the character is on the map and can be found by other players.
     /// </summary>
     /// <param name="characterName">The name of the character.</param>
-    /// <returns>The information about the character.</returns>
-    public async Task<CharacterInformation> EnterGameAsync(string characterName)
+    /// <returns>The state of the character.</returns>
+    public async Task<TestCharacterState> EnterGameAsync(string characterName)
     {
         await this.GetCharacterNamesAsync().ConfigureAwait(false);
         await this.Connection.SendSelectCharacterAsync(characterName).ConfigureAwait(false);
-        CharacterInformation information = await this.WaitForAsync(CharacterInformation.Code, CharacterInformation.SubCode).ConfigureAwait(false);
-        await this.WaitForAsync(LegacyQuestStateList.Code).ConfigureAwait(false);
+        var state = this._version.GetCharacterState(await this.WaitForAsync(CharacterInformation.Code, CharacterInformation.SubCode).ConfigureAwait(false));
 
         // The server sends the data of the character before others can find it by its name.
         await this.WaitUntilHandledAsync().ConfigureAwait(false);
 
         // The server moves a character which enters on a blocked field, so that the client loads the map twice.
-        Assert.That(this.HasReceivedPacket(MapChanged.Code, MapChanged.SubCode), Is.False, $"{characterName} was moved right after entering the game.");
-        return information;
+        Assert.That(this.HasReceivedPacket(MapChanged.Code), Is.False, $"{characterName} was moved right after entering the game.");
+        return state;
     }
 
     /// <summary>
     /// Waits until the server handled everything this client sent before. It handles the packets of a connection one
-    /// after another, so the answer to another request tells that. This request is answered as long as a character is selected.
+    /// after another, so the answer to another request tells that. All client versions can send a message to an unknown character.
     /// </summary>
     public async Task WaitUntilHandledAsync()
     {
-        await this.Connection.SendLegacyQuestStateRequestAsync().ConfigureAwait(false);
-        await this.WaitForAsync(LegacyQuestStateList.Code).ConfigureAwait(false);
+        var receiver = $"?{++this._lastUnknownReceiver}?";
+        await this.Connection.SendWhisperMessageAsync(receiver, "Hello?").ConfigureAwait(false);
+        await this.WaitForAsync(ServerMessage.Code, null, packet => ((ServerMessage)packet).Message.Contains(receiver)).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -188,11 +187,8 @@ internal sealed class TestClient : IAsyncDisposable
     {
         // The highest bit only tells that the character just appeared.
         const int idMask = 0x7FFF;
-        var name = Encoding.UTF8.GetBytes(characterName);
-        var packet = await this.WaitForAsync(AddCharactersToScopeRef.Code, null, packet => packet.Span.IndexOf(name) >= 0).ConfigureAwait(false);
-        AddCharactersToScopeRef characters = packet.Span;
-        Assert.That(characters.CharacterCount, Is.EqualTo(1), "The server sends every character in its own packet.");
-        return (ushort)(characters[0].Id & idMask);
+        var packet = await this.WaitForAsync(AddCharactersToScopeRef.Code, null, packet => this._version.GetAppearedCharacters(packet).Any(character => character.Name == characterName)).ConfigureAwait(false);
+        return (ushort)(this._version.GetAppearedCharacters(packet).First(character => character.Name == characterName).Id & idMask);
     }
 
     /// <summary>
@@ -215,7 +211,8 @@ internal sealed class TestClient : IAsyncDisposable
     public async Task<IReadOnlyList<byte>> GetInventorySlotsAsync()
     {
         CharacterInventory inventory = await this.WaitForAsync(CharacterInventory.Code, CharacterInventory.SubCode).ConfigureAwait(false);
-        return Enumerable.Range(0, inventory.ItemCount).Select(i => inventory[i, StoredItemLength].ItemSlot).ToList();
+        const int storedItemLength = 13;
+        return Enumerable.Range(0, inventory.ItemCount).Select(i => inventory[i, storedItemLength].ItemSlot).ToList();
     }
 
     /// <summary>
@@ -260,6 +257,21 @@ internal sealed class TestClient : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// Determines whether a packet was received which wasn't taken yet.
+    /// </summary>
+    /// <param name="code">The code of the packet.</param>
+    /// <param name="subCode">The sub code of the packet, if it has one.</param>
+    /// <param name="predicate">An additional condition.</param>
+    /// <returns><c>true</c>, if there is one.</returns>
+    public bool HasReceivedPacket(byte code, byte? subCode = null, Func<Memory<byte>, bool>? predicate = null)
+    {
+        lock (this._lock)
+        {
+            return this._receivedPackets.Exists(packet => IsMatch(packet, code, subCode) && predicate?.Invoke(packet) is not false);
+        }
+    }
+
     /// <inheritdoc />
     public async ValueTask DisposeAsync()
     {
@@ -267,7 +279,7 @@ internal sealed class TestClient : IAsyncDisposable
         this._connection.Dispose();
     }
 
-    private static async Task<TestClient> ConnectAsync(IPEndPoint endPoint, INetworkEncryptionFactoryPlugIn? encryption)
+    private static async Task<TestClient> ConnectAsync(TestClientVersion version, IPEndPoint endPoint, INetworkEncryptionFactoryPlugIn? encryption)
     {
         var socket = new Socket(SocketType.Stream, ProtocolType.Tcp);
         try
@@ -281,7 +293,7 @@ internal sealed class TestClient : IAsyncDisposable
         }
 
         var socketConnection = SocketConnection.Create(socket);
-        return new TestClient(new Connection(
+        return new TestClient(version, new Connection(
             socketConnection,
             encryption?.CreateDecryptor(socketConnection.Input, DataDirection.ServerToClient),
             encryption?.CreateEncryptor(socketConnection.Output, DataDirection.ClientToServer),
@@ -312,14 +324,6 @@ internal sealed class TestClient : IAsyncDisposable
         lock (this._lock)
         {
             return "Other received packets: " + string.Join(", ", this._receivedPackets.Select(packet => Convert.ToHexString(packet.AsSpan(GetCodeIndex(packet)..Math.Min(packet.Length, GetCodeIndex(packet) + 2)))));
-        }
-    }
-
-    private bool HasReceivedPacket(byte code, byte subCode)
-    {
-        lock (this._lock)
-        {
-            return this._receivedPackets.Exists(packet => IsMatch(packet, code, subCode));
         }
     }
 
