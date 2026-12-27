@@ -142,6 +142,21 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
     public virtual bool AllowPlayerKilling { get; }
 
     /// <summary>
+    /// Gets the factor by which the damage between players is multiplied. The damage of a raven is not affected.
+    /// </summary>
+    public virtual double PvpDamageFactor => 1.0;
+
+    /// <summary>
+    /// Gets the factor by which the damage is multiplied additionally, when a player without a shield is hit by another player.
+    /// </summary>
+    public virtual double ClassicPvpDamageFactor => 1.0;
+
+    /// <summary>
+    /// Gets a value indicating whether an effect is shown when the shield of a player bursts.
+    /// </summary>
+    public virtual bool ShowShieldBurst => true;
+
+    /// <summary>
     /// Gets a value indicating whether players may still enter while the game is
     /// already running (<see cref="MiniGameState.Playing"/>), or while it passes through
     /// <see cref="MiniGameState.Closed"/> on an instant start, e.g. to rejoin an
