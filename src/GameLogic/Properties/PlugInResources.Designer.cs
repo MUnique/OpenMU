@@ -9750,6 +9750,12 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         /// <summary>Gets the localized ImperialGuardianContextFactoryPlugIn_Description text.</summary>
         public static string ImperialGuardianContextFactoryPlugIn_Description => ResourceManager.GetString("ImperialGuardianContextFactoryPlugIn_Description", resourceCulture)!;
 
+        /// <summary>Gets the localized MaceMasteryStunConfiguration_StunDuration_Name text.</summary>
+        public static string MaceMasteryStunConfiguration_StunDuration_Name => ResourceManager.GetString("MaceMasteryStunConfiguration_StunDuration_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized RequiemSkillConfiguration_StunDuration_Name text.</summary>
+        public static string RequiemSkillConfiguration_StunDuration_Name => ResourceManager.GetString("RequiemSkillConfiguration_StunDuration_Name", resourceCulture)!;
+
         /// <summary>Gets the localized KalimaGateConfiguration_Levels_Name text.</summary>
         public static string KalimaGateConfiguration_Levels_Name => ResourceManager.GetString("KalimaGateConfiguration_Levels_Name", resourceCulture)!;
 

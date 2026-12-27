@@ -2376,6 +2376,12 @@
   <data name="ImperialGuardianContextFactoryPlugIn_Description" xml:space="preserve">
     <value>Führt das Event Imperial Guardian mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
   </data>
+  <data name="MaceMasteryStunConfiguration_StunDuration_Name" xml:space="preserve">
+    <value>Betäubungsdauer</value>
+  </data>
+  <data name="RequiemSkillConfiguration_StunDuration_Name" xml:space="preserve">
+    <value>Betäubungsdauer</value>
+  </data>
   <data name="KalimaGateConfiguration_Levels_Name" xml:space="preserve">
     <value>Stufen</value>
   </data>

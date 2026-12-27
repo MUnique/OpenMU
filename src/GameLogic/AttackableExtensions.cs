@@ -23,7 +23,6 @@ using MUnique.OpenMU.Pathfinding;
 public static class AttackableExtensions
 {
     private const short ExplosionMagicEffectNumber = 75;   // 0x4B
-    private const short StunnedMagicEffectNumber = 61;     // 0x3D
 
     private static readonly IDictionary<AttributeDefinition, AttributeDefinition> ReductionModifiers =
         new Dictionary<AttributeDefinition, AttributeDefinition>
@@ -815,37 +814,38 @@ public static class AttackableExtensions
     }
 
     /// <summary>
-    /// Applies the mace mastery stun effect to the specified attackable.
+    /// Gets the magic effect which stuns its target, or <c>null</c> if the configuration has none.
     /// </summary>
-    /// <param name="attacker">The attacker.</param>
-    /// <param name="attackable">The attackable.</param>
-    /// <returns>A task representing the asynchronous operation.</returns>
-    public static async ValueTask ApplyMaceMasteryStunEffectAsync(this Player attacker, IAttackable attackable)
+    /// <param name="gameConfiguration">The game configuration.</param>
+    /// <returns>The effect with the lowest number which increases <see cref="Stats.IsStunned"/>.</returns>
+    public static MagicEffectDefinition? GetStunEffect(this GameConfiguration gameConfiguration)
     {
-        var stunEffectDefinition = attacker.GameContext.Configuration.MagicEffects.First(m => m.Number == StunnedMagicEffectNumber);
-        var powerUp = attackable.Attributes.CreateElement(stunEffectDefinition.PowerUpDefinitions.First(pu => pu.TargetAttribute == Stats.IsStunned));
-        var magicEffect = new MagicEffect(TimeSpan.FromSeconds(2), stunEffectDefinition, [new MagicEffect.ElementWithTarget(powerUp, Stats.IsStunned)]);
-        await attackable.MagicEffectList.AddEffectAsync(magicEffect).ConfigureAwait(false);
+        return gameConfiguration.MagicEffects
+            .Where(effect => effect.PowerUpDefinitions.Any(powerUp => powerUp.TargetAttribute == Stats.IsStunned))
+            .MinBy(effect => effect.Number);
     }
 
     /// <summary>
-    /// Applies the stun effect to the player for the specified duration, e.g. by a skill of a monster.
+    /// Applies the stun effect to the target for the specified duration.
+    /// If the configuration has no stun effect, or the duration isn't positive, nothing happens.
     /// </summary>
-    /// <param name="target">The player.</param>
+    /// <param name="target">The target.</param>
+    /// <param name="gameConfiguration">The game configuration.</param>
     /// <param name="duration">The duration of the stun.</param>
-    /// <returns>A task representing the asynchronous operation.</returns>
-    public static async ValueTask ApplyStunEffectAsync(this Player target, TimeSpan duration)
+    /// <returns><c>True</c>, if the target got stunned; otherwise, <c>false</c>.</returns>
+    public static async ValueTask<bool> ApplyStunEffectAsync(this IAttackable target, GameConfiguration gameConfiguration, TimeSpan duration)
     {
-        if (target.Attributes is not { } attributes
-            || target.GameContext.Configuration.MagicEffects.FirstOrDefault(m => m.Number == StunnedMagicEffectNumber) is not { } effectDefinition
-            || effectDefinition.PowerUpDefinitions.FirstOrDefault(pu => pu.TargetAttribute == Stats.IsStunned) is not { } powerUpDefinition)
+        if (duration <= TimeSpan.Zero
+            || target.Attributes is not { } attributes
+            || gameConfiguration.GetStunEffect() is not { } effectDefinition)
         {
-            return;
+            return false;
         }
 
-        var powerUp = attributes.CreateElement(powerUpDefinition);
+        var powerUp = attributes.CreateElement(effectDefinition.PowerUpDefinitions.First(pu => pu.TargetAttribute == Stats.IsStunned));
         var magicEffect = new MagicEffect(duration, effectDefinition, [new MagicEffect.ElementWithTarget(powerUp, Stats.IsStunned)]);
         await target.MagicEffectList.AddEffectAsync(magicEffect).ConfigureAwait(false);
+        return true;
     }
 
     /// <summary>

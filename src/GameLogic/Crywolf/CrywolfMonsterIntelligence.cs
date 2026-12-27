@@ -27,15 +27,6 @@ using MUnique.OpenMU.Pathfinding;
 public sealed class CrywolfMonsterIntelligence : INpcIntelligence, IDisposable
 {
     /// <summary>
-    /// The number of the magic effect of a stun.
-    /// </summary>
-    /// <remarks>
-    /// It isn't part of the configuration, because the client shows the stun by this number. The other stuns of
-    /// the game logic use the same number (e.g. <see cref="AttackableExtensions.ApplyMaceMasteryStunEffectAsync"/>).
-    /// </remarks>
-    internal const short StunnedMagicEffectNumber = 61;
-
-    /// <summary>
     /// The distance to the goal, below which a monster walks directly to it.
     /// </summary>
     private const int DirectWalkDistance = 10;
@@ -214,20 +205,6 @@ public sealed class CrywolfMonsterIntelligence : INpcIntelligence, IDisposable
         return percentage > 0 && Rand.NextInt(0, 100) < percentage;
     }
 
-    private static async ValueTask StunAsync(Player player, TimeSpan duration)
-    {
-        if (player.Attributes is not { } attributes
-            || player.GameContext.Configuration.MagicEffects.FirstOrDefault(m => m.Number == StunnedMagicEffectNumber) is not { } definition
-            || definition.PowerUpDefinitions.FirstOrDefault(p => p.TargetAttribute == Stats.IsStunned) is not { } powerUpDefinition)
-        {
-            return;
-        }
-
-        var powerUp = attributes.CreateElement(powerUpDefinition);
-        var effect = new MagicEffect(duration, definition, [new MagicEffect.ElementWithTarget(powerUp, Stats.IsStunned)]);
-        await player.MagicEffectList.AddEffectAsync(effect).ConfigureAwait(false);
-    }
-
     private static void Decrease(Player player, AttributeDefinition attribute, int percentage)
     {
         // The client gets the new value by the change of the attribute (see Player.OnAttributeValueChanged).
@@ -308,7 +285,7 @@ public sealed class CrywolfMonsterIntelligence : INpcIntelligence, IDisposable
 
             if (IsChance(skill.StunChance))
             {
-                await StunAsync(player, skill.StunDuration).ConfigureAwait(false);
+                await player.ApplyStunEffectAsync(player.GameContext.Configuration, skill.StunDuration).ConfigureAwait(false);
             }
 
             if (skill.RemovedMagicEffectNumber > 0
