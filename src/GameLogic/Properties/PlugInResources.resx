@@ -2705,4 +2705,10 @@
   <data name="ImperialGuardianContextFactoryPlugIn_Description" xml:space="preserve">
     <value>Hosts the Imperial Guardian event with its own rules. When it's deactivated, and no other plugin replaces it, the event runs without these rules.</value>
   </data>
+  <data name="MaceMasteryStunConfiguration_StunDuration_Name" xml:space="preserve">
+    <value>Stun duration</value>
+  </data>
+  <data name="RequiemSkillConfiguration_StunDuration_Name" xml:space="preserve">
+    <value>Stun duration</value>
+  </data>
 </root>
