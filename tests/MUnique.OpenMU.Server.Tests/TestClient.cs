@@ -24,6 +24,7 @@ internal sealed class TestClient : IAsyncDisposable
 {
     private const int LoginNameLength = 10;
     private const int PasswordLength = 20;
+    private const int StoredItemLength = 13;
 
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
     private static readonly byte[] ClientVersion = [0x31, 0x30, 0x34, 0x30, 0x34];
@@ -182,10 +183,39 @@ internal sealed class TestClient : IAsyncDisposable
     /// Waits until the character of another player appears.
     /// </summary>
     /// <param name="characterName">The name of the character.</param>
-    public async Task WaitForCharacterAsync(string characterName)
+    /// <returns>The identifier of the character on the map.</returns>
+    public async Task<ushort> WaitForCharacterAsync(string characterName)
     {
+        // The highest bit only tells that the character just appeared.
+        const int idMask = 0x7FFF;
         var name = Encoding.UTF8.GetBytes(characterName);
-        await this.WaitForAsync(AddCharactersToScopeRef.Code, null, packet => packet.Span.IndexOf(name) >= 0).ConfigureAwait(false);
+        var packet = await this.WaitForAsync(AddCharactersToScopeRef.Code, null, packet => packet.Span.IndexOf(name) >= 0).ConfigureAwait(false);
+        AddCharactersToScopeRef characters = packet.Span;
+        Assert.That(characters.CharacterCount, Is.EqualTo(1), "The server sends every character in its own packet.");
+        return (ushort)(characters[0].Id & idMask);
+    }
+
+    /// <summary>
+    /// Waits until an NPC appears.
+    /// </summary>
+    /// <param name="number">The number of the NPC.</param>
+    /// <returns>The identifier of the NPC on the map.</returns>
+    public async Task<ushort> WaitForNpcAsync(ushort number)
+    {
+        AddNpcsToScope npcs = await this.WaitForAsync(AddNpcsToScope.Code, null, packet => GetNpcs(packet).Any(npc => npc.TypeNumber == number)).ConfigureAwait(false);
+        return (ushort)(GetNpcs(npcs).First(npc => npc.TypeNumber == number).Id & 0x7FFF);
+
+        static IEnumerable<AddNpcsToScope.NpcData> GetNpcs(AddNpcsToScope packet) => Enumerable.Range(0, packet.NpcCount).Select(i => packet[i]);
+    }
+
+    /// <summary>
+    /// Takes the inventory which the server sent when the character entered the game.
+    /// </summary>
+    /// <returns>The slots of the inventory which contain an item.</returns>
+    public async Task<IReadOnlyList<byte>> GetInventorySlotsAsync()
+    {
+        CharacterInventory inventory = await this.WaitForAsync(CharacterInventory.Code, CharacterInventory.SubCode).ConfigureAwait(false);
+        return Enumerable.Range(0, inventory.ItemCount).Select(i => inventory[i, StoredItemLength].ItemSlot).ToList();
     }
 
     /// <summary>
@@ -305,6 +335,12 @@ internal sealed class TestClient : IAsyncDisposable
         TaskCompletionSource packetReceived;
         lock (this._lock)
         {
+            if (IsMatch(data, MapChanged.Code, MapChanged.SubCode))
+            {
+                // The objects around the previous place are gone, and get other identifiers when they appear again.
+                this._receivedPackets.RemoveAll(p => IsMatch(p, AddCharactersToScopeRef.Code, null) || IsMatch(p, AddNpcsToScope.Code, null));
+            }
+
             this._receivedPackets.Add(data);
             packetReceived = this._packetReceived;
             this._packetReceived = new(TaskCreationOptions.RunContinuationsAsynchronously);
