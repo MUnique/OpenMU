@@ -10,7 +10,7 @@ namespace MUnique.OpenMU.GameLogic.PlayerActions.Skills;
 public class ElectricSpikeSkillConfiguration
 {
     /// <summary>
-    /// Gets or sets the percentage of the current health which a nearby party member loses.
+    /// Gets or sets the percentage of the current health which a nearby party member loses. At least 1 health is left.
     /// </summary>
     [Display(ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.ElectricSpikeSkillConfiguration_HealthCostPercent_Name))]
     [Range(0, 100)]

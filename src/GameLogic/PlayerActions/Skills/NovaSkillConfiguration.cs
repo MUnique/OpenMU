@@ -19,13 +19,13 @@ public class NovaSkillConfiguration
     public IList<int> StageDamages { get; set; } = new List<int> { 20, 50, 99, 160, 225, 325, 425, 550, 700, 880, 1090, 1320 };
 
     /// <summary>
-    /// Gets or sets the time until the next stage is reached.
+    /// Gets or sets the time until the next stage is reached. It's limited to 10 seconds.
     /// </summary>
     [Display(ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.NovaSkillConfiguration_StageDelay_Name))]
     public TimeSpan StageDelay { get; set; } = TimeSpan.FromMilliseconds(500);
 
     /// <summary>
-    /// Gets or sets the time between the release of the nova and the hits on its targets.
+    /// Gets or sets the time between the release of the nova and the hits on its targets. It's limited to 10 seconds.
     /// </summary>
     [Display(ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.NovaSkillConfiguration_HitDelay_Name))]
     public TimeSpan HitDelay { get; set; } = TimeSpan.FromMilliseconds(500);

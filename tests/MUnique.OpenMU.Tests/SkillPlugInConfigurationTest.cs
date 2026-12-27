@@ -61,6 +61,28 @@ public class SkillPlugInConfigurationTest
     }
 
     /// <summary>
+    /// Tests that negative delays don't prevent the hits of the nova.
+    /// </summary>
+    [Test]
+    public async Task NovaHitsWithNegativeDelaysAsync()
+    {
+        var player = await CreatePlayerOnMapAsync().ConfigureAwait(false);
+        var monster = await AddMonsterAsync(player, new Point(102, 100)).ConfigureAwait(false);
+        player.GameContext.Configuration.Skills.Add(CreateSkill(58));
+        var skill = CreateSkill(40);
+        skill.Range = 5;
+        await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
+        var nova = new NovaSkillStartPlugin
+        {
+            Configuration = new NovaSkillConfiguration { StageDamages = [7], StageDelay = TimeSpan.FromSeconds(-1), HitDelay = TimeSpan.FromSeconds(-1) },
+        };
+
+        await nova.PerformSkillAsync(player, player, 58).ConfigureAwait(false);
+
+        Assert.That(() => WasHit(monster), Is.True.After(5000, 20));
+    }
+
+    /// <summary>
     /// Tests the default stages of the nova.
     /// </summary>
     [Test]
@@ -141,15 +163,17 @@ public class SkillPlugInConfigurationTest
     /// Tests that the range of the next chain lightning target is configurable.
     /// </summary>
     /// <param name="range">The configured range; <c>null</c> to use the default configuration.</param>
+    /// <param name="jumpDelay">The jump delay in milliseconds. A negative one must not prevent the hits.</param>
     /// <param name="isOtherHit">If set to <c>true</c>, the monster at a distance of 3 is expected to be hit.</param>
-    [TestCase(null, false)]
-    [TestCase(3, true)]
-    public async Task ChainLightningUsesConfiguredRangeAsync(int? range, bool isOtherHit)
+    [TestCase(null, 10, false)]
+    [TestCase(3, 10, true)]
+    [TestCase(3, -10, true)]
+    public async Task ChainLightningUsesConfiguredRangeAsync(int? range, int jumpDelay, bool isOtherHit)
     {
         var player = await CreatePlayerOnMapAsync().ConfigureAwait(false);
         var target = await AddMonsterAsync(player, new Point(110, 100)).ConfigureAwait(false);
         var other = await AddMonsterAsync(player, new Point(113, 100)).ConfigureAwait(false);
-        var configuration = new ChainLightningSkillConfiguration { JumpDelay = TimeSpan.FromMilliseconds(10) };
+        var configuration = new ChainLightningSkillConfiguration { JumpDelay = TimeSpan.FromMilliseconds(jumpDelay) };
         if (range is { } configuredRange)
         {
             configuration.JumpRange = configuredRange;
@@ -165,23 +189,24 @@ public class SkillPlugInConfigurationTest
     /// <summary>
     /// Tests the costs which nearby party members pay when electric spike hits, by using the skill.
     /// </summary>
-    /// <param name="useDefault">If set to <c>true</c>, the default configuration is used.</param>
+    /// <param name="healthCost">The configured health cost in percent, or <c>null</c> for the default configuration.</param>
     /// <param name="hasTarget">If set to <c>true</c>, a monster is in range.</param>
     /// <param name="useSettings">If set to <c>true</c>, the skill has settings which are not the default ones.</param>
     /// <param name="expectedHealth">The expected remaining health.</param>
     /// <param name="expectedMana">The expected remaining mana.</param>
-    [TestCase(true, true, true, 80, 95)]
-    [TestCase(true, true, false, 80, 95)]
-    [TestCase(false, true, true, 50, 100)]
-    [TestCase(true, false, true, 100, 100)]
-    public async Task ElectricSpikeCostsOfPartyMembersAsync(bool useDefault, bool hasTarget, bool useSettings, int expectedHealth, int expectedMana)
+    [TestCase(null, true, true, 80, 95)]
+    [TestCase(null, true, false, 80, 95)]
+    [TestCase(50, true, true, 50, 100)]
+    [TestCase(100, true, true, 1, 100)]
+    [TestCase(null, false, true, 100, 100)]
+    public async Task ElectricSpikeCostsOfPartyMembersAsync(int? healthCost, bool hasTarget, bool useSettings, int expectedHealth, int expectedMana)
     {
         var player = await CreatePlayerOnMapAsync().ConfigureAwait(false);
         player.GameContext.PlugInManager.RegisterPlugIn<IAreaSkillPerformedPlugIn, ElectricSpikeSkillPlugIn>();
-        if (!useDefault)
+        if (healthCost is { } configuredCost)
         {
             var plugIn = (ElectricSpikeSkillPlugIn)player.GameContext.PlugInManager.GetStrategy<short, IAreaSkillPerformedPlugIn>(65)!;
-            plugIn.Configuration = new ElectricSpikeSkillConfiguration { HealthCostPercent = 50, ManaCostPercent = 0 };
+            plugIn.Configuration = new ElectricSpikeSkillConfiguration { HealthCostPercent = configuredCost, ManaCostPercent = 0 };
         }
 
         var member = await PlayerTestHelper.CreatePlayerAsync(player.GameContext).ConfigureAwait(false);

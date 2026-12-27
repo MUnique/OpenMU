@@ -17,7 +17,7 @@ public class ChainLightningSkillConfiguration
     public int JumpRange { get; set; } = 2;
 
     /// <summary>
-    /// Gets or sets the time until the next target is hit.
+    /// Gets or sets the time until the next target is hit. It's limited to 10 seconds.
     /// </summary>
     [Display(ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.ChainLightningSkillConfiguration_JumpDelay_Name))]
     public TimeSpan JumpDelay { get; set; } = TimeSpan.FromMilliseconds(300);

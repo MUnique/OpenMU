@@ -82,12 +82,12 @@ public class ChainLightningSkillPlugIn : IAreaSkillPlugIn, ISupportCustomConfigu
 
         _ = Task.Run(async () =>
         {
-            await Task.Delay(configuration.JumpDelay).ConfigureAwait(false);
+            await SkillDelay.WaitAsync(configuration.JumpDelay).ConfigureAwait(false);
 
             var hit2Info = await secondTarget.AttackByAsync(attacker, skillEntry, false, configuration.SecondTargetDamagePercent / 100.0).ConfigureAwait(false);
             await secondTarget.TryApplyElementalEffectsAsync(attacker, skillEntry, hit2Info).ConfigureAwait(false);
 
-            await Task.Delay(configuration.JumpDelay).ConfigureAwait(false);
+            await SkillDelay.WaitAsync(configuration.JumpDelay).ConfigureAwait(false);
 
             var hit3Info = await thirdTarget.AttackByAsync(attacker, skillEntry, false, configuration.ThirdTargetDamagePercent / 100.0).ConfigureAwait(false);
             await thirdTarget.TryApplyElementalEffectsAsync(attacker, skillEntry, hit3Info).ConfigureAwait(false);

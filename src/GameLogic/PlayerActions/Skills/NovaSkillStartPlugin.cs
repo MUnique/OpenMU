@@ -115,7 +115,7 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase, ISupportCustomConfi
                     completedSteps++;
                     var steps = completedSteps;
                     await player.ForEachWorldObserverAsync<IShowSkillStageUpdatePlugIn>(p => p.UpdateSkillStageAsync(player, this.Key, steps), true).ConfigureAwait(false);
-                    await Task.Delay(configuration.StageDelay, cancellationToken).ConfigureAwait(false); // Hint: Player could cancel the nova during the last stage without damage loss - if he is good
+                    await SkillDelay.WaitAsync(configuration.StageDelay, cancellationToken).ConfigureAwait(false); // Hint: Player could cancel the nova during the last stage without damage loss - if he is good
                 }
             }
             catch (OperationCanceledException)
@@ -152,7 +152,7 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase, ISupportCustomConfi
         // The next nova can already be started while the targets of this one get hit.
         ReleaseTokenSource(player, cancellationTokenSource);
 
-        await Task.Delay(hitDelay, CancellationToken.None).ConfigureAwait(false);
+        await SkillDelay.WaitAsync(hitDelay).ConfigureAwait(false);
 
         foreach (var target in targets)
         {
