@@ -6739,4 +6739,10 @@
   <data name="Skill_RageSettings_Caption" xml:space="preserve">
     <value>狂暴设置</value>
   </data>
+  <data name="Skill_SummonedMonster_Caption" xml:space="preserve">
+    <value>召唤的怪物</value>
+  </data>
+  <data name="Skill_SummonedMonster_Description" xml:space="preserve">
+    <value>此技能召唤的怪物。仅适用于类型为“SummonMonster”的技能。</value>
+  </data>
 </root>

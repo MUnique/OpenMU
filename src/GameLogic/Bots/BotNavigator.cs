@@ -576,9 +576,8 @@ internal sealed class BotNavigator : AsyncDisposable
     /// </param>
     /// <param name="ignoreBlockedLandingPoints">
     /// <c>false</c> to reject a gate as soon as any of its landing points is blocked; <c>true</c> to
-    /// leave the blocked ones out - a player landing there is moved to the map's spawn gate, which is
-    /// acceptable when the caller can cope with that (and the town gates of Lorencia and Devias have
-    /// some blocked tiles, so they'd never be picked otherwise).
+    /// leave the blocked ones out, because a warp avoids them (and the town gates of Lorencia and
+    /// Devias have some blocked tiles, so they'd never be picked otherwise).
     /// </param>
     /// <param name="cancellationToken">The cancellation token.</param>
     /// <returns>The best reachable warp, or <c>null</c> if no gate can reach the target.</returns>
@@ -2975,10 +2974,9 @@ internal sealed class BotNavigator : AsyncDisposable
     /// <returns>The best reachable warp, or <c>null</c> if no legal gate can reach the target.</returns>
     /// <remarks>
     /// A candidate is deliberately rejected when any coordinate which
-    /// <see cref="ExitGateExtensions.GetRandomPoint(ExitGate)"/> may select is blocked or cannot reach
-    /// the target. <see cref="Player.WarpToAsync(ExitGate)"/> performs that random placement once and
-    /// does not retry or validate it, so accepting a partially usable gate would make following
-    /// probabilistic. This fail-closed policy can reject a configured gate with many usable coordinates
+    /// <see cref="ExitGateExtensions.GetRandomPoint(ExitGate)"/> considers is blocked or cannot reach
+    /// the target. <see cref="Player.WarpToAsync(ExitGate)"/> avoids blocked coordinates, but not the
+    /// ones which can't reach the target. This fail-closed policy can reject a configured gate with many usable coordinates
     /// and one bad coordinate; keeping that trade-off local avoids changing map-transition behavior for
     /// other warp features.
     /// The reverse flood fill can inspect the whole map, whereas the travel pathfinder stops after

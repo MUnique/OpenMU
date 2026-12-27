@@ -4698,6 +4698,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<bool>("SkipElementalModifier")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("SummonedMonsterId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Target")
                         .HasColumnType("integer");
 
@@ -4723,6 +4726,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.HasIndex("RageSettingsId")
                         .IsUnique();
+
+                    b.HasIndex("SummonedMonsterId");
 
                     b.ToTable("Skill", "config");
                 });
@@ -6932,6 +6937,10 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasForeignKey("MUnique.OpenMU.Persistence.EntityFramework.Model.Skill", "RageSettingsId")
                         .OnDelete(DeleteBehavior.Cascade);
 
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterDefinition", "RawSummonedMonster")
+                        .WithMany()
+                        .HasForeignKey("SummonedMonsterId");
+
                     b.Navigation("RawAreaSkillSettings");
 
                     b.Navigation("RawElementalModifierTarget");
@@ -6943,6 +6952,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Navigation("RawMasterDefinition");
 
                     b.Navigation("RawRageSettings");
+
+                    b.Navigation("RawSummonedMonster");
                 });
 
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.SkillCharacterClass", b =>

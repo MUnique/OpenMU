@@ -6916,4 +6916,10 @@
   <data name="Skill_RageSettings_Caption" xml:space="preserve">
     <value>Rage Settings</value>
   </data>
+  <data name="Skill_SummonedMonster_Caption" xml:space="preserve">
+    <value>Summoned Monster</value>
+  </data>
+  <data name="Skill_SummonedMonster_Description" xml:space="preserve">
+    <value>The monster which is summoned by this skill. Only relevant for skills of the type "SummonMonster".</value>
+  </data>
 </root>
