@@ -149,6 +149,7 @@ public class BotEquipmentHandlerTest
         definition.Group = group;
         definition.Number = number;
         definition.Width = width;
+        definition.IsTwoHanded = width > 1;
         definition.Height = 2;
         definition.Durability = 100;
         definition.DropLevel = dropLevel;

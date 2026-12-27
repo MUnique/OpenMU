@@ -1103,4 +1103,10 @@
   <data name="SetDinorantDamagePlugIn_Description" xml:space="preserve">
     <value>Dieses Update fügt dem Horn des Dinorant den um 30 % höheren Schaden von Angriffen ohne Fähigkeit hinzu. Bisher war er Teil des Server-Codes. Ohne dieses Update verursachen diese Angriffe weniger Schaden.</value>
   </data>
+  <data name="SetTwoHandedItemsPlugIn_Name" xml:space="preserve">
+    <value>Zweihändige Gegenstände setzen</value>
+  </data>
+  <data name="SetTwoHandedItemsPlugIn_Description" xml:space="preserve">
+    <value>Dieses Update markiert die Waffen, die beide Hände benötigen. Bisher hat der Server sie an ihrer Breite erkannt.</value>
+  </data>
 </root>

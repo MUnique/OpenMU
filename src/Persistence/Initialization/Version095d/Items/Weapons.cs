@@ -211,6 +211,7 @@ internal class Weapons : InitializerBase
         item.Number = number;
         item.Height = height;
         item.Width = width;
+        item.IsTwoHanded = width > 1;
         item.DropLevel = dropLevel;
         item.MaximumItemLevel = 0;
         item.DropsFromMonsters = dropsFromMonsters;
@@ -290,6 +291,7 @@ internal class Weapons : InitializerBase
 
         item.Height = height;
         item.Width = width;
+        item.IsTwoHanded = width > 1;
         item.DropLevel = dropLevel;
         item.MaximumItemLevel = isAmmunition ? (byte)0 : Constants.MaximumItemLevel;
         item.DropsFromMonsters = dropsFromMonsters;

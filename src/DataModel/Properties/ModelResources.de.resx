@@ -3966,4 +3966,10 @@
   <data name="DuelConfiguration_ClassicPvpDamageMultiplier_Description" xml:space="preserve">
     <value>Der Multiplikator des Schadens in einem Duell, wenn das Ziel keinen Schild hat.</value>
   </data>
+  <data name="ItemDefinition_IsTwoHanded_Caption" xml:space="preserve">
+    <value>Ist zweihändig</value>
+  </data>
+  <data name="ItemDefinition_IsTwoHanded_Description" xml:space="preserve">
+    <value>Wenn aktiv, benötigt der Gegenstand beide Hände. Die andere Hand kann nur Munition halten.</value>
+  </data>
 </root>

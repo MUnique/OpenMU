@@ -6775,4 +6775,10 @@
   <data name="DuelConfiguration_ClassicPvpDamageMultiplier_Description" xml:space="preserve">
     <value>决斗中目标没有护盾时的伤害倍率。</value>
   </data>
+  <data name="ItemDefinition_IsTwoHanded_Caption" xml:space="preserve">
+    <value>双手持用</value>
+  </data>
+  <data name="ItemDefinition_IsTwoHanded_Description" xml:space="preserve">
+    <value>启用后，该物品需要双手持用。另一只手只能装备弹药。</value>
+  </data>
 </root>
