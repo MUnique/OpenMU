@@ -28,7 +28,7 @@ public class ItemCraftAction
         var npcStats = player.OpenedNpc?.Definition;
 
         var crafting = this.FindCrafting(player, npcStats, craftingNumber);
-        var craftingHandler = crafting is null ? null : this.GetCraftingHandler(crafting);
+        var craftingHandler = crafting is null ? null : this.GetCraftingHandler(crafting, player.Logger);
         if (crafting is null || craftingHandler is null || runCount < 1 || runCount > GetMaximumRunCount(crafting, craftingHandler))
         {
             await player.InvokeViewPlugInAsync<IShowItemCraftingResultPlugIn>(p => p.ShowResultAsync(CraftingResult.IncorrectMixItems, null)).ConfigureAwait(false);
@@ -76,7 +76,7 @@ public class ItemCraftAction
             // chaos weapon crafting, so we set a descending order so it gets checked first
             foreach (var itemCrafting in npc.ItemCraftings.OrderByDescending(c => c.Number))
             {
-                if (this.GetCraftingHandler(itemCrafting).TryGetRequiredItems(player, out _, out _) is null)
+                if (this.GetCraftingHandler(itemCrafting, player.Logger).TryGetRequiredItems(player, out _, out _) is null)
                 {
                     return itemCrafting;
                 }
@@ -101,7 +101,7 @@ public class ItemCraftAction
         // Same order as in FindAppropriateCraftingByItems, but the items may also be the ones of more than one run.
         foreach (var crafting in player.OpenedNpc?.Definition?.ItemCraftings.OrderByDescending(c => c.Number) ?? Enumerable.Empty<ItemCrafting>())
         {
-            var handler = this.GetCraftingHandler(crafting);
+            var handler = this.GetCraftingHandler(crafting, player.Logger);
             if (handler.TryGetRequiredItems(player, out _, out _) is null)
             {
                 if (handler.GetPreview(player) is var (successRate, price))
@@ -154,21 +154,21 @@ public class ItemCraftAction
             return craftings[0];
         }
 
-        return craftings.FirstOrDefault(c => this.GetCraftingHandler(c).TryGetRequiredItems(player, out _, out _) is null)
+        return craftings.FirstOrDefault(c => this.GetCraftingHandler(c, player.Logger).TryGetRequiredItems(player, out _, out _) is null)
                ?? craftings[0];
     }
 
-    private IItemCraftingHandler GetCraftingHandler(ItemCrafting crafting)
+    private IItemCraftingHandler GetCraftingHandler(ItemCrafting crafting, ILogger logger)
     {
         // This action may be shared between players, e.g. by the message handlers, so the cache must be thread-safe.
-        return this._craftingHandlerCache.GetOrAdd(crafting, this.CreateCraftingHandler);
+        return this._craftingHandlerCache.GetOrAdd(crafting, this.CreateCraftingHandler, logger);
     }
 
-    private IItemCraftingHandler CreateCraftingHandler(ItemCrafting crafting)
+    private IItemCraftingHandler CreateCraftingHandler(ItemCrafting crafting, ILogger logger)
     {
         if (!string.IsNullOrWhiteSpace(crafting.ItemCraftingHandlerClassName))
         {
-            if (ItemCraftingHandlerFactory.Create(crafting.ItemCraftingHandlerClassName, crafting.SimpleCraftingSettings) is { } handler)
+            if (ItemCraftingHandlerFactory.Create(crafting.ItemCraftingHandlerClassName, crafting.SimpleCraftingSettings, logger) is { } handler)
             {
                 return handler;
             }

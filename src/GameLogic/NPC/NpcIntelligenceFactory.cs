@@ -17,11 +17,12 @@ internal static partial class NpcIntelligenceFactory
     /// </summary>
     /// <param name="typeName">The full name of the type of the npc intelligence.</param>
     /// <param name="map">The map, which is passed to the constructor, if it requires it.</param>
+    /// <param name="logger">The logger for faulty factories of other assemblies.</param>
     /// <returns>The created npc intelligence; <c>null</c>, if the type is unknown.</returns>
-    public static INpcIntelligence? Create(string typeName, GameMap map)
+    public static INpcIntelligence? Create(string typeName, GameMap map, ILogger? logger = null)
     {
         return CreateOfThisAssembly(typeName, map)
-               ?? TypeNameFactoryRegistry.GetFactories<INpcIntelligenceFactory>()
+               ?? TypeNameFactoryRegistry.GetFactories<INpcIntelligenceFactory>(logger)
                    .Select(factory => factory.Create(typeName, map))
                    .FirstOrDefault(created => created is not null);
     }

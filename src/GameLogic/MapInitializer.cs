@@ -409,7 +409,7 @@ public class MapInitializer : IMapInitializer
 
         try
         {
-            if (NpcIntelligenceFactory.Create(monsterDefinition.IntelligenceTypeName, createdMap) is { } intelligence)
+            if (NpcIntelligenceFactory.Create(monsterDefinition.IntelligenceTypeName, createdMap, this._logger) is { } intelligence)
             {
                 return intelligence;
             }

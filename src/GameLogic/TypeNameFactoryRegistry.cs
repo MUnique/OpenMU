@@ -25,18 +25,44 @@ internal static class TypeNameFactoryRegistry
     /// The loaded assemblies are determined at each call, because assemblies with external plugins may be loaded later.
     /// </remarks>
     /// <typeparam name="TFactory">The type of the factory.</typeparam>
+    /// <param name="logger">The logger for the factories which can't be created.</param>
     /// <returns>The registered factories, in the order in which their assemblies have been loaded.</returns>
-    public static IEnumerable<TFactory> GetFactories<TFactory>()
+    public static IEnumerable<TFactory> GetFactories<TFactory>(ILogger? logger)
     {
         return AppDomain.CurrentDomain.GetAssemblies()
-            .SelectMany(assembly => Factories.GetOrAdd(assembly, CreateFactories))
+            .SelectMany(assembly => Factories.GetOrAdd(assembly, CreateFactories, logger))
             .OfType<TFactory>();
     }
 
-    private static IReadOnlyList<object> CreateFactories(Assembly assembly)
+    /// <summary>
+    /// Creates the registered factories of the assembly. A faulty assembly or factory is logged and left out,
+    /// so that it doesn't affect the other ones.
+    /// </summary>
+    /// <param name="assembly">The assembly.</param>
+    /// <param name="logger">The logger.</param>
+    /// <returns>The created factories.</returns>
+    internal static IReadOnlyList<object> CreateFactories(Assembly assembly, ILogger? logger)
     {
-        return assembly.GetCustomAttributes<TypeNameFactoryRegistrationAttribute>()
-            .Select(attribute => Activator.CreateInstance(attribute.FactoryType)!)
-            .ToList();
+        var factories = new List<object>();
+        try
+        {
+            foreach (var attribute in assembly.GetCustomAttributes<TypeNameFactoryRegistrationAttribute>())
+            {
+                try
+                {
+                    factories.Add(Activator.CreateInstance(attribute.FactoryType)!);
+                }
+                catch (Exception ex)
+                {
+                    logger?.LogError(ex, "Could not create the factory {FactoryType} of assembly {Assembly}. Its types can't be found by their names.", attribute.FactoryType, assembly.FullName);
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            logger?.LogError(ex, "Could not read the registered factories of assembly {Assembly}. Its types can't be found by their names.", assembly.FullName);
+        }
+
+        return factories;
     }
 }

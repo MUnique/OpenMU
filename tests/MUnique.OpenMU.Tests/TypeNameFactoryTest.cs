@@ -4,7 +4,11 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using System.IO;
+using System.Reflection;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.ItemCrafting;
 using MUnique.OpenMU.GameLogic;
@@ -108,6 +112,34 @@ public class TypeNameFactoryTest
     }
 
     /// <summary>
+    /// Tests that a faulty factory of an assembly is logged, and that the other factories of the assembly are still created.
+    /// </summary>
+    [Test]
+    public void FaultyFactoryDoesNotAffectOthers()
+    {
+        var logger = new Mock<ILogger>();
+
+        var factories = TypeNameFactoryRegistry.CreateFactories(typeof(FaultyFactory).Assembly, logger.Object);
+
+        Assert.That(factories.Select(factory => factory.GetType()), Is.EquivalentTo(new[] { typeof(ExternalNpcIntelligenceFactory), typeof(ExternalItemCraftingHandlerFactory) }));
+        Assert.That(logger.Invocations.Count(i => i.Method.Name == nameof(ILogger.Log)), Is.EqualTo(1));
+    }
+
+    /// <summary>
+    /// Tests that an assembly whose attributes can't be read is logged and provides no factories, instead of throwing.
+    /// </summary>
+    [Test]
+    public void UnreadableAssemblyProvidesNoFactories()
+    {
+        var logger = new Mock<ILogger>();
+
+        var factories = TypeNameFactoryRegistry.CreateFactories(new UnreadableAssembly(), logger.Object);
+
+        Assert.That(factories, Is.Empty);
+        Assert.That(logger.Invocations.Count(i => i.Method.Name == nameof(ILogger.Log)), Is.EqualTo(1));
+    }
+
+    /// <summary>
     /// Tests that the former names of a class are accepted as aliases.
     /// </summary>
     /// <param name="typeName">The former type name.</param>
@@ -145,5 +177,17 @@ public class TypeNameFactoryTest
 
         Assert.That(intelligenceNames.Where(name => NpcIntelligenceFactory.Create(name, map) is null), Is.Empty);
         Assert.That(craftingNames.Where(name => ItemCraftingHandlerFactory.Create(name, new SimpleCraftingSettings()) is null), Is.Empty);
+    }
+
+    /// <summary>
+    /// An assembly whose attributes can't be read, e.g. because a referenced assembly is missing.
+    /// </summary>
+    private sealed class UnreadableAssembly : Assembly
+    {
+        /// <inheritdoc />
+        public override string FullName => "Unreadable";
+
+        /// <inheritdoc />
+        public override object[] GetCustomAttributes(Type attributeType, bool inherit) => throw new FileNotFoundException();
     }
 }

@@ -18,11 +18,12 @@ internal static partial class ItemCraftingHandlerFactory
     /// </summary>
     /// <param name="typeName">The full name of the type of the item crafting handler.</param>
     /// <param name="settings">The settings, which are passed to the constructor of a <see cref="SimpleItemCraftingHandler"/>.</param>
+    /// <param name="logger">The logger for faulty factories of other assemblies.</param>
     /// <returns>The created item crafting handler; <c>null</c>, if the type is unknown.</returns>
-    public static IItemCraftingHandler? Create(string typeName, SimpleCraftingSettings? settings)
+    public static IItemCraftingHandler? Create(string typeName, SimpleCraftingSettings? settings, ILogger? logger = null)
     {
         return CreateOfThisAssembly(typeName, settings)
-               ?? TypeNameFactoryRegistry.GetFactories<IItemCraftingHandlerFactory>()
+               ?? TypeNameFactoryRegistry.GetFactories<IItemCraftingHandlerFactory>(logger)
                    .Select(factory => factory.Create(typeName, settings))
                    .FirstOrDefault(created => created is not null);
     }
