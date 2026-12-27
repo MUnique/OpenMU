@@ -582,4 +582,10 @@
   <data name="SetDinorantDamagePlugIn_Description" xml:space="preserve">
     <value>此更新为彩云兽添加无技能攻击时 30% 的额外伤害。此前它写在服务器代码中。没有此更新，这些攻击造成的伤害会降低。</value>
   </data>
+  <data name="SetTwoHandedItemsPlugIn_Name" xml:space="preserve">
+    <value>设置双手持用物品</value>
+  </data>
+  <data name="SetTwoHandedItemsPlugIn_Description" xml:space="preserve">
+    <value>此更新会标记需要双手持用的武器。此前服务器通过物品宽度来判断。</value>
+  </data>
 </root>

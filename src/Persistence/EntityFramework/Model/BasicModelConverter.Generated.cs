@@ -2034,6 +2034,7 @@ internal sealed class BasicModelConverter
         target.Height = source.Height;
         target.DropsFromMonsters = source.DropsFromMonsters;
         target.IsAmmunition = source.IsAmmunition;
+        target.IsTwoHanded = source.IsTwoHanded;
         target.IsBoundToCharacter = source.IsBoundToCharacter;
         target.IsQuestItem = source.IsQuestItem;
         target.StorageLimitPerCharacter = source.StorageLimitPerCharacter;

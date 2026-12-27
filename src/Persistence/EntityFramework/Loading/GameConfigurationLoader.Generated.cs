@@ -44,7 +44,7 @@ internal sealed partial class GameConfigurationLoader
         "select \"Id\", \"Description\", \"GameConfigurationId\", \"IsVisible\", \"Name\" from config.\"ItemOptionType\"",
         "select \"Id\", \"BasePriceFormula\", \"CraftingReferencePrice\", \"GameConfigurationId\", \"Modifiers\", \"Name\", \"QuantityScaling\", \"SellingPriceRounding\" from config.\"ItemPriceDefinition\"",
         "select \"Id\", \"ItemPriceDefinitionId\", \"Level\", \"Price\" from config.\"ItemLevelPrice\"",
-        "select \"Id\", \"ConsumeEffectId\", \"DropLevel\", \"DropsFromMonsters\", \"Durability\", \"ExcellentBonus\", \"ExcellentRaisesLevel\", \"GameConfigurationId\", \"Group\", \"Height\", \"IntroducedIn\", \"IsActive\", \"IsAmmunition\", \"IsBoundToCharacter\", \"IsDroppable\", \"IsPersonalStoreSellable\", \"IsQuestItem\", \"IsRepairable\", \"IsSellableToNpc\", \"IsSellableWhenExpired\", \"IsStorable\", \"IsTradable\", \"ItemSlotId\", \"MaximumDropLevel\", \"MaximumItemLevel\", \"MaximumSockets\", \"Name\", \"Number\", \"PetExperienceFormula\", \"PriceDefinitionId\", \"SkillId\", \"SocketCountTableId\", \"StatProfileId\", \"StorageLimitPerCharacter\", \"Value\", \"Width\" from config.\"ItemDefinition\"",
+        "select \"Id\", \"ConsumeEffectId\", \"DropLevel\", \"DropsFromMonsters\", \"Durability\", \"ExcellentBonus\", \"ExcellentRaisesLevel\", \"GameConfigurationId\", \"Group\", \"Height\", \"IntroducedIn\", \"IsActive\", \"IsAmmunition\", \"IsBoundToCharacter\", \"IsDroppable\", \"IsPersonalStoreSellable\", \"IsQuestItem\", \"IsRepairable\", \"IsSellableToNpc\", \"IsSellableWhenExpired\", \"IsStorable\", \"IsTradable\", \"IsTwoHanded\", \"ItemSlotId\", \"MaximumDropLevel\", \"MaximumItemLevel\", \"MaximumSockets\", \"Name\", \"Number\", \"PetExperienceFormula\", \"PriceDefinitionId\", \"SkillId\", \"SocketCountTableId\", \"StatProfileId\", \"StorageLimitPerCharacter\", \"Value\", \"Width\" from config.\"ItemDefinition\"",
         "select \"Id\", \"AggregateType\", \"BaseValue\", \"BonusPerLevelTableId\", \"ItemDefinitionId\", \"TargetAttributeId\" from config.\"ItemBasePowerUpDefinition\"",
         "select \"Id\", \"Chance\", \"Description\", \"DropEffect\", \"ExcellentOptionsAddChance\", \"ExcellentOptionsMaximumOptionsPerItem\", \"ItemDefinitionId\", \"ItemLevel\", \"ItemType\", \"MaximumItemLevel\", \"MaximumLevel\", \"MaximumMonsterLevel\", \"MinimumLevel\", \"MinimumMonsterLevel\", \"MoneyAmount\", \"MonsterId\", \"RequiredCharacterLevel\", \"SocketCountTableId\", \"SourceItemLevel\" from config.\"ItemDropItemGroup\"",
         "select \"Id\", \"AttributeId\", \"GameMapDefinitionId\", \"GameServerDefinitionId\", \"ItemDefinitionId\", \"MinimumItemLevel\", \"MinimumValue\", \"SkillId\", \"SkillId1\", \"WarpInfoId\" from config.\"AttributeRequirement\"",
@@ -939,22 +939,23 @@ internal sealed partial class GameConfigurationLoader
             entity.IsSellableWhenExpired = reader.GetBoolean(19);
             entity.IsStorable = reader.GetBoolean(20);
             entity.IsTradable = reader.GetBoolean(21);
-            if (!reader.IsDBNull(22)) { entity.ItemSlotId = reader.GetGuid(22); }
-            if (!reader.IsDBNull(23)) { entity.MaximumDropLevel = (global::System.Byte)reader.GetInt16(23); }
-            entity.MaximumItemLevel = (global::System.Byte)reader.GetInt16(24);
-            entity.MaximumSockets = reader.GetInt32(25);
-            entity.Name = reader.IsDBNull(26) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(26));
-            entity.Number = reader.GetInt16(27);
-            if (!reader.IsDBNull(28)) { entity.PetExperienceFormula = reader.GetString(28); }
-            if (!reader.IsDBNull(29)) { entity.PriceDefinitionId = reader.GetGuid(29); }
-            if (!reader.IsDBNull(30)) { entity.SkillId = reader.GetGuid(30); }
-            if (!reader.IsDBNull(31)) { entity.SocketCountTableId = reader.GetGuid(31); }
-            if (!reader.IsDBNull(32)) { entity.StatProfileId = reader.GetGuid(32); }
-            entity.StorageLimitPerCharacter = reader.GetInt32(33);
-            entity.Value = reader.GetInt32(34);
-            entity.Width = (global::System.Byte)reader.GetInt16(35);
+            entity.IsTwoHanded = reader.GetBoolean(22);
+            if (!reader.IsDBNull(23)) { entity.ItemSlotId = reader.GetGuid(23); }
+            if (!reader.IsDBNull(24)) { entity.MaximumDropLevel = (global::System.Byte)reader.GetInt16(24); }
+            entity.MaximumItemLevel = (global::System.Byte)reader.GetInt16(25);
+            entity.MaximumSockets = reader.GetInt32(26);
+            entity.Name = reader.IsDBNull(27) ? default : new global::MUnique.OpenMU.Interfaces.LocalizedString(reader.GetString(27));
+            entity.Number = reader.GetInt16(28);
+            if (!reader.IsDBNull(29)) { entity.PetExperienceFormula = reader.GetString(29); }
+            if (!reader.IsDBNull(30)) { entity.PriceDefinitionId = reader.GetGuid(30); }
+            if (!reader.IsDBNull(31)) { entity.SkillId = reader.GetGuid(31); }
+            if (!reader.IsDBNull(32)) { entity.SocketCountTableId = reader.GetGuid(32); }
+            if (!reader.IsDBNull(33)) { entity.StatProfileId = reader.GetGuid(33); }
+            entity.StorageLimitPerCharacter = reader.GetInt32(34);
+            entity.Value = reader.GetInt32(35);
+            entity.Width = (global::System.Byte)reader.GetInt16(36);
             this._ItemDefinition[entity.Id] = entity;
-            this._ItemDefinitionRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(22) ? null : reader.GetGuid(22), reader.IsDBNull(29) ? null : reader.GetGuid(29), reader.IsDBNull(30) ? null : reader.GetGuid(30), reader.IsDBNull(31) ? null : reader.GetGuid(31), reader.IsDBNull(32) ? null : reader.GetGuid(32), reader.IsDBNull(7) ? null : reader.GetGuid(7)));
+            this._ItemDefinitionRows.Add((entity, reader.IsDBNull(1) ? null : reader.GetGuid(1), reader.IsDBNull(23) ? null : reader.GetGuid(23), reader.IsDBNull(30) ? null : reader.GetGuid(30), reader.IsDBNull(31) ? null : reader.GetGuid(31), reader.IsDBNull(32) ? null : reader.GetGuid(32), reader.IsDBNull(33) ? null : reader.GetGuid(33), reader.IsDBNull(7) ? null : reader.GetGuid(7)));
         }
     }
 

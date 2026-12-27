@@ -65,6 +65,11 @@ public partial class ItemDefinition
     public bool IsAmmunition { get; set; }
 
     /// <summary>
+    /// Gets or sets a value indicating whether this item needs both hands, so that the other hand can only hold ammunition.
+    /// </summary>
+    public bool IsTwoHanded { get; set; }
+
+    /// <summary>
     /// Gets or sets a value indicating whether items of this kind are bound to character.
     /// That means, it can't be traded, moved to the vault/personal shop or picked up from the ground by other players.
     /// </summary>

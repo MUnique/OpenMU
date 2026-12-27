@@ -164,12 +164,12 @@ public static class ItemExtensions
         var rightHandItemDefinition = inventory.GetItem(InventoryConstants.RightHandSlot)?.Definition;
 
         return (toSlot == InventoryConstants.LeftHandSlot
-                && itemDefinition.Width >= 2
+                && itemDefinition.IsTwoHanded
                 && rightHandItemDefinition is not null
                 && !rightHandItemDefinition.IsAmmunition)
                || (toSlot == InventoryConstants.RightHandSlot
                    && IsOneHandedOrShield(itemDefinition)
-                   && inventory.GetItem(InventoryConstants.LeftHandSlot)?.Definition?.Width >= 2);
+                   && (inventory.GetItem(InventoryConstants.LeftHandSlot)?.Definition?.IsTwoHanded ?? false));
     }
 
     /// <summary>
