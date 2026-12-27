@@ -69,12 +69,13 @@ public class PetDurabilityPlugIn : IAttackableGotHitPlugIn, ISupportCustomConfig
         }
 
         var identifier = new ItemIdentifier(definition.Number, definition.Group);
+        var configuration = this.Configuration ??= new PetDurabilityConfiguration();
         var decrement = ItemWear.DeterminePetWearDecrement(
             pet,
             attributes,
             damage,
             player.GameContext.Configuration.DamagePerOnePetDurability,
-            this.Configuration ??= new PetDurabilityConfiguration());
+            configuration);
         await player.DecreaseItemDurabilityAsync(pet, decrement).ConfigureAwait(false);
 
         if (pet.Durability == 0.0)

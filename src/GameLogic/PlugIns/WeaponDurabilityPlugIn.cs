@@ -40,12 +40,13 @@ public class WeaponDurabilityPlugIn : IAttackerHitTargetPlugIn, ISupportCustomCo
         var targetDefense = target is Player targetPlayer
             ? targetPlayer.Attributes?[Stats.DefenseFinal] ?? 0
             : target.Attributes[Stats.DefensePvm];
+        var configuration = this.Configuration ??= new WeaponDurabilityConfiguration();
         if (ItemWear.DetermineWeaponWearDecrement(
             weapon,
             attributes,
             targetDefense,
             player.GameContext.Configuration.HitsPerOneItemDurability,
-            this.Configuration ??= new WeaponDurabilityConfiguration()) is { } decrement)
+            configuration) is { } decrement)
         {
             await player.DecreaseItemDurabilityAsync(weapon, decrement).ConfigureAwait(false);
         }
