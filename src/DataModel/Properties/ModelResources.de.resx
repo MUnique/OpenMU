@@ -3972,4 +3972,58 @@
   <data name="ItemDefinition_IsTwoHanded_Description" xml:space="preserve">
     <value>Wenn aktiv, benötigt der Gegenstand beide Hände. Die andere Hand kann nur Munition halten.</value>
   </data>
+  <data name="GameConfiguration_BaseMoneyDrop_Caption" xml:space="preserve">
+    <value>Grundbetrag beim Geld-Drop</value>
+  </data>
+  <data name="GameConfiguration_BaseMoneyDrop_Description" xml:space="preserve">
+    <value>Der Geldbetrag, der zur erhaltenen Erfahrung addiert wird, wenn ein Monster Geld fallen lässt.</value>
+  </data>
+  <data name="GameConfiguration_SkillDropChancePercent_Caption" xml:space="preserve">
+    <value>Fertigkeits-Chance bei Drops (%)</value>
+  </data>
+  <data name="GameConfiguration_SkillDropChancePercent_Description" xml:space="preserve">
+    <value>Die Chance in Prozent, dass ein fallen gelassener Gegenstand seine Fertigkeit hat, wenn er eine haben kann.</value>
+  </data>
+  <data name="GameConfiguration_ItemDropLevelGap_Caption" xml:space="preserve">
+    <value>Level-Abstand bei Drops</value>
+  </data>
+  <data name="GameConfiguration_ItemDropLevelGap_Description" xml:space="preserve">
+    <value>Ein Monster lässt keine zufälligen Gegenstände fallen, deren Drop-Level um diesen Wert oder mehr unter seinem eigenen Level liegt. Gegenstände einer Drop-Gruppe sind nicht betroffen.</value>
+  </data>
+  <data name="GameConfiguration_HeroStateDuration_Caption" xml:space="preserve">
+    <value>Dauer des Heldenstatus</value>
+  </data>
+  <data name="GameConfiguration_HeroStateDuration_Description" xml:space="preserve">
+    <value>Wie lange ein Heldenstatus anhält, bis er um eine Stufe zurückfällt.</value>
+  </data>
+  <data name="GameConfiguration_PlayerKillerStateDuration_Caption" xml:space="preserve">
+    <value>Dauer des Mörderstatus</value>
+  </data>
+  <data name="GameConfiguration_PlayerKillerStateDuration_Description" xml:space="preserve">
+    <value>Wie lange ein Mörderstatus anhält, bis er um eine Stufe zurückfällt. Jeder getötete Spieler startet die Zeit neu.</value>
+  </data>
+  <data name="GameConfiguration_MinimumSetPartySize_Caption" xml:space="preserve">
+    <value>Mindestgröße einer Set-Gruppe</value>
+  </data>
+  <data name="GameConfiguration_MinimumSetPartySize_Description" xml:space="preserve">
+    <value>Die Mindestanzahl der Mitglieder einer Set-Gruppe, in der jedes Mitglied zu einer anderen Klassenlinie gehört.</value>
+  </data>
+  <data name="GameConfiguration_PersonalStoreMinimumLevel_Caption" xml:space="preserve">
+    <value>Mindestlevel für den persönlichen Laden</value>
+  </data>
+  <data name="GameConfiguration_PersonalStoreMinimumLevel_Description" xml:space="preserve">
+    <value>Das Mindestlevel des Charakters, um Preise für Gegenstände des persönlichen Ladens festzulegen.</value>
+  </data>
+  <data name="JewelMix_CombineFeePerTenJewels_Caption" xml:space="preserve">
+    <value>Kombinationsgebühr pro zehn Juwelen</value>
+  </data>
+  <data name="JewelMix_CombineFeePerTenJewels_Description" xml:space="preserve">
+    <value>Die Gebühr für das Kombinieren von zehn Juwelen. Ein größerer Stapel kostet ein Vielfaches davon.</value>
+  </data>
+  <data name="JewelMix_DismantleFee_Caption" xml:space="preserve">
+    <value>Zerlegungsgebühr</value>
+  </data>
+  <data name="JewelMix_DismantleFee_Description" xml:space="preserve">
+    <value>Die Gebühr für das Zerlegen eines Stapels, unabhängig von seiner Größe.</value>
+  </data>
 </root>

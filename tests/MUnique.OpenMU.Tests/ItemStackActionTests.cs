@@ -71,6 +71,37 @@ public class ItemStackActionTests
         Assert.That(player.Inventory.Items.Count(item => item.Definition == single), Is.EqualTo(10));
     }
 
+    /// <summary>
+    /// Verifies that the fees of the jewel mix are used, and that the fee for combining depends on the stack size.
+    /// </summary>
+    [Test]
+    public async Task ConfiguredFeesAreUsedAsync()
+    {
+        var (player, stack, single) = await CreatePlayerWithStackAsync().ConfigureAwait(false);
+        var mix = player.GameContext.Configuration.JewelMixes.Single();
+        mix.DismantleFee = 5;
+        mix.CombineFeePerTenJewels = 7;
+        player.Money = 100;
+
+        await new ItemStackAction().UnstackItemsAsync(player, 0, StackSlot).ConfigureAwait(false);
+        Assert.That(player.Money, Is.EqualTo(95));
+        Assert.That(player.Inventory!.Items, Does.Not.Contain(stack));
+
+        await new ItemStackAction().StackItemsAsync(player, 0, 10).ConfigureAwait(false);
+        Assert.That(player.Money, Is.EqualTo(88));
+        Assert.That(player.Inventory.Items.Any(item => item.Definition == single), Is.False);
+    }
+
+    /// <summary>
+    /// Verifies the default fees.
+    /// </summary>
+    [Test]
+    public void DefaultFees()
+    {
+        Assert.That(new JewelMix().CombineFeePerTenJewels, Is.EqualTo(500_000));
+        Assert.That(new JewelMix().DismantleFee, Is.EqualTo(Fee));
+    }
+
     private static async ValueTask<(Player Player, Item Stack, ItemDefinition Single)> CreatePlayerWithStackAsync()
     {
         var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);

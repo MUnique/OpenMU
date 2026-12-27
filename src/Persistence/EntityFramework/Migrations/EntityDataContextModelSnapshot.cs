@@ -1817,6 +1817,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<bool>("AreaSkillHitsPlayer")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("BaseMoneyDrop")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("CashShopConfigurationId")
                         .HasColumnType("uuid");
 
@@ -1857,6 +1860,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<float>("ExperienceRate")
                         .HasColumnType("real");
 
+                    b.Property<TimeSpan>("HeroStateDuration")
+                        .HasColumnType("interval");
+
                     b.Property<double>("HitsPerOneItemDurability")
                         .HasColumnType("double precision");
 
@@ -1867,6 +1873,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("interval")
                         .HasDefaultValue(new TimeSpan(0, 0, 1, 0, 0));
+
+                    b.Property<byte>("ItemDropLevelGap")
+                        .HasColumnType("smallint");
 
                     b.Property<bool>("ItemLevelRequirementCountsMasterLevel")
                         .HasColumnType("boolean");
@@ -1921,8 +1930,17 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<byte>("MinimumMonsterLevelForMasterExperience")
                         .HasColumnType("smallint");
 
+                    b.Property<int>("MinimumSetPartySize")
+                        .HasColumnType("integer");
+
                     b.Property<double>("OverrateDamageMultiplier")
                         .HasColumnType("double precision");
+
+                    b.Property<int>("PersonalStoreMinimumLevel")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeSpan>("PlayerKillerStateDuration")
+                        .HasColumnType("interval");
 
                     b.Property<bool>("PreventExperienceOverflow")
                         .HasColumnType("boolean");
@@ -1932,6 +1950,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<bool>("ShouldDropMoney")
                         .HasColumnType("boolean");
+
+                    b.Property<int>("SkillDropChancePercent")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -3434,6 +3455,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<int>("CombineFeePerTenJewels")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DismantleFee")
+                        .HasColumnType("integer");
 
                     b.Property<Guid?>("GameConfigurationId")
                         .HasColumnType("uuid");

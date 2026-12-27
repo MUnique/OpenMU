@@ -22,7 +22,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 "MUnique.OpenMU.Persistence.EntityFramework.Model.GameConfiguration",
                 typeof(MUnique.OpenMU.Persistence.EntityFramework.Model.GameConfiguration),
                 baseEntityType,
-                propertyCount: 39,
+                propertyCount: 46,
                 navigationCount: 27,
                 foreignKeyCount: 3,
                 unnamedIndexCount: 3,
@@ -54,6 +54,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<AreaSkillHitsPlayer>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 sentinel: false);
             areaSkillHitsPlayer.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+
+            var baseMoneyDrop = runtimeEntityType.AddProperty(
+                "BaseMoneyDrop",
+                typeof(int),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("BaseMoneyDrop", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<BaseMoneyDrop>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0);
+            baseMoneyDrop.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
             var cashShopConfigurationId = runtimeEntityType.AddProperty(
                 "CashShopConfigurationId",
@@ -155,6 +163,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 sentinel: 0f);
             experienceRate.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
+            var heroStateDuration = runtimeEntityType.AddProperty(
+                "HeroStateDuration",
+                typeof(TimeSpan),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("HeroStateDuration", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<HeroStateDuration>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: new TimeSpan(0, 0, 0, 0, 0));
+            heroStateDuration.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+
             var hitsPerOneItemDurability = runtimeEntityType.AddProperty(
                 "HitsPerOneItemDurability",
                 typeof(double),
@@ -180,6 +196,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 sentinel: new TimeSpan(0, 0, 0, 0, 0));
             itemDropDuration.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
             itemDropDuration.AddAnnotation("Relational:DefaultValue", new TimeSpan(0, 0, 1, 0, 0));
+
+            var itemDropLevelGap = runtimeEntityType.AddProperty(
+                "ItemDropLevelGap",
+                typeof(byte),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("ItemDropLevelGap", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<ItemDropLevelGap>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: (byte)0);
+            itemDropLevelGap.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
             var itemLevelRequirementCountsMasterLevel = runtimeEntityType.AddProperty(
                 "ItemLevelRequirementCountsMasterLevel",
@@ -319,6 +343,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 sentinel: (byte)0);
             minimumMonsterLevelForMasterExperience.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
+            var minimumSetPartySize = runtimeEntityType.AddProperty(
+                "MinimumSetPartySize",
+                typeof(int),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("MinimumSetPartySize", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<MinimumSetPartySize>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0);
+            minimumSetPartySize.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+
             var overrateDamageMultiplier = runtimeEntityType.AddProperty(
                 "OverrateDamageMultiplier",
                 typeof(double),
@@ -326,6 +358,22 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<OverrateDamageMultiplier>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 sentinel: 0.0);
             overrateDamageMultiplier.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+
+            var personalStoreMinimumLevel = runtimeEntityType.AddProperty(
+                "PersonalStoreMinimumLevel",
+                typeof(int),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("PersonalStoreMinimumLevel", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<PersonalStoreMinimumLevel>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0);
+            personalStoreMinimumLevel.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+
+            var playerKillerStateDuration = runtimeEntityType.AddProperty(
+                "PlayerKillerStateDuration",
+                typeof(TimeSpan),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("PlayerKillerStateDuration", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<PlayerKillerStateDuration>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: new TimeSpan(0, 0, 0, 0, 0));
+            playerKillerStateDuration.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
             var preventExperienceOverflow = runtimeEntityType.AddProperty(
                 "PreventExperienceOverflow",
@@ -350,6 +398,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
                 fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<ShouldDropMoney>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
                 sentinel: false);
             shouldDropMoney.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+
+            var skillDropChancePercent = runtimeEntityType.AddProperty(
+                "SkillDropChancePercent",
+                typeof(int),
+                propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetProperty("SkillDropChancePercent", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.GameConfiguration).GetField("<SkillDropChancePercent>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+                sentinel: 0);
+            skillDropChancePercent.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
             var key = runtimeEntityType.AddKey(
                 new[] { id });

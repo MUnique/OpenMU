@@ -262,6 +262,50 @@ public partial class GameConfiguration
     public double MinimumHitChance { get; set; } = 0.03;
 
     /// <summary>
+    /// Gets or sets the amount of money which is added to the gained experience, when a monster drops money.
+    /// </summary>
+    /// <remarks>Default value is 7.</remarks>
+    public int BaseMoneyDrop { get; set; } = 7;
+
+    /// <summary>
+    /// Gets or sets the chance in percent that a dropped item has its skill, if it can have one.
+    /// </summary>
+    /// <remarks>Default value is 50.</remarks>
+    public int SkillDropChancePercent { get; set; } = 50;
+
+    /// <summary>
+    /// Gets or sets the difference between the level of a monster and the drop level of an item, from which on the monster doesn't drop the item randomly anymore.
+    /// It doesn't apply to items which are configured explicitly in a drop item group.
+    /// </summary>
+    /// <remarks>Default value is 12.</remarks>
+    public byte ItemDropLevelGap { get; set; } = 12;
+
+    /// <summary>
+    /// Gets or sets how long a hero state lasts until it falls back one step.
+    /// </summary>
+    /// <remarks>Default value is 1 hour.</remarks>
+    public TimeSpan HeroStateDuration { get; set; } = TimeSpan.FromHours(1);
+
+    /// <summary>
+    /// Gets or sets how long a player killer state lasts until it falls back one step.
+    /// Each player kill restarts it, and kills which can't escalate the state any further stack on top of it. It can be shortened by killing monsters.
+    /// </summary>
+    /// <remarks>Default value is 3 hours.</remarks>
+    public TimeSpan PlayerKillerStateDuration { get; set; } = TimeSpan.FromHours(3);
+
+    /// <summary>
+    /// Gets or sets the minimum number of members of a set party, in which every member belongs to a different character class line.
+    /// </summary>
+    /// <remarks>Default value is 3.</remarks>
+    public int MinimumSetPartySize { get; set; } = 3;
+
+    /// <summary>
+    /// Gets or sets the minimum character level to sell items in a personal store.
+    /// </summary>
+    /// <remarks>Default value is 6.</remarks>
+    public int PersonalStoreMinimumLevel { get; set; } = 6;
+
+    /// <summary>
     /// Gets or sets the duel configuration.
     /// </summary>
     [MemberOfAggregate]

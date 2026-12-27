@@ -35,7 +35,7 @@ public class PlayerKillerStatePlugIn : IAttackableGotKilledPlugIn
             return;
         }
 
-        IncreaseState(killerCharacter);
+        IncreaseState(killerCharacter, killerPlayer.GameContext.Configuration.PlayerKillerStateDuration);
 
         await killerPlayer
             .ForEachWorldObserverAsync<IUpdateCharacterHeroStatePlugIn>(o => o.UpdateCharacterHeroStateAsync(killerPlayer), true)
@@ -107,13 +107,14 @@ public class PlayerKillerStatePlugIn : IAttackableGotKilledPlugIn
     /// Increases the hero state of the killer by one step, starting at the kill warning.
     /// </summary>
     /// <param name="killerCharacter">The character of the killer.</param>
-    private static void IncreaseState(Character killerCharacter)
+    /// <param name="stateDuration">The duration of a player killer state.</param>
+    private static void IncreaseState(Character killerCharacter, TimeSpan stateDuration)
     {
         if (killerCharacter.State == HeroState.PlayerKiller2ndStage)
         {
             // Further kills as a 2nd stage outlaw can't escalate the state anymore, so they stack on
             // top of the remaining time instead.
-            killerCharacter.StateRemainingSeconds += (int)HeroStateRules.PlayerKillerStateDuration.TotalSeconds;
+            killerCharacter.StateRemainingSeconds += (int)stateDuration.TotalSeconds;
         }
         else
         {
@@ -125,7 +126,7 @@ public class PlayerKillerStatePlugIn : IAttackableGotKilledPlugIn
             // a kill can never shorten an already longer remaining time.
             killerCharacter.StateRemainingSeconds = Math.Max(
                 killerCharacter.StateRemainingSeconds,
-                (int)HeroStateRules.PlayerKillerStateDuration.TotalSeconds);
+                (int)stateDuration.TotalSeconds);
         }
 
         killerCharacter.PlayerKillCount += 1;

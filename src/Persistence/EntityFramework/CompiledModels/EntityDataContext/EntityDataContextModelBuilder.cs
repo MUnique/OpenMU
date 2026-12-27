@@ -12,7 +12,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
     public partial class EntityDataContextModel
     {
         private EntityDataContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("445a3b92-9262-419c-93b3-8244b048cdd2"), entityTypeCount: 138)
+            : base(skipDetectChanges: false, modelId: new Guid("9341740f-e8d8-4901-87d2-b043aadc101e"), entityTypeCount: 138)
         {
         }
 

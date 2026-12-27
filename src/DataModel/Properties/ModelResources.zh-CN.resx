@@ -6781,4 +6781,58 @@
   <data name="ItemDefinition_IsTwoHanded_Description" xml:space="preserve">
     <value>启用后，该物品需要双手持用。另一只手只能装备弹药。</value>
   </data>
+  <data name="GameConfiguration_BaseMoneyDrop_Caption" xml:space="preserve">
+    <value>金币掉落基数</value>
+  </data>
+  <data name="GameConfiguration_BaseMoneyDrop_Description" xml:space="preserve">
+    <value>怪物掉落金币时，在所获经验值之外增加的金币数量。</value>
+  </data>
+  <data name="GameConfiguration_SkillDropChancePercent_Caption" xml:space="preserve">
+    <value>掉落物品带技能的概率（%）</value>
+  </data>
+  <data name="GameConfiguration_SkillDropChancePercent_Description" xml:space="preserve">
+    <value>可带技能的掉落物品拥有技能的概率（百分比）。</value>
+  </data>
+  <data name="GameConfiguration_ItemDropLevelGap_Caption" xml:space="preserve">
+    <value>物品掉落等级差</value>
+  </data>
+  <data name="GameConfiguration_ItemDropLevelGap_Description" xml:space="preserve">
+    <value>怪物不会随机掉落比自身等级低于或等于此差值的物品。掉落组中的物品不受影响。</value>
+  </data>
+  <data name="GameConfiguration_HeroStateDuration_Caption" xml:space="preserve">
+    <value>英雄状态持续时间</value>
+  </data>
+  <data name="GameConfiguration_HeroStateDuration_Description" xml:space="preserve">
+    <value>英雄状态降低一级之前的持续时间。</value>
+  </data>
+  <data name="GameConfiguration_PlayerKillerStateDuration_Caption" xml:space="preserve">
+    <value>杀人者状态持续时间</value>
+  </data>
+  <data name="GameConfiguration_PlayerKillerStateDuration_Description" xml:space="preserve">
+    <value>杀人者状态降低一级之前的持续时间。每次击杀玩家都会重新计时。</value>
+  </data>
+  <data name="GameConfiguration_MinimumSetPartySize_Caption" xml:space="preserve">
+    <value>套装队伍最少人数</value>
+  </data>
+  <data name="GameConfiguration_MinimumSetPartySize_Description" xml:space="preserve">
+    <value>套装队伍的最少人数，其中每名成员都属于不同的职业系。</value>
+  </data>
+  <data name="GameConfiguration_PersonalStoreMinimumLevel_Caption" xml:space="preserve">
+    <value>个人商店最低等级</value>
+  </data>
+  <data name="GameConfiguration_PersonalStoreMinimumLevel_Description" xml:space="preserve">
+    <value>为个人商店物品设置价格所需的最低角色等级。</value>
+  </data>
+  <data name="JewelMix_CombineFeePerTenJewels_Caption" xml:space="preserve">
+    <value>每十颗宝石的合并费用</value>
+  </data>
+  <data name="JewelMix_CombineFeePerTenJewels_Description" xml:space="preserve">
+    <value>合并十颗宝石的费用。更大的组合按倍数收费。</value>
+  </data>
+  <data name="JewelMix_DismantleFee_Caption" xml:space="preserve">
+    <value>拆分费用</value>
+  </data>
+  <data name="JewelMix_DismantleFee_Description" xml:space="preserve">
+    <value>拆分宝石组合的费用，与其大小无关。</value>
+  </data>
 </root>

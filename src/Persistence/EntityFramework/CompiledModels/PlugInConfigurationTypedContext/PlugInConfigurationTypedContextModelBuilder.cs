@@ -12,7 +12,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForPlugInCon
     public partial class PlugInConfigurationTypedContextModel
     {
         private PlugInConfigurationTypedContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("e24e3ef0-4fff-4bf6-baf2-7a39c26beffe"), entityTypeCount: 2)
+            : base(skipDetectChanges: false, modelId: new Guid("f1bf15b2-ee0b-4626-93ea-ccbc725526d9"), entityTypeCount: 2)
         {
         }
 

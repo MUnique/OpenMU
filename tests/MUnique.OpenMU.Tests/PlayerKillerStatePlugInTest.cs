@@ -25,7 +25,7 @@ using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 [TestFixture]
 public class PlayerKillerStatePlugInTest
 {
-    private static readonly int StateDurationSeconds = (int)HeroStateRules.PlayerKillerStateDuration.TotalSeconds;
+    private const int StateDurationSeconds = 3 * 60 * 60;
 
     private readonly PlayerKillerStatePlugIn _plugIn = new();
 
@@ -45,6 +45,20 @@ public class PlayerKillerStatePlugInTest
             Assert.That(killer.SelectedCharacter.PlayerKillCount, Is.EqualTo(1));
             Assert.That(killer.SelectedCharacter.StateRemainingSeconds, Is.EqualTo(StateDurationSeconds));
         });
+    }
+
+    /// <summary>
+    /// Verifies that the configured duration is used.
+    /// </summary>
+    [Test]
+    public async ValueTask ConfiguredDurationIsUsedAsync()
+    {
+        var (killer, victim) = await CreatePlayersAsync().ConfigureAwait(false);
+        killer.GameContext.Configuration.PlayerKillerStateDuration = TimeSpan.FromMinutes(5);
+
+        await this._plugIn.AttackableGotKilledAsync(victim, killer).ConfigureAwait(false);
+
+        Assert.That(killer.SelectedCharacter!.StateRemainingSeconds, Is.EqualTo(300));
     }
 
     /// <summary>

@@ -14,13 +14,6 @@ using Nito.AsyncEx;
 /// </summary>
 public class DefaultDropGenerator : IDropGenerator
 {
-    /// <summary>
-    /// The amount of money which is dropped at least, and added to the gained experience.
-    /// </summary>
-    private const int BaseMoneyDrop = 7;
-
-    private const int SkillDropChancePercent = 50;
-
     private const byte DefaultMaxItemOptionLevelDrop = 3;
     private const byte MinItemOptionLevelDrop = 1;
     private const byte MaxItemOptionLevelDrop = 4;
@@ -141,7 +134,7 @@ public class DefaultDropGenerator : IDropGenerator
 
         if (item.CanHaveSkill())
         {
-            item.HasSkill = this._randomizer.NextRandomBool(SkillDropChancePercent);
+            item.HasSkill = this._randomizer.NextRandomBool(this._configuration.SkillDropChancePercent);
         }
     }
 
@@ -573,7 +566,7 @@ public class DefaultDropGenerator : IDropGenerator
 
         if (item is null && selectedGroup.ItemType == SpecialItemType.Money)
         {
-            droppedMoney = (uint)(gainedExperience + BaseMoneyDrop);
+            droppedMoney = (uint)(gainedExperience + Math.Max(0, this._configuration.BaseMoneyDrop));
         }
 
         return item;
@@ -674,6 +667,6 @@ public class DefaultDropGenerator : IDropGenerator
 
         var cache = isSocketItem ? this._droppableSocketItemsPerMonsterLevel : this._droppableItemsPerMonsterLevel;
         return cache[monsterLevel]
-            ??= DropRules.GetRandomItems(this._droppableItems, monsterLevel, isSocketItem);
+            ??= DropRules.GetRandomItems(this._droppableItems, monsterLevel, this._configuration.ItemDropLevelGap, isSocketItem);
     }
 }
