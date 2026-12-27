@@ -31,6 +31,7 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
     private const int LongPasswordSerialOffset = 43;
     private const int ShortPasswordSerialOffset = 33;
     private const int Login075SerialOffset = 31;
+    private const int MinimumLongPasswordLength = 42;
 
     /// <summary>
     /// The serial offsets of the login packets, from the longest layout to the shortest.
@@ -57,19 +58,16 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
             return;
         }
 
-        if (packet.Length < 42)
+        if (IsLogin075(packet.Length))
         {
-            if (packet.Length > 28 + 3)
-            {
-                LoginShortPassword message = packet;
-                await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
-            }
-            else
-            {
-                // we have some version like 0.75 which just uses three bytes as version identifier
-                Login075 message = packet;
-                await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
-            }
+            // we have some version like 0.75 which just uses three bytes as version identifier
+            Login075 message = packet;
+            await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
+        }
+        else if (IsLoginShortPassword(packet.Length))
+        {
+            LoginShortPassword message = packet;
+            await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
         }
         else
         {
@@ -77,6 +75,19 @@ public class LogInHandlerPlugIn : ISubPacketHandlerPlugIn
             await this.HandleLoginAsync(player, this.Decrypt(message.Username), this.Decrypt(message.Password), message.TickCount, ClientVersionResolver.Resolve(message.ClientVersion)).ConfigureAwait(false);
         }
     }
+
+    /// <summary>
+    /// Determines whether a login packet has the layout of <see cref="Login075"/>. It may end before or after its serial.
+    /// </summary>
+    private static bool IsLogin075(int length)
+        => length is <= Login075SerialOffset or (>= Login075SerialOffset + ClientSerialLength and < ShortPasswordSerialOffset + ClientSerialLength);
+
+    /// <summary>
+    /// Determines whether a login packet has the layout of <see cref="LoginShortPassword"/>. It may end before or after its serial.
+    /// </summary>
+    private static bool IsLoginShortPassword(int length)
+        => length is (> Login075SerialOffset and < MinimumLongPasswordLength)
+           || (length >= ShortPasswordSerialOffset + ClientSerialLength && length <= LoginShortPassword.Length);
 
     /// <summary>
     /// Gets the client serial of the login packet, or an empty span if the packet is too short to contain one.
