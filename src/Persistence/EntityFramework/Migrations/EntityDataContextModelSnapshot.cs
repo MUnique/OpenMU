@@ -1649,6 +1649,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<double>("ClassicPvpDamageMultiplier")
+                        .HasColumnType("double precision");
+
                     b.Property<int>("EntranceFee")
                         .HasColumnType("integer");
 
@@ -1835,6 +1838,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<Guid?>("DuelConfigurationId")
                         .HasColumnType("uuid");
 
+                    b.Property<double>("ExcellentDamageMultiplier")
+                        .HasColumnType("double precision");
+
                     b.Property<byte>("ExcellentDropLevelBonus")
                         .HasColumnType("smallint");
 
@@ -1906,8 +1912,17 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("MaximumVaultMoney")
                         .HasColumnType("integer");
 
+                    b.Property<int>("MinimumDamageLevelDivisor")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("MinimumHitChance")
+                        .HasColumnType("double precision");
+
                     b.Property<byte>("MinimumMonsterLevelForMasterExperience")
                         .HasColumnType("smallint");
+
+                    b.Property<double>("OverrateDamageMultiplier")
+                        .HasColumnType("double precision");
 
                     b.Property<bool>("PreventExperienceOverflow")
                         .HasColumnType("boolean");

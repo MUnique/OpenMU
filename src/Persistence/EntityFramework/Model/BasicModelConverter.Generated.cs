@@ -1190,6 +1190,7 @@ internal sealed class BasicModelConverter
         target.EntranceFee = source.EntranceFee;
         target.MinimumCharacterLevel = source.MinimumCharacterLevel;
         target.MaximumSpectatorsPerDuelRoom = source.MaximumSpectatorsPerDuelRoom;
+        target.ClassicPvpDamageMultiplier = source.ClassicPvpDamageMultiplier;
         target.Exit = (MUnique.OpenMU.DataModel.Configuration.ExitGate)this.ConvertObject(source.Exit)!;
         if (source.DuelAreas is { } duelAreasItems)
         {
@@ -1319,6 +1320,10 @@ internal sealed class BasicModelConverter
         target.DamagePerOneItemDurability = source.DamagePerOneItemDurability;
         target.DamagePerOnePetDurability = source.DamagePerOnePetDurability;
         target.HitsPerOneItemDurability = source.HitsPerOneItemDurability;
+        target.ExcellentDamageMultiplier = source.ExcellentDamageMultiplier;
+        target.OverrateDamageMultiplier = source.OverrateDamageMultiplier;
+        target.MinimumDamageLevelDivisor = source.MinimumDamageLevelDivisor;
+        target.MinimumHitChance = source.MinimumHitChance;
         target.DuelConfiguration = (MUnique.OpenMU.DataModel.Configuration.DuelConfiguration)this.ConvertObject(source.DuelConfiguration)!;
         if (source.JewelMixes is { } jewelMixesItems)
         {

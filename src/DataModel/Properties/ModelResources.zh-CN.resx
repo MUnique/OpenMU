@@ -6745,4 +6745,34 @@
   <data name="Skill_SummonedMonster_Description" xml:space="preserve">
     <value>此技能召唤的怪物。仅适用于类型为“SummonMonster”的技能。</value>
   </data>
+  <data name="GameConfiguration_ExcellentDamageMultiplier_Caption" xml:space="preserve">
+    <value>卓越伤害倍率</value>
+  </data>
+  <data name="GameConfiguration_ExcellentDamageMultiplier_Description" xml:space="preserve">
+    <value>卓越一击的伤害倍率。</value>
+  </data>
+  <data name="GameConfiguration_OverrateDamageMultiplier_Caption" xml:space="preserve">
+    <value>防御率压制伤害倍率</value>
+  </data>
+  <data name="GameConfiguration_OverrateDamageMultiplier_Description" xml:space="preserve">
+    <value>目标防御率高于攻击者攻击率时的伤害倍率。不适用于玩家之间的伤害。</value>
+  </data>
+  <data name="GameConfiguration_MinimumDamageLevelDivisor_Caption" xml:space="preserve">
+    <value>最低伤害等级除数</value>
+  </data>
+  <data name="GameConfiguration_MinimumDamageLevelDivisor_Description" xml:space="preserve">
+    <value>攻击者等级除以该值即为一次命中的最低伤害。为 0 时，最低伤害为 1。</value>
+  </data>
+  <data name="GameConfiguration_MinimumHitChance_Caption" xml:space="preserve">
+    <value>最低命中率</value>
+  </data>
+  <data name="GameConfiguration_MinimumHitChance_Description" xml:space="preserve">
+    <value>目标防御率不低于攻击者攻击率时的命中几率。0.03 表示 3%。</value>
+  </data>
+  <data name="DuelConfiguration_ClassicPvpDamageMultiplier_Caption" xml:space="preserve">
+    <value>无护盾时的伤害倍率</value>
+  </data>
+  <data name="DuelConfiguration_ClassicPvpDamageMultiplier_Description" xml:space="preserve">
+    <value>决斗中目标没有护盾时的伤害倍率。</value>
+  </data>
 </root>

@@ -6922,4 +6922,34 @@
   <data name="Skill_SummonedMonster_Description" xml:space="preserve">
     <value>The monster which is summoned by this skill. Only relevant for skills of the type "SummonMonster".</value>
   </data>
+  <data name="GameConfiguration_ExcellentDamageMultiplier_Caption" xml:space="preserve">
+    <value>Excellent Damage Multiplier</value>
+  </data>
+  <data name="GameConfiguration_ExcellentDamageMultiplier_Description" xml:space="preserve">
+    <value>The multiplier of the damage of excellent hits.</value>
+  </data>
+  <data name="GameConfiguration_OverrateDamageMultiplier_Caption" xml:space="preserve">
+    <value>Overrate Damage Multiplier</value>
+  </data>
+  <data name="GameConfiguration_OverrateDamageMultiplier_Description" xml:space="preserve">
+    <value>The multiplier of the damage, when the defense rate of the target is higher than the attack rate of the attacker. It is not applied to the damage between players.</value>
+  </data>
+  <data name="GameConfiguration_MinimumDamageLevelDivisor_Caption" xml:space="preserve">
+    <value>Minimum Damage Level Divisor</value>
+  </data>
+  <data name="GameConfiguration_MinimumDamageLevelDivisor_Description" xml:space="preserve">
+    <value>The level of the attacker divided by this value is the minimum damage of a hit. If it is 0, the minimum damage is 1.</value>
+  </data>
+  <data name="GameConfiguration_MinimumHitChance_Caption" xml:space="preserve">
+    <value>Minimum Hit Chance</value>
+  </data>
+  <data name="GameConfiguration_MinimumHitChance_Description" xml:space="preserve">
+    <value>The chance to hit a target whose defense rate is not lower than the attack rate of the attacker. 0.03 means 3 %.</value>
+  </data>
+  <data name="DuelConfiguration_ClassicPvpDamageMultiplier_Caption" xml:space="preserve">
+    <value>Damage Multiplier Without Shield</value>
+  </data>
+  <data name="DuelConfiguration_ClassicPvpDamageMultiplier_Description" xml:space="preserve">
+    <value>The multiplier of the damage in a duel, when the target has no shield.</value>
+  </data>
 </root>
