@@ -2975,5 +2975,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized SetSummonedMonstersPlugIn_Description text.</summary>
         public static string SetSummonedMonstersPlugIn_Description => ResourceManager.GetString("SetSummonedMonstersPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized SetBleedingDamagePlugIn_Name text.</summary>
+        public static string SetBleedingDamagePlugIn_Name => ResourceManager.GetString("SetBleedingDamagePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized SetBleedingDamagePlugIn_Description text.</summary>
+        public static string SetBleedingDamagePlugIn_Description => ResourceManager.GetString("SetBleedingDamagePlugIn_Description", resourceCulture)!;
     }
 }

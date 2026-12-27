@@ -13,7 +13,7 @@ using MUnique.OpenMU.PlugIns;
 /// Handles talking to the Werewolf Quarrel in Crywolf, which lets players enter the Barracks of Balgass.
 /// </summary>
 /// <remarks>
-/// The entrance itself is handled by the <see cref="EnterBarracksOfBalgassAction"/>, which requires that this NPC is still opened.
+/// The entrance itself is handled by the <see cref="EnterQuestMapAction"/>, which requires that this NPC is still opened.
 /// </remarks>
 [Guid("36A98BB8-3120-4742-BC2E-6FB17001EA67")]
 [PlugIn]

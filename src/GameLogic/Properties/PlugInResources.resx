@@ -2711,6 +2711,63 @@
   <data name="RequiemSkillConfiguration_StunDuration_Name" xml:space="preserve">
     <value>Stun duration</value>
   </data>
+  <data name="KalimaGateConfiguration_Levels_Name" xml:space="preserve">
+    <value>Levels</value>
+  </data>
+  <data name="KalimaGateConfiguration_GateDuration_Name" xml:space="preserve">
+    <value>Duration of the gate</value>
+  </data>
+  <data name="KalimaLevelConfiguration_MapNumber_Name" xml:space="preserve">
+    <value>Map number</value>
+  </data>
+  <data name="KalimaLevelConfiguration_GateNpcNumber_Name" xml:space="preserve">
+    <value>Number of the gate NPC</value>
+  </data>
+  <data name="QuestMapEntranceConfiguration_Entrances_Name" xml:space="preserve">
+    <value>Entrances</value>
+  </data>
+  <data name="QuestMapEntrance_NpcNumber_Name" xml:space="preserve">
+    <value>NPC number</value>
+  </data>
+  <data name="QuestMapEntrance_MapNumber_Name" xml:space="preserve">
+    <value>Map number</value>
+  </data>
+  <data name="QuestMapEntrance_Price_Name" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="QuestMapEntrance_QuestGroup_Name" xml:space="preserve">
+    <value>Quest group</value>
+  </data>
+  <data name="QuestMapEntrance_QuestNumbers_Name" xml:space="preserve">
+    <value>Quest numbers</value>
+  </data>
+  <data name="QuestMapEntrance_PartyRange_Name" xml:space="preserve">
+    <value>Party range</value>
+  </data>
+  <data name="MarketPlaceConfiguration_MarketMapNumber_Name" xml:space="preserve">
+    <value>Map number of the market</value>
+  </data>
+  <data name="MarketPlaceConfiguration_ReturnMapNumber_Name" xml:space="preserve">
+    <value>Map number of the way back</value>
+  </data>
+  <data name="KalimaGateFeaturePlugIn_Name" xml:space="preserve">
+    <value>Kalima Gates</value>
+  </data>
+  <data name="KalimaGateFeaturePlugIn_Description" xml:space="preserve">
+    <value>Configuration of the maps of Kalima and the gates to them, which are opened by lost maps, tickets and killed Illusions of Kundun.</value>
+  </data>
+  <data name="QuestMapEntranceFeaturePlugIn_Name" xml:space="preserve">
+    <value>Quest Map Entrances</value>
+  </data>
+  <data name="QuestMapEntranceFeaturePlugIn_Description" xml:space="preserve">
+    <value>Configuration of the NPCs who let players with a specific quest enter a map, e.g. the Barracks of Balgass.</value>
+  </data>
+  <data name="MarketPlaceFeaturePlugIn_Name" xml:space="preserve">
+    <value>Market Place Warp</value>
+  </data>
+  <data name="MarketPlaceFeaturePlugIn_Description" xml:space="preserve">
+    <value>Configuration of the warp to the Loren Market and back.</value>
+  </data>
   <data name="NovaSkillConfiguration_StageDamages_Name" xml:space="preserve">
     <value>Damage per stage</value>
   </data>

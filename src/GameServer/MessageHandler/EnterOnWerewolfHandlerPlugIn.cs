@@ -25,7 +25,7 @@ internal class EnterOnWerewolfHandlerPlugIn : ISubPacketHandlerPlugIn
     /// <summary>
     /// The enter action.
     /// </summary>
-    private readonly EnterBarracksOfBalgassAction _enterAction = new();
+    private readonly EnterQuestMapAction _enterAction = new();
 
     /// <inheritdoc/>
     public bool IsEncryptionExpected => false;

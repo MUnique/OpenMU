@@ -22,8 +22,6 @@ using MUnique.OpenMU.Pathfinding;
 /// </summary>
 public static class AttackableExtensions
 {
-    private const short ExplosionMagicEffectNumber = 75;   // 0x4B
-
     private static readonly IDictionary<AttributeDefinition, AttributeDefinition> ReductionModifiers =
         new Dictionary<AttributeDefinition, AttributeDefinition>
         {
@@ -301,10 +299,9 @@ public static class AttackableExtensions
             dmg += (int)attacker.Attributes[Stats.FinalDamageIncreasePvp];
             dmg += GetMasterSkillTreeMasteryPvpDamageBonus(attacker);
 
-            if (attackerPlayer!.CurrentMiniGame?.Definition.Type == MiniGameType.ChaosCastle)
+            if (attackerPlayer!.CurrentMiniGame is { } miniGame)
             {
-                // In Chaos Castle PvP damage is halved (except for raven)
-                dmg /= 2;
+                dmg = (int)(dmg * miniGame.PvpDamageFactor);
             }
         }
 
@@ -323,10 +320,9 @@ public static class AttackableExtensions
                 attributes |= DamageAttributes.Double;
             }
 
-            if (isClassicPvp && attackerPlayer!.CurrentMiniGame?.Definition.Type == MiniGameType.ChaosCastle)
+            if (isClassicPvp && attackerPlayer!.CurrentMiniGame is { } miniGame)
             {
-                // Further halve damage in Chaos Castle for classic PvP
-                dmg /= 2;
+                dmg = (int)(dmg * miniGame.ClassicPvpDamageFactor);
             }
         }
 
@@ -1184,9 +1180,10 @@ public static class AttackableExtensions
                 return;
             }
 
-            var multiplier = magicEffectDefinition.Number == ExplosionMagicEffectNumber ? attacker.Attributes[Stats.BleedingDamageMultiplier] : 0.6f;
-            var damage = hit.TotalDamage * multiplier;
-            magicEffect = new BleedingMagicEffect(powerUps[0].Boost, magicEffectDefinition, durationSpan, attacker, target, damage);
+            // The value of the power up is the share of the damage of the hit, which is applied every second.
+            var bleeding = powerUps.First(p => p.Target == Stats.IsBleeding).Boost;
+            var damage = hit.TotalDamage * bleeding.Value;
+            magicEffect = new BleedingMagicEffect(bleeding, magicEffectDefinition, durationSpan, attacker, target, damage);
         }
         else if (magicEffectDefinition.PowerUpDefinitions.Any(e => e.TargetAttribute == Stats.IsStunned))
         {

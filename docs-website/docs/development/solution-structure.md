@@ -94,10 +94,12 @@ dotnet test tests/MUnique.OpenMU.Persistence.Initialization.Tests
 The CI runs them with every push.
 
 `MUnique.OpenMU.Server.Tests` starts the whole server like `-demo` does, on free
-ports of the local machine, and plays with scripted clients over the network: they
-log in, create characters, walk and chat. It needs no database and no game client.
-Use it for things which only show up when all parts work together. If a test fails,
-the log of the server is in the `logs` folder next to the test assembly.
+ports of the local machine, and plays with scripted clients over the network:
+they log in, create characters, walk, chat and trade. It needs no game client.
+The same tests run a second time with a PostgreSQL database, if there is a test
+server (see above). Use it for things which only show up when all parts work
+together. If a test fails, the log of the server is in the `logs` folder next to
+the test assembly.
 
 See also
 [Packet structure tests](https://github.com/MUnique/OpenMU/blob/master/docs/PacketStructureTests.md).

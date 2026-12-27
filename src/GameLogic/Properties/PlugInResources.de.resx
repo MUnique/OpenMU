@@ -2382,6 +2382,63 @@
   <data name="RequiemSkillConfiguration_StunDuration_Name" xml:space="preserve">
     <value>Betäubungsdauer</value>
   </data>
+  <data name="KalimaGateConfiguration_Levels_Name" xml:space="preserve">
+    <value>Stufen</value>
+  </data>
+  <data name="KalimaGateConfiguration_GateDuration_Name" xml:space="preserve">
+    <value>Dauer des Tores</value>
+  </data>
+  <data name="KalimaLevelConfiguration_MapNumber_Name" xml:space="preserve">
+    <value>Kartennummer</value>
+  </data>
+  <data name="KalimaLevelConfiguration_GateNpcNumber_Name" xml:space="preserve">
+    <value>Nummer des Tor-NPCs</value>
+  </data>
+  <data name="QuestMapEntranceConfiguration_Entrances_Name" xml:space="preserve">
+    <value>Eingänge</value>
+  </data>
+  <data name="QuestMapEntrance_NpcNumber_Name" xml:space="preserve">
+    <value>NPC-Nummer</value>
+  </data>
+  <data name="QuestMapEntrance_MapNumber_Name" xml:space="preserve">
+    <value>Kartennummer</value>
+  </data>
+  <data name="QuestMapEntrance_Price_Name" xml:space="preserve">
+    <value>Preis</value>
+  </data>
+  <data name="QuestMapEntrance_QuestGroup_Name" xml:space="preserve">
+    <value>Quest-Gruppe</value>
+  </data>
+  <data name="QuestMapEntrance_QuestNumbers_Name" xml:space="preserve">
+    <value>Quest-Nummern</value>
+  </data>
+  <data name="QuestMapEntrance_PartyRange_Name" xml:space="preserve">
+    <value>Reichweite für Gruppenmitglieder</value>
+  </data>
+  <data name="MarketPlaceConfiguration_MarketMapNumber_Name" xml:space="preserve">
+    <value>Kartennummer des Marktes</value>
+  </data>
+  <data name="MarketPlaceConfiguration_ReturnMapNumber_Name" xml:space="preserve">
+    <value>Kartennummer des Rückwegs</value>
+  </data>
+  <data name="KalimaGateFeaturePlugIn_Name" xml:space="preserve">
+    <value>Kalima-Tore</value>
+  </data>
+  <data name="KalimaGateFeaturePlugIn_Description" xml:space="preserve">
+    <value>Konfiguration der Karten von Kalima und der Tore dorthin, die durch verlorene Karten, Tickets und getötete Illusionen von Kundun geöffnet werden.</value>
+  </data>
+  <data name="QuestMapEntranceFeaturePlugIn_Name" xml:space="preserve">
+    <value>Eingänge zu Quest-Karten</value>
+  </data>
+  <data name="QuestMapEntranceFeaturePlugIn_Description" xml:space="preserve">
+    <value>Konfiguration der NPCs, die Spieler mit einer bestimmten Quest eine Karte betreten lassen, z.B. die Kaserne von Balgass.</value>
+  </data>
+  <data name="MarketPlaceFeaturePlugIn_Name" xml:space="preserve">
+    <value>Warp zum Marktplatz</value>
+  </data>
+  <data name="MarketPlaceFeaturePlugIn_Description" xml:space="preserve">
+    <value>Konfiguration des Warps zum Loren-Markt und zurück.</value>
+  </data>
   <data name="NovaSkillConfiguration_StageDamages_Name" xml:space="preserve">
     <value>Schaden pro Stufe</value>
   </data>

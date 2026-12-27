@@ -129,9 +129,11 @@ public class LeaderboardsPageTests
         this._cancellationGate.Reset();
 
         cut.FindAll("select")[1].Change(nameof(Leaderboards.LeaderboardPeriod.Last30Days));
+        this.WaitForPendingLoads(cut, 1);
         cut.FindAll("select")[1].Change(nameof(Leaderboards.LeaderboardPeriod.Last7Days));
+        this.WaitForPendingLoads(cut, 2);
         cut.FindAll("select")[1].Change(nameof(Leaderboards.LeaderboardPeriod.AllTime));
-        Assert.That(this._pendingLoads, Has.Count.EqualTo(3));
+        this.WaitForPendingLoads(cut, 3);
         this._cancellationGate.Set();
 
         var previousLoads = new[] { this._pendingLoads.Dequeue(), this._pendingLoads.Dequeue() };

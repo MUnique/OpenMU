@@ -329,7 +329,7 @@ internal sealed class PlayerCombat
 
         if (commit.Split.ShieldBroke
             && commit.Split.HealthDamage > this._player.Attributes![Stats.MaximumHealth] * this._player.Attributes[Stats.OverShieldBurstDamageRatio]
-            && this._player.CurrentMiniGame?.Definition.Type != MiniGameType.ChaosCastle)
+            && this._player.CurrentMiniGame?.ShowShieldBurst is not false)
         {
             await this._player.ForEachWorldObserverAsync<IShowEffectPlugIn>(p => p.ShowEffectAsync(this._player, IShowEffectPlugIn.EffectType.ShieldBurst), true).ConfigureAwait(false);
         }

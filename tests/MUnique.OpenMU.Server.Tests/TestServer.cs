@@ -5,16 +5,21 @@
 namespace MUnique.OpenMU.Server.Tests;
 
 using System.Net.NetworkInformation;
+using Microsoft.Extensions.Logging.Abstractions;
+using MUnique.OpenMU.Persistence.EntityFramework;
+using MUnique.OpenMU.Persistence.Initialization;
+using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix;
 using MUnique.OpenMU.Startup;
 
 /// <summary>
-/// The complete all-in-one server, running in the process of the tests with in-memory data and without the admin panel.
+/// The complete all-in-one server, running in the process of the tests without the admin panel.
 /// It's started by the same code as the real one, so the tests cover the wiring of the servers as well.
 /// </summary>
 internal sealed class TestServer : IDisposable
 {
     private const int DefaultConnectServerPort = 44405;
     private const int MaximumStartAttempts = 20;
+    private const byte GameServerCount = 3;
 
     /// <summary>
     /// The default ports of the demo data: two connect servers, three game servers with two endpoints each, and the chat server.
@@ -35,25 +40,53 @@ internal sealed class TestServer : IDisposable
     public int ConnectServerPort { get; }
 
     /// <summary>
-    /// Starts the server on free ports of the loopback interface.
+    /// Starts the server with in-memory data, on free ports of the loopback interface.
     /// </summary>
     /// <returns>The started server.</returns>
-    public static async Task<TestServer> StartAsync()
+    public static Task<TestServer> StartWithDemoDataAsync()
     {
         var offset = FindFreePortOffset();
+        return StartAsync(offset, "-demo", $"-portOffset:{offset}");
+    }
+
+    /// <summary>
+    /// Creates the data of a new server in the current database, with free ports of the loopback interface.
+    /// </summary>
+    /// <returns>The offset of the ports, which is needed to start the server.</returns>
+    public static async Task<int> InitializeDatabaseAsync()
+    {
+        var offset = FindFreePortOffset();
+        var contextProvider = new PersistenceContextProvider(NullLoggerFactory.Instance, null);
+        await new DataInitialization(contextProvider, NullLoggerFactory.Instance).CreateInitialDataAsync(GameServerCount, true).ConfigureAwait(false);
+        using var context = contextProvider.CreateNewContext();
+        await ServerPortOffset.ApplyAsync(context, offset).ConfigureAwait(false);
+        return offset;
+    }
+
+    /// <summary>
+    /// Starts the server with the data of the current database.
+    /// </summary>
+    /// <param name="portOffset">The offset of the ports, see <see cref="InitializeDatabaseAsync"/>.</param>
+    /// <returns>The started server.</returns>
+    public static Task<TestServer> StartWithDatabaseAsync(int portOffset) => StartAsync(portOffset);
+
+    /// <inheritdoc />
+    public void Dispose() => this._program.Dispose();
+
+    private static async Task<TestServer> StartAsync(int portOffset, params string[] args)
+    {
         var program = new Program();
         try
         {
             await program.InitializeAsync(
             [
-                "-demo",
                 "-autostart",
                 "-adminpanel:disabled",
                 "-resolveIP:loopback",
-                $"-portOffset:{offset}",
                 "--urls=http://127.0.0.1:0",
+                .. args,
             ]).ConfigureAwait(false);
-            return new TestServer(program, offset);
+            return new TestServer(program, portOffset);
         }
         catch
         {
@@ -61,9 +94,6 @@ internal sealed class TestServer : IDisposable
             throw;
         }
     }
-
-    /// <inheritdoc />
-    public void Dispose() => this._program.Dispose();
 
     /// <summary>
     /// Finds an offset with which all ports are free. It moves them below the range which operating systems use for
