@@ -409,12 +409,12 @@ public class MapInitializer : IMapInitializer
 
         try
         {
-            if (NpcIntelligenceFactory.Create(monsterDefinition.IntelligenceTypeName, createdMap) is { } intelligence)
+            if (NpcIntelligenceFactory.Create(monsterDefinition.IntelligenceTypeName, createdMap, this._logger) is { } intelligence)
             {
                 return intelligence;
             }
 
-            // Not an intelligence of this assembly, e.g. an assembly qualified type name of another assembly.
+            // Not an intelligence of a known factory, e.g. an assembly qualified type name.
             var type = Type.GetType(monsterDefinition.IntelligenceTypeName);
             if (type is null)
             {
