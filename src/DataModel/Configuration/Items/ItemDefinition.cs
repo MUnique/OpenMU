@@ -67,6 +67,11 @@ public partial class ItemDefinition
     /// <summary>
     /// Gets or sets a value indicating whether this item needs both hands, so that the other hand can only hold ammunition.
     /// </summary>
+    /// <remarks>
+    /// This only decides which items can be equipped together, so it applies to bows, crossbows and staffs, too.
+    /// It's independent of the attribute <c>Stats.IsTwoHandedWeaponEquipped</c>, which unlocks the damage increase
+    /// of two-handed weapons and is only added to physical melee weapons.
+    /// </remarks>
     public bool IsTwoHanded { get; set; }
 
     /// <summary>
