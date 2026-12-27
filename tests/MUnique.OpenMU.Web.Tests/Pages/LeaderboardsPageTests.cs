@@ -91,14 +91,15 @@ public class LeaderboardsPageTests
     public void LateResultOfPreviousSelectionDoesNotOverwriteCurrentOne()
     {
         var cut = this._context.Render<Leaderboards>();
-        this.CompleteNextLoad("Initial");
+        this.CompleteNextLoad(cut, "Initial");
         cut.WaitForState(() => cut.Markup.Contains("Initial", StringComparison.Ordinal));
 
         cut.FindAll("select")[1].Change(nameof(Leaderboards.LeaderboardPeriod.Last30Days));
+        this.WaitForPendingLoads(cut, 1);
         cut.FindAll("select")[1].Change(nameof(Leaderboards.LeaderboardPeriod.Last7Days));
-        Assert.That(this._pendingLoads, Has.Count.EqualTo(2));
+        this.WaitForPendingLoads(cut, 2);
         var previousLoad = this._pendingLoads.Dequeue();
-        this.CompleteNextLoad("Current");
+        this.CompleteNextLoad(cut, "Current");
         cut.WaitForState(() => cut.Markup.Contains("Current", StringComparison.Ordinal));
 
         previousLoad.SetResult([new MiniGameRankingSummary(Guid.NewGuid(), "Previous", null, 10, 10, 1)]);
@@ -116,12 +117,12 @@ public class LeaderboardsPageTests
     public void LevelCanBeSelected()
     {
         var cut = this._context.Render<Leaderboards>();
-        this.CompleteNextLoad("AllLevels");
+        this.CompleteNextLoad(cut, "AllLevels");
         cut.WaitForState(() => cut.Markup.Contains("AllLevels", StringComparison.Ordinal));
         Assert.That(cut.FindAll("select")[0].QuerySelectorAll("option").Select(option => option.TextContent), Is.EqualTo(new[] { "All levels", "Level 4" }));
 
         cut.FindAll("select")[0].Change("4");
-        this.CompleteNextLoad("OneLevel");
+        this.CompleteNextLoad(cut, "OneLevel");
         cut.WaitForState(() => cut.Markup.Contains("OneLevel", StringComparison.Ordinal));
         Assert.That(cut.Instance.Entries, Has.Count.EqualTo(1));
     }
@@ -135,15 +136,24 @@ public class LeaderboardsPageTests
         CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-CN");
 
         var cut = this._context.Render<Leaderboards>();
-        this.CompleteNextLoad("Player");
+        this.CompleteNextLoad(cut, "Player");
         cut.WaitForState(() => cut.Markup.Contains("Player", StringComparison.Ordinal));
 
         Assert.That(cut.Find(".nav-tabs .nav-link").TextContent.Trim(), Is.EqualTo("血色城堡"));
     }
 
-    private void CompleteNextLoad(string characterName)
+    /// <summary>
+    /// Waits until the page requested the leaderboards. A change of a selection is only queued, when the page
+    /// is still busy with rendering the previous result, even if that is already visible in the markup.
+    /// </summary>
+    private void WaitForPendingLoads(IRenderedComponent<Leaderboards> cut, int count)
     {
-        Assert.That(this._pendingLoads, Is.Not.Empty);
+        cut.WaitForAssertion(() => Assert.That(this._pendingLoads, Has.Count.EqualTo(count)));
+    }
+
+    private void CompleteNextLoad(IRenderedComponent<Leaderboards> cut, string characterName)
+    {
+        cut.WaitForAssertion(() => Assert.That(this._pendingLoads, Is.Not.Empty));
         this._pendingLoads.Dequeue().SetResult([new MiniGameRankingSummary(Guid.NewGuid(), characterName, null, 100, 50, 2)]);
     }
 }
