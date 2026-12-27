@@ -108,6 +108,8 @@ internal class SkillsInitializer : SkillsInitializerBase
         {
             this.CreateSoldier();
         }
+
+        SummonedMonsters.Apply(this.GameConfiguration);
     }
 
     private void FixMagicEffectNumbers()

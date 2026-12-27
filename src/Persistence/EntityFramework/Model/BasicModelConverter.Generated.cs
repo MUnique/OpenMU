@@ -3306,6 +3306,7 @@ internal sealed class BasicModelConverter
         target.ElementalModifierTarget = (MUnique.OpenMU.AttributeSystem.AttributeDefinition)this.ConvertObject(source.ElementalModifierTarget)!;
         target.SkipElementalModifier = source.SkipElementalModifier;
         target.MagicEffectDef = (MUnique.OpenMU.DataModel.Configuration.MagicEffectDefinition)this.ConvertObject(source.MagicEffectDef)!;
+        target.SummonedMonster = (MUnique.OpenMU.DataModel.Configuration.MonsterDefinition)this.ConvertObject(source.SummonedMonster)!;
         if (source.QualifiedCharacters is { } qualifiedCharactersItems)
         {
             foreach (var item in qualifiedCharactersItems)

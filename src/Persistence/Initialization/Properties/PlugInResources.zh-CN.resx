@@ -564,4 +564,10 @@
   <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
     <value>更新狂战士技能及其大师技能的元素修正和移动设置。</value>
   </data>
+  <data name="SetSummonedMonstersPlugIn_Name" xml:space="preserve">
+    <value>设置召唤技能的怪物</value>
+  </data>
+  <data name="SetSummonedMonstersPlugIn_Description" xml:space="preserve">
+    <value>此更新设置精灵召唤技能所召唤的怪物。此前它们写在服务器代码中。没有此更新，这些技能不会召唤任何怪物。已配置的怪物会保留。</value>
+  </data>
 </root>

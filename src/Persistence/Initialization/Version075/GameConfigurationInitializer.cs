@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Version075;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.Persistence.Initialization.Items;
+using MUnique.OpenMU.Persistence.Initialization.Skills;
 using MUnique.OpenMU.Persistence.Initialization.Version075.Items;
 
 /// <summary>
@@ -56,6 +57,7 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
 
         new GameMapsInitializer(this.Context, this.GameConfiguration).Initialize();
         this.AssignCharacterClassHomeMaps();
+        SummonedMonsters.Apply(this.GameConfiguration);
         new ChaosMixes(this.Context, this.GameConfiguration).Initialize(); // todo
         new Gates(this.Context, this.GameConfiguration).Initialize();
         new ItemPriceDefinitions(this.Context, this.GameConfiguration).Initialize();
