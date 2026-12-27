@@ -273,13 +273,13 @@ public static class AttackableExtensions
 
             dmg = (int)(dmg * multiplier * damageFactor);
         }
-        else if (attacker.Attributes[Stats.AttackDamageIncreaseWithoutSkill] is > 0 and var increase)
-        {
-            dmg = (int)(dmg * increase);
-        }
         else
         {
-            // Nothing to do
+            float increaseWithoutSkill = attacker.Attributes[Stats.AttackDamageIncreaseWithoutSkill];
+            if (increaseWithoutSkill > 0)
+            {
+                dmg = (int)(dmg * increaseWithoutSkill);
+            }
         }
 
         float manaToll = 0;
