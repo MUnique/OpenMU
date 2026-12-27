@@ -95,6 +95,32 @@ public class MapEntranceConfigurationTest
     }
 
     /// <summary>
+    /// Tests that a gate opens and closes again, even if its configured duration is not valid.
+    /// </summary>
+    /// <param name="milliseconds">The configured duration in milliseconds.</param>
+    [TestCase(-5000)]
+    [TestCase(-1)]
+    [TestCase(0)]
+    public async Task GateWithInvalidDurationOpensAndClosesAsync(int milliseconds)
+    {
+        var configuration = new KalimaGateConfiguration
+        {
+            Levels = [new KalimaLevelConfiguration { MapNumber = MapNumber, GateNpcNumber = NpcNumber }],
+            GateDuration = TimeSpan.FromMilliseconds(milliseconds),
+        };
+        var player = await CreatePlayerAsync(CreatePlugInConfiguration<KalimaGateFeaturePlugIn>(configuration)).ConfigureAwait(false);
+        player.GameContext.Configuration.Monsters.Add(new BasicModel.MonsterDefinition { Number = NpcNumber, ObjectKind = NpcObjectKind.Gate });
+        var map = player.CurrentMap!;
+        var gatePosition = new Point((byte)(player.Position.X + 10), player.Position.Y);
+
+        var isOpened = await KalimaGate.TryOpenAsync(player, 1, gatePosition).ConfigureAwait(false);
+
+        Assert.That(isOpened, Is.True);
+        Assert.That(map.GetNpcsInRange(gatePosition, 2).OfType<GateNpc>().Count(), Is.EqualTo(1));
+        Assert.That(() => map.GetNpcsInRange(gatePosition, 2).OfType<GateNpc>().Count(), Is.Zero.After(10_000, 50));
+    }
+
+    /// <summary>
     /// Tests that the market NPC warps to the configured map, and back.
     /// </summary>
     [Test]

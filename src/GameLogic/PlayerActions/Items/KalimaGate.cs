@@ -1,4 +1,4 @@
-﻿// <copyright file="KalimaGate.cs" company="MUnique">
+// <copyright file="KalimaGate.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -13,6 +13,16 @@ using MonsterSpawnArea = MUnique.OpenMU.Persistence.BasicModel.MonsterSpawnArea;
 /// </summary>
 internal static class KalimaGate
 {
+    /// <summary>
+    /// The minimum duration of a gate. It checks every second if players can be warped, so a lower one makes no sense.
+    /// </summary>
+    private static readonly TimeSpan MinimumGateDuration = TimeSpan.FromSeconds(2);
+
+    /// <summary>
+    /// The maximum duration of a gate. A higher configured value is most likely a mistake.
+    /// </summary>
+    private static readonly TimeSpan MaximumGateDuration = TimeSpan.FromDays(1);
+
     /// <summary>
     /// Gets the highest level of Kalima.
     /// </summary>
@@ -96,7 +106,9 @@ internal static class KalimaGate
             return false;
         }
 
-        var gate = new GateNpc(spawnArea, gateNpcDef, currentMap, player, targetGate, configuration.GateDuration, warpDelay);
+        // It's limited to a valid range, so that a wrong value neither prevents the gate from opening, nor from closing.
+        var gateDuration = TimeSpan.FromTicks(Math.Clamp(configuration.GateDuration.Ticks, MinimumGateDuration.Ticks, MaximumGateDuration.Ticks));
+        var gate = new GateNpc(spawnArea, gateNpcDef, currentMap, player, targetGate, gateDuration, warpDelay);
         gate.Initialize();
         await currentMap.AddAsync(gate).ConfigureAwait(false);
         return true;
