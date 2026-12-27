@@ -2970,6 +2970,12 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         /// <summary>Gets the localized MoveInitialItemsToConfigurationPlugIn_Description text.</summary>
         public static string MoveInitialItemsToConfigurationPlugIn_Description => ResourceManager.GetString("MoveInitialItemsToConfigurationPlugIn_Description", resourceCulture)!;
 
+        /// <summary>Gets the localized SetSummonedMonstersPlugIn_Name text.</summary>
+        public static string SetSummonedMonstersPlugIn_Name => ResourceManager.GetString("SetSummonedMonstersPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized SetSummonedMonstersPlugIn_Description text.</summary>
+        public static string SetSummonedMonstersPlugIn_Description => ResourceManager.GetString("SetSummonedMonstersPlugIn_Description", resourceCulture)!;
+
         /// <summary>Gets the localized SetBleedingDamagePlugIn_Name text.</summary>
         public static string SetBleedingDamagePlugIn_Name => ResourceManager.GetString("SetBleedingDamagePlugIn_Name", resourceCulture)!;
 

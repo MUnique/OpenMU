@@ -533,6 +533,12 @@
   <data name="MoveInitialItemsToConfigurationPlugIn_Description" xml:space="preserve">
     <value>This update moves the initial items of new characters, like the small axe of the dark knight, into the configuration of the initial items plug-in, where they can be edited. The plug-ins which added one fixed item each are removed; the items of deactivated ones are not added. Items which are already configured are kept.</value>
   </data>
+  <data name="SetSummonedMonstersPlugIn_Name" xml:space="preserve">
+    <value>Set the monsters of the summon skills</value>
+  </data>
+  <data name="SetSummonedMonstersPlugIn_Description" xml:space="preserve">
+    <value>This update sets the monsters which are summoned by the summon skills of the elf. Before, they were part of the server code. Without this update, these skills summon nothing. Already configured monsters are kept.</value>
+  </data>
   <data name="SetBleedingDamagePlugIn_Name" xml:space="preserve">
     <value>Set the damage of the bleeding effects</value>
   </data>

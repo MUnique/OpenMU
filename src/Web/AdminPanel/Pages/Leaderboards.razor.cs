@@ -98,6 +98,15 @@ public sealed partial class Leaderboards : ComponentBase, IDisposable
         };
     }
 
+    private static async Task CancelAndDisposeAsync(CancellationTokenSource? cancellation)
+    {
+        if (cancellation is not null)
+        {
+            await cancellation.CancelAsync().ConfigureAwait(false);
+            cancellation.Dispose();
+        }
+    }
+
     private async Task SelectTypeAsync(MiniGameType miniGameType)
     {
         if (this._selectedType != miniGameType)
@@ -131,14 +140,12 @@ public sealed partial class Leaderboards : ComponentBase, IDisposable
     {
         // A newer selection cancels the load of the previous one, so that a slow
         // previous load can't overwrite the leaderboard of the current selection.
-        if (this._loadCancellation is { } previousCancellation)
-        {
-            await previousCancellation.CancelAsync().ConfigureAwait(true);
-            previousCancellation.Dispose();
-        }
-
+        // The new load has to be registered before anything is awaited. Otherwise, several quick changes
+        // would all cancel the same load, and not the loads of each other.
+        var previousCancellation = this._loadCancellation;
         var cancellation = new CancellationTokenSource();
         this._loadCancellation = cancellation;
+        var cancelPreviousTask = CancelAndDisposeAsync(previousCancellation);
         var miniGameType = this._selectedType;
         var level = this._level;
         var period = this._period;
@@ -173,6 +180,8 @@ public sealed partial class Leaderboards : ComponentBase, IDisposable
             {
                 this.IsLoading = false;
             }
+
+            await cancelPreviousTask.ConfigureAwait(true);
         }
     }
 }

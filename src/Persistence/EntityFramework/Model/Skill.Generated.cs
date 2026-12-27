@@ -113,6 +113,32 @@ internal partial class Skill : MUnique.OpenMU.DataModel.Configuration.Skill, IId
     }
 
     /// <summary>
+    /// Gets or sets the identifier of <see cref="SummonedMonster"/>.
+    /// </summary>
+    public Guid? SummonedMonsterId { get; set; }
+
+    /// <summary>
+    /// Gets the raw object of <see cref="SummonedMonster" />.
+    /// </summary>
+    [ForeignKey(nameof(SummonedMonsterId))]
+    public MonsterDefinition RawSummonedMonster
+    {
+        get => base.SummonedMonster as MonsterDefinition;
+        set => base.SummonedMonster = value;
+    }
+
+    /// <inheritdoc/>
+    [NotMapped]
+    public override MUnique.OpenMU.DataModel.Configuration.MonsterDefinition SummonedMonster
+    {
+        get => base.SummonedMonster;set
+        {
+            base.SummonedMonster = value;
+            this.SummonedMonsterId = this.RawSummonedMonster?.Id;
+        }
+    }
+
+    /// <summary>
     /// Gets or sets the identifier of <see cref="MasterDefinition"/>.
     /// </summary>
     public Guid? MasterDefinitionId { get; set; }
