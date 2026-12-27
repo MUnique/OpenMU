@@ -2227,4 +2227,64 @@
   <data name="MarketPlaceFeaturePlugIn_Description" xml:space="preserve">
     <value>配置往返罗兰市场的传送。</value>
   </data>
+  <data name="WeaponDurabilityConfiguration_PhysicalWeaponDefenseFactor_Name" xml:space="preserve">
+    <value>物理武器：目标防御系数</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_PhysicalWeaponDamageFactor_Name" xml:space="preserve">
+    <value>物理武器：武器伤害系数</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_RangedWeaponHitsFactor_Name" xml:space="preserve">
+    <value>弓和弩：每点耐久的命中次数系数</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponDefenseFactor_Name" xml:space="preserve">
+    <value>魔法武器：目标防御系数</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponDamageFactor_Name" xml:space="preserve">
+    <value>魔法武器：武器伤害系数</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponHitsFactor_Name" xml:space="preserve">
+    <value>魔法武器：每点耐久的命中次数系数</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ShieldDefenseFactor_Name" xml:space="preserve">
+    <value>盾牌：防御系数</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ArmorDefenseFactor_Name" xml:space="preserve">
+    <value>防具：防御系数</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ArmorDefenseFactorsOfClasses_Name" xml:space="preserve">
+    <value>防具：特定职业的系数</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_FenrirDurabilityLossPercent_Name" xml:space="preserve">
+    <value>被炎狼兽技能命中时的耐久损失（百分比）</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ClassFactor_CharacterClassNumber_Name" xml:space="preserve">
+    <value>角色职业编号</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ClassFactor_Factor_Name" xml:space="preserve">
+    <value>系数</value>
+  </data>
+  <data name="PetDurabilityConfiguration_Pets_Name" xml:space="preserve">
+    <value>宠物磨损</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ItemGroup_Name" xml:space="preserve">
+    <value>物品组</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ItemNumber_Name" xml:space="preserve">
+    <value>物品编号</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_DamageFactor_Name" xml:space="preserve">
+    <value>伤害系数</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_BaseWear_Name" xml:space="preserve">
+    <value>与伤害无关的磨损</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_Divisor_Name" xml:space="preserve">
+    <value>除数</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ArcherDivisor_Name" xml:space="preserve">
+    <value>弓箭手的除数</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name" xml:space="preserve">
+    <value>忽略宠物耐久提升</value>
+  </data>
 </root>

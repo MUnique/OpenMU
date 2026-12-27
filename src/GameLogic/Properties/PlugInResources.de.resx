@@ -2439,4 +2439,64 @@
   <data name="MarketPlaceFeaturePlugIn_Description" xml:space="preserve">
     <value>Konfiguration des Warps zum Loren-Markt und zurück.</value>
   </data>
+  <data name="WeaponDurabilityConfiguration_PhysicalWeaponDefenseFactor_Name" xml:space="preserve">
+    <value>Physische Waffe: Faktor der Verteidigung des Ziels</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_PhysicalWeaponDamageFactor_Name" xml:space="preserve">
+    <value>Physische Waffe: Faktor ihres Schadens</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_RangedWeaponHitsFactor_Name" xml:space="preserve">
+    <value>Bögen und Armbrüste: Faktor der Treffer pro Haltbarkeit</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponDefenseFactor_Name" xml:space="preserve">
+    <value>Magische Waffe: Faktor der Verteidigung des Ziels</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponDamageFactor_Name" xml:space="preserve">
+    <value>Magische Waffe: Faktor ihres Schadens</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponHitsFactor_Name" xml:space="preserve">
+    <value>Magische Waffe: Faktor der Treffer pro Haltbarkeit</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ShieldDefenseFactor_Name" xml:space="preserve">
+    <value>Schild: Faktor seiner Verteidigung</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ArmorDefenseFactor_Name" xml:space="preserve">
+    <value>Rüstung: Faktor ihrer Verteidigung</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ArmorDefenseFactorsOfClasses_Name" xml:space="preserve">
+    <value>Rüstung: Faktoren bestimmter Charakterklassen</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_FenrirDurabilityLossPercent_Name" xml:space="preserve">
+    <value>Haltbarkeitsverlust bei Treffern der Fenrir-Fähigkeit (Prozent)</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ClassFactor_CharacterClassNumber_Name" xml:space="preserve">
+    <value>Nummer der Charakterklasse</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ClassFactor_Factor_Name" xml:space="preserve">
+    <value>Faktor</value>
+  </data>
+  <data name="PetDurabilityConfiguration_Pets_Name" xml:space="preserve">
+    <value>Verschleiß der Begleiter</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ItemGroup_Name" xml:space="preserve">
+    <value>Itemgruppe</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ItemNumber_Name" xml:space="preserve">
+    <value>Itemnummer</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_DamageFactor_Name" xml:space="preserve">
+    <value>Faktor des Schadens</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_BaseWear_Name" xml:space="preserve">
+    <value>Vom Schaden unabhängiger Verschleiß</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_Divisor_Name" xml:space="preserve">
+    <value>Divisor</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ArcherDivisor_Name" xml:space="preserve">
+    <value>Divisor für Bogenschützen</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name" xml:space="preserve">
+    <value>Ignoriert die Erhöhung der Haltbarkeit von Begleitern</value>
+  </data>
 </root>
