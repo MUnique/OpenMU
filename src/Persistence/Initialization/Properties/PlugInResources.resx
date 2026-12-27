@@ -539,4 +539,10 @@
   <data name="SetSummonedMonstersPlugIn_Description" xml:space="preserve">
     <value>This update sets the monsters which are summoned by the summon skills of the elf. Before, they were part of the server code. Without this update, these skills summon nothing. Already configured monsters are kept.</value>
   </data>
+  <data name="SetBleedingDamagePlugIn_Name" xml:space="preserve">
+    <value>Set the damage of the bleeding effects</value>
+  </data>
+  <data name="SetBleedingDamagePlugIn_Description" xml:space="preserve">
+    <value>This update sets the damage per second of the bleeding effects of the summoner skills Explosion and Requiem. Before, it was part of the server code. Without this update, these effects cause too much damage.</value>
+  </data>
 </root>

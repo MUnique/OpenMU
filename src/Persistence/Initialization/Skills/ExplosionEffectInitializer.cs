@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.Persistence.Initialization.Skills;
 
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Attributes;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic.Attributes;
@@ -43,6 +44,12 @@ public class ExplosionEffectInitializer : InitializerBase
         magicEffect.PowerUpDefinitions.Add(isBleedingPowerUpDefinition);
         isBleedingPowerUpDefinition.TargetAttribute = Stats.IsBleeding.GetPersistent(this.GameConfiguration);
         isBleedingPowerUpDefinition.Boost = this.Context.CreateNew<PowerUpDefinitionValue>();
-        isBleedingPowerUpDefinition.Boost.ConstantValue.Value = 1;
+
+        // The damage per second depends on the attribute of the caster, which is increased by a master skill.
+        var damageMultiplier = this.Context.CreateNew<AttributeRelationship>();
+        damageMultiplier.InputAttribute = Stats.BleedingDamageMultiplier.GetPersistent(this.GameConfiguration);
+        damageMultiplier.InputOperator = InputOperator.Multiply;
+        damageMultiplier.InputOperand = 1;
+        isBleedingPowerUpDefinition.Boost.RelatedValues.Add(damageMultiplier);
     }
 }
