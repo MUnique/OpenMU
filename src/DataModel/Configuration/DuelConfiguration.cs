@@ -15,7 +15,7 @@ public partial class DuelConfiguration
     /// <summary>
     /// The default value of <see cref="ClassicPvpDamageMultiplier"/>, which is also used without a duel configuration.
     /// </summary>
-    public const double DefaultClassicPvpDamageMultiplier = 0.6;
+    public static readonly double DefaultClassicPvpDamageMultiplier = 0.6;
 
     /// <summary>
     /// Gets or sets the variant of the duel, which defines where a duel takes place.
