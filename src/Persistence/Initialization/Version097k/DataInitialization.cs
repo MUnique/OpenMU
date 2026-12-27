@@ -36,7 +36,7 @@ public class DataInitialization : DataInitializationBase
     /// <summary>
     /// Gets the identifier, by which the initialization is selected.
     /// </summary>
-    public static string Id => "0.97k";
+    public static string Id => DataInitializationKeyResolver.Version097k;
 
     /// <inheritdoc />
     public override string Caption => "0.97k";

@@ -23,6 +23,11 @@ public static class DataInitializationKeyResolver
     public static string Version095d => "0.95d";
 
     /// <summary>
+    /// Gets the key of the 0.97k data initialization.
+    /// </summary>
+    public static string Version097k => "0.97k";
+
+    /// <summary>
     /// Gets the key of the Season 6 data initialization.
     /// </summary>
     public static string SeasonSix => "season6";
@@ -55,6 +60,7 @@ public static class DataInitializationKeyResolver
             (6, 3) => SeasonSix,
             (0, 75) => Version075,
             (0, 95) => Version095d,
+            (0, 97) => Version097k,
             _ => throw new InvalidOperationException($"Unknown client version: {clientDefinition}."),
         };
     }
