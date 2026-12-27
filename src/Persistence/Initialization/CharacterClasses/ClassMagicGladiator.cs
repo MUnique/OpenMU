@@ -38,6 +38,7 @@ internal partial class CharacterClassInitialization
         result.LevelRequirementByCreation = 220;
         result.NextGenerationClass = nextGenerationClass;
         result.LevelWarpRequirementReductionPercent = (int)Math.Ceiling(100.0 / 3);
+        result.FruitCalculation = FruitCalculationStrategy.MagicGladiator;
         result.StatAttributes.Add(this.CreateStatAttributeDefinition(Stats.Level, 1, false));
         result.StatAttributes.Add(this.CreateStatAttributeDefinition(Stats.PointsPerLevelUp, 7, false));
         result.StatAttributes.Add(this.CreateStatAttributeDefinition(Stats.BaseStrength, 26, true));
