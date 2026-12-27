@@ -18,6 +18,11 @@ public class GameMapTerrain
     private const int MapSize = 256;
 
     /// <summary>
+    /// The number of bytes in the terrain data, before the attributes of the tiles start.
+    /// </summary>
+    private const int TerrainDataHeaderSize = 3;
+
+    /// <summary>
     /// The terrain attribute bits which block line of sight. Only actual walls
     /// (<see cref="TerrainAttributeType.Blocked"/>) stop projectiles; holes
     /// (<c>NoGround</c>) and water can be shot across. Higher bits observed in
@@ -120,9 +125,8 @@ public class GameMapTerrain
 
     /// <summary>
     /// Gets the first walkable coordinate within the specified gate, if it has one. A gate without a
-    /// single walkable tile strands whoever is placed there, because a player is placed at a gate by
-    /// one random roll which is never retried - so callers use this to check a gate up front, or to
-    /// get out of one afterwards.
+    /// single walkable tile strands whoever is placed there - so callers use this to check a gate up
+    /// front, or to get out of one afterwards.
     /// </summary>
     /// <param name="gate">The gate to search. Its coordinates are bytes, so this grid can't be overrun.</param>
     /// <returns>The first walkable coordinate of the gate, or <c>null</c> if it has none.</returns>
@@ -352,8 +356,21 @@ public class GameMapTerrain
         Array.Clear(this.WalkMap);
         Array.Clear(this.SafezoneMap);
         Array.Clear(this.AIgrid);
-        this.ReadTerrainData(terrainData is { } ? terrainData.AsSpan(3) : DefaultTerrain);
+        this.ReadTerrainData(terrainData is { } ? terrainData.AsSpan(TerrainDataHeaderSize) : DefaultTerrain);
         this._spawnPoints = this.BuildSpawnPoints(out this._anyWalkableCoordinate);
+    }
+
+    /// <summary>
+    /// Determines whether a point is walkable according to the terrain data of a map definition,
+    /// without loading the whole terrain.
+    /// </summary>
+    /// <param name="terrainData">The terrain data, see <see cref="GameMapDefinition.TerrainData"/>.</param>
+    /// <param name="point">The point.</param>
+    /// <returns><c>true</c> when the point can be walked on; otherwise, <c>false</c>.</returns>
+    internal static bool IsWalkable(byte[] terrainData, Point point)
+    {
+        var index = TerrainDataHeaderSize + (point.Y * MapSize) + point.X;
+        return index < terrainData.Length && IsWalkableValue(terrainData[index]);
     }
 
     /// <summary>

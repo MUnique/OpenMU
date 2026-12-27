@@ -12,11 +12,14 @@ using MUnique.OpenMU.Pathfinding;
 public static class ExitGateExtensions
 {
     /// <summary>
-    /// Gets a random point at the exit gate.
+    /// Gets a random point at the exit gate, on which a player can stand.
     /// </summary>
     /// <param name="gate">The gate.</param>
-    /// <returns>The random point.</returns>
+    /// <returns>The random point. It's only blocked, if the gate has no walkable point at all.</returns>
     /// <remarks>
+    /// Some gates contain blocked points, e.g. the spawn gate of Lorencia. A player who is placed on one would be
+    /// warped again as soon as the client loaded the map, see <see cref="PlayerMapTransitions"/>.
+    /// The point is checked with the terrain of the map definition, because the map may not be running yet.
     /// This preserves the existing placement convention: differing upper bounds are exclusive, while
     /// equal lower and upper bounds describe one coordinate. Other gate operations, such as containment
     /// checks and terrain painting, treat the upper bounds as inclusive; this convention applies only
@@ -24,13 +27,21 @@ public static class ExitGateExtensions
     /// </remarks>
     public static Point GetRandomPoint(this ExitGate gate)
     {
-        var maxXExclusive = GetExclusiveUpperBound(gate.X1, gate.X2, nameof(gate.X2));
-        var maxYExclusive = GetExclusiveUpperBound(gate.Y1, gate.Y2, nameof(gate.Y2));
-        return new Point((byte)Rand.NextInt(gate.X1, maxXExclusive), (byte)Rand.NextInt(gate.Y1, maxYExclusive));
+        var points = gate.GetPossibleLandingPoints().ToList();
+        if (gate.Map?.TerrainData is { } terrainData)
+        {
+            var walkablePoints = points.Where(point => GameMapTerrain.IsWalkable(terrainData, point)).ToList();
+            if (walkablePoints.Count > 0)
+            {
+                points = walkablePoints;
+            }
+        }
+
+        return points[Rand.NextInt(0, points.Count)];
     }
 
     /// <summary>
-    /// Gets every coordinate which <see cref="GetRandomPoint"/> can select for the specified gate.
+    /// Gets every coordinate which <see cref="GetRandomPoint"/> considers for the specified gate, including the blocked ones.
     /// </summary>
     /// <param name="gate">The gate.</param>
     /// <returns>The possible landing points.</returns>

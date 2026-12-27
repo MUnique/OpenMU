@@ -19,6 +19,9 @@ internal static class SkillExtensions
     public static void Apply(this EntityTypeBuilder<Skill> builder)
     {
         builder.Property(p => p.Name).HasConversion(LocalizedStringConverter.Instance);
+
+        // Without this, it would be seen as the inverse navigation of the attack skill of a monster.
+        builder.HasOne(p => p.RawSummonedMonster).WithMany();
     }
 
     /// <summary>
