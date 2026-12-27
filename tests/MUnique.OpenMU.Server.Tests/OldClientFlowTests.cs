@@ -179,42 +179,53 @@ internal class OldClientFlowTests
     /// </summary>
     private async Task<Neighbors> EnterGameWithNeighborsAsync()
     {
-        var players = new List<Player>();
+        var clients = new List<TestClient>();
+        Neighbors? neighbors = null;
         try
         {
-            for (var i = 0; i < 10; i++)
+            var players = new List<Player>();
+            for (var i = 0; i < 10 && neighbors is null; i++)
             {
                 var account = $"test{i}";
                 var name = $"{account}Dk";
                 var client = await TestClient.LoginAgainAsync(this._server, account).ConfigureAwait(false);
+                clients.Add(client);
                 var player = new Player(account, name, client, await client.EnterGameAsync(name).ConfigureAwait(false));
-                var neighbor = players.Find(other => Math.Abs(other.State.X - player.State.X) <= NearDistance && Math.Abs(other.State.Y - player.State.Y) <= NearDistance);
-                players.Add(player);
-                if (neighbor is not null)
+                if (players.Find(other => IsNear(other.State, player.State)) is { } neighbor)
                 {
-                    return new Neighbors(neighbor, player, players);
+                    neighbors = new Neighbors(neighbor, player, clients);
                 }
+
+                players.Add(player);
+            }
+
+            return neighbors ?? throw new AssertionException("No characters are near to each other.");
+        }
+        finally
+        {
+            // Otherwise, the accounts would stay logged in, and the following tests would fail because of that.
+            if (neighbors is null)
+            {
+                await DisposeAllAsync(clients).ConfigureAwait(false);
             }
         }
-        catch
-        {
-            await new Neighbors(null!, null!, players).DisposeAsync().ConfigureAwait(false);
-            throw;
-        }
+    }
 
-        throw new AssertionException("No characters are near to each other.");
+    private static bool IsNear(TestCharacterState first, TestCharacterState second)
+        => Math.Abs(first.X - second.X) <= NearDistance && Math.Abs(first.Y - second.Y) <= NearDistance;
+
+    private static async ValueTask DisposeAllAsync(IEnumerable<TestClient> clients)
+    {
+        foreach (var client in clients)
+        {
+            await client.DisposeAsync().ConfigureAwait(false);
+        }
     }
 
     private sealed record Player(string Account, string Name, TestClient Client, TestCharacterState State);
 
-    private sealed record Neighbors(Player First, Player Second, IReadOnlyList<Player> All) : IAsyncDisposable
+    private sealed record Neighbors(Player First, Player Second, IReadOnlyList<TestClient> Clients) : IAsyncDisposable
     {
-        public async ValueTask DisposeAsync()
-        {
-            foreach (var player in this.All)
-            {
-                await player.Client.DisposeAsync().ConfigureAwait(false);
-            }
-        }
+        public ValueTask DisposeAsync() => DisposeAllAsync(this.Clients);
     }
 }
