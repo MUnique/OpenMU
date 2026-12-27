@@ -362,10 +362,9 @@ public class MiniGameContext : AsyncDisposable, IEventStateProvider
     /// <param name="player">The player which enters.</param>
     /// <returns>The spawn position, or <c>null</c> to keep the warp target.</returns>
     /// <remarks>
-    /// The warp picks a random tile of the entrance gate without looking at the terrain, and some gates contain
-    /// blocked tiles (e.g. the pillars in the entrance of the illusion temples). A player who lands on one would
-    /// be warped to the safezone, out of the game he just paid for, so he gets a random walkable tile of the
-    /// entrance gate instead.
+    /// The warp picks a tile of the entrance gate which is walkable in the terrain of the map definition, but the
+    /// game can block tiles of its own map. A player who lands on one would be warped to the safezone, out of the
+    /// game he just paid for, so he gets a random walkable tile of the entrance gate instead.
     /// </remarks>
     internal virtual Point? GetEntrySpawnPosition(Player player)
     {
