@@ -17,28 +17,32 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.RequiemSkillPlugIn_Name), Description = nameof(PlugInResources.RequiemSkillPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("3F1A4C8E-9B72-4D5F-A1B3-C6E7D8F90123")]
-public class RequiemSkillPlugIn : IAreaSkillPlugIn
+public class RequiemSkillPlugIn : IAreaSkillPlugIn, ISupportCustomConfiguration<RequiemSkillConfiguration>, ISupportDefaultCustomConfiguration
 {
-    private const int StunnedMagicEffectNumber = 61; // 0x3D
-
-    private MagicEffectDefinition? _stunEffectDefinition;
-
     /// <inheritdoc />
     public short Key => 224;
 
     /// <inheritdoc />
+    public RequiemSkillConfiguration? Configuration { get; set; }
+
+    /// <inheritdoc />
+    public object CreateDefaultConfig() => new RequiemSkillConfiguration();
+
+    /// <inheritdoc />
     public async ValueTask AfterTargetGotAttackedAsync(IAttacker attacker, IAttackable target, SkillEntry skillEntry, Point targetAreaCenter, HitInfo? hitInfo)
     {
-        this._stunEffectDefinition ??= ((Player)attacker).GameContext.Configuration.MagicEffects.First(m => m.Number == StunnedMagicEffectNumber);
-
-        if (!target.IsAlive || !Rand.NextRandomBool(attacker.Attributes[Stats.MasteryStunChance]))
+        if (attacker is not Player player
+            || !target.IsAlive
+            || !Rand.NextRandomBool(attacker.Attributes[Stats.MasteryStunChance]))
         {
             return;
         }
 
-        var powerUp = attacker.Attributes.CreateElement(this._stunEffectDefinition.PowerUpDefinitions.First(pu => pu.TargetAttribute == Stats.IsStunned));
-        var magicEffect = new MagicEffect(TimeSpan.FromSeconds(3), this._stunEffectDefinition, [new MagicEffect.ElementWithTarget(powerUp, Stats.IsStunned)]);
-        await target.MagicEffectList.AddEffectAsync(magicEffect).ConfigureAwait(false);
+        var configuration = this.Configuration ??= new RequiemSkillConfiguration();
+        if (!await target.ApplyStunEffectAsync(player.GameContext.Configuration, configuration.StunDuration).ConfigureAwait(false))
+        {
+            return;
+        }
 
         if (target is ISupportWalk walkSupporter && walkSupporter.IsWalking)
         {

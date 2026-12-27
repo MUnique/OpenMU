@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic.PlayerActions;
 
 using System.ComponentModel;
+using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Pathfinding;
@@ -16,15 +17,6 @@ public class WizardTeleportAction
 {
     private const ushort TeleportSkillId = 6;
     private const ushort TeleportTargetSkillId = 15;
-
-    private static readonly short[] PreventingMagicEffects =
-    {
-        0x39, // Stone
-        0x3D, // Stun
-        0x48, // Sleep
-        0x92, // Freeze2
-        0x93, // Earth Binds
-    };
 
     /// <summary>
     /// Tries to teleport to the specified target with the teleport skill.
@@ -81,7 +73,10 @@ public class WizardTeleportAction
 
     private static bool CanPlayerBeTeleported(Player player)
     {
-        return !player.MagicEffectList.ContainsAnyEffect(PreventingMagicEffects);
+        return player.Attributes is { } attributes
+            && attributes[Stats.IsFrozen] <= 0
+            && attributes[Stats.IsStunned] <= 0
+            && attributes[Stats.IsAsleep] <= 0;
     }
 
     private static bool IsTeleportPreventedByPlugIns(Player player, Point target)
