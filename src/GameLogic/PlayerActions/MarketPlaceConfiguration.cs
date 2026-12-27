@@ -16,8 +16,8 @@ public class MarketPlaceConfiguration
     public short MarketMapNumber { get; set; } = 79;
 
     /// <summary>
-    /// Gets or sets the number of the map to which the players are warped back from the market.
+    /// Gets or sets the number of the map to which the players are warped back from the market. By default, it's Lorencia (0).
     /// </summary>
     [Display(ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.MarketPlaceConfiguration_ReturnMapNumber_Name))]
-    public short ReturnMapNumber { get; set; } = 0;
+    public short ReturnMapNumber { get; set; }
 }

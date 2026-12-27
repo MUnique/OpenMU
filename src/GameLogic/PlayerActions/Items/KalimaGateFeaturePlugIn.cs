@@ -26,7 +26,7 @@ public class KalimaGateFeaturePlugIn : IFeaturePlugIn, ISupportCustomConfigurati
     /// </summary>
     /// <param name="gameContext">The game context.</param>
     /// <returns>The active configuration.</returns>
-    public static KalimaGateConfiguration GetConfiguration(IGameContext gameContext)
+    public static KalimaGateConfiguration GetActiveConfiguration(IGameContext gameContext)
         => gameContext.FeaturePlugIns.GetPlugIn<KalimaGateFeaturePlugIn>()?.Configuration ?? new KalimaGateConfiguration();
 
     /// <inheritdoc />

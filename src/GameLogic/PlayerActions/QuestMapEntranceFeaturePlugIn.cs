@@ -26,7 +26,7 @@ public class QuestMapEntranceFeaturePlugIn : IFeaturePlugIn, ISupportCustomConfi
     /// </summary>
     /// <param name="gameContext">The game context.</param>
     /// <returns>The active configuration.</returns>
-    public static QuestMapEntranceConfiguration GetConfiguration(IGameContext gameContext)
+    public static QuestMapEntranceConfiguration GetActiveConfiguration(IGameContext gameContext)
         => gameContext.FeaturePlugIns.GetPlugIn<QuestMapEntranceFeaturePlugIn>()?.Configuration ?? new QuestMapEntranceConfiguration();
 
     /// <inheritdoc />

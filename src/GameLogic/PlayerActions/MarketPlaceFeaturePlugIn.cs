@@ -26,7 +26,7 @@ public class MarketPlaceFeaturePlugIn : IFeaturePlugIn, ISupportCustomConfigurat
     /// </summary>
     /// <param name="gameContext">The game context.</param>
     /// <returns>The active configuration.</returns>
-    public static MarketPlaceConfiguration GetConfiguration(IGameContext gameContext)
+    public static MarketPlaceConfiguration GetActiveConfiguration(IGameContext gameContext)
         => gameContext.FeaturePlugIns.GetPlugIn<MarketPlaceFeaturePlugIn>()?.Configuration ?? new MarketPlaceConfiguration();
 
     /// <inheritdoc />

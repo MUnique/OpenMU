@@ -28,7 +28,7 @@ public class EnterMarketPlaceAction
 
         // Julia warps both ways: from the Loren Market back to Lorencia, and from anywhere else
         // (her counterpart in Lorencia) into the Loren Market.
-        var configuration = MarketPlaceFeaturePlugIn.GetConfiguration(player.GameContext);
+        var configuration = MarketPlaceFeaturePlugIn.GetActiveConfiguration(player.GameContext);
         var targetMapNumber = player.CurrentMap?.Definition.Number == configuration.MarketMapNumber
             ? configuration.ReturnMapNumber
             : configuration.MarketMapNumber;

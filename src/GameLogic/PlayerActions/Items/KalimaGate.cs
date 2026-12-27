@@ -18,7 +18,7 @@ internal static class KalimaGate
     /// </summary>
     /// <param name="gameContext">The game context.</param>
     /// <returns>The highest level of Kalima.</returns>
-    public static int GetMaximumLevel(IGameContext gameContext) => KalimaGateFeaturePlugIn.GetConfiguration(gameContext).Levels.Count;
+    public static int GetMaximumLevel(IGameContext gameContext) => KalimaGateFeaturePlugIn.GetActiveConfiguration(gameContext).Levels.Count;
 
     /// <summary>
     /// Gets the level of Kalima of the specified map.
@@ -28,7 +28,7 @@ internal static class KalimaGate
     /// <returns>The level of Kalima, beginning with 1, or 0 if the map is no Kalima map.</returns>
     public static int GetLevel(IGameContext gameContext, int mapNumber)
     {
-        var levels = KalimaGateFeaturePlugIn.GetConfiguration(gameContext).Levels;
+        var levels = KalimaGateFeaturePlugIn.GetActiveConfiguration(gameContext).Levels;
         for (var index = 0; index < levels.Count; index++)
         {
             if (levels[index].MapNumber == mapNumber)
@@ -68,7 +68,7 @@ internal static class KalimaGate
             return false;
         }
 
-        var configuration = KalimaGateFeaturePlugIn.GetConfiguration(player.GameContext);
+        var configuration = KalimaGateFeaturePlugIn.GetActiveConfiguration(player.GameContext);
         var level = configuration.Levels[kalimaLevel - 1];
         var gateNpcDef = player.GameContext.Configuration.Monsters.FirstOrDefault(def => def.Number == level.GateNpcNumber);
         if (gateNpcDef is null)

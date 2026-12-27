@@ -21,7 +21,7 @@ public class EnterQuestMapAction
         var openedNpcNumber = player.OpenedNpc?.Definition?.Number;
         var entrance = openedNpcNumber is null
             ? null
-            : QuestMapEntranceFeaturePlugIn.GetConfiguration(player.GameContext).Entrances.FirstOrDefault(e => e.NpcNumber == openedNpcNumber);
+            : QuestMapEntranceFeaturePlugIn.GetActiveConfiguration(player.GameContext).Entrances.FirstOrDefault(e => e.NpcNumber == openedNpcNumber);
         if (entrance is null)
         {
             player.Logger.LogWarning("The opened NPC {NpcNumber} has no entrance to a quest map.", openedNpcNumber);
