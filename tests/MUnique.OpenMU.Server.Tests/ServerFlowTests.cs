@@ -12,6 +12,7 @@ using MUnique.OpenMU.Network.Packets.ServerToClient;
 /// <summary>
 /// Plays the basic flows of a game client against the complete server, over real network connections.
 /// Every test uses its own test accounts, because all of them share the same server.
+/// This class runs them with in-memory data, <see cref="PostgreSqlServerFlowTests"/> with a real database.
 /// </summary>
 [TestFixture]
 internal class ServerFlowTests
@@ -19,21 +20,33 @@ internal class ServerFlowTests
     private TestServer _server = null!;
 
     /// <summary>
+    /// Gets the server on which the tests play.
+    /// </summary>
+    protected TestServer Server => this._server;
+
+    /// <summary>
     /// Starts the server.
     /// </summary>
     [OneTimeSetUp]
     public async Task StartServerAsync()
     {
-        this._server = await TestServer.StartAsync().ConfigureAwait(false);
+        this._server = await this.CreateServerAsync().ConfigureAwait(false);
     }
 
     /// <summary>
-    /// Stops the server.
+    /// Stops the server, and cleans up its data afterwards.
     /// </summary>
     [OneTimeTearDown]
-    public void StopServer()
+    public async Task StopServerAsync()
     {
-        this._server?.Dispose();
+        try
+        {
+            this._server?.Dispose();
+        }
+        finally
+        {
+            await this.CleanUpDataAsync().ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -186,4 +199,24 @@ internal class ServerFlowTests
         var information = await client.EnterGameAsync("test5Dw").ConfigureAwait(false);
         Assert.That(information.MapId, Is.Zero);
     }
+    /// <summary>
+    /// Stops the server and starts it again with the same data.
+    /// </summary>
+    protected async Task RestartServerAsync()
+    {
+        this._server.Dispose();
+        this._server = null!;
+        this._server = await this.CreateServerAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Creates and starts the server.
+    /// </summary>
+    /// <returns>The started server.</returns>
+    protected virtual Task<TestServer> CreateServerAsync() => TestServer.StartWithDemoDataAsync();
+
+    /// <summary>
+    /// Cleans up the data of the server, after it was stopped.
+    /// </summary>
+    protected virtual Task CleanUpDataAsync() => Task.CompletedTask;
 }
