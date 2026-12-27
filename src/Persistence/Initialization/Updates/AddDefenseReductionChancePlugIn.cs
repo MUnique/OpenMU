@@ -25,6 +25,8 @@ public class AddDefenseReductionChancePlugIn : UpdatePlugInBase
 
     private const float DefenseReductionChance = 0.45f;
 
+    private const float BeastUppercutChance = 0.1f;
+
     /// <inheritdoc />
     public override string DataInitializationKey => VersionSeasonSix.DataInitialization.Id;
 
@@ -41,6 +43,31 @@ public class AddDefenseReductionChancePlugIn : UpdatePlugInBase
     public override DateTime CreatedAt => new(2026, 10, 13, 16, 0, 0, DateTimeKind.Utc);
 
     /// <inheritdoc />
+    /// <remarks>Version 2: The first version could set the chance of Beast Uppercut instead of the one of Fire Slash.</remarks>
+    public override int Version => 2;
+
+    /// <inheritdoc />
+    public override DateTime UpdatedAt => new(2026, 12, 27, 0, 0, 0, DateTimeKind.Utc);
+
+    /// <inheritdoc />
+    protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration, int? installedVersion)
+    {
+        if (installedVersion is not 1)
+        {
+            return this.ApplyAsync(context, gameConfiguration);
+        }
+
+        // Only the wrong data is repaired. Otherwise, chances which were changed since then would be lost.
+        if (GetEffect(gameConfiguration, SkillNumber.BeastUppercut)?.Chance is { ConstantValue.Value: DefenseReductionChance } wrongChance)
+        {
+            wrongChance.ConstantValue.Value = BeastUppercutChance;
+            SetFireSlashChance(context, gameConfiguration);
+        }
+
+        return ValueTask.CompletedTask;
+    }
+
+    /// <inheritdoc />
     protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
     {
         if (gameConfiguration.Skills.FirstOrDefault(skill => skill.Number == (short)SkillNumber.PowerSlashStreng) is { } powerSlashStrengthener)
@@ -53,13 +80,22 @@ public class AddDefenseReductionChancePlugIn : UpdatePlugInBase
             }
         }
 
-        // The effect of Beast Uppercut has the same number, so the effect can't be found by it.
-        if (gameConfiguration.Skills.FirstOrDefault(skill => skill.Number == (short)SkillNumber.FireSlash)?.MagicEffectDef is { } defenseReduction)
+        SetFireSlashChance(context, gameConfiguration);
+        return ValueTask.CompletedTask;
+    }
+
+    private static void SetFireSlashChance(IContext context, GameConfiguration gameConfiguration)
+    {
+        if (GetEffect(gameConfiguration, SkillNumber.FireSlash) is { } defenseReduction)
         {
             defenseReduction.Chance ??= context.CreateNew<PowerUpDefinitionValue>();
             defenseReduction.Chance.ConstantValue.Value = DefenseReductionChance;
         }
-
-        return ValueTask.CompletedTask;
     }
+
+    /// <summary>
+    /// Gets the effect of the skill. The effects of Fire Slash and Beast Uppercut have the same number, so they can't be found by it.
+    /// </summary>
+    private static MagicEffectDefinition? GetEffect(GameConfiguration gameConfiguration, SkillNumber skillNumber)
+        => gameConfiguration.Skills.FirstOrDefault(skill => skill.Number == (short)skillNumber)?.MagicEffectDef;
 }

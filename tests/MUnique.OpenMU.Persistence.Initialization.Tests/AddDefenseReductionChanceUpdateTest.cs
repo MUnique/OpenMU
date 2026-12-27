@@ -43,4 +43,44 @@ internal class AddDefenseReductionChanceUpdateTest
         Assert.That(fireSlash.Chance!.ConstantValue.Value, Is.EqualTo(0.45f));
         Assert.That(beastUppercut.Chance!.ConstantValue.Value, Is.EqualTo(0.1f));
     }
+
+    /// <summary>
+    /// Tests that a database with the first version of the update is only repaired, when that version changed the wrong effect.
+    /// </summary>
+    /// <param name="fireSlash">The chance of Fire Slash before the update.</param>
+    /// <param name="beastUppercut">The chance of Beast Uppercut before the update.</param>
+    /// <param name="expectedFireSlash">The expected chance of Fire Slash.</param>
+    /// <param name="expectedBeastUppercut">The expected chance of Beast Uppercut.</param>
+    [TestCase(null, 0.45f, 0.45f, 0.1f, TestName = "The wrong effect was changed")]
+    [TestCase(0.45f, 0.1f, 0.45f, 0.1f, TestName = "The right effect was changed")]
+    [TestCase(0.3f, 0.2f, 0.3f, 0.2f, TestName = "The chances were changed by the server owner")]
+    public async Task FirstVersionIsRepairedAsync(float? fireSlash, float beastUppercut, float expectedFireSlash, float expectedBeastUppercut)
+    {
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        await new VersionSeasonSix.DataInitialization(contextProvider, new NullLoggerFactory()).CreateInitialDataAsync(1, false).ConfigureAwait(false);
+        using var context = contextProvider.CreateNewContext();
+        var configuration = (await context.GetAsync<GameConfiguration>().ConfigureAwait(false)).First();
+        var update = new AddDefenseReductionChancePlugIn();
+        var entry = (await context.GetAsync<ConfigurationUpdate>().ConfigureAwait(false)).FirstOrDefault(e => e.Key == update.Key) ?? context.CreateNew<ConfigurationUpdate>();
+        entry.Key = update.Key;
+        entry.Version = 1;
+        entry.InstalledAt = DateTime.UtcNow;
+        var fireSlashEffect = configuration.Skills.First(s => s.Number == (short)SkillNumber.FireSlash).MagicEffectDef!;
+        var beastUppercutEffect = configuration.Skills.First(s => s.Number == (short)SkillNumber.BeastUppercut).MagicEffectDef!;
+        beastUppercutEffect.Chance!.ConstantValue.Value = beastUppercut;
+        if (fireSlash is { } chance)
+        {
+            fireSlashEffect.Chance!.ConstantValue.Value = chance;
+        }
+        else
+        {
+            fireSlashEffect.Chance = null;
+        }
+
+        await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
+
+        Assert.That(fireSlashEffect.Chance?.ConstantValue.Value, Is.EqualTo(expectedFireSlash));
+        Assert.That(beastUppercutEffect.Chance.ConstantValue.Value, Is.EqualTo(expectedBeastUppercut));
+        Assert.That(entry.Version, Is.EqualTo(2));
+    }
 }
