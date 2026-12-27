@@ -299,10 +299,9 @@ public static class AttackableExtensions
             dmg += (int)attacker.Attributes[Stats.FinalDamageIncreasePvp];
             dmg += GetMasterSkillTreeMasteryPvpDamageBonus(attacker);
 
-            if (attackerPlayer!.CurrentMiniGame?.Definition.Type == MiniGameType.ChaosCastle)
+            if (attackerPlayer!.CurrentMiniGame is { } miniGame)
             {
-                // In Chaos Castle PvP damage is halved (except for raven)
-                dmg /= 2;
+                dmg = (int)(dmg * miniGame.PvpDamageFactor);
             }
         }
 
@@ -321,10 +320,9 @@ public static class AttackableExtensions
                 attributes |= DamageAttributes.Double;
             }
 
-            if (isClassicPvp && attackerPlayer!.CurrentMiniGame?.Definition.Type == MiniGameType.ChaosCastle)
+            if (isClassicPvp && attackerPlayer!.CurrentMiniGame is { } miniGame)
             {
-                // Further halve damage in Chaos Castle for classic PvP
-                dmg /= 2;
+                dmg = (int)(dmg * miniGame.ClassicPvpDamageFactor);
             }
         }
 
