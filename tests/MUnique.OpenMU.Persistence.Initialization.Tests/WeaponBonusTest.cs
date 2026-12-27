@@ -48,8 +48,6 @@ internal class WeaponBonusTest
         (Stats.ScepterMasteryBonusDamage, 85),
     ];
 
-    private InMemoryPersistenceContextProvider _contextProvider = null!;
-
     private IContext _context = null!;
 
     private GameConfiguration _configuration = null!;
@@ -60,9 +58,9 @@ internal class WeaponBonusTest
     [OneTimeSetUp]
     public async Task SetupAsync()
     {
-        this._contextProvider = new InMemoryPersistenceContextProvider();
-        await new VersionSeasonSix.DataInitialization(this._contextProvider, new NullLoggerFactory()).CreateInitialDataAsync(1, false).ConfigureAwait(false);
-        this._context = this._contextProvider.CreateNewContext();
+        var contextProvider = new InMemoryPersistenceContextProvider();
+        await new VersionSeasonSix.DataInitialization(contextProvider, new NullLoggerFactory()).CreateInitialDataAsync(1, false).ConfigureAwait(false);
+        this._context = contextProvider.CreateNewContext();
         this._configuration = (await this._context.GetAsync<GameConfiguration>().ConfigureAwait(false)).First();
     }
 
