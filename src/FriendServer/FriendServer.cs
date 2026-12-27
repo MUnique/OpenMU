@@ -285,7 +285,6 @@ public class FriendServer : IFriendServer
             observer = this.OnlineFriends.GetOrAdd(characterName, candidate);
             if (!ReferenceEquals(observer, candidate))
             {
-                candidate.Dispose();
                 observer.ChangeServer(serverId == InvisibleServerId ? OfflineServerId : serverId);
                 return;
             }
