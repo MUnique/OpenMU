@@ -576,4 +576,10 @@
   <data name="SetBleedingDamagePlugIn_Description" xml:space="preserve">
     <value>此更新设置召唤师技能“爆炸”和“安魂曲”的流血效果每秒伤害。此前它写在服务器代码中。没有此更新，这些效果会造成过高的伤害。</value>
   </data>
+  <data name="SetDinorantDamagePlugIn_Name" xml:space="preserve">
+    <value>设置彩云兽的伤害</value>
+  </data>
+  <data name="SetDinorantDamagePlugIn_Description" xml:space="preserve">
+    <value>此更新为彩云兽添加无技能攻击时 30% 的额外伤害。此前它写在服务器代码中。没有此更新，这些攻击造成的伤害会降低。</value>
+  </data>
 </root>

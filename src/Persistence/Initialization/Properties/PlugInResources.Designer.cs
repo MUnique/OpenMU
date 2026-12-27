@@ -2981,5 +2981,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized SetBleedingDamagePlugIn_Description text.</summary>
         public static string SetBleedingDamagePlugIn_Description => ResourceManager.GetString("SetBleedingDamagePlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized SetDinorantDamagePlugIn_Name text.</summary>
+        public static string SetDinorantDamagePlugIn_Name => ResourceManager.GetString("SetDinorantDamagePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized SetDinorantDamagePlugIn_Description text.</summary>
+        public static string SetDinorantDamagePlugIn_Description => ResourceManager.GetString("SetDinorantDamagePlugIn_Description", resourceCulture)!;
     }
 }

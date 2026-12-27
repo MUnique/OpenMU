@@ -1585,6 +1585,12 @@ public class Stats
     public static AttributeDefinition IsUniriaEquipped { get; } = new(new Guid("68338496-A8C6-4884-B595-64390861E7E6"), "Is Uniria Equipped", string.Empty);
 
     /// <summary>
+    /// Gets the 'attack damage increase without skill' attribute definition, which multiplies the damage of attacks without a skill.
+    /// </summary>
+    /// <remarks>It's not applied, if it's 0.</remarks>
+    public static AttributeDefinition AttackDamageIncreaseWithoutSkill { get; } = new(new Guid("E945F84B-FAC2-40DB-9A60-72295112CDBD"), "Attack Damage Increase Without Skill", "The multiplier of the damage of attacks without a skill, e.g. of a mount. It is not applied, if it is 0.");
+
+    /// <summary>
     /// Gets the is dinorant equipped attribute definition.
     /// </summary>
     public static AttributeDefinition IsDinorantEquipped { get; } = new(new Guid("C52B5CA4-34BA-4E31-963B-E37089671C37"), "Is Dinorant Equipped", string.Empty);

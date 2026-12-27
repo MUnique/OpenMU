@@ -1097,4 +1097,10 @@
   <data name="SetBleedingDamagePlugIn_Description" xml:space="preserve">
     <value>Dieses Update setzt den Schaden pro Sekunde der Blutungseffekte der Beschwörer-Fähigkeiten Explosion und Requiem. Bisher war er Teil des Server-Codes. Ohne dieses Update verursachen diese Effekte zu viel Schaden.</value>
   </data>
+  <data name="SetDinorantDamagePlugIn_Name" xml:space="preserve">
+    <value>Schaden des Horns des Dinorant setzen</value>
+  </data>
+  <data name="SetDinorantDamagePlugIn_Description" xml:space="preserve">
+    <value>Dieses Update fügt dem Horn des Dinorant den um 30 % höheren Schaden von Angriffen ohne Fähigkeit hinzu. Bisher war er Teil des Server-Codes. Ohne dieses Update verursachen diese Angriffe weniger Schaden.</value>
+  </data>
 </root>

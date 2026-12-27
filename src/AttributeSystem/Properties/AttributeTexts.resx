@@ -1263,4 +1263,10 @@
   <data name="Description_ShieldRecoveryActiveEverywhere" xml:space="preserve">
     <value>By default, shield recovery is limited to the safezone only. With this attribute (value &gt;= 1), recovery works everywhere on a map.</value>
   </data>
+  <data name="Name_AttackDamageIncreaseWithoutSkill" xml:space="preserve">
+    <value>Attack Damage Increase Without Skill</value>
+  </data>
+  <data name="Description_AttackDamageIncreaseWithoutSkill" xml:space="preserve">
+    <value>The multiplier of the damage of attacks without a skill, e.g. of a mount. It is not applied, if it is 0.</value>
+  </data>
 </root>

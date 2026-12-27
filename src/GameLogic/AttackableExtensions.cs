@@ -273,9 +273,9 @@ public static class AttackableExtensions
 
             dmg = (int)(dmg * multiplier * damageFactor);
         }
-        else if (attacker.Attributes[Stats.IsDinorantEquipped] > 0)
+        else if (attacker.Attributes[Stats.AttackDamageIncreaseWithoutSkill] is > 0 and var increase)
         {
-            dmg = (int)(dmg * 1.3);
+            dmg = (int)(dmg * increase);
         }
         else
         {
