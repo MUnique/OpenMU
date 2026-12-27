@@ -160,14 +160,22 @@ internal sealed class TestClient : IAsyncDisposable
         CharacterInformation information = await this.WaitForAsync(CharacterInformation.Code, CharacterInformation.SubCode).ConfigureAwait(false);
         await this.WaitForAsync(LegacyQuestStateList.Code).ConfigureAwait(false);
 
-        // The server sends the data of the character before others can find it by its name. It handles the packets of a
-        // connection one after another, so the answer to another request tells that the character entered the game completely.
-        await this.Connection.SendLegacyQuestStateRequestAsync().ConfigureAwait(false);
-        await this.WaitForAsync(LegacyQuestStateList.Code).ConfigureAwait(false);
+        // The server sends the data of the character before others can find it by its name.
+        await this.WaitUntilHandledAsync().ConfigureAwait(false);
 
         // The server moves a character which enters on a blocked field, so that the client loads the map twice.
         Assert.That(this.HasReceivedPacket(MapChanged.Code, MapChanged.SubCode), Is.False, $"{characterName} was moved right after entering the game.");
         return information;
+    }
+
+    /// <summary>
+    /// Waits until the server handled everything this client sent before. It handles the packets of a connection one
+    /// after another, so the answer to another request tells that. This request is answered as long as a character is selected.
+    /// </summary>
+    public async Task WaitUntilHandledAsync()
+    {
+        await this.Connection.SendLegacyQuestStateRequestAsync().ConfigureAwait(false);
+        await this.WaitForAsync(LegacyQuestStateList.Code).ConfigureAwait(false);
     }
 
     /// <summary>
