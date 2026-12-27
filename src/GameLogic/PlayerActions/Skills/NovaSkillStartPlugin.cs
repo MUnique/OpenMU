@@ -179,10 +179,7 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
                 return true;
             }
 
-            if (player.GuildWarContext is { } attackerContext
-                && attackable.GuildWarContext is { } defenderContext
-                && attackerContext.Team != defenderContext.Team
-                && attackerContext.Score == defenderContext.Score)
+            if (player.IsGuildWarEnemy(attackable))
             {
                 return true;
             }
