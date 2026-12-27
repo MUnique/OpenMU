@@ -85,7 +85,8 @@ public static class AttackableExtensions
     /// </returns>
     public static async ValueTask<HitInfo> CalculateDamageAsync(this IAttacker attacker, IAttackable defender, SkillEntry? skill, bool isCombo, double damageFactor = 1.0)
     {
-        if (!attacker.IsAttackSuccessfulTo(defender))
+        var gameConfiguration = GetGameConfiguration(attacker, defender);
+        if (!attacker.IsAttackSuccessfulTo(defender, gameConfiguration))
         {
             return new HitInfo(0, 0, DamageAttributes.Undefined, 0, 0, skill);
         }
@@ -94,7 +95,7 @@ public static class AttackableExtensions
         bool isPvp = attackerPlayer is not null && defender is Player;
         bool isClassicPvp = isPvp && defender.Attributes[Stats.MaximumShield] == 0;
         bool isClassicPvpDuel = isClassicPvp && attackerPlayer!.IsDuelOpponent((Player)defender);
-        var duelDmgDec = isClassicPvpDuel ? 0.6 : 1;
+        var duelDmgDec = isClassicPvpDuel ? attackerPlayer!.DuelRoom?.ClassicPvpDamageMultiplier ?? 1 : 1;
 
         DamageAttributes attributes = DamageAttributes.Undefined;
         bool isCriticalHit = Rand.NextRandomBool(attacker.Attributes[Stats.CriticalDamageChance]);
@@ -122,7 +123,7 @@ public static class AttackableExtensions
         {
             if (isExcellentHit)
             {
-                dmg = (int)((baseMaxDamage * 1.2) + attacker.Attributes[Stats.ExcellentDamageBonus]);
+                dmg = (int)((baseMaxDamage * gameConfiguration.ExcellentDamageMultiplier) + attacker.Attributes[Stats.ExcellentDamageBonus]);
                 dmg += (int)(attacker.Attributes[Stats.CriticalDamageBonus] + attacker.Attributes[Stats.BerserkerMaxPhysDmgBonus]);
                 attributes |= DamageAttributes.Excellent;
             }
@@ -176,7 +177,7 @@ public static class AttackableExtensions
             if (isExcellentHit)
             {
                 dmg = (int)((baseMaxDamage * duelDmgDec) - defense);
-                dmg = (int)((dmg * 1.2) + attacker.Attributes[Stats.ExcellentDamageBonus]);
+                dmg = (int)((dmg * gameConfiguration.ExcellentDamageMultiplier) + attacker.Attributes[Stats.ExcellentDamageBonus]);
                 attributes |= DamageAttributes.Excellent;
             }
             else if (isCriticalHit)
@@ -222,7 +223,7 @@ public static class AttackableExtensions
 
         if (!isPvp && defender.Overrates(attacker))
         {
-            dmg = (int)(dmg * 0.3);
+            dmg = (int)(dmg * gameConfiguration.OverrateDamageMultiplier);
         }
 
         dmg -= (int)(dmg * defender.Attributes[Stats.ArmorDamageDecrease]);
@@ -233,7 +234,7 @@ public static class AttackableExtensions
             AttackerSurrogate => attackerPlayer!.Attributes![Stats.Level],
             _ => attacker.Attributes[Stats.Level],
         };
-        var minLevelDmg = Math.Max(1, (int)attackerLevel / 10);
+        var minLevelDmg = gameConfiguration.MinimumDamageLevelDivisor > 0 ? Math.Max(1, (int)attackerLevel / gameConfiguration.MinimumDamageLevelDivisor) : 1;
         if (dmg < minLevelDmg)
         {
             dmg = minLevelDmg;
@@ -947,13 +948,19 @@ public static class AttackableExtensions
         }
     }
 
-    private static bool IsAttackSuccessfulTo(this IAttacker attacker, IAttackable defender)
+    /// <summary>
+    /// Gets the game configuration for a hit. When no player is involved, the map knows it.
+    /// </summary>
+    private static GameConfiguration GetGameConfiguration(IAttacker attacker, IAttackable defender)
+        => (attacker.GetResponsiblePlayer() ?? defender as Player)?.GameContext.Configuration ?? defender.CurrentMap!.GameConfiguration;
+
+    private static bool IsAttackSuccessfulTo(this IAttacker attacker, IAttackable defender, GameConfiguration gameConfiguration)
     {
-        var hitChance = attacker.GetHitChanceTo(defender);
+        var hitChance = attacker.GetHitChanceTo(defender, gameConfiguration);
         return Rand.NextRandomBool(hitChance);
     }
 
-    private static float GetHitChanceTo(this IAttacker attacker, IAttackable defender)
+    private static float GetHitChanceTo(this IAttacker attacker, IAttackable defender, GameConfiguration gameConfiguration)
     {
         float defenseRate;
         float attackRate;
@@ -968,7 +975,7 @@ public static class AttackableExtensions
             attackRate = attacker.Attributes[Stats.AttackRatePvm];
         }
 
-        float hitChance = 0.03f;
+        var hitChance = (float)gameConfiguration.MinimumHitChance;
         if (defenseRate < attackRate)
         {
             hitChance = 1.0f - (defenseRate / attackRate);

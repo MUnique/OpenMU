@@ -48,8 +48,10 @@ public class GameMap
     /// <param name="mapDefinition">The map definition.</param>
     /// <param name="itemDropDuration">Duration of the item drop.</param>
     /// <param name="chunkSize">Size of the chunk.</param>
-    public GameMap(GameMapDefinition mapDefinition, TimeSpan itemDropDuration, byte chunkSize)
+    /// <param name="gameConfiguration">The game configuration. If it's <c>null</c>, the default values are used.</param>
+    public GameMap(GameMapDefinition mapDefinition, TimeSpan itemDropDuration, byte chunkSize, GameConfiguration? gameConfiguration = null)
     {
+        this.GameConfiguration = gameConfiguration ?? new GameConfiguration();
         this.Id = Guid.NewGuid();
         this.Definition = mapDefinition;
         this.ItemDropDuration = itemDropDuration;
@@ -96,6 +98,11 @@ public class GameMap
     /// Gets the definition of the map.
     /// </summary>
     public GameMapDefinition Definition { get; }
+
+    /// <summary>
+    /// Gets the configuration of the game to which this map belongs.
+    /// </summary>
+    public GameConfiguration GameConfiguration { get; }
 
     /// <summary>
     /// Gets the unique identifier of this map instance.

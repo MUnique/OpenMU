@@ -300,8 +300,8 @@ public class MapInitializer : IMapInitializer
     {
         this._logger.LogDebug("Creating GameMap {0}", definition);
         return definition.BattleZone?.Type == BattleType.Soccer
-            ? new SoccerGameMap(definition, this._configuration.ItemDropDuration, this.ChunkSize)
-            : new GameMap(definition, this._configuration.ItemDropDuration, this.ChunkSize);
+            ? new SoccerGameMap(definition, this._configuration.ItemDropDuration, this.ChunkSize, this._configuration)
+            : new GameMap(definition, this._configuration.ItemDropDuration, this.ChunkSize, this._configuration);
     }
 
     private void RegisterForConfigChanges(GameMap createdMap, MonsterSpawnArea spawnArea, NonPlayerCharacter spawnedObject)

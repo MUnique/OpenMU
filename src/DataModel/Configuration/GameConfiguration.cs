@@ -236,6 +236,32 @@ public partial class GameConfiguration
     public double HitsPerOneItemDurability { get; set; }
 
     /// <summary>
+    /// Gets or sets the multiplier of the damage of excellent hits.
+    /// </summary>
+    /// <remarks>Default value is 1.2.</remarks>
+    public double ExcellentDamageMultiplier { get; set; } = 1.2;
+
+    /// <summary>
+    /// Gets or sets the multiplier of the damage, when the defense rate of the target is higher than the attack rate of the attacker.
+    /// It's not applied to the damage between players.
+    /// </summary>
+    /// <remarks>Default value is 0.3.</remarks>
+    public double OverrateDamageMultiplier { get; set; } = 0.3;
+
+    /// <summary>
+    /// Gets or sets the divisor of the level of the attacker, which results in the minimum damage of a hit.
+    /// If it's 0, the minimum damage is 1.
+    /// </summary>
+    /// <remarks>Default value is 10.</remarks>
+    public int MinimumDamageLevelDivisor { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets the chance to hit a target, whose defense rate is not lower than the attack rate of the attacker.
+    /// </summary>
+    /// <remarks>Default value is 0.03, which means 3 %.</remarks>
+    public double MinimumHitChance { get; set; } = 0.03;
+
+    /// <summary>
     /// Gets or sets the duel configuration.
     /// </summary>
     [MemberOfAggregate]

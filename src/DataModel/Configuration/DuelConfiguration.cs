@@ -13,6 +13,11 @@ using MUnique.OpenMU.Annotations;
 public partial class DuelConfiguration
 {
     /// <summary>
+    /// The default value of <see cref="ClassicPvpDamageMultiplier"/>, which is also used without a duel configuration.
+    /// </summary>
+    public static readonly double DefaultClassicPvpDamageMultiplier = 0.6;
+
+    /// <summary>
     /// Gets or sets the variant of the duel, which defines where a duel takes place.
     /// </summary>
     /// <remarks>
@@ -40,6 +45,12 @@ public partial class DuelConfiguration
     /// Gets or sets the maximum spectators per duel room.
     /// </summary>
     public int MaximumSpectatorsPerDuelRoom { get; set; }
+
+    /// <summary>
+    /// Gets or sets the multiplier of the damage in a duel, when the target has no shield.
+    /// </summary>
+    /// <remarks>Default value is 0.6.</remarks>
+    public double ClassicPvpDamageMultiplier { get; set; } = DefaultClassicPvpDamageMultiplier;
 
     /// <summary>
     /// Gets or sets the exit gate to which all players are ported after the duel has ended.

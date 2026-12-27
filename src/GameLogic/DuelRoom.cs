@@ -83,6 +83,7 @@ public sealed class DuelRoom : AsyncDisposable
         this.CreatedAt = DateTime.UtcNow;
 
         this._maximumScore = requester.GameContext.Configuration.DuelConfiguration?.MaximumScore ?? 10;
+        this.ClassicPvpDamageMultiplier = requester.GameContext.Configuration.DuelConfiguration?.ClassicPvpDamageMultiplier ?? DuelConfiguration.DefaultClassicPvpDamageMultiplier;
 
         var configuredMaximumSpectators = requester.GameContext.Configuration.DuelConfiguration?.MaximumSpectatorsPerDuelRoom;
         this._maximumSpectators = configuredMaximumSpectators > 0 ? configuredMaximumSpectators.Value : 10;
@@ -177,6 +178,11 @@ public sealed class DuelRoom : AsyncDisposable
     // public bool IsAccepted { get; set; }
 
     // public bool IsFinished { get; set; }
+
+    /// <summary>
+    /// Gets the multiplier of the damage between the duelists, when the target has no shield.
+    /// </summary>
+    public double ClassicPvpDamageMultiplier { get; }
 
     /// <summary>
     /// Gets or sets the state of the duel.
