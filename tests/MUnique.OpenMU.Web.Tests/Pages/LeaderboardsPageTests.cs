@@ -124,7 +124,7 @@ public class LeaderboardsPageTests
     public void QuickChangesDuringCancellationShowOnlyTheLastSelection()
     {
         var cut = this._context.Render<Leaderboards>();
-        this.CompleteNextLoad("Initial");
+        this.CompleteNextLoad(cut, "Initial");
         cut.WaitForState(() => cut.Markup.Contains("Initial", StringComparison.Ordinal));
         this._cancellationGate.Reset();
 
@@ -135,7 +135,7 @@ public class LeaderboardsPageTests
         this._cancellationGate.Set();
 
         var previousLoads = new[] { this._pendingLoads.Dequeue(), this._pendingLoads.Dequeue() };
-        this.CompleteNextLoad("Current");
+        this.CompleteNextLoad(cut, "Current");
         cut.WaitForState(() => cut.Markup.Contains("Current", StringComparison.Ordinal));
         foreach (var previousLoad in previousLoads)
         {
