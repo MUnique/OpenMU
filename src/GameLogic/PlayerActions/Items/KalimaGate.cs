@@ -1,4 +1,4 @@
-﻿// <copyright file="KalimaGate.cs" company="MUnique">
+// <copyright file="KalimaGate.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -14,40 +14,48 @@ using MonsterSpawnArea = MUnique.OpenMU.Persistence.BasicModel.MonsterSpawnArea;
 internal static class KalimaGate
 {
     /// <summary>
-    /// The highest level of Kalima.
+    /// The minimum duration of a gate. It checks every second if players can be warped, so a lower one makes no sense.
     /// </summary>
-    internal const int MaximumLevel = 7;
+    private static readonly TimeSpan MinimumGateDuration = TimeSpan.FromSeconds(2);
 
     /// <summary>
-    /// The number of the gate NPC of the first level of Kalima. The gate NPCs of the following levels have the following numbers.
+    /// The maximum duration of a gate. A higher configured value is most likely a mistake.
     /// </summary>
-    private const byte GateNpcStartNumber = 152;
+    private static readonly TimeSpan MaximumGateDuration = TimeSpan.FromDays(1);
 
     /// <summary>
-    /// The numbers of the Kalima maps, by their level.
+    /// Gets the highest level of Kalima.
     /// </summary>
-    private static readonly int[] KalimaMapNumbers = [24, 25, 26, 27, 28, 29, 36];
-
-    /// <summary>
-    /// Determines whether the specified map is a Kalima map.
-    /// </summary>
-    /// <param name="mapNumber">The map number.</param>
-    /// <returns><c>true</c>, if the map is a Kalima map.</returns>
-    public static bool IsKalimaMap(int mapNumber) => KalimaMapNumbers.Contains(mapNumber);
+    /// <param name="gameContext">The game context.</param>
+    /// <returns>The highest level of Kalima.</returns>
+    public static int GetMaximumLevel(IGameContext gameContext) => KalimaGateFeaturePlugIn.GetActiveConfiguration(gameContext).Levels.Count;
 
     /// <summary>
     /// Gets the level of Kalima of the specified map.
     /// </summary>
+    /// <param name="gameContext">The game context.</param>
     /// <param name="mapNumber">The map number.</param>
-    /// <returns>The level of Kalima, from 1 to <see cref="MaximumLevel"/>, or 0 if the map is no Kalima map.</returns>
-    public static int GetLevel(int mapNumber) => Array.IndexOf(KalimaMapNumbers, mapNumber) + 1;
+    /// <returns>The level of Kalima, beginning with 1, or 0 if the map is no Kalima map.</returns>
+    public static int GetLevel(IGameContext gameContext, int mapNumber)
+    {
+        var levels = KalimaGateFeaturePlugIn.GetActiveConfiguration(gameContext).Levels;
+        for (var index = 0; index < levels.Count; index++)
+        {
+            if (levels[index].MapNumber == mapNumber)
+            {
+                return index + 1;
+            }
+        }
+
+        return 0;
+    }
 
     /// <summary>
     /// Opens a gate to the specified level of Kalima at the target coordinates, which the player and its party can pass.
     /// The player gets a message, when it's not possible.
     /// </summary>
     /// <param name="player">The player who opens the gate.</param>
-    /// <param name="kalimaLevel">The level of Kalima, from 1 to <see cref="MaximumLevel"/>.</param>
+    /// <param name="kalimaLevel">The level of Kalima, from 1 to the result of <see cref="GetMaximumLevel"/>.</param>
     /// <param name="target">The coordinates of the gate.</param>
     /// <param name="warpDelay">The delay after which the gate starts to warp players.</param>
     /// <returns><c>true</c>, if the gate was opened.</returns>
@@ -70,8 +78,9 @@ internal static class KalimaGate
             return false;
         }
 
-        var gateNpcNumber = GateNpcStartNumber + kalimaLevel - 1;
-        var gateNpcDef = player.GameContext.Configuration.Monsters.FirstOrDefault(def => def.Number == gateNpcNumber);
+        var configuration = KalimaGateFeaturePlugIn.GetActiveConfiguration(player.GameContext);
+        var level = configuration.Levels[kalimaLevel - 1];
+        var gateNpcDef = player.GameContext.Configuration.Monsters.FirstOrDefault(def => def.Number == level.GateNpcNumber);
         if (gateNpcDef is null)
         {
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.UndefinedGateNpc)).ConfigureAwait(false);
@@ -90,14 +99,16 @@ internal static class KalimaGate
             Y2 = target.Y,
         };
 
-        var targetGate = player.GameContext.Configuration.Maps.FirstOrDefault(g => g.Number == KalimaMapNumbers[kalimaLevel - 1])?.ExitGates.FirstOrDefault();
+        var targetGate = player.GameContext.Configuration.Maps.FirstOrDefault(g => g.Number == level.MapNumber)?.ExitGates.FirstOrDefault();
         if (targetGate is null)
         {
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.KalimaEntranceNotFound)).ConfigureAwait(false);
             return false;
         }
 
-        var gate = new GateNpc(spawnArea, gateNpcDef, currentMap, player, targetGate, TimeSpan.FromMinutes(1), warpDelay);
+        // It's limited to a valid range, so that a wrong value neither prevents the gate from opening, nor from closing.
+        var gateDuration = TimeSpan.FromTicks(Math.Clamp(configuration.GateDuration.Ticks, MinimumGateDuration.Ticks, MaximumGateDuration.Ticks));
+        var gate = new GateNpc(spawnArea, gateNpcDef, currentMap, player, targetGate, gateDuration, warpDelay);
         gate.Initialize();
         await currentMap.AddAsync(gate).ConfigureAwait(false);
         return true;

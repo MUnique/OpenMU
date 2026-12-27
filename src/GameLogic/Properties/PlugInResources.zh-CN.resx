@@ -2170,4 +2170,61 @@
   <data name="RequiemSkillConfiguration_StunDuration_Name" xml:space="preserve">
     <value>眩晕持续时间</value>
   </data>
+  <data name="KalimaGateConfiguration_Levels_Name" xml:space="preserve">
+    <value>等级</value>
+  </data>
+  <data name="KalimaGateConfiguration_GateDuration_Name" xml:space="preserve">
+    <value>传送门持续时间</value>
+  </data>
+  <data name="KalimaLevelConfiguration_MapNumber_Name" xml:space="preserve">
+    <value>地图编号</value>
+  </data>
+  <data name="KalimaLevelConfiguration_GateNpcNumber_Name" xml:space="preserve">
+    <value>传送门NPC编号</value>
+  </data>
+  <data name="QuestMapEntranceConfiguration_Entrances_Name" xml:space="preserve">
+    <value>入口</value>
+  </data>
+  <data name="QuestMapEntrance_NpcNumber_Name" xml:space="preserve">
+    <value>NPC编号</value>
+  </data>
+  <data name="QuestMapEntrance_MapNumber_Name" xml:space="preserve">
+    <value>地图编号</value>
+  </data>
+  <data name="QuestMapEntrance_Price_Name" xml:space="preserve">
+    <value>价格</value>
+  </data>
+  <data name="QuestMapEntrance_QuestGroup_Name" xml:space="preserve">
+    <value>任务组</value>
+  </data>
+  <data name="QuestMapEntrance_QuestNumbers_Name" xml:space="preserve">
+    <value>任务编号</value>
+  </data>
+  <data name="QuestMapEntrance_PartyRange_Name" xml:space="preserve">
+    <value>队伍范围</value>
+  </data>
+  <data name="MarketPlaceConfiguration_MarketMapNumber_Name" xml:space="preserve">
+    <value>市场地图编号</value>
+  </data>
+  <data name="MarketPlaceConfiguration_ReturnMapNumber_Name" xml:space="preserve">
+    <value>返回地图编号</value>
+  </data>
+  <data name="KalimaGateFeaturePlugIn_Name" xml:space="preserve">
+    <value>卡利玛传送门</value>
+  </data>
+  <data name="KalimaGateFeaturePlugIn_Description" xml:space="preserve">
+    <value>配置卡利玛地图及其传送门，这些传送门由失落的地图、门票和被击杀的昆顿幻影开启。</value>
+  </data>
+  <data name="QuestMapEntranceFeaturePlugIn_Name" xml:space="preserve">
+    <value>任务地图入口</value>
+  </data>
+  <data name="QuestMapEntranceFeaturePlugIn_Description" xml:space="preserve">
+    <value>配置允许拥有特定任务的玩家进入地图（例如巴尔加斯兵营）的NPC。</value>
+  </data>
+  <data name="MarketPlaceFeaturePlugIn_Name" xml:space="preserve">
+    <value>市场传送</value>
+  </data>
+  <data name="MarketPlaceFeaturePlugIn_Description" xml:space="preserve">
+    <value>配置往返罗兰市场的传送。</value>
+  </data>
 </root>

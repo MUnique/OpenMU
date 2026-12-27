@@ -312,21 +312,21 @@ public class ContentActivationTests
     [Test]
     public async ValueTask InactiveQuestMapIsNotEnteredAsync()
     {
+        var entrance = new QuestMapEntranceConfiguration().Entrances.First(e => e.Price > 0);
         var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
-        var questMap = AddMap(player.GameContext.Configuration, 1, isActive: true);
+        var questMap = AddMap(player.GameContext.Configuration, entrance.MapNumber, isActive: true);
         _ = await player.GameContext.GetMapAsync((ushort)questMap.Number).ConfigureAwait(false);
         questMap.IsActive = false;
-        var action = new TestEnterQuestMapAction(questMap.Number);
-        player.OpenedNpc = new NonPlayerCharacter(null!, new MonsterDefinition { Number = TestEnterQuestMapAction.NpcNumber }, null!);
+        player.OpenedNpc = new NonPlayerCharacter(null!, new MonsterDefinition { Number = entrance.NpcNumber }, null!);
         Mock.Get(player.SelectedCharacter!).Setup(c => c.QuestStates).Returns(new List<DataModel.Entities.CharacterQuestState>
         {
-            new Persistence.BasicModel.CharacterQuestState { Group = TestEnterQuestMapAction.QuestGroup, ActiveQuest = new QuestDefinition { Number = TestEnterQuestMapAction.QuestNumber } },
+            new Persistence.BasicModel.CharacterQuestState { Group = entrance.QuestGroup, ActiveQuest = new QuestDefinition { Number = entrance.QuestNumbers[0] } },
         });
-        player.Money = 1000;
+        player.Money = entrance.Price;
 
-        await action.TryEnterQuestMapAsync(player).ConfigureAwait(false);
+        await new EnterQuestMapAction().TryEnterQuestMapAsync(player).ConfigureAwait(false);
 
-        Assert.That(player.Money, Is.EqualTo(1000), "The fee isn't charged.");
+        Assert.That(player.Money, Is.EqualTo(entrance.Price), "The fee isn't charged.");
         Assert.That(player.SelectedCharacter!.CurrentMap, Is.Not.SameAs(questMap));
     }
 
@@ -410,35 +410,5 @@ public class ContentActivationTests
             Quantity = 1,
             SpawnTrigger = SpawnTrigger.Automatic,
         };
-    }
-
-    /// <summary>
-    /// An action which enters a quest map, like the ones of the original game.
-    /// </summary>
-    private sealed class TestEnterQuestMapAction : EnterQuestMapAction
-    {
-        /// <summary>
-        /// The number of the NPC which lets the player enter the quest map.
-        /// </summary>
-        public const short NpcNumber = 1;
-
-        /// <summary>
-        /// The group of the quest which qualifies to enter.
-        /// </summary>
-        public const byte QuestGroup = 1;
-
-        /// <summary>
-        /// The number of the quest which qualifies to enter.
-        /// </summary>
-        public const short QuestNumber = 1;
-
-        /// <summary>
-        /// Initializes a new instance of the <see cref="TestEnterQuestMapAction"/> class.
-        /// </summary>
-        /// <param name="targetMapNumber">The number of the quest map.</param>
-        public TestEnterQuestMapAction(short targetMapNumber)
-            : base(NpcNumber, 100, targetMapNumber, QuestGroup, QuestNumber)
-        {
-        }
     }
 }

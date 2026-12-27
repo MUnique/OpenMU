@@ -9755,5 +9755,62 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized RequiemSkillConfiguration_StunDuration_Name text.</summary>
         public static string RequiemSkillConfiguration_StunDuration_Name => ResourceManager.GetString("RequiemSkillConfiguration_StunDuration_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized KalimaGateConfiguration_Levels_Name text.</summary>
+        public static string KalimaGateConfiguration_Levels_Name => ResourceManager.GetString("KalimaGateConfiguration_Levels_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized KalimaGateConfiguration_GateDuration_Name text.</summary>
+        public static string KalimaGateConfiguration_GateDuration_Name => ResourceManager.GetString("KalimaGateConfiguration_GateDuration_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized KalimaLevelConfiguration_MapNumber_Name text.</summary>
+        public static string KalimaLevelConfiguration_MapNumber_Name => ResourceManager.GetString("KalimaLevelConfiguration_MapNumber_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized KalimaLevelConfiguration_GateNpcNumber_Name text.</summary>
+        public static string KalimaLevelConfiguration_GateNpcNumber_Name => ResourceManager.GetString("KalimaLevelConfiguration_GateNpcNumber_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized QuestMapEntranceConfiguration_Entrances_Name text.</summary>
+        public static string QuestMapEntranceConfiguration_Entrances_Name => ResourceManager.GetString("QuestMapEntranceConfiguration_Entrances_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized QuestMapEntrance_NpcNumber_Name text.</summary>
+        public static string QuestMapEntrance_NpcNumber_Name => ResourceManager.GetString("QuestMapEntrance_NpcNumber_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized QuestMapEntrance_MapNumber_Name text.</summary>
+        public static string QuestMapEntrance_MapNumber_Name => ResourceManager.GetString("QuestMapEntrance_MapNumber_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized QuestMapEntrance_Price_Name text.</summary>
+        public static string QuestMapEntrance_Price_Name => ResourceManager.GetString("QuestMapEntrance_Price_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized QuestMapEntrance_QuestGroup_Name text.</summary>
+        public static string QuestMapEntrance_QuestGroup_Name => ResourceManager.GetString("QuestMapEntrance_QuestGroup_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized QuestMapEntrance_QuestNumbers_Name text.</summary>
+        public static string QuestMapEntrance_QuestNumbers_Name => ResourceManager.GetString("QuestMapEntrance_QuestNumbers_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized QuestMapEntrance_PartyRange_Name text.</summary>
+        public static string QuestMapEntrance_PartyRange_Name => ResourceManager.GetString("QuestMapEntrance_PartyRange_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized MarketPlaceConfiguration_MarketMapNumber_Name text.</summary>
+        public static string MarketPlaceConfiguration_MarketMapNumber_Name => ResourceManager.GetString("MarketPlaceConfiguration_MarketMapNumber_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized MarketPlaceConfiguration_ReturnMapNumber_Name text.</summary>
+        public static string MarketPlaceConfiguration_ReturnMapNumber_Name => ResourceManager.GetString("MarketPlaceConfiguration_ReturnMapNumber_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized KalimaGateFeaturePlugIn_Name text.</summary>
+        public static string KalimaGateFeaturePlugIn_Name => ResourceManager.GetString("KalimaGateFeaturePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized KalimaGateFeaturePlugIn_Description text.</summary>
+        public static string KalimaGateFeaturePlugIn_Description => ResourceManager.GetString("KalimaGateFeaturePlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized QuestMapEntranceFeaturePlugIn_Name text.</summary>
+        public static string QuestMapEntranceFeaturePlugIn_Name => ResourceManager.GetString("QuestMapEntranceFeaturePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized QuestMapEntranceFeaturePlugIn_Description text.</summary>
+        public static string QuestMapEntranceFeaturePlugIn_Description => ResourceManager.GetString("QuestMapEntranceFeaturePlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized MarketPlaceFeaturePlugIn_Name text.</summary>
+        public static string MarketPlaceFeaturePlugIn_Name => ResourceManager.GetString("MarketPlaceFeaturePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized MarketPlaceFeaturePlugIn_Description text.</summary>
+        public static string MarketPlaceFeaturePlugIn_Description => ResourceManager.GetString("MarketPlaceFeaturePlugIn_Description", resourceCulture)!;
     }
 }

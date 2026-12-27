@@ -42,8 +42,8 @@ public class KalimaGateOnKundunKilledPlugIn : IAttackableGotKilledPlugIn, ISuppo
         }
 
         // The Illusion of Kundun of Devil Square isn't on a Kalima map, and there is no level after the last one.
-        var kalimaLevel = KalimaGate.GetLevel(map.MapId);
-        if (kalimaLevel is < 1 or >= KalimaGate.MaximumLevel)
+        var kalimaLevel = KalimaGate.GetLevel(player.GameContext, map.MapId);
+        if (kalimaLevel < 1 || kalimaLevel >= KalimaGate.GetMaximumLevel(player.GameContext))
         {
             return;
         }

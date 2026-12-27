@@ -25,7 +25,7 @@ internal class EnterOnGatekeeperHandlerPlugIn : ISubPacketHandlerPlugIn
     /// <summary>
     /// The enter action.
     /// </summary>
-    private readonly EnterBalgassRefugeeAction _enterAction = new();
+    private readonly EnterQuestMapAction _enterAction = new();
 
     /// <inheritdoc/>
     public bool IsEncryptionExpected => false;
