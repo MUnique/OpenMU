@@ -131,9 +131,11 @@ public class TypeNameFactoryTest
     [Test]
     public void UnreadableAssemblyProvidesNoFactories()
     {
+        var assembly = new Mock<Assembly>();
+        assembly.Setup(a => a.GetCustomAttributes(It.IsAny<Type>(), It.IsAny<bool>())).Throws<FileNotFoundException>();
         var logger = new Mock<ILogger>();
 
-        var factories = TypeNameFactoryRegistry.CreateFactories(new UnreadableAssembly(), logger.Object);
+        var factories = TypeNameFactoryRegistry.CreateFactories(assembly.Object, logger.Object);
 
         Assert.That(factories, Is.Empty);
         Assert.That(logger.Invocations.Count(i => i.Method.Name == nameof(ILogger.Log)), Is.EqualTo(1));
@@ -177,17 +179,5 @@ public class TypeNameFactoryTest
 
         Assert.That(intelligenceNames.Where(name => NpcIntelligenceFactory.Create(name, map) is null), Is.Empty);
         Assert.That(craftingNames.Where(name => ItemCraftingHandlerFactory.Create(name, new SimpleCraftingSettings()) is null), Is.Empty);
-    }
-
-    /// <summary>
-    /// An assembly whose attributes can't be read, e.g. because a referenced assembly is missing.
-    /// </summary>
-    private sealed class UnreadableAssembly : Assembly
-    {
-        /// <inheritdoc />
-        public override string FullName => "Unreadable";
-
-        /// <inheritdoc />
-        public override object[] GetCustomAttributes(Type attributeType, bool inherit) => throw new FileNotFoundException($"Could not load {attributeType}.");
     }
 }
