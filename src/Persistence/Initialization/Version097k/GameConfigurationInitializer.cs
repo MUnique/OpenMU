@@ -8,6 +8,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
 using MUnique.OpenMU.Persistence.Initialization.Items;
+using MUnique.OpenMU.Persistence.Initialization.Skills;
 using MUnique.OpenMU.Persistence.Initialization.Version095d.Events;
 using MUnique.OpenMU.Persistence.Initialization.Version095d.Items;
 using MUnique.OpenMU.Persistence.Initialization.Version097k.Events;
@@ -73,6 +74,7 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
         new InvasionMobsInitialization(this.Context, this.GameConfiguration).Initialize();
 
         new GameMapsInitializer(this.Context, this.GameConfiguration).Initialize();
+        SummonedMonsters.Apply(this.GameConfiguration);
         this.AssignCharacterClassHomeMaps();
         new ChaosMixes(this.Context, this.GameConfiguration).Initialize();
         new Gates(this.Context, this.GameConfiguration).Initialize();

@@ -146,6 +146,24 @@ public partial class Skill : MUnique.OpenMU.DataModel.Configuration.Skill, IIden
     }
 
     /// <summary>
+    /// Gets the raw object of <see cref="SummonedMonster" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("summonedMonster")]
+    public MonsterDefinition RawSummonedMonster
+    {
+        get => base.SummonedMonster as MonsterDefinition;
+        set => base.SummonedMonster = value;
+    }
+
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override MUnique.OpenMU.DataModel.Configuration.MonsterDefinition SummonedMonster
+    {
+        get => base.SummonedMonster;
+        set => base.SummonedMonster = value;
+    }
+
+    /// <summary>
     /// Gets the raw object of <see cref="MasterDefinition" />.
     /// </summary>
     [System.Text.Json.Serialization.JsonPropertyName("masterDefinition")]

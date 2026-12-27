@@ -3930,4 +3930,10 @@
   <data name="Skill_RageSettings_Caption" xml:space="preserve">
     <value>Rage-Einstellungen</value>
   </data>
+  <data name="Skill_SummonedMonster_Caption" xml:space="preserve">
+    <value>Beschworenes Monster</value>
+  </data>
+  <data name="Skill_SummonedMonster_Description" xml:space="preserve">
+    <value>Das Monster, das durch diese Fähigkeit beschworen wird. Nur relevant für Fähigkeiten des Typs "SummonMonster".</value>
+  </data>
 </root>

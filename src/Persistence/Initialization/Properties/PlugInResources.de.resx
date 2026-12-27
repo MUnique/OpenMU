@@ -1085,4 +1085,10 @@
   <data name="MoveInitialItemsToConfigurationPlugIn_Description" xml:space="preserve">
     <value>Dieses Update verschiebt die Startgegenstände neuer Charaktere, z. B. die Small Axe des Dunklen Ritters, in die Konfiguration des Plugins für Startgegenstände, wo sie bearbeitet werden können. Die Plugins, die jeweils einen festen Gegenstand hinzugefügt haben, werden entfernt; die Gegenstände deaktivierter Plugins werden nicht hinzugefügt. Bereits konfigurierte Gegenstände bleiben erhalten.</value>
   </data>
+  <data name="SetSummonedMonstersPlugIn_Name" xml:space="preserve">
+    <value>Monster der Beschwörungsfähigkeiten setzen</value>
+  </data>
+  <data name="SetSummonedMonstersPlugIn_Description" xml:space="preserve">
+    <value>Dieses Update setzt die Monster, die durch die Beschwörungsfähigkeiten der Elfe beschworen werden. Bisher waren sie Teil des Server-Codes. Ohne dieses Update beschwören diese Fähigkeiten nichts. Bereits konfigurierte Monster bleiben erhalten.</value>
+  </data>
 </root>
