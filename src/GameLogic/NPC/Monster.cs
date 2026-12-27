@@ -129,6 +129,65 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
         }
     }
 
+    /// <summary>
+    /// Chooses the special skill for the next attack, depending on the chances of the <see cref="MonsterDefinition.Skills"/>.
+    /// </summary>
+    /// <returns>The chosen skill, or <c>null</c> when the monster should attack normally.</returns>
+    public MonsterSkill? ChooseSkill()
+    {
+        if (this.Definition.Skills.Count == 0)
+        {
+            return null;
+        }
+
+        var value = Rand.NextInt(0, 100);
+        foreach (var skill in this.Definition.Skills)
+        {
+            value -= Math.Max(0, skill.ChancePercent);
+            if (value < 0)
+            {
+                return skill;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Attacks the specified target with a special skill, instead of a normal attack.
+    /// </summary>
+    /// <param name="target">The target.</param>
+    /// <param name="skill">The special skill.</param>
+    public async ValueTask AttackWithSkillAsync(IAttackable target, MonsterSkill skill)
+    {
+        await this.ForEachWorldObserverAsync<IShowMonsterSkillAnimationPlugIn>(p => p.ShowMonsterSkillAnimationAsync(this, target, skill.Number), true).ConfigureAwait(false);
+
+        foreach (var hitTarget in this.GetSkillTargets(target, skill))
+        {
+            var hitInfo = await hitTarget.AttackByAsync(this, null, false).ConfigureAwait(false);
+            if (hitInfo is null || !hitTarget.IsAlive)
+            {
+                continue;
+            }
+
+            if (this.Definition.AttackSkill is { } attackSkill)
+            {
+                await hitTarget.TryApplyElementalEffectsAsync(this, attackSkill, this._skillPowerUps, this._skillPowerUpDuration, hitInfo).ConfigureAwait(false);
+            }
+
+            // Stunned players can't be pushed, so the push comes first.
+            if (hitTarget is Player player && Rand.NextInt(0, 100) < skill.PushChancePercent)
+            {
+                await this.PushAwayAsync(player, skill.PushDistance).ConfigureAwait(false);
+            }
+
+            if (Rand.NextInt(0, 100) < skill.MagicEffectChancePercent)
+            {
+                await hitTarget.ApplyMonsterSkillEffectAsync(this, skill, hitInfo).ConfigureAwait(false);
+            }
+        }
+    }
+
     /// <inheritdoc />
     public override void OnSpawn()
     {
@@ -395,6 +454,22 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
         var movementSpeedFactor = this.Attributes[Stats.MovementSpeedFactor];
 
         return movementSpeedFactor > 0 ? movementSpeedFactor : 1.0;
+    }
+
+    private IEnumerable<IAttackable> GetSkillTargets(IAttackable target, MonsterSkill skill)
+    {
+        // The skill of a summoned monster must not hit its owner or other players.
+        if (skill.Radius == 0 || this.SummonedBy is not null)
+        {
+            return [target];
+        }
+
+        var center = skill.IsAroundMonster ? this.Position : target.Position;
+        return this.CurrentMap.GetAttackablesInRange(center, skill.Radius)
+            .Where(a => a is Player or Monster { SummonedBy: not null })
+            .Where(a => a.IsActive() && !a.IsAtSafezone())
+            .Union([target])
+            .ToList();
     }
 
     /// <summary>

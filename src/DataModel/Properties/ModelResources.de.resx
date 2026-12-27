@@ -4026,4 +4026,73 @@
   <data name="JewelMix_DismantleFee_Description" xml:space="preserve">
     <value>Die Gebühr für das Zerlegen eines Stapels, unabhängig von seiner Größe.</value>
   </data>
+  <data name="MonsterDefinition_Skills_Caption" xml:space="preserve">
+    <value>Fähigkeiten</value>
+  </data>
+  <data name="MonsterDefinition_Skills_Description" xml:space="preserve">
+    <value>Die besonderen Fähigkeiten, die dieses Monster mit einer bestimmten Chance anstelle seines normalen Angriffs einsetzt. Sie werden nur von der Standard-Intelligenz und den darauf basierenden eingesetzt.</value>
+  </data>
+  <data name="MonsterSkill_TypeCaption" xml:space="preserve">
+    <value>Monsterfähigkeit</value>
+  </data>
+  <data name="MonsterSkill_TypeCaptionPlural" xml:space="preserve">
+    <value>Monsterfähigkeiten</value>
+  </data>
+  <data name="MonsterSkill_TypeDescription" xml:space="preserve">
+    <value>Eine besondere Fähigkeit eines Monsters, die es mit einer bestimmten Chance anstelle seines normalen Angriffs einsetzt. Sie trifft mit dem Schaden eines normalen Angriffs.</value>
+  </data>
+  <data name="MonsterSkill_Number_Caption" xml:space="preserve">
+    <value>Nummer</value>
+  </data>
+  <data name="MonsterSkill_Number_Description" xml:space="preserve">
+    <value>Die Nummer der Monsterfähigkeit, anhand derer der Spielclient die Animation auswählt. Sie ist nicht die Nummer einer Spielerfähigkeit. Bei Nummern, die der Client für dieses Monster nicht kennt, zeigt er den normalen Angriff.</value>
+  </data>
+  <data name="MonsterSkill_ChancePercent_Caption" xml:space="preserve">
+    <value>Chance (%)</value>
+  </data>
+  <data name="MonsterSkill_ChancePercent_Description" xml:space="preserve">
+    <value>Die Chance, dass das Monster diese Fähigkeit anstelle seines normalen Angriffs einsetzt. Die Chancen mehrerer Fähigkeiten addieren sich.</value>
+  </data>
+  <data name="MonsterSkill_Radius_Caption" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="MonsterSkill_Radius_Description" xml:space="preserve">
+    <value>Der Radius des Bereichs, in dem die Fähigkeit trifft. Bei 0 trifft sie nur das Ziel.</value>
+  </data>
+  <data name="MonsterSkill_IsAroundMonster_Caption" xml:space="preserve">
+    <value>Um das Monster herum</value>
+  </data>
+  <data name="MonsterSkill_IsAroundMonster_Description" xml:space="preserve">
+    <value>Wenn gesetzt, liegt der Bereich der Fähigkeit um das Monster herum, ansonsten um das Ziel herum.</value>
+  </data>
+  <data name="MonsterSkill_MagicEffect_Caption" xml:space="preserve">
+    <value>Magischer Effekt</value>
+  </data>
+  <data name="MonsterSkill_MagicEffect_Description" xml:space="preserve">
+    <value>Der magische Effekt, der auf die getroffenen Ziele angewendet werden kann, z. B. eine Betäubung. Optional.</value>
+  </data>
+  <data name="MonsterSkill_MagicEffectChancePercent_Caption" xml:space="preserve">
+    <value>Chance des magischen Effekts (%)</value>
+  </data>
+  <data name="MonsterSkill_MagicEffectChancePercent_Description" xml:space="preserve">
+    <value>Die Chance, den magischen Effekt anzuwenden, für jedes getroffene Ziel.</value>
+  </data>
+  <data name="MonsterSkill_MagicEffectDuration_Caption" xml:space="preserve">
+    <value>Dauer des magischen Effekts</value>
+  </data>
+  <data name="MonsterSkill_MagicEffectDuration_Description" xml:space="preserve">
+    <value>Die Dauer des magischen Effekts. Wenn sie nicht gesetzt ist, gilt die Dauer aus der Definition des magischen Effekts.</value>
+  </data>
+  <data name="MonsterSkill_PushDistance_Caption" xml:space="preserve">
+    <value>Rückstoßdistanz</value>
+  </data>
+  <data name="MonsterSkill_PushDistance_Description" xml:space="preserve">
+    <value>Die Anzahl der Felder, um die getroffene Spieler vom Monster weggestoßen werden können.</value>
+  </data>
+  <data name="MonsterSkill_PushChancePercent_Caption" xml:space="preserve">
+    <value>Rückstoßchance (%)</value>
+  </data>
+  <data name="MonsterSkill_PushChancePercent_Description" xml:space="preserve">
+    <value>Die Chance, einen getroffenen Spieler wegzustoßen.</value>
+  </data>
 </root>

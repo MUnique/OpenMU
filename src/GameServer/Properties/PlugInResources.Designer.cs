@@ -8429,5 +8429,11 @@ namespace MUnique.OpenMU.GameServer.Properties {
 
         /// <summary>Gets the localized AppearanceSerializer097_Description text.</summary>
         public static string AppearanceSerializer097_Description => ResourceManager.GetString("AppearanceSerializer097_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized ShowMonsterSkillAnimationPlugIn_Name text.</summary>
+        public static string ShowMonsterSkillAnimationPlugIn_Name => ResourceManager.GetString("ShowMonsterSkillAnimationPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized ShowMonsterSkillAnimationPlugIn_Description text.</summary>
+        public static string ShowMonsterSkillAnimationPlugIn_Description => ResourceManager.GetString("ShowMonsterSkillAnimationPlugIn_Description", resourceCulture)!;
     }
 }

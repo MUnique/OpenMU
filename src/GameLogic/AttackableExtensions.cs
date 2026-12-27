@@ -831,17 +831,48 @@ public static class AttackableExtensions
     /// <returns><c>True</c>, if the target got stunned; otherwise, <c>false</c>.</returns>
     public static async ValueTask<bool> ApplyStunEffectAsync(this IAttackable target, GameConfiguration gameConfiguration, TimeSpan duration)
     {
-        if (duration <= TimeSpan.Zero
-            || target.Attributes is not { } attributes
-            || gameConfiguration.GetStunEffect() is not { } effectDefinition)
+        return gameConfiguration.GetStunEffect() is { } effectDefinition
+               && await target.ApplyStunEffectAsync(effectDefinition, duration).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Applies the <see cref="MonsterSkill.MagicEffect"/> of the special skill of a monster to the target.
+    /// The <see cref="MonsterSkill.MagicEffectChancePercent"/> isn't considered here.
+    /// </summary>
+    /// <param name="target">The target.</param>
+    /// <param name="monster">The monster which hit the target.</param>
+    /// <param name="skill">The special skill of the monster.</param>
+    /// <param name="hitInfo">The hit information.</param>
+    public static async ValueTask ApplyMonsterSkillEffectAsync(this IAttackable target, IAttacker monster, MonsterSkill skill, HitInfo? hitInfo)
+    {
+        if (skill.MagicEffect is not { } effectDefinition)
         {
-            return false;
+            return;
         }
 
-        var powerUp = attributes.CreateElement(effectDefinition.PowerUpDefinitions.First(pu => pu.TargetAttribute == Stats.IsStunned));
-        var magicEffect = new MagicEffect(duration, effectDefinition, [new MagicEffect.ElementWithTarget(powerUp, Stats.IsStunned)]);
-        await target.MagicEffectList.AddEffectAsync(magicEffect).ConfigureAwait(false);
-        return true;
+        IElement? duration = skill.MagicEffectDuration is { } skillDuration
+            ? new SimpleElement((float)skillDuration.TotalSeconds, AggregateType.AddRaw)
+            : effectDefinition.Duration is { } effectDuration ? monster.Attributes.CreateDurationElement(effectDuration) : null;
+        if (duration is null)
+        {
+            return;
+        }
+
+        if (effectDefinition.PowerUpDefinitions.Any(powerUp => powerUp.TargetAttribute == Stats.IsStunned))
+        {
+            // The common way below additionally requires the stun chance of a master skill.
+            await target.ApplyStunEffectAsync(effectDefinition, TimeSpan.FromSeconds(duration.Value)).ConfigureAwait(false);
+            return;
+        }
+
+        var powerUps = effectDefinition.PowerUpDefinitions
+            .Where(powerUp => powerUp.TargetAttribute is not null && powerUp.Boost is not null)
+            .Select(powerUp => (powerUp.TargetAttribute!, monster.Attributes.CreateElement(powerUp)))
+            .ToArray();
+        if (powerUps.Length > 0)
+        {
+            await target.ApplyMagicEffectAsync(monster, effectDefinition, duration, hitInfo, powerUps).ConfigureAwait(false);
+        }
     }
 
     /// <summary>
@@ -1139,6 +1170,19 @@ public static class AttackableExtensions
             minimumBaseDamage += (int)attackerStats[Stats.SkillDamageBonus];
             maximumBaseDamage += (int)attackerStats[Stats.SkillDamageBonus];
         }
+    }
+
+    private static async ValueTask<bool> ApplyStunEffectAsync(this IAttackable target, MagicEffectDefinition effectDefinition, TimeSpan duration)
+    {
+        if (duration <= TimeSpan.Zero || target.Attributes is not { } attributes)
+        {
+            return false;
+        }
+
+        var powerUp = attributes.CreateElement(effectDefinition.PowerUpDefinitions.First(pu => pu.TargetAttribute == Stats.IsStunned));
+        var magicEffect = new MagicEffect(duration, effectDefinition, [new MagicEffect.ElementWithTarget(powerUp, Stats.IsStunned)]);
+        await target.MagicEffectList.AddEffectAsync(magicEffect).ConfigureAwait(false);
+        return true;
     }
 
     /// <summary>
