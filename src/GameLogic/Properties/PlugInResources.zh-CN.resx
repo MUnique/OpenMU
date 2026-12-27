@@ -2359,4 +2359,34 @@
   <data name="PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name" xml:space="preserve">
     <value>忽略宠物耐久提升</value>
   </data>
+  <data name="FruitConsumeHandlerConfiguration_MinimumLevel_Name" xml:space="preserve">
+    <value>最低角色等级</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_AddedPoints_Name" xml:space="preserve">
+    <value>增加的点数</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_RemovedPoints_Name" xml:space="preserve">
+    <value>减少的点数</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_AlwaysSuccessfulPoints_Name" xml:space="preserve">
+    <value>必定成功的已用点数上限</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRates_Name" xml:space="preserve">
+    <value>成功率</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_MinimumSuccessPercent_Name" xml:space="preserve">
+    <value>超出所有上限后的成功率（百分比）</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_PointsChance_Points_Name" xml:space="preserve">
+    <value>点数</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_PointsChance_Weight_Name" xml:space="preserve">
+    <value>权重</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRate_UsedPointsBelowPercent_Name" xml:space="preserve">
+    <value>已用点数低于（最大值的百分比）</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name" xml:space="preserve">
+    <value>成功率（百分比）</value>
+  </data>
 </root>

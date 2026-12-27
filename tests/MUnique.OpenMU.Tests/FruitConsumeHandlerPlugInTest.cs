@@ -88,6 +88,78 @@ public class FruitConsumeHandlerPlugInTest
         Assert.That(player.SelectedCharacter!.UsedFruitPoints, Is.EqualTo(1));
     }
 
+    /// <summary>
+    /// Tests the default success rates of a character with 100 possible fruit points. The first ten points always succeed.
+    /// </summary>
+    /// <param name="usedPoints">The used points.</param>
+    /// <param name="expected">The expected success rate.</param>
+    [TestCase(0, 100)]
+    [TestCase(10, 100)]
+    [TestCase(11, 90)]
+    [TestCase(19, 90)]
+    [TestCase(20, 80)]
+    [TestCase(39, 80)]
+    [TestCase(40, 70)]
+    [TestCase(59, 70)]
+    [TestCase(60, 60)]
+    [TestCase(89, 60)]
+    [TestCase(90, 50)]
+    public void DefaultSuccessRates(int usedPoints, int expected)
+    {
+        Assert.That(new FruitConsumeHandlerConfiguration().GetSuccessPercent(usedPoints, 100), Is.EqualTo(expected));
+    }
+
+    /// <summary>
+    /// Tests the default chances of the points, each in 101 parts.
+    /// </summary>
+    [Test]
+    public void DefaultPointChances()
+    {
+        var configuration = new FruitConsumeHandlerConfiguration();
+
+        Assert.That(CountPoints(configuration.AddedPoints), Is.EqualTo(new Dictionary<byte, int> { [1] = 70, [2] = 25, [3] = 6 }));
+        Assert.That(CountPoints(configuration.RemovedPoints), Is.EqualTo(new Dictionary<byte, int> { [1] = 50, [3] = 25, [5] = 16, [7] = 7, [9] = 3 }));
+    }
+
+    /// <summary>
+    /// Tests that a configuration without possible points still adds one point.
+    /// </summary>
+    [Test]
+    public void NoPossiblePointsResultInOnePoint()
+    {
+        Assert.That(FruitConsumeHandlerConfiguration.SelectPoints([], _ => 0), Is.EqualTo(1));
+        Assert.That(FruitConsumeHandlerConfiguration.SelectPoints([new() { Points = 5, Weight = 0 }], _ => 0), Is.EqualTo(1));
+    }
+
+    /// <summary>
+    /// Tests that the configured level and points are used.
+    /// </summary>
+    /// <param name="minimumLevel">The configured minimum level. The character has level 100.</param>
+    /// <param name="expectedPoints">The expected number of added points.</param>
+    /// <returns>The async task.</returns>
+    [TestCase(100, 4)]
+    [TestCase(101, 0)]
+    public async ValueTask ConfigurationIsUsedAsync(int minimumLevel, int expectedPoints)
+    {
+        var (player, fruit) = await CreatePlayerWithFruitAsync(50).ConfigureAwait(false);
+        var plugIn = new FruitConsumeHandlerPlugIn
+        {
+            Configuration = new FruitConsumeHandlerConfiguration { MinimumLevel = minimumLevel, AddedPoints = [new() { Points = 4, Weight = 1 }] },
+        };
+
+        var consumed = await plugIn.ConsumeItemAsync(player, fruit, null, FruitUsage.AddPoints).ConfigureAwait(false);
+
+        Assert.That(consumed, Is.EqualTo(expectedPoints > 0));
+        Assert.That(player.Attributes![Stats.BaseStrength], Is.EqualTo(50 + expectedPoints));
+    }
+
+    private static Dictionary<byte, int> CountPoints(ICollection<FruitConsumeHandlerConfiguration.PointsChance> chances)
+    {
+        return Enumerable.Range(0, chances.Sum(c => c.Weight))
+            .GroupBy(random => FruitConsumeHandlerConfiguration.SelectPoints(chances, _ => random))
+            .ToDictionary(group => group.Key, group => group.Count());
+    }
+
     private static async ValueTask<(Player Player, Item Fruit)> CreatePlayerWithFruitAsync(float strength)
     {
         var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);

@@ -9944,5 +9944,35 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name text.</summary>
         public static string PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name => ResourceManager.GetString("PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FruitConsumeHandlerConfiguration_MinimumLevel_Name text.</summary>
+        public static string FruitConsumeHandlerConfiguration_MinimumLevel_Name => ResourceManager.GetString("FruitConsumeHandlerConfiguration_MinimumLevel_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FruitConsumeHandlerConfiguration_AddedPoints_Name text.</summary>
+        public static string FruitConsumeHandlerConfiguration_AddedPoints_Name => ResourceManager.GetString("FruitConsumeHandlerConfiguration_AddedPoints_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FruitConsumeHandlerConfiguration_RemovedPoints_Name text.</summary>
+        public static string FruitConsumeHandlerConfiguration_RemovedPoints_Name => ResourceManager.GetString("FruitConsumeHandlerConfiguration_RemovedPoints_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FruitConsumeHandlerConfiguration_AlwaysSuccessfulPoints_Name text.</summary>
+        public static string FruitConsumeHandlerConfiguration_AlwaysSuccessfulPoints_Name => ResourceManager.GetString("FruitConsumeHandlerConfiguration_AlwaysSuccessfulPoints_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FruitConsumeHandlerConfiguration_SuccessRates_Name text.</summary>
+        public static string FruitConsumeHandlerConfiguration_SuccessRates_Name => ResourceManager.GetString("FruitConsumeHandlerConfiguration_SuccessRates_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FruitConsumeHandlerConfiguration_MinimumSuccessPercent_Name text.</summary>
+        public static string FruitConsumeHandlerConfiguration_MinimumSuccessPercent_Name => ResourceManager.GetString("FruitConsumeHandlerConfiguration_MinimumSuccessPercent_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FruitConsumeHandlerConfiguration_PointsChance_Points_Name text.</summary>
+        public static string FruitConsumeHandlerConfiguration_PointsChance_Points_Name => ResourceManager.GetString("FruitConsumeHandlerConfiguration_PointsChance_Points_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FruitConsumeHandlerConfiguration_PointsChance_Weight_Name text.</summary>
+        public static string FruitConsumeHandlerConfiguration_PointsChance_Weight_Name => ResourceManager.GetString("FruitConsumeHandlerConfiguration_PointsChance_Weight_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FruitConsumeHandlerConfiguration_SuccessRate_UsedPointsBelowPercent_Name text.</summary>
+        public static string FruitConsumeHandlerConfiguration_SuccessRate_UsedPointsBelowPercent_Name => ResourceManager.GetString("FruitConsumeHandlerConfiguration_SuccessRate_UsedPointsBelowPercent_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name text.</summary>
+        public static string FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name => ResourceManager.GetString("FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name", resourceCulture)!;
     }
 }

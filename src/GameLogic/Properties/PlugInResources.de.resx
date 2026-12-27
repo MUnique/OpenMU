@@ -2571,4 +2571,34 @@
   <data name="PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name" xml:space="preserve">
     <value>Ignoriert die Erhöhung der Haltbarkeit von Begleitern</value>
   </data>
+  <data name="FruitConsumeHandlerConfiguration_MinimumLevel_Name" xml:space="preserve">
+    <value>Mindestlevel des Charakters</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_AddedPoints_Name" xml:space="preserve">
+    <value>Hinzugefügte Punkte</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_RemovedPoints_Name" xml:space="preserve">
+    <value>Entfernte Punkte</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_AlwaysSuccessfulPoints_Name" xml:space="preserve">
+    <value>Verbrauchte Punkte, bis zu denen eine Frucht immer gelingt</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRates_Name" xml:space="preserve">
+    <value>Erfolgsraten</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_MinimumSuccessPercent_Name" xml:space="preserve">
+    <value>Erfolgsrate oberhalb aller Grenzen (Prozent)</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_PointsChance_Points_Name" xml:space="preserve">
+    <value>Punkte</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_PointsChance_Weight_Name" xml:space="preserve">
+    <value>Gewichtung</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRate_UsedPointsBelowPercent_Name" xml:space="preserve">
+    <value>Verbrauchte Punkte unter (Prozent des Maximums)</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name" xml:space="preserve">
+    <value>Erfolgsrate (Prozent)</value>
+  </data>
 </root>
