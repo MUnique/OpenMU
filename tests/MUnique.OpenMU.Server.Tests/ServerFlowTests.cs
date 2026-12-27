@@ -9,6 +9,9 @@ using MUnique.OpenMU.Network.Packets;
 using MUnique.OpenMU.Network.Packets.ClientToServer;
 using MUnique.OpenMU.Network.Packets.ConnectServer;
 using MUnique.OpenMU.Network.Packets.ServerToClient;
+using ClientPackets = MUnique.OpenMU.Network.Packets.ClientToServer.ConnectionExtensions;
+using GuildJoinRequest = MUnique.OpenMU.Network.Packets.ServerToClient.GuildJoinRequest;
+using GuildJoinResponse = MUnique.OpenMU.Network.Packets.ServerToClient.GuildJoinResponse;
 using TradeRequest = MUnique.OpenMU.Network.Packets.ServerToClient.TradeRequest;
 
 /// <summary>
@@ -19,6 +22,10 @@ using TradeRequest = MUnique.OpenMU.Network.Packets.ServerToClient.TradeRequest;
 [TestFixture]
 internal class ServerFlowTests
 {
+    private const byte LorenciaNumber = 0;
+
+    private const byte DeviasNumber = 2;
+
     private TestServer _server = null!;
 
     /// <summary>
@@ -224,7 +231,7 @@ internal class ServerFlowTests
             receiverSlots = await receiverClient.GetInventorySlotsAsync().ConfigureAwait(false);
             giverMoney = (await giverClient.EnterGameAsync(giver).ConfigureAwait(false)).Money;
             giverSlots = await giverClient.GetInventorySlotsAsync().ConfigureAwait(false);
-            await this.BringPlayersToAsync(130, 112, (receiverClient, receiver), (giverClient, giver)).ConfigureAwait(false);
+            await this.BringPlayersToAsync(LorenciaNumber, 130, 112, (receiverClient, receiver), (giverClient, giver)).ConfigureAwait(false);
 
             await giverClient.Connection.SendTradeRequestAsync(await giverClient.WaitForCharacterAsync(receiver).ConfigureAwait(false)).ConfigureAwait(false);
             TradeRequest request = await receiverClient.WaitForAsync(TradeRequest.Code).ConfigureAwait(false);
@@ -274,7 +281,7 @@ internal class ServerFlowTests
         {
             await client.EnterGameAsync(character).ConfigureAwait(false);
             var slots = await client.GetInventorySlotsAsync().ConfigureAwait(false);
-            await this.BringPlayersToAsync(120, 114, (client, character)).ConfigureAwait(false);
+            await this.BringPlayersToAsync(LorenciaNumber, 120, 114, (client, character)).ConfigureAwait(false);
 
             await client.Connection.SendTalkToNpcRequestAsync(await client.WaitForNpcAsync(merchantNumber).ConfigureAwait(false)).ConfigureAwait(false);
             StoreItemList store = await client.WaitForAsync(StoreItemList.Code).ConfigureAwait(false);
@@ -304,7 +311,7 @@ internal class ServerFlowTests
         await memberClient.EnterGameAsync(member).ConfigureAwait(false);
         await using var masterClient = await TestClient.LoginAsync(this._server, "test9").ConfigureAwait(false);
         await masterClient.EnterGameAsync(master).ConfigureAwait(false);
-        await this.BringPlayersToAsync(130, 112, (memberClient, member), (masterClient, master)).ConfigureAwait(false);
+        await this.BringPlayersToAsync(LorenciaNumber, 130, 112, (memberClient, member), (masterClient, master)).ConfigureAwait(false);
 
         await masterClient.Connection.SendPartyInviteRequestAsync(await masterClient.WaitForCharacterAsync(member).ConfigureAwait(false)).ConfigureAwait(false);
         PartyRequest request = await memberClient.WaitForAsync(PartyRequest.Code).ConfigureAwait(false);
@@ -318,6 +325,65 @@ internal class ServerFlowTests
         await memberClient.Connection.SendPublicChatMessageAsync(member, "~Ready!").ConfigureAwait(false);
         ChatMessage message = await masterClient.WaitForAsync(ChatMessage.Code, null, packet => ((ChatMessage)packet).Sender == member).ConfigureAwait(false);
         Assert.That(message.Message, Is.EqualTo("~Ready!"));
+    }
+
+    /// <summary>
+    /// Tests that a player can create a guild, and that a member stays in contact with it from another game server.
+    /// </summary>
+    [Test]
+    public async Task PlayersCanFormGuildAsync()
+    {
+        const string guildName = "TestGld";
+        const string masterAccount = "quest3";
+        const string master = "quest3Dk";
+        const string memberAccount = "quest2";
+        const string member = "quest2Dk";
+        const ushort guildMasterNpcNumber = 241;
+        await using var masterClient = await TestClient.LoginAsync(this._server, masterAccount).ConfigureAwait(false);
+        await masterClient.EnterGameAsync(master).ConfigureAwait(false);
+        await using (var memberClient = await TestClient.LoginAsync(this._server, memberAccount).ConfigureAwait(false))
+        {
+            await memberClient.EnterGameAsync(member).ConfigureAwait(false);
+            await this.BringPlayersToAsync(DeviasNumber, 213, 43, (masterClient, master), (memberClient, member)).ConfigureAwait(false);
+
+            // The player creates the guild at the NPC. The client continues with the name and emblem without waiting for the server.
+            await masterClient.Connection.SendTalkToNpcRequestAsync(await masterClient.WaitForNpcAsync(guildMasterNpcNumber).ConfigureAwait(false)).ConfigureAwait(false);
+            await masterClient.WaitForAsync(ShowGuildMasterDialog.Code).ConfigureAwait(false);
+            await masterClient.Connection.SendGuildMasterAnswerAsync(true).ConfigureAwait(false);
+            await masterClient.Connection.SendGuildCreateRequestAsync(guildName, new byte[32]).ConfigureAwait(false);
+            GuildCreationResult creation = await masterClient.WaitForAsync(GuildCreationResult.Code).ConfigureAwait(false);
+            Assert.That(creation.Success, Is.True);
+            AssignCharacterToGuild assignment = await memberClient.WaitForAsync(AssignCharacterToGuild.Code).ConfigureAwait(false);
+            Assert.That(assignment[0].Role, Is.EqualTo(GuildMemberRole.GuildMaster));
+
+            // The other player joins it.
+            await ClientPackets.SendGuildJoinRequestAsync(memberClient.Connection, await memberClient.WaitForCharacterAsync(master).ConfigureAwait(false)).ConfigureAwait(false);
+            GuildJoinRequest request = await masterClient.WaitForAsync(GuildJoinRequest.Code).ConfigureAwait(false);
+            await masterClient.Connection.SendGuildJoinResponseAsync(true, request.RequesterId).ConfigureAwait(false);
+            GuildJoinResponse response = await memberClient.WaitForAsync(GuildJoinResponse.Code).ConfigureAwait(false);
+            Assert.That(response.Result, Is.EqualTo(GuildJoinResponse.GuildJoinRequestResult.Accepted));
+        }
+
+        await using var memberOnOtherServer = await TestClient.LoginAgainAsync(this._server, memberAccount, 1).ConfigureAwait(false);
+        await memberOnOtherServer.EnterGameAsync(member).ConfigureAwait(false);
+
+        await masterClient.Connection.SendGuildListRequestAsync().ConfigureAwait(false);
+        GuildList list = await masterClient.WaitForAsync(GuildList.Code).ConfigureAwait(false);
+        Assert.That(
+            Enumerable.Range(0, list.GuildMemberCount).Select(i => (list[i].Name, list[i].Role, list[i].ServerId)),
+            Is.EqualTo(new[] { (master, GuildMemberRole.GuildMaster, (byte)0), (member, GuildMemberRole.NormalMember, (byte)1) }));
+
+        await memberOnOtherServer.Connection.SendPublicChatMessageAsync(member, "@Hello guild!").ConfigureAwait(false);
+        ChatMessage message = await masterClient.WaitForAsync(ChatMessage.Code, null, packet => ((ChatMessage)packet).Sender == member).ConfigureAwait(false);
+        Assert.That(message.Message, Is.EqualTo("@Hello guild!"));
+
+        // The master removes the member from the guild, and then disbands it by leaving it. The test accounts have no security code, so the password is used.
+        await masterClient.Connection.SendGuildKickPlayerRequestAsync(member, masterAccount).ConfigureAwait(false);
+        GuildKickResponse kick = await memberOnOtherServer.WaitForAsync(GuildKickResponse.Code).ConfigureAwait(false);
+        Assert.That(kick.Result, Is.EqualTo(GuildKickResponse.GuildKickSuccess.KickSucceeded));
+        await masterClient.Connection.SendGuildKickPlayerRequestAsync(master, masterAccount).ConfigureAwait(false);
+        await masterClient.WaitForAsync(GuildKickResponse.Code, null, packet => ((GuildKickResponse)packet).Result == GuildKickResponse.GuildKickSuccess.GuildDisband).ConfigureAwait(false);
+        await masterClient.WaitForAsync(GuildMemberLeftGuild.Code, null, packet => ((GuildMemberLeftGuild)packet).IsGuildMaster).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -383,15 +449,16 @@ internal class ServerFlowTests
     protected virtual Task CleanUpDataAsync() => Task.CompletedTask;
 
     /// <summary>
-    /// Lets a game master bring players to a place in Lorencia, because characters enter the game at a random place.
+    /// Lets a game master bring players to a place, because characters enter the game at a random place.
     /// The players come one after another, so everyone sees the previous ones appear after the own arrival.
     /// </summary>
-    private async Task BringPlayersToAsync(byte x, byte y, params (TestClient Client, string Character)[] players)
+    private async Task BringPlayersToAsync(byte mapNumber, byte x, byte y, params (TestClient Client, string Character)[] players)
     {
         const string gameMasterName = "testgmDk";
         await using var gameMaster = await TestClient.LoginAgainAsync(this._server, "testgm").ConfigureAwait(false);
         await gameMaster.EnterGameAsync(gameMasterName).ConfigureAwait(false);
-        await gameMaster.Connection.SendPublicChatMessageAsync(gameMasterName, $"/teleport {x} {y}").ConfigureAwait(false);
+        await gameMaster.Connection.SendPublicChatMessageAsync(gameMasterName, $"/move {gameMasterName} {mapNumber} {x} {y}").ConfigureAwait(false);
+        await gameMaster.WaitForAsync(MapChanged.Code, MapChanged.SubCode).ConfigureAwait(false);
         foreach (var (client, character) in players)
         {
             await gameMaster.Connection.SendPublicChatMessageAsync(gameMasterName, $"/track {character}").ConfigureAwait(false);
