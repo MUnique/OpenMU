@@ -25,8 +25,8 @@ internal class SummonedMonstersUpdateTest
         get
         {
             yield return new TestCaseData(typeof(Version075.DataInitialization), new SetSummonedMonstersPlugIn075(), OldSkills).SetArgDisplayNames("0.75");
-            yield return new TestCaseData(typeof(Version095d.DataInitialization), new SetSummonedMonstersPlugIn095d(), AllSkills).SetArgDisplayNames("0.95d");
-            yield return new TestCaseData(typeof(Version097k.DataInitialization), new SetSummonedMonstersPlugIn097k(), AllSkills).SetArgDisplayNames("0.97k");
+            yield return new TestCaseData(typeof(Version095d.DataInitialization), new SetSummonedMonstersPlugIn095D(), AllSkills).SetArgDisplayNames("0.95d");
+            yield return new TestCaseData(typeof(Version097k.DataInitialization), new SetSummonedMonstersPlugIn097K(), AllSkills).SetArgDisplayNames("0.97k");
             yield return new TestCaseData(typeof(VersionSeasonSix.DataInitialization), new SetSummonedMonstersPlugInSeasonSix(), AllSkills).SetArgDisplayNames("Season 6");
         }
     }

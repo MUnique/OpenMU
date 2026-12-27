@@ -1,4 +1,4 @@
-// <copyright file="SetSummonedMonstersPlugIn097k.cs" company="MUnique">
+// <copyright file="SetSummonedMonstersPlugIn097K.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -14,7 +14,7 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.SetSummonedMonstersPlugIn_Name), Description = nameof(PlugInResources.SetSummonedMonstersPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("0B82D3D8-CF4F-4BF8-B6C9-2953FC0E44AC")]
-public class SetSummonedMonstersPlugIn097k : SetSummonedMonstersPlugInBase
+public class SetSummonedMonstersPlugIn097K : SetSummonedMonstersPlugInBase
 {
     /// <inheritdoc />
     public override string DataInitializationKey => Version097k.DataInitialization.Id;
