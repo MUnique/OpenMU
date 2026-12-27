@@ -82,11 +82,18 @@ internal static class QuestStateExtensions
     /// </summary>
     /// <param name="player">The player.</param>
     /// <returns>The next legacy quest of the currently opened NPC.</returns>
+    /// <remarks>
+    /// When the player has the wrong level for all of the next quests, it's the first of them. The game client shows
+    /// the dialog of the NPC to which the quest belongs, and tells the player about the required level.
+    /// </remarks>
     public static QuestDefinition? GetNextLegacyQuest(this Player player)
     {
-        var legacyQuestState = player.GetQuestState(QuestConstants.LegacyQuestGroup);
-        return player.GetAvailableQuestsOfOpenedNpc()
+        var lastFinishedNumber = player.GetQuestState(QuestConstants.LegacyQuestGroup)?.LastFinishedQuest?.Number ?? -1;
+        return FindNext(player.GetAvailableQuestsOfOpenedNpc())
+               ?? FindNext(player.GetQuestsOfOpenedNpcAtAnyLevel().Where(quest => quest.Group == QuestConstants.LegacyQuestGroup));
+
+        QuestDefinition? FindNext(IEnumerable<QuestDefinition> quests) => quests
             .OrderBy(quest => quest.Number)
-            .FirstOrDefault(quest => quest.Number > (legacyQuestState?.LastFinishedQuest?.Number ?? -1));
+            .FirstOrDefault(quest => quest.Number > lastFinishedNumber);
     }
 }
