@@ -9884,5 +9884,65 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized ElectricSpikeSkillPlugIn_Description text.</summary>
         public static string ElectricSpikeSkillPlugIn_Description => ResourceManager.GetString("ElectricSpikeSkillPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized WeaponDurabilityConfiguration_PhysicalWeaponDefenseFactor_Name text.</summary>
+        public static string WeaponDurabilityConfiguration_PhysicalWeaponDefenseFactor_Name => ResourceManager.GetString("WeaponDurabilityConfiguration_PhysicalWeaponDefenseFactor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized WeaponDurabilityConfiguration_PhysicalWeaponDamageFactor_Name text.</summary>
+        public static string WeaponDurabilityConfiguration_PhysicalWeaponDamageFactor_Name => ResourceManager.GetString("WeaponDurabilityConfiguration_PhysicalWeaponDamageFactor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized WeaponDurabilityConfiguration_RangedWeaponHitsFactor_Name text.</summary>
+        public static string WeaponDurabilityConfiguration_RangedWeaponHitsFactor_Name => ResourceManager.GetString("WeaponDurabilityConfiguration_RangedWeaponHitsFactor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized WeaponDurabilityConfiguration_MagicWeaponDefenseFactor_Name text.</summary>
+        public static string WeaponDurabilityConfiguration_MagicWeaponDefenseFactor_Name => ResourceManager.GetString("WeaponDurabilityConfiguration_MagicWeaponDefenseFactor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized WeaponDurabilityConfiguration_MagicWeaponDamageFactor_Name text.</summary>
+        public static string WeaponDurabilityConfiguration_MagicWeaponDamageFactor_Name => ResourceManager.GetString("WeaponDurabilityConfiguration_MagicWeaponDamageFactor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized WeaponDurabilityConfiguration_MagicWeaponHitsFactor_Name text.</summary>
+        public static string WeaponDurabilityConfiguration_MagicWeaponHitsFactor_Name => ResourceManager.GetString("WeaponDurabilityConfiguration_MagicWeaponHitsFactor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DefensiveItemDurabilityConfiguration_ShieldDefenseFactor_Name text.</summary>
+        public static string DefensiveItemDurabilityConfiguration_ShieldDefenseFactor_Name => ResourceManager.GetString("DefensiveItemDurabilityConfiguration_ShieldDefenseFactor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DefensiveItemDurabilityConfiguration_ArmorDefenseFactor_Name text.</summary>
+        public static string DefensiveItemDurabilityConfiguration_ArmorDefenseFactor_Name => ResourceManager.GetString("DefensiveItemDurabilityConfiguration_ArmorDefenseFactor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DefensiveItemDurabilityConfiguration_ArmorDefenseFactorsOfClasses_Name text.</summary>
+        public static string DefensiveItemDurabilityConfiguration_ArmorDefenseFactorsOfClasses_Name => ResourceManager.GetString("DefensiveItemDurabilityConfiguration_ArmorDefenseFactorsOfClasses_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DefensiveItemDurabilityConfiguration_FenrirDurabilityLossPercent_Name text.</summary>
+        public static string DefensiveItemDurabilityConfiguration_FenrirDurabilityLossPercent_Name => ResourceManager.GetString("DefensiveItemDurabilityConfiguration_FenrirDurabilityLossPercent_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DefensiveItemDurabilityConfiguration_ClassFactor_CharacterClassNumber_Name text.</summary>
+        public static string DefensiveItemDurabilityConfiguration_ClassFactor_CharacterClassNumber_Name => ResourceManager.GetString("DefensiveItemDurabilityConfiguration_ClassFactor_CharacterClassNumber_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized DefensiveItemDurabilityConfiguration_ClassFactor_Factor_Name text.</summary>
+        public static string DefensiveItemDurabilityConfiguration_ClassFactor_Factor_Name => ResourceManager.GetString("DefensiveItemDurabilityConfiguration_ClassFactor_Factor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PetDurabilityConfiguration_Pets_Name text.</summary>
+        public static string PetDurabilityConfiguration_Pets_Name => ResourceManager.GetString("PetDurabilityConfiguration_Pets_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PetDurabilityConfiguration_PetWear_ItemGroup_Name text.</summary>
+        public static string PetDurabilityConfiguration_PetWear_ItemGroup_Name => ResourceManager.GetString("PetDurabilityConfiguration_PetWear_ItemGroup_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PetDurabilityConfiguration_PetWear_ItemNumber_Name text.</summary>
+        public static string PetDurabilityConfiguration_PetWear_ItemNumber_Name => ResourceManager.GetString("PetDurabilityConfiguration_PetWear_ItemNumber_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PetDurabilityConfiguration_PetWear_DamageFactor_Name text.</summary>
+        public static string PetDurabilityConfiguration_PetWear_DamageFactor_Name => ResourceManager.GetString("PetDurabilityConfiguration_PetWear_DamageFactor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PetDurabilityConfiguration_PetWear_BaseWear_Name text.</summary>
+        public static string PetDurabilityConfiguration_PetWear_BaseWear_Name => ResourceManager.GetString("PetDurabilityConfiguration_PetWear_BaseWear_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PetDurabilityConfiguration_PetWear_Divisor_Name text.</summary>
+        public static string PetDurabilityConfiguration_PetWear_Divisor_Name => ResourceManager.GetString("PetDurabilityConfiguration_PetWear_Divisor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PetDurabilityConfiguration_PetWear_ArcherDivisor_Name text.</summary>
+        public static string PetDurabilityConfiguration_PetWear_ArcherDivisor_Name => ResourceManager.GetString("PetDurabilityConfiguration_PetWear_ArcherDivisor_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name text.</summary>
+        public static string PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name => ResourceManager.GetString("PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name", resourceCulture)!;
     }
 }

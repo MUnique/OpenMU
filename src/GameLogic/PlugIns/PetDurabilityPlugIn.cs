@@ -24,9 +24,15 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.PetDurabilityPlugIn_Name), Description = nameof(PlugInResources.PetDurabilityPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("148E1DA1-2E4B-497B-9BEE-75D66377071D")]
-public class PetDurabilityPlugIn : IAttackableGotHitPlugIn
+public class PetDurabilityPlugIn : IAttackableGotHitPlugIn, ISupportCustomConfiguration<PetDurabilityConfiguration>, ISupportDefaultCustomConfiguration
 {
     private readonly MoveItemAction _moveAction = new();
+
+    /// <inheritdoc />
+    public PetDurabilityConfiguration? Configuration { get; set; }
+
+    /// <inheritdoc />
+    public object CreateDefaultConfig() => new PetDurabilityConfiguration();
 
     /// <inheritdoc />
     public async ValueTask AttackableGotHitAsync(IAttackable attackable, IAttacker attacker, HitInfo hitInfo)
@@ -63,11 +69,13 @@ public class PetDurabilityPlugIn : IAttackableGotHitPlugIn
         }
 
         var identifier = new ItemIdentifier(definition.Number, definition.Group);
+        var configuration = this.Configuration ??= new PetDurabilityConfiguration();
         var decrement = ItemWear.DeterminePetWearDecrement(
-            identifier,
+            pet,
             attributes,
             damage,
-            player.GameContext.Configuration.DamagePerOnePetDurability);
+            player.GameContext.Configuration.DamagePerOnePetDurability,
+            configuration);
         await player.DecreaseItemDurabilityAsync(pet, decrement).ConfigureAwait(false);
 
         if (pet.Durability == 0.0)

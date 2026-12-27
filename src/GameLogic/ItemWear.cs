@@ -6,34 +6,17 @@ namespace MUnique.OpenMU.GameLogic;
 
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.PlugIns;
 
 /// <summary>
 /// The wear formulas of items: how much durability a weapon, an armor item or a pet loses on a hit.
 /// </summary>
 /// <remarks>
-/// The values come from the original implementation. They are kept together here, so that the
-/// plugins which apply them and the tests which check them use the same calculation.
+/// The values are defined by the configurations of the plugins which apply them. The formulas are kept together here,
+/// so that the plugins and the tests which check them use the same calculation.
 /// </remarks>
 internal static class ItemWear
 {
-    private const int ShieldDefenseFactor = 5;
-    private const int PhysicalWeaponDefenseFactor = 2;
-    private const double PhysicalWeaponDamageFactor = 1.5;
-    private const float PhysicalWeaponHitsFactor = 780f / 564;
-    private const double MagicWeaponDamageFactor = 1.33;
-    private const float MagicWeaponHitsFactor = 1056f / 564;
-    private const int ArcherArmorWearFactor = 2;
-    private const int DarkLordArmorWearFactor = 6;
-    private const int MagicGladiatorArmorWearFactor = 7;
-    private const int DefaultArmorWearFactor = 3;
-    private const int DarkHorseHits = 1500;
-    private const int FenrirArcherHits = 160;
-    private const int FenrirHits = 200;
-    private const double AngelOrRudolfDamageFactor = 3;
-    private const double ImpOrDarkHorseOrFenrirDamageFactor = 2;
-    private const double DinorantDamageFactor = 10;
-    private const double DemonDamageFactor = 1.5;
-
     /// <summary>
     /// Determines whether a hit wears the items of the hit player.
     /// </summary>
@@ -62,14 +45,19 @@ internal static class ItemWear
     /// </summary>
     /// <param name="item">The defensive item.</param>
     /// <param name="attributes">The attributes of the player who wears it.</param>
+    /// <param name="characterClassNumber">The number of the character class of the player.</param>
+    /// <param name="configuration">The configuration with the factors.</param>
     /// <returns>The relevant defense, or <c>null</c> when the item takes no wear from a hit.</returns>
-    internal static DefenseItemWear? DetermineDefenseItemWear(Item item, ItemAwareAttributeSystem attributes)
+    internal static DefenseItemWear? DetermineDefenseItemWear(
+        Item item,
+        ItemAwareAttributeSystem attributes,
+        byte? characterClassNumber,
+        DefensiveItemDurabilityConfiguration configuration)
     {
         if (item.IsShield())
         {
-            // A shield absorbs the damage with its own attribute, and it wears slower than its value
-            // suggests: the original implementation multiplies its defense by 5.
-            return new DefenseItemWear(attributes[Stats.DefenseShield], ShieldDefenseFactor);
+            // A shield absorbs the damage with its own attribute.
+            return new DefenseItemWear(attributes[Stats.DefenseShield], configuration.ShieldDefenseFactor);
         }
 
         if (!attributes.ItemPowerUps.TryGetValue(item, out var itemPowerUps))
@@ -82,7 +70,7 @@ internal static class ItemWear
             .Sum(e => e.Value) ?? 0;
 
         return defense > 0
-            ? new DefenseItemWear(defense, GetArmorWearFactor(attributes))
+            ? new DefenseItemWear(defense, GetArmorDefenseFactor(characterClassNumber, configuration))
             : null;
     }
 
@@ -93,21 +81,25 @@ internal static class ItemWear
     /// <param name="attributes">The attributes of the player who wears it.</param>
     /// <param name="damage">The damage of the hit.</param>
     /// <param name="damagePerOneItemDurability">The configured damage per one item durability.</param>
+    /// <param name="characterClassNumber">The number of the character class of the player.</param>
+    /// <param name="configuration">The configuration with the factors.</param>
     /// <returns>The decrement, or <c>null</c> when the item takes no wear from the hit.</returns>
     internal static double? DetermineDefenseItemWearDecrement(
         Item item,
         ItemAwareAttributeSystem attributes,
         float damage,
-        double damagePerOneItemDurability)
+        double damagePerOneItemDurability,
+        byte? characterClassNumber,
+        DefensiveItemDurabilityConfiguration configuration)
     {
-        if (DetermineDefenseItemWear(item, attributes) is not { } wear)
+        if (DetermineDefenseItemWear(item, attributes, characterClassNumber, configuration) is not { } wear)
         {
             return null;
         }
 
         var itemDurationIncrease = GetItemDurationIncrease(attributes, Stats.WeaponAndArmorDurationIncrease);
         var damageToDefenseRatio = damage / (wear.Defense * wear.Factor);
-        return damageToDefenseRatio / (damagePerOneItemDurability * itemDurationIncrease);
+        return LimitWear(damageToDefenseRatio / (damagePerOneItemDurability * itemDurationIncrease));
     }
 
     /// <summary>
@@ -115,17 +107,18 @@ internal static class ItemWear
     /// </summary>
     /// <param name="weapon">The weapon which was used.</param>
     /// <param name="attributes">The attributes of the player who used it.</param>
+    /// <param name="configuration">The configuration with the factors.</param>
     /// <returns>How the weapon's damage and the target's defense count for the wear.</returns>
-    internal static WeaponWear DetermineWeaponWear(Item weapon, ItemAwareAttributeSystem attributes)
+    internal static WeaponWear DetermineWeaponWear(Item weapon, ItemAwareAttributeSystem attributes, WeaponDurabilityConfiguration configuration)
     {
         if (weapon.IsWizardryWeapon(out _) && !weapon.CanHaveSkill())
         {
-            return MagicWeaponWear(Stats.StaffRise);
+            return MagicWeaponWear(Stats.StaffRise, configuration);
         }
 
         if (weapon.IsBook(out _))
         {
-            return MagicWeaponWear(Stats.BookRise);
+            return MagicWeaponWear(Stats.BookRise, configuration);
         }
 
         // The right weapon of a double wielder is compared with its own damage contribution, because
@@ -134,10 +127,8 @@ internal static class ItemWear
             ? Stats.MinPhysBaseDmgByRightWeapon
             : Stats.MinimumPhysBaseDmgByWeapon;
 
-        // A physical weapon's wear counts the target's defense twice, and bows and crossbows survive
-        // more hits per point of durability: 780 instead of the configured 564 (original values).
-        var hitsFactor = attributes[Stats.ArcheryAttackMode] > 0 ? PhysicalWeaponHitsFactor : 1;
-        return new WeaponWear(damageAttribute, PhysicalWeaponDefenseFactor, PhysicalWeaponDamageFactor, hitsFactor);
+        var hitsFactor = attributes[Stats.ArcheryAttackMode] > 0 ? configuration.RangedWeaponHitsFactor : 1;
+        return new WeaponWear(damageAttribute, configuration.PhysicalWeaponDefenseFactor, configuration.PhysicalWeaponDamageFactor, hitsFactor);
     }
 
     /// <summary>
@@ -147,12 +138,14 @@ internal static class ItemWear
     /// <param name="attributes">The attributes of the player who used it.</param>
     /// <param name="targetDefense">The defense of the target.</param>
     /// <param name="hitsPerOneItemDurability">The configured hits per one item durability.</param>
+    /// <param name="configuration">The configuration with the factors.</param>
     /// <returns>The decrement, or <c>null</c> when the weapon takes no wear from the hit.</returns>
     internal static double? DetermineWeaponWearDecrement(
         Item weapon,
         ItemAwareAttributeSystem attributes,
         float targetDefense,
-        double hitsPerOneItemDurability)
+        double hitsPerOneItemDurability,
+        WeaponDurabilityConfiguration configuration)
     {
         if (!attributes.ItemPowerUps.TryGetValue(weapon, out var itemPowerUps))
         {
@@ -160,7 +153,7 @@ internal static class ItemWear
         }
 
         var itemDurationIncrease = GetItemDurationIncrease(attributes, Stats.WeaponAndArmorDurationIncrease);
-        var wear = DetermineWeaponWear(weapon, attributes);
+        var wear = DetermineWeaponWear(weapon, attributes, configuration);
         var weaponAttributeValue = attributes.GetComposableAttribute(wear.DamageAttribute)?.Elements
             .Where(e => e.AggregateType == AggregateType.AddRaw && itemPowerUps.Contains(e))
             .Sum(e => e.Value) ?? 0;
@@ -177,119 +170,60 @@ internal static class ItemWear
         }
 
         hitsPerOneItemDurability *= wear.HitsFactor;
-        return defenseToDamageRatio / (hitsPerOneItemDurability * itemDurationIncrease);
+        return LimitWear(defenseToDamageRatio / (hitsPerOneItemDurability * itemDurationIncrease));
     }
 
     /// <summary>
     /// Determines how much durability a pet loses on a hit.
     /// </summary>
-    /// <param name="identifier">The identifier of the pet.</param>
+    /// <param name="pet">The pet.</param>
     /// <param name="attributes">The attributes of the player who owns it.</param>
     /// <param name="damage">The damage of the hit.</param>
     /// <param name="damagePerOnePetDurability">The configured damage per one pet durability.</param>
+    /// <param name="configuration">The configuration with the wear of the pets.</param>
     /// <returns>The decrement.</returns>
     internal static double DeterminePetWearDecrement(
-        ItemIdentifier identifier,
+        Item pet,
         IAttributeSystem attributes,
         double damage,
-        double damagePerOnePetDurability)
+        double damagePerOnePetDurability,
+        PetDurabilityConfiguration configuration)
     {
-        var itemDurationIncrease = GetPetDurationIncrease(identifier, attributes);
-        var damageFactor = GetPetDamageFactor(identifier);
-
-        if (identifier == ItemConstants.DarkHorse)
+        var wear = configuration.Pets.FirstOrDefault(p => p.ItemGroup == pet.Definition?.Group && p.ItemNumber == pet.Definition.Number)
+            ?? new PetDurabilityConfiguration.PetWear();
+        var divisor = attributes[Stats.ArcheryMaxDmg] > 0 ? wear.ArcherDivisor : wear.Divisor;
+        if (pet.IsTrainablePet())
         {
-            // A dark horse wears continuously while it's used, so its base wear is spread over a much
-            // longer distance: the original implementation used 1500 hits.
-            return (1 + (damage * damageFactor / damagePerOnePetDurability)) / (DarkHorseHits + itemDurationIncrease);
+            // The duration increase of trainable pets is added to the divisor.
+            divisor += attributes[Stats.TrainablePetDurationIncrease];
+        }
+        else if (!wear.IgnoresDurationIncrease)
+        {
+            damagePerOnePetDurability *= GetItemDurationIncrease(attributes, Stats.PetDurationIncrease);
+        }
+        else
+        {
+            // Nothing increases the duration of this pet.
         }
 
-        if (identifier == ItemConstants.Fenrir)
-        {
-            // A fenrir is only worn by hits and wears slower for archers: the original implementation
-            // divided by 200, or 160 for a character in archery attack mode.
-            var decrement = 1 + (damage * damageFactor / (damagePerOnePetDurability * itemDurationIncrease));
-            return decrement / (attributes[Stats.ArcheryMaxDmg] > 0 ? FenrirArcherHits : FenrirHits);
-        }
-
-        return damage * damageFactor / (damagePerOnePetDurability * itemDurationIncrease);
+        return LimitWear((wear.BaseWear + (damage * wear.DamageFactor / damagePerOnePetDurability)) / divisor);
     }
+
+    private static double GetArmorDefenseFactor(byte? characterClassNumber, DefensiveItemDurabilityConfiguration configuration)
+    {
+        return configuration.ArmorDefenseFactorsOfClasses.FirstOrDefault(c => c.CharacterClassNumber == characterClassNumber)?.Factor
+            ?? configuration.ArmorDefenseFactor;
+    }
+
+    private static WeaponWear MagicWeaponWear(AttributeDefinition damageAttribute, WeaponDurabilityConfiguration configuration)
+        => new(damageAttribute, configuration.MagicWeaponDefenseFactor, configuration.MagicWeaponDamageFactor, configuration.MagicWeaponHitsFactor);
 
     /// <summary>
-    /// Determines how strongly the defense of an armor item counts against the wear of a hit.
+    /// Limits the wear, so that a wrong value of the configuration (e.g. a factor of 0) can neither repair nor break the item.
     /// </summary>
-    /// <param name="attributes">The attributes of the player who wears the item.</param>
-    /// <returns>The factor of the character class; a higher factor makes the item wear slower.</returns>
-    /// <remarks>
-    /// The values are taken from the original implementation: archers wear their armor with factor 2,
-    /// dark lords 6, magic gladiators 7 and every other class 3.
-    /// </remarks>
-    private static int GetArmorWearFactor(IAttributeSystem attributes)
-    {
-        if (attributes[Stats.ArcheryMinDmg] > 0)
-        {
-            return ArcherArmorWearFactor;
-        }
-
-        if (attributes[Stats.TotalLeadership] > 0)
-        {
-            return DarkLordArmorWearFactor;
-        }
-
-        if (attributes[Stats.SkillMultiplier] > 1 && attributes[Stats.WizardryAttackDamageIncrease] > 0)
-        {
-            return MagicGladiatorArmorWearFactor;
-        }
-
-        return DefaultArmorWearFactor;
-    }
-
-    /// <summary>
-    /// Determines how a magic weapon wears.
-    /// </summary>
-    /// <param name="damageAttribute">The attribute which holds the damage of the magic weapon.</param>
-    /// <returns>How the weapon's damage and the target's defense count for the wear.</returns>
-    /// <remarks>
-    /// The values are those of the original implementation: the weapon's rise value counts 1.33 times,
-    /// the weapon survives 1056 hits per point of durability instead of the configured 564, and the
-    /// target's defense counts only once.
-    /// </remarks>
-    private static WeaponWear MagicWeaponWear(AttributeDefinition damageAttribute)
-        => new(damageAttribute, DefenseFactor: 1, MagicWeaponDamageFactor, MagicWeaponHitsFactor);
-
-    private static float GetPetDurationIncrease(ItemIdentifier identifier, IAttributeSystem attributes)
-    {
-        if (identifier == ItemConstants.DarkHorse)
-        {
-            return attributes[Stats.TrainablePetDurationIncrease];
-        }
-
-        if (identifier.Number >= ItemConstants.Demon.Number)
-        {
-            // Excludes cash shop pets: demon, spirit of guardian, rudolf, panda, unicorn, skeleton
-            return 1;
-        }
-
-        return GetItemDurationIncrease(attributes, Stats.PetDurationIncrease);
-    }
-
-    private static double GetPetDamageFactor(ItemIdentifier identifier)
-    {
-        // The damage factor of a pet is how strongly a hit wears it. The values are those of the original
-        // implementation: an angel or rudolf wear three times as fast as an imp, dark horse or fenrir, a
-        // dinorant ten times, a demon one and a half times.
-        return identifier switch
-        {
-            var item when item == ItemConstants.Angel
-                       || item == ItemConstants.Rudolf => AngelOrRudolfDamageFactor,
-            var item when item == ItemConstants.Imp
-                       || item == ItemConstants.DarkHorse
-                       || item == ItemConstants.Fenrir => ImpOrDarkHorseOrFenrirDamageFactor,
-            var item when item == ItemConstants.Dinorant => DinorantDamageFactor,
-            var item when item == ItemConstants.Demon => DemonDamageFactor,
-            _ => 1,
-        };
-    }
+    /// <param name="wear">The calculated wear.</param>
+    /// <returns>The limited wear.</returns>
+    private static double LimitWear(double wear) => double.IsFinite(wear) ? Math.Max(0, wear) : 0;
 
     private static float? GetWeaponDurationIncrease(Item weapon)
     {
@@ -309,7 +243,7 @@ internal static class ItemWear
     /// <param name="Defense">The defense of the item.</param>
     /// <param name="Factor">The factor by which the character class multiplies the defense; a higher
     /// factor makes the item wear slower.</param>
-    internal readonly record struct DefenseItemWear(float Defense, int Factor);
+    internal readonly record struct DefenseItemWear(float Defense, double Factor);
 
     /// <summary>
     /// How a weapon wears when its owner attacks with it.
@@ -321,5 +255,5 @@ internal static class ItemWear
     /// <param name="DamageFactor">The factor by which the weapon's damage counts against the wear.</param>
     /// <param name="HitsFactor">The factor which adapts the configured hits per one item durability to the
     /// weapon type.</param>
-    internal readonly record struct WeaponWear(AttributeDefinition DamageAttribute, int DefenseFactor, double DamageFactor, float HitsFactor);
+    internal readonly record struct WeaponWear(AttributeDefinition DamageAttribute, double DefenseFactor, double DamageFactor, double HitsFactor);
 }
