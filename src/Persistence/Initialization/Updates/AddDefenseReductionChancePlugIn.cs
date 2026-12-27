@@ -53,7 +53,8 @@ public class AddDefenseReductionChancePlugIn : UpdatePlugInBase
             }
         }
 
-        if (gameConfiguration.MagicEffects.FirstOrDefault(effect => effect.Number == (short)MagicEffectNumber.DefenseReduction) is { } defenseReduction)
+        // The effect of Beast Uppercut has the same number, so the effect can't be found by it.
+        if (gameConfiguration.Skills.FirstOrDefault(skill => skill.Number == (short)SkillNumber.FireSlash)?.MagicEffectDef is { } defenseReduction)
         {
             defenseReduction.Chance ??= context.CreateNew<PowerUpDefinitionValue>();
             defenseReduction.Chance.ConstantValue.Value = DefenseReductionChance;
