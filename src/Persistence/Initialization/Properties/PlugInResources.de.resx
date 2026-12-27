@@ -1115,4 +1115,10 @@
   <data name="MoveWeaponBonusesPlugInSeasonSix_Description" xml:space="preserve">
     <value>Dieses Update fügt den Charakterklassen die Schadensboni der Meisterfähigkeiten für den ausgerüsteten Waffentyp hinzu. Vorher waren sie Teil des Servercodes. Ohne dieses Update haben diese Boni keine Wirkung.</value>
   </data>
+  <data name="FixMaximumFruitPointsPlugIn_Name" xml:space="preserve">
+    <value>Maximale Fruchtpunkte der Klassen Magischer Gladiator und Dunkler Lord korrigieren</value>
+  </data>
+  <data name="FixMaximumFruitPointsPlugIn_Description" xml:space="preserve">
+    <value>Dieses Update senkt die maximalen Fruchtpunkte auf Level 400 von 127 auf 100 für Magischer Gladiator und Duellmeister, und auf 115 für Dunkler Lord und Lord-Imperator. Charaktere behalten die Punkte, die sie bereits durch Früchte erhalten haben, können aber keine weiteren Früchte verwenden, wenn sie über dem neuen Maximum liegen.</value>
+  </data>
 </root>

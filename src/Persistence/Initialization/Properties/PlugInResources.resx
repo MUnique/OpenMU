@@ -563,4 +563,10 @@
   <data name="MoveWeaponBonusesPlugInSeasonSix_Description" xml:space="preserve">
     <value>This update adds the damage bonuses of the master skills for the equipped weapon type to the character classes. Before, they were part of the server code. Without this update, these bonuses have no effect.</value>
   </data>
+  <data name="FixMaximumFruitPointsPlugIn_Name" xml:space="preserve">
+    <value>Fix the maximum fruit points of Magic Gladiator and Dark Lord</value>
+  </data>
+  <data name="FixMaximumFruitPointsPlugIn_Description" xml:space="preserve">
+    <value>This update lowers the maximum fruit points at level 400 from 127 to 100 for Magic Gladiator and Duel Master, and to 115 for Dark Lord and Lord Emperor. Characters keep the points which they already got from fruits, but can't use more fruits when they are above the new maximum.</value>
+  </data>
 </root>

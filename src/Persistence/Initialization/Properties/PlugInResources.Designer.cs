@@ -2999,5 +2999,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized MoveWeaponBonusesPlugInSeasonSix_Description text.</summary>
         public static string MoveWeaponBonusesPlugInSeasonSix_Description => ResourceManager.GetString("MoveWeaponBonusesPlugInSeasonSix_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized FixMaximumFruitPointsPlugIn_Name text.</summary>
+        public static string FixMaximumFruitPointsPlugIn_Name => ResourceManager.GetString("FixMaximumFruitPointsPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized FixMaximumFruitPointsPlugIn_Description text.</summary>
+        public static string FixMaximumFruitPointsPlugIn_Description => ResourceManager.GetString("FixMaximumFruitPointsPlugIn_Description", resourceCulture)!;
     }
 }

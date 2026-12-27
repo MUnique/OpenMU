@@ -594,4 +594,10 @@
   <data name="MoveWeaponBonusesPlugInSeasonSix_Description" xml:space="preserve">
     <value>此更新将大师技能针对所装备武器类型的伤害加成添加到角色职业中。此前它们是服务器代码的一部分。没有此更新，这些加成将不起作用。</value>
   </data>
+  <data name="FixMaximumFruitPointsPlugIn_Name" xml:space="preserve">
+    <value>修正魔剑士和圣导师的最大果实点数</value>
+  </data>
+  <data name="FixMaximumFruitPointsPlugIn_Description" xml:space="preserve">
+    <value>此更新将400级时的最大果实点数从127降低：魔剑士和剑圣降为100，圣导师和祭祀降为115。角色会保留已通过果实获得的点数，但超过新的最大值后无法继续使用果实。</value>
+  </data>
 </root>
