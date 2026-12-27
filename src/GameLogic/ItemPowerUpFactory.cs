@@ -487,16 +487,15 @@ public class ItemPowerUpFactory : IItemPowerUpFactory
 
     private PowerUpWrapper? GetPetLevel(Item item, AttributeSystem attributeHolder)
     {
-        const byte darkHorseNumber = 4;
-
         if (!item.IsTrainablePet())
         {
             return null;
         }
 
+        var isHorse = item.Definition!.BasePowerUpAttributes.Any(a => a.TargetAttribute == Stats.IsHorseEquipped);
         return new PowerUpWrapper(
             new SimpleElement(item.Level, AggregateType.AddRaw),
-            item.Definition?.Number == darkHorseNumber ? Stats.HorseLevel : Stats.RavenLevel,
+            isHorse ? Stats.HorseLevel : Stats.RavenLevel,
             attributeHolder);
     }
 }
