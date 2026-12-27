@@ -13,7 +13,7 @@ internal sealed partial class GameConfigurationLoader
 {
     private static readonly string[] Statements =
     [
-        "select \"Id\", \"AncientDropLevelBonus\", \"AreaSkillHitsPlayer\", \"CashShopConfigurationId\", \"CastleSiegeConfigurationId\", \"CharacterNameRegex\", \"ClampMoneyOnPickup\", \"DamagePerOneItemDurability\", \"DamagePerOnePetDurability\", \"DuelConfigurationId\", \"ExcellentDamageMultiplier\", \"ExcellentDropLevelBonus\", \"ExcellentItemDropLevelDelta\", \"ExperienceFormula\", \"ExperienceRate\", \"HitsPerOneItemDurability\", \"InfoRange\", \"ItemDropDuration\", \"ItemLevelRequirementCountsMasterLevel\", \"LetterSendPrice\", \"LimitMonsterRandomMovesToSpawnArea\", \"MasterExperienceFormula\", \"MasterExperienceRate\", \"MaximumCharactersPerAccount\", \"MaximumInventoryMoney\", \"MaximumItemOptionLevelDrop\", \"MaximumLetters\", \"MaximumLevel\", \"MaximumMasterLevel\", \"MaximumPartySize\", \"MaximumPasswordLength\", \"MaximumVaultMoney\", \"MinimumDamageLevelDivisor\", \"MinimumHitChance\", \"MinimumMonsterLevelForMasterExperience\", \"OverrateDamageMultiplier\", \"PreventExperienceOverflow\", \"RecoveryInterval\", \"ShouldDropMoney\" from config.\"GameConfiguration\"",
+        "select \"Id\", \"AncientDropLevelBonus\", \"AreaSkillHitsPlayer\", \"BaseMoneyDrop\", \"CashShopConfigurationId\", \"CastleSiegeConfigurationId\", \"CharacterNameRegex\", \"ClampMoneyOnPickup\", \"DamagePerOneItemDurability\", \"DamagePerOnePetDurability\", \"DuelConfigurationId\", \"ExcellentDamageMultiplier\", \"ExcellentDropLevelBonus\", \"ExcellentItemDropLevelDelta\", \"ExperienceFormula\", \"ExperienceRate\", \"HeroStateDuration\", \"HitsPerOneItemDurability\", \"InfoRange\", \"ItemDropDuration\", \"ItemDropLevelGap\", \"ItemLevelRequirementCountsMasterLevel\", \"LetterSendPrice\", \"LimitMonsterRandomMovesToSpawnArea\", \"MasterExperienceFormula\", \"MasterExperienceRate\", \"MaximumCharactersPerAccount\", \"MaximumInventoryMoney\", \"MaximumItemOptionLevelDrop\", \"MaximumLetters\", \"MaximumLevel\", \"MaximumMasterLevel\", \"MaximumPartySize\", \"MaximumPasswordLength\", \"MaximumVaultMoney\", \"MinimumDamageLevelDivisor\", \"MinimumHitChance\", \"MinimumMonsterLevelForMasterExperience\", \"MinimumSetPartySize\", \"OverrateDamageMultiplier\", \"PersonalStoreMinimumLevel\", \"PlayerKillerStateDuration\", \"PreventExperienceOverflow\", \"RecoveryInterval\", \"ShouldDropMoney\", \"SkillDropChancePercent\" from config.\"GameConfiguration\"",
         "select \"Id\", \"Description\", \"Designation\", \"GameConfigurationId\", \"MaximumValue\" from config.\"AttributeDefinition\"",
         "select \"Id\", \"BannerSaleZone\", \"BannerYear\", \"BannerYearId\", \"ScriptSaleZone\", \"ScriptYear\", \"ScriptYearId\" from config.\"CashShopConfiguration\"",
         "select \"Id\", \"CashShopConfigurationId\", \"CoinType\", \"IsBundle\", \"IsForSale\", \"IsGiftable\", \"Name\", \"PackageSequence\", \"Price\" from config.\"CashShopPackage\"",
@@ -54,7 +54,7 @@ internal sealed partial class GameConfigurationLoader
         "select \"Id\", \"ExcellentLevelAdd\", \"GameConfigurationId\", \"LevelPerItemLevel\", \"Name\", \"StrengthPerOptionLevel\" from config.\"ItemStatProfile\"",
         "select \"Id\", \"Add\", \"AttributeId\", \"ItemStatProfileId\", \"KeepBase\", \"LevelRequirementBasis\", \"LevelWeight\", \"Percent\" from config.\"ItemRequirementFormula\"",
         "select \"Id\", \"AncientAdd\", \"AncientAfterLevelBonus\", \"AncientDropLevelDivisor\", \"AncientState\", \"AncientTimes\", \"AttributeId\", \"ExcellentAdd\", \"ExcellentDropLevelDivisor\", \"ExcellentState\", \"ExcellentTimes\", \"ItemStatProfileId\", \"PerLevelAfterHalving\", \"TableId\", \"TableState\" from config.\"ItemStatTerms\"",
-        "select \"Id\", \"GameConfigurationId\", \"MixedJewelId\", \"Number\", \"SingleJewelId\" from config.\"JewelMix\"",
+        "select \"Id\", \"CombineFeePerTenJewels\", \"DismantleFee\", \"GameConfigurationId\", \"MixedJewelId\", \"Number\", \"SingleJewelId\" from config.\"JewelMix\"",
         "select \"Id\", \"ChanceId\", \"ChancePvpId\", \"DurationDependsOnTargetLevel\", \"DurationId\", \"DurationPvpId\", \"GameConfigurationId\", \"InformObservers\", \"MonsterTargetLevelDivisor\", \"Name\", \"Number\", \"PlayerTargetLevelDivisor\", \"SendDuration\", \"StopByDeath\", \"SubType\" from config.\"MagicEffectDefinition\"",
         "select \"Id\", \"BattleZoneId\", \"Discriminator\", \"ExpMultiplier\", \"GameConfigurationId\", \"IntroducedIn\", \"IsActive\", \"Name\", \"Number\", \"SafezoneMapId\", \"TerrainData\" from config.\"GameMapDefinition\"",
         "select \"Id\", \"GroundId\", \"LeftGoalId\", \"LeftTeamSpawnPointX\", \"LeftTeamSpawnPointY\", \"RightGoalId\", \"RightTeamSpawnPointX\", \"RightTeamSpawnPointY\", \"Type\" from config.\"BattleZoneDefinition\"",
@@ -384,44 +384,51 @@ internal sealed partial class GameConfigurationLoader
             entity.Id = reader.GetGuid(0);
             entity.AncientDropLevelBonus = (global::System.Byte)reader.GetInt16(1);
             entity.AreaSkillHitsPlayer = reader.GetBoolean(2);
-            if (!reader.IsDBNull(3)) { entity.CashShopConfigurationId = reader.GetGuid(3); }
-            if (!reader.IsDBNull(4)) { entity.CastleSiegeConfigurationId = reader.GetGuid(4); }
-            if (!reader.IsDBNull(5)) { entity.CharacterNameRegex = reader.GetString(5); }
-            entity.ClampMoneyOnPickup = reader.GetBoolean(6);
-            entity.DamagePerOneItemDurability = reader.GetDouble(7);
-            entity.DamagePerOnePetDurability = reader.GetDouble(8);
-            if (!reader.IsDBNull(9)) { entity.DuelConfigurationId = reader.GetGuid(9); }
-            entity.ExcellentDamageMultiplier = reader.GetDouble(10);
-            entity.ExcellentDropLevelBonus = (global::System.Byte)reader.GetInt16(11);
-            entity.ExcellentItemDropLevelDelta = (global::System.Byte)reader.GetInt16(12);
-            if (!reader.IsDBNull(13)) { entity.ExperienceFormula = reader.GetString(13); }
-            entity.ExperienceRate = reader.GetFloat(14);
-            entity.HitsPerOneItemDurability = reader.GetDouble(15);
-            entity.InfoRange = (global::System.Byte)reader.GetInt16(16);
-            entity.ItemDropDuration = reader.GetFieldValue<global::System.TimeSpan>(17);
-            entity.ItemLevelRequirementCountsMasterLevel = reader.GetBoolean(18);
-            entity.LetterSendPrice = reader.GetInt32(19);
-            entity.LimitMonsterRandomMovesToSpawnArea = reader.GetBoolean(20);
-            if (!reader.IsDBNull(21)) { entity.MasterExperienceFormula = reader.GetString(21); }
-            entity.MasterExperienceRate = reader.GetFloat(22);
-            entity.MaximumCharactersPerAccount = (global::System.Byte)reader.GetInt16(23);
-            entity.MaximumInventoryMoney = reader.GetInt32(24);
-            entity.MaximumItemOptionLevelDrop = (global::System.Byte)reader.GetInt16(25);
-            entity.MaximumLetters = reader.GetInt32(26);
-            entity.MaximumLevel = reader.GetInt16(27);
-            entity.MaximumMasterLevel = reader.GetInt16(28);
-            entity.MaximumPartySize = (global::System.Byte)reader.GetInt16(29);
-            entity.MaximumPasswordLength = reader.GetInt32(30);
-            entity.MaximumVaultMoney = reader.GetInt32(31);
-            entity.MinimumDamageLevelDivisor = reader.GetInt32(32);
-            entity.MinimumHitChance = reader.GetDouble(33);
-            entity.MinimumMonsterLevelForMasterExperience = (global::System.Byte)reader.GetInt16(34);
-            entity.OverrateDamageMultiplier = reader.GetDouble(35);
-            entity.PreventExperienceOverflow = reader.GetBoolean(36);
-            entity.RecoveryInterval = reader.GetInt32(37);
-            entity.ShouldDropMoney = reader.GetBoolean(38);
+            entity.BaseMoneyDrop = reader.GetInt32(3);
+            if (!reader.IsDBNull(4)) { entity.CashShopConfigurationId = reader.GetGuid(4); }
+            if (!reader.IsDBNull(5)) { entity.CastleSiegeConfigurationId = reader.GetGuid(5); }
+            if (!reader.IsDBNull(6)) { entity.CharacterNameRegex = reader.GetString(6); }
+            entity.ClampMoneyOnPickup = reader.GetBoolean(7);
+            entity.DamagePerOneItemDurability = reader.GetDouble(8);
+            entity.DamagePerOnePetDurability = reader.GetDouble(9);
+            if (!reader.IsDBNull(10)) { entity.DuelConfigurationId = reader.GetGuid(10); }
+            entity.ExcellentDamageMultiplier = reader.GetDouble(11);
+            entity.ExcellentDropLevelBonus = (global::System.Byte)reader.GetInt16(12);
+            entity.ExcellentItemDropLevelDelta = (global::System.Byte)reader.GetInt16(13);
+            if (!reader.IsDBNull(14)) { entity.ExperienceFormula = reader.GetString(14); }
+            entity.ExperienceRate = reader.GetFloat(15);
+            entity.HeroStateDuration = reader.GetFieldValue<global::System.TimeSpan>(16);
+            entity.HitsPerOneItemDurability = reader.GetDouble(17);
+            entity.InfoRange = (global::System.Byte)reader.GetInt16(18);
+            entity.ItemDropDuration = reader.GetFieldValue<global::System.TimeSpan>(19);
+            entity.ItemDropLevelGap = (global::System.Byte)reader.GetInt16(20);
+            entity.ItemLevelRequirementCountsMasterLevel = reader.GetBoolean(21);
+            entity.LetterSendPrice = reader.GetInt32(22);
+            entity.LimitMonsterRandomMovesToSpawnArea = reader.GetBoolean(23);
+            if (!reader.IsDBNull(24)) { entity.MasterExperienceFormula = reader.GetString(24); }
+            entity.MasterExperienceRate = reader.GetFloat(25);
+            entity.MaximumCharactersPerAccount = (global::System.Byte)reader.GetInt16(26);
+            entity.MaximumInventoryMoney = reader.GetInt32(27);
+            entity.MaximumItemOptionLevelDrop = (global::System.Byte)reader.GetInt16(28);
+            entity.MaximumLetters = reader.GetInt32(29);
+            entity.MaximumLevel = reader.GetInt16(30);
+            entity.MaximumMasterLevel = reader.GetInt16(31);
+            entity.MaximumPartySize = (global::System.Byte)reader.GetInt16(32);
+            entity.MaximumPasswordLength = reader.GetInt32(33);
+            entity.MaximumVaultMoney = reader.GetInt32(34);
+            entity.MinimumDamageLevelDivisor = reader.GetInt32(35);
+            entity.MinimumHitChance = reader.GetDouble(36);
+            entity.MinimumMonsterLevelForMasterExperience = (global::System.Byte)reader.GetInt16(37);
+            entity.MinimumSetPartySize = reader.GetInt32(38);
+            entity.OverrateDamageMultiplier = reader.GetDouble(39);
+            entity.PersonalStoreMinimumLevel = reader.GetInt32(40);
+            entity.PlayerKillerStateDuration = reader.GetFieldValue<global::System.TimeSpan>(41);
+            entity.PreventExperienceOverflow = reader.GetBoolean(42);
+            entity.RecoveryInterval = reader.GetInt32(43);
+            entity.ShouldDropMoney = reader.GetBoolean(44);
+            entity.SkillDropChancePercent = reader.GetInt32(45);
             this._GameConfiguration[entity.Id] = entity;
-            this._GameConfigurationRows.Add((entity, reader.IsDBNull(3) ? null : reader.GetGuid(3), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(9) ? null : reader.GetGuid(9)));
+            this._GameConfigurationRows.Add((entity, reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(5) ? null : reader.GetGuid(5), reader.IsDBNull(10) ? null : reader.GetGuid(10)));
         }
     }
 
@@ -1123,11 +1130,13 @@ internal sealed partial class GameConfigurationLoader
         {
             var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.JewelMix();
             entity.Id = reader.GetGuid(0);
-            if (!reader.IsDBNull(2)) { entity.MixedJewelId = reader.GetGuid(2); }
-            entity.Number = (global::System.Byte)reader.GetInt16(3);
-            if (!reader.IsDBNull(4)) { entity.SingleJewelId = reader.GetGuid(4); }
+            entity.CombineFeePerTenJewels = reader.GetInt32(1);
+            entity.DismantleFee = reader.GetInt32(2);
+            if (!reader.IsDBNull(4)) { entity.MixedJewelId = reader.GetGuid(4); }
+            entity.Number = (global::System.Byte)reader.GetInt16(5);
+            if (!reader.IsDBNull(6)) { entity.SingleJewelId = reader.GetGuid(6); }
             this._JewelMix[entity.Id] = entity;
-            this._JewelMixRows.Add((entity, reader.IsDBNull(2) ? null : reader.GetGuid(2), reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(1) ? null : reader.GetGuid(1)));
+            this._JewelMixRows.Add((entity, reader.IsDBNull(4) ? null : reader.GetGuid(4), reader.IsDBNull(6) ? null : reader.GetGuid(6), reader.IsDBNull(3) ? null : reader.GetGuid(3)));
         }
     }
 

@@ -1900,7 +1900,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
         else
         {
-            var stateDuration = currentCharacter.State > HeroState.Normal ? HeroStateRules.PlayerKillerStateDuration : HeroStateRules.HeroStateDuration;
+            var stateDuration = currentCharacter.State > HeroState.Normal ? this.GameContext.Configuration.PlayerKillerStateDuration : this.GameContext.Configuration.HeroStateDuration;
 
             // May still be below zero, if the surplus exceeds this step as well. Then the next tick steps down again.
             currentCharacter.StateRemainingSeconds = (int)stateDuration.TotalSeconds - surplusSeconds;
@@ -1925,9 +1925,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         var maximumSeconds = character.State switch
         {
             // Every kill after the one which reached the 2nd stage adds another state duration on top.
-            HeroState.PlayerKiller2ndStage => (int)HeroStateRules.PlayerKillerStateDuration.TotalSeconds * Math.Max(character.PlayerKillCount - 2, 1),
-            > HeroState.Normal => (int)HeroStateRules.PlayerKillerStateDuration.TotalSeconds,
-            _ => (int)HeroStateRules.HeroStateDuration.TotalSeconds,
+            HeroState.PlayerKiller2ndStage => (int)this.GameContext.Configuration.PlayerKillerStateDuration.TotalSeconds * Math.Max(character.PlayerKillCount - 2, 1),
+            > HeroState.Normal => (int)this.GameContext.Configuration.PlayerKillerStateDuration.TotalSeconds,
+            _ => (int)this.GameContext.Configuration.HeroStateDuration.TotalSeconds,
         };
 
         if (character.StateRemainingSeconds > maximumSeconds)

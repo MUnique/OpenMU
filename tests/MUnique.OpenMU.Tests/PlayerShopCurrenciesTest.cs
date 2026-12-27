@@ -46,6 +46,21 @@ public class PlayerShopCurrenciesTest
     }
 
     /// <summary>
+    /// Tests that a price can't be set below the configured character level.
+    /// </summary>
+    [Test]
+    public async ValueTask PriceIsRejectedBelowTheConfiguredLevelAsync()
+    {
+        var (seller, _) = await this.CreatePlayersAsync().ConfigureAwait(false);
+        await this.AddStoreItemAsync(seller).ConfigureAwait(false);
+        seller.GameContext.Configuration.PersonalStoreMinimumLevel = seller.Level + 1;
+
+        await new SetItemPriceAction().SetPriceAsync(seller, StoreSlot, new ShopPrice(10, this._jewelOfBless)).ConfigureAwait(false);
+
+        Mock.Get(seller.ViewPlugIns.GetPlugIn<IItemPriceSetResponsePlugIn>()!).Verify(v => v.ItemPriceSetResponseAsync(StoreSlot, ItemPriceResult.CharacterLevelTooLow), Times.Once);
+    }
+
+    /// <summary>
     /// Tests that a price in jewels is set when the feature is activated.
     /// </summary>
     [Test]

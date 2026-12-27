@@ -1324,6 +1324,13 @@ internal sealed class BasicModelConverter
         target.OverrateDamageMultiplier = source.OverrateDamageMultiplier;
         target.MinimumDamageLevelDivisor = source.MinimumDamageLevelDivisor;
         target.MinimumHitChance = source.MinimumHitChance;
+        target.BaseMoneyDrop = source.BaseMoneyDrop;
+        target.SkillDropChancePercent = source.SkillDropChancePercent;
+        target.ItemDropLevelGap = source.ItemDropLevelGap;
+        target.HeroStateDuration = source.HeroStateDuration;
+        target.PlayerKillerStateDuration = source.PlayerKillerStateDuration;
+        target.MinimumSetPartySize = source.MinimumSetPartySize;
+        target.PersonalStoreMinimumLevel = source.PersonalStoreMinimumLevel;
         target.DuelConfiguration = (MUnique.OpenMU.DataModel.Configuration.DuelConfiguration)this.ConvertObject(source.DuelConfiguration)!;
         if (source.JewelMixes is { } jewelMixesItems)
         {
@@ -2509,6 +2516,8 @@ internal sealed class BasicModelConverter
         target.Number = source.Number;
         target.SingleJewel = (MUnique.OpenMU.DataModel.Configuration.Items.ItemDefinition)this.ConvertObject(source.SingleJewel)!;
         target.MixedJewel = (MUnique.OpenMU.DataModel.Configuration.Items.ItemDefinition)this.ConvertObject(source.MixedJewel)!;
+        target.CombineFeePerTenJewels = source.CombineFeePerTenJewels;
+        target.DismantleFee = source.DismantleFee;
         return target;
     }
 

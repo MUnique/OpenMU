@@ -6958,4 +6958,58 @@
   <data name="ItemDefinition_IsTwoHanded_Description" xml:space="preserve">
     <value>If active, the item needs both hands. The other hand can only hold ammunition.</value>
   </data>
+  <data name="GameConfiguration_BaseMoneyDrop_Caption" xml:space="preserve">
+    <value>Base Money Drop</value>
+  </data>
+  <data name="GameConfiguration_BaseMoneyDrop_Description" xml:space="preserve">
+    <value>The amount of money which is added to the gained experience, when a monster drops money.</value>
+  </data>
+  <data name="GameConfiguration_SkillDropChancePercent_Caption" xml:space="preserve">
+    <value>Skill Drop Chance (%)</value>
+  </data>
+  <data name="GameConfiguration_SkillDropChancePercent_Description" xml:space="preserve">
+    <value>The chance in percent that a dropped item has its skill, if it can have one.</value>
+  </data>
+  <data name="GameConfiguration_ItemDropLevelGap_Caption" xml:space="preserve">
+    <value>Item Drop Level Gap</value>
+  </data>
+  <data name="GameConfiguration_ItemDropLevelGap_Description" xml:space="preserve">
+    <value>A monster does not randomly drop items whose drop level is lower than its own level by this value or more. Items of a drop item group are not affected.</value>
+  </data>
+  <data name="GameConfiguration_HeroStateDuration_Caption" xml:space="preserve">
+    <value>Hero State Duration</value>
+  </data>
+  <data name="GameConfiguration_HeroStateDuration_Description" xml:space="preserve">
+    <value>How long a hero state lasts until it falls back one step.</value>
+  </data>
+  <data name="GameConfiguration_PlayerKillerStateDuration_Caption" xml:space="preserve">
+    <value>Player Killer State Duration</value>
+  </data>
+  <data name="GameConfiguration_PlayerKillerStateDuration_Description" xml:space="preserve">
+    <value>How long a player killer state lasts until it falls back one step. Each player kill restarts it.</value>
+  </data>
+  <data name="GameConfiguration_MinimumSetPartySize_Caption" xml:space="preserve">
+    <value>Minimum Set Party Size</value>
+  </data>
+  <data name="GameConfiguration_MinimumSetPartySize_Description" xml:space="preserve">
+    <value>The minimum number of members of a set party, in which every member belongs to a different character class line.</value>
+  </data>
+  <data name="GameConfiguration_PersonalStoreMinimumLevel_Caption" xml:space="preserve">
+    <value>Minimum Level for the Personal Store</value>
+  </data>
+  <data name="GameConfiguration_PersonalStoreMinimumLevel_Description" xml:space="preserve">
+    <value>The minimum character level to set prices for the items of a personal store.</value>
+  </data>
+  <data name="JewelMix_CombineFeePerTenJewels_Caption" xml:space="preserve">
+    <value>Combine Fee per Ten Jewels</value>
+  </data>
+  <data name="JewelMix_CombineFeePerTenJewels_Description" xml:space="preserve">
+    <value>The fee for combining ten jewels. A bigger stack costs a multiple of it.</value>
+  </data>
+  <data name="JewelMix_DismantleFee_Caption" xml:space="preserve">
+    <value>Dismantle Fee</value>
+  </data>
+  <data name="JewelMix_DismantleFee_Description" xml:space="preserve">
+    <value>The fee for dismantling a stack, regardless of its size.</value>
+  </data>
 </root>
