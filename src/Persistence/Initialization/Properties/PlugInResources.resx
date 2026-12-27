@@ -551,4 +551,10 @@
   <data name="SetDinorantDamagePlugIn_Description" xml:space="preserve">
     <value>This update adds the 30 % higher damage of attacks without a skill to the Horn of Dinorant. Before, it was part of the server code. Without this update, these attacks cause less damage.</value>
   </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Name" xml:space="preserve">
+    <value>Move the weapon bonuses of the master skills into the configuration</value>
+  </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Description" xml:space="preserve">
+    <value>This update adds the damage bonuses of the master skills for the equipped weapon type to the character classes. Before, they were part of the server code. Without this update, these bonuses have no effect.</value>
+  </data>
 </root>

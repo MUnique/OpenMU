@@ -582,4 +582,10 @@
   <data name="SetDinorantDamagePlugIn_Description" xml:space="preserve">
     <value>此更新为彩云兽添加无技能攻击时 30% 的额外伤害。此前它写在服务器代码中。没有此更新，这些攻击造成的伤害会降低。</value>
   </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Name" xml:space="preserve">
+    <value>将大师技能的武器加成移至配置</value>
+  </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Description" xml:space="preserve">
+    <value>此更新将大师技能针对所装备武器类型的伤害加成添加到角色职业中。此前它们是服务器代码的一部分。没有此更新，这些加成将不起作用。</value>
+  </data>
 </root>

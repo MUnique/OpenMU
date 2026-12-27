@@ -1103,4 +1103,10 @@
   <data name="SetDinorantDamagePlugIn_Description" xml:space="preserve">
     <value>Dieses Update fügt dem Horn des Dinorant den um 30 % höheren Schaden von Angriffen ohne Fähigkeit hinzu. Bisher war er Teil des Server-Codes. Ohne dieses Update verursachen diese Angriffe weniger Schaden.</value>
   </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Name" xml:space="preserve">
+    <value>Waffenboni der Meisterfähigkeiten in die Konfiguration verschieben</value>
+  </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Description" xml:space="preserve">
+    <value>Dieses Update fügt den Charakterklassen die Schadensboni der Meisterfähigkeiten für den ausgerüsteten Waffentyp hinzu. Vorher waren sie Teil des Servercodes. Ohne dieses Update haben diese Boni keine Wirkung.</value>
+  </data>
 </root>

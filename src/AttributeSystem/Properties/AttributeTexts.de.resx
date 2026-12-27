@@ -1260,4 +1260,22 @@
   <data name="Description_AttackDamageIncreaseWithoutSkill" xml:space="preserve">
     <value>Der Multiplikator des Schadens von Angriffen ohne Fähigkeit, z.B. eines Reittiers. Er wird nicht angewendet, wenn er 0 ist.</value>
   </data>
+  <data name="Name_OneHandedSwordCount" xml:space="preserve">
+    <value>Anzahl der Einhandschwerter</value>
+  </data>
+  <data name="Description_OneHandedSwordCount" xml:space="preserve">
+    <value>Die Anzahl der ausgerüsteten Einhandschwerter.</value>
+  </data>
+  <data name="Name_WeaponTypeBonusDamage" xml:space="preserve">
+    <value>Bonusschaden des Waffentyps</value>
+  </data>
+  <data name="Description_WeaponTypeBonusDamage" xml:space="preserve">
+    <value>Der Schadensbonus der ausgerüsteten Waffentypen, die in beiden Händen getragen werden können. Er wird mit zwei Waffen halbiert, sodass der Durchschnitt der Boni beider Waffen gilt.</value>
+  </data>
+  <data name="Name_PhysicalDamageBonusBeforeBuffs" xml:space="preserve">
+    <value>Physischer Schadensbonus vor Buffs</value>
+  </data>
+  <data name="Description_PhysicalDamageBonusBeforeBuffs" xml:space="preserve">
+    <value>Ein fester physischer Schadensbonus, der nach dem Abzug der Verteidigung hinzugefügt wird, bevor Buffs und Fähigkeiten den Schaden verändern.</value>
+  </data>
 </root>

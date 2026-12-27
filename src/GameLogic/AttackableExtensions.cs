@@ -154,7 +154,7 @@ public static class AttackableExtensions
             }
 
             dmg = (int)((dmg * duelDmgDec) - defense);
-            dmg += GetMasterSkillTreePhysicalPassiveDamageBonus(attacker, true);
+            dmg += (int)attacker.Attributes[Stats.PhysicalDamageBonusBeforeBuffs];
 
             if (attacker.Attributes[Stats.IsTwoHandedWeaponEquipped] > 0)
             {
@@ -212,7 +212,7 @@ public static class AttackableExtensions
         else if (damageType == DamageType.Physical)
         {
             dmg -= (int)(dmg * attacker.Attributes[Stats.WeaknessPhysDmgDecrement]);
-            dmg += GetMasterSkillTreePhysicalPassiveDamageBonus(attacker, false);
+            dmg += (int)attacker.Attributes[Stats.MasterSkillPhysBonusDmg];
         }
         else
         {
@@ -298,7 +298,6 @@ public static class AttackableExtensions
         if (isPvp && attacker is not AttackerSurrogate)
         {
             dmg += (int)attacker.Attributes[Stats.FinalDamageIncreasePvp];
-            dmg += GetMasterSkillTreeMasteryPvpDamageBonus(attacker);
 
             if (attackerPlayer!.CurrentMiniGame is { } miniGame)
             {
@@ -1228,91 +1227,6 @@ public static class AttackableExtensions
             {
                 await observable.ForEachWorldObserverAsync<IObjectMovedPlugIn>(p => p.ObjectMovedAsync(walkSupporter, MoveType.Instant), true).ConfigureAwait(false);
             }
-        }
-    }
-
-    private static int GetMasterSkillTreePhysicalPassiveDamageBonus(IAttacker attacker, bool preBuffsStage)
-    {
-        if (preBuffsStage)
-        {
-            if (attacker.Attributes[Stats.IsBowEquipped] > 0)
-            {
-                return (int)attacker.Attributes[Stats.BowStrBonusDamage];
-            }
-            else if (attacker.Attributes[Stats.IsCrossBowEquipped] > 0)
-            {
-                return (int)attacker.Attributes[Stats.CrossBowStrBonusDamage];
-            }
-            else if (attacker.Attributes[Stats.IsTwoHandedSwordEquipped] > 0)
-            {
-                return (int)attacker.Attributes[Stats.TwoHandedSwordStrBonusDamage];
-            }
-            else
-            {
-                return 0;
-            }
-        }
-        else
-        {
-            int bonusDamage = 0;
-
-            if (attacker.Attributes[Stats.IsSpearEquipped] > 0)
-            {
-                bonusDamage = (int)attacker.Attributes[Stats.SpearBonusDamage];
-            }
-            else if (attacker.Attributes[Stats.IsScepterEquipped] > 0)
-            {
-                bonusDamage = (int)attacker.Attributes[Stats.ScepterStrBonusDamage];
-            }
-            else if (attacker.Attributes[Stats.IsGloveWeaponEquipped] > 0)
-            {
-                bonusDamage = (int)attacker.Attributes[Stats.GloveWeaponBonusDamage];
-            }
-            else
-            {
-                if (attacker.Attributes[Stats.IsOneHandedSwordEquipped] > 0)
-                {
-                    bonusDamage = (int)attacker.Attributes[Stats.OneHandedSwordBonusDamage];
-                }
-
-                if (attacker.Attributes[Stats.IsMaceEquipped] > 0)
-                {
-                    // In case of a double wielding with different possible bonuses, take the average.
-                    bonusDamage = (int)(bonusDamage == 0
-                        ? attacker.Attributes[Stats.MaceBonusDamage]
-                        : (bonusDamage + attacker.Attributes[Stats.MaceBonusDamage]) / 2);
-                }
-            }
-
-            return bonusDamage + (int)attacker.Attributes[Stats.MasterSkillPhysBonusDmg];
-        }
-    }
-
-    private static int GetMasterSkillTreeMasteryPvpDamageBonus(IAttacker attacker)
-    {
-        if (attacker.Attributes[Stats.IsTwoHandedSwordEquipped] > 0)
-        {
-            return (int)attacker.Attributes[Stats.TwoHandedSwordMasteryBonusDamage];
-        }
-        else if (attacker.Attributes[Stats.IsTwoHandedStaffEquipped] > 0)
-        {
-            return (int)attacker.Attributes[Stats.TwoHandedStaffMasteryBonusDamage];
-        }
-        else if (attacker.Attributes[Stats.IsCrossBowEquipped] > 0)
-        {
-            return (int)attacker.Attributes[Stats.CrossBowMasteryBonusDamage];
-        }
-        else if (attacker.Attributes[Stats.IsStickEquipped] > 0)
-        {
-            return (int)attacker.Attributes[Stats.StickMasteryBonusDamage];
-        }
-        else if (attacker.Attributes[Stats.IsScepterEquipped] > 0)
-        {
-            return (int)attacker.Attributes[Stats.ScepterMasteryBonusDamage];
-        }
-        else
-        {
-            return 0;
         }
     }
 
