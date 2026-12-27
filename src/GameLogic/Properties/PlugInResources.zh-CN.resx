@@ -2164,4 +2164,10 @@
   <data name="ImperialGuardianContextFactoryPlugIn_Description" xml:space="preserve">
     <value>按照帝国军要塞活动自身的规则运行该活动。如果停用且没有其他插件替代，活动将在没有这些规则的情况下运行。</value>
   </data>
+  <data name="MaceMasteryStunConfiguration_StunDuration_Name" xml:space="preserve">
+    <value>眩晕持续时间</value>
+  </data>
+  <data name="RequiemSkillConfiguration_StunDuration_Name" xml:space="preserve">
+    <value>眩晕持续时间</value>
+  </data>
 </root>
