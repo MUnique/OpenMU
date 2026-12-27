@@ -124,18 +124,20 @@ public class LeaderboardsPageTests
     public void QuickChangesDuringCancellationShowOnlyTheLastSelection()
     {
         var cut = this._context.Render<Leaderboards>();
-        this.CompleteNextLoad("Initial");
+        this.CompleteNextLoad(cut, "Initial");
         cut.WaitForState(() => cut.Markup.Contains("Initial", StringComparison.Ordinal));
         this._cancellationGate.Reset();
 
         cut.FindAll("select")[1].Change(nameof(Leaderboards.LeaderboardPeriod.Last30Days));
+        this.WaitForPendingLoads(cut, 1);
         cut.FindAll("select")[1].Change(nameof(Leaderboards.LeaderboardPeriod.Last7Days));
+        this.WaitForPendingLoads(cut, 2);
         cut.FindAll("select")[1].Change(nameof(Leaderboards.LeaderboardPeriod.AllTime));
-        Assert.That(this._pendingLoads, Has.Count.EqualTo(3));
+        this.WaitForPendingLoads(cut, 3);
         this._cancellationGate.Set();
 
         var previousLoads = new[] { this._pendingLoads.Dequeue(), this._pendingLoads.Dequeue() };
-        this.CompleteNextLoad("Current");
+        this.CompleteNextLoad(cut, "Current");
         cut.WaitForState(() => cut.Markup.Contains("Current", StringComparison.Ordinal));
         foreach (var previousLoad in previousLoads)
         {
