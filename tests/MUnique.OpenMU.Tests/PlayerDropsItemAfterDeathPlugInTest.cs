@@ -622,11 +622,11 @@ public class PlayerDropsItemAfterDeathPlugInTest
         player.SelectedCharacter!.State = HeroState.PlayerKiller1stStage;
         var slot = InventoryConstants.FirstStoreItemSlotIndex;
         var item = CreateItem(configureItem: i => i.ItemSlot = slot);
-        await player.Inventory!.AddItemAsync(slot, item).ConfigureAwait(false);
+        Assert.That(await player.ShopStorage!.AddItemAsync(slot, item).ConfigureAwait(false), Is.True);
 
         await CreatePlugIn(HeroState.PlayerKiller1stStage, 100).AttackableGotKilledAsync(player, null).ConfigureAwait(false);
 
-        Assert.That(player.Inventory.GetItem(slot), Is.SameAs(item));
+        Assert.That(player.ShopStorage.GetItem(slot), Is.SameAs(item));
     }
 
     /// <summary>
