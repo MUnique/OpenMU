@@ -319,11 +319,20 @@ internal sealed class TestClient : IAsyncDisposable
 
     private static string Describe(byte code, byte? subCode) => subCode is null ? $"a packet {code:X2}" : $"a packet {code:X2} {subCode:X2}";
 
+    private static string DescribePacket(byte[] packet)
+    {
+        var codeIndex = GetCodeIndex(packet);
+        var codes = Convert.ToHexString(packet.AsSpan(codeIndex..Math.Min(packet.Length, codeIndex + 2)));
+
+        // The text often tells why the server didn't do what the test expected, e.g. that a character wasn't found.
+        return IsMatch(packet, ServerMessage.Code, null) ? $"{codes} \"{((ServerMessage)packet.AsMemory()).Message}\"" : codes;
+    }
+
     private string DescribeReceivedPackets()
     {
         lock (this._lock)
         {
-            return "Other received packets: " + string.Join(", ", this._receivedPackets.Select(packet => Convert.ToHexString(packet.AsSpan(GetCodeIndex(packet)..Math.Min(packet.Length, GetCodeIndex(packet) + 2)))));
+            return "Other received packets: " + string.Join(", ", this._receivedPackets.Select(DescribePacket));
         }
     }
 
