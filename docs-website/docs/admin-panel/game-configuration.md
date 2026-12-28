@@ -164,7 +164,7 @@ Many monsters have special skills which the game client shows with their own
 animation. In *Skills*, you define which of them a monster uses instead of its
 normal attack:
 
-![Skills of Hell Maine](/img/admin-panel/monster-skills.png)
+![Skills of Nightmare](/img/admin-panel/monster-skills.png)
 
 Each skill has these settings:
 
@@ -183,7 +183,8 @@ Each skill has these settings:
 ![Editor of a monster skill](/img/admin-panel/monster-skill.png)
 
 A skill hits with the damage of a normal attack. By default, some
-monsters of Aida and Raklion use each of their skills in 30 % of their attacks.
+monsters of Aida, Kanturu and Raklion use each of their skills in 30 % of their
+attacks, Nightmare in 20 %.
 The original chances and effects are unknown.
 
 The skills are used by the default intelligence and the ones based on it. The

@@ -3035,5 +3035,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized AddAidaMonsterSkillsUpdatePlugIn_Description text.</summary>
         public static string AddAidaMonsterSkillsUpdatePlugIn_Description => ResourceManager.GetString("AddAidaMonsterSkillsUpdatePlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized AddKanturuMonsterSkillsUpdatePlugIn_Name text.</summary>
+        public static string AddKanturuMonsterSkillsUpdatePlugIn_Name => ResourceManager.GetString("AddKanturuMonsterSkillsUpdatePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized AddKanturuMonsterSkillsUpdatePlugIn_Description text.</summary>
+        public static string AddKanturuMonsterSkillsUpdatePlugIn_Description => ResourceManager.GetString("AddKanturuMonsterSkillsUpdatePlugIn_Description", resourceCulture)!;
     }
 }

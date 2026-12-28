@@ -26,7 +26,8 @@ internal static class MonsterSkillExtensions
     /// <param name="gameConfiguration">The game configuration.</param>
     /// <param name="context">The context.</param>
     /// <param name="skills">The numbers of the monsters and their skills.</param>
-    public static void AddMonsterSkills(this GameConfiguration gameConfiguration, IContext context, IEnumerable<(short MonsterNumber, short SkillNumber)> skills)
+    /// <param name="chancePercent">The chance of each skill in percent.</param>
+    public static void AddMonsterSkills(this GameConfiguration gameConfiguration, IContext context, IEnumerable<(short MonsterNumber, short SkillNumber)> skills, int chancePercent = DefaultChancePercent)
     {
         foreach (var monsterSkills in skills.GroupBy(s => s.MonsterNumber, s => s.SkillNumber))
         {
@@ -40,7 +41,7 @@ internal static class MonsterSkillExtensions
                 var skill = context.CreateNew<MonsterSkill>();
                 skill.SetGuid(monster.Number, skillNumber);
                 skill.Number = skillNumber;
-                skill.ChancePercent = DefaultChancePercent;
+                skill.ChancePercent = chancePercent;
                 monster.Skills.Add(skill);
             }
         }
