@@ -340,5 +340,7 @@ internal class KanturuEvent : BaseMapInitializer
         {
             monster.DropsNoZen = true;
         }
+
+        KanturuMonsterSkills.Apply(this.Context, this.GameConfiguration);
     }
 }

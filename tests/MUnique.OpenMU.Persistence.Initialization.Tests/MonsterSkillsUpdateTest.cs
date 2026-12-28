@@ -16,7 +16,9 @@ using MUnique.OpenMU.Persistence.InMemory;
 [TestFixture]
 internal class MonsterSkillsUpdateTest
 {
-    private const string Expected = "309:2/30 309:3/30 454:29/30 455:30/30 456:31/30 457:32/30 551:68/30 552:69/30 562:75/30 563:76/30 564:32/30 565:77/30";
+    private const string Expected =
+        "309:2/30 309:3/30 355:14/30 358:15/30 359:16/30 360:17/30 361:18/20 361:19/20 361:21/20 362:23/30 362:24/30 363:23/30 363:24/30 "
+        + "454:29/30 455:30/30 456:31/30 457:32/30 551:68/30 552:69/30 553:70/30 554:14/30 556:71/30 562:75/30 563:76/30 564:32/30 565:77/30";
 
     /// <summary>
     /// Tests a new database, the update of a database without the skills, and that applying
@@ -48,7 +50,7 @@ internal class MonsterSkillsUpdateTest
 
     private static async ValueTask ApplyUpdatesAsync(IContext context, GameConfiguration configuration)
     {
-        UpdatePlugInBase[] updates = [new AddRaklionMonsterSkillsUpdatePlugIn(), new AddAidaMonsterSkillsUpdatePlugIn()];
+        UpdatePlugInBase[] updates = [new AddRaklionMonsterSkillsUpdatePlugIn(), new AddAidaMonsterSkillsUpdatePlugIn(), new AddKanturuMonsterSkillsUpdatePlugIn()];
         foreach (var update in updates)
         {
             await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
