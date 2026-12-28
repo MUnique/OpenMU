@@ -600,4 +600,10 @@
   <data name="FixMaximumFruitPointsPlugIn_Description" xml:space="preserve">
     <value>此更新将400级时的最大果实点数从127降低：魔剑士和剑圣降为100，圣导师和祭祀降为115。角色会保留已通过果实获得的点数，但超过新的最大值后无法继续使用果实。</value>
   </data>
+  <data name="AddRaklionMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加冰霜之城怪物的特殊技能</value>
+  </data>
+  <data name="AddRaklionMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新让冰霜之城的怪物以 30 % 的几率使用特殊技能代替普通攻击。技能伤害与普通攻击相同。已有技能的怪物保持不变。</value>
+  </data>
 </root>

@@ -10,9 +10,9 @@ using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Views.World;
 
 /// <summary>
-/// Implementation of <see cref="IShowAnimationPlugIn"/> which uses the javascript map app.
+/// Implementation of <see cref="IShowAnimationPlugIn"/> and <see cref="IShowMonsterSkillAnimationPlugIn"/> which uses the javascript map app.
 /// </summary>
-public class ShowAnimationPlugIn : JsViewPlugInBase, IShowAnimationPlugIn
+public class ShowAnimationPlugIn : JsViewPlugInBase, IShowAnimationPlugIn, IShowMonsterSkillAnimationPlugIn
 {
     private const byte MonsterAttackAnimation = 0x78;
 
@@ -38,5 +38,12 @@ public class ShowAnimationPlugIn : JsViewPlugInBase, IShowAnimationPlugIn
     public async ValueTask ShowMonsterAttackAnimationAsync(IIdentifiable animatingObj, IIdentifiable? targetObj, Direction direction)
     {
         await this.InvokeAsync(animatingObj.Id, MonsterAttackAnimation, targetObj?.Id ?? 0, direction).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    /// <remarks>The map shows the special skills of monsters like their normal attacks.</remarks>
+    public ValueTask ShowMonsterSkillAnimationAsync(IAttacker monster, IAttackable target, short skillNumber)
+    {
+        return this.ShowMonsterAttackAnimationAsync(monster, target, monster.GetDirectionTo(target));
     }
 }

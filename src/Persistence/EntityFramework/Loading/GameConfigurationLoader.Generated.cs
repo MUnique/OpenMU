@@ -83,6 +83,7 @@ internal sealed partial class GameConfigurationLoader
         "select \"Id\", \"DropItemGroupId\", \"ItemId\", \"MinimumNumber\", \"QuestDefinitionId\" from config.\"QuestItemRequirement\"",
         "select \"Id\", \"MinimumNumber\", \"MonsterId\", \"QuestDefinitionId\" from config.\"QuestMonsterKillRequirement\"",
         "select \"Id\", \"AttributeRewardId\", \"ItemRewardId\", \"QuestDefinitionId\", \"RewardType\", \"SkillRewardId\", \"Value\" from config.\"QuestReward\"",
+        "select \"Id\", \"ChancePercent\", \"IsAroundMonster\", \"MagicEffectChancePercent\", \"MagicEffectDuration\", \"MagicEffectId\", \"MonsterDefinitionId\", \"Number\", \"PushChancePercent\", \"PushDistance\", \"Radius\" from config.\"MonsterSkill\"",
         "select \"Id\", \"CustomConfiguration\", \"CustomPlugInSource\", \"ExternalAssemblyName\", \"GameConfigurationId\", \"IsActive\", \"TypeId\" from config.\"PlugInConfiguration\"",
         "select \"Id\", \"AreaSkillSettingsId\", \"AttackDamage\", \"DamageType\", \"ElementalModifierTargetId\", \"ExplosionSettingsId\", \"GameConfigurationId\", \"ImplicitTargetRange\", \"IntroducedIn\", \"IsActive\", \"MagicEffectDefId\", \"MasterDefinitionId\", \"MovesTarget\", \"MovesToTarget\", \"Name\", \"Number\", \"NumberOfHitsPerAttack\", \"RageSettingsId\", \"Range\", \"SkillType\", \"SkipElementalModifier\", \"SummonedMonsterId\", \"Target\", \"TargetRestriction\" from config.\"Skill\"",
         "select \"Id\", \"DelayBetweenHits\", \"DelayPerOneDistance\", \"EffectRange\", \"FrustumDistance\", \"FrustumEndWidth\", \"FrustumStartWidth\", \"HitChancePerDistanceMultiplier\", \"MaximumNumberOfHitsPerAttack\", \"MaximumNumberOfHitsPerTarget\", \"MinimumNumberOfHitsPerAttack\", \"MinimumNumberOfHitsPerTarget\", \"ProjectileCount\", \"TargetAreaDiameter\", \"UseDeferredHits\", \"UseFrustumFilter\", \"UseTargetAreaFilter\" from config.\"AreaSkillSettings\"",
@@ -246,6 +247,8 @@ internal sealed partial class GameConfigurationLoader
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.QuestMonsterKillRequirement Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _QuestMonsterKillRequirementRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.QuestReward> _QuestReward = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.QuestReward Entity, global::System.Guid? Key0, global::System.Guid? Key1, global::System.Guid? Key2, global::System.Guid? Key3)> _QuestRewardRows = new();
+    private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSkill> _MonsterSkill = new();
+    private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSkill Entity, global::System.Guid? Key0, global::System.Guid? Key1)> _MonsterSkillRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.PlugInConfiguration> _PlugInConfiguration = new();
     private readonly global::System.Collections.Generic.List<(global::MUnique.OpenMU.Persistence.EntityFramework.Model.PlugInConfiguration Entity, global::System.Guid? Key0)> _PlugInConfigurationRows = new();
     private readonly global::System.Collections.Generic.Dictionary<global::System.Guid, global::MUnique.OpenMU.Persistence.EntityFramework.Model.Skill> _Skill = new();
@@ -351,27 +354,28 @@ internal sealed partial class GameConfigurationLoader
             case 67: await this.ReadQuestItemRequirementAsync(reader, cancellationToken).ConfigureAwait(false); break;
             case 68: await this.ReadQuestMonsterKillRequirementAsync(reader, cancellationToken).ConfigureAwait(false); break;
             case 69: await this.ReadQuestRewardAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 70: await this.ReadPlugInConfigurationAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 71: await this.ReadSkillAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 72: await this.ReadAreaSkillSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 73: await this.ReadSkillExplosionSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 74: await this.ReadMasterSkillDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 75: await this.ReadRageSkillSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 76: await this.ReadWarpInfoAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 77: await this.ReadWeightedValueTableAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 78: await this.ReadWeightedValueAsync(reader, cancellationToken).ConfigureAwait(false); break;
-            case 79: await ReadJoinAsync(reader, this._DropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 80: await ReadJoinAsync(reader, this._ItemDefinitionItemOptionDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 81: await ReadJoinAsync(reader, this._ItemDefinitionItemSetGroupRows, cancellationToken).ConfigureAwait(false); break;
-            case 82: await ReadJoinAsync(reader, this._ItemDefinitionCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
-            case 83: await ReadJoinAsync(reader, this._ItemDropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 84: await ReadJoinAsync(reader, this._GameMapDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
-            case 85: await ReadJoinAsync(reader, this._MonsterDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
-            case 86: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
-            case 87: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemOptionTypeRows, cancellationToken).ConfigureAwait(false); break;
-            case 88: await ReadJoinAsync(reader, this._ItemItemOfItemSetRows, cancellationToken).ConfigureAwait(false); break;
-            case 89: await ReadJoinAsync(reader, this._SkillCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
-            case 90: await ReadJoinAsync(reader, this._MasterSkillDefinitionSkillRows, cancellationToken).ConfigureAwait(false); break;
+            case 70: await this.ReadMonsterSkillAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 71: await this.ReadPlugInConfigurationAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 72: await this.ReadSkillAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 73: await this.ReadAreaSkillSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 74: await this.ReadSkillExplosionSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 75: await this.ReadMasterSkillDefinitionAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 76: await this.ReadRageSkillSettingsAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 77: await this.ReadWarpInfoAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 78: await this.ReadWeightedValueTableAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 79: await this.ReadWeightedValueAsync(reader, cancellationToken).ConfigureAwait(false); break;
+            case 80: await ReadJoinAsync(reader, this._DropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 81: await ReadJoinAsync(reader, this._ItemDefinitionItemOptionDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 82: await ReadJoinAsync(reader, this._ItemDefinitionItemSetGroupRows, cancellationToken).ConfigureAwait(false); break;
+            case 83: await ReadJoinAsync(reader, this._ItemDefinitionCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
+            case 84: await ReadJoinAsync(reader, this._ItemDropItemGroupItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 85: await ReadJoinAsync(reader, this._GameMapDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
+            case 86: await ReadJoinAsync(reader, this._MonsterDefinitionDropItemGroupRows, cancellationToken).ConfigureAwait(false); break;
+            case 87: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemDefinitionRows, cancellationToken).ConfigureAwait(false); break;
+            case 88: await ReadJoinAsync(reader, this._ItemCraftingRequiredItemItemOptionTypeRows, cancellationToken).ConfigureAwait(false); break;
+            case 89: await ReadJoinAsync(reader, this._ItemItemOfItemSetRows, cancellationToken).ConfigureAwait(false); break;
+            case 90: await ReadJoinAsync(reader, this._SkillCharacterClassRows, cancellationToken).ConfigureAwait(false); break;
+            case 91: await ReadJoinAsync(reader, this._MasterSkillDefinitionSkillRows, cancellationToken).ConfigureAwait(false); break;
             default: throw new global::System.ArgumentOutOfRangeException(nameof(statementIndex));
         }
     }
@@ -1674,6 +1678,26 @@ internal sealed partial class GameConfigurationLoader
         }
     }
 
+    private async global::System.Threading.Tasks.ValueTask ReadMonsterSkillAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
+    {
+        while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
+        {
+            var entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSkill();
+            entity.Id = reader.GetGuid(0);
+            entity.ChancePercent = reader.GetInt32(1);
+            entity.IsAroundMonster = reader.GetBoolean(2);
+            entity.MagicEffectChancePercent = reader.GetInt32(3);
+            if (!reader.IsDBNull(4)) { entity.MagicEffectDuration = reader.GetFieldValue<global::System.TimeSpan>(4); }
+            if (!reader.IsDBNull(5)) { entity.MagicEffectId = reader.GetGuid(5); }
+            entity.Number = reader.GetInt16(7);
+            entity.PushChancePercent = reader.GetInt32(8);
+            entity.PushDistance = (global::System.Byte)reader.GetInt16(9);
+            entity.Radius = (global::System.Byte)reader.GetInt16(10);
+            this._MonsterSkill[entity.Id] = entity;
+            this._MonsterSkillRows.Add((entity, reader.IsDBNull(5) ? null : reader.GetGuid(5), reader.IsDBNull(6) ? null : reader.GetGuid(6)));
+        }
+    }
+
     private async global::System.Threading.Tasks.ValueTask ReadPlugInConfigurationAsync(global::System.Data.Common.DbDataReader reader, global::System.Threading.CancellationToken cancellationToken)
     {
         while (await reader.ReadAsync(cancellationToken).ConfigureAwait(false))
@@ -2611,6 +2635,14 @@ internal sealed partial class GameConfigurationLoader
             if (row.Key2 is { } id)
             {
                 row.Entity.RawSkillReward = this.GetSkill(id);
+            }
+        }
+
+        foreach (var row in this._MonsterSkillRows)
+        {
+            if (row.Key0 is { } id)
+            {
+                row.Entity.RawMagicEffect = this.GetMagicEffectDefinition(id);
             }
         }
 
@@ -3612,6 +3644,19 @@ internal sealed partial class GameConfigurationLoader
             if (row.Key2 is { } id && this._MonsterDefinition.TryGetValue(id, out var parent))
             {
                 var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.QuestDefinition>)parent.RawQuests;
+                var item = row.Entity;
+                if (!collection.Contains(item))
+                {
+                    collection.Add(item);
+                }
+            }
+        }
+
+        foreach (var row in this._MonsterSkillRows)
+        {
+            if (row.Key1 is { } id && this._MonsterDefinition.TryGetValue(id, out var parent))
+            {
+                var collection = (global::System.Collections.Generic.ICollection<global::MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSkill>)parent.RawSkills;
                 var item = row.Entity;
                 if (!collection.Contains(item))
                 {
@@ -4758,6 +4803,18 @@ internal sealed partial class GameConfigurationLoader
             // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
             entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.QuestReward { Id = id };
             this._QuestReward.Add(id, entity);
+        }
+
+        return entity;
+    }
+
+    private global::MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSkill GetMonsterSkill(global::System.Guid id)
+    {
+        if (!this._MonsterSkill.TryGetValue(id, out var entity))
+        {
+            // A reference to an object which isn't loaded; the json deserializer creates a placeholder with the id.
+            entity = new global::MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSkill { Id = id };
+            this._MonsterSkill.Add(id, entity);
         }
 
         return entity;

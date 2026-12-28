@@ -3005,5 +3005,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized FixMaximumFruitPointsPlugIn_Description text.</summary>
         public static string FixMaximumFruitPointsPlugIn_Description => ResourceManager.GetString("FixMaximumFruitPointsPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized AddRaklionMonsterSkillsUpdatePlugIn_Name text.</summary>
+        public static string AddRaklionMonsterSkillsUpdatePlugIn_Name => ResourceManager.GetString("AddRaklionMonsterSkillsUpdatePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized AddRaklionMonsterSkillsUpdatePlugIn_Description text.</summary>
+        public static string AddRaklionMonsterSkillsUpdatePlugIn_Description => ResourceManager.GetString("AddRaklionMonsterSkillsUpdatePlugIn_Description", resourceCulture)!;
     }
 }

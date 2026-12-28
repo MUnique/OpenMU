@@ -569,4 +569,10 @@
   <data name="FixMaximumFruitPointsPlugIn_Description" xml:space="preserve">
     <value>This update lowers the maximum fruit points at level 400 from 127 to 100 for Magic Gladiator and Duel Master, and to 115 for Dark Lord and Lord Emperor. Characters keep the points which they already got from fruits, but can't use more fruits when they are above the new maximum.</value>
   </data>
+  <data name="AddRaklionMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Add the special skills of the Raklion monsters</value>
+  </data>
+  <data name="AddRaklionMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>This update lets the monsters of Raklion, e.g. the Ice Walker and the Dark Giant, use their special skills with a chance of 30 % instead of a normal attack. The skills hit with the damage of a normal attack. Monsters which already have skills are left unchanged.</value>
+  </data>
 </root>

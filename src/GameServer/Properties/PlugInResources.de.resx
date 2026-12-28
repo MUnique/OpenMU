@@ -2805,4 +2805,10 @@
   <data name="DuelStopRequestHandlerPlugInSeason3_Description" xml:space="preserve">
     <value>Handler für Duellstopp-Anfragepakete der Clients vor Season 4, die das Duell mit einem eigenen Paketcode beenden.</value>
   </data>
+  <data name="ShowMonsterSkillAnimationPlugIn_Name" xml:space="preserve">
+    <value>Animation von Monsterfähigkeiten anzeigen</value>
+  </data>
+  <data name="ShowMonsterSkillAnimationPlugIn_Description" xml:space="preserve">
+    <value>Die Standardimplementierung von IShowMonsterSkillAnimationPlugIn, die alles mit spezifischen Datenpaketen an den Spielclient weiterleitet.</value>
+  </data>
 </root>

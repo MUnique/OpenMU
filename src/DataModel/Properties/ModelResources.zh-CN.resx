@@ -6835,4 +6835,73 @@
   <data name="JewelMix_DismantleFee_Description" xml:space="preserve">
     <value>拆分宝石组合的费用，与其大小无关。</value>
   </data>
+  <data name="MonsterDefinition_Skills_Caption" xml:space="preserve">
+    <value>技能</value>
+  </data>
+  <data name="MonsterDefinition_Skills_Description" xml:space="preserve">
+    <value>此怪物会以一定几率代替普通攻击使用的特殊技能。仅默认智能及基于它的智能会使用。</value>
+  </data>
+  <data name="MonsterSkill_TypeCaption" xml:space="preserve">
+    <value>怪物技能</value>
+  </data>
+  <data name="MonsterSkill_TypeCaptionPlural" xml:space="preserve">
+    <value>怪物技能</value>
+  </data>
+  <data name="MonsterSkill_TypeDescription" xml:space="preserve">
+    <value>怪物的特殊技能，怪物会以一定几率用它代替普通攻击。其伤害与普通攻击相同。</value>
+  </data>
+  <data name="MonsterSkill_Number_Caption" xml:space="preserve">
+    <value>编号</value>
+  </data>
+  <data name="MonsterSkill_Number_Description" xml:space="preserve">
+    <value>怪物技能的编号，游戏客户端根据它选择动画。它不是玩家技能的编号。对于客户端不认识的该怪物编号，会显示普通攻击。</value>
+  </data>
+  <data name="MonsterSkill_ChancePercent_Caption" xml:space="preserve">
+    <value>几率 (%)</value>
+  </data>
+  <data name="MonsterSkill_ChancePercent_Description" xml:space="preserve">
+    <value>怪物使用此技能代替普通攻击的几率。多个技能的几率会相加。</value>
+  </data>
+  <data name="MonsterSkill_Radius_Caption" xml:space="preserve">
+    <value>半径</value>
+  </data>
+  <data name="MonsterSkill_Radius_Description" xml:space="preserve">
+    <value>技能命中区域的半径。为 0 时，技能只命中目标。</value>
+  </data>
+  <data name="MonsterSkill_IsAroundMonster_Caption" xml:space="preserve">
+    <value>以怪物为中心</value>
+  </data>
+  <data name="MonsterSkill_IsAroundMonster_Description" xml:space="preserve">
+    <value>启用时，技能区域以怪物为中心，否则以目标为中心。</value>
+  </data>
+  <data name="MonsterSkill_MagicEffect_Caption" xml:space="preserve">
+    <value>魔法效果</value>
+  </data>
+  <data name="MonsterSkill_MagicEffect_Description" xml:space="preserve">
+    <value>可对命中目标施加的魔法效果，例如眩晕。可选。</value>
+  </data>
+  <data name="MonsterSkill_MagicEffectChancePercent_Caption" xml:space="preserve">
+    <value>魔法效果几率 (%)</value>
+  </data>
+  <data name="MonsterSkill_MagicEffectChancePercent_Description" xml:space="preserve">
+    <value>对每个命中目标施加魔法效果的几率。</value>
+  </data>
+  <data name="MonsterSkill_MagicEffectDuration_Caption" xml:space="preserve">
+    <value>魔法效果持续时间</value>
+  </data>
+  <data name="MonsterSkill_MagicEffectDuration_Description" xml:space="preserve">
+    <value>魔法效果的持续时间。未设置时，使用魔法效果定义中的持续时间。</value>
+  </data>
+  <data name="MonsterSkill_PushDistance_Caption" xml:space="preserve">
+    <value>击退距离</value>
+  </data>
+  <data name="MonsterSkill_PushDistance_Description" xml:space="preserve">
+    <value>被命中的玩家可被怪物击退的格数。</value>
+  </data>
+  <data name="MonsterSkill_PushChancePercent_Caption" xml:space="preserve">
+    <value>击退几率 (%)</value>
+  </data>
+  <data name="MonsterSkill_PushChancePercent_Description" xml:space="preserve">
+    <value>击退被命中玩家的几率。</value>
+  </data>
 </root>

@@ -2915,4 +2915,10 @@
   <data name="AppearanceSerializer097_Description" xml:space="preserve">
     <value>Serializer for the appearance of a player, compatible with the client of version 0.97</value>
   </data>
+  <data name="ShowMonsterSkillAnimationPlugIn_Name" xml:space="preserve">
+    <value>Show Monster Skill Animation</value>
+  </data>
+  <data name="ShowMonsterSkillAnimationPlugIn_Description" xml:space="preserve">
+    <value>The default implementation of the IShowMonsterSkillAnimationPlugIn which is forwarding everything to the game client with specific data packets.</value>
+  </data>
 </root>

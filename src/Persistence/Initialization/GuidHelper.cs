@@ -100,6 +100,7 @@ internal static class GuidHelper
         TypeIds.Add(typeof(MonsterDefinition), 0x600);
         TypeIds.Add(typeof(MonsterAttribute), 0x601);
         TypeIds.Add(typeof(MonsterSpawnArea), 0x602);
+        TypeIds.Add(typeof(MonsterSkill), 0x603);
 
         TypeIds.Add(typeof(QuestDefinition), 0x700);
         TypeIds.Add(typeof(QuestItemRequirement), 0x701);

@@ -2652,4 +2652,10 @@
   <data name="DuelStopRequestHandlerPlugInSeason3_Description" xml:space="preserve">
     <value>处理第四季之前客户端的停止决斗请求数据包，该数据包使用单独的代码。</value>
   </data>
+  <data name="ShowMonsterSkillAnimationPlugIn_Name" xml:space="preserve">
+    <value>怪物技能动画显示</value>
+  </data>
+  <data name="ShowMonsterSkillAnimationPlugIn_Description" xml:space="preserve">
+    <value>IShowMonsterSkillAnimationPlugIn 的默认实现，通过专用数据包将相关信息发送至游戏客户端。</value>
+  </data>
 </root>

@@ -12,7 +12,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
     public partial class EntityDataContextModel
     {
         private EntityDataContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("9341740f-e8d8-4901-87d2-b043aadc101e"), entityTypeCount: 138)
+            : base(skipDetectChanges: false, modelId: new Guid("461c5ec4-036a-430a-8531-df485ab1efd5"), entityTypeCount: 139)
         {
         }
 
@@ -129,6 +129,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             var monsterAttribute = MonsterAttributeEntityType.Create(this);
             var monsterDefinition = MonsterDefinitionEntityType.Create(this);
             var monsterDefinitionDropItemGroup = MonsterDefinitionDropItemGroupEntityType.Create(this);
+            var monsterSkill = MonsterSkillEntityType.Create(this);
             var monsterSpawnArea = MonsterSpawnAreaEntityType.Create(this);
             var plugInConfiguration = PlugInConfigurationEntityType.Create(this);
             var plugInDataInstallation = PlugInDataInstallationEntityType.Create(this);
@@ -378,6 +379,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             MonsterDefinitionEntityType.CreateForeignKey3(monsterDefinition, itemStorage);
             MonsterDefinitionDropItemGroupEntityType.CreateForeignKey1(monsterDefinitionDropItemGroup, dropItemGroup);
             MonsterDefinitionDropItemGroupEntityType.CreateForeignKey2(monsterDefinitionDropItemGroup, monsterDefinition);
+            MonsterSkillEntityType.CreateForeignKey1(monsterSkill, magicEffectDefinition);
+            MonsterSkillEntityType.CreateForeignKey2(monsterSkill, monsterDefinition);
             MonsterSpawnAreaEntityType.CreateForeignKey1(monsterSpawnArea, gameMapDefinition);
             MonsterSpawnAreaEntityType.CreateForeignKey2(monsterSpawnArea, monsterDefinition);
             PlugInConfigurationEntityType.CreateForeignKey1(plugInConfiguration, gameConfiguration);
@@ -542,6 +545,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             MonsterAttributeEntityType.CreateAnnotations(monsterAttribute);
             MonsterDefinitionEntityType.CreateAnnotations(monsterDefinition);
             MonsterDefinitionDropItemGroupEntityType.CreateAnnotations(monsterDefinitionDropItemGroup);
+            MonsterSkillEntityType.CreateAnnotations(monsterSkill);
             MonsterSpawnAreaEntityType.CreateAnnotations(monsterSpawnArea);
             PlugInConfigurationEntityType.CreateAnnotations(plugInConfiguration);
             PlugInDataInstallationEntityType.CreateAnnotations(plugInDataInstallation);
