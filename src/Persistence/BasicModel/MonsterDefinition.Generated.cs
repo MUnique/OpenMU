@@ -26,6 +26,27 @@ public partial class MonsterDefinition : MUnique.OpenMU.DataModel.Configuration.
     public Guid Id { get; set; }
     
     /// <summary>
+    /// Gets the raw collection of <see cref="Skills" />.
+    /// </summary>
+    [System.Text.Json.Serialization.JsonPropertyName("skills")]
+    public ICollection<MonsterSkill> RawSkills { get; } = new List<MonsterSkill>();
+    
+    /// <inheritdoc/>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public override ICollection<MUnique.OpenMU.DataModel.Configuration.MonsterSkill> Skills
+    {
+        get => base.Skills ??= new CollectionAdapter<MUnique.OpenMU.DataModel.Configuration.MonsterSkill, MonsterSkill>(this.RawSkills);
+        protected set
+        {
+            this.Skills.Clear();
+            foreach (var item in value)
+            {
+                this.Skills.Add(item);
+            }
+        }
+    }
+
+    /// <summary>
     /// Gets the raw collection of <see cref="ItemCraftings" />.
     /// </summary>
     [System.Text.Json.Serialization.JsonPropertyName("itemCraftings")]

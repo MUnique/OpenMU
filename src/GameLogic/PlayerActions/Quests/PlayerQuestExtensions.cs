@@ -60,11 +60,22 @@ public static class PlayerQuestExtensions
     /// <returns>The available quests of the currently opened NPC depending on the players character class.</returns>
     public static IEnumerable<QuestDefinition> GetAvailableQuestsOfOpenedNpc(this Player player)
     {
+        return player.GetQuestsOfOpenedNpcAtAnyLevel()
+            .Where(q => q.IsInLevelRangeOf(player) || q.IsInProgressFor(player));
+    }
+
+    /// <summary>
+    /// Gets the quests of the currently opened NPC depending on the players character class, including the quests
+    /// which the player can't start yet or anymore because of its level.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <returns>The quests of the currently opened NPC depending on the players character class.</returns>
+    public static IEnumerable<QuestDefinition> GetQuestsOfOpenedNpcAtAnyLevel(this Player player)
+    {
         return player.OpenedNpc?.Definition.Quests
                    .Where(q => q.IsOfferedTo(player))
                    .Where(q => q.QualifiedCharacter is null
                                || Equals(q.QualifiedCharacter, player.SelectedCharacter?.CharacterClass))
-                   .Where(q => q.IsInLevelRangeOf(player) || q.IsInProgressFor(player))
                    .Where(q => !q.EvolvesIntoInactiveClass(player))
                    .Where(q => !q.IsOfAnEvolutionAlreadyHad(player))
                ?? Enumerable.Empty<QuestDefinition>();

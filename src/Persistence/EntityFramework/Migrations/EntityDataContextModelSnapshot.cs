@@ -4173,6 +4173,51 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.ToTable("MonsterDefinitionDropItemGroup", "config");
                 });
 
+            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSkill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ChancePercent")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsAroundMonster")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("MagicEffectChancePercent")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeSpan?>("MagicEffectDuration")
+                        .HasColumnType("interval");
+
+                    b.Property<Guid?>("MagicEffectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("MonsterDefinitionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<short>("Number")
+                        .HasColumnType("smallint");
+
+                    b.Property<int>("PushChancePercent")
+                        .HasColumnType("integer");
+
+                    b.Property<byte>("PushDistance")
+                        .HasColumnType("smallint");
+
+                    b.Property<byte>("Radius")
+                        .HasColumnType("smallint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MagicEffectId");
+
+                    b.HasIndex("MonsterDefinitionId");
+
+                    b.ToTable("MonsterSkill", "config");
+                });
+
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSpawnArea", b =>
                 {
                     b.Property<Guid>("Id")
@@ -6775,6 +6820,20 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Navigation("MonsterDefinition");
                 });
 
+            modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSkill", b =>
+                {
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.MagicEffectDefinition", "RawMagicEffect")
+                        .WithMany()
+                        .HasForeignKey("MagicEffectId");
+
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterDefinition", null)
+                        .WithMany("RawSkills")
+                        .HasForeignKey("MonsterDefinitionId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("RawMagicEffect");
+                });
+
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterSpawnArea", b =>
                 {
                     b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.GameMapDefinition", "RawGameMap")
@@ -7443,6 +7502,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Navigation("RawItemCraftings");
 
                     b.Navigation("RawQuests");
+
+                    b.Navigation("RawSkills");
                 });
 
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.PowerUpDefinitionValue", b =>

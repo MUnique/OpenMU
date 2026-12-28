@@ -97,6 +97,7 @@ public class ExtendedTypeContext : Microsoft.EntityFrameworkCore.DbContext
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.MiniGameTerrainChange>();
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.MonsterAttribute>();
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.MonsterDefinition>();
+        modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.MonsterSkill>();
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.MonsterSpawnArea>();
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.PlugInDataInstallation>();
         modelBuilder.Ignore<MUnique.OpenMU.DataModel.Configuration.PlugInDataOwnership>();
@@ -240,6 +241,7 @@ public class ExtendedTypeContext : Microsoft.EntityFrameworkCore.DbContext
         modelBuilder.Entity<MiniGameDefinition>().HasMany(entity => entity.RawRewards).WithOne().OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<MiniGameDefinition>().HasMany(entity => entity.RawSpawnWaves).WithOne().OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<MiniGameDefinition>().HasMany(entity => entity.RawChangeEvents).WithOne().OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<MonsterDefinition>().HasMany(entity => entity.RawSkills).WithOne().OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<MonsterDefinition>().HasOne(entity => entity.RawMerchantStore).WithOne().OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<MonsterDefinition>().HasMany(entity => entity.RawItemCraftings).WithOne().OnDelete(DeleteBehavior.Cascade);
         modelBuilder.Entity<MonsterDefinition>().HasMany(entity => entity.RawAttributes).WithOne().OnDelete(DeleteBehavior.Cascade);

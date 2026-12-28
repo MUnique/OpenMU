@@ -34,6 +34,15 @@ internal partial class MonsterDefinition : MUnique.OpenMU.DataModel.Configuratio
     public Guid Id { get; set; }
     
     /// <summary>
+    /// Gets the raw collection of <see cref="Skills" />.
+    /// </summary>
+    public ICollection<MonsterSkill> RawSkills { get; } = new EntityFramework.List<MonsterSkill>();
+    
+    /// <inheritdoc/>
+    [NotMapped]
+    public override ICollection<MUnique.OpenMU.DataModel.Configuration.MonsterSkill> Skills => base.Skills ??= new CollectionAdapter<MUnique.OpenMU.DataModel.Configuration.MonsterSkill, MonsterSkill>(this.RawSkills);
+
+    /// <summary>
     /// Gets the raw collection of <see cref="ItemCraftings" />.
     /// </summary>
     public ICollection<ItemCrafting> RawItemCraftings { get; } = new EntityFramework.List<ItemCrafting>();

@@ -469,5 +469,7 @@ internal class Raklion : BaseMapInitializer
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
             monster.SetGuid(monster.Number);
         }
+
+        RaklionMonsterSkills.Apply(this.Context, this.GameConfiguration);
     }
 }

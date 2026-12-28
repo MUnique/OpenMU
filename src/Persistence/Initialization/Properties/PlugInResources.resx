@@ -569,6 +569,18 @@
   <data name="FixMaximumFruitPointsPlugIn_Description" xml:space="preserve">
     <value>This update lowers the maximum fruit points at level 400 from 127 to 100 for Magic Gladiator and Duel Master, and to 115 for Dark Lord and Lord Emperor. Characters keep the points which they already got from fruits, but can't use more fruits when they are above the new maximum.</value>
   </data>
+  <data name="AddRaklionMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Add the special skills of the Raklion monsters</value>
+  </data>
+  <data name="AddRaklionMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>This update lets the monsters of Raklion, e.g. the Ice Walker and the Dark Giant, use their special skills with a chance of 30 % instead of a normal attack. The skills hit with the damage of a normal attack. Monsters which already have skills are left unchanged.</value>
+  </data>
+  <data name="AddAidaMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Add the special skills of the Aida monsters</value>
+  </data>
+  <data name="AddAidaMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>This update lets the Hell Maine, the Bloody Golem and the Bloody Witch Queen of Aida use their special skills instead of a normal attack, each skill with a chance of 30 %. The skills hit with the damage of a normal attack. Monsters which already have skills are left unchanged.</value>
+  </data>
   <data name="MountCastingUpdatePlugIn_Name" xml:space="preserve">
     <value>Fix mount casting restrictions</value>
   </data>

@@ -1121,6 +1121,18 @@
   <data name="FixMaximumFruitPointsPlugIn_Description" xml:space="preserve">
     <value>Dieses Update senkt die maximalen Fruchtpunkte auf Level 400 von 127 auf 100 für Magischer Gladiator und Duellmeister, und auf 115 für Dunkler Lord und Lord-Imperator. Charaktere behalten die Punkte, die sie bereits durch Früchte erhalten haben, können aber keine weiteren Früchte verwenden, wenn sie über dem neuen Maximum liegen.</value>
   </data>
+  <data name="AddRaklionMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Besondere Fähigkeiten der Raklion-Monster hinzufügen</value>
+  </data>
+  <data name="AddRaklionMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>Mit diesem Update setzen die Monster von Raklion, z. B. Ice Walker und Dark Giant, mit einer Chance von 30 % ihre besonderen Fähigkeiten anstelle eines normalen Angriffs ein. Die Fähigkeiten treffen mit dem Schaden eines normalen Angriffs. Monster, die bereits Fähigkeiten haben, bleiben unverändert.</value>
+  </data>
+  <data name="AddAidaMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Besondere Fähigkeiten der Aida-Monster hinzufügen</value>
+  </data>
+  <data name="AddAidaMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>Mit diesem Update setzen Hell Maine, Bloody Golem und Bloody Witch Queen in Aida ihre besonderen Fähigkeiten anstelle eines normalen Angriffs ein, jede Fähigkeit mit einer Chance von 30 %. Die Fähigkeiten treffen mit dem Schaden eines normalen Angriffs. Monster, die bereits Fähigkeiten haben, bleiben unverändert.</value>
+  </data>
   <data name="MountCastingUpdatePlugIn_Name" xml:space="preserve">
     <value>Einschränkungen beim Zaubern auf Reittieren korrigieren</value>
   </data>

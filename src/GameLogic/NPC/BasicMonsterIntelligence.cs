@@ -246,7 +246,15 @@ public class BasicMonsterIntelligence : INpcIntelligence, IDisposable
             && !this.Monster.IsAtSafezone()
             && this.Monster.HasLineOfSightTo(this.CurrentTarget))
         {
-            await this.Monster.AttackAsync(this.CurrentTarget).ConfigureAwait(false);
+            if (this.Monster.ChooseSkill() is { } skill)
+            {
+                await this.Monster.AttackWithSkillAsync(this.CurrentTarget, skill).ConfigureAwait(false);
+            }
+            else
+            {
+                await this.Monster.AttackAsync(this.CurrentTarget).ConfigureAwait(false);
+            }
+
             return;
         }
 

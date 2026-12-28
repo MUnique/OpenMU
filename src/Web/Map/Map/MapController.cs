@@ -74,7 +74,9 @@ public sealed class MapController : IMapController, IWorldObserver, ILocateable,
         var worldAccessor = $"{mapIdentifier}.world";
         viewPlugIns.RegisterPlugIn<IObjectGotKilledPlugIn>(new ObjectGotKilledPlugIn(this._jsQueue, loggerFactory, worldAccessor, this._disposeCts.Token));
         viewPlugIns.RegisterPlugIn<IObjectMovedPlugIn>(new ObjectMovedPlugIn(this._jsQueue, loggerFactory, worldAccessor, this._disposeCts.Token));
-        viewPlugIns.RegisterPlugIn<IShowAnimationPlugIn>(new ShowAnimationPlugIn(this._jsQueue, loggerFactory, worldAccessor, this._disposeCts.Token));
+        var showAnimationPlugIn = new ShowAnimationPlugIn(this._jsQueue, loggerFactory, worldAccessor, this._disposeCts.Token);
+        viewPlugIns.RegisterPlugIn<IShowAnimationPlugIn>(showAnimationPlugIn);
+        viewPlugIns.RegisterPlugIn<IShowMonsterSkillAnimationPlugIn>(showAnimationPlugIn);
         viewPlugIns.RegisterPlugIn<IObjectsOutOfScopePlugIn>(new ObjectsOutOfScopePlugIn(this._jsQueue, loggerFactory, worldAccessor, this._disposeCts.Token, this.Players, () => this.PlayersChanged?.Invoke(this, EventArgs.Empty)));
         viewPlugIns.RegisterPlugIn<INewPlayersInScopePlugIn>(new NewPlayersInScopePlugIn(this._jsQueue, loggerFactory, worldAccessor, this._disposeCts.Token, this.Players, () => this.PlayersChanged?.Invoke(this, EventArgs.Empty)));
         viewPlugIns.RegisterPlugIn<INewNpcsInScopePlugIn>(new NewNpcsInScopePlugIn(this._jsQueue, loggerFactory, worldAccessor, this._disposeCts.Token));

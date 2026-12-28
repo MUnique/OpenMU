@@ -140,6 +140,7 @@ internal sealed class BasicModelConverter
             MiniGameTerrainChange value => this.Convert(value),
             MonsterAttribute value => this.Convert(value),
             MonsterDefinition value => this.Convert(value),
+            MonsterSkill value => this.Convert(value),
             MonsterSpawnArea value => this.Convert(value),
             PlugInConfiguration value => this.Convert(value),
             PlugInDataInstallation value => this.Convert(value),
@@ -2915,6 +2916,14 @@ internal sealed class BasicModelConverter
         target.ObjectKind = source.ObjectKind;
         target.IntelligenceTypeName = source.IntelligenceTypeName;
         target.AttackSkill = (MUnique.OpenMU.DataModel.Configuration.Skill)this.ConvertObject(source.AttackSkill)!;
+        if (source.Skills is { } skillsItems)
+        {
+            foreach (var item in skillsItems)
+            {
+                target.Skills.Add((MUnique.OpenMU.DataModel.Configuration.MonsterSkill)this.ConvertObject(item)!);
+            }
+        }
+
         target.MerchantStore = (MUnique.OpenMU.DataModel.Entities.ItemStorage)this.ConvertObject(source.MerchantStore)!;
         if (source.ItemCraftings is { } itemCraftingsItems)
         {
@@ -2956,6 +2965,28 @@ internal sealed class BasicModelConverter
             }
         }
 
+        return target;
+    }
+
+    private BasicModel.MonsterSkill Convert(MonsterSkill source)
+    {
+        if (this._converted.TryGetValue(source, out var converted))
+        {
+            return (BasicModel.MonsterSkill)converted;
+        }
+
+        var target = new BasicModel.MonsterSkill();
+        this._converted.Add(source, target);
+        target.Id = source.Id;
+        target.Number = source.Number;
+        target.ChancePercent = source.ChancePercent;
+        target.Radius = source.Radius;
+        target.IsAroundMonster = source.IsAroundMonster;
+        target.MagicEffect = (MUnique.OpenMU.DataModel.Configuration.MagicEffectDefinition)this.ConvertObject(source.MagicEffect)!;
+        target.MagicEffectChancePercent = source.MagicEffectChancePercent;
+        target.MagicEffectDuration = source.MagicEffectDuration;
+        target.PushDistance = source.PushDistance;
+        target.PushChancePercent = source.PushChancePercent;
         return target;
     }
 

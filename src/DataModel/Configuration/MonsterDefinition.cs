@@ -352,6 +352,15 @@ public partial class MonsterDefinition
     public virtual Skill? AttackSkill { get; set; }
 
     /// <summary>
+    /// Gets or sets the special skills, which this monster uses with a certain chance instead of its normal attack.
+    /// </summary>
+    /// <remarks>
+    /// They're only used by the default intelligence and the ones which are based on it, see <see cref="IntelligenceTypeName"/>.
+    /// </remarks>
+    [MemberOfAggregate]
+    public virtual ICollection<MonsterSkill> Skills { get; protected set; } = null!;
+
+    /// <summary>
     /// Gets or sets the items of the merchant store. Is only relevant for merchant NPCs.
     /// </summary>
     [MemberOfAggregate]
