@@ -53,7 +53,7 @@ public class PlayerDropsItemAfterDeathPlugInConfiguration : IValidatableObject
     /// Gets or sets the item groups which are excluded from the drop.
     /// The default groups contain orbs, wings, capes, pets, jewelry, potions, jewels, scrolls and other miscellaneous items.
     /// </summary>
-    [Display(Order = 3, ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItemGroups_Name), Description = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItemGroups_Description), GroupName = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName))]
+    [Display(Order = 7, ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItemGroups_Name), Description = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItemGroups_Description), GroupName = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName))]
     public IList<ItemGroups> ExcludedItemGroups
     {
         get => this._excludedItemGroups;
@@ -63,25 +63,25 @@ public class PlayerDropsItemAfterDeathPlugInConfiguration : IValidatableObject
     /// <summary>
     /// Gets or sets a value indicating whether excellent items can be dropped.
     /// </summary>
-    [Display(Order = 4, ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowExcellentItems_Name), Description = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowExcellentItems_Description), GroupName = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName))]
+    [Display(Order = 3, ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowExcellentItems_Name), Description = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowExcellentItems_Description), GroupName = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName))]
     public bool AllowExcellentItems { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether ancient items can be dropped.
     /// </summary>
-    [Display(Order = 5, ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowAncientItems_Name), Description = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowAncientItems_Description), GroupName = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName))]
+    [Display(Order = 4, ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowAncientItems_Name), Description = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowAncientItems_Description), GroupName = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName))]
     public bool AllowAncientItems { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether items with a harmony option can be dropped.
     /// </summary>
-    [Display(Order = 6, ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowHarmonyOptionItems_Name), Description = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowHarmonyOptionItems_Description), GroupName = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName))]
+    [Display(Order = 5, ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowHarmonyOptionItems_Name), Description = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowHarmonyOptionItems_Description), GroupName = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName))]
     public bool AllowHarmonyOptionItems { get; set; }
 
     /// <summary>
     /// Gets or sets a value indicating whether time-limited items can be dropped.
     /// </summary>
-    [Display(Order = 7, ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowTimeLimitedItems_Name), Description = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowTimeLimitedItems_Description), GroupName = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName))]
+    [Display(Order = 6, ResourceType = typeof(PlugInResources), Name = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowTimeLimitedItems_Name), Description = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_AllowTimeLimitedItems_Description), GroupName = nameof(PlugInResources.PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName))]
     public bool AllowTimeLimitedItems { get; set; }
 
     /// <summary>
