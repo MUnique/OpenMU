@@ -467,7 +467,7 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
         var center = skill.IsAroundMonster ? this.Position : target.Position;
         return this.CurrentMap.GetAttackablesInRange(center, skill.Radius)
             .Where(a => a is Player or Monster { SummonedBy: not null })
-            .Where(a => a.IsActive() && !a.IsAtSafezone())
+            .Where(a => a.IsActive() && !a.IsAtSafezone() && a is not Player { IsInvisible: true })
             .Union([target])
             .ToList();
     }

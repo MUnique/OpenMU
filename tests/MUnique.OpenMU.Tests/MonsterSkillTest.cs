@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Tests;
 
 using System.Diagnostics;
 using Moq;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
@@ -130,6 +131,24 @@ public class MonsterSkillTest
         AssertHit(target, true);
         AssertHit(nearTarget, isNearTargetHit);
         AssertHit(nearMonster, isNearMonsterHit);
+    }
+
+    /// <summary>
+    /// Tests that an area skill doesn't hit invisible players, e.g. hidden game masters and duel spectators.
+    /// </summary>
+    [Test]
+    public async Task DoesNotHitInvisiblePlayersInAreaAsync()
+    {
+        var skill = new BasicModel.MonsterSkill { Number = SkillNumber, Radius = 2 };
+        var monster = await this.CreateMonsterAsync(skill).ConfigureAwait(false);
+        var target = await this.CreatePlayerAsync(new Point(106, 100)).ConfigureAwait(false);
+        var invisible = await this.CreatePlayerAsync(new Point(107, 100)).ConfigureAwait(false);
+        invisible.Attributes!.AddElement(new SimpleElement(1, AggregateType.AddRaw), Stats.IsInvisible);
+
+        await monster.AttackWithSkillAsync(target, skill).ConfigureAwait(false);
+
+        AssertHit(target, true);
+        AssertHit(invisible, false);
     }
 
     /// <summary>
