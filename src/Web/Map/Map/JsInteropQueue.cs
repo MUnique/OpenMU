@@ -28,6 +28,7 @@ using Microsoft.JSInterop.Infrastructure;
 /// catch up first keeps a browser which doesn't answer at all from causing one rebuild after another.
 /// Calls which expect a result are passed through to the inner runtime.
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0016", Justification = "The guard is in DeliverAsync. Calls with a result are passed through, so their errors belong to the caller.")]
 public sealed class JsInteropQueue : IJSRuntime, IAsyncDisposable
 {
     private const int NotOverflowed = 0;

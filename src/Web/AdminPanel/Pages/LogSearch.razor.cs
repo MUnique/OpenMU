@@ -63,6 +63,9 @@ public partial class LogSearch : ComponentBase, IDisposable
         {
             // The operations need the running circuit, which is absent during prerendering.
             await this.SearchAsync().ConfigureAwait(true);
+
+            // It isn't rendered automatically after this method.
+            this.StateHasChanged();
         }
     }
 
@@ -105,8 +108,6 @@ public partial class LogSearch : ComponentBase, IDisposable
         {
             this._isLoading = false;
         }
-
-        this.StateHasChanged();
     }
 
     private async Task ToggleLiveAsync(ChangeEventArgs e)
@@ -125,6 +126,7 @@ public partial class LogSearch : ComponentBase, IDisposable
             while (this._isLive && this._range != CustomRange)
             {
                 await this.SearchAsync().ConfigureAwait(true);
+                this.StateHasChanged();
                 await timer.WaitForNextTickAsync(cancellationToken).ConfigureAwait(true);
             }
 

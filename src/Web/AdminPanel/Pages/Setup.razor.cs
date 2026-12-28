@@ -15,6 +15,7 @@ using MUnique.OpenMU.Network.PlugIns;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Web.AdminPanel.Components;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
+using MUnique.OpenMU.Web.Shared;
 
 /// <summary>
 /// The set up page.
@@ -132,7 +133,7 @@ public partial class Setup
 
     private async Task OnReInstallClickAsync()
     {
-        if (await this.JsRuntime.InvokeAsync<bool>("confirm", Resources.ReinstallConfirmation).ConfigureAwait(false))
+        if (await this.JsRuntime.ConfirmAsync(Resources.ReinstallConfirmation).ConfigureAwait(false))
         {
             this.ShowInstall = true;
         }

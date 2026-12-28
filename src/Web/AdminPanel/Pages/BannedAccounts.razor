@@ -77,6 +77,9 @@ else
         if (firstRender)
         {
             await this.LoadAsync(1).ConfigureAwait(true);
+
+            // It isn't rendered automatically after this method.
+            this.StateHasChanged();
         }
     }
 
@@ -92,7 +95,5 @@ else
         {
             this._error = ex.Message;
         }
-
-        this.StateHasChanged();
     }
 }

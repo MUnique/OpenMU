@@ -21,7 +21,7 @@ using MUnique.OpenMU.Web.AdminPanel.Auth;
 /// a protected <see cref="AgentConsentRequest"/>. The decision is posted back to the authorization
 /// endpoint as a plain form, together with the original parameters of the request.
 /// </remarks>
-public partial class AgentConsent
+public partial class AgentConsent : IDisposable
 {
     private AgentConsentRequest? _request;
 
@@ -42,9 +42,37 @@ public partial class AgentConsent
     private AuthenticationStateProvider AuthenticationStateProvider { get; set; } = null!;
 
     /// <inheritdoc />
+    public void Dispose()
+    {
+        this.AuthenticationStateProvider.AuthenticationStateChanged -= this.OnAuthenticationStateChanged;
+        GC.SuppressFinalize(this);
+    }
+
+    /// <inheritdoc />
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        this.AuthenticationStateProvider.AuthenticationStateChanged += this.OnAuthenticationStateChanged;
+    }
+
+    /// <inheritdoc />
     protected override async Task OnParametersSetAsync()
     {
         await base.OnParametersSetAsync().ConfigureAwait(true);
+        await this.LoadRequestAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// The request is only shown to the user for whom it was created, so it's checked again when the user changes.
+    /// </summary>
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> state) => _ = this.InvokeAsync(async () =>
+    {
+        await this.LoadRequestAsync().ConfigureAwait(true);
+        this.StateHasChanged();
+    });
+
+    private async Task LoadRequestAsync()
+    {
         var state = await this.AuthenticationStateProvider.GetAuthenticationStateAsync().ConfigureAwait(true);
         this._request = this.Unprotect(state.User);
         this.PreselectedRole = this._request?.GrantableRoles.FirstOrDefault(role => role == AdminRoles.Viewer)

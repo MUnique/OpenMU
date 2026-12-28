@@ -1,5 +1,6 @@
 ﻿@using Microsoft.Extensions.Logging
 @using MUnique.OpenMU.Web.Map.Properties
+@using MUnique.OpenMU.Web.Shared
 @using MUnique.OpenMU.Web.Shared.Components
 
 @implements IAsyncDisposable
@@ -98,7 +99,7 @@
 
     private async Task ApplyFilterAsync()
     {
-        await this.InvokeJsAsync(() => this.JsRuntime.InvokeVoidAsync("SetMapObjectFilter", this.ServerId, this.MapId, this._text));
+        await this.InvokeJsAsync(async () => await this.JsRuntime.InvokeVoidIfConnectedAsync("SetMapObjectFilter", this.ServerId, this.MapId, this._text));
         await this.RefreshMatchesAsync();
         if (this.IsFilterSet)
         {
@@ -120,7 +121,7 @@
 
         await this.InvokeJsAsync(async () =>
         {
-            this._matches = await this.JsRuntime.InvokeAsync<ObjectFilterMatch[]>("GetMapObjectFilterMatches", this.ServerId, this.MapId);
+            this._matches = await this.JsRuntime.InvokeIfConnectedAsync<ObjectFilterMatch[]>("GetMapObjectFilterMatches", this.ServerId, this.MapId) ?? this._matches;
         });
     }
 
@@ -167,10 +168,6 @@
         try
         {
             await call();
-        }
-        catch (JSDisconnectedException)
-        {
-            // The circuit was torn down while the call was in flight; ignore.
         }
         catch (JSException ex)
         {

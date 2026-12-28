@@ -247,7 +247,12 @@ public partial class TerrainEditor : IAsyncDisposable
         await base.OnAfterRenderAsync(firstRender).ConfigureAwait(true);
         if (firstRender)
         {
-            this._jsModule = await this.JsRuntime.InvokeAsync<IJSObjectReference>("import", JsModulePath).ConfigureAwait(true);
+            this._jsModule = await this.JsRuntime.ImportModuleAsync(JsModulePath).ConfigureAwait(true);
+            if (this._jsModule is not { } jsModule)
+            {
+                return;
+            }
+
             this._dotNetRef = DotNetObjectReference.Create(this);
             var options = new
             {
@@ -259,7 +264,7 @@ public partial class TerrainEditor : IAsyncDisposable
                 MaximumZoom,
             };
 
-            this._editor = await this._jsModule.InvokeAsync<IJSObjectReference>(
+            this._editor = await jsModule.InvokeIfConnectedAsync<IJSObjectReference>(
                 "createEditor",
                 this._hostRef,
                 this._canvasRef,
@@ -345,7 +350,7 @@ public partial class TerrainEditor : IAsyncDisposable
         this._canUndo = false;
         this._canRedo = false;
         var tileAttributes = TerrainFileConverter.GetTileAttributes(GetTerrainData(owner));
-        await editor.InvokeVoidAsync("setData", Convert.ToBase64String(tileAttributes), false).ConfigureAwait(true);
+        await editor.InvokeVoidIfConnectedAsync("setData", Convert.ToBase64String(tileAttributes), false).ConfigureAwait(true);
         this.StateHasChanged();
     }
 
@@ -366,7 +371,7 @@ public partial class TerrainEditor : IAsyncDisposable
         {
             if (this._jsModule is not null)
             {
-                await this._jsModule.InvokeVoidAsync("setSelectValue", this._mapSelectRef, this._selectedMap.GetId().ToString()).ConfigureAwait(true);
+                await this._jsModule.InvokeVoidIfConnectedAsync("setSelectValue", this._mapSelectRef, this._selectedMap.GetId().ToString()).ConfigureAwait(true);
             }
 
             return;
@@ -418,7 +423,7 @@ public partial class TerrainEditor : IAsyncDisposable
     {
         if (this._editor is { } editor)
         {
-            await editor.InvokeVoidAsync(
+            await editor.InvokeVoidIfConnectedAsync(
                 "setTool",
                 this._tool.ToString().ToLowerInvariant(),
                 this._brushSize,
@@ -431,7 +436,7 @@ public partial class TerrainEditor : IAsyncDisposable
     {
         if (this._editor is { } editor)
         {
-            this._zoom = await editor.InvokeAsync<int>("zoomBy", steps).ConfigureAwait(true);
+            this._zoom = await editor.InvokeIfConnectedAsync<int?>("zoomBy", steps).ConfigureAwait(true) ?? this._zoom;
         }
     }
 
@@ -439,7 +444,7 @@ public partial class TerrainEditor : IAsyncDisposable
     {
         if (this._editor is { } editor)
         {
-            this._zoom = await editor.InvokeAsync<int>("zoomTo", DefaultZoom).ConfigureAwait(true);
+            this._zoom = await editor.InvokeIfConnectedAsync<int?>("zoomTo", DefaultZoom).ConfigureAwait(true) ?? this._zoom;
         }
     }
 
@@ -448,7 +453,7 @@ public partial class TerrainEditor : IAsyncDisposable
         this._showGrid = !this._showGrid;
         if (this._editor is { } editor)
         {
-            await editor.InvokeVoidAsync("setGrid", this._showGrid).ConfigureAwait(true);
+            await editor.InvokeVoidIfConnectedAsync("setGrid", this._showGrid).ConfigureAwait(true);
         }
     }
 
@@ -456,7 +461,7 @@ public partial class TerrainEditor : IAsyncDisposable
     {
         if (this._editor is { } editor)
         {
-            await editor.InvokeVoidAsync("undo").ConfigureAwait(true);
+            await editor.InvokeVoidIfConnectedAsync("undo").ConfigureAwait(true);
         }
     }
 
@@ -464,7 +469,7 @@ public partial class TerrainEditor : IAsyncDisposable
     {
         if (this._editor is { } editor)
         {
-            await editor.InvokeVoidAsync("redo").ConfigureAwait(true);
+            await editor.InvokeVoidIfConnectedAsync("redo").ConfigureAwait(true);
         }
     }
 
@@ -477,7 +482,7 @@ public partial class TerrainEditor : IAsyncDisposable
     {
         if (this._jsModule is { } jsModule)
         {
-            await jsModule.InvokeVoidAsync("triggerFileInput", ImportInputId).ConfigureAwait(true);
+            await jsModule.InvokeVoidIfConnectedAsync("triggerFileInput", ImportInputId).ConfigureAwait(true);
         }
     }
 
@@ -503,8 +508,10 @@ public partial class TerrainEditor : IAsyncDisposable
         }
 
         // The editor takes it as an edit which can be undone, and transfers it back to us.
-        await editor.InvokeVoidAsync("setData", Convert.ToBase64String(tileAttributes), true).ConfigureAwait(true);
-        this.ToastService.ShowSuccess(Resources.TerrainImported);
+        if (await editor.InvokeVoidIfConnectedAsync("setData", Convert.ToBase64String(tileAttributes), true).ConfigureAwait(true))
+        {
+            this.ToastService.ShowSuccess(Resources.TerrainImported);
+        }
     }
 
     private async Task DownloadServerFileAsync()
@@ -543,7 +550,7 @@ public partial class TerrainEditor : IAsyncDisposable
     {
         if (this._jsModule is { } jsModule)
         {
-            await jsModule.InvokeVoidAsync("downloadFile", fileName, Convert.ToBase64String(content)).ConfigureAwait(true);
+            await jsModule.InvokeVoidIfConnectedAsync("downloadFile", fileName, Convert.ToBase64String(content)).ConfigureAwait(true);
         }
     }
 }

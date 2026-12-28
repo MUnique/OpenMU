@@ -164,7 +164,6 @@ public partial class Updates
         this._isBusy = true;
         this._exception = null;
         this._overallState = UpdateState.Started;
-        this.StateHasChanged();
         var selectedUpdates = this._availableUpdates.Where(up => up.Selected).Select(up => up.UpdatePlugIn).ToList();
         var valuesToKeep = this._availableUpdates.ToDictionary(up => up.Key, up => (IReadOnlyCollection<PendingValueKey>)up.KeptValues);
         var progress = new Progress<(Guid CurrentUpdatingKey, bool IsCompleted)>();
@@ -191,7 +190,6 @@ public partial class Updates
         finally
         {
             this._isBusy = false;
-            this.StateHasChanged();
         }
     }
 

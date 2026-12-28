@@ -310,10 +310,7 @@ public partial class EditItemDrops : ComponentBase, IAsyncDisposable
             return;
         }
 
-        var isConfirmed = await this.JavaScript.InvokeAsync<bool>(
-                "window.confirm",
-                Resources.UnsavedChangesQuestion)
-            .ConfigureAwait(true);
+        var isConfirmed = await this.JavaScript.ConfirmAsync(Resources.UnsavedChangesQuestion).ConfigureAwait(true);
 
         if (!isConfirmed)
         {

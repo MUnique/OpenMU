@@ -23,13 +23,20 @@ public static class FileDownloadExtensions
     /// <param name="content">The content.</param>
     public static async ValueTask DownloadTextAsync(this IJSRuntime jsRuntime, string fileName, string content)
     {
-        var module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", ModulePath).ConfigureAwait(true);
-        await using (module.ConfigureAwait(true))
+        try
         {
-            // It's streamed in chunks, so that a large export doesn't have to fit into one message of the circuit.
-            var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(content)).ToArray();
-            using var stream = new DotNetStreamReference(new MemoryStream(bytes));
-            await module.InvokeVoidAsync("downloadStream", fileName, stream).ConfigureAwait(true);
+            var module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", ModulePath).ConfigureAwait(true);
+            await using (module.ConfigureAwait(true))
+            {
+                // It's streamed in chunks, so that a large export doesn't have to fit into one message of the circuit.
+                var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(content)).ToArray();
+                using var stream = new DotNetStreamReference(new MemoryStream(bytes));
+                await module.InvokeVoidAsync("downloadStream", fileName, stream).ConfigureAwait(true);
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+            // The browser is gone, so nobody waits for the file anymore. Other errors are reported by the callers.
         }
     }
 }

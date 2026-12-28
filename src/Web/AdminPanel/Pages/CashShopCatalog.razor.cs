@@ -15,6 +15,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
+using MUnique.OpenMU.Web.Shared;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
 using MUnique.OpenMU.Web.Shared.Services;
 
@@ -166,7 +167,7 @@ public partial class CashShopCatalog : ComponentBase, IAsyncDisposable
             return;
         }
 
-        if (!await this.JavaScript.InvokeAsync<bool>("window.confirm", Resources.UnsavedChangesQuestion).ConfigureAwait(true))
+        if (!await this.JavaScript.ConfirmAsync(Resources.UnsavedChangesQuestion).ConfigureAwait(true))
         {
             context.PreventNavigation();
         }
@@ -225,7 +226,7 @@ public partial class CashShopCatalog : ComponentBase, IAsyncDisposable
     {
         if (this._persistenceContext is not { } context
             || this._configuration is not { } configuration
-            || !await this.JavaScript.InvokeAsync<bool>("window.confirm", Resources.CashShopDeletePackageQuestion).ConfigureAwait(true))
+            || !await this.JavaScript.ConfirmAsync(Resources.CashShopDeletePackageQuestion).ConfigureAwait(true))
         {
             return;
         }

@@ -200,13 +200,11 @@
     private void OnSelectedItemChanged(Item? item)
     {
         this._selectedItem = item;
-        this.StateHasChanged();
     }
 
     private async Task OnItemDragStarted((Item Item, byte ColumnOffset, byte RowOffset) drag)
     {
         this._draggedItem = drag;
-        this.StateHasChanged();
 
         try
         {
@@ -235,11 +233,7 @@
             }
         }
 
-        if (this._draggedItem is not null)
-        {
-            this._draggedItem = null;
-            this.StateHasChanged();
-        }
+        this._draggedItem = null;
     }
 
     [Inject]
@@ -273,7 +267,6 @@
         }
 
         this._draggedItem = null;
-        this.StateHasChanged();
     }
 
     private async Task OnItemDeleteClickAsync()
@@ -289,7 +282,6 @@
         }
 
         this._selectedItem = null;
-        this.StateHasChanged();
     }
 
     private async Task OnCreateItemClickAsync()
@@ -332,7 +324,6 @@
         duplicate.ItemSlot = freeSlot.Value;
 
         this.Value!.Items.Add(duplicate);
-        this.StateHasChanged();
 
         return Task.CompletedTask;
     }
