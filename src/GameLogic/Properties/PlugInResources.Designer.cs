@@ -10172,5 +10172,17 @@ namespace MUnique.OpenMU.GameLogic.Properties {
 
         /// <summary>Gets the localized FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name text.</summary>
         public static string FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name => ResourceManager.GetString("FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized CastleSiegeSkillRestrictionPlugIn_Name text.</summary>
+        public static string CastleSiegeSkillRestrictionPlugIn_Name => ResourceManager.GetString("CastleSiegeSkillRestrictionPlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized CastleSiegeSkillRestrictionPlugIn_Description text.</summary>
+        public static string CastleSiegeSkillRestrictionPlugIn_Description => ResourceManager.GetString("CastleSiegeSkillRestrictionPlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized CastleSiegeSkillConfiguration_SkillNumbers_Name text.</summary>
+        public static string CastleSiegeSkillConfiguration_SkillNumbers_Name => ResourceManager.GetString("CastleSiegeSkillConfiguration_SkillNumbers_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized CastleSiegeSkillConfiguration_SkillNumbers_Description text.</summary>
+        public static string CastleSiegeSkillConfiguration_SkillNumbers_Description => ResourceManager.GetString("CastleSiegeSkillConfiguration_SkillNumbers_Description", resourceCulture)!;
     }
 }

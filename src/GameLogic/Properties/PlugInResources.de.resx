@@ -2601,4 +2601,16 @@
   <data name="FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name" xml:space="preserve">
     <value>Erfolgsrate (Prozent)</value>
   </data>
+  <data name="CastleSiegeSkillRestrictionPlugIn_Name" xml:space="preserve">
+    <value>Beschränkung der Burgbelagerungs-Fähigkeiten</value>
+  </data>
+  <data name="CastleSiegeSkillRestrictionPlugIn_Description" xml:space="preserve">
+    <value>Erlaubt die Fähigkeiten der Burgbelagerung nur auf der Karte der Burgbelagerung während des Kampfes.</value>
+  </data>
+  <data name="CastleSiegeSkillConfiguration_SkillNumbers_Name" xml:space="preserve">
+    <value>Fähigkeiten der Burgbelagerung</value>
+  </data>
+  <data name="CastleSiegeSkillConfiguration_SkillNumbers_Description" xml:space="preserve">
+    <value>Die Nummern der Fähigkeiten, die nur während des Kampfes einer Burgbelagerung eingesetzt werden können.</value>
+  </data>
 </root>

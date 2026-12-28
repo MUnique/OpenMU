@@ -2389,4 +2389,16 @@
   <data name="FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name" xml:space="preserve">
     <value>成功率（百分比）</value>
   </data>
+  <data name="CastleSiegeSkillRestrictionPlugIn_Name" xml:space="preserve">
+    <value>攻城战技能限制</value>
+  </data>
+  <data name="CastleSiegeSkillRestrictionPlugIn_Description" xml:space="preserve">
+    <value>仅允许在攻城战进行期间于攻城战地图上使用攻城战技能。</value>
+  </data>
+  <data name="CastleSiegeSkillConfiguration_SkillNumbers_Name" xml:space="preserve">
+    <value>攻城战技能</value>
+  </data>
+  <data name="CastleSiegeSkillConfiguration_SkillNumbers_Description" xml:space="preserve">
+    <value>只能在攻城战进行期间使用的技能编号。</value>
+  </data>
 </root>

@@ -50,6 +50,19 @@ During the battle, players of the same siege side can't damage each other,
 including with area skills and pets. This applies only on the Castle Siege map
 and only to players with a siege side.
 
+## Castle Siege skills
+
+Some skills can only be used on the Castle Siege map during the battle: Crescent
+Moon Slash, Lance, Starfall, Spiral Slash, Mana Rays, Fire Blast, Charge, Stun,
+Cancel Stun, Swell Mana, Invisibility, Cancel Invisibility and Abolish Magic.
+Anywhere else, the server ignores them, and they cost no mana or ability. The
+game client doesn't check that, so it may still show the animation to the player
+who used the skill.
+
+The skill numbers are in the configuration of the plugin *Castle Siege skill
+restriction*. Skills of the type *Castle Siege Skill* or *Castle Siege Special*
+are always restricted. Deactivate the plugin to allow these skills everywhere.
+
 ## Restarting after a missed cycle end
 
 When the server wasn't running at the end of a cycle (`EndCycle`), it notices

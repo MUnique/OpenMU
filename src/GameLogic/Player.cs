@@ -1166,7 +1166,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <param name="skillEntry">The skill entry of the skill which should get performed.</param>
     /// <returns>
     ///     <c>True</c>, if the <see cref="Skill.ConsumeRequirements"/> and <see cref="Skill.Requirements"/>
-    ///     are being met, and the <see cref="Skill.ConsumeRequirements"/> have been consumed; Otherwise, <c>false</c>.
+    ///     are being met, no <see cref="IPlayerSkillRestrictionPlugIn"/> prevents the usage, and the <see cref="Skill.ConsumeRequirements"/> have been consumed; Otherwise, <c>false</c>.
     /// </returns>
     public async ValueTask<bool> TryConsumeForSkillAsync(SkillEntry skillEntry)
     {
@@ -1175,7 +1175,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             return false;
         }
 
-        if (!this.CompliesRequirements(skill))
+        if (!this.CompliesRequirements(skill) || this.IsSkillPreventedByPlugIns(skill))
         {
             return false;
         }
@@ -1812,6 +1812,23 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     protected virtual ICustomPlugInContainer<IViewPlugIn> CreateViewPlugInContainer()
     {
         throw new NotImplementedException("CreateViewPlugInContainer must be overwritten in derived classes.");
+    }
+
+    /// <summary>
+    /// Determines whether a plugin prevents this player from using the skill.
+    /// </summary>
+    /// <param name="skill">The skill.</param>
+    /// <returns><c>true</c>, if the usage is prevented; otherwise, <c>false</c>.</returns>
+    private bool IsSkillPreventedByPlugIns(Skill skill)
+    {
+        if (this.GameContext.PlugInManager.GetPlugInPoint<IPlayerSkillRestrictionPlugIn>() is not { } plugInPoint)
+        {
+            return false;
+        }
+
+        var eventArgs = new CancelEventArgs();
+        plugInPoint.CheckSkill(this, skill, eventArgs);
+        return eventArgs.Cancel;
     }
 
     /// <summary>

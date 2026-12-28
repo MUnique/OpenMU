@@ -18,6 +18,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.CastleSiege;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.PlayerActions.Skills;
 using MUnique.OpenMU.GameLogic.PlugIns;
@@ -69,6 +70,9 @@ internal class SkillBehaviourGoldenTest
         // Only the test's own monsters: Lorencia's spawns would stand at random places, some in range of the casts.
         lorencia.MonsterSpawns.Clear();
         configuration.RecoveryInterval = int.MaxValue;
+
+        // The test casts the skills of the castle siege as well, but not during a siege.
+        configuration.PlugInConfigurations.Single(c => c.TypeId == typeof(CastleSiegeSkillRestrictionPlugIn).GUID).IsActive = false;
 
         var skills = configuration.Skills
             // shortcut: of the area skills only Fire Scream and its master skills, whose hits are sequential; the others pick
