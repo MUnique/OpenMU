@@ -575,4 +575,10 @@
   <data name="AddRaklionMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
     <value>This update lets the monsters of Raklion, e.g. the Ice Walker and the Dark Giant, use their special skills with a chance of 30 % instead of a normal attack. The skills hit with the damage of a normal attack. Monsters which already have skills are left unchanged.</value>
   </data>
+  <data name="AddAidaMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Add the special skills of the Aida monsters</value>
+  </data>
+  <data name="AddAidaMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>This update lets the Hell Maine, the Bloody Golem and the Bloody Witch Queen of Aida use their special skills instead of a normal attack, each skill with a chance of 30 %. The skills hit with the damage of a normal attack. Monsters which already have skills are left unchanged.</value>
+  </data>
 </root>

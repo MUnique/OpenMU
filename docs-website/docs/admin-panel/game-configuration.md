@@ -164,6 +164,10 @@ Many monsters have special skills which the game client shows with their own
 animation. In *Skills*, you define which of them a monster uses instead of its
 normal attack:
 
+![Skills of Hell Maine](/img/admin-panel/monster-skills.png)
+
+Each skill has these settings:
+
 * **Number** — the number of the monster skill in the game client. It isn't the
   number of a player skill. The client knows the numbers for each monster and
   shows the normal attack for other ones.
@@ -178,9 +182,9 @@ normal attack:
 
 ![Editor of a monster skill](/img/admin-panel/monster-skill.png)
 
-A skill hits with the damage of a normal attack. By default, the monsters of
-Raklion use their skills in 30 % of their attacks. The original chances and
-effects are unknown.
+A skill hits with the damage of a normal attack. By default, some
+monsters of Aida and Raklion use each of their skills in 30 % of their attacks.
+The original chances and effects are unknown.
 
 The skills are used by the default intelligence and the ones based on it. The
 monsters of some events, e.g. Crywolf, have their skills in the configuration
