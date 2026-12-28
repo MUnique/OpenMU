@@ -400,6 +400,7 @@ public class PeriodicTaskServerScopeTests
         var mapInitializerMock = new Mock<IMapInitializer>();
         mapInitializerMock.Setup(m => m.CreateGameMap(It.IsAny<GameMapDefinition>()))
             .Returns<GameMapDefinition>(map => new GameMap(map, TimeSpan.FromMinutes(1), 16));
+        contextMock.SetupGet(c => c.PlugInManager).Returns(new PlugInManager(null, NullLoggerFactory.Instance, null, null));
         var manager = new MiniGameManager(contextMock.Object, mapInitializerMock.Object);
         contextMock.SetupGet(c => c.MiniGames).Returns(manager);
 

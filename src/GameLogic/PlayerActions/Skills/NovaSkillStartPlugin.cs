@@ -18,19 +18,18 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.NovaSkillStartPlugin_Name), Description = nameof(PlugInResources.NovaSkillStartPlugin_Description), ResourceType = typeof(PlugInResources))]
 [Guid("e966e7eb-58b8-4356-8725-5da9f43c1fa4")]
-public class NovaSkillStartPlugin : TargetedSkillPluginBase
+public class NovaSkillStartPlugin : TargetedSkillPluginBase, ISupportCustomConfiguration<NovaSkillConfiguration>, ISupportDefaultCustomConfiguration
 {
     private const ushort NovaEndSkillId = 40;
 
-    private static readonly TimeSpan NovaStepDelay = TimeSpan.FromMilliseconds(500);
-
-    /// <summary>
-    /// The nova damage per stage, which is still hardcoded. May be configurable later.
-    /// </summary>
-    private static readonly int[] NovaDamageTable = { 0, 20, 50, 99, 160, 225, 325, 425, 550, 700, 880, 1090, 1320 };
+    /// <inheritdoc />
+    public NovaSkillConfiguration? Configuration { get; set; }
 
     /// <inheritdoc/>
     public override short Key => 58;
+
+    /// <inheritdoc />
+    public object CreateDefaultConfig() => new NovaSkillConfiguration();
 
     /// <inheritdoc />
     public override async ValueTask PerformSkillAsync(Player player, IAttackable target, ushort skillId)
@@ -66,15 +65,35 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
         _ = Task.Run(() => this.RunNovaAsync(player, skillEntry, cancellationTokenSource));
     }
 
+    /// <summary>
+    /// Releases the token source of a nova, so that the next one can be started.
+    /// </summary>
+    /// <param name="player">The player who cast the nova.</param>
+    /// <param name="cancellationTokenSource">The token source of the nova.</param>
+    private static void ReleaseTokenSource(Player player, SkillCancellationTokenSource cancellationTokenSource)
+    {
+        if (player.SkillCancelTokenSource == cancellationTokenSource)
+        {
+            // Otherwise, it's already the token source of the next skill.
+            player.SkillCancelTokenSource = null;
+        }
+
+        cancellationTokenSource.Dispose();
+    }
+
     private async ValueTask RunNovaAsync(Player player, SkillEntry skillEntry, SkillCancellationTokenSource cancellationTokenSource)
     {
         var cancellationToken = cancellationTokenSource.Token;
         if (player.Attributes is not { } playerAttributes
             || skillEntry.Skill is null)
         {
+            ReleaseTokenSource(player, cancellationTokenSource);
             return;
         }
 
+        var configuration = this.Configuration ??= new NovaSkillConfiguration();
+        var stageDamages = configuration.StageDamages;
+        var stageCount = Math.Min(stageDamages.Count, byte.MaxValue);
         byte completedSteps = 0;
 
         var stepDamageElement = new SimpleElement(0, AggregateType.AddRaw);
@@ -83,7 +102,7 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
         {
             try
             {
-                while (completedSteps < NovaDamageTable.Length - 1)
+                while (completedSteps < stageCount)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
@@ -92,11 +111,11 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
                         break;
                     }
 
+                    stepDamageElement.Value = stageDamages[completedSteps];
                     completedSteps++;
-                    stepDamageElement.Value = NovaDamageTable[completedSteps];
                     var steps = completedSteps;
                     await player.ForEachWorldObserverAsync<IShowSkillStageUpdatePlugIn>(p => p.UpdateSkillStageAsync(player, this.Key, steps), true).ConfigureAwait(false);
-                    await Task.Delay(NovaStepDelay, cancellationToken).ConfigureAwait(false); // Hint: Player could cancel the nova 500 ms before end without damage loss - if he is good
+                    await SkillDelay.WaitAsync(configuration.StageDelay, cancellationToken).ConfigureAwait(false); // Hint: Player could cancel the nova during the last stage without damage loss - if he is good
                 }
             }
             catch (OperationCanceledException)
@@ -104,21 +123,22 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
                 // This is expected when the player stopped nova before.
             }
 
-            await this.AttackTargetsAsync(player, skillEntry, cancellationTokenSource).ConfigureAwait(false);
+            await this.AttackTargetsAsync(player, skillEntry, cancellationTokenSource, configuration.HitDelay).ConfigureAwait(false);
         }
         catch (Exception ex)
         {
             player.Logger.LogError(ex, "Unexpected error during performing nova skill");
-            player.SkillCancelTokenSource?.Dispose();
-            player.SkillCancelTokenSource = null;
         }
         finally
         {
+            // Usually, it's already released before the targets are hit. But if the nova ended without an attack,
+            // e.g. because the player died, a token source which is kept would block the skill.
+            ReleaseTokenSource(player, cancellationTokenSource);
             player.Attributes?.RemoveElement(stepDamageElement, Stats.NovaStageDamage);
         }
     }
 
-    private async ValueTask AttackTargetsAsync(Player player, SkillEntry skillEntry, SkillCancellationTokenSource cancellationTokenSource)
+    private async ValueTask AttackTargetsAsync(Player player, SkillEntry skillEntry, SkillCancellationTokenSource cancellationTokenSource, TimeSpan hitDelay)
     {
         if (!player.IsAlive || player.IsAtSafezone() || skillEntry.Skill is not { } skill)
         {
@@ -129,11 +149,10 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
         var explicitTargetId = cancellationTokenSource.ExplicitTargetId;
         var targets = this.DetermineTargets(player, skill, explicitTargetId);
 
-        // Set cancellation token source to null, so that the next nova can be started.
-        player.SkillCancelTokenSource?.Dispose();
-        player.SkillCancelTokenSource = null;
+        // The next nova can already be started while the targets of this one get hit.
+        ReleaseTokenSource(player, cancellationTokenSource);
 
-        await Task.Delay(500, CancellationToken.None).ConfigureAwait(false);
+        await SkillDelay.WaitAsync(hitDelay).ConfigureAwait(false);
 
         foreach (var target in targets)
         {
@@ -162,10 +181,7 @@ public class NovaSkillStartPlugin : TargetedSkillPluginBase
                 return true;
             }
 
-            if (player.GuildWarContext is { } attackerContext
-                && attackable.GuildWarContext is { } defenderContext
-                && attackerContext.Team != defenderContext.Team
-                && attackerContext.Score == defenderContext.Score)
+            if (player.IsGuildWarEnemy(attackable))
             {
                 return true;
             }

@@ -229,7 +229,10 @@ internal class InvasionMobsInitialization : Version095d.InvasionMobsInitializati
         }
     }
 
-    private void InitializeWhiteWizardInvasionMobs()
+    /// <summary>
+    /// Initializes the monsters of the white wizard invasion.
+    /// </summary>
+    protected virtual void InitializeWhiteWizardInvasionMobs()
     {
         // White Wizard (135)
         {

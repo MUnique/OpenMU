@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Tests;
 
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
@@ -688,6 +689,52 @@ internal class PlugInDataServiceTest
     }
 
     /// <summary>
+    /// Character stat attributes which reference an owned attribute definition block the deletion.
+    /// </summary>
+    [Test]
+    public async Task DeleteIsBlockedWhenPlayerStatAttributeReferencesOwnedDefinitionAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        Setup(provider);
+        var service = new PlugInDataService(provider, [new AttributeDataSource(0)]);
+        await service.InstallAsync(TestPlugInId).ConfigureAwait(false);
+        using (var context = provider.CreateNewContext())
+        {
+            var definition = (await context.GetAsync<AttributeDefinition>().ConfigureAwait(false))
+                .Single(attribute => attribute.Id == AttributeDataSource.AttributeId);
+            context.CreateNew<StatAttribute>(definition, 1f);
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        Assert.ThrowsAsync<PlugInDataInUseException>(async () => await service.DeleteAsync(TestPlugInId).ConfigureAwait(false));
+    }
+
+    /// <summary>
+    /// Account attribute grants which reference an owned attribute definition block the deletion.
+    /// </summary>
+    [Test]
+    public async Task DeleteIsBlockedWhenPlayerAccountAttributeGrantReferencesOwnedDefinitionAsync()
+    {
+        var provider = new InMemoryPersistenceContextProvider();
+        Setup(provider);
+        var service = new PlugInDataService(provider, [new AttributeDataSource(0)]);
+        await service.InstallAsync(TestPlugInId).ConfigureAwait(false);
+        using (var context = provider.CreateNewContext())
+        {
+            var definition = (await context.GetAsync<AttributeDefinition>().ConfigureAwait(false))
+                .Single(attribute => attribute.Id == AttributeDataSource.AttributeId);
+            var account = context.CreateNew<Account>();
+            var grant = context.CreateNew<AccountAttributeGrant>();
+            grant.Attribute = definition;
+            grant.Value = 1f;
+            account.AttributeGrants.Add(grant);
+            await context.SaveChangesAsync().ConfigureAwait(false);
+        }
+
+        Assert.ThrowsAsync<PlugInDataInUseException>(async () => await service.DeleteAsync(TestPlugInId).ConfigureAwait(false));
+    }
+
+    /// <summary>
     /// Rows which were adopted from an existing database are kept when the plug-in data is deleted.
     /// </summary>
     [Test]
@@ -999,9 +1046,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1046,9 +1093,9 @@ internal class PlugInDataServiceTest
 
         public bool Applicable { get; set; }
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return this.Applicable;
         }
 
@@ -1084,9 +1131,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1115,6 +1162,40 @@ internal class PlugInDataServiceTest
         }
     }
 
+    private sealed class AttributeDataSource : IPlugInDataSource
+    {
+        public AttributeDataSource(int discoveryGuard)
+        {
+        }
+
+        public static readonly Guid AttributeId = Guid.Parse("A7C3E1D5-2B48-4F69-8D13-5E9A7C2B6F04");
+
+        public Guid PlugInId => TestPlugInId;
+
+        public int DataVersion => 1;
+
+        public bool IsApplicable(PlugInDataContext context)
+        {
+            _ = context;
+            return true;
+        }
+
+        public ValueTask DefineAsync(IPlugInDataScope scope)
+        {
+            scope.EnsureIn(
+                scope.Configuration.Attributes,
+                "attribute",
+                AttributeId,
+                existing => existing.Id == AttributeId,
+                created =>
+                {
+                    created.Designation = "Test attribute";
+                    created.Description = "Test attribute";
+                });
+            return default;
+        }
+    }
+
     private sealed class IndependentDataSource : IPlugInDataSource
     {
         public const byte Group = 15;
@@ -1127,9 +1208,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1155,9 +1236,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1190,9 +1271,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1229,9 +1310,9 @@ internal class PlugInDataServiceTest
 
         public IEnumerable<Guid> DependsOn => [Guid.Parse("6E1B9E4A-3E42-4D5D-9A42-3F1F7A8B9C11")];
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1252,9 +1333,9 @@ internal class PlugInDataServiceTest
 
         public int DataVersion => 1;
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 
@@ -1283,9 +1364,9 @@ internal class PlugInDataServiceTest
 
         public IEnumerable<Guid> DependsOn => [TestPlugInId];
 
-        public bool IsApplicable(GameConfiguration configuration)
+        public bool IsApplicable(PlugInDataContext context)
         {
-            _ = configuration;
+            _ = context;
             return true;
         }
 

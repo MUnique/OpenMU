@@ -94,6 +94,7 @@ public class Pets : InitializerBase
             true,
             (Stats.IsMountEquipped, 1, AggregateType.AddRaw),
             (Stats.IsDinorantEquipped, 1, AggregateType.AddRaw),
+            (Stats.AttackDamageIncreaseWithoutSkill, 1.3f, AggregateType.AddRaw),
             (Stats.CanFly, 1.0f, AggregateType.AddRaw),
             (Stats.MovementSpeed, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum),
             (Stats.MovementSpeedUnderwater, MovementSpeedConstants.BasicMountMovementSpeed, AggregateType.Maximum),

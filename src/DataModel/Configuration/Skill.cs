@@ -298,6 +298,11 @@ public partial class Skill
     public virtual MagicEffectDefinition? MagicEffectDef { get; set; }
 
     /// <summary>
+    /// Gets or sets the monster which is summoned by this skill. Only relevant for skills of the type <see cref="Configuration.SkillType.SummonMonster"/>.
+    /// </summary>
+    public virtual MonsterDefinition? SummonedMonster { get; set; }
+
+    /// <summary>
     /// Gets or sets the character classes which are qualified to learn and use this skill.
     /// </summary>
     public virtual ICollection<CharacterClass> QualifiedCharacters { get; protected set; } = null!;

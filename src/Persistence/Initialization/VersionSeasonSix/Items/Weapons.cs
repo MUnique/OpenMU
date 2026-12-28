@@ -326,6 +326,7 @@ internal class Weapons : InitializerBase
 
         item.Height = height;
         item.Width = width;
+        item.IsTwoHanded = width > 1;
         item.DropLevel = dropLevel;
         item.MaximumItemLevel = MaximumItemLevel;
         item.DropsFromMonsters = dropsFromMonsters;
@@ -466,6 +467,7 @@ internal class Weapons : InitializerBase
                 if (width == 1)
                 {
                     item.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.IsOneHandedSwordEquipped, 1, AggregateType.AddRaw));
+                    item.BasePowerUpAttributes.Add(this.CreateItemBasePowerUpDefinition(Stats.OneHandedSwordCount, 1, AggregateType.AddRaw));
                 }
                 else
                 {

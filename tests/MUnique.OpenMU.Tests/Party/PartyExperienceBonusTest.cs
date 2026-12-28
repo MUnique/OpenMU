@@ -101,6 +101,22 @@ public class PartyExperienceBonusTest
     }
 
     /// <summary>
+    /// Tests that the minimum size of a set party is configurable.
+    /// </summary>
+    /// <param name="minimumSize">The configured minimum size.</param>
+    /// <param name="expected">If set to <c>true</c>, three members of different classes are expected to be a set party.</param>
+    /// <returns>The async task.</returns>
+    [TestCase(3, true)]
+    [TestCase(4, false)]
+    public async ValueTask MinimumSetPartySizeIsConfigurableAsync(int minimumSize, bool expected)
+    {
+        var members = await this.CreateMembersAsync(this.GetDifferentClasses(3)).ConfigureAwait(false);
+        members[0].GameContext.Configuration.MinimumSetPartySize = minimumSize;
+
+        Assert.That(PartyExperienceBonus.IsSetParty(members), Is.EqualTo(expected));
+    }
+
+    /// <summary>
     /// Tests that the default configuration doesn't give set parties an additional bonus, because the set party bonus is 0.
     /// </summary>
     /// <param name="memberCount">The member count.</param>

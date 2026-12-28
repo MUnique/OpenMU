@@ -110,6 +110,12 @@
   <data name="DataInitialization095d_Description" xml:space="preserve">
     <value>Stellt die Ausgangsdaten für Version 0.95d bereit</value>
   </data>
+  <data name="DataInitialization097k_Name" xml:space="preserve">
+    <value>Initialisierung Version 0.97k</value>
+  </data>
+  <data name="DataInitialization097k_Description" xml:space="preserve">
+    <value>Stellt die Ausgangsdaten für Version 0.97k bereit</value>
+  </data>
   <data name="DataInitialization_Name" xml:space="preserve">
     <value>Initialisierung Season 6 Episode 3</value>
   </data>
@@ -402,7 +408,7 @@
     <value>Korrekturen der Spawnpunkte</value>
   </data>
   <data name="SpawnFixesUpdatePlugIn_Description" xml:space="preserve">
-    <value>Diese Aktualisierung korrigiert die Spawnpunkte von NPCs. 1) Die Crywolf-Statuen werden korrigiert. 2) Wanderhändler und Marlon. 3) Spawn-Auslöser in Chaos Castle 1</value>
+    <value>Diese Aktualisierung korrigiert die Spawn-Auslöser vorhandener NPC-Spawns. 1) Crywolf-Statuen. 2) Wanderhändler und Marlon. 3) Spawn-Auslöser in Chaos Castle 1</value>
   </data>
   <data name="FixJeweleryPetsDamageCalcsPlugInSeason6_Name" xml:space="preserve">
     <value>Korrektur der Schadensberechnungen von Schmuck und Haustieren</value>
@@ -517,12 +523,6 @@
   </data>
   <data name="ConfigureCastleSiegeLifeStoneUpdatePlugIn_Description" xml:space="preserve">
     <value>Diese Aktualisierung konfiguriert die Kampfattribute des Lebenssteins von Castle Siege.</value>
-  </data>
-  <data name="AddItemRegistrationAttributesUpdatePlugIn_Name" xml:space="preserve">
-    <value>Attribute der Gegenstandsregistrierung hinzufügen</value>
-  </data>
-  <data name="AddItemRegistrationAttributesUpdatePlugIn_Description" xml:space="preserve">
-    <value>Diese Aktualisierung fügt Daten für die Attribute der Gegenstandsregistrierung hinzu.</value>
   </data>
   <data name="ConfigureCastleSiegeEconomyUpdatePlugIn_Name" xml:space="preserve">
     <value>Wirtschaft von Castle Siege konfigurieren</value>
@@ -965,10 +965,10 @@
     <value>Dieses Update fügt den Talisman der Wiederbelebung hinzu, der einen toten Spieler am Ort seines Todes wieder erscheinen lässt. Die Pakete des In-Game-Shops, die ihn enthalten, werden zum Verkauf angeboten.</value>
   </data>
   <data name="AddLuckyCoinUpdatePlugIn_Name" xml:space="preserve">
-    <value>Glücksmünze hinzufügen</value>
+    <value>Glücksmünzen-Dialog von Delgado korrigieren</value>
   </data>
   <data name="AddLuckyCoinUpdatePlugIn_Description" xml:space="preserve">
-    <value>Dieses Update fügt die Glücksmünze hinzu, die beim NPC Delgado in Devias registriert oder gegen Gegenstände getauscht wird, und öffnet seinen Glücksmünzen-Dialog.</value>
+    <value>Diese Aktualisierung öffnet den Glücksmünzen-Dialog beim NPC Delgado in Devias, falls er noch nicht konfiguriert ist.</value>
   </data>
   <data name="AddGladiatorsHonorUpdatePlugIn_Name" xml:space="preserve">
     <value>Ehre des Gladiators hinzufügen</value>
@@ -1046,11 +1046,23 @@
   <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
     <value>Dieses Update verschiebt die Explosion von Fire Scream sowie die Ziele und Treffer von Dark Side aus dem Servercode in die Fertigkeitsdaten und entfernt die Konfiguration des Fire-Scream-Plug-ins, das dies bisher erledigt hat.</value>
   </data>
+  <data name="AddSecondClassesUpdatePlugIn095D_Name" xml:space="preserve">
+    <value>Zweite Klassen hinzufügen</value>
+  </data>
+  <data name="AddSecondClassesUpdatePlugIn095D_Description" xml:space="preserve">
+    <value>Fügt die Inhalte hinzu, die der Client 0.95d bereits unterstützt: Seelenmeister, Klingenritter und Musenelfe, die Quests der Priesterin Sevina, um sie zu erreichen, die Sets Sturmkrähe, Schwarzdrache, Dunkelphönix, Großseele, Göttlich und Donnerfalke, den Himmlischen Bogen, den Drachenseelenstab sowie die Fertigkeit „Summon Soldier“ der „Kugel: Summoning“ +6.</value>
+  </data>
   <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Name" xml:space="preserve">
     <value>Tore von Tarkan und Ikarus hinzufügen</value>
   </data>
   <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
     <value>Fügt die Tore zwischen Atlans und Tarkan sowie zwischen dem Verlorenen Turm und Ikarus hinzu, das Ankunftstor von Tarkan und die Warp-Einträge nach Devias 2 bis 4, Atlans 1 bis 3, Tarkan 1 und 2 sowie Ikarus. Ohne sie waren Tarkan und Ikarus nicht erreichbar.</value>
+  </data>
+  <data name="AddBoxesOfKundunUpdatePlugIn095D_Name" xml:space="preserve">
+    <value>Boxen des Kundun hinzufügen</value>
+  </data>
+  <data name="AddBoxesOfKundunUpdatePlugIn095D_Description" xml:space="preserve">
+    <value>Fügt die Boxen des Kundun +1 bis +5 als Stufen 8 bis 12 der Glücksbox hinzu, mit den Drops von Season 6, die es in dieser Version gibt. Der Goldene Titan lässt die Box des Kundun +2 fallen, die vorher keine Drops hatte. Es wird nichts geändert, wenn die Glücksbox schon Drops für die Stufe 8 hat.</value>
   </data>
   <data name="FixMasterSkillDisplayValuesPlugInSeason6_Name" xml:space="preserve">
     <value>Angezeigte Werte der Meisterfertigkeiten korrigieren</value>
@@ -1072,6 +1084,42 @@
   </data>
   <data name="MoveInitialItemsToConfigurationPlugIn_Description" xml:space="preserve">
     <value>Dieses Update verschiebt die Startgegenstände neuer Charaktere, z. B. die Small Axe des Dunklen Ritters, in die Konfiguration des Plugins für Startgegenstände, wo sie bearbeitet werden können. Die Plugins, die jeweils einen festen Gegenstand hinzugefügt haben, werden entfernt; die Gegenstände deaktivierter Plugins werden nicht hinzugefügt. Bereits konfigurierte Gegenstände bleiben erhalten.</value>
+  </data>
+  <data name="SetSummonedMonstersPlugIn_Name" xml:space="preserve">
+    <value>Monster der Beschwörungsfähigkeiten setzen</value>
+  </data>
+  <data name="SetSummonedMonstersPlugIn_Description" xml:space="preserve">
+    <value>Dieses Update setzt die Monster, die durch die Beschwörungsfähigkeiten der Elfe beschworen werden. Bisher waren sie Teil des Server-Codes. Ohne dieses Update beschwören diese Fähigkeiten nichts. Bereits konfigurierte Monster bleiben erhalten.</value>
+  </data>
+  <data name="SetBleedingDamagePlugIn_Name" xml:space="preserve">
+    <value>Schaden der Blutungseffekte setzen</value>
+  </data>
+  <data name="SetBleedingDamagePlugIn_Description" xml:space="preserve">
+    <value>Dieses Update setzt den Schaden pro Sekunde der Blutungseffekte der Beschwörer-Fähigkeiten Explosion und Requiem. Bisher war er Teil des Server-Codes. Ohne dieses Update verursachen diese Effekte zu viel Schaden.</value>
+  </data>
+  <data name="SetDinorantDamagePlugIn_Name" xml:space="preserve">
+    <value>Schaden des Horns des Dinorant setzen</value>
+  </data>
+  <data name="SetDinorantDamagePlugIn_Description" xml:space="preserve">
+    <value>Dieses Update fügt dem Horn des Dinorant den um 30 % höheren Schaden von Angriffen ohne Fähigkeit hinzu. Bisher war er Teil des Server-Codes. Ohne dieses Update verursachen diese Angriffe weniger Schaden.</value>
+  </data>
+  <data name="SetTwoHandedItemsPlugIn_Name" xml:space="preserve">
+    <value>Zweihändige Gegenstände setzen</value>
+  </data>
+  <data name="SetTwoHandedItemsPlugIn_Description" xml:space="preserve">
+    <value>Dieses Update markiert die Waffen, die beide Hände benötigen. Bisher hat der Server sie an ihrer Breite erkannt.</value>
+  </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Name" xml:space="preserve">
+    <value>Waffenboni der Meisterfähigkeiten in die Konfiguration verschieben</value>
+  </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Description" xml:space="preserve">
+    <value>Dieses Update fügt den Charakterklassen die Schadensboni der Meisterfähigkeiten für den ausgerüsteten Waffentyp hinzu. Vorher waren sie Teil des Servercodes. Ohne dieses Update haben diese Boni keine Wirkung.</value>
+  </data>
+  <data name="FixMaximumFruitPointsPlugIn_Name" xml:space="preserve">
+    <value>Maximale Fruchtpunkte der Klassen Magischer Gladiator und Dunkler Lord korrigieren</value>
+  </data>
+  <data name="FixMaximumFruitPointsPlugIn_Description" xml:space="preserve">
+    <value>Dieses Update senkt die maximalen Fruchtpunkte auf Level 400 von 127 auf 100 für Magischer Gladiator und Duellmeister, und auf 115 für Dunkler Lord und Lord-Imperator. Charaktere behalten die Punkte, die sie bereits durch Früchte erhalten haben, können aber keine weiteren Früchte verwenden, wenn sie über dem neuen Maximum liegen.</value>
   </data>
   <data name="MountCastingUpdatePlugIn_Name" xml:space="preserve">
     <value>Einschränkungen beim Zaubern auf Reittieren korrigieren</value>

@@ -20,6 +20,7 @@ internal static class MonsterExtensions
     {
         builder.HasMany<QuestDefinition>().WithOne(q => q.RawQuestGiver);
         builder.Property(m => m.Designation).HasConversion(LocalizedStringConverter.Instance);
+        builder.HasOne(m => m.RawAttackSkill).WithMany();
     }
 
     /// <summary>

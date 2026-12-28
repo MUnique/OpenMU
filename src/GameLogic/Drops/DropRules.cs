@@ -15,13 +15,6 @@ using MUnique.OpenMU.GameLogic.Attributes;
 internal static class DropRules
 {
     /// <summary>
-    /// The maximum difference between the level of a monster and the drop level of a randomly
-    /// selected item, so that a monster doesn't drop items which are far below its level.
-    /// It doesn't apply to items which are configured explicitly in a drop item group.
-    /// </summary>
-    private const int DropLevelMaxGap = 12;
-
-    /// <summary>
     /// Determines whether a drop group which isn't defined by the monster itself applies to a monster.
     /// </summary>
     /// <param name="monsterDefinition">The monster.</param>
@@ -68,12 +61,13 @@ internal static class DropRules
     /// </summary>
     /// <param name="droppableItems">The items which drop from monsters, see <see cref="GetDroppableItems"/>.</param>
     /// <param name="monsterLevel">The level of the monster.</param>
+    /// <param name="dropLevelGap">The <see cref="GameConfiguration.ItemDropLevelGap"/>.</param>
     /// <param name="isSocketItem">If set to <c>true</c>, only items with sockets are returned; otherwise, only items without them.</param>
     /// <returns>The items.</returns>
-    public static List<ItemDefinition> GetRandomItems(IEnumerable<ItemDefinition> droppableItems, int monsterLevel, bool isSocketItem)
+    public static List<ItemDefinition> GetRandomItems(IEnumerable<ItemDefinition> droppableItems, int monsterLevel, int dropLevelGap, bool isSocketItem)
         => droppableItems
             .Where(item => CanDropAtMonsterLevel(item, monsterLevel)
-                && item.DropLevel > monsterLevel - DropLevelMaxGap
+                && item.DropLevel > monsterLevel - dropLevelGap
                 && (item.MaximumSockets > 0) == isSocketItem)
             .ToList();
 

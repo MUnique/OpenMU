@@ -300,8 +300,8 @@ public class MapInitializer : IMapInitializer
     {
         this._logger.LogDebug("Creating GameMap {0}", definition);
         return definition.BattleZone?.Type == BattleType.Soccer
-            ? new SoccerGameMap(definition, this._configuration.ItemDropDuration, this.ChunkSize)
-            : new GameMap(definition, this._configuration.ItemDropDuration, this.ChunkSize);
+            ? new SoccerGameMap(definition, this._configuration.ItemDropDuration, this.ChunkSize, this._configuration)
+            : new GameMap(definition, this._configuration.ItemDropDuration, this.ChunkSize, this._configuration);
     }
 
     private void RegisterForConfigChanges(GameMap createdMap, MonsterSpawnArea spawnArea, NonPlayerCharacter spawnedObject)
@@ -409,12 +409,12 @@ public class MapInitializer : IMapInitializer
 
         try
         {
-            if (NpcIntelligenceFactory.Create(monsterDefinition.IntelligenceTypeName, createdMap) is { } intelligence)
+            if (NpcIntelligenceFactory.Create(monsterDefinition.IntelligenceTypeName, createdMap, this._logger) is { } intelligence)
             {
                 return intelligence;
             }
 
-            // Not an intelligence of this assembly, e.g. an assembly qualified type name of another assembly.
+            // Not an intelligence of a known factory, e.g. an assembly qualified type name.
             var type = Type.GetType(monsterDefinition.IntelligenceTypeName);
             if (type is null)
             {

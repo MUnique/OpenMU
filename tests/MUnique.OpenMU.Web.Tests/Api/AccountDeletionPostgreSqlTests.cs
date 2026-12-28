@@ -14,13 +14,12 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Persistence.EntityFramework;
+using MUnique.OpenMU.Tests.PostgreSql;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
 using MUnique.OpenMU.Web.Tests.Mcp;
 
 /// <summary>Checks that the deletion of an account leaves no rows behind, which depends on the foreign keys of the database.</summary>
-/// <remarks>Run alone with OPENMU_TEST_MCP_POSTGRES pointing to an empty disposable PostgreSQL database.</remarks>
 [TestFixture]
-[Explicit("Requires an empty disposable PostgreSQL database and a separate test process.")]
 [NonParallelizable]
 public sealed class AccountDeletionPostgreSqlTests
 {
@@ -30,11 +29,8 @@ public sealed class AccountDeletionPostgreSqlTests
     [Test]
     public async Task DeletionLeavesNoRowsBehindAsync()
     {
-        var connection = Environment.GetEnvironmentVariable("OPENMU_TEST_MCP_POSTGRES");
-        Assert.That(connection, Is.Not.Null.And.Not.Empty, "Set OPENMU_TEST_MCP_POSTGRES to an empty disposable database.");
-        ConnectionConfigurator.Initialize(new PostgreSqlTestDatabaseSettings(connection!));
+        await using var testDatabase = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
         var provider = new PersistenceContextProvider(NullLoggerFactory.Instance, null);
-        await provider.ApplyAllPendingUpdatesAsync().ConfigureAwait(false);
         await using var database = new EntityDataContext();
         using (var setup = provider.CreateNewContext())
         {
@@ -95,6 +91,7 @@ public sealed class AccountDeletionPostgreSqlTests
         var inboxEntry = context.CreateNew<InboxEntry>();
         inboxEntry.CharacterId = character.Id;
         inboxEntry.Number = 1;
+        inboxEntry.CreatedAt = DateTime.UtcNow;
         inboxEntry.Attachments = context.CreateNew<ItemStorage>();
         inboxEntry.Attachments.Items.Add(CreateItem(context, definition));
 

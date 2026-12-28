@@ -12,7 +12,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
     public partial class EntityDataContextModel
     {
         private EntityDataContextModel()
-            : base(skipDetectChanges: false, modelId: new Guid("b490d233-4e0f-40c9-ac2e-61e8aa51ca57"), entityTypeCount: 138)
+            : base(skipDetectChanges: false, modelId: new Guid("9341740f-e8d8-4901-87d2-b043aadc101e"), entityTypeCount: 138)
         {
         }
 
@@ -411,6 +411,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.CompiledModels.ForEntityDat
             SkillEntityType.CreateForeignKey5(skill, magicEffectDefinition);
             SkillEntityType.CreateForeignKey6(skill, masterSkillDefinition);
             SkillEntityType.CreateForeignKey7(skill, rageSkillSettings);
+            SkillEntityType.CreateForeignKey8(skill, monsterDefinition);
             SkillCharacterClassEntityType.CreateForeignKey1(skillCharacterClass, characterClass);
             SkillCharacterClassEntityType.CreateForeignKey2(skillCharacterClass, skill);
             SkillComboStepEntityType.CreateForeignKey1(skillComboStep, skillComboDefinition);

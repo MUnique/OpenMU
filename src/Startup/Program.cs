@@ -378,7 +378,11 @@ internal sealed class Program : IDisposable
         _ = OpenMU.GameServer.ClientVersionResolver.DefaultVersion;
 
         var addAdminPanel = this.IsAdminPanelEnabled(args);
-        await new ConfigFileDatabaseConnectionStringProvider().InitializeAsync(default).ConfigureAwait(false);
+        if (!ConnectionConfigurator.IsInitialized)
+        {
+            // It's already initialized, when tests start the server with a database of their own or more than once.
+            await new ConfigFileDatabaseConnectionStringProvider().InitializeAsync(default).ConfigureAwait(false);
+        }
 
         var builder = WebApplication.CreateBuilder(args);
 

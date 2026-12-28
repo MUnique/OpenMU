@@ -32,8 +32,9 @@ public class SoccerGameMap : GameMap
     /// <param name="mapDefinition">The map definition.</param>
     /// <param name="itemDropDuration">Duration of the item drop.</param>
     /// <param name="chunkSize">Size of the chunk.</param>
-    public SoccerGameMap(GameMapDefinition mapDefinition, TimeSpan itemDropDuration, byte chunkSize)
-        : base(mapDefinition, itemDropDuration, chunkSize)
+    /// <param name="gameConfiguration">The game configuration. If it's <c>null</c>, the default values are used.</param>
+    public SoccerGameMap(GameMapDefinition mapDefinition, TimeSpan itemDropDuration, byte chunkSize, GameConfiguration? gameConfiguration = null)
+        : base(mapDefinition, itemDropDuration, chunkSize, gameConfiguration)
     {
         this.ObjectAdded += this.OnObjectAddedAsync;
     }

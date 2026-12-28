@@ -260,6 +260,42 @@ Again, there are two additionally required attributes:
 * **PlugIn**: This one defines the name and description and that it should be
               picked up by the plugin manager.
 
+## Types which are referenced by their name
+
+Two kinds of classes are not plugins, but are referenced in the game configuration
+by their full type name (without the assembly):
+
+* `MonsterDefinition.IntelligenceTypeName`: the intelligence of a monster, which
+  implements `INpcIntelligence`.
+* `ItemCrafting.ItemCraftingHandlerClassName`: the handler of an item crafting,
+  which implements `IItemCraftingHandler`.
+
+To make such classes of another assembly available, add a factory for them. A
+code generator (`MUnique.OpenMU.SourceGenerators`, referenced as analyzer)
+implements the method for all matching classes of the assembly and registers the
+factory:
+
+```csharp
+public sealed partial class MyNpcIntelligenceFactory : INpcIntelligenceFactory
+{
+    [TypeNameFactory]
+    public partial INpcIntelligence? Create(string typeName, GameMap map);
+}
+```
+
+For crafting handlers, implement `IItemCraftingHandlerFactory` in the same way.
+The assembly has to be loaded before the type is needed. Without a factory, a
+class of another assembly is only found by its assembly qualified name.
+
+The names are stored in databases, so they have to stay valid. When such a class
+moves to another assembly, its full name stays the same and nothing else is
+required. When it's renamed or moved to another namespace, keep its former name:
+
+```csharp
+[FormerTypeName("MUnique.OpenMU.GameLogic.NPC.OldIntelligence")]
+public class NewIntelligence : INpcIntelligence
+```
+
 ## Configuration
 
 It's possible to initialize the plugin manager with a list of plugin configurations

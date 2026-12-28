@@ -147,9 +147,6 @@
   <data name="TypeDoesNotSupportCloning" xml:space="preserve">
     <value>O tipo '{0}' não suporta clonagem.</value>
   </data>
-  <data name="FailedToClone" xml:space="preserve">
-    <value>Falha ao clonar '{0}'.</value>
-  </data>
   <data name="ErrorDuplicating" xml:space="preserve">
     <value>Erro ao duplicar '{0}': {1}</value>
   </data>
@@ -1340,9 +1337,6 @@
   </data>
   <data name="DeletedSuccessfully" xml:space="preserve">
     <value>Excluído '{0}' com sucesso.</value>
-  </data>
-  <data name="InvalidCloneMethod" xml:space="preserve">
-    <value>O tipo '{0}' deve ter um método Clone que receba '{1}' e retorne '{0}'.</value>
   </data>
   <data name="ConfigurationEntryName" xml:space="preserve">
     <value>Nome</value>
@@ -2859,5 +2853,32 @@
   </data>
   <data name="NoOrphanedPlugInData" xml:space="preserve">
     <value>Nenhum dado ou configuração órfã de plugin.</value>
+  </data>
+  <data name="NavSectionOverview" xml:space="preserve">
+    <value>Visão geral</value>
+  </data>
+  <data name="NavSectionGame" xml:space="preserve">
+    <value>Jogo</value>
+  </data>
+  <data name="NavGeneral" xml:space="preserve">
+    <value>Geral e sistema</value>
+  </data>
+  <data name="NavCharacters" xml:space="preserve">
+    <value>Personagens e habilidades</value>
+  </data>
+  <data name="NavDropsAndShops" xml:space="preserve">
+    <value>Quedas e lojas</value>
+  </data>
+  <data name="NavWorld" xml:space="preserve">
+    <value>Mundo e monstros</value>
+  </data>
+  <data name="NavPlugins" xml:space="preserve">
+    <value>Plugins e comandos</value>
+  </data>
+  <data name="NavInstallation" xml:space="preserve">
+    <value>Instalação e atualizações</value>
+  </data>
+  <data name="NavAccess" xml:space="preserve">
+    <value>Acesso e integrações</value>
   </data>
 </root>

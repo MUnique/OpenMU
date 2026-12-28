@@ -23,9 +23,6 @@ using MUnique.OpenMU.Pathfinding;
 /// </summary>
 public static class AttackableExtensions
 {
-    private const short ExplosionMagicEffectNumber = 75;   // 0x4B
-    private const short StunnedMagicEffectNumber = 61;     // 0x3D
-
     private static readonly IDictionary<AttributeDefinition, AttributeDefinition> ReductionModifiers =
         new Dictionary<AttributeDefinition, AttributeDefinition>
         {
@@ -89,7 +86,8 @@ public static class AttackableExtensions
     /// </returns>
     public static async ValueTask<HitInfo> CalculateDamageAsync(this IAttacker attacker, IAttackable defender, SkillEntry? skill, bool isCombo, double damageFactor = 1.0)
     {
-        if (!attacker.IsAttackSuccessfulTo(defender))
+        var gameConfiguration = GetGameConfiguration(attacker, defender);
+        if (!attacker.IsAttackSuccessfulTo(defender, gameConfiguration))
         {
             return new HitInfo(0, 0, DamageAttributes.Undefined, 0, 0, skill);
         }
@@ -97,8 +95,8 @@ public static class AttackableExtensions
         Player? attackerPlayer = attacker is AttackerSurrogate surrogate ? surrogate.Owner : (attacker is Player player ? player : null);
         bool isPvp = attackerPlayer is not null && defender is Player;
         bool isClassicPvp = isPvp && defender.Attributes[Stats.MaximumShield] == 0;
-        bool isClassicPvpDuel = isClassicPvp && attackerPlayer!.DuelRoom?.Opponent == defender;
-        var duelDmgDec = isClassicPvpDuel ? 0.6 : 1;
+        bool isClassicPvpDuel = isClassicPvp && attackerPlayer!.IsDuelOpponent((Player)defender);
+        var duelDmgDec = isClassicPvpDuel ? attackerPlayer!.DuelRoom?.ClassicPvpDamageMultiplier ?? 1 : 1;
 
         DamageAttributes attributes = DamageAttributes.Undefined;
         bool isCriticalHit = Rand.NextRandomBool(attacker.Attributes[Stats.CriticalDamageChance]);
@@ -126,7 +124,7 @@ public static class AttackableExtensions
         {
             if (isExcellentHit)
             {
-                dmg = (int)((baseMaxDamage * 1.2) + attacker.Attributes[Stats.ExcellentDamageBonus]);
+                dmg = (int)((baseMaxDamage * gameConfiguration.ExcellentDamageMultiplier) + attacker.Attributes[Stats.ExcellentDamageBonus]);
                 dmg += (int)(attacker.Attributes[Stats.CriticalDamageBonus] + attacker.Attributes[Stats.BerserkerMaxPhysDmgBonus]);
                 attributes |= DamageAttributes.Excellent;
             }
@@ -157,7 +155,7 @@ public static class AttackableExtensions
             }
 
             dmg = (int)((dmg * duelDmgDec) - defense);
-            dmg += GetMasterSkillTreePhysicalPassiveDamageBonus(attacker, true);
+            dmg += (int)attacker.Attributes[Stats.PhysicalDamageBonusBeforeBuffs];
 
             if (attacker.Attributes[Stats.IsTwoHandedWeaponEquipped] > 0)
             {
@@ -180,7 +178,7 @@ public static class AttackableExtensions
             if (isExcellentHit)
             {
                 dmg = (int)((baseMaxDamage * duelDmgDec) - defense);
-                dmg = (int)((dmg * 1.2) + attacker.Attributes[Stats.ExcellentDamageBonus]);
+                dmg = (int)((dmg * gameConfiguration.ExcellentDamageMultiplier) + attacker.Attributes[Stats.ExcellentDamageBonus]);
                 attributes |= DamageAttributes.Excellent;
             }
             else if (isCriticalHit)
@@ -215,7 +213,7 @@ public static class AttackableExtensions
         else if (damageType == DamageType.Physical)
         {
             dmg -= (int)(dmg * attacker.Attributes[Stats.WeaknessPhysDmgDecrement]);
-            dmg += GetMasterSkillTreePhysicalPassiveDamageBonus(attacker, false);
+            dmg += (int)attacker.Attributes[Stats.MasterSkillPhysBonusDmg];
         }
         else
         {
@@ -226,7 +224,7 @@ public static class AttackableExtensions
 
         if (!isPvp && defender.Overrates(attacker))
         {
-            dmg = (int)(dmg * 0.3);
+            dmg = (int)(dmg * gameConfiguration.OverrateDamageMultiplier);
         }
 
         dmg -= (int)(dmg * defender.Attributes[Stats.ArmorDamageDecrease]);
@@ -237,7 +235,7 @@ public static class AttackableExtensions
             AttackerSurrogate => attackerPlayer!.Attributes![Stats.Level],
             _ => attacker.Attributes[Stats.Level],
         };
-        var minLevelDmg = Math.Max(1, (int)attackerLevel / 10);
+        var minLevelDmg = gameConfiguration.MinimumDamageLevelDivisor > 0 ? Math.Max(1, (int)attackerLevel / gameConfiguration.MinimumDamageLevelDivisor) : 1;
         if (dmg < minLevelDmg)
         {
             dmg = minLevelDmg;
@@ -277,13 +275,13 @@ public static class AttackableExtensions
 
             dmg = (int)(dmg * multiplier * damageFactor);
         }
-        else if (attacker.Attributes[Stats.IsDinorantEquipped] > 0)
-        {
-            dmg = (int)(dmg * 1.3);
-        }
         else
         {
-            // Nothing to do
+            float increaseWithoutSkill = attacker.Attributes[Stats.AttackDamageIncreaseWithoutSkill];
+            if (increaseWithoutSkill > 0)
+            {
+                dmg = (int)(dmg * increaseWithoutSkill);
+            }
         }
 
         float manaToll = 0;
@@ -301,12 +299,10 @@ public static class AttackableExtensions
         if (isPvp && attacker is not AttackerSurrogate)
         {
             dmg += (int)attacker.Attributes[Stats.FinalDamageIncreasePvp];
-            dmg += GetMasterSkillTreeMasteryPvpDamageBonus(attacker);
 
-            if (attackerPlayer!.CurrentMiniGame?.Definition.Type == MiniGameType.ChaosCastle)
+            if (attackerPlayer!.CurrentMiniGame is { } miniGame)
             {
-                // In Chaos Castle PvP damage is halved
-                dmg /= 2;
+                dmg = (int)(dmg * miniGame.PvpDamageFactor);
             }
         }
 
@@ -325,10 +321,9 @@ public static class AttackableExtensions
                 attributes |= DamageAttributes.Double;
             }
 
-            if (isClassicPvp && attackerPlayer!.CurrentMiniGame?.Definition.Type == MiniGameType.ChaosCastle)
+            if (isClassicPvp && attackerPlayer!.CurrentMiniGame is { } miniGame)
             {
-                // Further halve damage in Chaos Castle for classic PvP
-                dmg /= 2;
+                dmg = (int)(dmg * miniGame.ClassicPvpDamageFactor);
             }
         }
 
@@ -693,9 +688,7 @@ public static class AttackableExtensions
 
         // Guild-war opponents can be hit, mirroring the handling of skills
         // like Fire Scream / Chain Lightning / Dragon Roar.
-        if (targetPlayer.GuildWarContext is { State: GuildWarState.Started } targetGuildWarContext
-            && attacker.GuildWarContext is { State: GuildWarState.Started } attackerGuildWarContext
-            && targetGuildWarContext == attackerGuildWarContext)
+        if (attacker.IsGuildWarEnemy(targetPlayer))
         {
             return true;
         }
@@ -716,6 +709,23 @@ public static class AttackableExtensions
                && other.DuelRoom == duelRoom
                && duelRoom.IsDuelist(player)
                && duelRoom.IsDuelist(other);
+    }
+
+    /// <summary>
+    /// Determines whether <paramref name="other"/> is an enemy of <paramref name="player"/> in a started guild war.
+    /// </summary>
+    /// <remarks>
+    /// Each team has its own <see cref="GuildWarContext"/>. Only the score is shared by both teams of a war.
+    /// </remarks>
+    /// <param name="player">The player.</param>
+    /// <param name="other">The other player.</param>
+    /// <returns><c>true</c>, if both players are in opposing teams of the same started guild war; otherwise, <c>false</c>.</returns>
+    public static bool IsGuildWarEnemy(this Player player, Player other)
+    {
+        return player.GuildWarContext is { State: GuildWarState.Started } playerWar
+               && other.GuildWarContext is { State: GuildWarState.Started } otherWar
+               && playerWar.Score == otherWar.Score
+               && playerWar.Team != otherWar.Team;
     }
 
     /// <summary>Moves the target randomly.</summary>
@@ -825,37 +835,38 @@ public static class AttackableExtensions
     }
 
     /// <summary>
-    /// Applies the mace mastery stun effect to the specified attackable.
+    /// Gets the magic effect which stuns its target, or <c>null</c> if the configuration has none.
     /// </summary>
-    /// <param name="attacker">The attacker.</param>
-    /// <param name="attackable">The attackable.</param>
-    /// <returns>A task representing the asynchronous operation.</returns>
-    public static async ValueTask ApplyMaceMasteryStunEffectAsync(this Player attacker, IAttackable attackable)
+    /// <param name="gameConfiguration">The game configuration.</param>
+    /// <returns>The effect with the lowest number which increases <see cref="Stats.IsStunned"/>.</returns>
+    public static MagicEffectDefinition? GetStunEffect(this GameConfiguration gameConfiguration)
     {
-        var stunEffectDefinition = attacker.GameContext.Configuration.MagicEffects.First(m => m.Number == StunnedMagicEffectNumber);
-        var powerUp = attackable.Attributes.CreateElement(stunEffectDefinition.PowerUpDefinitions.First(pu => pu.TargetAttribute == Stats.IsStunned));
-        var magicEffect = new MagicEffect(TimeSpan.FromSeconds(2), stunEffectDefinition, [new MagicEffect.ElementWithTarget(powerUp, Stats.IsStunned)]);
-        await attackable.MagicEffectList.AddEffectAsync(magicEffect).ConfigureAwait(false);
+        return gameConfiguration.MagicEffects
+            .Where(effect => effect.PowerUpDefinitions.Any(powerUp => powerUp.TargetAttribute == Stats.IsStunned))
+            .MinBy(effect => effect.Number);
     }
 
     /// <summary>
-    /// Applies the stun effect to the player for the specified duration, e.g. by a skill of a monster.
+    /// Applies the stun effect to the target for the specified duration.
+    /// If the configuration has no stun effect, or the duration isn't positive, nothing happens.
     /// </summary>
-    /// <param name="target">The player.</param>
+    /// <param name="target">The target.</param>
+    /// <param name="gameConfiguration">The game configuration.</param>
     /// <param name="duration">The duration of the stun.</param>
-    /// <returns>A task representing the asynchronous operation.</returns>
-    public static async ValueTask ApplyStunEffectAsync(this Player target, TimeSpan duration)
+    /// <returns><c>True</c>, if the target got stunned; otherwise, <c>false</c>.</returns>
+    public static async ValueTask<bool> ApplyStunEffectAsync(this IAttackable target, GameConfiguration gameConfiguration, TimeSpan duration)
     {
-        if (target.Attributes is not { } attributes
-            || target.GameContext.Configuration.MagicEffects.FirstOrDefault(m => m.Number == StunnedMagicEffectNumber) is not { } effectDefinition
-            || effectDefinition.PowerUpDefinitions.FirstOrDefault(pu => pu.TargetAttribute == Stats.IsStunned) is not { } powerUpDefinition)
+        if (duration <= TimeSpan.Zero
+            || target.Attributes is not { } attributes
+            || gameConfiguration.GetStunEffect() is not { } effectDefinition)
         {
-            return;
+            return false;
         }
 
-        var powerUp = attributes.CreateElement(powerUpDefinition);
+        var powerUp = attributes.CreateElement(effectDefinition.PowerUpDefinitions.First(pu => pu.TargetAttribute == Stats.IsStunned));
         var magicEffect = new MagicEffect(duration, effectDefinition, [new MagicEffect.ElementWithTarget(powerUp, Stats.IsStunned)]);
         await target.MagicEffectList.AddEffectAsync(magicEffect).ConfigureAwait(false);
+        return true;
     }
 
     /// <summary>
@@ -961,13 +972,19 @@ public static class AttackableExtensions
         }
     }
 
-    private static bool IsAttackSuccessfulTo(this IAttacker attacker, IAttackable defender)
+    /// <summary>
+    /// Gets the game configuration for a hit. When no player is involved, the map knows it.
+    /// </summary>
+    private static GameConfiguration GetGameConfiguration(IAttacker attacker, IAttackable defender)
+        => (attacker.GetResponsiblePlayer() ?? defender as Player)?.GameContext.Configuration ?? defender.CurrentMap!.GameConfiguration;
+
+    private static bool IsAttackSuccessfulTo(this IAttacker attacker, IAttackable defender, GameConfiguration gameConfiguration)
     {
-        var hitChance = attacker.GetHitChanceTo(defender);
+        var hitChance = attacker.GetHitChanceTo(defender, gameConfiguration);
         return Rand.NextRandomBool(hitChance);
     }
 
-    private static float GetHitChanceTo(this IAttacker attacker, IAttackable defender)
+    private static float GetHitChanceTo(this IAttacker attacker, IAttackable defender, GameConfiguration gameConfiguration)
     {
         float defenseRate;
         float attackRate;
@@ -982,7 +999,7 @@ public static class AttackableExtensions
             attackRate = attacker.Attributes[Stats.AttackRatePvm];
         }
 
-        float hitChance = 0.03f;
+        var hitChance = (float)gameConfiguration.MinimumHitChance;
         if (defenseRate < attackRate)
         {
             hitChance = 1.0f - (defenseRate / attackRate);
@@ -1038,7 +1055,7 @@ public static class AttackableExtensions
         skillMaximumDamage = 0;
         var attackerStats = attacker.Attributes;
         damageType = DamageType.Physical;
-        isSummonerSkill = attackerStats[Stats.MinimumCurseBaseDmg] > 0 && damageType != DamageType.Fenrir;
+        isSummonerSkill = false;
 
         if (skillEntry?.Skill is not { } skill)
         {
@@ -1046,6 +1063,7 @@ public static class AttackableExtensions
         }
 
         damageType = skill.DamageType;
+        isSummonerSkill = attackerStats[Stats.MinimumCurseBaseDmg] > 0 && damageType != DamageType.Fenrir;
         var skillDamage = skillEntry.GetDamage(attacker);
         skillMinimumDamage += skillDamage;
         skillMaximumDamage += skillDamage + (skillDamage / 2);
@@ -1193,9 +1211,10 @@ public static class AttackableExtensions
                 return;
             }
 
-            var multiplier = magicEffectDefinition.Number == ExplosionMagicEffectNumber ? attacker.Attributes[Stats.BleedingDamageMultiplier] : 0.6f;
-            var damage = hit.TotalDamage * multiplier;
-            magicEffect = new BleedingMagicEffect(powerUps[0].Boost, magicEffectDefinition, durationSpan, attacker, target, damage);
+            // The value of the power up is the share of the damage of the hit, which is applied every second.
+            var bleeding = powerUps.First(p => p.Target == Stats.IsBleeding).Boost;
+            var damage = hit.TotalDamage * bleeding.Value;
+            magicEffect = new BleedingMagicEffect(bleeding, magicEffectDefinition, durationSpan, attacker, target, damage);
         }
         else if (magicEffectDefinition.PowerUpDefinitions.Any(e => e.TargetAttribute == Stats.IsStunned))
         {
@@ -1233,91 +1252,6 @@ public static class AttackableExtensions
             {
                 await observable.ForEachWorldObserverAsync<IObjectMovedPlugIn>(p => p.ObjectMovedAsync(walkSupporter, MoveType.Instant), true).ConfigureAwait(false);
             }
-        }
-    }
-
-    private static int GetMasterSkillTreePhysicalPassiveDamageBonus(IAttacker attacker, bool preBuffsStage)
-    {
-        if (preBuffsStage)
-        {
-            if (attacker.Attributes[Stats.IsBowEquipped] > 0)
-            {
-                return (int)attacker.Attributes[Stats.BowStrBonusDamage];
-            }
-            else if (attacker.Attributes[Stats.IsCrossBowEquipped] > 0)
-            {
-                return (int)attacker.Attributes[Stats.CrossBowStrBonusDamage];
-            }
-            else if (attacker.Attributes[Stats.IsTwoHandedSwordEquipped] > 0)
-            {
-                return (int)attacker.Attributes[Stats.TwoHandedSwordStrBonusDamage];
-            }
-            else
-            {
-                return 0;
-            }
-        }
-        else
-        {
-            int bonusDamage = 0;
-
-            if (attacker.Attributes[Stats.IsSpearEquipped] > 0)
-            {
-                bonusDamage = (int)attacker.Attributes[Stats.SpearBonusDamage];
-            }
-            else if (attacker.Attributes[Stats.IsScepterEquipped] > 0)
-            {
-                bonusDamage = (int)attacker.Attributes[Stats.ScepterStrBonusDamage];
-            }
-            else if (attacker.Attributes[Stats.IsGloveWeaponEquipped] > 0)
-            {
-                bonusDamage = (int)attacker.Attributes[Stats.GloveWeaponBonusDamage];
-            }
-            else
-            {
-                if (attacker.Attributes[Stats.IsOneHandedSwordEquipped] > 0)
-                {
-                    bonusDamage = (int)attacker.Attributes[Stats.OneHandedSwordBonusDamage];
-                }
-
-                if (attacker.Attributes[Stats.IsMaceEquipped] > 0)
-                {
-                    // In case of a double wielding with different possible bonuses, take the average.
-                    bonusDamage = (int)(bonusDamage == 0
-                        ? attacker.Attributes[Stats.MaceBonusDamage]
-                        : (bonusDamage + attacker.Attributes[Stats.MaceBonusDamage]) / 2);
-                }
-            }
-
-            return bonusDamage + (int)attacker.Attributes[Stats.MasterSkillPhysBonusDmg];
-        }
-    }
-
-    private static int GetMasterSkillTreeMasteryPvpDamageBonus(IAttacker attacker)
-    {
-        if (attacker.Attributes[Stats.IsTwoHandedSwordEquipped] > 0)
-        {
-            return (int)attacker.Attributes[Stats.TwoHandedSwordMasteryBonusDamage];
-        }
-        else if (attacker.Attributes[Stats.IsTwoHandedStaffEquipped] > 0)
-        {
-            return (int)attacker.Attributes[Stats.TwoHandedStaffMasteryBonusDamage];
-        }
-        else if (attacker.Attributes[Stats.IsCrossBowEquipped] > 0)
-        {
-            return (int)attacker.Attributes[Stats.CrossBowMasteryBonusDamage];
-        }
-        else if (attacker.Attributes[Stats.IsStickEquipped] > 0)
-        {
-            return (int)attacker.Attributes[Stats.StickMasteryBonusDamage];
-        }
-        else if (attacker.Attributes[Stats.IsScepterEquipped] > 0)
-        {
-            return (int)attacker.Attributes[Stats.ScepterMasteryBonusDamage];
-        }
-        else
-        {
-            return 0;
         }
     }
 

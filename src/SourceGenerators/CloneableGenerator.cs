@@ -24,6 +24,8 @@ public class CloneableGenerator : IIncrementalGenerator
 
     private const string IgnoreWhenCloningAttributeName = "IgnoreWhenCloningAttribute";
 
+    private const string MemberOfAggregateAttributeName = "MemberOfAggregateAttribute";
+
     /// <inheritdoc />
     public void Initialize(IncrementalGeneratorInitializationContext context)
     {
@@ -174,7 +176,11 @@ public class CloneableGenerator : IIncrementalGenerator
             }
             else if (property.IsVirtual && !property.Type.IsValueType)
             {
-                sb.AppendLine($"        this.{property.Name} = gameConfiguration.GetObjectOfConfig(other.{property.Name});");
+                // The same object keeps its instance, because others may use it. A new member isn't part of the configuration
+                // yet, so it's cloned like the new members of a collection.
+                var isMember = property.GetAttributes().Any(a => a.AttributeClass?.Name == MemberOfAggregateAttributeName);
+                var cloneNewMember = isMember ? $" ?? (other.{property.Name} as ICloneable<{property.Type.WithNullableAnnotation(NullableAnnotation.NotAnnotated).ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)}>)?.Clone(gameConfiguration)" : string.Empty;
+                sb.AppendLine($"        this.{property.Name} = object.Equals(this.{property.Name}, other.{property.Name}) ? this.{property.Name} : gameConfiguration.GetObjectOfConfig(other.{property.Name}){cloneNewMember};");
             }
             else
             {

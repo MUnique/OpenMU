@@ -13,8 +13,11 @@ adoption, reset and the admin panel.
   or lose no longer defined rows by installing again. Install never
   overwrites values of existing rows; reset does. A changed default value on
   an existing row therefore needs a reset or a versioned data source.
-* `IsApplicable` limits the data to the configurations it belongs to, for
-  example a game version with a specific map.
+* `IsApplicable` limits the data to the configurations it belongs to. Check
+  `PlugInDataContext.InitializationKey` for the game version instead of
+  inferring it from mutable configuration rows such as maps or monsters. The
+  scope exposes the same resolved key to `DefineAsync` for data which only
+  exists in some of the supported versions.
 * `DependsOn` lists the plug-in IDs whose data must exist before this data.
   A missing dependency data source is an error.
 * `DefineAsync` uses the scope to ensure each owned row. Every owned row
@@ -41,9 +44,14 @@ adoption, reset and the admin panel.
 ## Scope rules
 
 * Use a stable logical key per row.
-* Use natural keys in the `adopt` predicate (numbers, names), never IDs.
+* Use natural keys in the `adopt` predicate (numbers, names), not arbitrary IDs.
+  Rows whose ID is part of the contract, such as attribute definitions in
+  `Stats`, use the fixed-identity overload of `EnsureIn` and adopt by that ID.
 * Orphan deletion is blocked while an external plug-in assembly failed to
   load. The reset preview lists extra rows which a reset removes.
+* The scope reports a read-only reset preview. Do not change existing rows
+  outside `applyDefaults`; post-ensure work such as assigning price
+  definitions must skip the preview.
 * Apply defaults only through the supplied callback. The scope calls it for
   new rows and on reset, but never for an adopted row on install.
 * Do not change the ID of a row in the defaults (for example with

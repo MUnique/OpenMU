@@ -38,7 +38,7 @@ public class WarpAction
         // Reserve the warp cost before entry plug-ins can charge additional fees.
         if (!player.TryRemoveMoney(warpInfo.Costs))
         {
-            await player.ShowBlueMessageAsync($"You need {warpInfo.Costs} in order to warp").ConfigureAwait(false);
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.NotEnoughMoneyToWarp), warpInfo.Costs).ConfigureAwait(false);
             return;
         }
 
@@ -76,13 +76,13 @@ public class WarpAction
 
         if (!warpInfo.IsLevelReachedBy(player))
         {
-            errorMessage = $"You need to be level {warpInfo.GetLevelRequirementFor(player)} in order to warp";
+            errorMessage = player.GetLocalizedMessage(nameof(PlayerMessage.LevelTooLowToWarp), warpInfo.GetLevelRequirementFor(player));
             return false;
         }
 
         if (warpInfo.Gate?.Map is null)
         {
-            errorMessage = "The warp target is not initialized";
+            errorMessage = player.GetLocalizedMessage(nameof(PlayerMessage.WarpTargetNotInitialized));
             return false;
         }
 

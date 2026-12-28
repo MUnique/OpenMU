@@ -16,10 +16,16 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.DrainLifeSkillPlugIn_Name), Description = nameof(PlugInResources.DrainLifeSkillPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("9A5A5671-3A8C-4C01-984F-1A8F8E0E7BDA")]
-public class DrainLifeSkillPlugIn : IAreaSkillPlugIn
+public class DrainLifeSkillPlugIn : IAreaSkillPlugIn, ISupportCustomConfiguration<DrainLifeSkillConfiguration>, ISupportDefaultCustomConfiguration
 {
     /// <inheritdoc/>
     public short Key => 214;
+
+    /// <inheritdoc />
+    public DrainLifeSkillConfiguration? Configuration { get; set; }
+
+    /// <inheritdoc />
+    public object CreateDefaultConfig() => new DrainLifeSkillConfiguration();
 
     /// <inheritdoc/>
     public async ValueTask AfterTargetGotAttackedAsync(IAttacker attacker, IAttackable target, SkillEntry skillEntry, Point targetAreaCenter, HitInfo? hitInfo)
@@ -33,17 +39,26 @@ public class DrainLifeSkillPlugIn : IAreaSkillPlugIn
             return;
         }
 
+        var configuration = this.Configuration ??= new DrainLifeSkillConfiguration();
         var restoreHealth = playerAttributes[Stats.DrainLifeStrBonusHealing];
 
         if (target is Player)
         {
-            restoreHealth += (attackerPlayer.Attributes[Stats.TotalEnergy] / 23) + (hit.TotalDamage * 0.1f);
+            restoreHealth += Divide(playerAttributes[Stats.TotalEnergy], configuration.PlayerEnergyDivisor) + (hit.TotalDamage * configuration.PlayerDamageFactor);
         }
         else
         {
-            restoreHealth += (attackerPlayer.Attributes[Stats.TotalEnergy] / 15) + (target.Attributes[Stats.Level] / 2.5f);
+            restoreHealth += Divide(playerAttributes[Stats.TotalEnergy], configuration.MonsterEnergyDivisor) + Divide(target.Attributes[Stats.Level], configuration.MonsterLevelDivisor);
         }
 
         await attackerPlayer.RestoreWholePointsAsync(Stats.CurrentHealth, restoreHealth).ConfigureAwait(false);
     }
+
+    /// <summary>
+    /// Divides the value. An invalid divisor turns this part of the restored health off.
+    /// </summary>
+    /// <param name="value">The value.</param>
+    /// <param name="divisor">The configured divisor.</param>
+    /// <returns>The result of the division.</returns>
+    private static float Divide(float value, float divisor) => divisor > 0 ? value / divisor : 0;
 }

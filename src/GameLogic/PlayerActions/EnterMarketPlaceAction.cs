@@ -14,16 +14,6 @@ using MUnique.OpenMU.DataModel.Configuration;
 public class EnterMarketPlaceAction
 {
     /// <summary>
-    /// The map number of the Loren Market.
-    /// </summary>
-    private const short LorenMarketMapNumber = 79;
-
-    /// <summary>
-    /// The map number of Lorencia, where the player is warped back to.
-    /// </summary>
-    private const short LorenciaMapNumber = 0;
-
-    /// <summary>
     /// Warps the player between Lorencia and the Loren Market through Market Union Member Julia.
     /// </summary>
     /// <param name="player">The player who requested the warp.</param>
@@ -38,9 +28,10 @@ public class EnterMarketPlaceAction
 
         // Julia warps both ways: from the Loren Market back to Lorencia, and from anywhere else
         // (her counterpart in Lorencia) into the Loren Market.
-        var targetMapNumber = player.CurrentMap?.Definition.Number == LorenMarketMapNumber
-            ? LorenciaMapNumber
-            : LorenMarketMapNumber;
+        var configuration = MarketPlaceFeaturePlugIn.GetActiveConfiguration(player.GameContext);
+        var targetMapNumber = player.CurrentMap?.Definition.Number == configuration.MarketMapNumber
+            ? configuration.ReturnMapNumber
+            : configuration.MarketMapNumber;
 
         var targetMap = await player.GameContext.GetMapAsync((ushort)targetMapNumber).ConfigureAwait(false);
         if (targetMap?.SafeZoneSpawnGate is not { } targetGate)

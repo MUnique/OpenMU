@@ -6,7 +6,9 @@ namespace MUnique.OpenMU.Persistence.Initialization.Version095d;
 
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
+using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
 using MUnique.OpenMU.Persistence.Initialization.Items;
+using MUnique.OpenMU.Persistence.Initialization.Skills;
 using MUnique.OpenMU.Persistence.Initialization.Version095d.Events;
 using MUnique.OpenMU.Persistence.Initialization.Version095d.Items;
 
@@ -47,6 +49,7 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
         new Orbs(this.Context, this.GameConfiguration).Initialize();
         new Scrolls(this.Context, this.GameConfiguration).Initialize();
         new EventTicketItems(this.Context, this.GameConfiguration).Initialize();
+        new Quest(this.Context, this.GameConfiguration).Initialize();
         new Jewels(this.Context, this.GameConfiguration).Initialize();
         new ExcellentOptions(this.Context, this.GameConfiguration).Initialize();
         new Armors(this.Context, this.GameConfiguration).Initialize();
@@ -61,9 +64,12 @@ public class GameConfigurationInitializer : GameConfigurationInitializerBase
 
         new GameMapsInitializer(this.Context, this.GameConfiguration).Initialize();
         this.AssignCharacterClassHomeMaps();
+        SummonedMonsters.Apply(this.GameConfiguration);
         new ChaosMixes(this.Context, this.GameConfiguration).Initialize();
         new Gates(this.Context, this.GameConfiguration).Initialize();
         new DevilSquareInitializer(this.Context, this.GameConfiguration).Initialize();
+        new Quests(this.Context, this.GameConfiguration).Initialize();
         new ItemPriceDefinitions(this.Context, this.GameConfiguration).Initialize();
+        SecondClassQualification.Apply(this.GameConfiguration);
     }
 }

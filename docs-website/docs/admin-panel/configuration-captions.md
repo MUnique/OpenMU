@@ -6,7 +6,7 @@ description: Keep the translated names of the game configuration in sync with th
 
 # Configuration captions
 
-**Navigation:** *System → Captions* — route `/config-captions`
+**Navigation:** *Setup and updates → Captions* — route `/config-captions`
 
 The names of built-in configuration objects, e.g. maps, monsters and character
 classes, can contain translations for several languages. New OpenMU versions can
@@ -86,7 +86,7 @@ The same workflow also covers crafting names, quest titles, skill and
 magic-effect names, master-skill branches, combo names, warp destinations,
 equipment slots, item-level bonus table names and descriptions, drop-group
 descriptions, and mini-game stages, waves and announcements. These fields are
-visible in **Game Configuration → Full Configuration** and their nested editors.
+visible in **General and system → Full Configuration** and their nested editors.
 Existing installations must link the new captions and apply their selected
 translations; linking alone only records their resource keys. Restart the server
 process after applying changes, as described above.

@@ -22,6 +22,7 @@ public sealed class DropChanceCalculator
     private readonly List<ItemDefinition> _ancientItems;
     private readonly Dictionary<(int Level, bool IsSocketItem), IReadOnlyList<ItemDefinition>> _randomItems = [];
     private readonly int _excellentItemDropLevelDelta;
+    private readonly int _itemDropLevelGap;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="DropChanceCalculator"/> class.
@@ -32,6 +33,7 @@ public sealed class DropChanceCalculator
         this._droppableItems = DropRules.GetDroppableItems(configuration);
         this._ancientItems = DropRules.GetAncientItems(this._droppableItems).Where(item => item.IsActive).ToList();
         this._excellentItemDropLevelDelta = configuration.ExcellentItemDropLevelDelta;
+        this._itemDropLevelGap = configuration.ItemDropLevelGap;
     }
 
     /// <summary>
@@ -215,7 +217,7 @@ public sealed class DropChanceCalculator
 
         if (!this._randomItems.TryGetValue((level, isSocketItem), out var items))
         {
-            items = DropRules.GetRandomItems(this._droppableItems, level, isSocketItem).Where(item => item.IsActive).ToList();
+            items = DropRules.GetRandomItems(this._droppableItems, level, this._itemDropLevelGap, isSocketItem).Where(item => item.IsActive).ToList();
             this._randomItems.Add((level, isSocketItem), items);
         }
 

@@ -15,8 +15,14 @@ using MUnique.OpenMU.PlugIns;
 [PlugInOrder(-100)]
 [Display(Name = nameof(PlugInResources.WeaponDurabilityPlugIn_Name), Description = nameof(PlugInResources.WeaponDurabilityPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("CB6233D1-B063-4F64-9FAC-1C84E15E5156")]
-public class WeaponDurabilityPlugIn : IAttackerHitTargetPlugIn
+public class WeaponDurabilityPlugIn : IAttackerHitTargetPlugIn, ISupportCustomConfiguration<WeaponDurabilityConfiguration>, ISupportDefaultCustomConfiguration
 {
+    /// <inheritdoc />
+    public WeaponDurabilityConfiguration? Configuration { get; set; }
+
+    /// <inheritdoc />
+    public object CreateDefaultConfig() => new WeaponDurabilityConfiguration();
+
     /// <inheritdoc />
     public async ValueTask AttackerHitTargetAsync(IAttacker attacker, IAttackable target, HitInfo hitInfo, SkillEntry? skill)
     {
@@ -34,11 +40,13 @@ public class WeaponDurabilityPlugIn : IAttackerHitTargetPlugIn
         var targetDefense = target is Player targetPlayer
             ? targetPlayer.Attributes?[Stats.DefenseFinal] ?? 0
             : target.Attributes[Stats.DefensePvm];
+        var configuration = this.Configuration ??= new WeaponDurabilityConfiguration();
         if (ItemWear.DetermineWeaponWearDecrement(
             weapon,
             attributes,
             targetDefense,
-            player.GameContext.Configuration.HitsPerOneItemDurability) is { } decrement)
+            player.GameContext.Configuration.HitsPerOneItemDurability,
+            configuration) is { } decrement)
         {
             await player.DecreaseItemDurabilityAsync(weapon, decrement).ConfigureAwait(false);
         }

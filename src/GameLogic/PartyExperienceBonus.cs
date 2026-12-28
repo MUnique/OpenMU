@@ -18,18 +18,13 @@ using MUnique.OpenMU.GameLogic.Attributes;
 /// </para>
 /// <para>
 /// The experience of a party with n members is multiplied by <see cref="Stats.PartyExperienceMultiplier"/>^(n - 1),
-/// which is 1.05^(n - 1) by default. A party with at least <see cref="MinimumSetPartySize"/> members, in which every
+/// which is 1.05^(n - 1) by default. A party with at least <see cref="GameConfiguration.MinimumSetPartySize"/> members, in which every
 /// member belongs to a different character class line (e.g. Dark Wizard, Dark Knight and Fairy Elf), is a "set party"
 /// and additionally gets <see cref="Stats.SetPartyExperienceBonus"/> added, which is 0 by default.
 /// </para>
 /// </remarks>
 internal static class PartyExperienceBonus
 {
-    /// <summary>
-    /// The minimum number of members of a set party.
-    /// </summary>
-    internal const int MinimumSetPartySize = 3;
-
     /// <summary>
     /// The minimum number of members of a party which gets an experience bonus.
     /// </summary>
@@ -65,13 +60,13 @@ internal static class PartyExperienceBonus
 
     /// <summary>
     /// Determines whether the members form a set party, which means that they are at least
-    /// <see cref="MinimumSetPartySize"/> and each of them belongs to a different character class line.
+    /// <see cref="GameConfiguration.MinimumSetPartySize"/> and each of them belongs to a different character class line.
     /// </summary>
     /// <param name="members">The party members.</param>
     /// <returns><c>true</c>, if the members form a set party.</returns>
     public static bool IsSetParty(IReadOnlyList<Player> members)
     {
-        if (members.Count < MinimumSetPartySize)
+        if (members.Count == 0 || members.Count < members[0].GameContext.Configuration.MinimumSetPartySize)
         {
             return false;
         }

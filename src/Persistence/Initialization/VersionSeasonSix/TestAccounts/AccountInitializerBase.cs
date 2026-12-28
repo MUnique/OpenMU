@@ -89,7 +89,7 @@ internal abstract class AccountInitializerBase : InitializerBase
     {
         var account = this.Context.CreateNew<Account>();
         account.LoginName = this.AccountName;
-        account.PasswordHash = BCrypt.Net.BCrypt.HashPassword(this.AccountName);
+        account.PasswordHash = TestAccountPassword.CreateHash(this.AccountName);
         account.Vault = this.Context.CreateNew<ItemStorage>();
         this.AddVaultItems(account);
 
@@ -229,8 +229,9 @@ internal abstract class AccountInitializerBase : InitializerBase
         var spawnGate = character.CurrentMap!.ExitGates.Where(m => m.IsSpawnGate).SelectRandom();
         if (spawnGate is not null)
         {
-            character.PositionX = (byte)Rand.NextInt(spawnGate.X1, spawnGate.X2);
-            character.PositionY = (byte)Rand.NextInt(spawnGate.Y1, spawnGate.Y2);
+            var spawnPoint = spawnGate.GetRandomPoint();
+            character.PositionX = spawnPoint.X;
+            character.PositionY = spawnPoint.Y;
         }
         else
         {

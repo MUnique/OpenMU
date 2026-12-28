@@ -784,8 +784,11 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             if (this.DuelRoom is { State: DuelState.DuelStarted } duelRoom && duelRoom.IsDuelist(this))
             {
                 await duelRoom.CancelDuelAsync().ConfigureAwait(false);
-                if (this.GameContext.Configuration.DuelConfiguration?.Exit is { } exit)
+                if (!duelRoom.IsInCurrentMap
+                    && this.GameContext.Configuration.DuelConfiguration?.Exit is { } exit)
                 {
+                    // Without this, the player would log in at the duel arena again.
+                    // A duel in the current map took place where the player wants to stay.
                     await this._mapTransitions.PlaceAtGateAsync(exit).ConfigureAwait(false);
                 }
             }
@@ -1846,7 +1849,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
             moveToNextSafezone = true;
         }
 
-        if (this.DuelRoom is { })
+        if (this.DuelRoom is { IsInCurrentMap: false })
         {
             moveToNextSafezone = true;
         }
@@ -1897,7 +1900,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         }
         else
         {
-            var stateDuration = currentCharacter.State > HeroState.Normal ? HeroStateRules.PlayerKillerStateDuration : HeroStateRules.HeroStateDuration;
+            var stateDuration = currentCharacter.State > HeroState.Normal ? this.GameContext.Configuration.PlayerKillerStateDuration : this.GameContext.Configuration.HeroStateDuration;
 
             // May still be below zero, if the surplus exceeds this step as well. Then the next tick steps down again.
             currentCharacter.StateRemainingSeconds = (int)stateDuration.TotalSeconds - surplusSeconds;
@@ -1922,9 +1925,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         var maximumSeconds = character.State switch
         {
             // Every kill after the one which reached the 2nd stage adds another state duration on top.
-            HeroState.PlayerKiller2ndStage => (int)HeroStateRules.PlayerKillerStateDuration.TotalSeconds * Math.Max(character.PlayerKillCount - 2, 1),
-            > HeroState.Normal => (int)HeroStateRules.PlayerKillerStateDuration.TotalSeconds,
-            _ => (int)HeroStateRules.HeroStateDuration.TotalSeconds,
+            HeroState.PlayerKiller2ndStage => (int)this.GameContext.Configuration.PlayerKillerStateDuration.TotalSeconds * Math.Max(character.PlayerKillCount - 2, 1),
+            > HeroState.Normal => (int)this.GameContext.Configuration.PlayerKillerStateDuration.TotalSeconds,
+            _ => (int)this.GameContext.Configuration.HeroStateDuration.TotalSeconds,
         };
 
         if (character.StateRemainingSeconds > maximumSeconds)
@@ -1995,8 +1998,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         this.Logger.LogInformation("Character {character} is on the inactive map {map}, moving it to {targetMap}.", character, inactiveMap, targetMap);
         character.CurrentMap = targetMap;
-        character.PositionX = (byte)Rand.NextInt(spawnGate.X1, spawnGate.X2 + 1);
-        character.PositionY = (byte)Rand.NextInt(spawnGate.Y1, spawnGate.Y2 + 1);
+        var spawnPoint = spawnGate.GetRandomPoint();
+        character.PositionX = spawnPoint.X;
+        character.PositionY = spawnPoint.Y;
     }
 
     /// <summary>
@@ -2022,8 +2026,9 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
         this.Logger.LogInformation("Character {character} is on the mini game map {map} without a running game, moving it to {targetMap}.", character, map, targetMap);
         character.CurrentMap = targetMap;
-        character.PositionX = (byte)Rand.NextInt(spawnGate.X1, spawnGate.X2 + 1);
-        character.PositionY = (byte)Rand.NextInt(spawnGate.Y1, spawnGate.Y2 + 1);
+        var spawnPoint = spawnGate.GetRandomPoint();
+        character.PositionX = spawnPoint.X;
+        character.PositionY = spawnPoint.Y;
     }
 
     /// <summary>

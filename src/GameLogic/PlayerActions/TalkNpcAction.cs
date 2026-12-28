@@ -71,8 +71,10 @@ public class TalkNpcAction
     /// <remarks>
     /// Not for the illusion temple entrance: its window is closed by the client without a close request (the original
     /// client did the same), so the player would stay in the dialog state and couldn't talk to any other npc.
+    /// The same applies to the dialog of the werewolf quarrel, which the client opens itself.
     /// </remarks>
-    protected virtual bool AdvancePlayerState(NonPlayerCharacter npc) => npc.Definition.NpcWindow != NpcWindow.IllusionTemple;
+    protected virtual bool AdvancePlayerState(NonPlayerCharacter npc) => npc.Definition.NpcWindow != NpcWindow.IllusionTemple
+        && npc.Definition.Number != WerewolfQuarrelTalkPlugIn.WerewolfQuarrelNumber;
 
     /// <summary>
     /// Returns the leftovers of an earlier crafting dialog and takes the backup for the new one.
@@ -254,13 +256,13 @@ public class TalkNpcAction
 
         if (quests.Count == 0)
         {
-            await ShowMessageAndCompleteAsync(session, "I have no quests for you.").ConfigureAwait(false);
+            await ShowMessageAndCompleteAsync(session, nameof(PlayerMessage.NpcHasNoQuests)).ConfigureAwait(false);
             return;
         }
 
         if (quests.All(quest => quest.MinimumCharacterLevel > player.Level))
         {
-            await ShowMessageAndCompleteAsync(session, "I have nothing to do for you. Come back with more power.").ConfigureAwait(false);
+            await ShowMessageAndCompleteAsync(session, nameof(PlayerMessage.NpcQuestLevelTooLow)).ConfigureAwait(false);
             return;
         }
 
@@ -269,7 +271,7 @@ public class TalkNpcAction
         var questState = player.GetQuestState(questGroup ?? 0);
         if (questState?.LastFinishedQuest?.Number >= maxQuestNumber)
         {
-            await ShowMessageAndCompleteAsync(session, "I have nothing to do for you. You solved all my quests already.").ConfigureAwait(false);
+            await ShowMessageAndCompleteAsync(session, nameof(PlayerMessage.NpcQuestsAllSolved)).ConfigureAwait(false);
             return;
         }
 
@@ -307,28 +309,29 @@ public class TalkNpcAction
         var player = session.Player;
         if (player.Level < GuildRoleLimits.MinimumMasterLevel)
         {
-            await ShowMessageAsync(session, "Your level should be at least level 100").ConfigureAwait(false);
+            await ShowMessageAsync(session, nameof(PlayerMessage.GuildMasterLevelTooLow), GuildRoleLimits.MinimumMasterLevel).ConfigureAwait(false);
             return false;
         }
 
         if (player.GuildStatus != null)
         {
-            await ShowMessageAsync(session, "You already belong to a guild").ConfigureAwait(false);
+            await ShowMessageAsync(session, nameof(PlayerMessage.AlreadyInGuild)).ConfigureAwait(false);
             return false;
         }
 
         return true;
     }
 
-    private static async ValueTask ShowMessageAndCompleteAsync(DialogSession session, string message)
+    private static async ValueTask ShowMessageAndCompleteAsync(DialogSession session, string messageKey)
     {
-        await ShowMessageAsync(session, message).ConfigureAwait(false);
+        await ShowMessageAsync(session, messageKey).ConfigureAwait(false);
         await session.CompleteAsync().ConfigureAwait(false);
     }
 
-    private static async ValueTask ShowMessageAsync(DialogSession session, string message)
+    private static async ValueTask ShowMessageAsync(DialogSession session, string messageKey, params object?[] arguments)
     {
         var player = session.Player;
+        var message = player.GetLocalizedMessage(messageKey, arguments);
         var npc = session.Npc;
         await session.TryPresentAsync(() => player.InvokeViewPlugInAsync<IShowMessageOfObjectPlugIn>(
             p => p.ShowMessageOfObjectAsync(message, npc))).ConfigureAwait(false);

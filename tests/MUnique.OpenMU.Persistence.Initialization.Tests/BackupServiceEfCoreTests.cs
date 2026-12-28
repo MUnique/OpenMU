@@ -10,13 +10,13 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.EntityFramework;
-using MUnique.OpenMU.Persistence.EntityFramework.Json;
-using MUnique.OpenMU.PlugIns;
+using MUnique.OpenMU.Tests.PostgreSql;
 
 /// <summary>
 /// Tests the backup with the entity framework core, which requires a running postgres database.
 /// </summary>
 [TestFixture]
+[NonParallelizable]
 internal class BackupServiceEfCoreTests
 {
     /// <summary>
@@ -24,15 +24,9 @@ internal class BackupServiceEfCoreTests
     /// and checks if the data is there again.
     /// </summary>
     [Test]
-    [Ignore("This is not a real test which should run automatically. It requires a database.")]
     public async Task ExportAndRestoreRoundTripAsync()
     {
-        // These converters are registered by the host application (see Startup/Program.cs).
-        JsonConverterRegistry.ClearConverters();
-        JsonConverterRegistry.RegisterConverter(new LocalizedStringJsonConverter());
-        JsonConverterRegistry.RegisterConverter(new BinaryAsHexJsonConverter());
-
-        await ReCreateDatabaseAsync().ConfigureAwait(false);
+        await using var database = await PostgreSqlTestDatabase.CreateAsync().ConfigureAwait(false);
         var sourceProvider = new PersistenceContextProvider(new NullLoggerFactory(), null);
         await new VersionSeasonSix.DataInitialization(sourceProvider, new NullLoggerFactory())
             .CreateInitialDataAsync(1, true).ConfigureAwait(false);

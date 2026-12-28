@@ -1263,4 +1263,28 @@
   <data name="Description_ShieldRecoveryActiveEverywhere" xml:space="preserve">
     <value>By default, shield recovery is limited to the safezone only. With this attribute (value &gt;= 1), recovery works everywhere on a map.</value>
   </data>
+  <data name="Name_AttackDamageIncreaseWithoutSkill" xml:space="preserve">
+    <value>Attack Damage Increase Without Skill</value>
+  </data>
+  <data name="Description_AttackDamageIncreaseWithoutSkill" xml:space="preserve">
+    <value>The multiplier of the damage of attacks without a skill, e.g. of a mount. It is not applied, if it is 0.</value>
+  </data>
+  <data name="Name_OneHandedSwordCount" xml:space="preserve">
+    <value>One Handed Sword Count</value>
+  </data>
+  <data name="Description_OneHandedSwordCount" xml:space="preserve">
+    <value>The number of equipped one-handed swords.</value>
+  </data>
+  <data name="Name_WeaponTypeBonusDamage" xml:space="preserve">
+    <value>Weapon Type Bonus Damage</value>
+  </data>
+  <data name="Description_WeaponTypeBonusDamage" xml:space="preserve">
+    <value>The damage bonus of the equipped weapon types which can be wielded in both hands. It is halved with a double wield, so that the bonuses of both weapons are averaged.</value>
+  </data>
+  <data name="Name_PhysicalDamageBonusBeforeBuffs" xml:space="preserve">
+    <value>Physical Damage Bonus Before Buffs</value>
+  </data>
+  <data name="Description_PhysicalDamageBonusBeforeBuffs" xml:space="preserve">
+    <value>A flat physical damage bonus which is added after the defense was subtracted, and before buffs and skills change the damage.</value>
+  </data>
 </root>

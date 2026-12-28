@@ -8,8 +8,9 @@ namespace MUnique.OpenMU.Persistence;
 /// Is thrown when plug-in data cannot be deleted because other persisted or configuration data still references it.
 /// </summary>
 /// <remarks>
-/// For example, a player item references an item definition owned by a plug-in. Deleting the definition would remove
-/// or corrupt the player item, so ownership cleanup refuses the deletion.
+/// For example, a player item references an item definition owned by a plug-in, or a stat attribute or account
+/// attribute grant references an owned attribute definition. Deleting the definition would remove or corrupt the
+/// player data, so ownership cleanup refuses the deletion.
 /// </remarks>
 public sealed class PlugInDataInUseException : InvalidOperationException
 {
@@ -21,7 +22,7 @@ public sealed class PlugInDataInUseException : InvalidOperationException
     public PlugInDataInUseException(Guid plugInId, int referencingRowCount)
         : this(
             plugInId,
-            $"The data of plug-in {plugInId} cannot be deleted because {referencingRowCount} persisted row(s) outside the game configuration, for example player items, reference it.")
+            $"The data of plug-in {plugInId} cannot be deleted because {referencingRowCount} persisted row(s) outside the game configuration, for example player items or attribute values, reference it.")
     {
     }
 

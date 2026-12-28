@@ -16,10 +16,16 @@ using MUnique.OpenMU.PlugIns;
 [Guid("151E4292-96FE-4FF5-A51B-060B510D3DF8")]
 [PlugIn]
 [Display(Name = nameof(PlugInResources.FruitConsumeHandlerPlugIn_Name), Description = nameof(PlugInResources.FruitConsumeHandlerPlugIn_Description), ResourceType = typeof(PlugInResources))]
-public class FruitConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
+public class FruitConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, ISupportCustomConfiguration<FruitConsumeHandlerConfiguration>, ISupportDefaultCustomConfiguration
 {
     /// <inheritdoc />
     public override ItemIdentifier Key => ItemConstants.Fruits;
+
+    /// <inheritdoc />
+    public FruitConsumeHandlerConfiguration? Configuration { get; set; }
+
+    /// <inheritdoc />
+    public object CreateDefaultConfig() => new FruitConsumeHandlerConfiguration();
 
     /// <inheritdoc />
     public override async ValueTask<bool> ConsumeItemAsync(Player player, Item item, Item? targetItem, FruitUsage fruitUsage)
@@ -29,9 +35,10 @@ public class FruitConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
             return false;
         }
 
+        var configuration = this.Configuration ??= new FruitConsumeHandlerConfiguration();
         var isAdding = fruitUsage != FruitUsage.RemovePoints;
         var statAttribute = this.GetStatAttribute(item);
-        if (player.Level < 10 || item.Level > 4)
+        if (player.Level < configuration.MinimumLevel || item.Level > 4)
         {
             await player.InvokeViewPlugInAsync<IFruitConsumptionResponsePlugIn>(
                 p => p.ShowResponseAsync(isAdding ? FruitConsumptionResult.PlusPrevented : FruitConsumptionResult.MinusPrevented, 0, statAttribute)).ConfigureAwait(false);
@@ -53,10 +60,9 @@ public class FruitConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
             return false;
         }
 
-        var maximumRemainingPoints = player.SelectedCharacter.GetMaximumFruitPoints()
-                                     - (isAdding
-                                         ? player.SelectedCharacter.UsedFruitPoints
-                                         : player.SelectedCharacter.UsedNegFruitPoints);
+        var maximumPoints = player.SelectedCharacter.GetMaximumFruitPoints();
+        var usedPoints = isAdding ? player.SelectedCharacter.UsedFruitPoints : player.SelectedCharacter.UsedNegFruitPoints;
+        var maximumRemainingPoints = maximumPoints - usedPoints;
 
         if (maximumRemainingPoints <= 0)
         {
@@ -80,10 +86,10 @@ public class FruitConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
             return false;
         }
 
-        var successPercentage = this.GetSuccessPercentage(player, isAdding);
-        if (Rand.NextRandomBool(successPercentage))
+        if (Rand.NextRandomBool(configuration.GetSuccessPercent(usedPoints, maximumPoints)))
         {
-            var randomPoints = (byte)Math.Min(Math.Min(maximumRemainingPoints, pointsUntilMaximum), this.GetRandomPoints(isAdding));
+            var selectedPoints = FruitConsumeHandlerConfiguration.SelectPoints(isAdding ? configuration.AddedPoints : configuration.RemovedPoints, maximum => Rand.NextInt(0, maximum));
+            var randomPoints = (byte)Math.Min(Math.Min(maximumRemainingPoints, pointsUntilMaximum), selectedPoints);
             if (isAdding)
             {
                 player.Attributes![statAttribute] += randomPoints;
@@ -107,82 +113,6 @@ public class FruitConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
 
         await this.ConsumeSourceItemAsync(player, item).ConfigureAwait(false);
         return true;
-    }
-
-    private int GetRandomPoints(bool isAdding)
-    {
-        var random = Rand.NextInt(0, 101);
-        if (isAdding)
-        {
-            if (random < 70)
-            {
-                return 1;
-            }
-
-            if (random < 95)
-            {
-                return 2;
-            }
-
-            return 3;
-        }
-
-        if (random < 50)
-        {
-            return 1;
-        }
-
-        if (random < 75)
-        {
-            return 3;
-        }
-
-        if (random < 91)
-        {
-            return 5;
-        }
-
-        if (random < 98)
-        {
-            return 7;
-        }
-
-        return 9;
-    }
-
-    private int GetSuccessPercentage(Player player, bool isAdding)
-    {
-        var currentUseCount = isAdding
-            ? player.SelectedCharacter!.UsedFruitPoints
-            : player.SelectedCharacter!.UsedNegFruitPoints;
-
-        var maximumUseCount = player.SelectedCharacter.GetMaximumFruitPoints();
-        if (currentUseCount <= 10)
-        {
-            return 100;
-        }
-
-        if ((currentUseCount - 10) < (maximumUseCount * 0.1))
-        {
-            return 90;
-        }
-
-        if ((currentUseCount - 10) < (maximumUseCount * 0.3))
-        {
-            return 80;
-        }
-
-        if ((currentUseCount - 10) < (maximumUseCount * 0.5))
-        {
-            return 70;
-        }
-
-        if ((currentUseCount - 10) < (maximumUseCount * 0.8))
-        {
-            return 60;
-        }
-
-        return 50;
     }
 
     private AttributeDefinition GetStatAttribute(Item item)

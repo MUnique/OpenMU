@@ -125,6 +125,70 @@ internal class IntroducedGameVersionsDataTest
     }
 
     /// <summary>
+    /// Tests that the update corrects the versions of the second classes and their content, which earlier versions of it
+    /// listed as introduced in 0.95k, but keeps versions which were changed by the administrator.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Test]
+    public async Task UpdateCorrectsTheVersionsOfTheSecondClassesAsync()
+    {
+        var (context, gameConfiguration) = await CreateConfigurationAsync(p => new VersionSeasonSix.DataInitialization(p, new NullLoggerFactory())).ConfigureAwait(false);
+        using var c = context;
+        var soulMaster = gameConfiguration.CharacterClasses.Single(m => m.Number == 2);
+        var darkPhoenixArmor = gameConfiguration.Items.Single(i => i is { Group: 8, Number: 17 });
+        var divineArmor = gameConfiguration.Items.Single(i => i is { Group: 8, Number: 19 });
+
+        // The state after the first version of the update, and a version which was changed by the administrator.
+        soulMaster.IntroducedIn = GameVersion.Version095k;
+        darkPhoenixArmor.IntroducedIn = GameVersion.Version095k;
+        divineArmor.IntroducedIn = GameVersion.Season1;
+
+        var update = new SetIntroducedGameVersionsPlugInSeason6();
+        await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+        await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+
+        Assert.That(soulMaster.IntroducedIn, Is.EqualTo(GameVersion.Version095d));
+        Assert.That(darkPhoenixArmor.IntroducedIn, Is.EqualTo(GameVersion.Version095d));
+        Assert.That(divineArmor.IntroducedIn, Is.EqualTo(GameVersion.Season1));
+    }
+
+    /// <summary>
+    /// Tests that the update corrects the versions which earlier versions of it listed differently than the history of Season 0,
+    /// but keeps versions which were changed by the administrator.
+    /// </summary>
+    /// <returns>The task.</returns>
+    [Test]
+    public async Task UpdateCorrectsTheVersionsOfTheHistoryAsync()
+    {
+        var (context, gameConfiguration) = await CreateConfigurationAsync(p => new VersionSeasonSix.DataInitialization(p, new NullLoggerFactory())).ConfigureAwait(false);
+        using var c = context;
+        var icarus = gameConfiguration.Maps.Single(m => m.Number == 10);
+        var darkPhoenix = gameConfiguration.Monsters.Single(m => m.Number == 77);
+        var alquamos = gameConfiguration.Monsters.Single(m => m.Number == 69);
+        var jewelOfCreation = gameConfiguration.Items.Single(i => i is { Group: 14, Number: 22 });
+        var rena = gameConfiguration.Items.Single(i => i is { Group: 14, Number: 21 });
+        var scrollOfCometfall = gameConfiguration.Items.Single(i => i is { Group: 15, Number: 12 });
+
+        // The state after the first version of the update, and a version which was changed by the administrator.
+        icarus.IntroducedIn = GameVersion.Version094b;
+        darkPhoenix.IntroducedIn = GameVersion.Version094b;
+        alquamos.IntroducedIn = GameVersion.Season1;
+        jewelOfCreation.IntroducedIn = GameVersion.Version094b;
+        scrollOfCometfall.IntroducedIn = GameVersion.Version095d;
+
+        var update = new SetIntroducedGameVersionsPlugInSeason6();
+        await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+        await update.ApplyUpdateAsync(context, gameConfiguration).ConfigureAwait(false);
+
+        Assert.That(icarus.IntroducedIn, Is.EqualTo(GameVersion.Version095d));
+        Assert.That(darkPhoenix.IntroducedIn, Is.EqualTo(GameVersion.Version095d));
+        Assert.That(alquamos.IntroducedIn, Is.EqualTo(GameVersion.Season1));
+        Assert.That(jewelOfCreation.IntroducedIn, Is.EqualTo(GameVersion.Version095d));
+        Assert.That(rena.IntroducedIn, Is.EqualTo(GameVersion.Version094b));
+        Assert.That(scrollOfCometfall.IntroducedIn, Is.EqualTo(GameVersion.Version084));
+    }
+
+    /// <summary>
     /// Tests that the update sets the same versions on a database which was created before they existed,
     /// that it keeps versions which were already set, and that it can be applied twice.
     /// </summary>

@@ -165,6 +165,10 @@ When writing the update plugin:
      plugin whose re-run would clobber owner customizations may override the
      `ApplyAsync` overload which additionally receives the installed version
      (`null` when not installed) and apply just the delta from there.
+* `DataInitializationPostgreSqlTest` applies every update to a new database and
+  fails if one changes anything. Then either the initialization data doesn't
+  contain the change, or the update isn't idempotent. Fix that instead of adding
+  the update to its list of old exceptions.
 * `CreatedAt` is the date the update was first written — today's actual date
   for a new update. Don't invent one.
 * Decide `IsMandatory` deliberately: mandatory updates cannot be deselected, so
@@ -458,6 +462,10 @@ pull request what you ran.
   which runs the data initialization in memory — no database needed — and
   holds the per-feature data tests (see rule 4). The variant against a real
   PostgreSQL instance is marked `[Ignore]` and only run by hand.
+* Changes of the data model or a migration: the tests with `PostgreSql` in their
+  name need a disposable server, see
+  [Tests](../docs-website/docs/development/solution-structure.md#tests). The CI
+  runs them, too.
 * Packet definition changes: build the packets project and its test project so
   the generated structures and tests are regenerated (see rule 2).
 * Game mechanics: verify in the game client, and use the

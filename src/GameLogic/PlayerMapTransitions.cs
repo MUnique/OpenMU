@@ -576,7 +576,7 @@ internal sealed class PlayerMapTransitions
     /// client the re-entry arrives later and on a fresh stack, with its F3 12 packet - but a
     /// connection-less player (an <see cref="Offline.OfflinePlayer"/>, i.e. a bot) gets it inline
     /// from <see cref="Offline.OfflineMapChangePlugIn"/>. Since <see cref="PlaceAtGateAsync"/>
-    /// rolls the position within the gate only once and never retries, a safezone spawn gate
+    /// has to pick a blocked tile if there is no other, a safezone spawn gate
     /// without a single walkable tile recursed until the stack overflowed - taking the whole game
     /// server process down with it. The recovery therefore warps at most once per such re-entry: a
     /// nested attempt places the player on a walkable tile of the map it already stands on instead.

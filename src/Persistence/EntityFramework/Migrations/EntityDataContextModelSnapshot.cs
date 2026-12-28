@@ -1649,6 +1649,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<double>("ClassicPvpDamageMultiplier")
+                        .HasColumnType("double precision");
+
                     b.Property<int>("EntranceFee")
                         .HasColumnType("integer");
 
@@ -1662,6 +1665,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("MinimumCharacterLevel")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Variant")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -1811,6 +1817,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<bool>("AreaSkillHitsPlayer")
                         .HasColumnType("boolean");
 
+                    b.Property<int>("BaseMoneyDrop")
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("CashShopConfigurationId")
                         .HasColumnType("uuid");
 
@@ -1832,6 +1841,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<Guid?>("DuelConfigurationId")
                         .HasColumnType("uuid");
 
+                    b.Property<double>("ExcellentDamageMultiplier")
+                        .HasColumnType("double precision");
+
                     b.Property<byte>("ExcellentDropLevelBonus")
                         .HasColumnType("smallint");
 
@@ -1848,6 +1860,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<float>("ExperienceRate")
                         .HasColumnType("real");
 
+                    b.Property<TimeSpan>("HeroStateDuration")
+                        .HasColumnType("interval");
+
                     b.Property<double>("HitsPerOneItemDurability")
                         .HasColumnType("double precision");
 
@@ -1858,6 +1873,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("interval")
                         .HasDefaultValue(new TimeSpan(0, 0, 1, 0, 0));
+
+                    b.Property<byte>("ItemDropLevelGap")
+                        .HasColumnType("smallint");
 
                     b.Property<bool>("ItemLevelRequirementCountsMasterLevel")
                         .HasColumnType("boolean");
@@ -1903,8 +1921,26 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("MaximumVaultMoney")
                         .HasColumnType("integer");
 
+                    b.Property<int>("MinimumDamageLevelDivisor")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("MinimumHitChance")
+                        .HasColumnType("double precision");
+
                     b.Property<byte>("MinimumMonsterLevelForMasterExperience")
                         .HasColumnType("smallint");
+
+                    b.Property<int>("MinimumSetPartySize")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("OverrateDamageMultiplier")
+                        .HasColumnType("double precision");
+
+                    b.Property<int>("PersonalStoreMinimumLevel")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeSpan>("PlayerKillerStateDuration")
+                        .HasColumnType("interval");
 
                     b.Property<bool>("PreventExperienceOverflow")
                         .HasColumnType("boolean");
@@ -1914,6 +1950,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<bool>("ShouldDropMoney")
                         .HasColumnType("boolean");
+
+                    b.Property<int>("SkillDropChancePercent")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -2715,6 +2754,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<bool>("IsTradable")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("IsTwoHanded")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid?>("ItemSlotId")
                         .HasColumnType("uuid");
 
@@ -3413,6 +3455,12 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<int>("CombineFeePerTenJewels")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DismantleFee")
+                        .HasColumnType("integer");
 
                     b.Property<Guid?>("GameConfigurationId")
                         .HasColumnType("uuid");
@@ -4700,6 +4748,9 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<bool>("SkipElementalModifier")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("SummonedMonsterId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("Target")
                         .HasColumnType("integer");
 
@@ -4725,6 +4776,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.HasIndex("RageSettingsId")
                         .IsUnique();
+
+                    b.HasIndex("SummonedMonsterId");
 
                     b.ToTable("Skill", "config");
                 });
@@ -6934,6 +6987,10 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasForeignKey("MUnique.OpenMU.Persistence.EntityFramework.Model.Skill", "RageSettingsId")
                         .OnDelete(DeleteBehavior.Cascade);
 
+                    b.HasOne("MUnique.OpenMU.Persistence.EntityFramework.Model.MonsterDefinition", "RawSummonedMonster")
+                        .WithMany()
+                        .HasForeignKey("SummonedMonsterId");
+
                     b.Navigation("RawAreaSkillSettings");
 
                     b.Navigation("RawElementalModifierTarget");
@@ -6945,6 +7002,8 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Navigation("RawMasterDefinition");
 
                     b.Navigation("RawRageSettings");
+
+                    b.Navigation("RawSummonedMonster");
                 });
 
             modelBuilder.Entity("MUnique.OpenMU.Persistence.EntityFramework.Model.SkillCharacterClass", b =>

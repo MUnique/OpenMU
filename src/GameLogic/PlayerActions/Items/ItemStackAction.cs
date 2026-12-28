@@ -11,9 +11,6 @@ using MUnique.OpenMU.GameLogic.Views.Inventory;
 /// </summary>
 public class ItemStackAction
 {
-    private const int CombineFeePerTen = 500_000;
-    private const int DismantleFee = 1_000_000;
-
     /// <summary>
     /// Stacks several items to one stacked item.
     /// </summary>
@@ -42,7 +39,7 @@ public class ItemStackAction
         var jewels = player.Inventory.Items.Where(item => item.Definition == mix.SingleJewel).Take(stackSize).ToList();
         if (jewels.Count == stackSize)
         {
-            var fee = GetCombineFee(stackSize);
+            var fee = GetCombineFee(mix, stackSize);
             if (!player.TryRemoveMoney(fee))
             {
                 await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.NotEnoughMoney)).ConfigureAwait(false);
@@ -103,18 +100,18 @@ public class ItemStackAction
             return;
         }
 
-        if (!player.TryRemoveMoney(DismantleFee))
-        {
-            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.NotEnoughMoney)).ConfigureAwait(false);
-            return;
-        }
-
         byte pieces = (byte)((stacked.Level + 1) * 10);
 
         var freeSlots = player.Inventory!.FreeSlots.Take(pieces).ToList();
         if (freeSlots.Count < pieces)
         {
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.InventoryNotEnoughSpace)).ConfigureAwait(false);
+            return;
+        }
+
+        if (!player.TryRemoveMoney(Math.Max(0, mix.DismantleFee)))
+        {
+            await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.NotEnoughMoney)).ConfigureAwait(false);
             return;
         }
 
@@ -134,7 +131,7 @@ public class ItemStackAction
         await player.InvokeViewPlugInAsync<IUpdateMoneyPlugIn>(p => p.UpdateMoneyAsync()).ConfigureAwait(false);
     }
 
-    private static int GetCombineFee(byte stackSize) => (stackSize / 10) * CombineFeePerTen;
+    private static int GetCombineFee(JewelMix mix, byte stackSize) => (int)Math.Clamp((long)(stackSize / 10) * mix.CombineFeePerTenJewels, 0, int.MaxValue);
 
     private bool IsCorrectNpcOpened(Player player)
     {

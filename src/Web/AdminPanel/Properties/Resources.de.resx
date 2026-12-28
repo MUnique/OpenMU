@@ -147,9 +147,6 @@
   <data name="TypeDoesNotSupportCloning" xml:space="preserve">
     <value>Der Typ '{0}' unterstützt kein Klonen.</value>
   </data>
-  <data name="FailedToClone" xml:space="preserve">
-    <value>'{0}' konnte nicht geklont werden.</value>
-  </data>
   <data name="ErrorDuplicating" xml:space="preserve">
     <value>Fehler beim Duplizieren von '{0}': {1}</value>
   </data>
@@ -1253,9 +1250,6 @@
   </data>
   <data name="DeletedSuccessfully" xml:space="preserve">
     <value>'{0}' wurde erfolgreich gelöscht.</value>
-  </data>
-  <data name="InvalidCloneMethod" xml:space="preserve">
-    <value>Der Typ '{0}' muss eine Clone-Methode haben, die '{1}' entgegennimmt und '{0}' zurückgibt.</value>
   </data>
   <data name="LogReadError" xml:space="preserve">
     <value>Fehler beim Lesen der Logdatei: {0}</value>
@@ -3951,5 +3945,32 @@
   </data>
   <data name="PricePurchaseRefused" xml:space="preserve">
     <value>Kauf wird abgelehnt</value>
+  </data>
+  <data name="NavSectionOverview" xml:space="preserve">
+    <value>Übersicht</value>
+  </data>
+  <data name="NavSectionGame" xml:space="preserve">
+    <value>Spiel</value>
+  </data>
+  <data name="NavGeneral" xml:space="preserve">
+    <value>Allgemein und System</value>
+  </data>
+  <data name="NavCharacters" xml:space="preserve">
+    <value>Charaktere und Fähigkeiten</value>
+  </data>
+  <data name="NavDropsAndShops" xml:space="preserve">
+    <value>Drops und Shops</value>
+  </data>
+  <data name="NavWorld" xml:space="preserve">
+    <value>Welt und Monster</value>
+  </data>
+  <data name="NavPlugins" xml:space="preserve">
+    <value>Plugins und Befehle</value>
+  </data>
+  <data name="NavInstallation" xml:space="preserve">
+    <value>Setup und Updates</value>
+  </data>
+  <data name="NavAccess" xml:space="preserve">
+    <value>Zugriff und Integrationen</value>
   </data>
 </root>

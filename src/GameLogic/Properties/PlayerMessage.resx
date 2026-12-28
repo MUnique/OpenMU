@@ -207,6 +207,15 @@
   <data name="NoDuelWithOpenedNpcDialog" xml:space="preserve">
     <value>You cannot start a duel when a NPC dialog is opened.</value>
   </data>
+  <data name="DuelFailedByTooLowLevel" xml:space="preserve">
+    <value>You cannot start the duel, because one of the players has a too low level.</value>
+  </data>
+  <data name="DuelFailedByNotEnoughMoney" xml:space="preserve">
+    <value>You cannot start the duel, because one of the players has not enough zen.</value>
+  </data>
+  <data name="DuelFailedByNoFreeRoom" xml:space="preserve">
+    <value>You cannot start the duel at the moment.</value>
+  </data>
   <data name="NoDuelWithWrongState" xml:space="preserve">
     <value>You cannot start a duel when one of the players has the wrong state.</value>
   </data>
@@ -1317,5 +1326,62 @@ Inventory Extensions: {18}</value>
   </data>
   <data name="MossMerchantRareReward" xml:space="preserve">
     <value>{0} won a rare item from Moss the Gambler!</value>
+  </data>
+  <data name="NotEnoughMoneyToWarp" xml:space="preserve">
+    <value>You need {0} zen in order to warp.</value>
+  </data>
+  <data name="LevelTooLowToWarp" xml:space="preserve">
+    <value>You need to be level {0} in order to warp.</value>
+  </data>
+  <data name="WarpTargetNotInitialized" xml:space="preserve">
+    <value>The warp target is not initialized.</value>
+  </data>
+  <data name="ItemRegistrationItemMissing" xml:space="preserve">
+    <value>You don't have the required item in your inventory.</value>
+  </data>
+  <data name="ItemRegistrationMoneyLimitReached" xml:space="preserve">
+    <value>You have reached the maximum inventory money limit.</value>
+  </data>
+  <data name="ItemRegistrationCompleted" xml:space="preserve">
+    <value>Registered {0}/{0} items! Reward claimed.</value>
+  </data>
+  <data name="ItemRegistrationTotal" xml:space="preserve">
+    <value>Total items registered all-time: {0}.</value>
+  </data>
+  <data name="ItemRegistrationProgress" xml:space="preserve">
+    <value>Registered {0}/{1} items.</value>
+  </data>
+  <data name="ItemRegistrationNotAvailable" xml:space="preserve">
+    <value>Registration for this NPC is not yet available.</value>
+  </data>
+  <data name="NpcHasNoQuests" xml:space="preserve">
+    <value>I have no quests for you.</value>
+  </data>
+  <data name="NpcQuestLevelTooLow" xml:space="preserve">
+    <value>I have nothing to do for you. Come back with more power.</value>
+  </data>
+  <data name="NpcQuestsAllSolved" xml:space="preserve">
+    <value>I have nothing to do for you. You solved all my quests already.</value>
+  </data>
+  <data name="GuildMasterLevelTooLow" xml:space="preserve">
+    <value>Your level should be at least level {0}</value>
+  </data>
+  <data name="AlreadyInGuild" xml:space="preserve">
+    <value>You already belong to a guild</value>
+  </data>
+  <data name="CastleSiegeStartsInMinutes" xml:space="preserve">
+    <value>Castle Siege starts in {0} minute(s).</value>
+  </data>
+  <data name="CastleSiegeGuildRegistrationOpen" xml:space="preserve">
+    <value>Castle Siege guild registration is open.</value>
+  </data>
+  <data name="CastleSiegeMarkRegistrationOpen" xml:space="preserve">
+    <value>Castle Siege mark registration is open.</value>
+  </data>
+  <data name="CastleSiegePreparing" xml:space="preserve">
+    <value>Castle Siege preparations are in progress.</value>
+  </data>
+  <data name="CastleSiegeInProgress" xml:space="preserve">
+    <value>Castle Siege is in progress.</value>
   </data>
 </root>

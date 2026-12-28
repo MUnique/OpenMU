@@ -94,8 +94,7 @@ internal sealed class PlayerCombat
             return null;
         }
 
-        if (!this._player.GameContext.PvpEnabled && this._player.CurrentMap?.Definition.BattleZone == null &&
-            this._player.CurrentMiniGame?.AllowPlayerKilling is false)
+        if (this.IsAttackPreventedByDisabledPvp(attacker))
         {
             return null;
         }
@@ -330,7 +329,7 @@ internal sealed class PlayerCombat
 
         if (commit.Split.ShieldBroke
             && commit.Split.HealthDamage > this._player.Attributes![Stats.MaximumHealth] * this._player.Attributes[Stats.OverShieldBurstDamageRatio]
-            && this._player.CurrentMiniGame?.Definition.Type != MiniGameType.ChaosCastle)
+            && this._player.CurrentMiniGame?.ShowShieldBurst is not false)
         {
             await this._player.ForEachWorldObserverAsync<IShowEffectPlugIn>(p => p.ShowEffectAsync(this._player, IShowEffectPlugIn.EffectType.ShieldBurst), true).ConfigureAwait(false);
         }
@@ -481,6 +480,16 @@ internal sealed class PlayerCombat
         plugInPoint.CheckAttack(attackerPlayer, this._player, eventArgs);
         return eventArgs.Cancel;
     }
+
+    /// <summary>
+    /// Determines whether the attack is prevented, because the server doesn't allow the fight between the players.
+    /// Attacks of monsters are never prevented by this, unless they are summoned by a player.
+    /// </summary>
+    /// <param name="attacker">The attacker.</param>
+    /// <returns><c>true</c>, if the attack is prevented; otherwise, <c>false</c>.</returns>
+    private bool IsAttackPreventedByDisabledPvp(IAttacker attacker)
+        => attacker.GetResponsiblePlayer() is { } attackerPlayer
+           && !attackerPlayer.IsPvpAllowedAgainst(this._player);
 
     /// <summary>
     /// The data of a hit which is applied to this player.

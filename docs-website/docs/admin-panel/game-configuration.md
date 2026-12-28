@@ -6,12 +6,12 @@ description: Edit rates, items, monsters, maps, drops and everything else about 
 
 # Game configuration
 
-**Navigation:** *Configuration* (drop-down menu)
+**Navigation:** the groups of the *Game* section
 
 Everything about the game world is stored in the database as configuration data,
-and all of it can be edited here. The drop-down groups the most-used parts of the
-configuration into their own pages; below that you always have the full
-configuration tree as a fallback.
+and all of it can be edited here. The most-used parts of the configuration have
+their own pages, grouped by topic. You always have the full configuration tree
+as a fallback, at *General and system → Full Configuration*.
 
 :::warning[Changes need a reload]
 Most configuration data is loaded when a game server starts. After a change, use
@@ -314,7 +314,9 @@ The formula can use the variables `level`, `durability`, `maxDurability`,
 `value` (the value of the item), `dropLevel`, `optionLevel`, `optionCount`,
 `healthRecoveryOptionLevel` and `automaticPrice` (the equipment price). When some
 item levels have a fixed price, the formula field names these levels, because
-the formula isn't used for them.
+the formula isn't used for them. `dropLevel` is the drop level of the item, plus
+3 per item level, and for excellent items plus the *excellent drop level bonus*
+of the game configuration. The equipment price uses the same drop level.
 
 :::note
 The game client calculates the prices in the merchant window by itself. A
@@ -358,10 +360,12 @@ have no profile in a warning when it starts.
 | Stat terms | One per stat: defense, defense rate and defense of shields, physical damage (the minimum, which also applies to the maximum), and the rises of staffs, sceptres and books. The excellent part and the ancient part are each `value × times ÷ drop level + add + drop level ÷ drop level divisor`; a divisor of 0 leaves out the last term. A part is *not written* (the part of `default` applies), *none* (the item gets nothing more) or has values. *After level bonus* lets the ancient part start from the value with the level bonus. |
 
 For an excellent item, the formulas add the *excellent drop level bonus* (25) of
-the game configuration to the drop level of its requirements, and for an ancient
-item the *ancient drop level bonus* (30) to the drop level of its requirements
-and of its ancient part. An item with an *Excellent bonus* gets this fixed value
-on its damage and magic power instead of the excellent part.
+the game configuration to the drop level of its requirements. The [item
+prices](#item-prices) use the same bonus. For an ancient item, the formulas add
+the *ancient drop level bonus* (30) to the drop level of its requirements and of
+its ancient part; it doesn't change the price. An item with an *Excellent bonus*
+gets this fixed value on its damage and magic power instead of the excellent
+part.
 
 The level bonus of these stats still comes from the level table of the item's
 base power-up. The table which a profile names for a stat, and *per level after
@@ -438,7 +442,7 @@ percentage, so that every ranked player gets a reward.
 
 ## Crafting recipes
 
-**Navigation:** *Configuration → Crafting recipes* — route `/recipes`
+**Navigation:** *Items → Crafting recipes* — route `/recipes`
 
 All crafting recipes of the NPCs with their price and success rate.
 Administrators can change both after a review. The other settings of a recipe,
@@ -461,7 +465,7 @@ that.
 
 ## Warp list
 
-**Navigation:** *Configuration → Warp list* — route `/warps`
+**Navigation:** *World and monsters → Warp list* — route `/warps`
 
 The price and the required level of each warp of the in-game warp list, which
 administrators can change after a review. **All settings** opens the generic
@@ -521,9 +525,11 @@ change them with the list.
 
 Each entry knows in which version of the original game it was introduced, from
 the early version numbers before Season 1 (like 0.34, 0.95k or 0.99G+, as listed
-by the [MU Online history](https://github.com/Khdoop/mu-online-history)) up to
-Season 6 Episode 3. Content of patches without a known version number counts
-as introduced in the next version with a known number.
+by [MuHistory](https://github.com/AlighieriDemiurgs/MuHistory)) up to Season 6
+Episode 3. The later versions follow the
+[MU Online history](https://github.com/Khdoop/mu-online-history). Content of
+patches without a known version number counts as introduced in the next version
+with a known number.
 Select a version at the top and click **Restrict to game version** to activate
 all content up to this version and to deactivate everything which was
 introduced later — for example *Season 2* for a server without Summoners,
@@ -644,7 +650,9 @@ actions per row:
 
 * **Edit** — open the object in the form
 * **Duplicate** — create a copy, which is the fastest way to add a variant of an
-  existing monster or item
+  existing monster or item. What belongs to the object is copied as well, e.g.
+  the attributes, shop and quests of a monster, so changing the copy doesn't
+  affect the original
 * **Delete** — remove the object
 
 …and an **Add new** button at the bottom.

@@ -17,15 +17,16 @@ using MUnique.OpenMU.PlugIns;
 [PlugIn]
 [Display(Name = nameof(PlugInResources.DragonRoarSkillPlugIn_Name), Description = nameof(PlugInResources.DragonRoarSkillPlugIn_Description), ResourceType = typeof(PlugInResources))]
 [Guid("A797A6AD-AC92-4731-A0FB-D46D4C1DD0DF")]
-public class DragonRoarSkillPlugIn : IAreaSkillPlugIn
+public class DragonRoarSkillPlugIn : IAreaSkillPlugIn, ISupportCustomConfiguration<DragonRoarSkillConfiguration>, ISupportDefaultCustomConfiguration
 {
     /// <inheritdoc />
     public virtual short Key => 264;
 
-    /// <summary>
-    /// Gets the range around the target, in which additional targets are searched.
-    /// </summary>
-    protected virtual short Range => 3;
+    /// <inheritdoc />
+    public DragonRoarSkillConfiguration? Configuration { get; set; }
+
+    /// <inheritdoc />
+    public virtual object CreateDefaultConfig() => new DragonRoarSkillConfiguration();
 
     /// <inheritdoc />
     public async ValueTask AfterTargetGotAttackedAsync(IAttacker attacker, IAttackable target, SkillEntry skillEntry, Point targetAreaCenter, HitInfo? hitInfo)
@@ -55,9 +56,9 @@ public class DragonRoarSkillPlugIn : IAreaSkillPlugIn
                 return true;
             }
 
-            if (attackable is Player { GuildWarContext.State: GuildWarState.Started } guildWarTarget
-                && attacker is Player { GuildWarContext.State: GuildWarState.Started } guildWarAttacker
-                && guildWarTarget.GuildWarContext == guildWarAttacker.GuildWarContext)
+            if (attackable is Player guildWarTarget
+                && attacker is Player guildWarAttacker
+                && guildWarAttacker.IsGuildWarEnemy(guildWarTarget))
             {
                 return true;
             }
@@ -65,7 +66,8 @@ public class DragonRoarSkillPlugIn : IAreaSkillPlugIn
             return false;
         }
 
-        var extraTargets = target.CurrentMap?.GetAttackablesInRange(target.Position, this.Range).Where(FilterTarget).Take(7);
+        var configuration = this.Configuration ??= (DragonRoarSkillConfiguration)this.CreateDefaultConfig();
+        var extraTargets = target.CurrentMap?.GetAttackablesInRange(target.Position, configuration.Range).Where(FilterTarget).Take(configuration.MaximumAdditionalTargets);
 
         if (extraTargets is null)
         {
@@ -76,9 +78,8 @@ public class DragonRoarSkillPlugIn : IAreaSkillPlugIn
         var skill = skillEntry.Skill!;
         foreach (var extraTarget in extraTargets)
         {
-            if (i <= 3 || Rand.NextRandomBool())
+            if (i <= configuration.GuaranteedAdditionalTargets || Rand.NextRandomBool(configuration.AdditionalHitChancePercent / 100.0))
             {
-                // first three 100% chance, others 50% chance
                 if (skill.MovesTarget)
                 {
                     // Phoenix Shot derives from Dragon Roar.

@@ -36,7 +36,7 @@ public class KalimaTicketConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, ISuppo
             return false;
         }
 
-        if (KalimaGate.IsKalimaMap(currentMap.MapId))
+        if (KalimaGate.GetLevel(player.GameContext, currentMap.MapId) > 0)
         {
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.NoKalimaGateInKalima)).ConfigureAwait(false);
             return false;
@@ -44,7 +44,7 @@ public class KalimaTicketConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, ISuppo
 
         var configuration = this.Configuration ??= new KalimaTicketConsumeHandlerConfiguration();
         var minimumLevels = character.IsSpecialCharacter() ? configuration.SpecialCharacterMinimumLevels : configuration.MinimumLevels;
-        var kalimaLevel = GetKalimaLevel(minimumLevels, (int)player.Attributes![Stats.Level]);
+        var kalimaLevel = GetKalimaLevel(minimumLevels, (int)player.Attributes![Stats.Level], KalimaGate.GetMaximumLevel(player.GameContext));
         if (kalimaLevel == 0)
         {
             await player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.LevelTooLowToEnterMap)).ConfigureAwait(false);
@@ -69,11 +69,12 @@ public class KalimaTicketConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn, ISuppo
     /// </summary>
     /// <param name="minimumLevels">The minimum character levels of the levels of Kalima, starting at the first level.</param>
     /// <param name="characterLevel">The character level.</param>
+    /// <param name="maximumKalimaLevel">The highest level of Kalima.</param>
     /// <returns>The level of Kalima, or 0 if the character didn't reach any minimum level.</returns>
-    private static int GetKalimaLevel(IList<int> minimumLevels, int characterLevel)
+    private static int GetKalimaLevel(IList<int> minimumLevels, int characterLevel, int maximumKalimaLevel)
     {
         var kalimaLevel = 0;
-        for (var index = 0; index < Math.Min(minimumLevels.Count, KalimaGate.MaximumLevel); index++)
+        for (var index = 0; index < Math.Min(minimumLevels.Count, maximumKalimaLevel); index++)
         {
             if (characterLevel >= minimumLevels[index])
             {

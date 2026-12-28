@@ -51,6 +51,12 @@
   <data name="DataInitialization095d_Description" xml:space="preserve">
     <value>提供 0.95d 的初始数据。</value>
   </data>
+  <data name="DataInitialization097k_Name" xml:space="preserve">
+    <value>0.97k 数据初始化</value>
+  </data>
+  <data name="DataInitialization097k_Description" xml:space="preserve">
+    <value>提供 0.97k 的初始数据。</value>
+  </data>
   <data name="DataInitialization_Name" xml:space="preserve">
     <value>Season 6 Episode 3 数据初始化</value>
   </data>
@@ -180,7 +186,7 @@
   <data name="FixWarriorMorningStarPlugIn_Name" xml:space="preserve"><value>修正战士套装武器</value></data>
   <data name="FixWarriorMorningStarPlugIn_Description" xml:space="preserve"><value>将战士套装武器由手斧改为流星锤。</value></data>
   <data name="SpawnFixesUpdatePlugIn_Name" xml:space="preserve"><value>修正 NPC 刷新点</value></data>
-  <data name="SpawnFixesUpdatePlugIn_Description" xml:space="preserve"><value>修正狼魂要塞石像、流浪商人及摩伦的刷新点，以及赤色要塞 1 层的刷新触发方式。</value></data>
+  <data name="SpawnFixesUpdatePlugIn_Description" xml:space="preserve"><value>修正现有 NPC 刷新点的刷新触发方式，包括狼魂要塞石像、流浪商人及摩伦，以及赤色要塞 1 层。</value></data>
   <data name="FixJeweleryPetsDamageCalcsPlugInSeason6_Name" xml:space="preserve"><value>修正首饰和宠物伤害计算</value></data>
   <data name="FixJeweleryPetsDamageCalcsPlugInSeason6_Description" xml:space="preserve"><value>修正首饰与宠物的伤害相关属性，以及首饰抗性数值。</value></data>
   <data name="RemoveDuplicateStatAttributesPlugInBase_Name" xml:space="preserve"><value>移除重复的角色属性</value></data>
@@ -213,8 +219,6 @@
   <data name="FinishElfMasterTreePlugIn_Description" xml:space="preserve"><value>补全弓箭手大师技能树并修正部分技能数值，为部分高级弓弩补充缺失的第 4 支箭。</value></data>
   <data name="ScopeExtraProjectilesPlugIn_Name" xml:space="preserve"><value>按技能限定额外箭矢</value></data>
   <data name="ScopeExtraProjectilesPlugIn_Description" xml:space="preserve"><value>使三连射精通的额外箭矢只对三连射技能生效，而装备特定弓弩仍会增强所有多重射击技能。</value></data>
-  <data name="AddItemRegistrationAttributesUpdatePlugIn_Name" xml:space="preserve"><value>添加物品登记属性</value></data>
-  <data name="AddItemRegistrationAttributesUpdatePlugIn_Description" xml:space="preserve"><value>添加物品登记功能所需的属性数据。</value></data>
   <data name="FixWingsDmgRatesUpdatePlugInBase_Name" xml:space="preserve"><value>修正翅膀伤害比例</value></data>
   <data name="FixWingsDmgRatesUpdatePlugInBase_Description" xml:space="preserve"><value>修正翅膀伤害吸收与伤害增加的等级加成表。</value></data>
   <data name="FixLifeSwellEffectUpdatePlugIn_Name" xml:space="preserve"><value>修正生命之光效果</value></data>
@@ -464,10 +468,10 @@
     <value>此更新添加复活护身符，使死亡的玩家在死亡地点复活。包含它的游戏内商城礼包将开始出售。</value>
   </data>
   <data name="AddLuckyCoinUpdatePlugIn_Name" xml:space="preserve">
-    <value>添加幸运币</value>
+    <value>修复德尔加多的幸运币对话框</value>
   </data>
   <data name="AddLuckyCoinUpdatePlugIn_Description" xml:space="preserve">
-    <value>此更新添加幸运币，可在德维亚斯的NPC德尔加多处登记或兑换物品，并打开他的幸运币对话框。</value>
+    <value>如果尚未配置，此更新会打开德维亚斯NPC德尔加多的幸运币对话框。</value>
   </data>
   <data name="AddGladiatorsHonorUpdatePlugIn_Name" xml:space="preserve">
     <value>添加角斗士的荣耀</value>
@@ -527,11 +531,23 @@
   <data name="SkillBehaviourAsDataUpdatePlugIn_Description" xml:space="preserve">
     <value>此更新将火舞旋风的爆炸以及暗黑之侧的目标与命中从服务器代码移入技能数据，并删除此前负责此功能的火舞旋风插件配置。</value>
   </data>
+  <data name="AddSecondClassesUpdatePlugIn095D_Name" xml:space="preserve">
+    <value>添加二转职业</value>
+  </data>
+  <data name="AddSecondClassesUpdatePlugIn095D_Description" xml:space="preserve">
+    <value>添加 0.95d 客户端已支持的内容：魔导师、骑士和圣射手，以及转职所需的圣导士塞维娜任务，亚特兰蒂斯、黑龙王、黑凤凰、火麒麟、圣灵和奔雷套装，圣灵之弓、麒麟之杖，以及召唤魔石 +6 的召唤士兵技能。</value>
+  </data>
   <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Name" xml:space="preserve">
     <value>添加死亡沙漠和天空之城的传送门</value>
   </data>
   <data name="AddGatesOfTarkanAndIcarusPlugIn095d_Description" xml:space="preserve">
     <value>添加亚特兰蒂斯与死亡沙漠之间、失落之塔与天空之城之间的传送门，死亡沙漠的出生点传送门，以及前往冰风谷 2 至 4、亚特兰蒂斯 1 至 3、死亡沙漠 1 和 2 以及天空之城的传送项。没有它们，就无法到达死亡沙漠和天空之城。</value>
+  </data>
+  <data name="AddBoxesOfKundunUpdatePlugIn095D_Name" xml:space="preserve">
+    <value>添加昆顿之盒</value>
+  </data>
+  <data name="AddBoxesOfKundunUpdatePlugIn095D_Description" xml:space="preserve">
+    <value>将昆顿之盒 +1 至 +5 添加为幸运宝箱的 8 至 12 级，其掉落为此版本中存在的第六季掉落。黄金泰坦掉落的昆顿之盒 +2 此前没有任何掉落。如果幸运宝箱已有 8 级的掉落，则不做任何更改。</value>
   </data>
   <data name="FixMasterSkillDisplayValuesPlugInSeason6_Name" xml:space="preserve">
     <value>修复大师技能的显示数值</value>
@@ -547,6 +563,42 @@
   </data>
   <data name="FixSkillBehaviorUpdatePlugInBase_Description" xml:space="preserve">
     <value>更新狂战士技能及其大师技能的元素修正和移动设置。</value>
+  </data>
+  <data name="SetSummonedMonstersPlugIn_Name" xml:space="preserve">
+    <value>设置召唤技能的怪物</value>
+  </data>
+  <data name="SetSummonedMonstersPlugIn_Description" xml:space="preserve">
+    <value>此更新设置精灵召唤技能所召唤的怪物。此前它们写在服务器代码中。没有此更新，这些技能不会召唤任何怪物。已配置的怪物会保留。</value>
+  </data>
+  <data name="SetBleedingDamagePlugIn_Name" xml:space="preserve">
+    <value>设置流血效果的伤害</value>
+  </data>
+  <data name="SetBleedingDamagePlugIn_Description" xml:space="preserve">
+    <value>此更新设置召唤师技能“爆炸”和“安魂曲”的流血效果每秒伤害。此前它写在服务器代码中。没有此更新，这些效果会造成过高的伤害。</value>
+  </data>
+  <data name="SetDinorantDamagePlugIn_Name" xml:space="preserve">
+    <value>设置彩云兽的伤害</value>
+  </data>
+  <data name="SetDinorantDamagePlugIn_Description" xml:space="preserve">
+    <value>此更新为彩云兽添加无技能攻击时 30% 的额外伤害。此前它写在服务器代码中。没有此更新，这些攻击造成的伤害会降低。</value>
+  </data>
+  <data name="SetTwoHandedItemsPlugIn_Name" xml:space="preserve">
+    <value>设置双手持用物品</value>
+  </data>
+  <data name="SetTwoHandedItemsPlugIn_Description" xml:space="preserve">
+    <value>此更新会标记需要双手持用的武器。此前服务器通过物品宽度来判断。</value>
+  </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Name" xml:space="preserve">
+    <value>将大师技能的武器加成移至配置</value>
+  </data>
+  <data name="MoveWeaponBonusesPlugInSeasonSix_Description" xml:space="preserve">
+    <value>此更新将大师技能针对所装备武器类型的伤害加成添加到角色职业中。此前它们是服务器代码的一部分。没有此更新，这些加成将不起作用。</value>
+  </data>
+  <data name="FixMaximumFruitPointsPlugIn_Name" xml:space="preserve">
+    <value>修正魔剑士和圣导师的最大果实点数</value>
+  </data>
+  <data name="FixMaximumFruitPointsPlugIn_Description" xml:space="preserve">
+    <value>此更新将400级时的最大果实点数从127降低：魔剑士和剑圣降为100，圣导师和祭祀降为115。角色会保留已通过果实获得的点数，但超过新的最大值后无法继续使用果实。</value>
   </data>
   <data name="MountCastingUpdatePlugIn_Name" xml:space="preserve">
     <value>修复坐骑施法限制</value>

@@ -19,6 +19,7 @@ using MUnique.OpenMU.Web.AdminPanel.Properties;
 /// </summary>
 public sealed partial class ItemPricePreview : IDisposable
 {
+    private GameConfiguration? _gameConfiguration;
     private IReadOnlyList<ItemDefinition> _items = [];
     private Guid _selectedItemId;
     private byte? _enteredQuantity;
@@ -71,6 +72,7 @@ public sealed partial class ItemPricePreview : IDisposable
         this.EditContext.OnFieldChanged += this.OnFieldChanged;
 
         var configuration = await this.ConfigDataSource.GetOwnerAsync().ConfigureAwait(true);
+        this._gameConfiguration = configuration;
         this._items = configuration.Items
             .Where(item => ReferenceEquals(item.PriceDefinition, this.PriceDefinition))
             .OrderBy(item => item.GetName(), StringComparer.CurrentCulture)
@@ -85,6 +87,11 @@ public sealed partial class ItemPricePreview : IDisposable
         ItemPriceSource.Formula => Resources.PriceSourceFormula,
         _ => Resources.PriceSourceAutomatic,
     };
+
+    private IReadOnlyList<ItemPricePreviewRow> GetRows(ItemDefinition item)
+        => this._gameConfiguration is { } gameConfiguration
+            ? ItemPricePreviewCalculation.Calculate(item, this.Quantity, gameConfiguration)
+            : [];
 
     private void OnFieldChanged(object? sender, FieldChangedEventArgs args) => this.StateHasChanged();
 

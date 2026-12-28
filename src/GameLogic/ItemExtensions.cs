@@ -16,9 +16,6 @@ using MUnique.OpenMU.Persistence;
 /// </summary>
 public static class ItemExtensions
 {
-    private const byte StaffItemGroup = 5;
-    private const byte ShieldItemGroup = 6;
-
     private static readonly byte[] AdditionalDurabilityPerLevel = { 0, 1, 2, 3, 4, 6, 8, 10, 12, 14, 17, 21, 26, 32, 39, 47 };
 
     private static readonly float[] DurabilityFactors = { 0.2f, 0.3f, 0.5f };
@@ -138,7 +135,20 @@ public static class ItemExtensions
     /// </returns>
     public static bool IsShield(this Item item)
     {
-        return item.Definition?.Group == ShieldItemGroup;
+        return item.Definition?.IsShield() ?? false;
+    }
+
+    /// <summary>
+    /// Determines whether the items of this definition are shields.
+    /// </summary>
+    /// <param name="itemDefinition">The item definition.</param>
+    /// <returns>
+    ///   <c>true</c> if the items of the specified definition are shields; otherwise, <c>false</c>.
+    /// </returns>
+    /// <remarks>A shield is recognized by its power up of <see cref="Stats.IsShieldEquipped"/>.</remarks>
+    public static bool IsShield(this ItemDefinition itemDefinition)
+    {
+        return itemDefinition.BasePowerUpAttributes.Any(a => a.TargetAttribute == Stats.IsShieldEquipped);
     }
 
     /// <summary>
@@ -159,17 +169,17 @@ public static class ItemExtensions
 
         static bool IsOneHandedOrShield(ItemDefinition definition) =>
             (definition.ItemSlot!.ItemSlots.Contains(InventoryConstants.RightHandSlot) && definition.ItemSlot.ItemSlots.Contains(InventoryConstants.LeftHandSlot))
-            || definition.Group == ShieldItemGroup;
+            || definition.IsShield();
 
         var rightHandItemDefinition = inventory.GetItem(InventoryConstants.RightHandSlot)?.Definition;
 
         return (toSlot == InventoryConstants.LeftHandSlot
-                && itemDefinition.Width >= 2
+                && itemDefinition.IsTwoHanded
                 && rightHandItemDefinition is not null
                 && !rightHandItemDefinition.IsAmmunition)
                || (toSlot == InventoryConstants.RightHandSlot
                    && IsOneHandedOrShield(itemDefinition)
-                   && inventory.GetItem(InventoryConstants.LeftHandSlot)?.Definition?.Width >= 2);
+                   && (inventory.GetItem(InventoryConstants.LeftHandSlot)?.Definition?.IsTwoHanded ?? false));
     }
 
     /// <summary>
@@ -266,6 +276,19 @@ public static class ItemExtensions
     }
 
     /// <summary>
+    /// Determines whether this instance is a weapon for magic attacks only, i.e. a staff, a stick or a book.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns><c>true</c> if this instance is a magic weapon; otherwise, <c>false</c>.</returns>
+    /// <remarks>
+    /// Swords can increase the wizardry damage, too. In contrast to a staff, they have a skill.
+    /// </remarks>
+    public static bool IsMagicWeapon(this Item item)
+    {
+        return (item.IsWizardryWeapon(out _) && !item.CanHaveSkill()) || item.IsBook(out _);
+    }
+
+    /// <summary>
     /// Determines whether an equipped item is part of the appearance of its owner, which other players see.
     /// An expired time-limited item isn't, in any slot: it has no effect, so its owner looks as if the slot was empty,
     /// e.g. without the wings, and without the pet which accompanied it.
@@ -324,7 +347,7 @@ public static class ItemExtensions
         }
 
         if ((right?.Definition?.IsAmmunition ?? false)
-            || right?.Definition?.Group == ShieldItemGroup
+            || (right?.IsShield() ?? false)
             || (right?.IsTrainablePet() ?? false))
         {
             right = null;
@@ -344,7 +367,7 @@ public static class ItemExtensions
         }
         else
         {
-            if (left?.Definition?.Group == StaffItemGroup || right?.Definition?.Group == StaffItemGroup)
+            if ((left?.IsMagicWeapon() ?? false) || (right?.IsMagicWeapon() ?? false))
             {
                 right = null;
             }

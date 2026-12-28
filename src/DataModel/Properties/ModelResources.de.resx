@@ -621,6 +621,12 @@
   <data name="DuelConfiguration_TypeCaptionPlural" xml:space="preserve">
     <value>Duellkonfigurationen</value>
   </data>
+  <data name="DuelConfiguration_Variant_Caption" xml:space="preserve">
+    <value>Variante</value>
+  </data>
+  <data name="DuelConfiguration_Variant_Description" xml:space="preserve">
+    <value>Legt fest, wo ein Duell stattfindet: in der Duellarena oder auf der Karte, auf der die beiden Spieler stehen.</value>
+  </data>
   <data name="DuelConfiguration_MaximumScore_Caption" xml:space="preserve">
     <value>Maximale Punktzahl</value>
   </data>
@@ -638,6 +644,24 @@
   </data>
   <data name="DuelConfiguration_DuelAreas_Caption" xml:space="preserve">
     <value>Duellbereiche</value>
+  </data>
+  <data name="DuelVariant_TypeCaption" xml:space="preserve">
+    <value>Duellvariante</value>
+  </data>
+  <data name="DuelVariant_TypeDescription" xml:space="preserve">
+    <value>Die Variante des Duellsystems, die festlegt, wo ein Duell stattfindet.</value>
+  </data>
+  <data name="DuelVariant_DuelArena_Caption" xml:space="preserve">
+    <value>Duellarena</value>
+  </data>
+  <data name="DuelVariant_DuelArena_Description" xml:space="preserve">
+    <value>Die Duellanten werden in einen freien Bereich der Duellarena teleportiert, wo ihnen andere Spieler zusehen können.</value>
+  </data>
+  <data name="DuelVariant_CurrentMap_Caption" xml:space="preserve">
+    <value>Aktuelle Karte</value>
+  </data>
+  <data name="DuelVariant_CurrentMap_Description" xml:space="preserve">
+    <value>Das Duell findet auf der Karte statt, auf der die Duellanten stehen, wie vor Season 4.</value>
   </data>
   <data name="EnterGate_TypeCaption" xml:space="preserve">
     <value>Eingangstor</value>
@@ -3905,5 +3929,101 @@
   </data>
   <data name="Skill_RageSettings_Caption" xml:space="preserve">
     <value>Rage-Einstellungen</value>
+  </data>
+  <data name="Skill_SummonedMonster_Caption" xml:space="preserve">
+    <value>Beschworenes Monster</value>
+  </data>
+  <data name="Skill_SummonedMonster_Description" xml:space="preserve">
+    <value>Das Monster, das durch diese Fähigkeit beschworen wird. Nur relevant für Fähigkeiten des Typs "SummonMonster".</value>
+  </data>
+  <data name="GameConfiguration_ExcellentDamageMultiplier_Caption" xml:space="preserve">
+    <value>Multiplikator für exzellenten Schaden</value>
+  </data>
+  <data name="GameConfiguration_ExcellentDamageMultiplier_Description" xml:space="preserve">
+    <value>Der Multiplikator des Schadens exzellenter Treffer.</value>
+  </data>
+  <data name="GameConfiguration_OverrateDamageMultiplier_Caption" xml:space="preserve">
+    <value>Schadensmultiplikator bei zu hoher Verteidigungsrate</value>
+  </data>
+  <data name="GameConfiguration_OverrateDamageMultiplier_Description" xml:space="preserve">
+    <value>Der Multiplikator des Schadens, wenn die Verteidigungsrate des Ziels höher ist als die Angriffsrate des Angreifers. Er gilt nicht für den Schaden zwischen Spielern.</value>
+  </data>
+  <data name="GameConfiguration_MinimumDamageLevelDivisor_Caption" xml:space="preserve">
+    <value>Level-Divisor des Mindestschadens</value>
+  </data>
+  <data name="GameConfiguration_MinimumDamageLevelDivisor_Description" xml:space="preserve">
+    <value>Das Level des Angreifers geteilt durch diesen Wert ist der Mindestschaden eines Treffers. Bei 0 ist der Mindestschaden 1.</value>
+  </data>
+  <data name="GameConfiguration_MinimumHitChance_Caption" xml:space="preserve">
+    <value>Minimale Trefferchance</value>
+  </data>
+  <data name="GameConfiguration_MinimumHitChance_Description" xml:space="preserve">
+    <value>Die Chance, ein Ziel zu treffen, dessen Verteidigungsrate nicht niedriger ist als die Angriffsrate des Angreifers. 0,03 bedeutet 3 %.</value>
+  </data>
+  <data name="DuelConfiguration_ClassicPvpDamageMultiplier_Caption" xml:space="preserve">
+    <value>Schadensmultiplikator ohne Schild</value>
+  </data>
+  <data name="DuelConfiguration_ClassicPvpDamageMultiplier_Description" xml:space="preserve">
+    <value>Der Multiplikator des Schadens in einem Duell, wenn das Ziel keinen Schild hat.</value>
+  </data>
+  <data name="ItemDefinition_IsTwoHanded_Caption" xml:space="preserve">
+    <value>Ist zweihändig</value>
+  </data>
+  <data name="ItemDefinition_IsTwoHanded_Description" xml:space="preserve">
+    <value>Wenn aktiv, benötigt der Gegenstand beide Hände. Die andere Hand kann nur Munition halten.</value>
+  </data>
+  <data name="GameConfiguration_BaseMoneyDrop_Caption" xml:space="preserve">
+    <value>Grundbetrag beim Geld-Drop</value>
+  </data>
+  <data name="GameConfiguration_BaseMoneyDrop_Description" xml:space="preserve">
+    <value>Der Geldbetrag, der zur erhaltenen Erfahrung addiert wird, wenn ein Monster Geld fallen lässt.</value>
+  </data>
+  <data name="GameConfiguration_SkillDropChancePercent_Caption" xml:space="preserve">
+    <value>Fertigkeits-Chance bei Drops (%)</value>
+  </data>
+  <data name="GameConfiguration_SkillDropChancePercent_Description" xml:space="preserve">
+    <value>Die Chance in Prozent, dass ein fallen gelassener Gegenstand seine Fertigkeit hat, wenn er eine haben kann.</value>
+  </data>
+  <data name="GameConfiguration_ItemDropLevelGap_Caption" xml:space="preserve">
+    <value>Level-Abstand bei Drops</value>
+  </data>
+  <data name="GameConfiguration_ItemDropLevelGap_Description" xml:space="preserve">
+    <value>Ein Monster lässt keine zufälligen Gegenstände fallen, deren Drop-Level um diesen Wert oder mehr unter seinem eigenen Level liegt. Gegenstände einer Drop-Gruppe sind nicht betroffen.</value>
+  </data>
+  <data name="GameConfiguration_HeroStateDuration_Caption" xml:space="preserve">
+    <value>Dauer des Heldenstatus</value>
+  </data>
+  <data name="GameConfiguration_HeroStateDuration_Description" xml:space="preserve">
+    <value>Wie lange ein Heldenstatus anhält, bis er um eine Stufe zurückfällt.</value>
+  </data>
+  <data name="GameConfiguration_PlayerKillerStateDuration_Caption" xml:space="preserve">
+    <value>Dauer des Mörderstatus</value>
+  </data>
+  <data name="GameConfiguration_PlayerKillerStateDuration_Description" xml:space="preserve">
+    <value>Wie lange ein Mörderstatus anhält, bis er um eine Stufe zurückfällt. Jeder getötete Spieler startet die Zeit neu.</value>
+  </data>
+  <data name="GameConfiguration_MinimumSetPartySize_Caption" xml:space="preserve">
+    <value>Mindestgröße einer Set-Gruppe</value>
+  </data>
+  <data name="GameConfiguration_MinimumSetPartySize_Description" xml:space="preserve">
+    <value>Die Mindestanzahl der Mitglieder einer Set-Gruppe, in der jedes Mitglied zu einer anderen Klassenlinie gehört.</value>
+  </data>
+  <data name="GameConfiguration_PersonalStoreMinimumLevel_Caption" xml:space="preserve">
+    <value>Mindestlevel für den persönlichen Laden</value>
+  </data>
+  <data name="GameConfiguration_PersonalStoreMinimumLevel_Description" xml:space="preserve">
+    <value>Das Mindestlevel des Charakters, um Preise für Gegenstände des persönlichen Ladens festzulegen.</value>
+  </data>
+  <data name="JewelMix_CombineFeePerTenJewels_Caption" xml:space="preserve">
+    <value>Kombinationsgebühr pro zehn Juwelen</value>
+  </data>
+  <data name="JewelMix_CombineFeePerTenJewels_Description" xml:space="preserve">
+    <value>Die Gebühr für das Kombinieren von zehn Juwelen. Ein größerer Stapel kostet ein Vielfaches davon.</value>
+  </data>
+  <data name="JewelMix_DismantleFee_Caption" xml:space="preserve">
+    <value>Zerlegungsgebühr</value>
+  </data>
+  <data name="JewelMix_DismantleFee_Description" xml:space="preserve">
+    <value>Die Gebühr für das Zerlegen eines Stapels, unabhängig von seiner Größe.</value>
   </data>
 </root>

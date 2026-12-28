@@ -42,11 +42,15 @@ public interface IPlugInDataSource
     IEnumerable<Guid> DependsOn => [];
 
     /// <summary>
-    /// Determines whether the data source belongs to the given configuration, e.g. to a specific game version.
+    /// Determines whether the data source belongs to the given configuration context, e.g. to a specific game version.
     /// </summary>
-    /// <param name="configuration">The game configuration.</param>
+    /// <remarks>
+    /// Check <see cref="PlugInDataContext.InitializationKey"/> for version-specific data instead of inferring the
+    /// version from mutable configuration rows such as maps or monsters.
+    /// </remarks>
+    /// <param name="context">The context with the game configuration and its resolved initialization key.</param>
     /// <returns><c>true</c> if the data source is applicable; otherwise, <c>false</c>.</returns>
-    bool IsApplicable(GameConfiguration configuration);
+    bool IsApplicable(PlugInDataContext context);
 
     /// <summary>
     /// Defines the default data through the given scope.

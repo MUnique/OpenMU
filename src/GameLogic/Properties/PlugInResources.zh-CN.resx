@@ -166,6 +166,12 @@
   <data name="GatekeeperNpcPlugin_Description" xml:space="preserve">
     <value>处理守门人 NPC 的交互请求。</value>
   </data>
+  <data name="WerewolfQuarrelTalkPlugIn_Name" xml:space="preserve">
+    <value>暗黑血狼人扩雷交互</value>
+  </data>
+  <data name="WerewolfQuarrelTalkPlugIn_Description" xml:space="preserve">
+    <value>处理玩家与狼魂要塞中暗黑血狼人扩雷的对话，玩家可在任务期间通过其进入巴卡斯兵营。</value>
+  </data>
   <data name="ResetCharacterNpcPlugin_Name" xml:space="preserve">
     <value>角色转生 NPC 交互</value>
   </data>
@@ -1837,6 +1843,12 @@
   <data name="LuckyCoinFeaturePlugIn_Description" xml:space="preserve">
     <value>玩家可以在NPC德尔加多处登记幸运币，或用10、20或30枚幸运币兑换一件物品。兑换的奖励在此配置。</value>
   </data>
+  <data name="ItemRegistrationFeaturePlugIn_Name" xml:space="preserve">
+    <value>物品登记</value>
+  </data>
+  <data name="ItemRegistrationFeaturePlugIn_Description" xml:space="preserve">
+    <value>玩家可以在物品登记NPC（如黄金弓箭手）处登记物品。登记规则与奖励在此配置。</value>
+  </data>
   <data name="GladiatorsHonorConsumeHandlerPlugIn_Name" xml:space="preserve">
     <value>角斗士的荣耀使用</value>
   </data>
@@ -2109,5 +2121,272 @@
   </data>
   <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
     <value>入口开始传送前的延迟</value>
+  </data>
+  <data name="ChaosCastleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>赤色要塞规则</value>
+  </data>
+  <data name="ChaosCastleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>按照赤色要塞活动自身的规则运行该活动。如果停用且没有其他插件替代，活动将在没有这些规则的情况下运行。</value>
+  </data>
+  <data name="DevilSquareContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>恶魔广场规则</value>
+  </data>
+  <data name="DevilSquareContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>按照恶魔广场活动自身的规则运行该活动。如果停用且没有其他插件替代，活动将在没有这些规则的情况下运行。</value>
+  </data>
+  <data name="BloodCastleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>血色城堡规则</value>
+  </data>
+  <data name="BloodCastleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>按照血色城堡活动自身的规则运行该活动。如果停用且没有其他插件替代，活动将在没有这些规则的情况下运行。</value>
+  </data>
+  <data name="DoppelgangerContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>镜像世界规则</value>
+  </data>
+  <data name="DoppelgangerContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>按照镜像世界活动自身的规则运行该活动。如果停用且没有其他插件替代，活动将在没有这些规则的情况下运行。</value>
+  </data>
+  <data name="KanturuContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>坎特鲁副本规则</value>
+  </data>
+  <data name="KanturuContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>按照坎特鲁副本活动自身的规则运行该活动。如果停用且没有其他插件替代，活动将在没有这些规则的情况下运行。</value>
+  </data>
+  <data name="IllusionTempleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>幻影寺院规则</value>
+  </data>
+  <data name="IllusionTempleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>按照幻影寺院活动自身的规则运行该活动。如果停用且没有其他插件替代，活动将在没有这些规则的情况下运行。</value>
+  </data>
+  <data name="ImperialGuardianContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>帝国军要塞规则</value>
+  </data>
+  <data name="ImperialGuardianContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>按照帝国军要塞活动自身的规则运行该活动。如果停用且没有其他插件替代，活动将在没有这些规则的情况下运行。</value>
+  </data>
+  <data name="MaceMasteryStunConfiguration_StunDuration_Name" xml:space="preserve">
+    <value>眩晕持续时间</value>
+  </data>
+  <data name="RequiemSkillConfiguration_StunDuration_Name" xml:space="preserve">
+    <value>眩晕持续时间</value>
+  </data>
+  <data name="KalimaGateConfiguration_Levels_Name" xml:space="preserve">
+    <value>等级</value>
+  </data>
+  <data name="KalimaGateConfiguration_GateDuration_Name" xml:space="preserve">
+    <value>传送门持续时间</value>
+  </data>
+  <data name="KalimaLevelConfiguration_MapNumber_Name" xml:space="preserve">
+    <value>地图编号</value>
+  </data>
+  <data name="KalimaLevelConfiguration_GateNpcNumber_Name" xml:space="preserve">
+    <value>传送门NPC编号</value>
+  </data>
+  <data name="QuestMapEntranceConfiguration_Entrances_Name" xml:space="preserve">
+    <value>入口</value>
+  </data>
+  <data name="QuestMapEntrance_NpcNumber_Name" xml:space="preserve">
+    <value>NPC编号</value>
+  </data>
+  <data name="QuestMapEntrance_MapNumber_Name" xml:space="preserve">
+    <value>地图编号</value>
+  </data>
+  <data name="QuestMapEntrance_Price_Name" xml:space="preserve">
+    <value>价格</value>
+  </data>
+  <data name="QuestMapEntrance_QuestGroup_Name" xml:space="preserve">
+    <value>任务组</value>
+  </data>
+  <data name="QuestMapEntrance_QuestNumbers_Name" xml:space="preserve">
+    <value>任务编号</value>
+  </data>
+  <data name="QuestMapEntrance_PartyRange_Name" xml:space="preserve">
+    <value>队伍范围</value>
+  </data>
+  <data name="MarketPlaceConfiguration_MarketMapNumber_Name" xml:space="preserve">
+    <value>市场地图编号</value>
+  </data>
+  <data name="MarketPlaceConfiguration_ReturnMapNumber_Name" xml:space="preserve">
+    <value>返回地图编号</value>
+  </data>
+  <data name="KalimaGateFeaturePlugIn_Name" xml:space="preserve">
+    <value>卡利玛传送门</value>
+  </data>
+  <data name="KalimaGateFeaturePlugIn_Description" xml:space="preserve">
+    <value>配置卡利玛地图及其传送门，这些传送门由失落的地图、门票和被击杀的昆顿幻影开启。</value>
+  </data>
+  <data name="QuestMapEntranceFeaturePlugIn_Name" xml:space="preserve">
+    <value>任务地图入口</value>
+  </data>
+  <data name="QuestMapEntranceFeaturePlugIn_Description" xml:space="preserve">
+    <value>配置允许拥有特定任务的玩家进入地图（例如巴尔加斯兵营）的NPC。</value>
+  </data>
+  <data name="MarketPlaceFeaturePlugIn_Name" xml:space="preserve">
+    <value>市场传送</value>
+  </data>
+  <data name="MarketPlaceFeaturePlugIn_Description" xml:space="preserve">
+    <value>配置往返罗兰市场的传送。</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDamages_Name" xml:space="preserve">
+    <value>各阶段伤害</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDamages_Description" xml:space="preserve">
+    <value>每个阶段的附加伤害。条目数量即阶段数量。游戏客户端最多显示 12 个阶段。</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDelay_Name" xml:space="preserve">
+    <value>每个阶段的持续时间</value>
+  </data>
+  <data name="NovaSkillConfiguration_HitDelay_Name" xml:space="preserve">
+    <value>释放后命中的延迟</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterEnergyDivisor_Name" xml:space="preserve">
+    <value>智力除数（怪物）</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterEnergyDivisor_Description" xml:space="preserve">
+    <value>命中怪物时，恢复的生命值为总智力除以该值。</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterLevelDivisor_Name" xml:space="preserve">
+    <value>等级除数（怪物）</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterLevelDivisor_Description" xml:space="preserve">
+    <value>额外恢复的生命值为怪物等级除以该值。</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerEnergyDivisor_Name" xml:space="preserve">
+    <value>智力除数（玩家）</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerEnergyDivisor_Description" xml:space="preserve">
+    <value>命中玩家时，恢复的生命值为总智力除以该值。</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerDamageFactor_Name" xml:space="preserve">
+    <value>伤害系数（玩家）</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerDamageFactor_Description" xml:space="preserve">
+    <value>额外恢复的生命值为对玩家造成的伤害乘以该值。</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_JumpRange_Name" xml:space="preserve">
+    <value>到下一个目标的范围</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_JumpDelay_Name" xml:space="preserve">
+    <value>命中下一个目标的延迟</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_SecondTargetDamagePercent_Name" xml:space="preserve">
+    <value>对第二个目标的伤害（百分比）</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_ThirdTargetDamagePercent_Name" xml:space="preserve">
+    <value>对第三个目标的伤害（百分比）</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_Range_Name" xml:space="preserve">
+    <value>额外目标的范围</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_MaximumAdditionalTargets_Name" xml:space="preserve">
+    <value>额外目标的最大数量</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_GuaranteedAdditionalTargets_Name" xml:space="preserve">
+    <value>必定命中的额外目标数量</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_AdditionalHitChancePercent_Name" xml:space="preserve">
+    <value>其余额外目标的命中几率（百分比）</value>
+  </data>
+  <data name="ElectricSpikeSkillConfiguration_HealthCostPercent_Name" xml:space="preserve">
+    <value>附近队员损失的生命值（百分比）</value>
+  </data>
+  <data name="ElectricSpikeSkillConfiguration_ManaCostPercent_Name" xml:space="preserve">
+    <value>附近队员损失的魔法值（百分比）</value>
+  </data>
+  <data name="ElectricSpikeSkillPlugIn_Name" xml:space="preserve">
+    <value>圣雷闪技能</value>
+  </data>
+  <data name="ElectricSpikeSkillPlugIn_Description" xml:space="preserve">
+    <value>处理圣导师的圣雷闪技能。命中时，附近的队员会损失部分生命值和魔法值。</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_PhysicalWeaponDefenseFactor_Name" xml:space="preserve">
+    <value>物理武器：目标防御系数</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_PhysicalWeaponDamageFactor_Name" xml:space="preserve">
+    <value>物理武器：武器伤害系数</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_RangedWeaponHitsFactor_Name" xml:space="preserve">
+    <value>弓和弩：每点耐久的命中次数系数</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponDefenseFactor_Name" xml:space="preserve">
+    <value>魔法武器：目标防御系数</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponDamageFactor_Name" xml:space="preserve">
+    <value>魔法武器：武器伤害系数</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponHitsFactor_Name" xml:space="preserve">
+    <value>魔法武器：每点耐久的命中次数系数</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ShieldDefenseFactor_Name" xml:space="preserve">
+    <value>盾牌：防御系数</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ArmorDefenseFactor_Name" xml:space="preserve">
+    <value>防具：防御系数</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ArmorDefenseFactorsOfClasses_Name" xml:space="preserve">
+    <value>防具：特定职业的系数</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_FenrirDurabilityLossPercent_Name" xml:space="preserve">
+    <value>被炎狼兽技能命中时的耐久损失（百分比）</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ClassFactor_CharacterClassNumber_Name" xml:space="preserve">
+    <value>角色职业编号</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ClassFactor_Factor_Name" xml:space="preserve">
+    <value>系数</value>
+  </data>
+  <data name="PetDurabilityConfiguration_Pets_Name" xml:space="preserve">
+    <value>宠物磨损</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ItemGroup_Name" xml:space="preserve">
+    <value>物品组</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ItemNumber_Name" xml:space="preserve">
+    <value>物品编号</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_DamageFactor_Name" xml:space="preserve">
+    <value>伤害系数</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_BaseWear_Name" xml:space="preserve">
+    <value>与伤害无关的磨损</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_Divisor_Name" xml:space="preserve">
+    <value>除数</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ArcherDivisor_Name" xml:space="preserve">
+    <value>弓箭手的除数</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name" xml:space="preserve">
+    <value>忽略宠物耐久提升</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_MinimumLevel_Name" xml:space="preserve">
+    <value>最低角色等级</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_AddedPoints_Name" xml:space="preserve">
+    <value>增加的点数</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_RemovedPoints_Name" xml:space="preserve">
+    <value>减少的点数</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_AlwaysSuccessfulPoints_Name" xml:space="preserve">
+    <value>必定成功的已用点数上限</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRates_Name" xml:space="preserve">
+    <value>成功率</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_MinimumSuccessPercent_Name" xml:space="preserve">
+    <value>超出所有上限后的成功率（百分比）</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_PointsChance_Points_Name" xml:space="preserve">
+    <value>点数</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_PointsChance_Weight_Name" xml:space="preserve">
+    <value>权重</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRate_UsedPointsBelowPercent_Name" xml:space="preserve">
+    <value>已用点数低于（最大值的百分比）</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name" xml:space="preserve">
+    <value>成功率（百分比）</value>
   </data>
 </root>

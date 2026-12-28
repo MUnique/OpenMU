@@ -58,27 +58,6 @@ public class MagicEffectsList : AsyncDisposable
     }
 
     /// <summary>
-    /// Determines whether any of the specified effects is active.
-    /// </summary>
-    /// <param name="effectIds">The effect identifiers.</param>
-    /// <returns>True, if any of the effects is active.</returns>
-    public bool ContainsAnyEffect(params short[] effectIds)
-    {
-        lock (this._sync)
-        {
-            for (int i = 0; i < effectIds.Length; i++)
-            {
-                if (this._activeEffects.ContainsKey(effectIds[i]))
-                {
-                    return true;
-                }
-            }
-
-            return false;
-        }
-    }
-
-    /// <summary>
     /// Determines whether the given magic effect is active.
     /// </summary>
     /// <param name="effectDefinition">The magic effect definition.</param>

@@ -33,6 +33,18 @@ public partial class JewelMix
     /// </summary>
     public virtual ItemDefinition? MixedJewel { get; set; }
 
+    /// <summary>
+    /// Gets or sets the fee for combining ten jewels. A bigger stack costs a multiple of it.
+    /// </summary>
+    /// <remarks>Default value is 500000.</remarks>
+    public int CombineFeePerTenJewels { get; set; } = 500_000;
+
+    /// <summary>
+    /// Gets or sets the fee for dismantling a stack, regardless of its size.
+    /// </summary>
+    /// <remarks>Default value is 1000000.</remarks>
+    public int DismantleFee { get; set; } = 1_000_000;
+
     /// <inheritdoc />
     public override string ToString()
     {

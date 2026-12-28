@@ -11,6 +11,7 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.Drops;
 using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 
 /// <summary>
@@ -198,6 +199,44 @@ public class DropGeneratorTest
 
         Assert.That(items, Has.Exactly(1).Items);
         Assert.That(money, Is.Not.Null);
+    }
+
+    /// <summary>
+    /// Tests that the base amount of dropped money is added to the experience, and is configurable.
+    /// </summary>
+    /// <param name="baseMoney">The configured base amount; <c>null</c>, to use the default value.</param>
+    /// <param name="expected">The expected money.</param>
+    [TestCase(null, 107)]
+    [TestCase(20, 120)]
+    [TestCase(-200, 100)]
+    public async ValueTask TestBaseMoneyDropAsync(int? baseMoney, int expected)
+    {
+        var config = this.GetGameConfig();
+        config.BaseMoneyDrop = baseMoney ?? config.BaseMoneyDrop;
+        var generator = new DefaultDropGenerator(config, this.GetRandomizer2(0, 0.5));
+
+        var (_, money) = await generator.GenerateItemDropsAsync(this.GetMonsterWithItemAndMoneyDrop(), 100, await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false)).ConfigureAwait(false);
+
+        Assert.That(money, Is.EqualTo((uint)expected));
+    }
+
+    /// <summary>
+    /// Tests that a monster doesn't randomly drop items whose drop level is too far below its level.
+    /// </summary>
+    /// <param name="gap">The configured gap; <c>null</c>, to use the default value.</param>
+    /// <param name="expectedLevels">The drop levels of the expected items.</param>
+    [TestCase(null, new[] { 89, 100 })]
+    [TestCase((byte)13, new[] { 88, 89, 100 })]
+    [TestCase((byte)1, new[] { 100 })]
+    public void TestItemDropLevelGap(byte? gap, int[] expectedLevels)
+    {
+        var config = this.GetGameConfig();
+        config.ItemDropLevelGap = gap ?? config.ItemDropLevelGap;
+        var items = new[] { this.CreateItemDefinition(0, 1, 88), this.CreateItemDefinition(0, 2, 89), this.CreateItemDefinition(0, 3, 100) };
+
+        var possible = DropRules.GetRandomItems(items, 100, config.ItemDropLevelGap, false);
+
+        Assert.That(possible.Select(item => (int)item.DropLevel), Is.EqualTo(expectedLevels));
     }
 
     /// <summary>

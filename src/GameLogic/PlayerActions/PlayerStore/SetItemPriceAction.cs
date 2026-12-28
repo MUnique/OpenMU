@@ -54,7 +54,7 @@ public class SetItemPriceAction
             return ItemPriceResult.Failed;
         }
 
-        if (player.Level < 6)
+        if (player.Level < player.GameContext.Configuration.PersonalStoreMinimumLevel)
         {
             return ItemPriceResult.CharacterLevelTooLow;
         }

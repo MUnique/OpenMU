@@ -129,8 +129,8 @@ public partial class GameConfiguration
 
     /// <summary>
     /// Gets or sets what the item formulas add to the drop level of an excellent item:
-    /// for its requirements when it isn't ancient (see <see cref="ItemRequirementFormula"/>). The price doesn't use it,
-    /// it keeps its own increase of 25. It isn't about which items drop as excellent (see <see cref="ExcellentItemDropLevelDelta"/>).
+    /// for its requirements when it isn't ancient (see <see cref="ItemRequirementFormula"/>), and for its price
+    /// (see <see cref="ItemPriceDefinition"/>). It isn't about which items drop as excellent (see <see cref="ExcellentItemDropLevelDelta"/>).
     /// </summary>
     /// <remarks>Default value is 25, as in the game client.</remarks>
     public byte ExcellentDropLevelBonus { get; set; } = 25;
@@ -234,6 +234,76 @@ public partial class GameConfiguration
     /// </summary>
     /// <remarks>Default value is 564.</remarks>
     public double HitsPerOneItemDurability { get; set; }
+
+    /// <summary>
+    /// Gets or sets the multiplier of the damage of excellent hits.
+    /// </summary>
+    /// <remarks>Default value is 1.2.</remarks>
+    public double ExcellentDamageMultiplier { get; set; } = 1.2;
+
+    /// <summary>
+    /// Gets or sets the multiplier of the damage, when the defense rate of the target is higher than the attack rate of the attacker.
+    /// It's not applied to the damage between players.
+    /// </summary>
+    /// <remarks>Default value is 0.3.</remarks>
+    public double OverrateDamageMultiplier { get; set; } = 0.3;
+
+    /// <summary>
+    /// Gets or sets the divisor of the level of the attacker, which results in the minimum damage of a hit.
+    /// If it's 0, the minimum damage is 1.
+    /// </summary>
+    /// <remarks>Default value is 10.</remarks>
+    public int MinimumDamageLevelDivisor { get; set; } = 10;
+
+    /// <summary>
+    /// Gets or sets the chance to hit a target, whose defense rate is not lower than the attack rate of the attacker.
+    /// </summary>
+    /// <remarks>Default value is 0.03, which means 3 %.</remarks>
+    public double MinimumHitChance { get; set; } = 0.03;
+
+    /// <summary>
+    /// Gets or sets the amount of money which is added to the gained experience, when a monster drops money.
+    /// </summary>
+    /// <remarks>Default value is 7.</remarks>
+    public int BaseMoneyDrop { get; set; } = 7;
+
+    /// <summary>
+    /// Gets or sets the chance in percent that a dropped item has its skill, if it can have one.
+    /// </summary>
+    /// <remarks>Default value is 50.</remarks>
+    public int SkillDropChancePercent { get; set; } = 50;
+
+    /// <summary>
+    /// Gets or sets the difference between the level of a monster and the drop level of an item, from which on the monster doesn't drop the item randomly anymore.
+    /// It doesn't apply to items which are configured explicitly in a drop item group.
+    /// </summary>
+    /// <remarks>Default value is 12.</remarks>
+    public byte ItemDropLevelGap { get; set; } = 12;
+
+    /// <summary>
+    /// Gets or sets how long a hero state lasts until it falls back one step.
+    /// </summary>
+    /// <remarks>Default value is 1 hour.</remarks>
+    public TimeSpan HeroStateDuration { get; set; } = TimeSpan.FromHours(1);
+
+    /// <summary>
+    /// Gets or sets how long a player killer state lasts until it falls back one step.
+    /// Each player kill restarts it, and kills which can't escalate the state any further stack on top of it. It can be shortened by killing monsters.
+    /// </summary>
+    /// <remarks>Default value is 3 hours.</remarks>
+    public TimeSpan PlayerKillerStateDuration { get; set; } = TimeSpan.FromHours(3);
+
+    /// <summary>
+    /// Gets or sets the minimum number of members of a set party, in which every member belongs to a different character class line.
+    /// </summary>
+    /// <remarks>Default value is 3.</remarks>
+    public int MinimumSetPartySize { get; set; } = 3;
+
+    /// <summary>
+    /// Gets or sets the minimum character level to sell items in a personal store.
+    /// </summary>
+    /// <remarks>Default value is 6.</remarks>
+    public int PersonalStoreMinimumLevel { get; set; } = 6;
 
     /// <summary>
     /// Gets or sets the duel configuration.

@@ -90,6 +90,7 @@
       <BuildDependency Project="Persistence/Initialization/MUnique.OpenMU.Persistence.Initialization.csproj" />
     </Project>
     <Project Path="../tests/MUnique.OpenMU.PlugIns.Tests/MUnique.OpenMU.PlugIns.Tests.csproj" />
+    <Project Path="../tests/MUnique.OpenMU.Server.Tests/MUnique.OpenMU.Server.Tests.csproj" />
     <Project Path="../tests/MUnique.OpenMU.Tests/MUnique.OpenMU.Tests.csproj" />
     <Project Path="../tests/MUnique.OpenMU.Web.Tests/MUnique.OpenMU.Web.Tests.csproj" />
   </Folder>

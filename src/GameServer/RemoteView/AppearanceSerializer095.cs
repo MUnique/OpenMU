@@ -90,7 +90,8 @@ public class AppearanceSerializer095 : IAppearanceSerializer
         ItemAppearance?[] itemArray = new ItemAppearance[InventoryConstants.EquippableSlotsCount];
         for (byte i = 0; i < itemArray.Length; i++)
         {
-            itemArray[i] = appearanceData.EquippedItems.FirstOrDefault(item => item.ItemSlot == i && item.Definition?.Number < 16);
+            // The packet has five bits for the item number, and 31 stands for an empty armor slot.
+            itemArray[i] = appearanceData.EquippedItems.FirstOrDefault(item => item.ItemSlot == i && item.Definition?.Number < 31);
         }
 
         if (appearanceData.CharacterClass is not null)

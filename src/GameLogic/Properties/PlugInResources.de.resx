@@ -222,6 +222,12 @@
   <data name="GatekeeperNpcPlugin_Description" xml:space="preserve">
     <value>Verarbeitet Anfragen an den Torwächter-NPC</value>
   </data>
+  <data name="WerewolfQuarrelTalkPlugIn_Name" xml:space="preserve">
+    <value>Werewolf Quarrel</value>
+  </data>
+  <data name="WerewolfQuarrelTalkPlugIn_Description" xml:space="preserve">
+    <value>Verarbeitet das Gespräch mit dem NPC Werewolf Quarrel in Crywolf, der Spieler während ihrer Quest in die Balgass-Kaserne einlässt.</value>
+  </data>
   <data name="ResetCharacterNpcPlugin_Name" xml:space="preserve">
     <value>Reset-NPC</value>
   </data>
@@ -2043,6 +2049,12 @@
   <data name="LuckyCoinFeaturePlugIn_Description" xml:space="preserve">
     <value>Spieler können beim NPC Delgado Glücksmünzen registrieren oder 10, 20 oder 30 davon gegen einen Gegenstand tauschen. Die Belohnungen des Tauschs werden hier konfiguriert.</value>
   </data>
+  <data name="ItemRegistrationFeaturePlugIn_Name" xml:space="preserve">
+    <value>Gegenstandsregistrierung</value>
+  </data>
+  <data name="ItemRegistrationFeaturePlugIn_Description" xml:space="preserve">
+    <value>Spieler können Gegenstände bei Gegenstandsregistrierungs-NPCs wie dem Goldenen Bogenschützen registrieren. Die Registrierungsregeln und Belohnungen werden hier konfiguriert.</value>
+  </data>
   <data name="GladiatorsHonorConsumeHandlerPlugIn_Name" xml:space="preserve">
     <value>Verbrauch der Ehre des Gladiators</value>
   </data>
@@ -2321,5 +2333,272 @@
   </data>
   <data name="KalimaGateOnKundunKilledPlugInConfiguration_WarpDelay_Name" xml:space="preserve">
     <value>Verzögerung, bis das Tor teleportiert</value>
+  </data>
+  <data name="ChaosCastleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Chaos-Castle-Regeln</value>
+  </data>
+  <data name="ChaosCastleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Chaos Castle mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="DevilSquareContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Devil-Square-Regeln</value>
+  </data>
+  <data name="DevilSquareContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Devil Square mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="BloodCastleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Blutburg-Regeln</value>
+  </data>
+  <data name="BloodCastleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Blutburg mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="DoppelgangerContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Doppelgänger-Regeln</value>
+  </data>
+  <data name="DoppelgangerContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Doppelgänger mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="KanturuContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Kanturu-Regeln</value>
+  </data>
+  <data name="KanturuContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Kanturu mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="IllusionTempleContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Illusion-Temple-Regeln</value>
+  </data>
+  <data name="IllusionTempleContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Illusion Temple mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="ImperialGuardianContextFactoryPlugIn_Name" xml:space="preserve">
+    <value>Imperial-Guardian-Regeln</value>
+  </data>
+  <data name="ImperialGuardianContextFactoryPlugIn_Description" xml:space="preserve">
+    <value>Führt das Event Imperial Guardian mit seinen eigenen Regeln aus. Ist es deaktiviert und kein anderes Plugin ersetzt es, läuft das Event ohne diese Regeln.</value>
+  </data>
+  <data name="MaceMasteryStunConfiguration_StunDuration_Name" xml:space="preserve">
+    <value>Betäubungsdauer</value>
+  </data>
+  <data name="RequiemSkillConfiguration_StunDuration_Name" xml:space="preserve">
+    <value>Betäubungsdauer</value>
+  </data>
+  <data name="KalimaGateConfiguration_Levels_Name" xml:space="preserve">
+    <value>Stufen</value>
+  </data>
+  <data name="KalimaGateConfiguration_GateDuration_Name" xml:space="preserve">
+    <value>Dauer des Tores</value>
+  </data>
+  <data name="KalimaLevelConfiguration_MapNumber_Name" xml:space="preserve">
+    <value>Kartennummer</value>
+  </data>
+  <data name="KalimaLevelConfiguration_GateNpcNumber_Name" xml:space="preserve">
+    <value>Nummer des Tor-NPCs</value>
+  </data>
+  <data name="QuestMapEntranceConfiguration_Entrances_Name" xml:space="preserve">
+    <value>Eingänge</value>
+  </data>
+  <data name="QuestMapEntrance_NpcNumber_Name" xml:space="preserve">
+    <value>NPC-Nummer</value>
+  </data>
+  <data name="QuestMapEntrance_MapNumber_Name" xml:space="preserve">
+    <value>Kartennummer</value>
+  </data>
+  <data name="QuestMapEntrance_Price_Name" xml:space="preserve">
+    <value>Preis</value>
+  </data>
+  <data name="QuestMapEntrance_QuestGroup_Name" xml:space="preserve">
+    <value>Quest-Gruppe</value>
+  </data>
+  <data name="QuestMapEntrance_QuestNumbers_Name" xml:space="preserve">
+    <value>Quest-Nummern</value>
+  </data>
+  <data name="QuestMapEntrance_PartyRange_Name" xml:space="preserve">
+    <value>Reichweite für Gruppenmitglieder</value>
+  </data>
+  <data name="MarketPlaceConfiguration_MarketMapNumber_Name" xml:space="preserve">
+    <value>Kartennummer des Marktes</value>
+  </data>
+  <data name="MarketPlaceConfiguration_ReturnMapNumber_Name" xml:space="preserve">
+    <value>Kartennummer des Rückwegs</value>
+  </data>
+  <data name="KalimaGateFeaturePlugIn_Name" xml:space="preserve">
+    <value>Kalima-Tore</value>
+  </data>
+  <data name="KalimaGateFeaturePlugIn_Description" xml:space="preserve">
+    <value>Konfiguration der Karten von Kalima und der Tore dorthin, die durch verlorene Karten, Tickets und getötete Illusionen von Kundun geöffnet werden.</value>
+  </data>
+  <data name="QuestMapEntranceFeaturePlugIn_Name" xml:space="preserve">
+    <value>Eingänge zu Quest-Karten</value>
+  </data>
+  <data name="QuestMapEntranceFeaturePlugIn_Description" xml:space="preserve">
+    <value>Konfiguration der NPCs, die Spieler mit einer bestimmten Quest eine Karte betreten lassen, z.B. die Kaserne von Balgass.</value>
+  </data>
+  <data name="MarketPlaceFeaturePlugIn_Name" xml:space="preserve">
+    <value>Warp zum Marktplatz</value>
+  </data>
+  <data name="MarketPlaceFeaturePlugIn_Description" xml:space="preserve">
+    <value>Konfiguration des Warps zum Loren-Markt und zurück.</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDamages_Name" xml:space="preserve">
+    <value>Schaden pro Stufe</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDamages_Description" xml:space="preserve">
+    <value>Der zusätzliche Schaden jeder Stufe. Die Anzahl der Einträge ist die Anzahl der Stufen. Der Spielclient zeigt bis zu 12 Stufen an.</value>
+  </data>
+  <data name="NovaSkillConfiguration_StageDelay_Name" xml:space="preserve">
+    <value>Dauer einer Stufe</value>
+  </data>
+  <data name="NovaSkillConfiguration_HitDelay_Name" xml:space="preserve">
+    <value>Verzögerung der Treffer nach dem Auslösen</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterEnergyDivisor_Name" xml:space="preserve">
+    <value>Energie-Divisor (Monster)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterEnergyDivisor_Description" xml:space="preserve">
+    <value>Die gesamte Energie geteilt durch diesen Wert wird als Leben wiederhergestellt, wenn ein Monster getroffen wird.</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterLevelDivisor_Name" xml:space="preserve">
+    <value>Level-Divisor (Monster)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_MonsterLevelDivisor_Description" xml:space="preserve">
+    <value>Das Level des Monsters geteilt durch diesen Wert wird zusätzlich als Leben wiederhergestellt.</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerEnergyDivisor_Name" xml:space="preserve">
+    <value>Energie-Divisor (Spieler)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerEnergyDivisor_Description" xml:space="preserve">
+    <value>Die gesamte Energie geteilt durch diesen Wert wird als Leben wiederhergestellt, wenn ein Spieler getroffen wird.</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerDamageFactor_Name" xml:space="preserve">
+    <value>Schadensfaktor (Spieler)</value>
+  </data>
+  <data name="DrainLifeSkillConfiguration_PlayerDamageFactor_Description" xml:space="preserve">
+    <value>Der Schaden an einem Spieler multipliziert mit diesem Wert wird zusätzlich als Leben wiederhergestellt.</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_JumpRange_Name" xml:space="preserve">
+    <value>Reichweite zum nächsten Ziel</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_JumpDelay_Name" xml:space="preserve">
+    <value>Verzögerung bis zum Treffer des nächsten Ziels</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_SecondTargetDamagePercent_Name" xml:space="preserve">
+    <value>Schaden am zweiten Ziel (Prozent)</value>
+  </data>
+  <data name="ChainLightningSkillConfiguration_ThirdTargetDamagePercent_Name" xml:space="preserve">
+    <value>Schaden am dritten Ziel (Prozent)</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_Range_Name" xml:space="preserve">
+    <value>Reichweite zu zusätzlichen Zielen</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_MaximumAdditionalTargets_Name" xml:space="preserve">
+    <value>Maximale Anzahl zusätzlicher Ziele</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_GuaranteedAdditionalTargets_Name" xml:space="preserve">
+    <value>Anzahl zusätzlicher Ziele, die immer getroffen werden</value>
+  </data>
+  <data name="DragonRoarSkillConfiguration_AdditionalHitChancePercent_Name" xml:space="preserve">
+    <value>Trefferchance der übrigen zusätzlichen Ziele (Prozent)</value>
+  </data>
+  <data name="ElectricSpikeSkillConfiguration_HealthCostPercent_Name" xml:space="preserve">
+    <value>Lebenskosten der Gruppenmitglieder in der Nähe (Prozent)</value>
+  </data>
+  <data name="ElectricSpikeSkillConfiguration_ManaCostPercent_Name" xml:space="preserve">
+    <value>Manakosten der Gruppenmitglieder in der Nähe (Prozent)</value>
+  </data>
+  <data name="ElectricSpikeSkillPlugIn_Name" xml:space="preserve">
+    <value>Fähigkeit Electric Spike</value>
+  </data>
+  <data name="ElectricSpikeSkillPlugIn_Description" xml:space="preserve">
+    <value>Verarbeitet die Fähigkeit Electric Spike der Klasse Lord. Wenn sie trifft, verlieren die Gruppenmitglieder in der Nähe etwas Leben und Mana.</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_PhysicalWeaponDefenseFactor_Name" xml:space="preserve">
+    <value>Physische Waffe: Faktor der Verteidigung des Ziels</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_PhysicalWeaponDamageFactor_Name" xml:space="preserve">
+    <value>Physische Waffe: Faktor ihres Schadens</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_RangedWeaponHitsFactor_Name" xml:space="preserve">
+    <value>Bögen und Armbrüste: Faktor der Treffer pro Haltbarkeit</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponDefenseFactor_Name" xml:space="preserve">
+    <value>Magische Waffe: Faktor der Verteidigung des Ziels</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponDamageFactor_Name" xml:space="preserve">
+    <value>Magische Waffe: Faktor ihres Schadens</value>
+  </data>
+  <data name="WeaponDurabilityConfiguration_MagicWeaponHitsFactor_Name" xml:space="preserve">
+    <value>Magische Waffe: Faktor der Treffer pro Haltbarkeit</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ShieldDefenseFactor_Name" xml:space="preserve">
+    <value>Schild: Faktor seiner Verteidigung</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ArmorDefenseFactor_Name" xml:space="preserve">
+    <value>Rüstung: Faktor ihrer Verteidigung</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ArmorDefenseFactorsOfClasses_Name" xml:space="preserve">
+    <value>Rüstung: Faktoren bestimmter Charakterklassen</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_FenrirDurabilityLossPercent_Name" xml:space="preserve">
+    <value>Haltbarkeitsverlust bei Treffern der Fenrir-Fähigkeit (Prozent)</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ClassFactor_CharacterClassNumber_Name" xml:space="preserve">
+    <value>Nummer der Charakterklasse</value>
+  </data>
+  <data name="DefensiveItemDurabilityConfiguration_ClassFactor_Factor_Name" xml:space="preserve">
+    <value>Faktor</value>
+  </data>
+  <data name="PetDurabilityConfiguration_Pets_Name" xml:space="preserve">
+    <value>Verschleiß der Begleiter</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ItemGroup_Name" xml:space="preserve">
+    <value>Itemgruppe</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ItemNumber_Name" xml:space="preserve">
+    <value>Itemnummer</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_DamageFactor_Name" xml:space="preserve">
+    <value>Faktor des Schadens</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_BaseWear_Name" xml:space="preserve">
+    <value>Vom Schaden unabhängiger Verschleiß</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_Divisor_Name" xml:space="preserve">
+    <value>Divisor</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_ArcherDivisor_Name" xml:space="preserve">
+    <value>Divisor für Bogenschützen</value>
+  </data>
+  <data name="PetDurabilityConfiguration_PetWear_IgnoresDurationIncrease_Name" xml:space="preserve">
+    <value>Ignoriert die Erhöhung der Haltbarkeit von Begleitern</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_MinimumLevel_Name" xml:space="preserve">
+    <value>Mindestlevel des Charakters</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_AddedPoints_Name" xml:space="preserve">
+    <value>Hinzugefügte Punkte</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_RemovedPoints_Name" xml:space="preserve">
+    <value>Entfernte Punkte</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_AlwaysSuccessfulPoints_Name" xml:space="preserve">
+    <value>Verbrauchte Punkte, bis zu denen eine Frucht immer gelingt</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRates_Name" xml:space="preserve">
+    <value>Erfolgsraten</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_MinimumSuccessPercent_Name" xml:space="preserve">
+    <value>Erfolgsrate oberhalb aller Grenzen (Prozent)</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_PointsChance_Points_Name" xml:space="preserve">
+    <value>Punkte</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_PointsChance_Weight_Name" xml:space="preserve">
+    <value>Gewichtung</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRate_UsedPointsBelowPercent_Name" xml:space="preserve">
+    <value>Verbrauchte Punkte unter (Prozent des Maximums)</value>
+  </data>
+  <data name="FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name" xml:space="preserve">
+    <value>Erfolgsrate (Prozent)</value>
   </data>
 </root>

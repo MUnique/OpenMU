@@ -14,15 +14,6 @@ using MUnique.OpenMU.GameLogic.Views.Inventory;
 public class BuyNpcItemAction
 {
     private readonly CastleSiegeTaxProvider _castleSiegeTaxProvider = new();
-    private readonly ItemPriceCalculator _priceCalculator;
-
-    /// <summary>
-    /// Initializes a new instance of the <see cref="BuyNpcItemAction"/> class.
-    /// </summary>
-    public BuyNpcItemAction()
-    {
-        this._priceCalculator = new ItemPriceCalculator();
-    }
 
     /// <summary>
     /// Buys the item of the specified slot from the <see cref="Player.OpenedNpc"/> merchant store.
@@ -66,7 +57,7 @@ public class BuyNpcItemAction
         }
 
         var itemTemplate = purchase.ReplacementItem ?? storeItem;
-        var price = purchase.Price ?? this._priceCalculator.CalculateFinalBuyingPrice(storeItem);
+        var price = purchase.Price ?? new ItemPriceCalculator(player.GameContext.Configuration).CalculateFinalBuyingPrice(storeItem);
 
         // Inventory Update:
         if (purchase.ReplacementItem is null && storeItem.IsStackable() && player.Inventory!.Items.FirstOrDefault(item => storeItem.CanCompletelyStackOn(item)) is { } targetItem)

@@ -108,7 +108,7 @@ public sealed class ImperialGuardianMonsterIntelligence : BasicMonsterIntelligen
                 && hitTarget is Player { IsAlive: true } player
                 && Rand.NextInt(0, 100) < skill.StunChance)
             {
-                await player.ApplyStunEffectAsync(skill.StunDuration).ConfigureAwait(false);
+                await player.ApplyStunEffectAsync(player.GameContext.Configuration, skill.StunDuration).ConfigureAwait(false);
             }
         }
     }

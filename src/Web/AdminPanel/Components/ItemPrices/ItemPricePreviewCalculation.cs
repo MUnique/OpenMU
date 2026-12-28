@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.Web.AdminPanel.Components.ItemPrices;
 
 using MUnique.OpenMU.DataModel;
+using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic;
 
@@ -18,8 +19,6 @@ public static class ItemPricePreviewCalculation
     /// but the durability of such an item isn't defined.
     /// </summary>
     private const byte HighestSupportedLevel = 15;
-
-    private static readonly ItemPriceCalculator Calculator = new();
 
     /// <summary>
     /// Determines whether the durability of the item is a quantity, e.g. the number of potions or arrows.
@@ -43,22 +42,24 @@ public static class ItemPricePreviewCalculation
     /// </summary>
     /// <param name="item">The item definition.</param>
     /// <param name="quantity">The quantity, if the item has one. See <see cref="HasQuantity"/>.</param>
+    /// <param name="gameConfiguration">The game configuration.</param>
     /// <returns>The prices per level.</returns>
-    public static IReadOnlyList<ItemPricePreviewRow> Calculate(ItemDefinition item, byte quantity)
+    public static IReadOnlyList<ItemPricePreviewRow> Calculate(ItemDefinition item, byte quantity, GameConfiguration gameConfiguration)
     {
+        var calculator = new ItemPriceCalculator(gameConfiguration);
         return Enumerable.Range(0, Math.Min(item.MaximumItemLevel, HighestSupportedLevel) + 1)
-            .Select(level => CalculateRow(item, (byte)level, quantity))
+            .Select(level => CalculateRow(calculator, item, (byte)level, quantity))
             .ToList();
     }
 
-    private static ItemPricePreviewRow CalculateRow(ItemDefinition definition, byte level, byte quantity)
+    private static ItemPricePreviewRow CalculateRow(ItemPriceCalculator calculator, ItemDefinition definition, byte level, byte quantity)
     {
         var source = GetSource(definition.PriceDefinition, level);
         var item = new TemporaryItem { Definition = definition, Level = level };
         item.Durability = HasQuantity(definition) ? quantity : item.GetMaximumDurabilityOfOnePiece();
         try
         {
-            return new(level, source, Calculator.CalculateFinalBuyingPrice(item), Calculator.CalculateSellingPrice(item, item.Durability()));
+            return new(level, source, calculator.CalculateFinalBuyingPrice(item), calculator.CalculateSellingPrice(item, item.Durability()));
         }
         catch (InvalidOperationException)
         {

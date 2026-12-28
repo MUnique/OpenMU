@@ -80,6 +80,28 @@ or filters without changing code, build once with
 `dotnet build src/MUnique.OpenMU.slnx` and add `--no-build` to the later runs,
 keeping the same `-c` configuration.
 
+Some tests need a PostgreSQL server, e.g. the ones of the database migrations.
+They are skipped, unless the environment variable `OPENMU_TEST_POSTGRES` contains
+the connection string of a server, with a user which may create databases and
+roles. Use a disposable server for them, not the one with your game data:
+
+```bash
+docker run --rm -d --name openmu-tests -e POSTGRES_PASSWORD=admin -p 5433:5432 postgres:18
+export OPENMU_TEST_POSTGRES="Host=localhost;Port=5433;Username=postgres;Password=admin;Database=postgres"
+dotnet test tests/MUnique.OpenMU.Persistence.Initialization.Tests
+```
+
+The CI runs them with every push.
+
+`MUnique.OpenMU.Server.Tests` starts the whole server like `-demo` does, on free
+ports of the local machine, and plays with scripted clients over the network:
+they log in, create characters, walk, chat and trade. It needs no game client.
+The same tests run a second time with a PostgreSQL database, if there is a test
+server (see above). Basic flows run with the clients of version 0.75, 0.95d and
+0.97k, too. Use it for things which only show up when all parts work together.
+If a test fails, the log of the server is in the `logs` folder next to the test
+assembly.
+
 See also
 [Packet structure tests](https://github.com/MUnique/OpenMU/blob/master/docs/PacketStructureTests.md).
 
