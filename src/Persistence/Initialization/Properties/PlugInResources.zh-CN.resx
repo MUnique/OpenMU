@@ -606,4 +606,10 @@
   <data name="AddRaklionMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
     <value>此更新让冰霜之城的怪物以 30 % 的几率使用特殊技能代替普通攻击。技能伤害与普通攻击相同。已有技能的怪物保持不变。</value>
   </data>
+  <data name="AddAidaMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加幽暗森林怪物的特殊技能</value>
+  </data>
+  <data name="AddAidaMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新让幽暗森林的 Hell Maine、Bloody Golem 和 Bloody Witch Queen 使用特殊技能代替普通攻击，每个技能的几率为 30 %。技能伤害与普通攻击相同。已有技能的怪物保持不变。</value>
+  </data>
 </root>

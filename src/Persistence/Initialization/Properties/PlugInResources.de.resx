@@ -1127,4 +1127,10 @@
   <data name="AddRaklionMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
     <value>Mit diesem Update setzen die Monster von Raklion, z. B. Ice Walker und Dark Giant, mit einer Chance von 30 % ihre besonderen Fähigkeiten anstelle eines normalen Angriffs ein. Die Fähigkeiten treffen mit dem Schaden eines normalen Angriffs. Monster, die bereits Fähigkeiten haben, bleiben unverändert.</value>
   </data>
+  <data name="AddAidaMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Besondere Fähigkeiten der Aida-Monster hinzufügen</value>
+  </data>
+  <data name="AddAidaMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>Mit diesem Update setzen Hell Maine, Bloody Golem und Bloody Witch Queen in Aida ihre besonderen Fähigkeiten anstelle eines normalen Angriffs ein, jede Fähigkeit mit einer Chance von 30 %. Die Fähigkeiten treffen mit dem Schaden eines normalen Angriffs. Monster, die bereits Fähigkeiten haben, bleiben unverändert.</value>
+  </data>
 </root>

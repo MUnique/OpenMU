@@ -635,5 +635,7 @@ internal class Aida : BaseMapInitializer
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
             monster.SetGuid(monster.Number);
         }
+
+        AidaMonsterSkills.Apply(this.Context, this.GameConfiguration);
     }
 }

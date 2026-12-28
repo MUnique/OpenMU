@@ -1,4 +1,4 @@
-// <copyright file="RaklionMonsterSkillsTest.cs" company="MUnique">
+// <copyright file="MonsterSkillsUpdateTest.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -10,13 +10,13 @@ using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.Persistence.InMemory;
 
 /// <summary>
-/// Tests that the monsters of Raklion have their special skills in new databases, and that the
-/// <see cref="AddRaklionMonsterSkillsUpdatePlugIn"/> brings existing databases to the same state.
+/// Tests that the monsters have their special skills in new databases, and that the
+/// updates bring existing databases to the same state.
 /// </summary>
 [TestFixture]
-internal class RaklionMonsterSkillsTest
+internal class MonsterSkillsUpdateTest
 {
-    private const string Expected = "454:29/30 455:30/30 456:31/30 457:32/30 562:75/30 563:76/30 564:32/30 565:77/30";
+    private const string Expected = "309:2/30 309:3/30 454:29/30 455:30/30 456:31/30 457:32/30 551:68/30 552:69/30 562:75/30 563:76/30 564:32/30 565:77/30";
 
     /// <summary>
     /// Tests a new database, the update of a database without the skills, and that applying
@@ -37,14 +37,22 @@ internal class RaklionMonsterSkillsTest
             monster.Skills.Clear();
         }
 
-        var update = new AddRaklionMonsterSkillsUpdatePlugIn();
-        await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
+        await ApplyUpdatesAsync(context, configuration).ConfigureAwait(false);
         Assert.That(Describe(configuration), Is.EqualTo(Expected), "updated database");
         Assert.That(GetIds(configuration), Is.EqualTo(newIds), "The ids should be the same as in a new database.");
 
         configuration.Monsters.First(m => m.Number == 454).Skills.Single().ChancePercent = 5;
-        await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
+        await ApplyUpdatesAsync(context, configuration).ConfigureAwait(false);
         Assert.That(Describe(configuration), Is.EqualTo(Expected.Replace("454:29/30", "454:29/5", StringComparison.Ordinal)), "second update");
+    }
+
+    private static async ValueTask ApplyUpdatesAsync(IContext context, GameConfiguration configuration)
+    {
+        UpdatePlugInBase[] updates = [new AddRaklionMonsterSkillsUpdatePlugIn(), new AddAidaMonsterSkillsUpdatePlugIn()];
+        foreach (var update in updates)
+        {
+            await update.ApplyUpdateAsync(context, configuration).ConfigureAwait(false);
+        }
     }
 
     private static string Describe(GameConfiguration configuration) => string.Join(
