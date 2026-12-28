@@ -12,6 +12,7 @@ using MUnique.OpenMU.GameLogic.CastleSiege;
 using MUnique.OpenMU.GameLogic.PlayerActions.Skills;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.Views.World;
+using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Pathfinding;
 using MUnique.OpenMU.PlugIns;
 using AttributeRequirement = MUnique.OpenMU.Persistence.BasicModel.AttributeRequirement;
@@ -19,7 +20,8 @@ using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 using Skill = MUnique.OpenMU.Persistence.BasicModel.Skill;
 
 /// <summary>
-/// Tests that the skills of the Castle Siege can only be used on the siege map during the battle.
+/// Tests that the skills of the Castle Siege can only be used on the siege map during the battle,
+/// and some of them only with a certain position in a participating guild.
 /// </summary>
 [TestFixture]
 public class CastleSiegeSkillRequirementTests
@@ -27,6 +29,8 @@ public class CastleSiegeSkillRequirementTests
     private const short CrescentMoonSlash = 44;
     private const short Stun = 67;
     private const short Impale = 47;
+    private const uint SiegeGuildId = 1;
+    private const uint OtherGuildId = 2;
     private const int ManaCost = 20;
     private const int InitialMana = 100;
 
@@ -134,6 +138,89 @@ public class CastleSiegeSkillRequirementTests
 
         Assert.That(player.Attributes![Stats.IsSiegeOccupant], Is.EqualTo(1));
     }
+
+    /// <summary>
+    /// Tests that the attributes of the guild positions follow the guild status of the player.
+    /// </summary>
+    [Test]
+    public async ValueTask AttributesFollowGuildPositionAsync()
+    {
+        var player = await CreatePlayerAsync(CreateGameContext(), CrescentMoonSlash, SkillType.DirectHit).ConfigureAwait(false);
+        Assert.That(DescribePosition(player), Is.EqualTo("0 0 0"));
+
+        player.GuildStatus = new GuildMemberStatus(SiegeGuildId, GuildPosition.GuildMaster);
+        Assert.That(DescribePosition(player), Is.EqualTo("1 1 0"));
+
+        player.GuildStatus = new GuildMemberStatus(SiegeGuildId, GuildPosition.AssistantMaster);
+        Assert.That(DescribePosition(player), Is.EqualTo("0 1 0"));
+
+        player.GuildStatus = new GuildMemberStatus(SiegeGuildId, GuildPosition.BattleMaster);
+        Assert.That(DescribePosition(player), Is.EqualTo("0 0 1"));
+
+        player.GuildStatus = new GuildMemberStatus(SiegeGuildId, GuildPosition.NormalMember);
+        Assert.That(DescribePosition(player), Is.EqualTo("0 0 0"));
+
+        player.GuildStatus = new GuildMemberStatus(SiegeGuildId, GuildPosition.GuildMaster);
+        player.GuildStatus = null;
+        Assert.That(DescribePosition(player), Is.EqualTo("0 0 0"));
+    }
+
+    /// <summary>
+    /// Tests that only players of a guild which takes part in the siege are participants, as long as they are on the siege map.
+    /// </summary>
+    /// <param name="guildId">The id of the guild of the player.</param>
+    /// <param name="expected">The expected value of the attribute.</param>
+    [TestCase(SiegeGuildId, 1)]
+    [TestCase(OtherGuildId, 0)]
+    public async ValueTask ParticipantAttributeAsync(uint guildId, int expected)
+    {
+        var (player, context, map) = await CreatePlayerAsync(CastleSiegeState.Start, true, CrescentMoonSlash, SkillType.DirectHit).ConfigureAwait(false);
+        AddSiegeGuild(context);
+        player.GuildStatus = new GuildMemberStatus(guildId, GuildPosition.NormalMember);
+
+        await context.SynchronizePlayerJoinSideAsync(player).ConfigureAwait(false);
+        Assert.That(player.Attributes![Stats.IsSiegeParticipant], Is.EqualTo(expected));
+
+        await map.RemoveAsync(player).ConfigureAwait(false);
+        Assert.That(player.Attributes[Stats.IsSiegeParticipant], Is.EqualTo(0));
+    }
+
+    /// <summary>
+    /// Tests that a skill which is reserved for battle masters is refused when a normal member sends it during the battle.
+    /// </summary>
+    /// <param name="guildId">The id of the guild of the player.</param>
+    /// <param name="position">The position of the player in the guild.</param>
+    /// <param name="isAllowed">If set to <c>true</c>, the skill should be performed.</param>
+    [TestCase(SiegeGuildId, GuildPosition.NormalMember, false)]
+    [TestCase(SiegeGuildId, GuildPosition.GuildMaster, false)]
+    [TestCase(SiegeGuildId, GuildPosition.BattleMaster, true)]
+    [TestCase(OtherGuildId, GuildPosition.BattleMaster, false)]
+    public async ValueTask SkillOfBattleMasterAsync(uint guildId, GuildPosition position, bool isAllowed)
+    {
+        var (player, context, _) = await CreatePlayerAsync(CastleSiegeState.Start, true, Stun, SkillType.AreaSkillAutomaticHits).ConfigureAwait(false);
+        var requirements = player.SkillList!.GetSkill((ushort)Stun)!.Skill!.Requirements;
+        requirements.Add(new AttributeRequirement { Attribute = Stats.IsSiegeParticipant, MinimumValue = 1 });
+        requirements.Add(new AttributeRequirement { Attribute = Stats.IsGuildBattleMaster, MinimumValue = 1 });
+        AddSiegeGuild(context);
+        player.GuildStatus = new GuildMemberStatus(guildId, position);
+        await context.SynchronizePlayerJoinSideAsync(player).ConfigureAwait(false);
+
+        await new AreaSkillAttackAction().AttackAsync(player, 0, (ushort)Stun, player.Position, 0).ConfigureAwait(false);
+
+        AssertIsPerformed(player, isAllowed);
+    }
+
+    private static void AddSiegeGuild(CastleSiegeContext context) => context.AddSelectedGuild(new CastleSiegeGuildParticipant
+    {
+        GuildId = SiegeGuildId,
+        PersistentGuildId = Guid.NewGuid(),
+        GuildName = "Attackers",
+        Side = CastleSiegeJoinSide.Attack1,
+        IsAllianceMaster = true,
+    });
+
+    private static string DescribePosition(Player player)
+        => $"{player.Attributes![Stats.IsGuildMaster]} {player.Attributes[Stats.IsGuildCommander]} {player.Attributes[Stats.IsGuildBattleMaster]}";
 
     private static void AssertIsPerformed(Player player, bool isPerformed)
     {

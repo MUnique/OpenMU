@@ -1682,6 +1682,26 @@ public class Stats
     public static AttributeDefinition IsSiegeOccupant { get; } = new(new Guid("4D8B0503-36FB-48BF-A060-A6905538996A"), "Is siege occupant", "This value is > 0, while the player is on the castle siege map and the battle is running.");
 
     /// <summary>
+    /// Gets the <see cref="IsSiegeParticipant"/> attribute which defines if the player is on the castle siege map and belongs to a side of the siege.
+    /// </summary>
+    public static AttributeDefinition IsSiegeParticipant { get; } = new(new Guid("6FF34D12-C637-47B0-88AB-78F1C0543E04"), "Is siege participant", "This value is > 0, while the player is on the castle siege map and belongs to a side of the siege.");
+
+    /// <summary>
+    /// Gets the <see cref="IsGuildMaster"/> attribute which defines if the player is the master of a guild.
+    /// </summary>
+    public static AttributeDefinition IsGuildMaster { get; } = new(new Guid("89F1365A-CD13-4CAE-9699-B0C8C1B0FDC6"), "Is guild master", "This value is > 0, while the player is the master of a guild.");
+
+    /// <summary>
+    /// Gets the <see cref="IsGuildCommander"/> attribute which defines if the player is the master or the assistant master of a guild.
+    /// </summary>
+    public static AttributeDefinition IsGuildCommander { get; } = new(new Guid("292C3D24-A31A-4EA2-AEFE-350B4070E246"), "Is guild commander", "This value is > 0, while the player is the master or the assistant master of a guild.");
+
+    /// <summary>
+    /// Gets the <see cref="IsGuildBattleMaster"/> attribute which defines if the player is a battle master of a guild.
+    /// </summary>
+    public static AttributeDefinition IsGuildBattleMaster { get; } = new(new Guid("570B5D1F-E0C3-4AE7-9D67-3D04E70C0BE6"), "Is guild battle master", "This value is > 0, while the player is a battle master of a guild.");
+
+    /// <summary>
     /// Gets the <see cref="NearbyPartyMemberCount"/> attribute which defines how many party members are nearby.
     /// </summary>
     public static AttributeDefinition NearbyPartyMemberCount { get; } = new(new Guid("585CB9C8-FA23-4995-ABA9-3327321A6F44"), "Nearby party member count", "Defines how many party members are currently nearby.");

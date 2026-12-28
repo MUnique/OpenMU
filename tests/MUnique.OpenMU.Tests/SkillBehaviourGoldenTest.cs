@@ -71,9 +71,10 @@ internal class SkillBehaviourGoldenTest
         configuration.RecoveryInterval = int.MaxValue;
 
         // The test casts the skills of the castle siege as well, but not during a siege.
+        var siegeAttributes = new[] { Stats.IsSiegeOccupant, Stats.IsSiegeParticipant, Stats.IsGuildMaster, Stats.IsGuildCommander, Stats.IsGuildBattleMaster };
         foreach (var skill in configuration.Skills)
         {
-            foreach (var requirement in skill.Requirements.Where(r => r.Attribute == Stats.IsSiegeOccupant).ToList())
+            foreach (var requirement in skill.Requirements.Where(r => siegeAttributes.Any(a => a == r.Attribute)).ToList())
             {
                 skill.Requirements.Remove(requirement);
             }

@@ -984,9 +984,7 @@ public sealed class CombatHandler
             return;
         }
 
-        // Area skills are applied directly, so the requirements have to be checked here.
         var ids = this.GetConfiguredComboSkillIds();
-        ids.RemoveAll(id => this._player.SkillList?.GetSkill((ushort)id)?.Skill is { } comboSkill && !this._player.CompliesRequirements(comboSkill));
         if (ids.Count < MinComboSkillCount)
         {
             await this.ExecuteAttackAsync(this._currentTarget).ConfigureAwait(false);
@@ -1045,6 +1043,10 @@ public sealed class CombatHandler
         }
     }
 
+    /// <summary>
+    /// Gets the configured skills of the combo, without those whose requirements aren't fulfilled.
+    /// Area skills are applied directly, so nothing else would check their requirements.
+    /// </summary>
     private List<int> GetConfiguredComboSkillIds()
     {
         var ids = new List<int>();
@@ -1066,8 +1068,13 @@ public sealed class CombatHandler
             }
         }
 
+        ids.RemoveAll(id => !this.CompliesSkillRequirements(id));
         return ids;
     }
+
+    private bool CompliesSkillRequirements(int skillId)
+        => this._player.SkillList?.GetSkill((ushort)skillId)?.Skill is not { } skill
+           || this._player.CompliesRequirements(skill);
 
     private byte GetEffectiveAttackRange()
     {
@@ -1078,7 +1085,7 @@ public sealed class CombatHandler
 
         var skillIds = this._config.UseCombo
             ? this.GetConfiguredComboSkillIds()
-            : (this._config.BasicSkillId > 0 ? [this._config.BasicSkillId] : []);
+            : (this._config.BasicSkillId > 0 && this.CompliesSkillRequirements(this._config.BasicSkillId) ? [this._config.BasicSkillId] : []);
 
         if (skillIds.Count > 0)
         {

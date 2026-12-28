@@ -59,13 +59,28 @@ Anywhere else, the server ignores them, and they cost no mana or ability. The
 game client doesn't check that, so it may still show the animation to the player
 who used the skill.
 
-These skills have the requirement *Is siege occupant* with the value 1 in the
-[skill configuration](../admin-panel/game-configuration.md#skills). The event
-gives this attribute to all players on the Castle Siege map while the battle is
-running. Remove the requirement from a skill to allow it everywhere, or add it
-to another skill to limit that one to the battle.
+Some of them also need a position in a guild which takes part in the siege:
 
-![Requirement of a Castle Siege skill](/img/server-features/castle-siege-skills.png)
+| Skill | Position |
+|---|---|
+| Stun, Cancel Stun, Swell Mana | Battle master |
+| Invisibility, Cancel Invisibility | Guild master or assistant master |
+| Abolish Magic | Guild master |
+
+These rules are requirements in the
+[skill configuration](../admin-panel/game-configuration.md#skills), which use
+the following attributes. Remove a requirement from a skill to lift the
+restriction, or add one to another skill to restrict it as well.
+
+| Attribute | Value 1 for |
+|---|---|
+| *Is siege occupant* | all players on the Castle Siege map during the battle |
+| *Is siege participant* | players of a siege side on the Castle Siege map |
+| *Is guild master* | guild masters |
+| *Is guild commander* | guild masters and assistant masters |
+| *Is guild battle master* | battle masters |
+
+![Requirements of the skill Stun](/img/server-features/castle-siege-skills.png)
 
 ## Restarting after a missed cycle end
 

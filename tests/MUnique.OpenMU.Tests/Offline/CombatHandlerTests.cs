@@ -230,6 +230,48 @@ public class CombatHandlerTests
         Assert.That(monster.Attributes[Stats.CurrentHealth], fallbackBasicAttack ? Is.LessThan(initialHealth) : Is.EqualTo(initialHealth));
     }
 
+    /// <summary>
+    /// Tests that the range of a skill whose requirements aren't fulfilled isn't used for the basic attack which replaces it.
+    /// </summary>
+    /// <param name="useCombo">If set to <c>true</c>, the skills are configured as combo.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async ValueTask PerformAttackAsync_IgnoresRangeOfSkillWithUnfulfilledRequirementAsync(bool useCombo)
+    {
+        // Arrange
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        player.Position = this._origin;
+        var monster = await this.CreateMonsterAsync(new Point((byte)(this._origin.X + 5), this._origin.Y)).ConfigureAwait(false);
+        await player.CurrentMap!.AddAsync(monster).ConfigureAwait(false);
+        var initialHealth = monster.Attributes[Stats.CurrentHealth];
+        short[] skillNumbers = [45, 73, 74];
+        foreach (var number in skillNumbers)
+        {
+            var skill = new TestSkill { Number = number, Range = 6 };
+            skill.Requirements.Add(new AttributeRequirement { Attribute = Stats.IsSiegeOccupant, MinimumValue = 1 });
+            await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
+        }
+
+        var config = new MuHelperSettings
+        {
+            HuntingRange = 10,
+            BasicSkillId = skillNumbers[0],
+            ActivationSkill1Id = skillNumbers[1],
+            ActivationSkill2Id = skillNumbers[2],
+            UseCombo = useCombo,
+            FallbackBasicAttack = true,
+        };
+        player.HuntingOrigin = this._origin;
+        var handler = new CombatHandler(player, config, new MovementHandler(player, config));
+
+        // Act
+        await handler.PerformAttackAsync().ConfigureAwait(false);
+
+        // Assert
+        Assert.That(player.IsWalking, Is.True);
+        Assert.That(monster.Attributes[Stats.CurrentHealth], Is.EqualTo(initialHealth));
+    }
+
     private async ValueTask<OfflinePlayer> CreateOfflinePlayerAsync()
     {
         return await PlayerTestHelper.CreateOfflineLevelingPlayerAsync(this._gameContext).ConfigureAwait(false);

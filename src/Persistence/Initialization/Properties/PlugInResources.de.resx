@@ -1149,6 +1149,6 @@
     <value>Burgbelagerungs-Fähigkeiten auf die Schlacht beschränken</value>
   </data>
   <data name="AddCastleSiegeSkillRequirementsUpdatePlugIn_Description" xml:space="preserve">
-    <value>Mit diesem Update erfordern die Fähigkeiten der Burgbelagerung, z. B. Crescent Moon Slash, Stun und Invisibility, das neue Attribut "Is siege occupant". Spieler haben es nur auf der Karte der Burgbelagerung, solange die Schlacht läuft. Um eine dieser Fähigkeiten überall zu erlauben, entferne die Voraussetzung von der Fähigkeit.</value>
+    <value>Mit diesem Update lassen sich die Fähigkeiten der Burgbelagerung, z. B. Crescent Moon Slash, Stun und Invisibility, nur auf der Karte der Burgbelagerung einsetzen, solange die Schlacht läuft. Einige erfordern außerdem eine Position in einer Gilde, die an der Belagerung teilnimmt: Stun, Cancel Stun und Swell Mana für Kampfmeister, Invisibility und Cancel Invisibility für Gildenmeister und ihre Stellvertreter, Abolish Magic für Gildenmeister. Um eine dieser Fähigkeiten überall zu erlauben, entferne die Voraussetzungen von der Fähigkeit.</value>
   </data>
 </root>

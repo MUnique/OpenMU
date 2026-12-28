@@ -27,7 +27,7 @@ public class CastleSiegeContext : IEventStateProvider
     private readonly IGameContext _gameContext;
     private readonly TimeProvider _timeProvider;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Player, CastleSiegeJoinSide> _notifiedPlayerJoinSides = new();
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<Player, IAttributeSystem?> _siegeMapPlayers = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Player, CastleSiegePlayerAttributes> _siegeMapPlayers = new();
     private readonly Lock _siegeMapPlayersLock = new();
 
     /// <summary>
@@ -681,7 +681,7 @@ public class CastleSiegeContext : IEventStateProvider
         {
             if (this._siegeMapPlayers.TryRemove(player, out var attributes))
             {
-                attributes?.RemoveElement(this._siegeOccupantElement, Stats.IsSiegeOccupant);
+                attributes.Remove();
             }
         }
     }
@@ -816,6 +816,11 @@ public class CastleSiegeContext : IEventStateProvider
         var notificationRequired = !this._notifiedPlayerJoinSides.TryGetValue(player, out var notifiedSide)
                                    || notifiedSide != side;
         this.PlayerJoinSides[character.Id] = side;
+        if (this._siegeMapPlayers.TryGetValue(player, out var attributes))
+        {
+            attributes.IsParticipant = side != CastleSiegeJoinSide.None;
+        }
+
         await SetJoinSideMagicEffectAsync(player, side).ConfigureAwait(false);
         if (!notificationRequired)
         {
@@ -1041,22 +1046,19 @@ public class CastleSiegeContext : IEventStateProvider
 
     private void AddSiegeMapPlayer(Player player)
     {
-        // The attribute system is remembered, because the player gets a new one with the next character.
-        var attributes = player.Attributes;
         lock (this._siegeMapPlayersLock)
         {
             if (this._siegeMapPlayers.TryGetValue(player, out var previousAttributes))
             {
-                if (ReferenceEquals(previousAttributes, attributes))
+                if (previousAttributes.BelongsTo(player.Attributes))
                 {
                     return;
                 }
 
-                previousAttributes?.RemoveElement(this._siegeOccupantElement, Stats.IsSiegeOccupant);
+                previousAttributes.Remove();
             }
 
-            this._siegeMapPlayers[player] = attributes;
-            attributes?.AddElement(this._siegeOccupantElement, Stats.IsSiegeOccupant);
+            this._siegeMapPlayers[player] = new CastleSiegePlayerAttributes(player.Attributes, this._siegeOccupantElement);
         }
     }
 
