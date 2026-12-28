@@ -1,0 +1,14 @@
+is_global = true
+
+# The following Blazor analyzers are new in .NET 11 and report a lot of existing code. They're only suggestions
+# until that code is reviewed. These settings are not in the .editorconfig, because it doesn't apply to the code
+# in the razor files.
+
+# BL0012: StateHasChanged is unnecessary and can be removed
+dotnet_diagnostic.BL0012.severity = suggestion
+
+# BL0013: GetAuthenticationStateAsync is called without subscribing to AuthenticationStateChanged
+dotnet_diagnostic.BL0013.severity = suggestion
+
+# BL0016: JS interop call is not guarded with a try/catch block
+dotnet_diagnostic.BL0016.severity = suggestion

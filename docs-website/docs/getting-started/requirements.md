@@ -45,7 +45,7 @@ You also need a way to start the client so that it connects to your server. Our
 launcher does that for you:
 
 * [MUnique.OpenMU.ClientLauncher v0.9.6.zip](https://github.com/MUnique/OpenMU/releases/download/v0.9.0/MUnique.OpenMU.ClientLauncher_0.9.6.zip)
-* It requires the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+* It requires the [.NET 11 runtime](https://dotnet.microsoft.com/download/dotnet/11.0)
   or higher.
 
 :::tip[Local testing]

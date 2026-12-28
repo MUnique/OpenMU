@@ -97,7 +97,7 @@ public class CompiledModelTests
 
     private static IReadOnlyList<string> DescribeStructure(IModel model)
     {
-        static string Names(IEnumerable<IReadOnlyProperty> properties) => string.Join(", ", properties.Select(p => p.Name));
+        static string Names(IEnumerable<IReadOnlyPropertyBase> properties) => string.Join(", ", properties.Select(p => p.Name));
 
         return model.GetEntityTypes()
             .SelectMany(entityType => new[] { $"{entityType.Name} : {entityType.BaseType?.Name}" }
