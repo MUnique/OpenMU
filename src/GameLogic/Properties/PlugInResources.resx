@@ -945,6 +945,12 @@
   <data name="PlayerLosesMoneyAfterDeathPlugIn_Description" xml:space="preserve">
     <value>This plugin decreases the money (zen) after the player has been killed by a monster.</value>
   </data>
+  <data name="PlayerDropsItemAfterDeathPlugIn_Name" xml:space="preserve">
+    <value>Drop item after death</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugIn_Description" xml:space="preserve">
+    <value>This plugin drops an item of a player which died in a player killer state.</value>
+  </data>
   <data name="LearnablesConsumeHandlerPlugIn_Name" xml:space="preserve">
     <value>Learnables Consume Handler</value>
   </data>
@@ -1250,6 +1256,66 @@
   </data>
   <data name="PlayerLosesExperienceAfterDeathPlugInConfiguration_ExperienceLossPercentage_Name" xml:space="preserve">
     <value>Experience loss %</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_General_GroupName" xml:space="preserve">
+    <value>General</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName" xml:space="preserve">
+    <value>Item filters</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_DropChances_Name" xml:space="preserve">
+    <value>Drop chances per state</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_DropChances_NullEntry" xml:space="preserve">
+    <value>The drop chance list must not contain null entries.</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_DuplicateState" xml:space="preserve">
+    <value>The drop chance for state '{0}' is defined more than once.</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_State_Name" xml:space="preserve">
+    <value>State</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_ChancePercentage_Name" xml:space="preserve">
+    <value>Drop chance %</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItems_Name" xml:space="preserve">
+    <value>Excluded items</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_MaximumItemLevel_Name" xml:space="preserve">
+    <value>Maximum item level</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_MaximumItemLevel_Description" xml:space="preserve">
+    <value>Items with a higher upgrade level are not dropped. For example, 6 allows items up to +6.</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItemGroups_Name" xml:space="preserve">
+    <value>Excluded item groups</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItemGroups_Description" xml:space="preserve">
+    <value>Item groups which are excluded from the drop. The default groups contain orbs, wings, capes, pets, jewelry, potions, jewels, scrolls and other miscellaneous items.</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_AllowExcellentItems_Name" xml:space="preserve">
+    <value>Allow excellent items</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_AllowExcellentItems_Description" xml:space="preserve">
+    <value>Allow items with an excellent option to be dropped.</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_AllowAncientItems_Name" xml:space="preserve">
+    <value>Allow ancient items</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_AllowAncientItems_Description" xml:space="preserve">
+    <value>Allow items of an ancient item set to be dropped.</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_AllowHarmonyOptionItems_Name" xml:space="preserve">
+    <value>Allow items with a harmony option</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_AllowHarmonyOptionItems_Description" xml:space="preserve">
+    <value>Allow items with a harmony option to be dropped.</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_AllowTimeLimitedItems_Name" xml:space="preserve">
+    <value>Allow time-limited items</value>
+  </data>
+  <data name="PlayerDropsItemAfterDeathPlugInConfiguration_AllowTimeLimitedItems_Description" xml:space="preserve">
+    <value>Allow time-limited items to be dropped, whether they are expired or not.</value>
   </data>
   <data name="PeriodicSaveProgressPlugInConfiguration_Interval_Name" xml:space="preserve">
     <value>Save interval</value>

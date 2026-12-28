@@ -296,7 +296,6 @@ internal sealed class PlayerCombat
             await plugInPoint.AttackableGotKilledAsync(this._player, killer).ConfigureAwait(false);
         }
 
-        // TODO: Drop items
         if (life.Death is { } deathInformation)
         {
             this._player.RaiseDied(deathInformation);

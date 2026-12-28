@@ -1,15 +1,13 @@
-﻿// <copyright file="ItemGroups.cs" company="MUnique">
+// <copyright file="ItemGroups.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
-namespace MUnique.OpenMU.Persistence.Initialization.Items;
-
-using MUnique.OpenMU.DataModel.Configuration.Items;
+namespace MUnique.OpenMU.DataModel.Configuration.Items;
 
 /// <summary>
 /// Enumeration of <see cref="ItemDefinition.Group"/> values.
 /// </summary>
-internal enum ItemGroups
+public enum ItemGroups : byte
 {
     /// <summary>
     /// The swords group.
@@ -72,12 +70,12 @@ internal enum ItemGroups
     Boots = 11,
 
     /// <summary>
-    /// The orbs group.
+    /// The orbs group, which also contains wings and capes.
     /// </summary>
     Orbs = 12,
 
     /// <summary>
-    /// Pets, Rings, Pendants and Misc.
+    /// Pets, Rings, Pendants, capes and Misc.
     /// </summary>
     Misc1 = 13,
 

@@ -618,6 +618,12 @@
   <data name="AddKanturuMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
     <value>此更新让坎特鲁地图和坎特鲁活动的怪物（例如 Persona、Twin Tale、Nightmare 和玛雅之手）使用特殊技能代替普通攻击。每个技能的几率为 30 %，Nightmare 为 20 %。技能伤害与普通攻击相同。已有技能的怪物保持不变。</value>
   </data>
+  <data name="AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加安宁池怪物的特殊技能</value>
+  </data>
+  <data name="AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新让安宁池的 Sapi Queen、Ice Napin 和 Shadow Master 以 30 % 的几率使用特殊技能代替普通攻击。技能伤害与普通攻击相同。已有技能的怪物保持不变。</value>
+  </data>
   <data name="MountCastingUpdatePlugIn_Name" xml:space="preserve">
     <value>修复坐骑施法限制</value>
   </data>

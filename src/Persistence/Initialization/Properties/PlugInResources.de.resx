@@ -1139,6 +1139,12 @@
   <data name="AddKanturuMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
     <value>Mit diesem Update setzen die Monster der Kanturu-Karten und des Kanturu-Events, z. B. Persona, Twin Tale, Nightmare und die Hände von Maya, ihre besonderen Fähigkeiten anstelle eines normalen Angriffs ein. Jede Fähigkeit hat eine Chance von 30 %, bei Nightmare 20 %. Die Fähigkeiten treffen mit dem Schaden eines normalen Angriffs. Monster, die bereits Fähigkeiten haben, bleiben unverändert.</value>
   </data>
+  <data name="AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Besondere Fähigkeiten der Monster im Sumpf des Friedens hinzufügen</value>
+  </data>
+  <data name="AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>Mit diesem Update setzen Sapi Queen, Ice Napin und Shadow Master im Sumpf des Friedens mit einer Chance von 30 % ihre besonderen Fähigkeiten anstelle eines normalen Angriffs ein. Die Fähigkeiten treffen mit dem Schaden eines normalen Angriffs. Monster, die bereits Fähigkeiten haben, bleiben unverändert.</value>
+  </data>
   <data name="MountCastingUpdatePlugIn_Name" xml:space="preserve">
     <value>Einschränkungen beim Zaubern auf Reittieren korrigieren</value>
   </data>

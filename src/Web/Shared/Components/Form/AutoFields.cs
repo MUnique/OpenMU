@@ -57,6 +57,7 @@ public class AutoFields : ComponentBase
         Builders.Add(new ObjectCollectionFieldBuilder());
         Builders.Add(new IntCollectionFieldBuilder());
         Builders.Add(new GameServerSelectionFieldBuilder());
+        Builders.Add(new ItemGroupSelectionFieldBuilder());
         Builders.Add(new ByteArrayFieldBuilder());
         Builders.Add(new ValueListFieldBuilder());
         Builders.Add(new InvasionSpawnTableFieldBuilder());

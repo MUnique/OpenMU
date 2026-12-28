@@ -6793,6 +6793,204 @@ namespace MUnique.OpenMU.GameLogic.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to This plugin drops an item of a player which died in a player killer state..
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugIn_Description {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugIn_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Drop item after death.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugIn_Name {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugIn_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to General.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_General_GroupName {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_General_GroupName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Item filters.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_ItemFilters_GroupName", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Excluded items.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItems_Name {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItems_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Maximum item level.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_MaximumItemLevel_Name {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_MaximumItemLevel_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Items with a higher upgrade level are not dropped. For example, 6 allows items up to +6..
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_MaximumItemLevel_Description {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_MaximumItemLevel_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Drop chance %.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_ChancePercentage_Name {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_ChancePercentage_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Drop chances per state.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_DropChances_Name {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_DropChances_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The drop chance list must not contain null entries..
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_DropChances_NullEntry {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_DropChances_NullEntry", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The drop chance for state &apos;{0}&apos; is defined more than once..
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_DuplicateState {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_DuplicateState", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to State.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_State_Name {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_State_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Allow excellent items.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_AllowExcellentItems_Name {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_AllowExcellentItems_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Allow items with an excellent option to be dropped..
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_AllowExcellentItems_Description {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_AllowExcellentItems_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Allow ancient items.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_AllowAncientItems_Name {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_AllowAncientItems_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Allow items of an ancient item set to be dropped..
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_AllowAncientItems_Description {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_AllowAncientItems_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Allow items with a harmony option.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_AllowHarmonyOptionItems_Name {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_AllowHarmonyOptionItems_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Allow items with a harmony option to be dropped..
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_AllowHarmonyOptionItems_Description {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_AllowHarmonyOptionItems_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Allow time-limited items.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_AllowTimeLimitedItems_Name {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_AllowTimeLimitedItems_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Allow time-limited items to be dropped, whether they are expired or not..
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_AllowTimeLimitedItems_Description {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_AllowTimeLimitedItems_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Excluded item groups.
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItemGroups_Name {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItemGroups_Name", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Item groups which are excluded from the drop. The default groups contain orbs, wings, capes, pets, jewelry, potions, jewels, scrolls and other miscellaneous items..
+        /// </summary>
+        public static string PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItemGroups_Description {
+            get {
+                return ResourceManager.GetString("PlayerDropsItemAfterDeathPlugInConfiguration_ExcludedItemGroups_Description", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to This plugin decreases the experience after the player has been killed by a monster..
         /// </summary>
         public static string PlayerLosesExperienceAfterDeathPlugIn_Description {

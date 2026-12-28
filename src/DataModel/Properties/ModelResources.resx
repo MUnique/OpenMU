@@ -1282,6 +1282,54 @@
   <data name="DropItemGroup_ExcellentOptionsAddChance_Description" xml:space="preserve">
     <value>Chance for each excellent option, when this group drops excellent items. Leave empty to use the chance of the excellent option definition of the item.</value>
   </data>
+  <data name="ItemGroups_Swords_Caption" xml:space="preserve">
+    <value>Swords</value>
+  </data>
+  <data name="ItemGroups_Axes_Caption" xml:space="preserve">
+    <value>Axes</value>
+  </data>
+  <data name="ItemGroups_Scepters_Caption" xml:space="preserve">
+    <value>Scepters</value>
+  </data>
+  <data name="ItemGroups_Spears_Caption" xml:space="preserve">
+    <value>Spears</value>
+  </data>
+  <data name="ItemGroups_Bows_Caption" xml:space="preserve">
+    <value>Bows</value>
+  </data>
+  <data name="ItemGroups_Staff_Caption" xml:space="preserve">
+    <value>Staffs</value>
+  </data>
+  <data name="ItemGroups_Shields_Caption" xml:space="preserve">
+    <value>Shields</value>
+  </data>
+  <data name="ItemGroups_Helm_Caption" xml:space="preserve">
+    <value>Helms</value>
+  </data>
+  <data name="ItemGroups_Armor_Caption" xml:space="preserve">
+    <value>Armor</value>
+  </data>
+  <data name="ItemGroups_Pants_Caption" xml:space="preserve">
+    <value>Pants</value>
+  </data>
+  <data name="ItemGroups_Gloves_Caption" xml:space="preserve">
+    <value>Gloves</value>
+  </data>
+  <data name="ItemGroups_Boots_Caption" xml:space="preserve">
+    <value>Boots</value>
+  </data>
+  <data name="ItemGroups_Orbs_Caption" xml:space="preserve">
+    <value>Orbs, wings and capes</value>
+  </data>
+  <data name="ItemGroups_Misc1_Caption" xml:space="preserve">
+    <value>Miscellaneous 1 (pets, jewelry and capes)</value>
+  </data>
+  <data name="ItemGroups_Misc2_Caption" xml:space="preserve">
+    <value>Miscellaneous 2 (potions and jewels)</value>
+  </data>
+  <data name="ItemGroups_Scrolls_Caption" xml:space="preserve">
+    <value>Scrolls</value>
+  </data>
   <data name="DropItemGroup_ExcellentOptionsMaximumOptionsPerItem_Caption" xml:space="preserve">
     <value>Maximum Excellent Options per Item</value>
   </data>

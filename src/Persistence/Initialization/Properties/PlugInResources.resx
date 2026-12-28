@@ -587,6 +587,12 @@
   <data name="AddKanturuMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
     <value>This update lets the monsters of the Kanturu maps and the Kanturu event, e.g. Persona, Twin Tale, Nightmare and the hands of Maya, use their special skills instead of a normal attack. Each skill has a chance of 30 %, or 20 % for Nightmare. The skills hit with the damage of a normal attack. Monsters which already have skills are left unchanged.</value>
   </data>
+  <data name="AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Add the special skills of the Swamp of Calmness monsters</value>
+  </data>
+  <data name="AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>This update lets the Sapi Queen, the Ice Napin and the Shadow Master of the Swamp of Calmness use their special skills with a chance of 30 % instead of a normal attack. The skills hit with the damage of a normal attack. Monsters which already have skills are left unchanged.</value>
+  </data>
   <data name="MountCastingUpdatePlugIn_Name" xml:space="preserve">
     <value>Fix mount casting restrictions</value>
   </data>
