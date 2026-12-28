@@ -97,7 +97,7 @@ public class PlayerDropsItemAfterDeathPlugInConfiguration : IValidatableObject
                 new(HeroState.New, 0),
                 new(HeroState.Hero, 0),
                 new(HeroState.LightHero, 0),
-                new(HeroState.Normal, 6.25),
+                new(HeroState.Normal, 0),
                 new(HeroState.PlayerKillWarning, 12.5),
                 new(HeroState.PlayerKiller1stStage, 25),
                 new(HeroState.PlayerKiller2ndStage, 50),

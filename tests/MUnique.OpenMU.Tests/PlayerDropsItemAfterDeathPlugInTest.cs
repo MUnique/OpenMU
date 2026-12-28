@@ -590,6 +590,59 @@ public class PlayerDropsItemAfterDeathPlugInTest
     }
 
     /// <summary>
+    /// A kill by a pet or summon of the duel opponent is exempt like a kill by the opponent itself.
+    /// </summary>
+    [Test]
+    public async ValueTask DuelPreventsDropForKillBySurrogateAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var owner = await PlayerTestHelper.CreatePlayerAsync(player.GameContext).ConfigureAwait(false);
+        player.SelectedCharacter!.State = HeroState.PlayerKiller1stStage;
+        owner.DuelRoom = new DuelRoom(new BasicModel.DuelArea { Index = 0 }, owner, player)
+        {
+            State = DuelState.DuelStarted,
+        };
+        var surrogate = new Mock<IAttacker>();
+        surrogate.As<IPlayerSurrogate>().SetupGet(s => s.Owner).Returns(owner);
+        var item = CreateItem();
+        await player.Inventory!.AddItemAsync(InventorySlot, item).ConfigureAwait(false);
+
+        await CreatePlugIn(HeroState.PlayerKiller1stStage, 100).AttackableGotKilledAsync(player, surrogate.Object).ConfigureAwait(false);
+
+        Assert.That(player.Inventory.GetItem(InventorySlot), Is.SameAs(item));
+    }
+
+    /// <summary>
+    /// Items of the personal store are not dropped.
+    /// </summary>
+    [Test]
+    public async ValueTask PersonalStoreItemIsNotDroppedAsync()
+    {
+        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        player.SelectedCharacter!.State = HeroState.PlayerKiller1stStage;
+        var slot = InventoryConstants.FirstStoreItemSlotIndex;
+        var item = CreateItem(configureItem: i => i.ItemSlot = slot);
+        await player.Inventory!.AddItemAsync(slot, item).ConfigureAwait(false);
+
+        await CreatePlugIn(HeroState.PlayerKiller1stStage, 100).AttackableGotKilledAsync(player, null).ConfigureAwait(false);
+
+        Assert.That(player.Inventory.GetItem(slot), Is.SameAs(item));
+    }
+
+    /// <summary>
+    /// By default, players in a normal state do not drop items.
+    /// </summary>
+    [Test]
+    public void DefaultConfigurationHasNoDropChanceForNormalState()
+    {
+        var configuration = PlayerDropsItemAfterDeathPlugInConfiguration.CreateDefault();
+
+        var normal = configuration.DropChances.Single(chance => chance.State == HeroState.Normal);
+
+        Assert.That(normal.ChancePercentage, Is.Zero);
+    }
+
+    /// <summary>
     /// An ongoing guild war between opposing teams prevents the item drop.
     /// </summary>
     [Test]

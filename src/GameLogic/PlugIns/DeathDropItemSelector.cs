@@ -34,9 +34,19 @@ internal static class DeathDropItemSelector
             return equipped;
         }
 
-        return TryPick(inventory.Items.Where(i => i.ItemSlot > InventoryConstants.LastEquippableItemSlotIndex).Where(IsEligible), out var item)
+        return TryPick(inventory.Items.Where(IsInBackpack).Where(IsEligible), out var item)
             ? item
             : null;
+    }
+
+    /// <summary>
+    /// Determines whether the item is in the backpack or one of its extensions. Equipped items and items
+    /// of the personal store, which may be offered for sale at this moment, are not part of it.
+    /// </summary>
+    private static bool IsInBackpack(Item item)
+    {
+        return item.ItemSlot > InventoryConstants.LastEquippableItemSlotIndex
+            && item.ItemSlot < InventoryConstants.FirstStoreItemSlotIndex;
     }
 
     private static bool IsEligibleForDrop(Item item, PlayerDropsItemAfterDeathPlugInConfiguration configuration)

@@ -32,8 +32,14 @@ public class PlayerDropsItemAfterDeathPlugIn : IAttackableGotKilledPlugIn, ISupp
         if (killed is not Player player
             || player.SelectedCharacter is not { } character
             || player.Inventory is null
-            || player.CurrentMap is not { } map
-            || IsDropPrevented(player, killer))
+            || player.CurrentMap is not { } map)
+        {
+            return;
+        }
+
+        // Summons and pets act on behalf of their owner, so the owner is responsible for the kill.
+        var responsiblePlayer = killer.GetResponsiblePlayer();
+        if (IsDropPrevented(player, responsiblePlayer))
         {
             return;
         }
@@ -42,7 +48,7 @@ public class PlayerDropsItemAfterDeathPlugIn : IAttackableGotKilledPlugIn, ISupp
         var state = character.State;
         var position = player.Position;
 
-        if (killer is Player killerPlayer && !ReferenceEquals(killerPlayer, player))
+        if (responsiblePlayer is not null && !ReferenceEquals(responsiblePlayer, player))
         {
             RunDetached(player, () => DropAfterDeathAsync(player, map, position, state, configuration));
             return;
@@ -103,7 +109,7 @@ public class PlayerDropsItemAfterDeathPlugIn : IAttackableGotKilledPlugIn, ISupp
         }
     }
 
-    private static bool IsDropPrevented(Player player, IAttacker? killer)
+    private static bool IsDropPrevented(Player player, Player? responsiblePlayer)
     {
         if (player.CurrentMiniGame is not null
             || player.Attributes?[Stats.DeathPenaltyProtection] > 0)
@@ -111,8 +117,7 @@ public class PlayerDropsItemAfterDeathPlugIn : IAttackableGotKilledPlugIn, ISupp
             return true;
         }
 
-        return killer is Player killerPlayer
-               && killerPlayer.IsKillContextExemptFromPlayerKillPenalty(player);
+        return responsiblePlayer?.IsKillContextExemptFromPlayerKillPenalty(player) is true;
     }
 
     private static bool IsDropChanceApplied(PlayerDropsItemAfterDeathPlugInConfiguration configuration, HeroState state)
