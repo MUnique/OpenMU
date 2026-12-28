@@ -157,7 +157,7 @@ public partial class MainForm : Form
         using var dialog = new HostConfigurationDialog();
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
-            var settings = dialog.Settings;
+            var settings = dialog.CreateSettings();
             this._hostsBindingList.Add(settings);
             this.SaveCurrentOptions();
             this.UpdateButtonStates();
@@ -168,11 +168,11 @@ public partial class MainForm : Form
     {
         var selectedConfiguration = (ServerHostSettings)this._serversComboBox.SelectedItem!;
         using var dialog = new HostConfigurationDialog();
-        dialog.Settings = selectedConfiguration;
+        dialog.ShowSettings(selectedConfiguration);
 
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
-            var editedConfiguration = dialog.Settings;
+            var editedConfiguration = dialog.CreateSettings();
             selectedConfiguration.Port = editedConfiguration.Port;
             selectedConfiguration.Address = editedConfiguration.Address;
             selectedConfiguration.Description = editedConfiguration.Description;

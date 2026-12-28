@@ -16,7 +16,7 @@ launcher does that:
 
 1. Download
    [MUnique.OpenMU.ClientLauncher v0.9.6.zip](https://github.com/MUnique/OpenMU/releases/download/v0.9.0/MUnique.OpenMU.ClientLauncher_0.9.6.zip).
-2. Install the [.NET 10 runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+2. Install the [.NET 11 runtime](https://dotnet.microsoft.com/download/dotnet/11.0)
    or higher.
 3. Start the launcher, enter the host/IP and port of your connect server, and
    select your client's `main.exe`.

@@ -468,7 +468,7 @@ doesn't define, or time-limited consumables.
   projects run it with `--no-build`), then the persistence projects; the first
   build after adding a type may fail until the generated files exist.
 * **Migrations:** `dotnet ef migrations add <Name> --context EntityDataContext`
-  in `src/Persistence/EntityFramework` (`dotnet-ef` 10.0.2). Don't redo a
+  in `src/Persistence/EntityFramework` (`dotnet-ef` 11.0.1). Don't redo a
   migration with `migrations remove`: it rebuilds the snapshot from an older
   designer model that lacks some columns. Delete the migration files, restore
   the snapshot from `master` and add the migration again.

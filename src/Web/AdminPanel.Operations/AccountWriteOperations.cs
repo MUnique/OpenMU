@@ -267,7 +267,7 @@ public sealed class AccountWriteOperations(IPersistenceContextProvider persisten
     {
         var registration = new AccountRegistration { LoginName = loginName, Password = password, EMail = email };
         var validation = new List<ValidationResult>();
-        if (!Validator.TryValidateObject(registration, new ValidationContext(registration), validation, true))
+        if (!await Validator.TryValidateObjectAsync(registration, new ValidationContext(registration), validation, true, cancellationToken).ConfigureAwait(false))
         {
             throw new AdminOperationException($"Use a printable ASCII login of 3-10 characters, a printable ASCII {nameof(password)} of 3-20 characters and a valid optional email address.", AdminOperationErrorKind.InvalidInput);
         }

@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Migrations.Operations;
+using Microsoft.EntityFrameworkCore.Query;
 using MUnique.OpenMU.Persistence.EntityFramework.Model;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.Internal;
 using Npgsql.EntityFrameworkCore.PostgreSQL.Migrations;
@@ -59,9 +60,10 @@ internal class MyNpgsqlMigrationsSqlGenerator : NpgsqlMigrationsSqlGenerator
     /// </summary>
     /// <param name="dependencies">The dependencies of the generator.</param>
     /// <param name="npgsqlOptions">The options.</param>
+    /// <param name="querySqlGeneratorFactory">The factory of the query SQL generator, which the base class requires.</param>
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "EF1001:Internal EF Core API usage.", Justification = "We are extending internals of the NpgsqlMigrationsSqlGenerator.")]
-    public MyNpgsqlMigrationsSqlGenerator(MigrationsSqlGeneratorDependencies dependencies, INpgsqlSingletonOptions npgsqlOptions)
-        : base(dependencies, npgsqlOptions)
+    public MyNpgsqlMigrationsSqlGenerator(MigrationsSqlGeneratorDependencies dependencies, INpgsqlSingletonOptions npgsqlOptions, IQuerySqlGeneratorFactory querySqlGeneratorFactory)
+        : base(dependencies, npgsqlOptions, querySqlGeneratorFactory)
     {
         if (!ConnectionConfigurator.IsInitialized)
         {
