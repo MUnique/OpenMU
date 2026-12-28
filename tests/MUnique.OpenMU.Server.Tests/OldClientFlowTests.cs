@@ -15,6 +15,7 @@ using TradeRequest = MUnique.OpenMU.Network.Packets.ServerToClient.TradeRequest;
 /// Every client plays on a server with the data of its version.
 /// </summary>
 [TestFixtureSource(nameof(ClientVersions))]
+[ServerLogOnFailure]
 internal class OldClientFlowTests
 {
     /// <summary>

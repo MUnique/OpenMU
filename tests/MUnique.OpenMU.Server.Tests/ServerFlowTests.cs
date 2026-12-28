@@ -20,6 +20,7 @@ using TradeRequest = MUnique.OpenMU.Network.Packets.ServerToClient.TradeRequest;
 /// This class runs them with in-memory data, <see cref="PostgreSqlServerFlowTests"/> with a real database.
 /// </summary>
 [TestFixture]
+[ServerLogOnFailure]
 internal class ServerFlowTests
 {
     private const byte LorenciaNumber = 0;
