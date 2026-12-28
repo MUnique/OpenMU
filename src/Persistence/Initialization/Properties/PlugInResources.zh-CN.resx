@@ -624,4 +624,10 @@
   <data name="AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
     <value>此更新让安宁池的 Sapi Queen、Ice Napin 和 Shadow Master 以 30 % 的几率使用特殊技能代替普通攻击。技能伤害与普通攻击相同。已有技能的怪物保持不变。</value>
   </data>
+  <data name="AddCastleSiegeSkillRequirementsUpdatePlugIn_Name" xml:space="preserve">
+    <value>将攻城技能限制在攻城战中使用</value>
+  </data>
+  <data name="AddCastleSiegeSkillRequirementsUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新使攻城技能（例如 Crescent Moon Slash、Stun 和 Invisibility）需要新属性“Is siege occupant”。玩家只有在攻城战进行期间位于攻城地图上时才拥有该属性。若要允许在任何地方使用其中某个技能，请从该技能中移除此要求。</value>
+  </data>
 </root>

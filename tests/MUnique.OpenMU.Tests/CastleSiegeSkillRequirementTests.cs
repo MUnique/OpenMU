@@ -1,4 +1,4 @@
-// <copyright file="CastleSiegeSkillRestrictionTests.cs" company="MUnique">
+// <copyright file="CastleSiegeSkillRequirementTests.cs" company="MUnique">
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
@@ -22,7 +22,7 @@ using Skill = MUnique.OpenMU.Persistence.BasicModel.Skill;
 /// Tests that the skills of the Castle Siege can only be used on the siege map during the battle.
 /// </summary>
 [TestFixture]
-public class CastleSiegeSkillRestrictionTests
+public class CastleSiegeSkillRequirementTests
 {
     private const short CrescentMoonSlash = 44;
     private const short Stun = 67;
@@ -42,7 +42,7 @@ public class CastleSiegeSkillRestrictionTests
     [TestCase(CastleSiegeState.End, true, false)]
     public async ValueTask TargetedSkillAsync(CastleSiegeState state, bool isOnSiegeMap, bool isAllowed)
     {
-        var player = await CreatePlayerAsync(state, isOnSiegeMap, CrescentMoonSlash, SkillType.DirectHit).ConfigureAwait(false);
+        var (player, _, _) = await CreatePlayerAsync(state, isOnSiegeMap, CrescentMoonSlash, SkillType.DirectHit).ConfigureAwait(false);
 
         await new TargetedSkillDefaultPlugin().PerformSkillAsync(player, player, (ushort)CrescentMoonSlash).ConfigureAwait(false);
 
@@ -62,7 +62,7 @@ public class CastleSiegeSkillRestrictionTests
     [TestCase(CastleSiegeState.Ready, true, false)]
     public async ValueTask AreaSkillAsync(CastleSiegeState state, bool isOnSiegeMap, bool isAllowed)
     {
-        var player = await CreatePlayerAsync(state, isOnSiegeMap, Stun, SkillType.AreaSkillAutomaticHits).ConfigureAwait(false);
+        var (player, _, _) = await CreatePlayerAsync(state, isOnSiegeMap, Stun, SkillType.AreaSkillAutomaticHits).ConfigureAwait(false);
 
         await new AreaSkillAttackAction().AttackAsync(player, 0, (ushort)Stun, player.Position, 0).ConfigureAwait(false);
 
@@ -75,7 +75,7 @@ public class CastleSiegeSkillRestrictionTests
     [Test]
     public async ValueTask OtherSkillIsNotRestrictedAsync()
     {
-        var player = await CreatePlayerAsync(CastleSiegeState.Ready, false, Impale, SkillType.DirectHit).ConfigureAwait(false);
+        var (player, _, _) = await CreatePlayerAsync(CastleSiegeState.Ready, false, Impale, SkillType.DirectHit).ConfigureAwait(false);
 
         await new TargetedSkillDefaultPlugin().PerformSkillAsync(player, player, (ushort)Impale).ConfigureAwait(false);
 
@@ -83,46 +83,56 @@ public class CastleSiegeSkillRestrictionTests
     }
 
     /// <summary>
-    /// Tests that the skill types of the siege are restricted as well, without having their number in the configuration.
+    /// Tests that the player gets and loses the attribute when the battle starts and ends while being on the siege map.
     /// </summary>
-    /// <param name="skillType">The type of the skill.</param>
-    [TestCase(SkillType.CastleSiegeSkill)]
-    [TestCase(SkillType.CastleSiegeSpecial)]
-    public async ValueTask SiegeSkillTypeIsRestrictedAsync(SkillType skillType)
+    [Test]
+    public async ValueTask AttributeFollowsStateOfSiegeAsync()
     {
-        var player = await CreatePlayerAsync(CastleSiegeState.Ready, true, Impale, skillType).ConfigureAwait(false);
+        var (player, context, _) = await CreatePlayerAsync(CastleSiegeState.Ready, true, CrescentMoonSlash, SkillType.DirectHit).ConfigureAwait(false);
+        Assert.That(player.Attributes![Stats.IsSiegeOccupant], Is.EqualTo(0));
 
-        await new TargetedSkillDefaultPlugin().PerformSkillAsync(player, player, (ushort)Impale).ConfigureAwait(false);
+        context.CurrentState = CastleSiegeState.Start;
+        Assert.That(player.Attributes[Stats.IsSiegeOccupant], Is.EqualTo(1));
 
-        AssertIsPerformed(player, false);
+        context.CurrentState = CastleSiegeState.End;
+        Assert.That(player.Attributes[Stats.IsSiegeOccupant], Is.EqualTo(0));
     }
 
     /// <summary>
-    /// Tests that the skills are restricted when the server has no Castle Siege at all.
+    /// Tests that the player loses the attribute when leaving the siege map, gets it again when returning,
+    /// and that a repeated entering doesn't add it twice.
     /// </summary>
     [Test]
-    public async ValueTask SkillIsRestrictedWithoutSiegeAsync()
+    public async ValueTask AttributeFollowsMapOfPlayerAsync()
     {
-        var gameContext = CreateGameContext(true);
-        var player = await CreatePlayerAsync(gameContext, CrescentMoonSlash, SkillType.DirectHit).ConfigureAwait(false);
+        var (player, context, map) = await CreatePlayerAsync(CastleSiegeState.Start, true, CrescentMoonSlash, SkillType.DirectHit).ConfigureAwait(false);
+        context.TrackPlayer(player, map);
+        Assert.That(player.Attributes![Stats.IsSiegeOccupant], Is.EqualTo(1));
 
-        await new TargetedSkillDefaultPlugin().PerformSkillAsync(player, player, (ushort)CrescentMoonSlash).ConfigureAwait(false);
+        await map.RemoveAsync(player).ConfigureAwait(false);
+        Assert.That(player.Attributes[Stats.IsSiegeOccupant], Is.EqualTo(0));
 
-        AssertIsPerformed(player, false);
+        await map.AddAsync(player).ConfigureAwait(false);
+        Assert.That(player.Attributes[Stats.IsSiegeOccupant], Is.EqualTo(1));
     }
 
     /// <summary>
-    /// Tests that the skills can be used everywhere when the server owner deactivated the plugin.
+    /// Tests that a player who is on the siege map already gets the attribute when the server starts during the battle.
     /// </summary>
     [Test]
-    public async ValueTask DeactivatedPlugInAllowsSkillAsync()
+    public async ValueTask PlayerOnMapBeforeInitializationAsync()
     {
-        var gameContext = CreateGameContext(false);
+        var gameContext = CreateGameContext();
+        var siegeMap = AddSiegeConfiguration(gameContext);
         var player = await CreatePlayerAsync(gameContext, CrescentMoonSlash, SkillType.DirectHit).ConfigureAwait(false);
+        await gameContext.AddPlayerAsync(player).ConfigureAwait(false);
+        var map = (await gameContext.GetMapAsync((ushort)siegeMap.Number).ConfigureAwait(false))!;
+        player.SetCurrentMapSilently(map);
 
-        await new TargetedSkillDefaultPlugin().PerformSkillAsync(player, player, (ushort)CrescentMoonSlash).ConfigureAwait(false);
+        var context = await InitializeSiegeAsync(gameContext).ConfigureAwait(false);
+        context.CurrentState = CastleSiegeState.Start;
 
-        AssertIsPerformed(player, true);
+        Assert.That(player.Attributes![Stats.IsSiegeOccupant], Is.EqualTo(1));
     }
 
     private static void AssertIsPerformed(Player player, bool isPerformed)
@@ -130,34 +140,46 @@ public class CastleSiegeSkillRestrictionTests
         Assert.That(player.Attributes![Stats.CurrentMana], Is.EqualTo(isPerformed ? InitialMana - ManaCost : InitialMana));
     }
 
-    private static IGameContext CreateGameContext(bool isRestrictionActive)
-        => GameContextTestHelper.CreateGameContext(
+    private static GameContext CreateGameContext()
+        => (GameContext)GameContextTestHelper.CreateGameContext(
         [
             new PlugInConfiguration { TypeId = typeof(CastleSiegePlugIn).GUID, IsActive = true },
-            new PlugInConfiguration { TypeId = typeof(CastleSiegeSkillRestrictionPlugIn).GUID, IsActive = isRestrictionActive },
         ]);
 
-    private static async ValueTask<Player> CreatePlayerAsync(CastleSiegeState state, bool isOnSiegeMap, short skillNumber, SkillType skillType)
+    private static GameMapDefinition AddSiegeConfiguration(IGameContext gameContext)
     {
-        var gameContext = CreateGameContext(true);
         var siegeMap = new BasicModel.GameMapDefinition { Number = 30, TerrainData = new byte[ushort.MaxValue + 3] };
         gameContext.Configuration.Maps.Add(siegeMap);
         var configuration = new BasicModel.CastleSiegeConfiguration { Enabled = true, CastleSiegeMapDefinition = siegeMap };
         configuration.StateSchedule.Add(new BasicModel.CastleSiegeStateScheduleEntry { State = CastleSiegeState.Ready, DayOfWeek = DayOfWeek.Monday });
         configuration.StateSchedule.Add(new BasicModel.CastleSiegeStateScheduleEntry { State = CastleSiegeState.Start, DayOfWeek = DayOfWeek.Tuesday });
         gameContext.Configuration.CastleSiegeConfiguration = configuration;
+        return siegeMap;
+    }
 
+    private static async ValueTask<CastleSiegeContext> InitializeSiegeAsync(IGameContext gameContext)
+    {
         var plugIn = gameContext.PlugInManager.GetActivePlugInsOf<IPeriodicTaskPlugIn>().OfType<CastleSiegePlugIn>().Single();
         await plugIn.ExecuteTaskAsync(gameContext).ConfigureAwait(false);
-        plugIn.GetContext(gameContext)!.CurrentState = state;
+        return plugIn.GetContext(gameContext)!;
+    }
+
+    private static async ValueTask<(Player Player, CastleSiegeContext Context, GameMap SiegeMap)> CreatePlayerAsync(CastleSiegeState state, bool isOnSiegeMap, short skillNumber, SkillType skillType)
+    {
+        var gameContext = CreateGameContext();
+        var siegeMap = AddSiegeConfiguration(gameContext);
+        var context = await InitializeSiegeAsync(gameContext).ConfigureAwait(false);
+        context.CurrentState = state;
 
         var player = await CreatePlayerAsync(gameContext, skillNumber, skillType).ConfigureAwait(false);
+        var map = (await gameContext.GetMapAsync((ushort)siegeMap.Number).ConfigureAwait(false))!;
         if (isOnSiegeMap)
         {
-            player.SetCurrentMapSilently(new GameMap(siegeMap, TimeSpan.FromMinutes(1), 8));
+            player.SetCurrentMapSilently(map);
+            await map.AddAsync(player).ConfigureAwait(false);
         }
 
-        return player;
+        return (player, context, map);
     }
 
     private static async ValueTask<Player> CreatePlayerAsync(IGameContext gameContext, short skillNumber, SkillType skillType)
@@ -167,6 +189,11 @@ public class CastleSiegeSkillRestrictionTests
         player.Attributes![Stats.CurrentMana] = InitialMana;
         var skill = new Skill { Number = skillNumber, SkillType = skillType, Target = SkillTarget.Explicit, Range = 5 };
         skill.ConsumeRequirements.Add(new AttributeRequirement { Attribute = Stats.CurrentMana, MinimumValue = ManaCost });
+        if (skillNumber != Impale)
+        {
+            skill.Requirements.Add(new AttributeRequirement { Attribute = Stats.IsSiegeOccupant, MinimumValue = 1 });
+        }
+
         await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
         return player;
     }

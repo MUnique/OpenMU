@@ -179,6 +179,57 @@ public class CombatHandlerTests
         Assert.That(CombatHandler.IsSafeTarget(player, monster.Definition), Is.False);
     }
 
+    /// <summary>
+    /// Tests that a configured skill whose requirements aren't fulfilled, e.g. a castle siege skill outside of
+    /// the siege, is neither used nor keeps the player from the basic attack when this fallback is configured.
+    /// </summary>
+    /// <param name="useCombo">If set to <c>true</c>, the skills are configured as combo.</param>
+    /// <param name="fallbackBasicAttack">If set to <c>true</c>, the basic attack is configured as fallback.</param>
+    /// <param name="skillType">The type of the skills.</param>
+    [TestCase(false, true, SkillType.DirectHit)]
+    [TestCase(false, false, SkillType.DirectHit)]
+    [TestCase(false, false, SkillType.AreaSkillAutomaticHits)]
+    [TestCase(true, true, SkillType.DirectHit)]
+    [TestCase(true, false, SkillType.AreaSkillAutomaticHits)]
+    public async ValueTask PerformAttackAsync_SkillWithUnfulfilledRequirementAsync(bool useCombo, bool fallbackBasicAttack, SkillType skillType)
+    {
+        // Arrange
+        var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
+        player.Position = this._origin;
+        var monster = await this.CreateMonsterAsync(new Point((byte)(this._origin.X + 1), this._origin.Y)).ConfigureAwait(false);
+        await player.CurrentMap!.AddAsync(monster).ConfigureAwait(false);
+        var initialHealth = monster.Attributes[Stats.CurrentHealth];
+        short[] skillNumbers = [44, 67, 74];
+        foreach (var number in skillNumbers)
+        {
+            var skill = new TestSkill { Number = number, SkillType = skillType, DamageType = DamageType.Physical, AttackDamage = 50 };
+            skill.Requirements.Add(new AttributeRequirement { Attribute = Stats.IsSiegeOccupant, MinimumValue = 1 });
+            await player.SkillList!.AddLearnedSkillAsync(skill).ConfigureAwait(false);
+        }
+
+        var config = new MuHelperSettings
+        {
+            HuntingRange = 10,
+            BasicSkillId = skillNumbers[0],
+            ActivationSkill1Id = skillNumbers[1],
+            ActivationSkill2Id = skillNumbers[2],
+            UseCombo = useCombo,
+            FallbackBasicAttack = fallbackBasicAttack,
+        };
+        player.HuntingOrigin = this._origin;
+        var handler = new CombatHandler(player, config, new MovementHandler(player, config));
+
+        // Act
+        // The basic attacks can miss.
+        for (var i = 0; i < 200 && monster.Attributes[Stats.CurrentHealth] >= initialHealth; i++)
+        {
+            await handler.PerformAttackAsync().ConfigureAwait(false);
+        }
+
+        // Assert
+        Assert.That(monster.Attributes[Stats.CurrentHealth], fallbackBasicAttack ? Is.LessThan(initialHealth) : Is.EqualTo(initialHealth));
+    }
+
     private async ValueTask<OfflinePlayer> CreateOfflinePlayerAsync()
     {
         return await PlayerTestHelper.CreateOfflineLevelingPlayerAsync(this._gameContext).ConfigureAwait(false);

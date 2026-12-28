@@ -1676,6 +1676,12 @@ public class Stats
     public static AttributeDefinition IsInvisible { get; } = new(new Guid("8B0721BC-7AC6-4677-B488-ED4319AE9A56"), "Is invisible", "This value is > 0, when the character is either a game master which used the hide-command, or when a player is spectating a duel.");
 
     /// <summary>
+    /// Gets the <see cref="IsSiegeOccupant"/> attribute which defines if the player is on the castle siege map while the battle is running.
+    /// It's a requirement of the skills which can only be used there.
+    /// </summary>
+    public static AttributeDefinition IsSiegeOccupant { get; } = new(new Guid("4D8B0503-36FB-48BF-A060-A6905538996A"), "Is siege occupant", "This value is > 0, while the player is on the castle siege map and the battle is running.");
+
+    /// <summary>
     /// Gets the <see cref="NearbyPartyMemberCount"/> attribute which defines how many party members are nearby.
     /// </summary>
     public static AttributeDefinition NearbyPartyMemberCount { get; } = new(new Guid("585CB9C8-FA23-4995-ABA9-3327321A6F44"), "Nearby party member count", "Defines how many party members are currently nearby.");

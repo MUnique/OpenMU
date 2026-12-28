@@ -2996,16 +2996,4 @@
   <data name="FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name" xml:space="preserve">
     <value>Success rate (percent)</value>
   </data>
-  <data name="CastleSiegeSkillRestrictionPlugIn_Name" xml:space="preserve">
-    <value>Castle Siege skill restriction</value>
-  </data>
-  <data name="CastleSiegeSkillRestrictionPlugIn_Description" xml:space="preserve">
-    <value>Only allows to use the Castle Siege skills on the Castle Siege map during the battle.</value>
-  </data>
-  <data name="CastleSiegeSkillConfiguration_SkillNumbers_Name" xml:space="preserve">
-    <value>Castle Siege skills</value>
-  </data>
-  <data name="CastleSiegeSkillConfiguration_SkillNumbers_Description" xml:space="preserve">
-    <value>The numbers of the skills which can only be used during the battle of a Castle Siege.</value>
-  </data>
 </root>

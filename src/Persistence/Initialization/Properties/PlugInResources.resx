@@ -593,4 +593,10 @@
   <data name="AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
     <value>This update lets the Sapi Queen, the Ice Napin and the Shadow Master of the Swamp of Calmness use their special skills with a chance of 30 % instead of a normal attack. The skills hit with the damage of a normal attack. Monsters which already have skills are left unchanged.</value>
   </data>
+  <data name="AddCastleSiegeSkillRequirementsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Restrict the castle siege skills to the battle</value>
+  </data>
+  <data name="AddCastleSiegeSkillRequirementsUpdatePlugIn_Description" xml:space="preserve">
+    <value>With this update, the castle siege skills, e.g. Crescent Moon Slash, Stun and Invisibility, require the new attribute "Is siege occupant". Players only have it on the castle siege map while the battle is running. To allow one of these skills everywhere, remove the requirement from the skill.</value>
+  </data>
 </root>

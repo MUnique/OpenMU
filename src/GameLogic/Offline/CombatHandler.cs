@@ -782,7 +782,7 @@ public sealed class CombatHandler
         foreach (var slot in this._conditionalSkillSlots)
         {
             var skill = this.EvaluateConditionalSkill(slot);
-            if (skill is not null && this._player.HasEnoughResources(skill))
+            if (skill is not null && this._player.CanCastSkill(skill))
             {
                 return skill;
             }
@@ -791,7 +791,7 @@ public sealed class CombatHandler
         if (this._config.BasicSkillId > 0)
         {
             var basicSkill = this._player.SkillList?.GetSkill((ushort)this._config.BasicSkillId);
-            if (basicSkill is not null && this._player.HasEnoughResources(basicSkill))
+            if (basicSkill is not null && this._player.CanCastSkill(basicSkill))
             {
                 return basicSkill;
             }
@@ -849,7 +849,7 @@ public sealed class CombatHandler
                 // skill picked here would simply not go off - the basic attack only steps in when NO
                 // skill was selected, not when the selected one fails.
                 || !BotProgression.MeetsRequirements(skill, attribute => this._player.Attributes?[attribute])
-                || !this._player.HasEnoughResources(entry))
+                || !this._player.CanCastSkill(entry))
             {
                 continue;
             }
@@ -984,7 +984,9 @@ public sealed class CombatHandler
             return;
         }
 
+        // Area skills are applied directly, so the requirements have to be checked here.
         var ids = this.GetConfiguredComboSkillIds();
+        ids.RemoveAll(id => this._player.SkillList?.GetSkill((ushort)id)?.Skill is { } comboSkill && !this._player.CompliesRequirements(comboSkill));
         if (ids.Count < MinComboSkillCount)
         {
             await this.ExecuteAttackAsync(this._currentTarget).ConfigureAwait(false);

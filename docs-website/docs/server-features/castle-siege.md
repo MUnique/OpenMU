@@ -59,11 +59,13 @@ Anywhere else, the server ignores them, and they cost no mana or ability. The
 game client doesn't check that, so it may still show the animation to the player
 who used the skill.
 
-The skill numbers are in the configuration of the plugin *Castle Siege skill
-restriction*. Skills of the type *Castle Siege Skill* or *Castle Siege Special*
-are always restricted. Deactivate the plugin to allow these skills everywhere.
+These skills have the requirement *Is siege occupant* with the value 1 in the
+[skill configuration](../admin-panel/game-configuration.md#skills). The event
+gives this attribute to all players on the Castle Siege map while the battle is
+running. Remove the requirement from a skill to allow it everywhere, or add it
+to another skill to limit that one to the battle.
 
-![Configuration of the Castle Siege skill restriction](/img/server-features/castle-siege-skills.png)
+![Requirement of a Castle Siege skill](/img/server-features/castle-siege-skills.png)
 
 ## Restarting after a missed cycle end
 
