@@ -28,6 +28,11 @@ using Nito.AsyncEx;
 /// has a single accepting side (so the A-then-B acquisition order has no concurrent B-then-A
 /// counterpart). A second cross-player caller with the opposite order could deadlock.
 /// </para>
+/// <para>
+/// A death drop of another player is deferred to a detached task with a fresh execution context
+/// instead of acquiring the victim's lock inside the killer's flow, so the killer's lock is never
+/// held while waiting for the victim's lock and the victim's reentrancy state is not inherited.
+/// </para>
 /// </remarks>
 internal sealed class PlayerPersistence
 {

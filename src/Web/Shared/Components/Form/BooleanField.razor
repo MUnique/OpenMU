@@ -1,9 +1,9 @@
 ﻿@using System.Diagnostics.CodeAnalysis
 @inherits NotifyableInputBase<bool>
 
-<div class="mb-3">
-    <FieldLabel Text="@Label" ValueExpression="@this.ValueExpression" />
+<div class="form-check mb-3">
     <input type="checkbox" class="form-check-input" id="@this.FieldIdentifier.FieldName" @bind="CurrentValue" />
+    <FieldLabel Text="@Label" ValueExpression="@this.ValueExpression" />
     <ValidationMessage For=@this.ValueExpression />
 </div>
 

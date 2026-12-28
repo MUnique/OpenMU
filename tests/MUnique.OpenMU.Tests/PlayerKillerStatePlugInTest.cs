@@ -254,8 +254,14 @@ public class PlayerKillerStatePlugInTest
     {
         var (killer, victim) = await CreatePlayersAsync().ConfigureAwait(false);
         var score = new GuildWarScore();
-        killer.GuildWarContext = new GuildWarContext(GuildWarType.Normal, score, GuildWarTeam.First, killer);
-        victim.GuildWarContext = new GuildWarContext(GuildWarType.Normal, score, GuildWarTeam.Second, null);
+        killer.GuildWarContext = new GuildWarContext(GuildWarType.Normal, score, GuildWarTeam.First, killer)
+        {
+            State = GuildWarState.Started,
+        };
+        victim.GuildWarContext = new GuildWarContext(GuildWarType.Normal, score, GuildWarTeam.Second, null)
+        {
+            State = GuildWarState.Started,
+        };
 
         await KillAsync(killer, victim).ConfigureAwait(false);
 
