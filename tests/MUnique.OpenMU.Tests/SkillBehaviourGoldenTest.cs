@@ -70,6 +70,16 @@ internal class SkillBehaviourGoldenTest
         lorencia.MonsterSpawns.Clear();
         configuration.RecoveryInterval = int.MaxValue;
 
+        // The test casts the skills of the castle siege as well, but not during a siege.
+        var siegeAttributes = new[] { Stats.IsSiegeOccupant, Stats.IsSiegeParticipant, Stats.IsGuildMaster, Stats.IsGuildCommander, Stats.IsGuildBattleMaster };
+        foreach (var skill in configuration.Skills)
+        {
+            foreach (var requirement in skill.Requirements.Where(r => siegeAttributes.Any(a => a == r.Attribute)).ToList())
+            {
+                skill.Requirements.Remove(requirement);
+            }
+        }
+
         var skills = configuration.Skills
             // shortcut: of the area skills only Fire Scream and its master skills, whose hits are sequential; the others pick
             // random targets or hit concurrently. Add them once Rand can be seeded per target.

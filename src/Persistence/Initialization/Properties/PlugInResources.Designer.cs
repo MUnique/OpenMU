@@ -3029,5 +3029,11 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
 
         /// <summary>Gets the localized AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Description text.</summary>
         public static string AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Description => ResourceManager.GetString("AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Description", resourceCulture)!;
+
+        /// <summary>Gets the localized AddCastleSiegeSkillRequirementsUpdatePlugIn_Name text.</summary>
+        public static string AddCastleSiegeSkillRequirementsUpdatePlugIn_Name => ResourceManager.GetString("AddCastleSiegeSkillRequirementsUpdatePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized AddCastleSiegeSkillRequirementsUpdatePlugIn_Description text.</summary>
+        public static string AddCastleSiegeSkillRequirementsUpdatePlugIn_Description => ResourceManager.GetString("AddCastleSiegeSkillRequirementsUpdatePlugIn_Description", resourceCulture)!;
     }
 }

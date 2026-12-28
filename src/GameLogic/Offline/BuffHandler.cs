@@ -208,7 +208,7 @@ public sealed class BuffHandler
             // items or attack again. That's why the costs and the mini game are checked before, and the
             // effect after the cast.
             if (!this.IsAllowedInMiniGame(skillEntry.Skill, this._player)
-                || !this._player.HasEnoughResources(skillEntry))
+                || !this._player.CanCastSkill(skillEntry))
             {
                 return false;
             }
