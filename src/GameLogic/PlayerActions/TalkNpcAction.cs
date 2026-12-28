@@ -260,7 +260,8 @@ public class TalkNpcAction
             return;
         }
 
-        if (quests.All(quest => quest.MinimumCharacterLevel > player.Level))
+        // A started quest can still be completed when the level is too low for it, e.g. after a character reset.
+        if (quests.All(quest => quest.MinimumCharacterLevel > player.Level && !quest.IsInProgressFor(player)))
         {
             await ShowMessageAndCompleteAsync(session, nameof(PlayerMessage.NpcQuestLevelTooLow)).ConfigureAwait(false);
             return;
