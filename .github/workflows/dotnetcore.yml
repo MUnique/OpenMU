@@ -1,6 +1,12 @@
 name: .NET Core
 
-on: [push]
+# Branches of this repository are built on push. Pull requests from forks don't cause a push here,
+# so they are built by their own event - see the condition of the job.
+on: [push, pull_request]
+
+# Pull requests of forks run untrusted code, and the build only needs to read the repository.
+permissions:
+  contents: read
 
 # A new push to a branch cancels its outdated build. On master, every commit is in a group of its own and built completely.
 concurrency:
@@ -9,6 +15,9 @@ concurrency:
 
 jobs:
   build:
+
+    # Pull requests from branches of this repository are already built by their push.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
 
     runs-on: ubuntu-latest
 
