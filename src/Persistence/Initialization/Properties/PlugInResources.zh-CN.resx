@@ -612,4 +612,10 @@
   <data name="AddAidaMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
     <value>此更新让幽暗森林的 Hell Maine、Bloody Golem 和 Bloody Witch Queen 使用特殊技能代替普通攻击，每个技能的几率为 30 %。技能伤害与普通攻击相同。已有技能的怪物保持不变。</value>
   </data>
+  <data name="AddKanturuMonsterSkillsUpdatePlugIn_Name" xml:space="preserve">
+    <value>添加坎特鲁怪物的特殊技能</value>
+  </data>
+  <data name="AddKanturuMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
+    <value>此更新让坎特鲁地图和坎特鲁活动的怪物（例如 Persona、Twin Tale、Nightmare 和玛雅之手）使用特殊技能代替普通攻击。每个技能的几率为 30 %，Nightmare 为 20 %。技能伤害与普通攻击相同。已有技能的怪物保持不变。</value>
+  </data>
 </root>

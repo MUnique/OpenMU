@@ -303,5 +303,7 @@ internal class KanturuRelics : BaseMapInitializer
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
             monster.SetGuid(monster.Number);
         }
+
+        KanturuMonsterSkills.Apply(this.Context, this.GameConfiguration);
     }
 }
