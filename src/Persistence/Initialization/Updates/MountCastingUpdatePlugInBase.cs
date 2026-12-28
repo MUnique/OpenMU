@@ -25,7 +25,7 @@ public abstract class MountCastingUpdatePlugInBase : UpdatePlugInBase
     public override bool IsMandatory => true;
 
     /// <inheritdoc />
-    public override DateTime CreatedAt => new(2026, 12, 23, 0, 0, 0, DateTimeKind.Utc);
+    public override DateTime CreatedAt => new(2026, 12, 28, 0, 0, 0, DateTimeKind.Utc);
 
     /// <inheritdoc />
     protected override ValueTask ApplyAsync(IContext context, GameConfiguration gameConfiguration)
@@ -70,7 +70,7 @@ public abstract class MountCastingUpdatePlugInBase : UpdatePlugInBase
                 continue;
             }
 
-            var powerUp = context.CreateNew<MUnique.OpenMU.DataModel.Configuration.Items.ItemBasePowerUpDefinition>();
+            var powerUp = context.CreateNew<ItemBasePowerUpDefinition>();
             powerUp.TargetAttribute = mountAttribute;
             powerUp.BaseValue = 1;
             powerUp.AggregateType = AggregateType.AddRaw;
