@@ -63,6 +63,8 @@ The skill numbers are in the configuration of the plugin *Castle Siege skill
 restriction*. Skills of the type *Castle Siege Skill* or *Castle Siege Special*
 are always restricted. Deactivate the plugin to allow these skills everywhere.
 
+![Configuration of the Castle Siege skill restriction](/img/server-features/castle-siege-skills.png)
+
 ## Restarting after a missed cycle end
 
 When the server wasn't running at the end of a cycle (`EndCycle`), it notices
