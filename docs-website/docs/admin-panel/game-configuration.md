@@ -183,8 +183,8 @@ Each skill has these settings:
 ![Editor of a monster skill](/img/admin-panel/monster-skill.png)
 
 A skill hits with the damage of a normal attack. By default, some
-monsters of Aida, Kanturu and Raklion use each of their skills in 30 % of their
-attacks, Nightmare in 20 %.
+monsters of Aida, Kanturu, Raklion and the Swamp of Calmness use each of their
+skills in 30 % of their attacks, Nightmare in 20 %.
 The original chances and effects are unknown.
 
 The skills are used by the default intelligence and the ones based on it. The

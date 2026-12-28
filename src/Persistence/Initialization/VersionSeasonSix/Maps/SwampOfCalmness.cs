@@ -700,5 +700,7 @@ internal class SwampOfCalmness : BaseMapInitializer
             monster.AddAttributes(attributes, this.Context, this.GameConfiguration);
             monster.SetGuid(monster.Number);
         } // 559 Shadow Master
+
+        SwampOfCalmnessMonsterSkills.Apply(this.Context, this.GameConfiguration);
     }
 }
