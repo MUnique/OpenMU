@@ -39,13 +39,6 @@ public class DropItemAction
             return;
         }
 
-        if (player.IsTemplatePlayer)
-        {
-            player.Logger.LogWarning("Can't drop items of a template account.");
-            await player.InvokeViewPlugInAsync<IItemDropResultPlugIn>(p => p.ItemDropResultAsync(slot, false)).ConfigureAwait(false);
-            return;
-        }
-
         // A valid time-limited item stays with its owner, so its remaining time can't pass to another player.
         if (item.Definition is { IsDroppable: false } || (item.IsTimeLimited() && !item.IsExpired(DateTime.UtcNow)))
         {
@@ -60,6 +53,14 @@ public class DropItemAction
 
         if (player.GameContext.PlugInManager.GetPlugInPoint<IItemDropPlugIn>() is { } plugInPoint)
         {
+            if (player.IsTemplatePlayer)
+            {
+                // Drop plug-ins mutate the inventory themselves, so they bypass the guard of the shared drop operation.
+                player.Logger.LogWarning("Can't drop items of a template account.");
+                await player.InvokeViewPlugInAsync<IItemDropResultPlugIn>(p => p.ItemDropResultAsync(slot, false)).ConfigureAwait(false);
+                return;
+            }
+
             var dropArguments = new ItemDropArguments();
             await plugInPoint.HandleItemDropAsync(player, item, target, dropArguments).ConfigureAwait(false);
             if (dropArguments.Cancel)
@@ -80,45 +81,15 @@ public class DropItemAction
             }
         }
 
-        await this.DropItemAsync(player, item, target).ConfigureAwait(false);
-    }
-
-    private async ValueTask DropItemAsync(Player player, Item item, Point target)
-    {
-        var owners = item.Definition!.IsBoundToCharacter
-            ? player.GetAsEnumerable()
-            : player.Party?.PartyList.AsEnumerable() ?? player.GetAsEnumerable();
-
-        // we have to remove it from the inventory already here, so it gets saved without a storage.
-        var originalSlot = item.ItemSlot;
-        await this.RemoveItemFromInventoryAsync(player, item).ConfigureAwait(false);
-
-        // We have to save here already. Otherwise, if the item got modified since last
-        // save point by the dropper, changes would not be saved by the picking up player!
-        try
+        var result = await player.DropInventoryItemOnGroundAsync(item, target).ConfigureAwait(false);
+        if (result == ItemDropResult.Dropped)
         {
-            await player.SaveProgressAsync().ConfigureAwait(false);
+            player.Logger.LogInformation("Item dropped: {Player} dropped '{Item}' from slot {Slot}.", player, item, slot);
         }
-        catch (Exception ex)
+        else
         {
-            // Without this, the item was gone from the inventory and never reached the floor.
-            player.Logger.LogError(ex, "Couldn't save before dropping {Item} of {Player}; the drop is cancelled.", item, player);
-            if (!await player.Inventory!.AddItemAsync(originalSlot, item).ConfigureAwait(false))
-            {
-                await player.Inventory.AddItemAsync(item).ConfigureAwait(false);
-            }
-
-            await player.InvokeViewPlugInAsync<IUpdateInventoryListPlugIn>(p => p.UpdateInventoryListAsync()).ConfigureAwait(false);
-            return;
+            await player.InvokeViewPlugInAsync<IItemDropResultPlugIn>(p => p.ItemDropResultAsync(slot, false)).ConfigureAwait(false);
         }
-
-        // Some room for improvement: When the item is not persisted, we don't need to save.
-        // However, to check this in the right order, we need to extend IContext to
-        // give us this information.
-        var wasItemPersisted = player.PersistenceContext.Detach(item);
-        var droppedItem = new DroppedItem(item, target, player.CurrentMap!, player, owners, wasItemPersisted);
-        await player.CurrentMap!.AddAsync(droppedItem).ConfigureAwait(false);
-        player.Logger.LogInformation("Item dropped: {Player} dropped '{DroppedItem}' from slot {Slot} (persisted: {Persisted}).", player, droppedItem, originalSlot, wasItemPersisted);
     }
 
     private async ValueTask RemoveItemFromInventoryAsync(Player player, Item item)

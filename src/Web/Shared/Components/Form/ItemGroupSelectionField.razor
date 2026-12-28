@@ -1,0 +1,75 @@
+@* <copyright file="ItemGroupSelectionField.razor" company="MUnique">
+   Licensed under the MIT License. See LICENSE file in the project root for full license information.
+   </copyright> *@
+
+@using System.ComponentModel.DataAnnotations
+@using System.Diagnostics.CodeAnalysis
+@using MUnique.OpenMU.DataModel
+@using MUnique.OpenMU.DataModel.Configuration.Items
+@using MUnique.OpenMU.Web.Shared.Properties
+@inherits NotifyableInputBase<IList<ItemGroups>>
+
+<div class="mb-3">
+    <FieldLabel Text="@Label" ValueExpression="@this.ValueExpression" />
+    <div class="row row-cols-1 row-cols-md-2 gx-4 gy-2">
+        @foreach (var group in this.GetSelectableGroups())
+        {
+            var checkboxId = this.GetCheckboxId(group);
+            <div class="col">
+                <div class="form-check mb-0">
+                    <input type="checkbox"
+                           class="form-check-input"
+                           id="@checkboxId"
+                           checked="@this.IsSelected(group)"
+                           @onchange="(ChangeEventArgs e) => this.OnToggled(group, e.Value is true)" />
+                    <label class="form-check-label" for="@checkboxId">
+                        @group.GetEnumCaption()
+                    </label>
+                </div>
+            </div>
+        }
+    </div>
+    <ValidationMessage For="@this.ValueExpression" />
+</div>
+
+@code {
+    /// <summary>
+    /// Gets or sets the label which should be displayed. If it's not explicitly provided, the component shows the
+    /// Name defined in the <see cref="DisplayAttribute"/>. If there is no Name in a <see cref="DisplayAttribute"/>, it shows the property name instead.
+    /// </summary>
+    [Parameter]
+    public string? Label { get; set; }
+
+    /// <inheritdoc />
+    protected override bool TryParseValueFromString(string? value, [MaybeNullWhen(false)] out IList<ItemGroups> result, [NotNullWhen(false)] out string? validationErrorMessage)
+    {
+        result = new List<ItemGroups>();
+        if (!string.IsNullOrWhiteSpace(value))
+        {
+            foreach (var token in value.Split(';', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (Enum.TryParse<ItemGroups>(token, out var group)
+                    && Enum.IsDefined(group)
+                    && group != ItemGroups.Weapon)
+                {
+                    result.Add(group);
+                }
+                else
+                {
+                    result = null;
+                    validationErrorMessage = string.Format(Resources.InvalidField, this.FieldIdentifier.Model.GetType().GetPropertyCaption(this.FieldIdentifier.FieldName));
+                    return false;
+                }
+            }
+        }
+
+        validationErrorMessage = null;
+        return true;
+    }
+
+    /// <inheritdoc />
+    protected override string FormatValueAsString(IList<ItemGroups>? value)
+    {
+        return value is null ? string.Empty : string.Join(';', value);
+    }
+}

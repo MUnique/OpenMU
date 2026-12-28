@@ -50,57 +50,14 @@ public class PlayerKillerStatePlugIn : IAttackableGotKilledPlugIn
     /// <returns><c>true</c>, if the kill is allowed; otherwise, <c>false</c>.</returns>
     private static bool IsAllowedKill(Player killer, Player killedPlayer)
     {
-        if (killer == killedPlayer || killer.DuelRoom?.IsFightBetween(killer, killedPlayer) is true)
+        if (killer.IsKillContextExemptFromPlayerKillPenalty(killedPlayer))
         {
             return true;
         }
 
-        if (killedPlayer.SelectedCharacter is not { } killedCharacter)
-        {
-            // The character already left the game, so there is nothing to judge.
-            return true;
-        }
-
-        if (killedCharacter.State >= HeroState.PlayerKiller1stStage)
-        {
-            // Killing outlaws is always allowed.
-            return true;
-        }
-
-        if (killedCharacter.State <= HeroState.PlayerKillWarning && killer.IsSelfDefenseActive(killedPlayer))
-        {
-            return true;
-        }
-
-        if (killer.IsExemptedFromPlayerKillPenalty(killedPlayer))
-        {
-            // e.g. a kill between the members of different gens in a battle zone.
-            return true;
-        }
-
-        if (killer.GuildStatus is { } killerGuild
-            && killedPlayer.GuildStatus is { } killedGuild
-            && killer.GameContext is IGameServerContext serverContext
-            && serverContext.AreGuildsRival(killerGuild.GuildId, killedGuild.GuildId))
-        {
-            // Killing a rival guild member is allowed without a penalty.
-            return true;
-        }
-
-        if (killedPlayer.CurrentMiniGame?.AllowPlayerKilling is true)
-        {
-            // Mini games like Chaos Castle handle kills with their own rules.
-            return true;
-        }
-
-        if (killer.GuildWarContext?.Score is { } killerScore
-            && killerScore == killedPlayer.GuildWarContext?.Score)
-        {
-            // Guild wars have their own scoring, see GuildWarKillScorePlugIn.
-            return true;
-        }
-
-        return false;
+        // Killing outlaws is always allowed. They still lose an item on death, so this is not part of
+        // the kill context exemption.
+        return killedPlayer.SelectedCharacter is { State: >= HeroState.PlayerKiller1stStage };
     }
 
     /// <summary>
