@@ -16,7 +16,7 @@ A pull request does **one thing**. Everything you change should be explainable b
 the task.
 
 * **Don't change the target framework or package versions** unless that is the
-  task. A drive-by `net10.0` → `net11.0` in a csproj is not a cleanup.
+  task. A drive-by `net11.0` → `net12.0` in a csproj is not a cleanup.
 * **Don't commit local development configuration.** `launchSettings.json` and
   `ConnectionSettings.xml` hold your machine's setup, not the project's.
 * **Don't add demo, scratch or exploration files.** If it isn't a real test, it

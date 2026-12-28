@@ -38,7 +38,7 @@ current state with the available docker image — see
 
 ## Used technologies
 
-The project is mainly written in C# and targets .NET 10.0.
+The project is mainly written in C# and targets .NET 11.0.
 
 The server's admin panel is hosted on an embedded ASP.NET Core web server
 (Kestrel) and implemented as a Blazor Server App.

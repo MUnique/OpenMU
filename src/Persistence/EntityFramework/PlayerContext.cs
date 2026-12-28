@@ -718,7 +718,7 @@ internal class PlayerContext : CachingEntityFrameworkContext, IPlayerContext
         // Accounts whose keys collide just take turns, too.
         var accountKey = BitConverter.ToInt32(accountId.ToByteArray(), 0);
         await this.Context.Database
-            .ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({LoginTicketLockClass}, {accountKey})", cancellationToken)
+            .ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({LoginTicketLockClass}, {accountKey})", cancellationToken)
             .ConfigureAwait(false);
         var unexpired = await this.Context.Set<LoginTicket>()
             .CountAsync(ticket => ticket.AccountId == accountId && ticket.ExpiresAt > createdAtUtc, cancellationToken)
