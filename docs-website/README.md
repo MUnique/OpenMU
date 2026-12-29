@@ -8,7 +8,7 @@ is defined by hand in [`sidebars.js`](sidebars.js).
 
 ## Running it locally
 
-Requirements: [NodeJS 20+](https://nodejs.org).
+Requirements: [NodeJS 20.19+](https://nodejs.org).
 
 ```bash
 npm install
