@@ -261,8 +261,6 @@ public partial class Typeahead<TItem, TValue> : ComponentBase, IDisposable
         {
             this._searchText = string.Empty;
         }
-
-        this.StateHasChanged();
     }
 
     private async Task PerformSearchAsync()

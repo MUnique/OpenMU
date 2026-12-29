@@ -32,6 +32,7 @@ public class CurrentAdminUserService
     /// Gets the currently authenticated user.
     /// </summary>
     /// <returns>The currently authenticated user; <c>null</c>, if nobody is authenticated.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0013", Justification = "The state is requested on every call and never stored, so it can't get stale.")]
     public async Task<AdminUser?> GetCurrentUserAsync()
     {
         var state = await this._authenticationStateProvider.GetAuthenticationStateAsync().ConfigureAwait(false);

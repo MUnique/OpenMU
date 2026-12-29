@@ -279,9 +279,7 @@ public partial class MapEditor : IAsyncDisposable
     {
         if (firstRender)
         {
-            this._jsModule = await this.JsRuntime
-                .InvokeAsync<IJSObjectReference>("import", JsModulePath)
-                .ConfigureAwait(true);
+            this._jsModule = await this.JsRuntime.ImportModuleAsync(JsModulePath).ConfigureAwait(true);
         }
 
         if (this._jsModule is not { } jsModule)
@@ -297,7 +295,7 @@ public partial class MapEditor : IAsyncDisposable
             this._crudService = new MapCrudOperationsService(this._objectFactory, this._history);
             this._dotNetRef = DotNetObjectReference.Create(this);
 
-            await jsModule.InvokeVoidAsync(
+            await jsModule.InvokeVoidIfConnectedAsync(
                 "initialize",
                 this._mapHostRef,
                 this._dotNetRef,
@@ -305,7 +303,7 @@ public partial class MapEditor : IAsyncDisposable
                 MapCoordinateService.BaseScale,
                 true).ConfigureAwait(true);
 
-            await jsModule.InvokeVoidAsync(
+            await jsModule.InvokeVoidIfConnectedAsync(
                 "setScroll", this._mapHostRef, 0, 0).ConfigureAwait(true);
 
             this._isInitialized = true;
@@ -315,7 +313,7 @@ public partial class MapEditor : IAsyncDisposable
             // Re-register document listeners after each render,
             // keeping them resilient to DOM replacement by Blazor.
             var zoomLevel = this._zoomManager?.ZoomLevel ?? MapZoomManager.DefaultZoom;
-            await jsModule.InvokeVoidAsync(
+            await jsModule.InvokeVoidIfConnectedAsync(
                 "initialize",
                 this._mapHostRef,
                 this._dotNetRef,
@@ -474,7 +472,7 @@ public partial class MapEditor : IAsyncDisposable
             var scrollTarget = MapObjectSelector.GetScrollTarget(obj);
             if (scrollTarget is { } st)
             {
-                await this._jsModule.InvokeVoidAsync(
+                await this._jsModule.InvokeVoidIfConnectedAsync(
                     "centerOn",
                     this._mapHostRef,
                     st.X,
@@ -529,7 +527,7 @@ public partial class MapEditor : IAsyncDisposable
             _ => Guid.Empty,
         };
 
-        await this._jsModule.InvokeVoidAsync(
+        await this._jsModule.InvokeVoidIfConnectedAsync(
             "setSelectValue", this._objectSelectRef, id.ToString()).ConfigureAwait(true);
     }
 
@@ -646,7 +644,7 @@ public partial class MapEditor : IAsyncDisposable
         {
             if (this._jsModule is not null)
             {
-                await this._jsModule.InvokeVoidAsync(
+                await this._jsModule.InvokeVoidIfConnectedAsync(
                     "setSelectValue", this._mapSelectRef, this.SelectedMap.GetId().ToString()).ConfigureAwait(true);
             }
 

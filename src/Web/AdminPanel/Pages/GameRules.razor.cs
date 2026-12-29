@@ -79,6 +79,9 @@ public partial class GameRules : ComponentBase
         {
             // The operations need the running circuit, which is absent during prerendering.
             await this.LoadAsync().ConfigureAwait(true);
+
+            // It isn't rendered automatically after this method.
+            this.StateHasChanged();
         }
     }
 
@@ -132,8 +135,6 @@ public partial class GameRules : ComponentBase
             this.Logger.LogError(ex, "Error loading the game rules.");
             this._error = string.Format(Resources.UnexpectedErrorOccurred, ex.Message);
         }
-
-        this.StateHasChanged();
     }
 
     private async Task SaveAsync()

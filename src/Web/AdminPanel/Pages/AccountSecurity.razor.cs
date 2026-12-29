@@ -11,6 +11,7 @@ using Microsoft.JSInterop;
 using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
+using MUnique.OpenMU.Web.Shared;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
 
 /// <summary>
@@ -95,9 +96,7 @@ public partial class AccountSecurity : IAsyncDisposable
         await base.OnAfterRenderAsync(firstRender).ConfigureAwait(true);
         if (firstRender)
         {
-            this._authModule = await this.JsRuntime
-                .InvokeAsync<IJSObjectReference>("import", AdminAuthenticationDefaults.AuthScriptPath)
-                .ConfigureAwait(true);
+            this._authModule = await this.JsRuntime.ImportModuleAsync(AdminAuthenticationDefaults.AuthScriptPath).ConfigureAwait(true);
         }
     }
 
@@ -236,7 +235,7 @@ public partial class AccountSecurity : IAsyncDisposable
         }
 
         var (ticket, claims) = this.LoginService.IssueSessionTicket(user, usedSecondFactor);
-        if (await module.InvokeAsync<bool>("signIn", ticket).ConfigureAwait(true))
+        if (await module.InvokeIfConnectedAsync<bool>("signIn", ticket).ConfigureAwait(true))
         {
             this.AuthenticationStateProvider.NotifySignedIn(claims);
         }

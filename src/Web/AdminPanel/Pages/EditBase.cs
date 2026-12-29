@@ -295,7 +295,7 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
     /// </summary>
     protected async Task ReloadAsync()
     {
-        var isConfirmed = await this.JavaScript.InvokeAsync<bool>("window.confirm", Resources.UnsavedChangesQuestion).ConfigureAwait(true);
+        var isConfirmed = await this.JavaScript.ConfirmAsync(Resources.UnsavedChangesQuestion).ConfigureAwait(true);
         if (!isConfirmed)
         {
             return;
@@ -394,10 +394,7 @@ public abstract class EditBase : ComponentBase, IAsyncDisposable
 
         if (hasChanges)
         {
-            var isConfirmed = await this.JavaScript.InvokeAsync<bool>(
-                "window.confirm",
-                Resources.UnsavedChangesQuestion)
-                .ConfigureAwait(true);
+            var isConfirmed = await this.JavaScript.ConfirmAsync(Resources.UnsavedChangesQuestion).ConfigureAwait(true);
 
             if (!isConfirmed)
             {

@@ -13,6 +13,7 @@ using MUnique.OpenMU.GameLogic.PlugIns.InitialItems;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Web.AdminPanel.Components.InitialItems;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
+using MUnique.OpenMU.Web.Shared;
 using MUnique.OpenMU.Web.Shared.Components.Modal;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
 using MUnique.OpenMU.Web.Shared.Models;
@@ -123,7 +124,7 @@ public partial class InitialItemsPlugInConfig
 
     private async Task OnDiscardClickAsync()
     {
-        if (await this.JsRuntime.InvokeAsync<bool>("confirm", Resources.UnsavedChangesQuestion).ConfigureAwait(true))
+        if (await this.JsRuntime.ConfirmAsync(Resources.UnsavedChangesQuestion).ConfigureAwait(true))
         {
             await this.LoadAsync().ConfigureAwait(true);
         }
@@ -131,7 +132,7 @@ public partial class InitialItemsPlugInConfig
 
     private async Task OnBeforeInternalNavigationAsync(LocationChangingContext context)
     {
-        if (this._hasChanges && !await this.JsRuntime.InvokeAsync<bool>("confirm", Resources.UnsavedChangesQuestion).ConfigureAwait(true))
+        if (this._hasChanges && !await this.JsRuntime.ConfirmAsync(Resources.UnsavedChangesQuestion).ConfigureAwait(true))
         {
             context.PreventNavigation();
         }

@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Pages;
+using MUnique.OpenMU.Web.Shared;
 
 /// <summary>
 /// Shows the currently signed in user and allows to sign out.
@@ -50,9 +51,7 @@ public partial class LoginDisplay : IAsyncDisposable
         await base.OnAfterRenderAsync(firstRender).ConfigureAwait(true);
         if (firstRender)
         {
-            this._authModule = await this.JsRuntime
-                .InvokeAsync<IJSObjectReference>("import", AdminAuthenticationDefaults.AuthScriptPath)
-                .ConfigureAwait(true);
+            this._authModule = await this.JsRuntime.ImportModuleAsync(AdminAuthenticationDefaults.AuthScriptPath).ConfigureAwait(true);
         }
     }
 
@@ -76,9 +75,11 @@ public partial class LoginDisplay : IAsyncDisposable
 
     private async Task LogoutAsync()
     {
-        if (this._authModule is { } module)
+        if (this._authModule is not { } module
+            || !await module.InvokeVoidIfConnectedAsync("signOut").ConfigureAwait(true))
         {
-            await module.InvokeVoidAsync("signOut").ConfigureAwait(true);
+            // The cookie is still there, so the user must not be shown as signed out.
+            return;
         }
 
         this.AuthenticationStateProvider.NotifySignedOut();
