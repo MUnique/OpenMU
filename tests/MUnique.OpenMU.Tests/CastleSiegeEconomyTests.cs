@@ -168,6 +168,36 @@ public class CastleSiegeEconomyTests
     }
 
     /// <summary>
+    /// A player can enter the world while the Castle Siege data is still loading. It gets the tax rates afterwards.
+    /// </summary>
+    [Test]
+    public async ValueTask PlayerEnteringDuringInitializationGetsTaxRatesAfterwardsAsync()
+    {
+        var fixture = await CreateFixtureAsync().ConfigureAwait(false);
+        var view = Mock.Get(fixture.Visitor.ViewPlugIns.GetPlugIn<ICastleSiegeTaxChangeResultPlugIn>()!);
+        CastleSiegePlugIn? plugIn = null;
+        Task? entering = null;
+        var timeProvider = new Mock<TimeProvider>();
+        timeProvider.Setup(provider => provider.GetUtcNow()).Returns(() =>
+        {
+            // The plugin asks for the time after it created the context, but before it loads the data.
+            if (entering is null && plugIn?.GetContext(fixture.GameServerContext) is { SiegeData: null })
+            {
+                entering = plugIn.PlayerStateChangedAsync(fixture.Visitor, PlayerState.CharacterSelection, PlayerState.EnteredWorld).AsTask();
+            }
+
+            return new DateTimeOffset(2026, 8, 3, 12, 0, 0, TimeSpan.Zero);
+        });
+        plugIn = new CastleSiegePlugIn(timeProvider.Object);
+
+        await plugIn.ExecuteTaskAsync(fixture.GameServerContext).ConfigureAwait(false);
+
+        Assert.That(entering, Is.Not.Null);
+        Assert.DoesNotThrowAsync(() => entering!);
+        view.Verify(v => v.ShowTaxRateUpdateAsync(CastleSiegeTaxType.Store, It.IsAny<byte>()), Times.Once);
+    }
+
+    /// <summary>
     /// Verifies owner-only rate changes, valid limits, public-access changes, and treasury withdrawals.
     /// </summary>
     [Test]
