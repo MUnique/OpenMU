@@ -87,8 +87,10 @@ internal partial class AttributeRequirementEntityType
             typeof(MUnique.OpenMU.DataModel.Configuration.Items.AttributeRequirementTarget),
             propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.Items.AttributeRequirement).GetProperty("Target", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
             fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.Items.AttributeRequirement).GetField("<Target>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+            valueGenerated: ValueGenerated.OnAdd,
             sentinel: MUnique.OpenMU.DataModel.Configuration.Items.AttributeRequirementTarget.Both);
         target.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+        target.AddAnnotation("Relational:DefaultValue", MUnique.OpenMU.DataModel.Configuration.Items.AttributeRequirementTarget.Both);
 
         var skillId = runtimeEntityType.AddProperty(
             "SkillId",

@@ -384,7 +384,7 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                         .HasColumnType("integer");
 
                     b.Property<int>("Target")
-                        .ValueGeneratedNever()
+                        .HasDefaultValue(0)
                         .HasColumnType("integer");
 
                     b.Property<Guid?>("SkillId")

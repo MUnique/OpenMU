@@ -25,6 +25,14 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                 type: "integer",
                 nullable: false,
                 defaultValue: 0);
+
+            migrationBuilder.AddColumn<int>(
+                name: "Target",
+                schema: "config",
+                table: "AttributeRequirement",
+                type: "integer",
+                nullable: false,
+                defaultValue: 0);
         }
 
         /// <inheritdoc />
@@ -34,6 +42,11 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                 name: "IsCastableOnMount",
                 schema: "config",
                 table: "Skill");
+
+            migrationBuilder.DropColumn(
+                name: "Target",
+                schema: "config",
+                table: "AttributeRequirement");
 
             migrationBuilder.DropColumn(
                 name: "Target",
