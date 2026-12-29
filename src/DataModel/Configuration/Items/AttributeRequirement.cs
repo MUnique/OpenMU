@@ -13,19 +13,19 @@ using MUnique.OpenMU.AttributeSystem;
 public enum AttributeRequirementTarget
 {
     /// <summary>
+    /// The requirement applies for both usage and learning.
+    /// </summary>
+    Both = 0,
+
+    /// <summary>
     /// The requirement applies when using or executing the owning object.
     /// </summary>
-    Usage = 0,
+    Usage = 1,
 
     /// <summary>
     /// The requirement applies when learning the owning skill.
     /// </summary>
-    Learning = 1,
-
-    /// <summary>
-    /// The requirement applies for both usage and learning.
-    /// </summary>
-    Both = 2,
+    Learning = 2,
 }
 
 /// <summary>
@@ -53,7 +53,7 @@ public partial class AttributeRequirement
     /// <summary>
     /// Gets or sets for which purposes this requirement applies.
     /// </summary>
-    public AttributeRequirementTarget Target { get; set; }
+    public AttributeRequirementTarget Target { get; set; } = AttributeRequirementTarget.Both;
 
     /// <inheritdoc />
     public override string ToString()

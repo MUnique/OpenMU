@@ -261,7 +261,7 @@ public partial class Skill
     /// </summary>
     /// <remarks>
     /// Used by dark knight weapon skills, e.g. Slash, and Crescent Moon Slash (CS). Used by magic gladiator skill Spiral Slash (CS).
-    /// Used by rage fighter skills Killing Blow, Beast Uppercut, Chain Drive, Dragon Slasher, and Charge (CS).
+    /// Used by rage fighter skills Killing Blow, Beast Uppercut, Chain Drive, Dragon Slasher and Charge (CS).
     /// </remarks>
     public bool MovesToTarget { get; set; }
 

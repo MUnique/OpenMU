@@ -19,12 +19,13 @@ using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 public class ItemTotalLevelRequirementTest
 {
     /// <summary>
-    /// Tests that existing attribute requirements keep their usage-only behavior by default.
+    /// Tests that existing attribute requirements keep their usage and learning behavior by default.
     /// </summary>
     [Test]
-    public void AttributeRequirementDefaultsToUsage()
+    public void AttributeRequirementDefaultsToBoth()
     {
-        Assert.That(default(AttributeRequirementTarget), Is.EqualTo(AttributeRequirementTarget.Usage));
+        Assert.That(default(AttributeRequirementTarget), Is.EqualTo(AttributeRequirementTarget.Both));
+        Assert.That(new BasicModel.AttributeRequirement().Target, Is.EqualTo(AttributeRequirementTarget.Both));
     }
 
     /// <summary>
