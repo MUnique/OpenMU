@@ -383,6 +383,10 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("MinimumValue")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Target")
+                        .ValueGeneratedNever()
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("SkillId")
                         .HasColumnType("uuid");
 

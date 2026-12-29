@@ -377,6 +377,7 @@ internal sealed class BasicModelConverter
         target.Attribute = (MUnique.OpenMU.AttributeSystem.AttributeDefinition)this.ConvertObject(source.Attribute)!;
         target.MinimumValue = source.MinimumValue;
         target.MinimumItemLevel = source.MinimumItemLevel;
+        target.Target = source.Target;
         return target;
     }
 

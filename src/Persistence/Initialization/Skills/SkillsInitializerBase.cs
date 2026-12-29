@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Skills;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Attributes;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
@@ -93,7 +94,7 @@ internal abstract class SkillsInitializerBase : InitializerBase
 
         foreach (var flagRequirement in flagRequirements)
         {
-            this.CreateSkillRequirementIfNeeded(skill, flagRequirement, 1);
+            this.CreateSkillFlagRequirementIfNeeded(skill, flagRequirement);
         }
 
         skill.Range = distance;
@@ -341,6 +342,14 @@ internal abstract class SkillsInitializerBase : InitializerBase
         }
 
         var requirement = this.CreateRequirement(attribute, requiredValue);
+        requirement.Target = AttributeRequirementTarget.Both;
+        skill.Requirements.Add(requirement);
+    }
+
+    private void CreateSkillFlagRequirementIfNeeded(Skill skill, AttributeDefinition attribute)
+    {
+        var requirement = this.CreateRequirement(attribute, 1);
+        requirement.Target = AttributeRequirementTarget.Usage;
         skill.Requirements.Add(requirement);
     }
 }
