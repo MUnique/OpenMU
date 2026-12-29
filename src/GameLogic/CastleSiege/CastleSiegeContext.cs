@@ -6,8 +6,10 @@ namespace MUnique.OpenMU.GameLogic.CastleSiege;
 
 using System.Threading;
 using Microsoft.Extensions.Logging;
+using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.DataModel.Entities;
+using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.CastleSiege.NPC;
 using MUnique.OpenMU.GameLogic.Views.CastleSiege;
 
@@ -25,8 +27,17 @@ public class CastleSiegeContext : IEventStateProvider
     private readonly IGameContext _gameContext;
     private readonly TimeProvider _timeProvider;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<Player, CastleSiegeJoinSide> _notifiedPlayerJoinSides = new();
-    private readonly System.Collections.Concurrent.ConcurrentDictionary<Player, byte> _siegeMapPlayers = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<Player, CastleSiegePlayerAttributes> _siegeMapPlayers = new();
+    private readonly Lock _siegeMapPlayersLock = new();
+
+    /// <summary>
+    /// The element of <see cref="Stats.IsSiegeOccupant"/>, shared by all players on the siege map.
+    /// Its value follows the state of the siege, so the battle starts and ends for all of them at once.
+    /// </summary>
+    private readonly SimpleElement _siegeOccupantElement = new(0, AggregateType.AddRaw);
+
     private readonly System.Collections.Concurrent.ConcurrentDictionary<uint, CastleSiegeLifeStone> _lifeStones = new();
+    private CastleSiegeState _currentState;
     private int _requestedState = -1;
 
     /// <summary>
@@ -47,7 +58,19 @@ public class CastleSiegeContext : IEventStateProvider
     /// <summary>
     /// Gets the current state.
     /// </summary>
-    public CastleSiegeState CurrentState { get; internal set; }
+    public CastleSiegeState CurrentState
+    {
+        get
+        {
+            return this._currentState;
+        }
+
+        internal set
+        {
+            this._currentState = value;
+            this._siegeOccupantElement.Value = this.IsEventRunning ? 1 : 0;
+        }
+    }
 
     /// <summary>
     /// Gets the UTC time at which the current state started.
@@ -640,11 +663,11 @@ public class CastleSiegeContext : IEventStateProvider
     {
         if (this.Configuration.CastleSiegeMapDefinition?.Number == map.Definition.Number)
         {
-            this._siegeMapPlayers[player] = 0;
+            this.AddSiegeMapPlayer(player);
         }
         else
         {
-            this._siegeMapPlayers.TryRemove(player, out _);
+            this.UntrackPlayer(player);
         }
     }
 
@@ -654,7 +677,13 @@ public class CastleSiegeContext : IEventStateProvider
     /// <param name="player">The player.</param>
     internal void UntrackPlayer(Player player)
     {
-        this._siegeMapPlayers.TryRemove(player, out _);
+        lock (this._siegeMapPlayersLock)
+        {
+            if (this._siegeMapPlayers.TryRemove(player, out var attributes))
+            {
+                attributes.Remove();
+            }
+        }
     }
 
     /// <summary>
@@ -787,6 +816,11 @@ public class CastleSiegeContext : IEventStateProvider
         var notificationRequired = !this._notifiedPlayerJoinSides.TryGetValue(player, out var notifiedSide)
                                    || notifiedSide != side;
         this.PlayerJoinSides[character.Id] = side;
+        if (this._siegeMapPlayers.TryGetValue(player, out var attributes))
+        {
+            attributes.IsParticipant = side != CastleSiegeJoinSide.None;
+        }
+
         await SetJoinSideMagicEffectAsync(player, side).ConfigureAwait(false);
         if (!notificationRequired)
         {
@@ -1010,9 +1044,31 @@ public class CastleSiegeContext : IEventStateProvider
             .ConfigureAwait(false);
     }
 
+    private void AddSiegeMapPlayer(Player player)
+    {
+        lock (this._siegeMapPlayersLock)
+        {
+            if (this._siegeMapPlayers.TryGetValue(player, out var previousAttributes))
+            {
+                if (previousAttributes.BelongsTo(player.Attributes))
+                {
+                    return;
+                }
+
+                previousAttributes.Remove();
+            }
+
+            this._siegeMapPlayers[player] = new CastleSiegePlayerAttributes(player.Attributes, this._siegeOccupantElement);
+        }
+    }
+
     private async ValueTask InitializeSiegeMapPlayersAsync()
     {
-        this._siegeMapPlayers.Clear();
+        foreach (var player in this._siegeMapPlayers.Keys)
+        {
+            this.UntrackPlayer(player);
+        }
+
         if (this.Configuration.CastleSiegeMapDefinition is not { } siegeMapDefinition)
         {
             return;
@@ -1022,7 +1078,7 @@ public class CastleSiegeContext : IEventStateProvider
         {
             if (player.CurrentMap?.Definition.Number == siegeMapDefinition.Number)
             {
-                this._siegeMapPlayers[player] = 0;
+                this.AddSiegeMapPlayer(player);
             }
         }
     }

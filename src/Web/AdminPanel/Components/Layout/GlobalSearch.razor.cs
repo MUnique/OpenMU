@@ -11,6 +11,7 @@ using Microsoft.JSInterop;
 using MUnique.OpenMU.Web.AdminPanel.Operations;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 using MUnique.OpenMU.Web.AdminPanel.Services;
+using MUnique.OpenMU.Web.Shared;
 using MUnique.OpenMU.Web.Shared.Components;
 using MUnique.OpenMU.Web.Shared.Services;
 
@@ -88,14 +89,17 @@ public partial class GlobalSearch : IAsyncDisposable
     {
         if (firstRender)
         {
-            this._jsModule = await this.JS.InvokeAsync<IJSObjectReference>("import", JsModulePath).ConfigureAwait(true);
-            this._registration = await this._jsModule.InvokeAsync<IJSObjectReference>("register", this._input).ConfigureAwait(true);
+            this._jsModule = await this.JS.ImportModuleAsync(JsModulePath).ConfigureAwait(true);
+            if (this._jsModule is { } module)
+            {
+                this._registration = await module.InvokeIfConnectedAsync<IJSObjectReference>("register", this._input).ConfigureAwait(true);
+            }
         }
 
         if (this._hasSelectionMoved && this._registration is not null)
         {
             this._hasSelectionMoved = false;
-            await this._registration.InvokeVoidAsync("showSelected").ConfigureAwait(true);
+            await this._registration.InvokeVoidIfConnectedAsync("showSelected").ConfigureAwait(true);
         }
     }
 

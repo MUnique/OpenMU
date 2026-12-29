@@ -141,6 +141,7 @@ public sealed class MapController : IMapController, IWorldObserver, ILocateable,
     }
 
     /// <inheritdoc />
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0016", Justification = "The queue handles the errors of the calls itself, see JsInteropQueue.")]
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref this._disposeState, 1) != 0)
@@ -263,6 +264,7 @@ public sealed class MapController : IMapController, IWorldObserver, ILocateable,
         });
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0016", Justification = "The queue handles the errors of the calls itself, see JsInteropQueue.")]
     private async ValueTask ResyncAsync(string reason)
     {
         CancellationToken disposeToken;

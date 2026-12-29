@@ -10,6 +10,7 @@ using MUnique.OpenMU.Persistence.AdminAuth;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
 using MUnique.OpenMU.Web.AdminPanel.Services;
+using MUnique.OpenMU.Web.Shared;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
 
 /// <summary>
@@ -151,7 +152,7 @@ public partial class ApiKeys : IAsyncDisposable
         }
 
         var module = await this.GetClipboardModuleAsync().ConfigureAwait(true);
-        var isCopied = await module.InvokeAsync<bool>("copyText", createdKey).ConfigureAwait(true);
+        var isCopied = module is not null && await module.InvokeIfConnectedAsync<bool>("copyText", createdKey).ConfigureAwait(true);
         if (isCopied)
         {
             this.ToastService.ShowSuccess(Resources.CopiedToClipboard);
@@ -163,10 +164,8 @@ public partial class ApiKeys : IAsyncDisposable
         }
     }
 
-    private async ValueTask<IJSObjectReference> GetClipboardModuleAsync()
+    private async ValueTask<IJSObjectReference?> GetClipboardModuleAsync()
     {
-        return this._clipboardModule ??= await this.JsRuntime
-            .InvokeAsync<IJSObjectReference>("import", ClipboardScriptPath)
-            .ConfigureAwait(true);
+        return this._clipboardModule ??= await this.JsRuntime.ImportModuleAsync(ClipboardScriptPath).ConfigureAwait(true);
     }
 }

@@ -36,7 +36,42 @@ public class ObjectMovedPlugIn : JsViewPlugInBase, IObjectMovedPlugIn
     {
         try
         {
-            await this.ObjectMovedAsyncInnerAsync(movedObject, moveType).ConfigureAwait(false);
+            if (moveType == MoveType.Teleport && movedObject is Player player)
+            {
+                await this.JsRuntime.InvokeVoidAsync(
+                    $"{this._worldAccessor}.addOrUpdatePlayer",
+                    this.CancellationToken,
+                    player.CreateMapObject()).ConfigureAwait(false);
+                return;
+            }
+
+            Point targetPoint = movedObject.Position;
+            object? steps = null;
+            int walkDelay = 0;
+            if (movedObject is ISupportWalk walker && moveType == MoveType.Walk)
+            {
+                targetPoint = walker.WalkTarget;
+                walkDelay = (int)walker.StepDelay.TotalMilliseconds;
+                var walkingSteps = new WalkingStep[16];
+                var stepCount = await walker.GetStepsAsync(walkingSteps).ConfigureAwait(false);
+                var walkSteps = walkingSteps.AsSpan().Slice(0, stepCount).ToArray()
+                    .Select(step => new { x = step.To.X, y = step.To.Y, direction = step.Direction }).ToList();
+
+                var lastStep = walkSteps.LastOrDefault();
+                if (lastStep != default)
+                {
+                    var lastPoint = new Point(lastStep.x, lastStep.y);
+                    var lastDirection = lastPoint.GetDirectionTo(targetPoint);
+                    if (lastDirection != Direction.Undefined)
+                    {
+                        walkSteps.Add(new { x = targetPoint.X, y = targetPoint.Y, direction = lastDirection });
+                    }
+                }
+
+                steps = walkSteps;
+            }
+
+            await this.InvokeAsync(movedObject.Id, targetPoint.X, targetPoint.Y, moveType, walkDelay, steps!).ConfigureAwait(false);
         }
         catch (TaskCanceledException)
         {
@@ -46,45 +81,5 @@ public class ObjectMovedPlugIn : JsViewPlugInBase, IObjectMovedPlugIn
         {
             this.Logger.LogError(e, $"Error in {nameof(this.ObjectMovedAsync)}; movedObject: {movedObject}, moveType: {moveType}");
         }
-    }
-
-    private async Task ObjectMovedAsyncInnerAsync(ILocateable movedObject, MoveType moveType)
-    {
-        if (moveType == MoveType.Teleport && movedObject is Player player)
-        {
-            await this.JsRuntime.InvokeVoidAsync(
-                $"{this._worldAccessor}.addOrUpdatePlayer",
-                this.CancellationToken,
-                player.CreateMapObject()).ConfigureAwait(false);
-            return;
-        }
-
-        Point targetPoint = movedObject.Position;
-        object? steps = null;
-        int walkDelay = 0;
-        if (movedObject is ISupportWalk walker && moveType == MoveType.Walk)
-        {
-            targetPoint = walker.WalkTarget;
-            walkDelay = (int)walker.StepDelay.TotalMilliseconds;
-            var walkingSteps = new WalkingStep[16];
-            var stepCount = await walker.GetStepsAsync(walkingSteps).ConfigureAwait(false);
-            var walkSteps = walkingSteps.AsSpan().Slice(0, stepCount).ToArray()
-                .Select(step => new { x = step.To.X, y = step.To.Y, direction = step.Direction }).ToList();
-
-            var lastStep = walkSteps.LastOrDefault();
-            if (lastStep != default)
-            {
-                var lastPoint = new Point(lastStep.x, lastStep.y);
-                var lastDirection = lastPoint.GetDirectionTo(targetPoint);
-                if (lastDirection != Direction.Undefined)
-                {
-                    walkSteps.Add(new { x = targetPoint.X, y = targetPoint.Y, direction = lastDirection });
-                }
-            }
-
-            steps = walkSteps;
-        }
-
-        await this.InvokeAsync(movedObject.Id, targetPoint.X, targetPoint.Y, moveType, walkDelay, steps!).ConfigureAwait(false);
     }
 }

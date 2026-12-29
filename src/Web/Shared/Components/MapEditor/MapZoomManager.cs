@@ -66,8 +66,8 @@ public sealed class MapZoomManager
     {
         var newZoom = Math.Min(this.ZoomLevel * ZoomButtonFactor, MaxZoom);
         this.ZoomLevel = await this._jsModule
-            .InvokeAsync<float>("zoomTo", this._mapHostRef, newZoom)
-            .ConfigureAwait(false);
+            .InvokeIfConnectedAsync<float?>("zoomTo", this._mapHostRef, newZoom)
+            .ConfigureAwait(false) ?? this.ZoomLevel;
     }
 
     /// <summary>
@@ -77,8 +77,8 @@ public sealed class MapZoomManager
     {
         var newZoom = Math.Max(this.ZoomLevel / ZoomButtonFactor, MinZoom);
         this.ZoomLevel = await this._jsModule
-            .InvokeAsync<float>("zoomTo", this._mapHostRef, newZoom)
-            .ConfigureAwait(false);
+            .InvokeIfConnectedAsync<float?>("zoomTo", this._mapHostRef, newZoom)
+            .ConfigureAwait(false) ?? this.ZoomLevel;
     }
 
     /// <summary>
@@ -87,8 +87,8 @@ public sealed class MapZoomManager
     public async Task ResetZoomAsync()
     {
         this.ZoomLevel = await this._jsModule
-            .InvokeAsync<float>("resetZoom", this._mapHostRef)
-            .ConfigureAwait(false);
+            .InvokeIfConnectedAsync<float?>("resetZoom", this._mapHostRef)
+            .ConfigureAwait(false) ?? this.ZoomLevel;
     }
 
     /// <summary>

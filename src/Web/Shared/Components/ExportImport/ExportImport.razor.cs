@@ -110,9 +110,7 @@ public partial class ExportImport : IAsyncDisposable
     {
         if (firstRender)
         {
-            this._jsModule = await this.JsRuntime
-                .InvokeAsync<IJSObjectReference>("import", JsModulePath)
-                .ConfigureAwait(true);
+            this._jsModule = await this.JsRuntime.ImportModuleAsync(JsModulePath).ConfigureAwait(true);
         }
     }
 
@@ -131,7 +129,7 @@ public partial class ExportImport : IAsyncDisposable
 
             var content = this.ExportContentProvider();
             var base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(content));
-            await jsModule.InvokeVoidAsync("downloadFile", this.ExportFileName, base64).ConfigureAwait(true);
+            await jsModule.InvokeVoidIfConnectedAsync("downloadFile", this.ExportFileName, base64).ConfigureAwait(true);
         }
         finally
         {
@@ -144,7 +142,7 @@ public partial class ExportImport : IAsyncDisposable
     {
         if (this._jsModule is not null)
         {
-            await this._jsModule.InvokeVoidAsync("triggerFileInput", this._fileInputId).ConfigureAwait(true);
+            await this._jsModule.InvokeVoidIfConnectedAsync("triggerFileInput", this._fileInputId).ConfigureAwait(true);
         }
     }
 

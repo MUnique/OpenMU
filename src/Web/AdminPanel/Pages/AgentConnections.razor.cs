@@ -22,7 +22,7 @@ using MUnique.OpenMU.Web.Shared.Components.Toast;
 /// <remarks>
 /// Every user sees the own connections. Administrators see the connections of all users.
 /// </remarks>
-public partial class AgentConnections
+public partial class AgentConnections : IDisposable
 {
     private bool _showsAllUsers;
     private Guid? _userId;
@@ -57,10 +57,34 @@ public partial class AgentConnections
     private IAgentConnectionService? ConnectionService => this.ServiceProvider.GetService<IAgentConnectionService>();
 
     /// <inheritdoc />
+    public void Dispose()
+    {
+        this.AuthenticationStateProvider.AuthenticationStateChanged -= this.OnAuthenticationStateChanged;
+        GC.SuppressFinalize(this);
+    }
+
+    /// <inheritdoc />
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync().ConfigureAwait(true);
+        this.AuthenticationStateProvider.AuthenticationStateChanged += this.OnAuthenticationStateChanged;
+        await this.LoadForCurrentUserAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>
+    /// The user or its roles can change while the page is open, e.g. when the session is revoked.
+    /// </summary>
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> state) => _ = this.InvokeAsync(async () =>
+    {
+        await this.LoadForCurrentUserAsync().ConfigureAwait(true);
+        this.StateHasChanged();
+    });
+
+    private async Task LoadForCurrentUserAsync()
+    {
         var state = await this.AuthenticationStateProvider.GetAuthenticationStateAsync().ConfigureAwait(true);
+        this.Connections = [];
+        this.UserNames = new Dictionary<Guid, string>();
         this._showsAllUsers = state.User.IsInRole(AdminRoles.Administrator);
         this._userId = Guid.TryParse(state.User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ? userId : null;
         await this.LoadAsync().ConfigureAwait(true);

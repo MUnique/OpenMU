@@ -1145,6 +1145,12 @@
   <data name="AddSwampOfCalmnessMonsterSkillsUpdatePlugIn_Description" xml:space="preserve">
     <value>Mit diesem Update setzen Sapi Queen, Ice Napin und Shadow Master im Sumpf des Friedens mit einer Chance von 30 % ihre besonderen Fähigkeiten anstelle eines normalen Angriffs ein. Die Fähigkeiten treffen mit dem Schaden eines normalen Angriffs. Monster, die bereits Fähigkeiten haben, bleiben unverändert.</value>
   </data>
+  <data name="AddCastleSiegeSkillRequirementsUpdatePlugIn_Name" xml:space="preserve">
+    <value>Burgbelagerungs-Fähigkeiten auf die Schlacht beschränken</value>
+  </data>
+  <data name="AddCastleSiegeSkillRequirementsUpdatePlugIn_Description" xml:space="preserve">
+    <value>Mit diesem Update lassen sich die Fähigkeiten der Burgbelagerung, z. B. Crescent Moon Slash, Stun und Invisibility, nur auf der Karte der Burgbelagerung einsetzen, solange die Schlacht läuft. Einige erfordern außerdem eine Position in einer Gilde, die an der Belagerung teilnimmt: Stun, Cancel Stun und Swell Mana für Kampfmeister, Invisibility und Cancel Invisibility für Gildenmeister und ihre Stellvertreter, Abolish Magic für Gildenmeister. Um eine dieser Fähigkeiten überall zu erlauben, entferne die Voraussetzungen von der Fähigkeit.</value>
+  </data>
   <data name="MountCastingUpdatePlugIn_Name" xml:space="preserve">
     <value>Einschränkungen beim Zaubern auf Reittieren korrigieren</value>
   </data>

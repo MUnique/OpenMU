@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.JSInterop;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
+using MUnique.OpenMU.Web.Shared;
 
 /// <summary>
 /// The login page of the admin panel.
@@ -93,9 +94,7 @@ public partial class Login : IAsyncDisposable
         await base.OnAfterRenderAsync(firstRender).ConfigureAwait(true);
         if (firstRender)
         {
-            this._authModule = await this.JsRuntime
-                .InvokeAsync<IJSObjectReference>("import", AdminAuthenticationDefaults.AuthScriptPath)
-                .ConfigureAwait(true);
+            this._authModule = await this.JsRuntime.ImportModuleAsync(AdminAuthenticationDefaults.AuthScriptPath).ConfigureAwait(true);
         }
     }
 
@@ -188,10 +187,10 @@ public partial class Login : IAsyncDisposable
             return;
         }
 
-        var isSignedIn = await module.InvokeAsync<bool>("signIn", ticket).ConfigureAwait(true);
+        var isSignedIn = await module.InvokeIfConnectedAsync<bool>("signIn", ticket).ConfigureAwait(true);
         if (!isSignedIn)
         {
-            this.Logger.LogError("The sign in endpoint rejected the ticket.");
+            this.Logger.LogError("The sign in endpoint rejected the ticket or the browser did not answer.");
             this._errorMessage = Resources.UnhandledErrorOccurred;
             return;
         }

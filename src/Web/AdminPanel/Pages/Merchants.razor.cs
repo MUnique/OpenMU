@@ -17,6 +17,7 @@ using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Pages.MerchantShop;
 using MUnique.OpenMU.Web.AdminPanel.Properties;
+using MUnique.OpenMU.Web.Shared;
 using MUnique.OpenMU.Web.Shared.Components.Toast;
 using MUnique.OpenMU.Web.Shared.Services;
 
@@ -123,10 +124,7 @@ public partial class Merchants : ComponentBase, IDisposable
             return;
         }
 
-        var isConfirmed = await this.JavaScript.InvokeAsync<bool>(
-                "window.confirm",
-                Resources.UnsavedChangesQuestion)
-            .ConfigureAwait(true);
+        var isConfirmed = await this.JavaScript.ConfirmAsync(Resources.UnsavedChangesQuestion).ConfigureAwait(true);
 
         if (!isConfirmed)
         {
@@ -221,10 +219,7 @@ public partial class Merchants : ComponentBase, IDisposable
     {
         if (this._persistenceContext?.HasChanges is true)
         {
-            var isConfirmed = await this.JavaScript.InvokeAsync<bool>(
-                    "window.confirm",
-                    Resources.UnsavedChangesQuestion)
-                .ConfigureAwait(true);
+            var isConfirmed = await this.JavaScript.ConfirmAsync(Resources.UnsavedChangesQuestion).ConfigureAwait(true);
 
             if (!isConfirmed)
             {
@@ -260,10 +255,7 @@ public partial class Merchants : ComponentBase, IDisposable
             return;
         }
 
-        var isConfirmed = await this.JavaScript.InvokeAsync<bool>(
-                "window.confirm",
-                string.Format(Resources.ShopImportQuestion, merchant.Name))
-            .ConfigureAwait(true);
+        var isConfirmed = await this.JavaScript.ConfirmAsync(string.Format(Resources.ShopImportQuestion, merchant.Name)).ConfigureAwait(true);
         if (!isConfirmed)
         {
             return;

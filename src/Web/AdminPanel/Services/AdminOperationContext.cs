@@ -19,6 +19,7 @@ using MUnique.OpenMU.Web.AdminPanel.Operations;
 public sealed class AdminOperationContext(IHttpContextAccessor http, AuthenticationStateProvider authentication, AdminUserAvailabilityService userAvailability, AdminOperationCircuitState circuit) : IAdminOperationContext
 {
     /// <inheritdoc />
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0013", Justification = "The state is requested on every call and never stored, so it can't get stale.")]
     public async ValueTask<AdminActor> GetActorAsync(CancellationToken cancellationToken)
     {
         var request = http.HttpContext;

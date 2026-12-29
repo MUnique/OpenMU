@@ -101,6 +101,10 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
 
     private Account? _account;
 
+    private GuildMemberStatus? _guildStatus;
+
+    private GuildPositionAttributes? _guildPositionAttributes;
+
     /// <summary>
     /// The login name with which this player is registered at the login server, until it's released.
     /// </summary>
@@ -447,7 +451,19 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     public (Monster, INpcIntelligence)? Summon => this._summon.Current;
 
     /// <inheritdoc/>
-    public GuildMemberStatus? GuildStatus { get; set; }
+    public GuildMemberStatus? GuildStatus
+    {
+        get
+        {
+            return this._guildStatus;
+        }
+
+        set
+        {
+            this._guildStatus = value;
+            this._guildPositionAttributes?.SetPosition(value?.Position);
+        }
+    }
 
     /// <summary>
     /// Gets or sets the gens membership of the selected character.
@@ -2190,6 +2206,7 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
         this.ReleaseAttributeSystem();
         this.Attributes = new ItemAwareAttributeSystem(this.Account!, selectedCharacter, this.GameContext.Configuration);
         this._vitals = new PlayerVitals(this.Attributes);
+        this._guildPositionAttributes = new GuildPositionAttributes(this.Attributes, this.GuildStatus?.Position);
         this._accountAttributeGrantPowerUps.Apply(this.Account!, this.Attributes);
         this.Attributes[Stats.NearbyPartyMemberCount] = 0;
         this.Attributes[Stats.IsResting] = 0;

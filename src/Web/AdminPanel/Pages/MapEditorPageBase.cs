@@ -187,9 +187,7 @@ public abstract class MapEditorPageBase<TEditor> : ComponentBase, IDisposable
             return true;
         }
 
-        var isConfirmed = await this.JavaScript
-            .InvokeAsync<bool>("window.confirm", cancellationToken, Resources.UnsavedChangesQuestion)
-            .ConfigureAwait(true);
+        var isConfirmed = await this.JavaScript.ConfirmAsync(Resources.UnsavedChangesQuestion, cancellationToken).ConfigureAwait(true);
 
         if (!isConfirmed)
         {

@@ -456,6 +456,7 @@ internal class SkillsInitializer : SkillsInitializerBase
         this.CreateSpecialSummonMonsters();
         this.CreateSkillCombos();
         this.InitializeSkillAttributes();
+        CastleSiegeSkills.AddMissingRequirements(this.Context, this.GameConfiguration);
     }
 
     // ReSharper disable once UnusedMember.Local

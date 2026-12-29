@@ -37,6 +37,7 @@ public class AdminPolicyGuard
     /// </summary>
     /// <param name="policyName">The name of the policy, see <see cref="AdminPolicies"/>.</param>
     /// <returns><c>true</c>, if the current user fulfills the policy; Otherwise, <c>false</c>.</returns>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "BL0013", Justification = "The state is requested on every call and never stored, so it can't get stale.")]
     public async Task<bool> IsAuthorizedAsync(string policyName)
     {
         var state = await this._authenticationStateProvider.GetAuthenticationStateAsync().ConfigureAwait(false);

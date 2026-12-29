@@ -237,7 +237,6 @@ public partial class Captions : IDisposable
         this._exception = null;
         this._message = null;
         this._isBusy = true;
-        this.StateHasChanged();
         try
         {
             var selectedIds = this._changes.Where(c => c.Selected).Select(c => c.Change.Id).ToList();
@@ -252,7 +251,6 @@ public partial class Captions : IDisposable
         finally
         {
             this._isBusy = false;
-            this.StateHasChanged();
         }
     }
 
@@ -269,7 +267,6 @@ public partial class Captions : IDisposable
         this._stepStopwatch.Restart();
         this._linkProgressRefresh = new CancellationTokenSource();
         _ = this.RefreshLinkProgressAsync(this._linkProgressRefresh.Token);
-        this.StateHasChanged();
 
         // The progress is created on the renderer's synchronization context, so the steps are reported there.
         var progress = new Progress<CaptionLinkStep>(step =>
@@ -306,7 +303,6 @@ public partial class Captions : IDisposable
             this._linkStopwatch.Stop();
             this._isBusy = false;
             this._isLinking = false;
-            this.StateHasChanged();
         }
     }
 

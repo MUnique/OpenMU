@@ -101,7 +101,7 @@ public partial class MossMerchantRewardsSection : ComponentBase, IDisposable
 
     private async Task OnResetToDefaultsAsync()
     {
-        if (!await this.JavaScript.InvokeAsync<bool>("window.confirm", PlugInResources.MossMerchantConfiguration_ResetQuestion).ConfigureAwait(true))
+        if (!await this.JavaScript.ConfirmAsync(PlugInResources.MossMerchantConfiguration_ResetQuestion).ConfigureAwait(true))
         {
             return;
         }
