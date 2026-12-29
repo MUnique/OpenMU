@@ -64,7 +64,7 @@ public class PipelinedEncryptorTests
     }
 
     /// <summary>
-    /// Tests if the reader gets the information that the writer of the encryptor completed with the last read when the complete was called before.
+    /// Tests if the reader gets the encrypted data and the information that the writer of the encryptor completed.
     /// </summary>
     /// <returns>The task.</returns>
     [Test]
@@ -75,7 +75,15 @@ public class PipelinedEncryptorTests
         encryptor.Writer.Write(new byte[] { 0xC1, 0x03, 0x01 });
         await encryptor.Writer.CompleteAsync().ConfigureAwait(false);
         var result = await pipe.Reader.ReadAsync().ConfigureAwait(false);
+        if (!result.IsCompleted)
+        {
+            // The encryptor flushes the data before it completes the pipe, so the first read may come in between.
+            pipe.Reader.AdvanceTo(result.Buffer.Start, result.Buffer.End);
+            result = await pipe.Reader.ReadAsync().ConfigureAwait(false);
+        }
+
         Assert.That(result.IsCompleted, Is.True);
+        Assert.That(result.Buffer.Length, Is.EqualTo(3));
     }
 
     /// <summary>
