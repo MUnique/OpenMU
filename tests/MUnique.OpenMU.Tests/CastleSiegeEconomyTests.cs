@@ -181,7 +181,7 @@ public class CastleSiegeEconomyTests
         timeProvider.Setup(provider => provider.GetUtcNow()).Returns(() =>
         {
             // The plugin asks for the time after it created the context, but before it loads the data.
-            if (entering is null && plugIn?.GetContext(fixture.GameServerContext) is { SiegeData: null })
+            if (entering is null && plugIn?.GetContext(fixture.GameServerContext) is { IsInitialized: false })
             {
                 entering = plugIn.PlayerStateChangedAsync(fixture.Visitor, PlayerState.CharacterSelection, PlayerState.EnteredWorld).AsTask();
             }

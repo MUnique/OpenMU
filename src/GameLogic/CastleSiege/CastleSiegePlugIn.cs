@@ -430,9 +430,9 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
         GameMap map,
         CastleSiegeContext context)
     {
-        if (context.SiegeData is null)
+        if (!context.IsInitialized)
         {
-            // The data is still loading. All players in the world are synchronized after the initialization.
+            // The context is still being built up. All players in the world are synchronized after the initialization.
             return;
         }
 
