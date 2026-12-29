@@ -25,6 +25,7 @@ using MUnique.OpenMU.Web.Shared.Components.Toast;
 public partial class AgentConnections : IDisposable
 {
     private bool _showsAllUsers;
+    private AuthenticationStateChangedHandler? _authenticationStateChangedHandler;
     private Guid? _userId;
 
     private IReadOnlyList<AgentConnection> Connections { get; set; } = [];
@@ -59,7 +60,7 @@ public partial class AgentConnections : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        this.AuthenticationStateProvider.AuthenticationStateChanged -= this.OnAuthenticationStateChanged;
+        this.AuthenticationStateProvider.AuthenticationStateChanged -= this._authenticationStateChangedHandler;
         GC.SuppressFinalize(this);
     }
 
@@ -67,18 +68,19 @@ public partial class AgentConnections : IDisposable
     protected override async Task OnInitializedAsync()
     {
         await base.OnInitializedAsync().ConfigureAwait(true);
-        this.AuthenticationStateProvider.AuthenticationStateChanged += this.OnAuthenticationStateChanged;
+        this._authenticationStateChangedHandler = state => _ = this.InvokeAsync(this.RefreshAsync);
+        this.AuthenticationStateProvider.AuthenticationStateChanged += this._authenticationStateChangedHandler;
         await this.LoadForCurrentUserAsync().ConfigureAwait(true);
     }
 
     /// <summary>
     /// The user or its roles can change while the page is open, e.g. when the session is revoked.
     /// </summary>
-    private void OnAuthenticationStateChanged(Task<AuthenticationState> state) => _ = this.InvokeAsync(async () =>
+    private async Task RefreshAsync()
     {
         await this.LoadForCurrentUserAsync().ConfigureAwait(true);
         this.StateHasChanged();
-    });
+    }
 
     private async Task LoadForCurrentUserAsync()
     {
