@@ -75,12 +75,12 @@ internal class SkillsInitializer : SkillsInitializerBase
         this.CreateSkill(SkillNumber.Heal, LocalizedString.FromResource(() => SkillNames.Heal), CharacterClasses.FairyElf, distance: 6, manaConsumption: 20, energyRequirement: 52, skillType: SkillType.Regeneration, targetRestriction: SkillTargetRestriction.Player);
         this.CreateSkill(SkillNumber.GreaterDefense, LocalizedString.FromResource(() => SkillNames.GreaterDefense), CharacterClasses.FairyElf, distance: 6, manaConsumption: 30, energyRequirement: 72, skillType: SkillType.Buff, targetRestriction: SkillTargetRestriction.Player);
         this.CreateSkill(SkillNumber.GreaterDamage, LocalizedString.FromResource(() => SkillNames.GreaterDamage), CharacterClasses.FairyElf, distance: 6, manaConsumption: 40, energyRequirement: 92, skillType: SkillType.Buff, targetRestriction: SkillTargetRestriction.Player);
-        this.CreateSkill(SkillNumber.SummonGoblin, LocalizedString.FromResource(() => SkillNames.SummonGoblin), CharacterClasses.FairyElf, manaConsumption: 40, energyRequirement: 90, skillType: SkillType.SummonMonster);
-        this.CreateSkill(SkillNumber.SummonStoneGolem, LocalizedString.FromResource(() => SkillNames.SummonStoneGolem), CharacterClasses.FairyElf, manaConsumption: 70, energyRequirement: 170, skillType: SkillType.SummonMonster);
-        this.CreateSkill(SkillNumber.SummonAssassin, LocalizedString.FromResource(() => SkillNames.SummonAssassin), CharacterClasses.FairyElf, manaConsumption: 110, energyRequirement: 190, skillType: SkillType.SummonMonster);
-        this.CreateSkill(SkillNumber.SummonEliteYeti, LocalizedString.FromResource(() => SkillNames.SummonEliteYeti), CharacterClasses.FairyElf, manaConsumption: 160, energyRequirement: 230, skillType: SkillType.SummonMonster);
-        this.CreateSkill(SkillNumber.SummonDarkKnight, LocalizedString.FromResource(() => SkillNames.SummonDarkKnight), CharacterClasses.FairyElf, manaConsumption: 200, energyRequirement: 250, skillType: SkillType.SummonMonster);
-        this.CreateSkill(SkillNumber.SummonBali, LocalizedString.FromResource(() => SkillNames.SummonBali), CharacterClasses.FairyElf, manaConsumption: 250, energyRequirement: 260, skillType: SkillType.SummonMonster);
+        this.CreateSkill(SkillNumber.SummonGoblin, LocalizedString.FromResource(() => SkillNames.SummonGoblin), CharacterClasses.FairyElf, manaConsumption: 40, energyRequirement: 30, skillType: SkillType.SummonMonster);
+        this.CreateSkill(SkillNumber.SummonStoneGolem, LocalizedString.FromResource(() => SkillNames.SummonStoneGolem), CharacterClasses.FairyElf, manaConsumption: 70, energyRequirement: 60, skillType: SkillType.SummonMonster);
+        this.CreateSkill(SkillNumber.SummonAssassin, LocalizedString.FromResource(() => SkillNames.SummonAssassin), CharacterClasses.FairyElf, manaConsumption: 110, energyRequirement: 90, skillType: SkillType.SummonMonster);
+        this.CreateSkill(SkillNumber.SummonEliteYeti, LocalizedString.FromResource(() => SkillNames.SummonEliteYeti), CharacterClasses.FairyElf, manaConsumption: 160, energyRequirement: 130, skillType: SkillType.SummonMonster);
+        this.CreateSkill(SkillNumber.SummonDarkKnight, LocalizedString.FromResource(() => SkillNames.SummonDarkKnight), CharacterClasses.FairyElf, manaConsumption: 200, energyRequirement: 170, skillType: SkillType.SummonMonster);
+        this.CreateSkill(SkillNumber.SummonBali, LocalizedString.FromResource(() => SkillNames.SummonBali), CharacterClasses.FairyElf, manaConsumption: 250, energyRequirement: 210, skillType: SkillType.SummonMonster);
         this.CreateSummonSoldierSkill();
         this.CreateSkill(SkillNumber.TwistingSlash, LocalizedString.FromResource(() => SkillNames.TwistingSlash), CharacterClasses.DarkKnight | CharacterClasses.MagicGladiator, DamageType.Physical, distance: 2, manaConsumption: 10, elementalModifier: ElementalType.Wind, skillType: SkillType.AreaSkillAutomaticHits);
         this.CreateSkill(SkillNumber.Impale, LocalizedString.FromResource(() => SkillNames.Impale), CharacterClasses.DarkKnight | CharacterClasses.MagicGladiator, DamageType.Physical, 15, 3, manaConsumption: 8, levelRequirement: 28);
@@ -160,7 +160,7 @@ internal class SkillsInitializer : SkillsInitializerBase
 
     private void CreateSummonSoldierSkill()
     {
-        this.CreateSkill(SkillNumber.SummonSoldier, LocalizedString.FromResource(() => SkillNames.SummonSoldier), CharacterClasses.FairyElf, manaConsumption: 350, energyRequirement: 280, skillType: SkillType.SummonMonster);
+        this.CreateSkill(SkillNumber.SummonSoldier, LocalizedString.FromResource(() => SkillNames.SummonSoldier), CharacterClasses.FairyElf, manaConsumption: 350, energyRequirement: 300, skillType: SkillType.SummonMonster);
     }
 
     /// <summary>

@@ -539,6 +539,12 @@
   <data name="SetSummonedMonstersPlugIn_Description" xml:space="preserve">
     <value>This update sets the monsters which are summoned by the summon skills of the elf. Before, they were part of the server code. Without this update, these skills summon nothing. Already configured monsters are kept.</value>
   </data>
+  <data name="FixElfSummonSkillRequirementsPlugIn_Name" xml:space="preserve">
+    <value>Fix elf summon skill requirements</value>
+  </data>
+  <data name="FixElfSummonSkillRequirementsPlugIn_Description" xml:space="preserve">
+    <value>Corrects elf summon skill energy requirements to match version 0.75.</value>
+  </data>
   <data name="SetBleedingDamagePlugIn_Name" xml:space="preserve">
     <value>Set the damage of the bleeding effects</value>
   </data>

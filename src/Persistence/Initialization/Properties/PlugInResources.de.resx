@@ -1091,6 +1091,12 @@
   <data name="SetSummonedMonstersPlugIn_Description" xml:space="preserve">
     <value>Dieses Update setzt die Monster, die durch die Beschwörungsfähigkeiten der Elfe beschworen werden. Bisher waren sie Teil des Server-Codes. Ohne dieses Update beschwören diese Fähigkeiten nichts. Bereits konfigurierte Monster bleiben erhalten.</value>
   </data>
+  <data name="FixElfSummonSkillRequirementsPlugIn_Name" xml:space="preserve">
+    <value>Energieanforderungen der Elfensummon-Fertigkeiten korrigieren</value>
+  </data>
+  <data name="FixElfSummonSkillRequirementsPlugIn_Description" xml:space="preserve">
+    <value>Korrigiert die Energieanforderungen der Elfensummon-Fertigkeiten gemäß Version 0.75.</value>
+  </data>
   <data name="SetBleedingDamagePlugIn_Name" xml:space="preserve">
     <value>Schaden der Blutungseffekte setzen</value>
   </data>
