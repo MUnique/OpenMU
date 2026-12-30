@@ -1897,6 +1897,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Corrects elf summon skill energy requirements to match version 0.75..
+        /// </summary>
+        public static string FixElfSummonSkillRequirementsPlugIn_Description {
+            get {
+                return ResourceManager.GetString("FixElfSummonSkillRequirementsPlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix elf summon skill requirements.
+        /// </summary>
+        public static string FixElfSummonSkillRequirementsPlugIn_Name {
+            get {
+                return ResourceManager.GetString("FixElfSummonSkillRequirementsPlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This update fixes event items that have DropsFromMonsters set to true, causing them to drop at level 0 instead of using their dedicated DropItemGroups..
         /// </summary>
         public static string FixEventItemsDropFromMonstersUpdatePlugIn095d_Description {
