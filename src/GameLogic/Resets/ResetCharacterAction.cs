@@ -19,6 +19,7 @@ public class ResetCharacterAction
     private readonly Player _player;
     private readonly NonPlayerCharacter? _npc;
     private readonly LogoutAction _logoutAction = new();
+    private bool _automatic;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ResetCharacterAction"/> class.
@@ -34,8 +35,34 @@ public class ResetCharacterAction
     /// <summary>
     /// Reset specific character.
     /// </summary>
-    public async ValueTask ResetCharacterAsync()
+    public ValueTask ResetCharacterAsync()
+        => this._player.RunPersistenceExclusiveAsync(() => this.ExecuteAsync(false));
+
+    /// <summary>
+    /// Gets the total experience a character has when it reaches the given level.
+    /// A reset which starts above level 1 has to start with this amount; otherwise the
+    /// character has to collect the experience of all lower levels again before the next
+    /// level up, and the client's experience bar stays empty until then.
+    /// </summary>
+    /// <param name="gameContext">The game context with the experience table.</param>
+    /// <param name="level">The level.</param>
+    /// <returns>The total experience at the start of the level.</returns>
+    internal static long GetExperienceForLevel(IGameContext gameContext, int level)
     {
+        var experienceTable = gameContext.ExperienceTable;
+        if (level <= 0 || experienceTable.Length == 0)
+        {
+            return 0;
+        }
+
+        return experienceTable[Math.Min(level, experienceTable.Length - 1)];
+    }
+
+    /// <summary>Executes a reset within the player's persistence lock.</summary>
+    /// <param name="automatic">Whether this is an automatic attempt.</param>
+    internal async ValueTask ExecuteAsync(bool automatic)
+    {
+        this._automatic = automatic;
         var resetFeature = this._player.GameContext.FeaturePlugIns.GetPlugIn<ResetFeaturePlugIn>();
         if (resetFeature is null)
         {
@@ -76,15 +103,83 @@ public class ResetCharacterAction
             return;
         }
 
-        if (!await this.TryConsumeResetCostsAsync(configuration, resetProgression).ConfigureAwait(false))
+        var entry = AutoResetFeaturePlugIn.Get(this._player)?.Find(this._player);
+        if (automatic && (entry is not { Target: > 0 } || !AutoResetFeaturePlugIn.CanAutoReset(configuration, this.GetResetCount())))
         {
             return;
         }
 
-        this._player.Attributes[Stats.Resets] = resetProgression.NextResetCount;
-        this._player.Attributes[Stats.Level] = configuration.LevelAfterReset;
-        this._player.SelectedCharacter.Experience = GetExperienceForLevel(this._player.GameContext, configuration.LevelAfterReset);
-        this.UpdateStats(configuration, resetProgression);
+        if (entry is { PendingSave: true })
+        {
+            await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AutoResetPending)).ConfigureAwait(false);
+            return;
+        }
+
+        if (entry?.Preset is { } preset && !preset.CanApply(this._player, configuration, resetProgression.TotalPointsAfterReset))
+        {
+            entry.Target = 0;
+            await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AutoResetPresetInvalid)).ConfigureAwait(false);
+            return;
+        }
+
+        if (entry is not null && !configuration.ReplacePointsPerReset
+            && this._player.SelectedCharacter.LevelUpPoints > int.MaxValue - resetProgression.PointsForReset)
+        {
+            entry.Target = 0;
+            await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AutoResetUnavailable)).ConfigureAwait(false);
+            return;
+        }
+
+        if (entry is not null)
+        {
+            entry.PendingSave = true;
+        }
+
+        try
+        {
+            if (!await this.TryConsumeResetCostsAsync(configuration, resetProgression).ConfigureAwait(false))
+            {
+                if (entry is not null)
+                {
+                    entry.PendingSave = false;
+                }
+
+                return;
+            }
+
+            this._player.Attributes[Stats.Resets] = resetProgression.NextResetCount;
+            this._player.Attributes[Stats.Level] = configuration.LevelAfterReset;
+            this._player.SelectedCharacter.Experience = GetExperienceForLevel(this._player.GameContext, configuration.LevelAfterReset);
+            this.UpdateStats(configuration, resetProgression);
+            if (entry is not null)
+            {
+                entry.Preset?.Apply(this._player);
+                if (resetProgression.NextResetCount >= entry.Target || resetProgression.NextResetCount == configuration.ResetLimit)
+                {
+                    entry.Target = 0;
+                }
+
+                if (!await this._player.SaveProgressAsync().ConfigureAwait(false))
+                {
+                    entry.Target = 0;
+                    this._player.Logger.LogError("Reset of {Player} is pending persistence", this._player);
+                    await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AutoResetPending)).ConfigureAwait(false);
+                    return;
+                }
+
+                entry.PendingSave = false;
+            }
+        }
+        catch (Exception)
+        {
+            if (entry is not null)
+            {
+                entry.Target = 0;
+            }
+
+            throw;
+        }
+
         var homeGate = configuration.MoveHome ? await this.GetHomeGateAsync().ConfigureAwait(false) : null;
         if (configuration.LogOut)
         {
@@ -99,6 +194,12 @@ public class ResetCharacterAction
         else
         {
             await this.UpdateClientStatsAsync(configuration).ConfigureAwait(false);
+            if (entry is not null)
+            {
+                // Extended clients receive the actual reset count as well as the stat totals.
+                await this._player.InvokeViewPlugInAsync<IUpdateCharacterStatsPlugIn>(p => p.UpdateCharacterStatsAsync()).ConfigureAwait(false);
+            }
+
             if (homeGate is not null)
             {
                 // Setting the position alone would leave the player on its current map at the coordinates of the home map.
@@ -107,28 +208,13 @@ public class ResetCharacterAction
         }
     }
 
-    /// <summary>
-    /// Gets the total experience a character has when it reaches the given level.
-    /// A reset which starts above level 1 has to start with this amount; otherwise the
-    /// character has to collect the experience of all lower levels again before the next
-    /// level up, and the client's experience bar stays empty until then.
-    /// </summary>
-    /// <param name="gameContext">The game context with the experience table.</param>
-    /// <param name="level">The level.</param>
-    /// <returns>The total experience at the start of the level.</returns>
-    internal static long GetExperienceForLevel(IGameContext gameContext, int level)
-    {
-        var experienceTable = gameContext.ExperienceTable;
-        if (level <= 0 || experienceTable.Length == 0)
-        {
-            return 0;
-        }
-
-        return experienceTable[Math.Min(level, experienceTable.Length - 1)];
-    }
-
     private async ValueTask ShowMessageAsync(string messageKey, params object?[] args)
     {
+        if (this._automatic)
+        {
+            return;
+        }
+
         var message = this._player.GetLocalizedMessage(messageKey, args);
 
         if (this._npc is null)

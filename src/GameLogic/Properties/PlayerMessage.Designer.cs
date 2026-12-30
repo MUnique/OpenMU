@@ -3780,5 +3780,95 @@ namespace MUnique.OpenMU.GameLogic.Properties {
                 return ResourceManager.GetString("TestRunInvalidDelayFormat", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reset paused: save not confirmed. Contact staff before retrying..
+        /// </summary>
+        public static string AutoResetPending {
+            get {
+                return ResourceManager.GetString("AutoResetPending", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Auto reset unavailable. Check the reset feature, target, level and server settings..
+        /// </summary>
+        public static string AutoResetUnavailable {
+            get {
+                return ResourceManager.GetString("AutoResetUnavailable", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to /autoreset on [target] | off | master | status | preset [STR AGI VIT ENE [CMD] | clear].
+        /// </summary>
+        public static string AutoResetUsage {
+            get {
+                return ResourceManager.GetString("AutoResetUsage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Auto reset OFF..
+        /// </summary>
+        public static string AutoResetOff {
+            get {
+                return ResourceManager.GetString("AutoResetOff", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Auto reset ON. Offline: {1}..
+        /// </summary>
+        public static string AutoResetOn {
+            get {
+                return ResourceManager.GetString("AutoResetOn", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Auto reset until reset count {0}. Offline: {1}..
+        /// </summary>
+        public static string AutoResetTarget {
+            get {
+                return ResourceManager.GetString("AutoResetTarget", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reset preset cleared..
+        /// </summary>
+        public static string AutoResetPresetCleared {
+            get {
+                return ResourceManager.GetString("AutoResetPresetCleared", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Reset preset: STR {0}, AGI {1}, VIT {2}, ENE {3}, CMD {4}; total {5}..
+        /// </summary>
+        public static string AutoResetPresetStatus {
+            get {
+                return ResourceManager.GetString("AutoResetPresetStatus", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No reset preset set..
+        /// </summary>
+        public static string AutoResetPresetNone {
+            get {
+                return ResourceManager.GetString("AutoResetPresetNone", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Invalid reset preset. Check class, attribute limits and reset reward pool; requires ResetStats and ReplacePointsPerReset..
+        /// </summary>
+        public static string AutoResetPresetInvalid {
+            get {
+                return ResourceManager.GetString("AutoResetPresetInvalid", resourceCulture);
+            }
+        }
     }
 }
