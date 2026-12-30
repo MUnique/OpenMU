@@ -56,6 +56,11 @@ public sealed class ChaosCastleContext : MiniGameContext
     private ChaosCastleStatus _currentCastleStatus = ChaosCastleStatus.Running;
 
     /// <summary>
+    /// The middle of the castle, to which the monsters without ground are pulled. It's <see langword="null"/>, until the first ground falls.
+    /// </summary>
+    private Point? _castleMiddle;
+
+    /// <summary>
     /// Initializes a new instance of the <see cref="ChaosCastleContext"/> class.
     /// </summary>
     /// <param name="key">The key of this context.</param>
@@ -180,7 +185,8 @@ public sealed class ChaosCastleContext : MiniGameContext
         }
 
         await this.CheckForFallenUsersAsync().ConfigureAwait(false);
-        await this.PullMonstersAsync(changeEvent).ConfigureAwait(false);
+        this._castleMiddle = GetMiddle(changeEvent);
+        await this.PullMonstersAsync().ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -306,6 +312,16 @@ public sealed class ChaosCastleContext : MiniGameContext
         }
     }
 
+    private static Point GetMiddle(MiniGameChangeEvent changeEvent)
+    {
+        var minX = changeEvent.TerrainChanges.Min(c => c.StartX);
+        var maxX = changeEvent.TerrainChanges.Max(c => c.EndX);
+        var minY = changeEvent.TerrainChanges.Min(c => c.StartY);
+        var maxY = changeEvent.TerrainChanges.Max(x => x.EndY);
+
+        return new Point((byte)((minX + maxX) / 2), (byte)((minY + maxY) / 2));
+    }
+
     // see also BlowObjsFromPoint
     private async ValueTask MovePlayerByExplosionAsync(Player player, Point explosionPosition, ChaosCastleExplosionConfiguration configuration)
     {
@@ -426,6 +442,9 @@ public sealed class ChaosCastleContext : MiniGameContext
 
                 await this.UpdateStateForAllAsync().ConfigureAwait(false);
 
+                // A monster which was already walking when the ground fell may have reached a tile without ground since then.
+                await this.PullMonstersAsync().ConfigureAwait(false);
+
                 if (this.HasGameEnded())
                 {
                     this.FinishEvent();
@@ -540,15 +559,16 @@ public sealed class ChaosCastleContext : MiniGameContext
         this.Logger.LogDebug("Monsters created.");
     }
 
-    private async ValueTask PullMonstersAsync(MiniGameChangeEvent changeEvent)
+    /// <summary>
+    /// Pulls the monsters which are on a tile without ground back to the remaining ground.
+    /// The players can't target them there, so the game couldn't be won anymore.
+    /// </summary>
+    private async ValueTask PullMonstersAsync()
     {
-        // Determine middle:
-        var minX = changeEvent.TerrainChanges.Min(c => c.StartX);
-        var maxX = changeEvent.TerrainChanges.Max(c => c.EndX);
-        var minY = changeEvent.TerrainChanges.Min(c => c.StartY);
-        var maxY = changeEvent.TerrainChanges.Max(x => x.EndY);
-
-        var middlePoint = new Point((byte)((minX + maxX) / 2), (byte)((minY + maxY) / 2));
+        if (this._castleMiddle is not { } middlePoint)
+        {
+            return;
+        }
 
         var walkMap = this.Map.Terrain.WalkMap;
 
