@@ -430,6 +430,12 @@ public class CastleSiegePlugIn : IPeriodicTaskPlugIn, IObjectAddedToMapPlugIn, I
         GameMap map,
         CastleSiegeContext context)
     {
+        if (!context.IsInitialized)
+        {
+            // The context is still being built up. All players in the world are synchronized after the initialization.
+            return;
+        }
+
         await CastleSiegeEconomyNotifier.SynchronizePlayerAsync(context, player).ConfigureAwait(false);
         if (context.CurrentState is not (CastleSiegeState.Ready or CastleSiegeState.Start)
             || context.Configuration.CastleSiegeMapDefinition?.Number != map.Definition.Number)

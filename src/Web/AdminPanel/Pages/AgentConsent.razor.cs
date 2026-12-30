@@ -24,6 +24,7 @@ using MUnique.OpenMU.Web.AdminPanel.Auth;
 public partial class AgentConsent : IDisposable
 {
     private AgentConsentRequest? _request;
+    private AuthenticationStateChangedHandler? _authenticationStateChangedHandler;
 
     /// <summary>
     /// Gets or sets the protected consent request.
@@ -44,7 +45,7 @@ public partial class AgentConsent : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
-        this.AuthenticationStateProvider.AuthenticationStateChanged -= this.OnAuthenticationStateChanged;
+        this.AuthenticationStateProvider.AuthenticationStateChanged -= this._authenticationStateChangedHandler;
         GC.SuppressFinalize(this);
     }
 
@@ -52,7 +53,8 @@ public partial class AgentConsent : IDisposable
     protected override void OnInitialized()
     {
         base.OnInitialized();
-        this.AuthenticationStateProvider.AuthenticationStateChanged += this.OnAuthenticationStateChanged;
+        this._authenticationStateChangedHandler = state => _ = this.InvokeAsync(this.RefreshAsync);
+        this.AuthenticationStateProvider.AuthenticationStateChanged += this._authenticationStateChangedHandler;
     }
 
     /// <inheritdoc />
@@ -65,11 +67,11 @@ public partial class AgentConsent : IDisposable
     /// <summary>
     /// The request is only shown to the user for whom it was created, so it's checked again when the user changes.
     /// </summary>
-    private void OnAuthenticationStateChanged(Task<AuthenticationState> state) => _ = this.InvokeAsync(async () =>
+    private async Task RefreshAsync()
     {
         await this.LoadRequestAsync().ConfigureAwait(true);
         this.StateHasChanged();
-    });
+    }
 
     private async Task LoadRequestAsync()
     {

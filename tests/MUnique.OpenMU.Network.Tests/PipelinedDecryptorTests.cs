@@ -120,8 +120,14 @@ public class PipelinedDecryptorTests
         var decryptor = new PipelinedDecryptor(pipe.Reader);
         pipe.Writer.Write(new byte[] { 0xC1, 0x03, 0x01 });
         await pipe.Writer.CompleteAsync().ConfigureAwait(false);
-        await Task.Delay(10).ConfigureAwait(false);
         var result = await decryptor.Reader.ReadAsync().ConfigureAwait(false);
+        if (!result.IsCompleted)
+        {
+            // The decryptor flushes the data before it completes the pipe, so the first read may come in between.
+            decryptor.Reader.AdvanceTo(result.Buffer.Start, result.Buffer.End);
+            result = await decryptor.Reader.ReadAsync().ConfigureAwait(false);
+        }
+
         Assert.That(result.IsCompleted, Is.True);
     }
 
