@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Skills;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.DataModel.Attributes;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Persistence.Initialization.CharacterClasses;
@@ -49,6 +50,8 @@ internal abstract class SkillsInitializerBase : InitializerBase
     /// <param name="movesTarget">If set to <c>true</c>, it moves target randomly.</param>
     /// <param name="cooldownMinutes">The cooldown minutes.</param>
     /// <param name="hitsPerAttack">The number of hits per attack.</param>
+    /// <param name="castableOnMount">If set to <c>true</c>, the skill can be cast while on a mount.</param>
+    /// <param name="flagRequirements">Attributes wich must have a value >=1 (e.g., some skills require an equipped weapon).</param>
     protected void CreateSkill(
         SkillNumber number,
         LocalizedString name,
@@ -69,7 +72,9 @@ internal abstract class SkillsInitializerBase : InitializerBase
         bool movesToTarget = false,
         bool movesTarget = false,
         int cooldownMinutes = 0,
-        byte hitsPerAttack = 1)
+        byte hitsPerAttack = 1,
+        bool castableOnMount = true,
+        params AttributeDefinition[] flagRequirements)
     {
         var skill = this.Context.CreateNew<Skill>();
         this.GameConfiguration.Skills.Add(skill);
@@ -79,12 +84,18 @@ internal abstract class SkillsInitializerBase : InitializerBase
         skill.MovesTarget = movesTarget;
         skill.AttackDamage = damage;
         skill.NumberOfHitsPerAttack = hitsPerAttack;
+        skill.IsCastableOnMount = castableOnMount;
 
         this.CreateSkillRequirementIfNeeded(skill, Stats.Level, levelRequirement);
         this.CreateSkillRequirementIfNeeded(skill, Stats.TotalLeadership, leadershipRequirement);
         this.CreateSkillRequirementIfNeeded(skill, Stats.TotalEnergy, energyRequirement);
         this.CreateSkillConsumeRequirementIfNeeded(skill, Stats.CurrentMana, manaConsumption);
         this.CreateSkillConsumeRequirementIfNeeded(skill, Stats.CurrentAbility, abilityConsumption);
+
+        foreach (var flagRequirement in flagRequirements)
+        {
+            this.CreateSkillFlagRequirementIfNeeded(skill, flagRequirement);
+        }
 
         skill.Range = distance;
         skill.DamageType = damageType;
@@ -323,14 +334,22 @@ internal abstract class SkillsInitializerBase : InitializerBase
         skill.ConsumeRequirements.Add(requirement);
     }
 
-    private void CreateSkillRequirementIfNeeded(Skill skill, AttributeDefinition attribute, int requiredValue)
+    private void CreateSkillRequirementIfNeeded(Skill skill, AttributeDefinition? attribute, int requiredValue)
     {
-        if (requiredValue == 0)
+        if (attribute is null || requiredValue == 0)
         {
             return;
         }
 
         var requirement = this.CreateRequirement(attribute, requiredValue);
+        requirement.Target = AttributeRequirementTarget.Both;
+        skill.Requirements.Add(requirement);
+    }
+
+    private void CreateSkillFlagRequirementIfNeeded(Skill skill, AttributeDefinition attribute)
+    {
+        var requirement = this.CreateRequirement(attribute, 1);
+        requirement.Target = AttributeRequirementTarget.Usage;
         skill.Requirements.Add(requirement);
     }
 }

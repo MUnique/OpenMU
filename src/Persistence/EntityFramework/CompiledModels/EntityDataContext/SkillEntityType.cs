@@ -112,6 +112,16 @@ internal partial class SkillEntityType
             sentinel: false);
         isActive.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
 
+        var isCastableOnMount = runtimeEntityType.AddProperty(
+            "IsCastableOnMount",
+            typeof(bool),
+            propertyInfo: typeof(MUnique.OpenMU.DataModel.Configuration.Skill).GetProperty("IsCastableOnMount", BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+            fieldInfo: typeof(MUnique.OpenMU.DataModel.Configuration.Skill).GetField("<IsCastableOnMount>k__BackingField", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+            valueGenerated: ValueGenerated.OnAdd,
+            sentinel: true);
+        isCastableOnMount.AddAnnotation("Npgsql:ValueGenerationStrategy", NpgsqlValueGenerationStrategy.None);
+        isCastableOnMount.AddAnnotation("Relational:DefaultValue", true);
+
         var magicEffectDefId = runtimeEntityType.AddProperty(
             "MagicEffectDefId",
             typeof(Guid?),

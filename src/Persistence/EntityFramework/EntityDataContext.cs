@@ -121,6 +121,11 @@ public class EntityDataContext : ExtendedTypeContext
         modelBuilder.Ignore<ConstantElement>();
         modelBuilder.Ignore<SimpleElement>();
         modelBuilder.Entity<Model.AttributeDefinition>();
+        modelBuilder.Entity<AttributeRequirement>(entity =>
+        {
+            entity.Property(e => e.Target).HasDefaultValue(
+                DataModel.Configuration.Items.AttributeRequirementTarget.Both);
+        });
         modelBuilder.Entity<ConnectServerDefinition>();
         modelBuilder.Entity<ChatServerDefinition>();
         modelBuilder.Entity<MiniGameRankingEntry>().Apply();

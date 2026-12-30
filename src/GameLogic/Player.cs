@@ -10,6 +10,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Threading;
 using MUnique.OpenMU.AttributeSystem;
+using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.GuildWar;
 using MUnique.OpenMU.GameLogic.MiniGames;
@@ -1173,7 +1174,21 @@ public class Player : AsyncDisposable, IBucketMapObserver, IAttackable, IAttacke
     /// <returns><c>true</c>, if the player complies with the requirements; Otherwise, <c>false</c>.</returns>
     public bool CompliesRequirements(Skill skill)
     {
-        return !skill.Requirements.Any(r => r.MinimumValue > this.Attributes![r.Attribute]);
+        return !skill.Requirements
+            .Where(r => r.Target is AttributeRequirementTarget.Usage or AttributeRequirementTarget.Both)
+            .Any(r => r.MinimumValue > this.Attributes![r.Attribute]);
+    }
+
+    /// <summary>
+    /// Determines whether the player complies with the requirements to learn the specified skill.
+    /// </summary>
+    /// <param name="skill">The skill.</param>
+    /// <returns><c>true</c>, if the player complies with the learning requirements; Otherwise, <c>false</c>.</returns>
+    public bool CompliesRequirementsForLearning(Skill skill)
+    {
+        return !skill.Requirements
+            .Where(r => r.Target is AttributeRequirementTarget.Learning or AttributeRequirementTarget.Both)
+            .Any(r => r.MinimumValue > this.Attributes![r.Attribute]);
     }
 
     /// <summary>

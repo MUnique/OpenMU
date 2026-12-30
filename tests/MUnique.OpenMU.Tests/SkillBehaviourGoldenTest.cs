@@ -197,20 +197,23 @@ internal class SkillBehaviourGoldenTest
         SetStat(character, Stats.BaseEnergy, 30000);
         SetStat(character, Stats.BaseLeadership, 1000);
         SetStat(character, Stats.Level, 400);
-        if (skill.MovesToTarget)
+        foreach (var requirement in skill.Requirements)
         {
-            // The original client requires an equipped weapon for skills that move the attacker to the target.
-            var characterClass = character.CharacterClass!;
-            var weaponDefinition = configuration.Items.First(i =>
-                i.BasePowerUpAttributes.Any(a => a.TargetAttribute == Stats.EquippedWeaponCount)
-                && i.QualifiedCharacters.Contains(characterClass)
-                && i.ItemSlot?.ItemSlots.Contains(InventoryConstants.LeftHandSlot) == true);
-            character.Inventory!.Items.Add(new Persistence.BasicModel.Item
+            if (requirement.Attribute is { } attribute)
             {
-                Definition = weaponDefinition,
-                ItemSlot = InventoryConstants.LeftHandSlot,
-                Durability = weaponDefinition.Durability,
-            });
+                if (attribute == Stats.TotalEnergy)
+                {
+                    EnsureRequirement(character, Stats.BaseEnergy, requirement.MinimumValue);
+                }
+                else if (attribute == Stats.TotalLeadership)
+                {
+                    EnsureRequirement(character, Stats.BaseLeadership, requirement.MinimumValue);
+                }
+                else
+                {
+                    EnsureRequirement(character, attribute, requirement.MinimumValue);
+                }
+            }
         }
 
         await PlayerTestHelper.EnterWorldAsync(player, character).ConfigureAwait(false);
@@ -305,6 +308,18 @@ internal class SkillBehaviourGoldenTest
         if (character.Attributes.FirstOrDefault(a => a.Definition == definition) is { } attribute)
         {
             attribute.Value = value;
+        }
+    }
+
+    private static void EnsureRequirement(DataModel.Entities.Character character, AttributeSystem.AttributeDefinition definition, float minimumValue)
+    {
+        if (character.Attributes.FirstOrDefault(a => a.Definition == definition) is { } attribute)
+        {
+            attribute.Value = Math.Max(attribute.Value, minimumValue);
+        }
+        else
+        {
+            character.Attributes.Add(new AttributeSystem.StatAttribute(definition, minimumValue));
         }
     }
 

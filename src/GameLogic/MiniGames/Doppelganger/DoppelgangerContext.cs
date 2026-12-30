@@ -9,7 +9,6 @@ using System.Threading;
 using MUnique.OpenMU.AttributeSystem;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
-using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.World;
 using MUnique.OpenMU.Pathfinding;
 
@@ -41,6 +40,8 @@ public sealed class DoppelgangerContext : MiniGameContext
     /// The maximum distance of a player to a chest to open it.
     /// </summary>
     private const int MaximumChestOpenDistance = 4;
+
+    private const int TeleportAllySkillNumber = 15;
 
     /// <summary>
     /// The duration of the countdown which the client shows for the ice walker mission.
@@ -216,6 +217,23 @@ public sealed class DoppelgangerContext : MiniGameContext
         // The talk to the chest isn't awaited, so waiting here for the opening animation doesn't block anything.
         await Task.Delay(OpenedChestRemovalDelay).ConfigureAwait(false);
         await this.RemoveNpcAsync(chest).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
+    public override bool IsSkillAllowed(Skill skill, Player attacker, IAttackable target)
+    {
+        if (!base.IsSkillAllowed(skill, attacker, target))
+        {
+            return false;
+        }
+
+        if (skill.Number == TeleportAllySkillNumber)
+        {
+            // Teleport Ally isn't allowed.
+            return false;
+        }
+
+        return true;
     }
 
     /// <inheritdoc />

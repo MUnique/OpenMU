@@ -61,6 +61,12 @@ public class RavenCommandManager : Disposable, IPetCommandManager
             newBehaviour = PetBehaviour.Idle;
         }
 
+        if (this._owner.CurrentMiniGame?.Definition.Type == MiniGameType.ChaosCastle)
+        {
+            // A raven can't attack in Chaos Castle.
+            newBehaviour = PetBehaviour.Idle;
+        }
+
         this._currentBehaviour = newBehaviour;
 
         await this._owner.InvokeViewPlugInAsync<IPetBehaviourChangedViewPlugIn>(p => p.PetBehaviourChangedAsync(this._pet, this._currentBehaviour, target)).ConfigureAwait(false);

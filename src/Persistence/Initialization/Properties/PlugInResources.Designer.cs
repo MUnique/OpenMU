@@ -2599,6 +2599,24 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Updates mount casting restrictions and adds the mount-equipped state to mount items..
+        /// </summary>
+        public static string MountCastingUpdatePlugIn_Description {
+            get {
+                return ResourceManager.GetString("MountCastingUpdatePlugIn_Description", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix mount casting restrictions.
+        /// </summary>
+        public static string MountCastingUpdatePlugIn_Name {
+            get {
+                return ResourceManager.GetString("MountCastingUpdatePlugIn_Name", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to This update moves the ports of the game servers and the chat server from 55900 – 55999 to 45900 – 45999 (e.g. 55901 to 45901 and 55980 to 45980), because the former ports are within the dynamic port range of the operating system and may already be in use. Adjust your firewall, port forwardings and docker compose files accordingly..
         /// </summary>
         public static string MoveServerPortsOutOfDynamicRangePlugInBase_Description {
@@ -2858,7 +2876,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("UpdateWingAndPetHitTollsPlugIn_Description", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Update wing and pet hit tolls.
         /// </summary>
@@ -2867,7 +2885,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("UpdateWingAndPetHitTollsPlugIn_Name", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Updates potion recovery configurations which still match their previous defaults. Customized configurations are preserved..
         /// </summary>
@@ -2876,7 +2894,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("UpdatePotionConsumeHandlerConfigurationsPlugIn_Description", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to Update potion recovery configurations.
         /// </summary>
@@ -2885,7 +2903,7 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
                 return ResourceManager.GetString("UpdatePotionConsumeHandlerConfigurationsPlugIn_Name", resourceCulture);
             }
         }
-
+        
         /// <summary>
         ///   Looks up a localized string similar to This update adds the following skills: Wizardry Enhance, Increase Health, Increase Block, Ignore Defense..
         /// </summary>

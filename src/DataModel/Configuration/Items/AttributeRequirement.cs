@@ -8,6 +8,27 @@ using MUnique.OpenMU.Annotations;
 using MUnique.OpenMU.AttributeSystem;
 
 /// <summary>
+/// Defines for which purposes an attribute requirement applies.
+/// </summary>
+public enum AttributeRequirementTarget
+{
+    /// <summary>
+    /// The requirement applies for both usage and learning.
+    /// </summary>
+    Both = 0,
+
+    /// <summary>
+    /// The requirement applies when using or executing the owning object.
+    /// </summary>
+    Usage = 1,
+
+    /// <summary>
+    /// The requirement applies when learning the owning skill.
+    /// </summary>
+    Learning = 2,
+}
+
+/// <summary>
 /// Defines a requirement of an attribute with the specified value.
 /// </summary>
 [Cloneable]
@@ -28,6 +49,11 @@ public partial class AttributeRequirement
     /// Gets or sets the minimum item level at which this requirement applies.
     /// </summary>
     public byte? MinimumItemLevel { get; set; }
+
+    /// <summary>
+    /// Gets or sets for which purposes this requirement applies.
+    /// </summary>
+    public AttributeRequirementTarget Target { get; set; } = AttributeRequirementTarget.Both;
 
     /// <inheritdoc />
     public override string ToString()

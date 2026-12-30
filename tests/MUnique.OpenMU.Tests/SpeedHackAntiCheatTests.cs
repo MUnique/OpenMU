@@ -507,15 +507,29 @@ public class SpeedHackAntiCheatTests
     }
 
     /// <summary>
-    /// Tests that attack validation requires a weapon for skills which move the attacker to the target.
+    /// Tests that mount-restricted skills are rejected while riding a mount.
     /// </summary>
     [Test]
-    public async Task TestAttackValidationRequiresWeaponForMovingSkillAsync()
+    public async Task TestAttackValidationRejectsMountRestrictedSkillAsync()
     {
         var player = await CreatePlayerWithSpeedAttributesAsync().ConfigureAwait(false);
-        var skill = new Skill { MovesToTarget = true };
+        player.Attributes!.AddElement(new SimpleElement(1, AggregateType.AddRaw), Stats.IsMountEquipped);
+        var skill = new Skill { IsCastableOnMount = false };
 
         Assert.That(await AttackActionValidator.CanAttackAsync(player, skill), Is.False);
+    }
+
+    /// <summary>
+    /// Tests that mount-compatible skills remain allowed while riding a mount.
+    /// </summary>
+    [Test]
+    public async Task TestAttackValidationAllowsMountCompatibleSkillAsync()
+    {
+        var player = await CreatePlayerWithSpeedAttributesAsync().ConfigureAwait(false);
+        player.Attributes!.AddElement(new SimpleElement(1, AggregateType.AddRaw), Stats.IsMountEquipped);
+        var skill = new Skill { IsCastableOnMount = true };
+
+        Assert.That(await AttackActionValidator.CanAttackAsync(player, skill), Is.True);
     }
 
     /// <summary>

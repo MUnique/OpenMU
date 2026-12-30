@@ -389,6 +389,10 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
                     b.Property<int>("MinimumValue")
                         .HasColumnType("integer");
 
+                    b.Property<int>("Target")
+                        .HasDefaultValue(0)
+                        .HasColumnType("integer");
+
                     b.Property<Guid?>("SkillId")
                         .HasColumnType("uuid");
 
@@ -4753,6 +4757,11 @@ namespace MUnique.OpenMU.Persistence.EntityFramework.Migrations
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
+
+                    b.Property<bool>("IsCastableOnMount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
 
                     b.Property<Guid?>("MagicEffectDefId")
                         .HasColumnType("uuid");

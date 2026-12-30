@@ -19,6 +19,16 @@ using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 public class ItemTotalLevelRequirementTest
 {
     /// <summary>
+    /// Tests that existing attribute requirements keep their usage and learning behavior by default.
+    /// </summary>
+    [Test]
+    public void AttributeRequirementDefaultsToBoth()
+    {
+        Assert.That(default(AttributeRequirementTarget), Is.EqualTo(AttributeRequirementTarget.Both));
+        Assert.That(new BasicModel.AttributeRequirement().Target, Is.EqualTo(AttributeRequirementTarget.Both));
+    }
+
+    /// <summary>
     /// Tests the requirement attribute and the equipment check at the level boundary, with the master level counted
     /// (<see cref="GameConfiguration.ItemLevelRequirementCountsMasterLevel"/>) and without.
     /// </summary>
@@ -83,6 +93,33 @@ public class ItemTotalLevelRequirementTest
         skill.Requirements.Add(new BasicModel.AttributeRequirement { Attribute = Stats.Level, MinimumValue = 220 });
 
         Assert.That(player.CompliesRequirements(skill), Is.False);
+    }
+
+    /// <summary>
+    /// Tests that skill requirements can be limited to usage, learning, or both.
+    /// </summary>
+    [TestCase(AttributeRequirementTarget.Usage, false, true)]
+    [TestCase(AttributeRequirementTarget.Learning, true, false)]
+    [TestCase(AttributeRequirementTarget.Both, false, false)]
+    public async ValueTask SkillRequirementTargetAsync(
+        AttributeRequirementTarget target,
+        bool expectedUsageComplies,
+        bool expectedLearningComplies)
+    {
+        var player = await CreatePlayerAsync(1, 0).ConfigureAwait(false);
+        var skill = new BasicModel.Skill();
+        skill.Requirements.Add(new BasicModel.AttributeRequirement
+        {
+            Attribute = Stats.Level,
+            MinimumValue = 220,
+            Target = target,
+        });
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(player.CompliesRequirements(skill), Is.EqualTo(expectedUsageComplies));
+            Assert.That(player.CompliesRequirementsForLearning(skill), Is.EqualTo(expectedLearningComplies));
+        });
     }
 
     /// <summary>

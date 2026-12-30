@@ -47,7 +47,7 @@ public class LearnablesConsumeHandlerPlugIn : BaseConsumeHandlerPlugIn
     {
         return base.CheckPreconditions(player, item)
                && player.CompliesRequirements(item)
-               && (this.GetLearnableSkill(item, player.GameContext.Configuration) is not { } skill || player.CompliesRequirements(skill));
+               && (this.GetLearnableSkill(item, player.GameContext.Configuration) is not { } skill || player.CompliesRequirementsForLearning(skill));
     }
 
     /// <summary>
