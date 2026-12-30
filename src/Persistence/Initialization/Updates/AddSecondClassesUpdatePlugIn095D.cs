@@ -52,12 +52,6 @@ public class AddSecondClassesUpdatePlugIn095D : UpdatePlugInBase
     public override DateTime CreatedAt => new(2026, 12, 05, 0, 0, 0, DateTimeKind.Utc);
 
     /// <inheritdoc />
-    public override int Version => 2;
-
-    /// <inheritdoc />
-    public override DateTime UpdatedAt => new(2026, 12, 30, 0, 0, 0, DateTimeKind.Utc);
-
-    /// <inheritdoc />
     /// <remarks>
     /// The added classes and items get the game version, item stat profile and price definition like the existing ones,
     /// so these have to exist first.
@@ -76,7 +70,6 @@ public class AddSecondClassesUpdatePlugIn095D : UpdatePlugInBase
         new Weapons(context, gameConfiguration).AddSecondClassWeapons();
         new Armors(context, gameConfiguration).AddSecondClassArmors();
         new SkillsInitializer(context, gameConfiguration).AddSummonSoldier();
-        FixElfSummonSkillRequirementsPlugInBase.Apply(gameConfiguration);
         Orbs.AllowSummonSoldier(gameConfiguration);
 
         if (!gameConfiguration.Items.Any(item => item is { Group: 14, Number: VersionSeasonSix.Items.Quest.ScrollOfEmperorNumber }))
