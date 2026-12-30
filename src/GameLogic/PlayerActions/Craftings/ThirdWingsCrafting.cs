@@ -31,8 +31,8 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
     /// <inheritdoc/>
     protected override void AddRandomItemOption(Item resultItem, Player player, byte successRate)
     {
-        if (resultItem.Definition!.PossibleItemOptions.Where(o => o.PossibleOptions.Any(p => p.OptionType == ItemOptionTypes.Option))
-                is { } options && options.Any())
+        if (resultItem.Definition!.PossibleItemOptions.FirstOrDefault(o => o.PossibleOptions.Any(p => p.OptionType == ItemOptionTypes.Option))
+                is { } optionDefinition)
         {
             (int chance1, int level) = Rand.NextInt(0, 4) switch
             {
@@ -46,19 +46,18 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
             {
                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
                 link.Level = level;
-                (int chance2, int type) = Rand.NextRandomBool()
-                    ? (40, 1)
-                    : (30, 2);
+                (int chance2, int number) = Rand.NextRandomBool()
+                    ? (40, 3) // Additional dmg (phys, wiz)
+                    : (30, 2); // Additional dmg (wiz, curse) or defense
 
-                if (Rand.NextRandomBool(chance2))
+                if (!Rand.NextRandomBool(chance2))
                 {
-                    link.ItemOption = options.ElementAt(type).PossibleOptions.First();  // Additional dmg (phys, wiz, curse) or defense
-                }
-                else
-                {
-                    link.ItemOption = options.ElementAt(0).PossibleOptions.First(); // HP recovery %
+                    number = 0; // HP recovery %
                 }
 
+                // The wings have one definition with all of these options. They're found by their number, because their order isn't defined.
+                link.ItemOption = optionDefinition.PossibleOptions.FirstOrDefault(o => o.Number == number)
+                    ?? optionDefinition.PossibleOptions.First();
                 resultItem.ItemOptions.Add(link);
             }
         }
