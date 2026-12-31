@@ -16,6 +16,7 @@ using MUnique.OpenMU.GameServer.RemoteView.World;
 using MUnique.OpenMU.Network.Packets.ServerToClient;
 using MUnique.OpenMU.Pathfinding;
 using MUnique.OpenMU.PlugIns;
+using MUnique.OpenMU.Tests.QuestScenarios;
 using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 
 /// <summary>
@@ -34,7 +35,11 @@ public class MonsterSkillTest
     /// Creates a new game context for each test.
     /// </summary>
     [SetUp]
-    public void SetUp() => this._gameContext = GameContextTestHelper.CreateGameContext();
+    public void SetUp()
+    {
+        this._gameContext = GameContextTestHelper.CreateGameContext();
+        this._gameContext.Configuration.MinimumHitChance = 1.0;
+    }
 
     /// <summary>
     /// Tests that the skill is chosen by its chance, and that the chances of several skills add up.
@@ -66,13 +71,16 @@ public class MonsterSkillTest
     [Test]
     public async Task UsesAllSkillsAndNormalAttackAsync()
     {
+        var randomizer = new ScriptedRandomizer().EnqueueIntegers(29, 30, 59, 60, 99);
         var monster = await this.CreateMonsterAsync(
+            new NullMonsterIntelligence(),
+            randomizer,
             new BasicModel.MonsterSkill { Number = 1, ChancePercent = 30 },
             new BasicModel.MonsterSkill { Number = 2, ChancePercent = 30 }).ConfigureAwait(false);
 
-        var chosen = Enumerable.Range(0, 1000).Select(_ => monster.ChooseSkill()?.Number).Distinct();
+        var chosen = Enumerable.Range(0, 5).Select(_ => monster.ChooseSkill()?.Number);
 
-        Assert.That(chosen, Is.EquivalentTo(new short?[] { null, 1, 2 }));
+        Assert.That(chosen, Is.EqualTo(new short?[] { 1, 2, 2, null, null }));
     }
 
     /// <summary>
@@ -254,9 +262,13 @@ public class MonsterSkillTest
             .Verify(v => v.ShowHitAsync(player, It.IsAny<HitInfo>()), isHit ? Times.Once() : Times.Never());
     }
 
-    private ValueTask<Monster> CreateMonsterAsync(params BasicModel.MonsterSkill[] skills) => this.CreateMonsterAsync(new NullMonsterIntelligence(), skills);
+    private ValueTask<Monster> CreateMonsterAsync(params BasicModel.MonsterSkill[] skills)
+        => this.CreateMonsterAsync(new NullMonsterIntelligence(), new SeededRandomizer(42), skills);
 
-    private async ValueTask<Monster> CreateMonsterAsync(INpcIntelligence intelligence, params BasicModel.MonsterSkill[] skills)
+    private ValueTask<Monster> CreateMonsterAsync(INpcIntelligence intelligence, params BasicModel.MonsterSkill[] skills)
+        => this.CreateMonsterAsync(intelligence, new SeededRandomizer(42), skills);
+
+    private async ValueTask<Monster> CreateMonsterAsync(INpcIntelligence intelligence, IRandomizer randomizer, params BasicModel.MonsterSkill[] skills)
     {
         var map = await this._gameContext.GetMapAsync(0).ConfigureAwait(false);
         var definition = new BasicModel.MonsterDefinition
@@ -284,7 +296,7 @@ public class MonsterSkillTest
             Quantity = 1,
         };
 
-        var monster = new Monster(spawnArea, definition, map, NullDropGenerator.Instance, intelligence, this._gameContext.PlugInManager, this._gameContext.PathFinderPool);
+        var monster = new Monster(spawnArea, definition, map, NullDropGenerator.Instance, intelligence, this._gameContext.PlugInManager, this._gameContext.PathFinderPool, randomizer: randomizer);
         monster.Initialize();
         await map.AddAsync(monster).ConfigureAwait(false);
         return monster;

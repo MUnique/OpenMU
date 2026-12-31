@@ -45,17 +45,21 @@ internal sealed class BotGenerator
 
     private readonly IGameContext _gameContext;
     private readonly ILogger _logger;
-    private readonly BotNameGenerator _nameGenerator = new();
+    private readonly IRandomizer _randomizer;
+    private readonly BotNameGenerator _nameGenerator;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="BotGenerator"/> class.
     /// </summary>
     /// <param name="gameContext">The game context.</param>
     /// <param name="logger">The logger.</param>
-    public BotGenerator(IGameContext gameContext, ILogger logger)
+    /// <param name="randomizer">The randomizer; the shared one when <c>null</c>.</param>
+    public BotGenerator(IGameContext gameContext, ILogger logger, IRandomizer? randomizer = null)
     {
         this._gameContext = gameContext;
         this._logger = logger;
+        this._randomizer = randomizer ?? Rand.GetRandomizer();
+        this._nameGenerator = new(this._randomizer);
     }
 
     /// <summary>
@@ -133,10 +137,10 @@ internal sealed class BotGenerator
         // Build a balanced, shuffled queue of classes so the whole population is evenly split across
         // all creatable classes. Independent random draws leave visible skew at this scale (e.g. 11
         // Summoners vs 4 Elves for 50 bots); the quota queue guarantees ~even counts, drawn per character.
-        var classQueue = BuildBalancedClassQueue(creatableClasses, numberOfAccounts * perAccount);
+        var classQueue = BuildBalancedClassQueue(creatableClasses, numberOfAccounts * perAccount, this._randomizer);
         if (creatableClasses.FirstOrDefault(c => c.Number == BotClassNumbers.FairyElfNumber) is { } elfClass)
         {
-            GrowElfSlots(classQueue, elfClass, bufferQuota);
+            GrowElfSlots(classQueue, elfClass, bufferQuota, this._randomizer);
         }
         else
         {
@@ -171,7 +175,7 @@ internal sealed class BotGenerator
 
             for (byte slot = 0; slot < perAccount; slot++)
             {
-                var characterClass = classQueue.Count > 0 ? classQueue.Dequeue() : creatableClasses.SelectRandom()!;
+                var characterClass = classQueue.Count > 0 ? classQueue.Dequeue() : creatableClasses.SelectRandom(this._randomizer)!;
                 var level = profile.GetStartLevel(minLevel, maxLevel);
                 var seededResets = profile.GetSeededResets(maxSeededResets);
                 var wantSupport = BotBuild.IsElf(characterClass) && buffersAssigned < bufferQuota;
@@ -243,7 +247,8 @@ internal sealed class BotGenerator
     /// <param name="queue">The class queue to grow.</param>
     /// <param name="elfClass">The base elf class to convert slots into.</param>
     /// <param name="bufferQuota">The wanted buffer count.</param>
-    internal static void GrowElfSlots(Queue<CharacterClass> queue, CharacterClass elfClass, int bufferQuota)
+    /// <param name="randomizer">The randomizer which picks the converted slots.</param>
+    internal static void GrowElfSlots(Queue<CharacterClass> queue, CharacterClass elfClass, int bufferQuota, IRandomizer randomizer)
     {
         var slots = queue.ToList();
         var elfCount = slots.Count(c => c.Number == BotClassNumbers.FairyElfNumber);
@@ -265,7 +270,7 @@ internal sealed class BotGenerator
         var need = Math.Min(target - elfCount, spots.Count);
         for (var drawn = 0; drawn < need; drawn++)
         {
-            var pick = Rand.NextInt(drawn, spots.Count);
+            var pick = randomizer.NextInt(drawn, spots.Count);
             (spots[drawn], spots[pick]) = (spots[pick], spots[drawn]);
             slots[spots[drawn]] = elfClass;
         }
@@ -282,7 +287,7 @@ internal sealed class BotGenerator
     /// so the generated population is balanced instead of relying on the variance of independent random
     /// draws. The order is randomized so accounts do not get a predictable class pattern.
     /// </summary>
-    private static Queue<CharacterClass> BuildBalancedClassQueue(IList<CharacterClass> classes, int total)
+    private static Queue<CharacterClass> BuildBalancedClassQueue(IList<CharacterClass> classes, int total, IRandomizer randomizer)
     {
         var pool = new List<CharacterClass>(total);
         for (var n = 0; n < total; n++)
@@ -294,7 +299,7 @@ internal sealed class BotGenerator
         // Fisher-Yates shuffle so the balanced pool is handed out in random order.
         for (var n = pool.Count - 1; n > 0; n--)
         {
-            var j = Rand.NextInt(0, n + 1);
+            var j = randomizer.NextInt(0, n + 1);
             (pool[n], pool[j]) = (pool[j], pool[n]);
         }
 

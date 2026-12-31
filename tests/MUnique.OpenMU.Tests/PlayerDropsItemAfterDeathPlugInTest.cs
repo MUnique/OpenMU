@@ -517,30 +517,18 @@ public class PlayerDropsItemAfterDeathPlugInTest
     [Test]
     public async ValueTask ChanceStrictlyBetweenZeroAndOneHundredUsesTheProbabilityPathAsync()
     {
-        var seeds = Enumerable.Range(0, 100)
-            .Select(seed => (Seed: seed, Roll: new Random(seed).NextDouble()))
-            .ToList();
-        var droppingSeed = seeds.First(s => s.Roll <= 0.5).Seed;
-        var keepingSeed = seeds.First(s => s.Roll > 0.5).Seed;
-
-        foreach (var (seed, expectedDrop) in new[] { (droppingSeed, true), (keepingSeed, false) })
+        foreach (var (roll, expectedDrop) in new[] { (0.5, true), (0.51, false) })
         {
+            var randomizer = new ScriptedRandomizer().EnqueueDoubles(roll);
             var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
             player.SelectedCharacter!.State = HeroState.PlayerKiller1stStage;
             var item = CreateItem();
             await player.Inventory!.AddItemAsync(InventorySlot, item).ConfigureAwait(false);
 
-            Rand.UseSeed(seed);
-            try
-            {
-                await CreatePlugIn(HeroState.PlayerKiller1stStage, 50).AttackableGotKilledAsync(player, null).ConfigureAwait(false);
-            }
-            finally
-            {
-                Rand.UseSeed(null);
-            }
+            await CreatePlugIn(HeroState.PlayerKiller1stStage, 50, randomizer: randomizer).AttackableGotKilledAsync(player, null).ConfigureAwait(false);
 
-            Assert.That(player.Inventory.GetItem(InventorySlot), expectedDrop ? Is.Null : Is.SameAs(item), $"Seed {seed} should {(expectedDrop ? "drop" : "keep")} the item.");
+            Assert.That(randomizer.DoubleChances, Is.EqualTo(new[] { 0.5 }), "A configured 50 percent chance is passed as a probability.");
+            Assert.That(player.Inventory.GetItem(InventorySlot), expectedDrop ? Is.Null : Is.SameAs(item), $"A roll of {roll} should {(expectedDrop ? "drop" : "keep")} the item.");
         }
     }
 
@@ -1076,11 +1064,13 @@ public class PlayerDropsItemAfterDeathPlugInTest
         return results;
     }
 
-    private static PlayerDropsItemAfterDeathPlugIn CreatePlugIn(HeroState state, double chance, Action<PlayerDropsItemAfterDeathPlugInConfiguration>? configure = null)
+    private static PlayerDropsItemAfterDeathPlugIn CreatePlugIn(HeroState state, double chance, Action<PlayerDropsItemAfterDeathPlugInConfiguration>? configure = null, IRandomizer? randomizer = null)
     {
         var configuration = new PlayerDropsItemAfterDeathPlugInConfiguration { DropChances = [new(state, chance)] };
         configure?.Invoke(configuration);
-        return new() { Configuration = configuration };
+        var plugIn = randomizer is null ? new PlayerDropsItemAfterDeathPlugIn() : new PlayerDropsItemAfterDeathPlugIn(randomizer);
+        plugIn.Configuration = configuration;
+        return plugIn;
     }
 
     private static MiniGameContext CreatePlayerKillingMiniGame(Player player)

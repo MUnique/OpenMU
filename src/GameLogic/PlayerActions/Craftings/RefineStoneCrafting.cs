@@ -107,7 +107,17 @@ public class RefineStoneCrafting : SimpleItemCraftingHandler
     /// </summary>
     /// <param name="settings">The settings.</param>
     public RefineStoneCrafting(SimpleCraftingSettings settings)
-        : base(settings)
+        : this(settings, Rand.GetRandomizer())
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="RefineStoneCrafting"/> class.
+    /// </summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="randomizer">The randomizer which decides the random outcomes.</param>
+    internal RefineStoneCrafting(SimpleCraftingSettings settings, IRandomizer randomizer)
+        : base(settings, randomizer)
     {
     }
 
@@ -168,7 +178,7 @@ public class RefineStoneCrafting : SimpleItemCraftingHandler
         var createdItems = new List<Item>();
         for (int i = 0; i < count; i++)
         {
-            if (Rand.NextRandomBool(chance))
+            if (this.Randomizer.NextRandomBool(chance))
             {
                 var refineStone = player.PersistenceContext.CreateNew<Item>();
                 refineStone.Definition = player.GameContext.Configuration.Items.First(item => item.Group == 14 && item.Number == refineStoneNumber);

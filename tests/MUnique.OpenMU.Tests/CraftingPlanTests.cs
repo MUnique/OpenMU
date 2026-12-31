@@ -39,8 +39,19 @@ public class CraftingPlanTests
     public void ChanceMatchesRandomNumbers(int percent)
     {
         const int samples = 200_000;
+        const int seed = 42;
         var chance = Rand.GetChance(percent);
-        var successes = Enumerable.Range(0, samples).Count(_ => Rand.NextRandomBool(percent));
+        int successes;
+        Rand.UseSeed(seed);
+        try
+        {
+            successes = Enumerable.Range(0, samples).Count(_ => Rand.NextRandomBool(percent));
+        }
+        finally
+        {
+            Rand.UseSeed(null);
+        }
+
         Assert.That((double)successes / samples, Is.EqualTo(chance).Within((6 * Math.Sqrt(chance * (1 - chance) / samples)) + 1e-9));
     }
 }

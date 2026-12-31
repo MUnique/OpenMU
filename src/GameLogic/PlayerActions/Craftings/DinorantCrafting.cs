@@ -20,7 +20,17 @@ public class DinorantCrafting : SimpleItemCraftingHandler
     /// </summary>
     /// <param name="settings">The settings.</param>
     public DinorantCrafting(SimpleCraftingSettings settings)
-        : base(settings)
+        : this(settings, Rand.GetRandomizer())
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="DinorantCrafting"/> class.
+    /// </summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="randomizer">The randomizer which decides the random outcomes.</param>
+    internal DinorantCrafting(SimpleCraftingSettings settings, IRandomizer randomizer)
+        : base(settings, randomizer)
     {
     }
 
@@ -52,19 +62,19 @@ public class DinorantCrafting : SimpleItemCraftingHandler
     /// <inheritdoc/>
     protected override void AddRandomItemOption(Item resultItem, Player player, byte successRate)
     {
-        if (Rand.NextRandomBool(30)
+        if (this.Randomizer.NextRandomBool(30)
             && resultItem.Definition!.PossibleItemOptions.FirstOrDefault(o =>
                     o.PossibleOptions.Any(p => p.OptionType == ItemOptionTypes.Option))
                 is { } option)
         {
             var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
-            link.ItemOption = option.PossibleOptions.SelectRandom();
+            link.ItemOption = option.PossibleOptions.SelectRandom(this.Randomizer);
             resultItem.ItemOptions.Add(link);
 
             // There is a second rollout for an additional bonus option to the first (but only if it doesn't coincide).
-            if (Rand.NextRandomBool(20))
+            if (this.Randomizer.NextRandomBool(20))
             {
-                var bonusOpt = option.PossibleOptions.SelectRandom();
+                var bonusOpt = option.PossibleOptions.SelectRandom(this.Randomizer);
                 if (bonusOpt != link.ItemOption)
                 {
                     var bonusLink = player.PersistenceContext.CreateNew<ItemOptionLink>();

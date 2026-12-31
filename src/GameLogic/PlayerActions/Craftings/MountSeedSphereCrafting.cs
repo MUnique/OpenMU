@@ -19,7 +19,17 @@ public class MountSeedSphereCrafting : SimpleItemCraftingHandler
     /// </summary>
     /// <param name="settings">The settings.</param>
     public MountSeedSphereCrafting(SimpleCraftingSettings settings)
-        : base(settings)
+        : this(settings, Rand.GetRandomizer())
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="MountSeedSphereCrafting"/> class.
+    /// </summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="randomizer">The randomizer which decides the random outcomes.</param>
+    internal MountSeedSphereCrafting(SimpleCraftingSettings settings, IRandomizer randomizer)
+        : base(settings, randomizer)
     {
     }
 
@@ -109,7 +119,7 @@ public class MountSeedSphereCrafting : SimpleItemCraftingHandler
 
         var currentSocketOptionCount = socketItem.ItemOptions.Count(optionLink => optionLink.ItemOption?.OptionType == ItemOptionTypes.SocketOption);
         if (currentSocketOptionCount == 3
-            && Rand.NextRandomBool(30)
+            && this.Randomizer.NextRandomBool(30)
             && socketItem.GetPossibleSocketBonusOption() is { } bonusOption)
         {
             var bonusOptionLink = player.PersistenceContext.CreateNew<ItemOptionLink>();

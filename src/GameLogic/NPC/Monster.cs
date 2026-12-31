@@ -34,6 +34,7 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
     private readonly IElement? _skillPowerUpDuration;
 
     private readonly IObjectPool<PathFinder> _pathFinderPool;
+    private readonly IRandomizer _randomizer;
 
     private bool _isCalculatingPath;
 
@@ -50,10 +51,12 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
     /// <param name="plugInManager">The plug in manager.</param>
     /// <param name="pathFinderPool">The path finder pool.</param>
     /// <param name="eventStateProvider">The event state provider.</param>
-    public Monster(MonsterSpawnArea spawnInfo, MonsterDefinition stats, GameMap map, IDropGenerator dropGenerator, INpcIntelligence npcIntelligence, PlugInManager plugInManager, IObjectPool<PathFinder> pathFinderPool, IEventStateProvider? eventStateProvider = null)
+    /// <param name="randomizer">The randomizer; the shared one when <c>null</c>.</param>
+    public Monster(MonsterSpawnArea spawnInfo, MonsterDefinition stats, GameMap map, IDropGenerator dropGenerator, INpcIntelligence npcIntelligence, PlugInManager plugInManager, IObjectPool<PathFinder> pathFinderPool, IEventStateProvider? eventStateProvider = null, IRandomizer? randomizer = null)
         : base(spawnInfo, stats, map, eventStateProvider, dropGenerator, plugInManager)
     {
         this._pathFinderPool = pathFinderPool;
+        this._randomizer = randomizer ?? Rand.GetRandomizer();
         this._walker = new Walker(this, this.GetStepDelay);
         this._intelligence = npcIntelligence;
 
@@ -140,7 +143,7 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
             return null;
         }
 
-        var value = Rand.NextInt(0, 100);
+        var value = this._randomizer.NextInt(0, 100);
         foreach (var skill in this.Definition.Skills)
         {
             value -= Math.Max(0, skill.ChancePercent);
@@ -176,12 +179,12 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
             }
 
             // Stunned players can't be pushed, so the push comes first.
-            if (hitTarget is Player player && Rand.NextInt(0, 100) < skill.PushChancePercent)
+            if (hitTarget is Player player && this._randomizer.NextInt(0, 100) < skill.PushChancePercent)
             {
                 await this.PushAwayAsync(player, skill.PushDistance).ConfigureAwait(false);
             }
 
-            if (Rand.NextInt(0, 100) < skill.MagicEffectChancePercent)
+            if (this._randomizer.NextInt(0, 100) < skill.MagicEffectChancePercent)
             {
                 await hitTarget.ApplyMonsterSkillEffectAsync(this, skill, hitInfo).ConfigureAwait(false);
             }
@@ -321,8 +324,8 @@ public sealed class Monster : AttackableNpcBase, IAttackable, IAttacker, ISuppor
             return;
         }
 
-        var moveByX = Rand.NextInt(-this.Definition.MoveRange, this.Definition.MoveRange + 1);
-        var moveByY = Rand.NextInt(-this.Definition.MoveRange, this.Definition.MoveRange + 1);
+        var moveByX = this._randomizer.NextInt(-this.Definition.MoveRange, this.Definition.MoveRange + 1);
+        var moveByY = this._randomizer.NextInt(-this.Definition.MoveRange, this.Definition.MoveRange + 1);
 
         var newX = this.Position.X + moveByX;
         var newY = this.Position.Y + moveByY;

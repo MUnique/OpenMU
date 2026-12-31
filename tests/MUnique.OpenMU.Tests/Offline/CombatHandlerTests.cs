@@ -56,11 +56,6 @@ public class CombatHandlerTests
         var handler = new CombatHandler(player, config, movementHandler);
 
         // Act
-        // The first call only acquires the target and turns towards it: a fresh target gets a small
-        // randomized human-like reaction delay (up to 900 ms) before the bot engages, so we call
-        // again after the delay has certainly elapsed.
-        await handler.PerformAttackAsync().ConfigureAwait(false);
-        await Task.Delay(1000).ConfigureAwait(false);
         await handler.PerformAttackAsync().ConfigureAwait(false);
 
         // Assert
@@ -91,10 +86,6 @@ public class CombatHandlerTests
         var handler = new CombatHandler(player, config, movementHandler);
 
         // Act
-        // Same timing as in PerformAttackAsync_MovesCloserToTargetAsync, which walks towards a regular
-        // monster at the same spot.
-        await handler.PerformAttackAsync().ConfigureAwait(false);
-        await Task.Delay(1000).ConfigureAwait(false);
         await handler.PerformAttackAsync().ConfigureAwait(false);
 
         // Assert
@@ -194,6 +185,7 @@ public class CombatHandlerTests
     public async ValueTask PerformAttackAsync_SkillWithUnfulfilledRequirementAsync(bool useCombo, bool fallbackBasicAttack, SkillType skillType)
     {
         // Arrange
+        this._gameContext.Configuration.MinimumHitChance = 1.0;
         var player = await this.CreateOfflinePlayerAsync().ConfigureAwait(false);
         player.Position = this._origin;
         var monster = await this.CreateMonsterAsync(new Point((byte)(this._origin.X + 1), this._origin.Y)).ConfigureAwait(false);
@@ -220,11 +212,7 @@ public class CombatHandlerTests
         var handler = new CombatHandler(player, config, new MovementHandler(player, config));
 
         // Act
-        // The basic attacks can miss.
-        for (var i = 0; i < 200 && monster.Attributes[Stats.CurrentHealth] >= initialHealth; i++)
-        {
-            await handler.PerformAttackAsync().ConfigureAwait(false);
-        }
+        await handler.PerformAttackAsync().ConfigureAwait(false);
 
         // Assert
         Assert.That(monster.Attributes[Stats.CurrentHealth], fallbackBasicAttack ? Is.LessThan(initialHealth) : Is.EqualTo(initialHealth));

@@ -20,6 +20,17 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
     /// </summary>
     /// <param name="settings">The settings.</param>
     public SimpleItemCraftingHandler(SimpleCraftingSettings settings)
+        : this(settings, Rand.GetRandomizer())
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="SimpleItemCraftingHandler"/> class.
+    /// </summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="randomizer">The randomizer which decides the random outcomes.</param>
+    internal SimpleItemCraftingHandler(SimpleCraftingSettings settings, IRandomizer randomizer)
+        : base(randomizer)
     {
         this._settings = settings ?? throw new ArgumentNullException(nameof(settings));
     }
@@ -136,7 +147,7 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
     {
         var resultItems = this._settings.ResultItemSelect == ResultItemSelection.All
             ? this._settings.ResultItems
-            : this._settings.ResultItems.SelectRandom().GetAsEnumerable();
+            : this._settings.ResultItems.SelectRandom(this.Randomizer).GetAsEnumerable();
 
         var resultList = new List<Item>();
         foreach (var craftingResultItem in resultItems)
@@ -202,12 +213,12 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
             }
 
             for (int j = 0;
-                j < optionDefinition.MaximumOptionsPerItem && Rand.NextRandomBool(excellentOptionChance);
+                j < optionDefinition.MaximumOptionsPerItem && this.Randomizer.NextRandomBool(excellentOptionChance);
                 j++)
             {
                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
                 link.ItemOption = optionDefinition.PossibleOptions
-                    .Except(resultItem.ItemOptions.Select(io => io.ItemOption)).SelectRandom();
+                    .Except(resultItem.ItemOptions.Select(io => io.ItemOption)).SelectRandom(this.Randomizer);
                 resultItem.ItemOptions.Add(link);
                 if (resultItem.Definition.Skill != null)
                 {
@@ -232,8 +243,8 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
         }
 
         var maximumSockets = resultItem.Definition!.MaximumSockets;
-        resultItem.SocketCount = this._settings.ResultItemSocketCountTable!.SelectRandomValue(Rand.GetRandomizer(), 1, maximumSockets)
-                                 ?? Rand.NextInt(1, maximumSockets + 1);
+        resultItem.SocketCount = this._settings.ResultItemSocketCountTable!.SelectRandomValue(this.Randomizer, 1, maximumSockets)
+                                 ?? this.Randomizer.NextInt(1, maximumSockets + 1);
     }
 
     /// <summary>
@@ -254,7 +265,7 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
     /// <param name="successRate">The crafting combination success rate.</param>
     protected virtual void AddRandomLuckOption(Item resultItem, Player player, byte successRate)
     {
-        if (this._settings.ResultItemLuckOptionChance > 0 && Rand.NextRandomBool(this._settings.ResultItemLuckOptionChance)
+        if (this._settings.ResultItemLuckOptionChance > 0 && this.Randomizer.NextRandomBool(this._settings.ResultItemLuckOptionChance)
             && resultItem.Definition!.PossibleItemOptions.FirstOrDefault(o =>
                     o.PossibleOptions.Any(po => po.OptionType == ItemOptionTypes.Luck))
                 is { } luck)
@@ -272,7 +283,7 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
     /// <param name="successRate">The crafting combination success rate.</param>
     protected virtual void AddRandomSkill(Item resultItem, byte successRate)
     {
-        if (this._settings.ResultItemSkillChance > 0 && Rand.NextRandomBool(this._settings.ResultItemSkillChance)
+        if (this._settings.ResultItemSkillChance > 0 && this.Randomizer.NextRandomBool(this._settings.ResultItemSkillChance)
             && !resultItem.HasSkill
             && resultItem.Definition!.Skill is { })
         {
@@ -373,12 +384,12 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
     /// </summary>
     private void AddExcellentOptionsByTable(Item resultItem, Player player, ItemOptionDefinition optionDefinition, WeightedValueTable countTable, byte excellentOptionChance)
     {
-        if (!Rand.NextRandomBool(excellentOptionChance))
+        if (!this.Randomizer.NextRandomBool(excellentOptionChance))
         {
             return;
         }
 
-        var optionCount = countTable.SelectRandomValue(Rand.GetRandomizer(), 1, optionDefinition.PossibleOptions.Count) ?? 1;
+        var optionCount = countTable.SelectRandomValue(this.Randomizer, 1, optionDefinition.PossibleOptions.Count) ?? 1;
         for (int j = 0; j < optionCount; j++)
         {
             var remainingOptions = optionDefinition.PossibleOptions.Except(resultItem.ItemOptions.Select(io => io.ItemOption)).ToList();
@@ -388,7 +399,7 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
             }
 
             var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
-            link.ItemOption = remainingOptions.SelectRandom();
+            link.ItemOption = remainingOptions.SelectRandom(this.Randomizer);
             resultItem.ItemOptions.Add(link);
         }
 
@@ -411,8 +422,8 @@ public class SimpleItemCraftingHandler : BaseItemCraftingHandler
             // Create new Item
             var resultItem = player.PersistenceContext.CreateNew<Item>();
             resultItem.Definition = craftingResultItem.ItemDefinition ?? throw Error.NotInitializedProperty(craftingResultItem, nameof(craftingResultItem.ItemDefinition));
-            resultItem.Level = (byte)(this._settings.ResultItemLevelTable?.SelectRandomValue(Rand.GetRandomizer(), craftingResultItem.RandomMinimumLevel, craftingResultItem.RandomMaximumLevel)
-                ?? Rand.NextInt(craftingResultItem.RandomMinimumLevel, craftingResultItem.RandomMaximumLevel + 1));
+            resultItem.Level = (byte)(this._settings.ResultItemLevelTable?.SelectRandomValue(this.Randomizer, craftingResultItem.RandomMinimumLevel, craftingResultItem.RandomMaximumLevel)
+                ?? this.Randomizer.NextInt(craftingResultItem.RandomMinimumLevel, craftingResultItem.RandomMaximumLevel + 1));
 
             this.AddRandomLuckOption(resultItem, player, successRate);
             this.AddRandomItemOption(resultItem, player, successRate);

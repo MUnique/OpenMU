@@ -23,6 +23,25 @@ using MUnique.OpenMU.PlugIns;
 [Guid("7B4048EC-E819-4680-B40D-404B7EC362A1")]
 public class PlayerDropsItemAfterDeathPlugIn : IAttackableGotKilledPlugIn, ISupportCustomConfiguration<PlayerDropsItemAfterDeathPlugInConfiguration>, ISupportDefaultCustomConfiguration
 {
+    private readonly IRandomizer _randomizer;
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PlayerDropsItemAfterDeathPlugIn"/> class.
+    /// </summary>
+    public PlayerDropsItemAfterDeathPlugIn()
+        : this(Rand.GetRandomizer())
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="PlayerDropsItemAfterDeathPlugIn"/> class.
+    /// </summary>
+    /// <param name="randomizer">The randomizer.</param>
+    internal PlayerDropsItemAfterDeathPlugIn(IRandomizer randomizer)
+    {
+        this._randomizer = randomizer;
+    }
+
     /// <inheritdoc/>
     public PlayerDropsItemAfterDeathPlugInConfiguration? Configuration { get; set; }
 
@@ -50,11 +69,11 @@ public class PlayerDropsItemAfterDeathPlugIn : IAttackableGotKilledPlugIn, ISupp
 
         if (responsiblePlayer is not null && !ReferenceEquals(responsiblePlayer, player))
         {
-            RunDetached(player, () => DropAfterDeathAsync(player, map, position, state, configuration));
+            RunDetached(player, () => DropAfterDeathAsync(player, map, position, state, configuration, this._randomizer));
             return;
         }
 
-        await DropAfterDeathAsync(player, map, position, state, configuration).ConfigureAwait(false);
+        await DropAfterDeathAsync(player, map, position, state, configuration, this._randomizer).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
@@ -68,13 +87,14 @@ public class PlayerDropsItemAfterDeathPlugIn : IAttackableGotKilledPlugIn, ISupp
         GameMap map,
         Point position,
         HeroState state,
-        PlayerDropsItemAfterDeathPlugInConfiguration configuration)
+        PlayerDropsItemAfterDeathPlugInConfiguration configuration,
+        IRandomizer randomizer)
     {
         await player.RunPersistenceExclusiveAsync(async () =>
         {
             if (player.SelectedCharacter is null
                 || player.Inventory is null
-                || !IsDropChanceApplied(configuration, state)
+                || !IsDropChanceApplied(configuration, state, randomizer)
                 || DeathDropItemSelector.SelectItem(player, state, configuration) is not { } item)
             {
                 return;
@@ -120,10 +140,10 @@ public class PlayerDropsItemAfterDeathPlugIn : IAttackableGotKilledPlugIn, ISupp
         return responsiblePlayer?.IsKillContextExemptFromPlayerKillPenalty(player) is true;
     }
 
-    private static bool IsDropChanceApplied(PlayerDropsItemAfterDeathPlugInConfiguration configuration, HeroState state)
+    private static bool IsDropChanceApplied(PlayerDropsItemAfterDeathPlugInConfiguration configuration, HeroState state, IRandomizer randomizer)
     {
         var chancePercentage = configuration.DropChances
             .FirstOrDefault(chance => chance is not null && chance.State == state)?.ChancePercentage ?? 0;
-        return chancePercentage > 0 && Rand.NextRandomBool(chancePercentage / 100.0);
+        return chancePercentage > 0 && randomizer.NextRandomBool(chancePercentage / 100.0);
     }
 }
