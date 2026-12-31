@@ -5,6 +5,7 @@
 namespace MUnique.OpenMU.GameLogic;
 
 using System.Threading;
+using MUnique.OpenMU.GameLogic.Resets;
 using MUnique.OpenMU.Persistence;
 using Nito.AsyncEx;
 
@@ -70,7 +71,18 @@ internal sealed class PlayerPersistence
         }
 
         return await this.RunExclusiveAsync(
-            () => this._player.PersistenceContext.SaveChangesAsync(cancellationToken),
+            async () =>
+            {
+                var saved = await this._player.PersistenceContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+                if (saved && AutoResetFeaturePlugIn.Get(this._player)?.Find(this._player) is { PendingSave: true } entry)
+                {
+                    // Reconcile only after a confirmed save, under the same lock as reset.
+                    // The failed plan remains stopped; the player must explicitly opt in again.
+                    entry.PendingSave = false;
+                }
+
+                return saved;
+            },
             cancellationToken).ConfigureAwait(false);
     }
 

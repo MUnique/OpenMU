@@ -130,21 +130,34 @@ public class ResetCharacterAction
             return;
         }
 
-        if (entry is not null)
-        {
-            entry.PendingSave = true;
-        }
-
+        var mutationStarted = false;
         try
         {
-            if (!await this.TryConsumeResetCostsAsync(configuration, resetProgression).ConfigureAwait(false))
+            var requiredItems = await this.GetRequiredItemsToConsumeAsync(configuration, resetProgression.RequiredItemAmount).ConfigureAwait(false);
+            if (requiredItems is null)
             {
-                if (entry is not null)
-                {
-                    entry.PendingSave = false;
-                }
-
                 return;
+            }
+
+            if (this._player.Money < resetProgression.RequiredZen)
+            {
+                await this.ShowMessageAsync(nameof(PlayerMessage.NotEnoughMoneyForReset), resetProgression.RequiredZen).ConfigureAwait(false);
+                return;
+            }
+
+            // Validation is complete. From here on an exception may leave fees or stats
+            // changed, so require a confirmed save before another enrolled reset.
+            mutationStarted = true;
+            if (resetProgression.RequiredZen > 0 && !this._player.TryRemoveMoney(resetProgression.RequiredZen))
+            {
+                mutationStarted = false;
+                await this.ShowMessageAsync(nameof(PlayerMessage.NotEnoughMoneyForReset), resetProgression.RequiredZen).ConfigureAwait(false);
+                return;
+            }
+
+            foreach (var item in requiredItems)
+            {
+                await this._player.DestroyInventoryItemAsync(item).ConfigureAwait(false);
             }
 
             this._player.Attributes[Stats.Resets] = resetProgression.NextResetCount;
@@ -162,12 +175,11 @@ public class ResetCharacterAction
                 if (!await this._player.SaveProgressAsync().ConfigureAwait(false))
                 {
                     entry.Target = 0;
+                    entry.PendingSave = true;
                     this._player.Logger.LogError("Reset of {Player} is pending persistence", this._player);
                     await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AutoResetPending)).ConfigureAwait(false);
                     return;
                 }
-
-                entry.PendingSave = false;
             }
         }
         catch (Exception)
@@ -175,6 +187,7 @@ public class ResetCharacterAction
             if (entry is not null)
             {
                 entry.Target = 0;
+                entry.PendingSave = mutationStarted;
             }
 
             throw;
@@ -229,34 +242,6 @@ public class ResetCharacterAction
     private int GetResetCount()
     {
         return (int)this._player.Attributes![Stats.Resets];
-    }
-
-    private async ValueTask<bool> TryConsumeResetCostsAsync(ResetConfiguration configuration, ResetProgression resetProgression)
-    {
-        var requiredItems = await this.GetRequiredItemsToConsumeAsync(configuration, resetProgression.RequiredItemAmount).ConfigureAwait(false);
-        if (requiredItems is null)
-        {
-            return false;
-        }
-
-        if (this._player.Money < resetProgression.RequiredZen)
-        {
-            await this.ShowMessageAsync(nameof(PlayerMessage.NotEnoughMoneyForReset), resetProgression.RequiredZen).ConfigureAwait(false);
-            return false;
-        }
-
-        if (resetProgression.RequiredZen > 0 && !this._player.TryRemoveMoney(resetProgression.RequiredZen))
-        {
-            await this.ShowMessageAsync(nameof(PlayerMessage.NotEnoughMoneyForReset), resetProgression.RequiredZen).ConfigureAwait(false);
-            return false;
-        }
-
-        foreach (var item in requiredItems)
-        {
-            await this._player.DestroyInventoryItemAsync(item).ConfigureAwait(false);
-        }
-
-        return true;
     }
 
     private async ValueTask<IList<Item>?> GetRequiredItemsToConsumeAsync(ResetConfiguration configuration, int requiredItemAmount)

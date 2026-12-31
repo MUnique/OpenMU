@@ -4,9 +4,14 @@
 
 namespace MUnique.OpenMU.Tests;
 
+using System.Threading;
+using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.Resets;
+using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.PlugIns;
 
 /// <summary>
 /// Tests the opt-in reset workflow with the standard reset feature.
@@ -102,9 +107,113 @@ public class AutoResetFeatureTest
         Assert.That(AutoResetFeaturePlugIn.CanAutoReset(configuration, 0), Is.False);
     }
 
-    private static async ValueTask<(Player Player, AutoResetFeaturePlugIn Feature, ResetConfiguration Configuration)> CreateAsync()
+    /// <summary>Checks that an unsuccessful save stops automation until a successful progress save, without retrying the fees.</summary>
+    /// <param name="throws">Whether the first save throws instead of returning false.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task FailedSaveRecoversWithoutRestartAsync(bool throws)
     {
-        var player = await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
+        var player = await CreatePlayerWithMockedContextAsync().ConfigureAwait(false);
+        var (configuredPlayer, feature, _) = await CreateAsync(player).ConfigureAwait(false);
+        var context = Mock.Get(configuredPlayer.PersistenceContext);
+        var save = context.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()));
+        if (throws)
+        {
+            save.Throws(new InvalidOperationException("Test save failure"));
+        }
+        else
+        {
+            save.Returns(new ValueTask<bool>(false));
+        }
+
+        var command = new AutoResetChatCommandPlugIn();
+        await command.HandleCommandAsync(player, "/autoreset preset 100 50 25 25").ConfigureAwait(false);
+        await command.HandleCommandAsync(player, "/autoreset on 3").ConfigureAwait(false);
+        if (throws)
+        {
+            Assert.ThrowsAsync<InvalidOperationException>(async () => await feature.CheckAsync(player).ConfigureAwait(false));
+        }
+        else
+        {
+            await feature.CheckAsync(player).ConfigureAwait(false);
+        }
+
+        var entry = feature.Find(player)!;
+        Assert.That(entry.PendingSave, Is.True);
+        Assert.That(entry.Target, Is.Zero);
+        Assert.That(player.Attributes![Stats.Resets], Is.EqualTo(1));
+        Assert.That(player.Money, Is.EqualTo(500));
+        Assert.That(player.SelectedCharacter!.LevelUpPoints, Is.EqualTo(600));
+
+        // Neither the timer, a new opt-in, nor a manual reset may repeat the payment.
+        player.Attributes[Stats.Level] = 400;
+        entry.RetryAt = DateTime.MinValue;
+        await feature.CheckAsync(player).ConfigureAwait(false);
+        await command.HandleCommandAsync(player, "/autoreset on 3").ConfigureAwait(false);
+        await new ResetCharacterAction(player).ResetCharacterAsync().ConfigureAwait(false);
+        Assert.That(entry.Target, Is.Zero);
+        Assert.That(player.Attributes[Stats.Resets], Is.EqualTo(1));
+        Assert.That(player.Money, Is.EqualTo(500));
+        context.Verify(c => c.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
+
+        // A later failed progress save must not unlock the character.
+        context.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(new ValueTask<bool>(false));
+        Assert.That(await player.SaveProgressAsync().ConfigureAwait(false), Is.False);
+        Assert.That(entry.PendingSave, Is.True);
+
+        // A successful progress save, as used by the periodic saver, releases the guard only.
+        context.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(new ValueTask<bool>(true));
+        Assert.That(await player.SaveProgressAsync().ConfigureAwait(false), Is.True);
+        Assert.That(entry.PendingSave, Is.False);
+        Assert.That(entry.Target, Is.Zero);
+        await feature.CheckAsync(player).ConfigureAwait(false);
+        Assert.That(player.Money, Is.EqualTo(500));
+
+        await new ResetCharacterAction(player).ResetCharacterAsync().ConfigureAwait(false);
+        Assert.That(player.Attributes[Stats.Resets], Is.EqualTo(2));
+        Assert.That(player.Money, Is.Zero);
+        Assert.That(player.SelectedCharacter.LevelUpPoints, Is.EqualTo(1400));
+        Assert.That(player.Attributes[Stats.BaseStrength], Is.EqualTo(128));
+        Assert.That(entry.PendingSave, Is.False);
+        Assert.That(entry.Target, Is.Zero);
+    }
+
+    /// <summary>Checks that an exception during fee validation does not set the pending save guard.</summary>
+    [Test]
+    public async Task ExceptionBeforeMutationDoesNotLockResetAsync()
+    {
+        var (player, feature, _) = await CreateAsync().ConfigureAwait(false);
+        var command = new AutoResetChatCommandPlugIn();
+        await command.HandleCommandAsync(player, "/autoreset on 2").ConfigureAwait(false);
+        var inventory = Mock.Get(player.SelectedCharacter!.Inventory!);
+        inventory.SetupGet(i => i.Money).Throws(new InvalidOperationException("Test validation failure"));
+
+        Assert.ThrowsAsync<InvalidOperationException>(async () => await feature.CheckAsync(player).ConfigureAwait(false));
+        var entry = feature.Find(player)!;
+        Assert.That(entry.PendingSave, Is.False);
+        Assert.That(entry.Target, Is.Zero);
+        Assert.That(player.Attributes![Stats.Resets], Is.Zero);
+
+        inventory.SetupProperty(i => i.Money, 1000);
+        await new ResetCharacterAction(player).ResetCharacterAsync().ConfigureAwait(false);
+        Assert.That(player.Attributes[Stats.Resets], Is.EqualTo(1));
+        Assert.That(player.Money, Is.EqualTo(500));
+    }
+
+    private static async ValueTask<Player> CreatePlayerWithMockedContextAsync()
+    {
+        var gameConfiguration = PlayerTestHelper.CreateGameConfiguration();
+        var mapInitializer = new MapInitializer(gameConfiguration, new NullLogger<MapInitializer>(), NullDropGenerator.Instance, null);
+        var contextProvider = new Mock<IPersistenceContextProvider> { DefaultValue = DefaultValue.Mock };
+        var gameContext = new GameContext(gameConfiguration, contextProvider.Object, mapInitializer, new NullLoggerFactory(), new PlugInManager(null, new NullLoggerFactory(), null, null), NullDropGenerator.Instance, new ConfigurationChangeMediator());
+        mapInitializer.PlugInManager = gameContext.PlugInManager;
+        mapInitializer.PathFinderPool = gameContext.PathFinderPool;
+        return await PlayerTestHelper.CreatePlayerAsync(gameContext).ConfigureAwait(false);
+    }
+
+    private static async ValueTask<(Player Player, AutoResetFeaturePlugIn Feature, ResetConfiguration Configuration)> CreateAsync(Player? player = null)
+    {
+        player ??= await PlayerTestHelper.CreatePlayerAsync().ConfigureAwait(false);
         player.SelectedCharacter!.Id = Guid.NewGuid();
         await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
         player.Attributes![Stats.Level] = 400;

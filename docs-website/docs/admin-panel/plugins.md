@@ -339,8 +339,12 @@ master progress are unchanged. Turning off automation does not clear the preset.
 
 Insufficient costs are retried only after the configured delay. Automation does
 not run during NPC dialogs, trading, or other non-world states. If persistence
-fails it stops and marks the plan as pending rather than automatically trying to
-pay again; check the server log and actual character state before retrying.
+fails after a reset may have changed fees or stats, automation stops and marks
+the plan as pending rather than automatically trying to pay again. A subsequent
+successful progress save (including a periodic save) clears the pending flag;
+automation stays off until explicitly enabled again. Check the server log and
+actual character state before retrying. A validation failure before any change
+does not require save reconciliation.
 
 Plans and presets are process-local, not database fields. They may be lost after
 a server restart or switching server processes. Recheck the status after
