@@ -12,6 +12,7 @@ using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlugIns.MossMerchant;
 using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Tests.QuestScenarios;
 using MUnique.OpenMU.Persistence.InMemory;
 using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 
@@ -511,7 +512,7 @@ public class MossRewardGeneratorTest
     public async Task DefaultsResolveInSeasonSixConfigurationAsync()
     {
         var configuration = this._seasonSixConfiguration!;
-        var generator = new MossRewardGenerator(Rand.GetRandomizer());
+        var generator = new MossRewardGenerator(new SeededRandomizer(42));
 
         foreach (var group in MossRewardDefaults.CreateRewardGroups())
         {

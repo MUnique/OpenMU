@@ -18,7 +18,17 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
     /// </summary>
     /// <param name="settings">The settings.</param>
     public ThirdWingsCrafting(SimpleCraftingSettings settings)
-        : base(settings)
+        : this(settings, Rand.GetRandomizer())
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="ThirdWingsCrafting"/> class.
+    /// </summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="randomizer">The randomizer which decides the random outcomes.</param>
+    internal ThirdWingsCrafting(SimpleCraftingSettings settings, IRandomizer randomizer)
+        : base(settings, randomizer)
     {
     }
 
@@ -34,7 +44,7 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
         if (resultItem.Definition!.PossibleItemOptions.FirstOrDefault(o => o.PossibleOptions.Any(p => p.OptionType == ItemOptionTypes.Option))
                 is { } optionDefinition)
         {
-            (int chance1, int level) = Rand.NextInt(0, 4) switch
+            (int chance1, int level) = this.Randomizer.NextInt(0, 4) switch
             {
                 0 => (0, 0),
                 1 => (12, 1),
@@ -42,15 +52,15 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
                 _ => (3, 3),
             }; // From 400 created wings about 0+12+6+3=21 (~5%) will have item option
 
-            if (Rand.NextRandomBool(chance1))
+            if (this.Randomizer.NextRandomBool(chance1))
             {
                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
                 link.Level = level;
-                (int chance2, int number) = Rand.NextRandomBool()
+                (int chance2, int number) = this.Randomizer.NextRandomBool()
                     ? (40, 3) // Additional dmg (phys, wiz)
                     : (30, 2); // Additional dmg (wiz, curse) or defense
 
-                if (!Rand.NextRandomBool(chance2))
+                if (!this.Randomizer.NextRandomBool(chance2))
                 {
                     number = 0; // HP recovery %
                 }
@@ -69,7 +79,7 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
         if (resultItem.Definition!.PossibleItemOptions.FirstOrDefault(o => o.PossibleOptions.Any(p => p.OptionType == ItemOptionTypes.Wing))
                 is { } wingOption)
         {
-            (int chance, int type) = Rand.NextInt(0, 4) switch
+            (int chance, int type) = this.Randomizer.NextInt(0, 4) switch
             {
                 0 => (4, 0),   // Ignore def
                 1 => (2, 1),   // 5% full reflect
@@ -77,7 +87,7 @@ public class ThirdWingsCrafting : SimpleItemCraftingHandler
                 _ => (7, 3),   // 5% mana restore
             };  // From 400 created wings about 4+2+7+7=20 (5%) will have wing "exc" option
 
-            if (Rand.NextRandomBool(chance))
+            if (this.Randomizer.NextRandomBool(chance))
             {
                 var link = player.PersistenceContext.CreateNew<ItemOptionLink>();
                 link.ItemOption = wingOption.PossibleOptions.ElementAt(type);

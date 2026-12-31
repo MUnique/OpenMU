@@ -19,8 +19,30 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
 {
     private readonly CastleSiegeTaxProvider _castleSiegeTaxProvider = new();
 
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BaseItemCraftingHandler"/> class.
+    /// </summary>
+    protected BaseItemCraftingHandler()
+        : this(Rand.GetRandomizer())
+    {
+    }
+
+    /// <summary>
+    /// Initializes a new instance of the <see cref="BaseItemCraftingHandler"/> class.
+    /// </summary>
+    /// <param name="randomizer">The randomizer which decides the random outcomes.</param>
+    protected BaseItemCraftingHandler(IRandomizer randomizer)
+    {
+        this.Randomizer = randomizer ?? throw new ArgumentNullException(nameof(randomizer));
+    }
+
     /// <inheritdoc/>
     public virtual byte MaximumRunCount => 1;
+
+    /// <summary>
+    /// Gets the randomizer which decides the random outcomes of the crafting.
+    /// </summary>
+    protected IRandomizer Randomizer { get; }
 
     /// <inheritdoc/>
     public ValueTask<(CraftingResult Result, Item? Item)> DoMixAsync(Player player, byte socketSlot)
@@ -75,7 +97,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
 
         await player.InvokeViewPlugInAsync<IUpdateMoneyPlugIn>(p => p.UpdateMoneyAsync()).ConfigureAwait(false);
 
-        var successfulRuns = Enumerable.Range(0, runCount).Where(run => Rand.NextRandomBool(successRates[run])).ToList();
+        var successfulRuns = Enumerable.Range(0, runCount).Where(run => this.Randomizer.NextRandomBool(successRates[run])).ToList();
 
         // From here on, the outcome changes the items: the backup would restore consumed items after a sudden disconnect,
         // next to created or dropped results which it doesn't know. The restore mechanism of the temporary storage
@@ -456,13 +478,13 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
                     var optionLowered = false;
                     var previousMaxDurability = item.GetMaximumDurabilityOfOnePiece();
 
-                    item.Level = (byte)Rand.NextInt(0, previousLevel);
-                    if (item.HasSkill && !item.IsExcellent() && Rand.NextRandomBool())
+                    item.Level = (byte)this.Randomizer.NextInt(0, previousLevel);
+                    if (item.HasSkill && !item.IsExcellent() && this.Randomizer.NextRandomBool())
                     {
                         item.HasSkill = false;
                     }
 
-                    if (item.ItemOptions.FirstOrDefault(o => o.ItemOption?.OptionType == ItemOptionTypes.Option) is { } optionLink && Rand.NextRandomBool())
+                    if (item.ItemOptions.FirstOrDefault(o => o.ItemOption?.OptionType == ItemOptionTypes.Option) is { } optionLink && this.Randomizer.NextRandomBool())
                     {
                         optionLowered = true;
                         if (optionLink.Level > 1)
@@ -490,7 +512,7 @@ public abstract class BaseItemCraftingHandler : IItemCraftingHandler
                 foreach (var item in itemLink.Items)
                 {
                     var previousLevel = item.Level;
-                    item.Level -= (byte)(Rand.NextRandomBool() ? 2 : 3);
+                    item.Level -= (byte)(this.Randomizer.NextRandomBool() ? 2 : 3);
                     if (item.ItemOptions.FirstOrDefault(o => o.ItemOption?.OptionType == ItemOptionTypes.Option) is { } optionLink)
                     {
                         await RemoveOptionAsync(player, item, optionLink).ConfigureAwait(false);

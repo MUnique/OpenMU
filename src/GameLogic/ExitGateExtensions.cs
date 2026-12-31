@@ -25,7 +25,15 @@ public static class ExitGateExtensions
     /// checks and terrain painting, treat the upper bounds as inclusive; this convention applies only
     /// to random placement.
     /// </remarks>
-    public static Point GetRandomPoint(this ExitGate gate)
+    public static Point GetRandomPoint(this ExitGate gate) => gate.GetRandomPoint(Rand.GetRandomizer());
+
+    /// <summary>
+    /// Gets a random point at the exit gate, on which a player can stand, using the specified randomizer.
+    /// </summary>
+    /// <param name="gate">The gate.</param>
+    /// <param name="randomizer">The randomizer.</param>
+    /// <returns>The random point. It's only blocked, if the gate has no walkable point at all.</returns>
+    internal static Point GetRandomPoint(this ExitGate gate, IRandomizer randomizer)
     {
         var points = gate.GetPossibleLandingPoints().ToList();
         if (gate.Map?.TerrainData is { } terrainData)
@@ -37,16 +45,16 @@ public static class ExitGateExtensions
             }
         }
 
-        return points[Rand.NextInt(0, points.Count)];
+        return points[randomizer.NextInt(0, points.Count)];
     }
 
     /// <summary>
-    /// Gets every coordinate which <see cref="GetRandomPoint"/> considers for the specified gate, including the blocked ones.
+    /// Gets every coordinate which <see cref="GetRandomPoint(MUnique.OpenMU.DataModel.Configuration.ExitGate)"/> considers for the specified gate, including the blocked ones.
     /// </summary>
     /// <param name="gate">The gate.</param>
     /// <returns>The possible landing points.</returns>
     /// <remarks>
-    /// This enumerates the placement domain of <see cref="GetRandomPoint"/>; it is not a general-purpose
+    /// This enumerates the placement domain of <see cref="GetRandomPoint(MUnique.OpenMU.DataModel.Configuration.ExitGate)"/>; it is not a general-purpose
     /// enumeration of the gate rectangle, whose upper bounds are treated as inclusive by other consumers.
     /// </remarks>
     internal static IEnumerable<Point> GetPossibleLandingPoints(this ExitGate gate)

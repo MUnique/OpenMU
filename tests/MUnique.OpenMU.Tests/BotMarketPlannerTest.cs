@@ -34,10 +34,11 @@ public class BotMarketPlannerTest
     {
         var terrain = CreateSafezoneTerrain();
         var taken = new List<Point> { Arrival };
+        var random = new Random(1);
 
         for (var i = 0; i < 50; i++)
         {
-            var stall = BotMarketPlanner.FindStall(terrain, Arrival, taken, Random.Shared.Next);
+            var stall = BotMarketPlanner.FindStall(terrain, Arrival, taken, random.Next);
             Assert.That(stall, Is.Not.Null);
             Assert.That(taken.All(t => t.EuclideanDistanceTo(stall!.Value) >= BotMarketPlanner.StallSpacing), Is.True);
             taken.Add(stall!.Value);
@@ -54,10 +55,11 @@ public class BotMarketPlannerTest
         var terrain = CreateSafezoneTerrain();
         var outside = new Point(Arrival.X, (byte)(Arrival.Y + 2));
         terrain.SafezoneMap[outside.X, outside.Y] = false;
+        var random = new Random(2);
 
         for (var i = 0; i < 200; i++)
         {
-            var stall = BotMarketPlanner.FindStall(terrain, Arrival, [], Random.Shared.Next)!.Value;
+            var stall = BotMarketPlanner.FindStall(terrain, Arrival, [], random.Next)!.Value;
             Assert.That(stall, Is.Not.EqualTo(outside));
             Assert.That(terrain.SafezoneMap[stall.X, stall.Y], Is.True);
             Assert.That(stall.EuclideanDistanceTo(Arrival), Is.LessThanOrEqualTo(BotMarketPlanner.StallSearchRange));
@@ -76,9 +78,10 @@ public class BotMarketPlannerTest
             terrain.WalkMap[Arrival.X + 4, y] = false;
         }
 
+        var random = new Random(3);
         for (var i = 0; i < 200; i++)
         {
-            var stall = BotMarketPlanner.FindStall(terrain, Arrival, [], Random.Shared.Next)!.Value;
+            var stall = BotMarketPlanner.FindStall(terrain, Arrival, [], random.Next)!.Value;
             Assert.That(stall.X, Is.LessThanOrEqualTo(Arrival.X + 4 - BotMarketPlanner.StallMargin - 1));
         }
     }
@@ -90,8 +93,9 @@ public class BotMarketPlannerTest
     public void MarketStallsSpreadOverTheWholeSafezone()
     {
         var terrain = CreateSafezoneTerrain();
+        var random = new Random(4);
 
-        var stalls = Enumerable.Range(0, 50).Select(_ => BotMarketPlanner.FindStall(terrain, Arrival, [], Random.Shared.Next, null)!.Value).ToList();
+        var stalls = Enumerable.Range(0, 50).Select(_ => BotMarketPlanner.FindStall(terrain, Arrival, [], random.Next, null)!.Value).ToList();
 
         Assert.That(stalls.Any(s => s.EuclideanDistanceTo(Arrival) > BotMarketPlanner.StallSearchRange), Is.True);
     }
@@ -109,9 +113,10 @@ public class BotMarketPlannerTest
             terrain.WalkMap[wallX, y] = false;
         }
 
+        var random = new Random(5);
         for (var i = 0; i < 50; i++)
         {
-            var stall = BotMarketPlanner.FindStall(terrain, Arrival, [], Random.Shared.Next, null)!.Value;
+            var stall = BotMarketPlanner.FindStall(terrain, Arrival, [], random.Next, null)!.Value;
             Assert.That(stall.X, Is.LessThan(wallX));
         }
     }
@@ -126,7 +131,7 @@ public class BotMarketPlannerTest
         Array.Clear(terrain.WalkMap);
         terrain.WalkMap[Arrival.X, Arrival.Y] = true;
 
-        Assert.That(BotMarketPlanner.FindStall(terrain, Arrival, [Arrival], Random.Shared.Next), Is.Null);
+        Assert.That(BotMarketPlanner.FindStall(terrain, Arrival, [Arrival], (_, _) => throw new AssertionException("A full market must not draw a stall.")), Is.Null);
     }
 
     /// <summary>
@@ -137,13 +142,22 @@ public class BotMarketPlannerTest
     {
         var configuration = new BotMerchantConfiguration();
         var cities = configuration.GetCityMapNumbers();
-        const int draws = 10_000;
+        const int draws = 100;
+        var nextRoll = 0;
+        var nextCity = 0;
 
-        var maps = Enumerable.Range(0, draws).Select(_ => BotMarketPlanner.DrawShiftMap(configuration, cities, Random.Shared.Next)).ToList();
+        int NextInt(int min, int max) => (min, max) switch
+        {
+            (0, 100) => nextRoll++ % 100,
+            (0, _) when max == cities.Count => nextCity++ % cities.Count,
+            _ => throw new AssertionException($"Unexpected draw from {min} to {max}."),
+        };
+
+        var maps = Enumerable.Range(0, draws).Select(_ => BotMarketPlanner.DrawShiftMap(configuration, cities, NextInt)).ToList();
 
         Assert.That(cities, Is.EqualTo(new short[] { 0, 2, 3, 51 }));
-        Assert.That(maps.Count(m => m == configuration.MarketMapNumber), Is.InRange(7_500, 8_500));
-        Assert.That(maps.Where(m => m != configuration.MarketMapNumber).Distinct(), Is.EquivalentTo(cities));
+        Assert.That(maps.Count(m => m == configuration.MarketMapNumber), Is.EqualTo(draws - (draws * configuration.CityMerchantsPercent / 100)));
+        Assert.That(maps.Where(m => m != configuration.MarketMapNumber), Is.EquivalentTo(cities.SelectMany(city => Enumerable.Repeat(city, draws / cities.Count * configuration.CityMerchantsPercent / 100))));
     }
 
     /// <summary>
@@ -170,10 +184,11 @@ public class BotMarketPlannerTest
         var configuration = new BotMerchantConfiguration();
         var storeNames = configuration.GetStoreNames();
         var taken = new List<string>();
+        var random = new Random(6);
 
         for (var i = 0; i < configuration.MaximumMerchants; i++)
         {
-            taken.Add(BotMarketPlanner.DrawStoreName(storeNames, taken, "Bot", Random.Shared.Next));
+            taken.Add(BotMarketPlanner.DrawStoreName(storeNames, taken, "Bot", random.Next));
         }
 
         Assert.That(taken, Is.Unique);
@@ -186,7 +201,7 @@ public class BotMarketPlannerTest
     [Test]
     public void StoreGetsTheBotNameWhenAllNamesAreTaken()
     {
-        Assert.That(BotMarketPlanner.DrawStoreName(["Rare finds"], ["rare finds"], "Raven", Random.Shared.Next), Is.EqualTo("Raven"));
+        Assert.That(BotMarketPlanner.DrawStoreName(["Rare finds"], ["rare finds"], "Raven", (_, _) => throw new AssertionException("All names taken must not draw.")), Is.EqualTo("Raven"));
     }
 
     /// <summary>

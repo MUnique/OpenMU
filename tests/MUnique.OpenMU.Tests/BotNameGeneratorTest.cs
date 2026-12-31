@@ -9,6 +9,7 @@ using Moq;
 using MUnique.OpenMU.DataModel.Entities;
 using MUnique.OpenMU.GameLogic.Bots;
 using MUnique.OpenMU.Persistence;
+using MUnique.OpenMU.Tests.QuestScenarios;
 
 /// <summary>
 /// Tests the <see cref="BotNameGenerator"/>: every style yields valid names without digits,
@@ -28,7 +29,7 @@ public class BotNameGeneratorTest
     [Test]
     public void EveryStyleProducesValidNames()
     {
-        var generator = new BotNameGenerator();
+        var generator = CreateGenerator();
         foreach (var style in Enum.GetValues<BotNameGenerator.NameStyle>())
         {
             for (var i = 0; i < 2000; i++)
@@ -44,7 +45,7 @@ public class BotNameGeneratorTest
     [Test]
     public void CrowdedAttemptsProduceValidNames()
     {
-        var generator = new BotNameGenerator();
+        var generator = CreateGenerator();
         for (var attempt = 0; attempt < 500; attempt++)
         {
             Assert.That(generator.BuildName(attempt), Does.Match(ValidBotName));
@@ -52,21 +53,27 @@ public class BotNameGeneratorTest
     }
 
     /// <summary>
-    /// All styles are drawn, roughly with their weights (40 / 30 / 30 %).
+    /// All styles are drawn at their weight boundaries (40 / 30 / 30 %).
     /// </summary>
     [Test]
     public void StylesAreMixed()
     {
-        var generator = new BotNameGenerator();
-        const int draws = 10_000;
-        var counts = Enumerable.Range(0, draws)
-            .Select(_ => generator.PickStyle())
-            .GroupBy(s => s)
-            .ToDictionary(g => g.Key, g => g.Count());
+        var randomizer = new ScriptedRandomizer().EnqueueIntegers(0, 39, 40, 69, 70, 99);
+        var generator = new BotNameGenerator(randomizer);
 
-        Assert.That(counts[BotNameGenerator.NameStyle.Fantasy], Is.InRange(3500, 4500));
-        Assert.That(counts[BotNameGenerator.NameStyle.Compound], Is.InRange(2500, 3500));
-        Assert.That(counts[BotNameGenerator.NameStyle.Handle], Is.InRange(2500, 3500));
+        var styles = Enumerable.Range(0, 6).Select(_ => generator.PickStyle());
+
+        Assert.That(
+            styles,
+            Is.EqualTo(new[]
+            {
+                BotNameGenerator.NameStyle.Fantasy,
+                BotNameGenerator.NameStyle.Fantasy,
+                BotNameGenerator.NameStyle.Compound,
+                BotNameGenerator.NameStyle.Compound,
+                BotNameGenerator.NameStyle.Handle,
+                BotNameGenerator.NameStyle.Handle,
+            }));
     }
 
     /// <summary>
@@ -80,7 +87,7 @@ public class BotNameGeneratorTest
         context
             .Setup(c => c.GetAccountByCharacterNameAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .Returns(ValueTask.FromResult<Account?>(null));
-        var generator = new BotNameGenerator();
+        var generator = CreateGenerator();
         var reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         var names = new List<string>();
@@ -114,7 +121,7 @@ public class BotNameGeneratorTest
 
                 return ValueTask.FromResult(isTaken ? new Account() : null);
             });
-        var generator = new BotNameGenerator();
+        var generator = CreateGenerator();
 
         var name = await generator.GenerateUniqueAsync(context.Object, new HashSet<string>()).ConfigureAwait(false);
 
@@ -199,7 +206,7 @@ public class BotNameGeneratorTest
     [Test]
     public async ValueTask PopulationHasNoNearlyTheSameNamesAsync()
     {
-        var generator = new BotNameGenerator();
+        var generator = CreateGenerator();
         var reserved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var names = new List<string>();
         for (var i = 0; i < 350; i++)
@@ -220,10 +227,12 @@ public class BotNameGeneratorTest
         Assert.That(compoundWords.Distinct(StringComparer.OrdinalIgnoreCase).Count(), Is.EqualTo(compoundWords.Count));
     }
 
+    private static BotNameGenerator CreateGenerator() => new(new SeededRandomizer(42));
+
     private static ValueTask<BotNameGenerator> CreateGeneratorWithAsync(string existing)
     {
         // Only the given name is indexed: handing out a random name too could make the candidate similar to it.
-        var generator = new BotNameGenerator();
+        var generator = new BotNameGenerator(new ScriptedRandomizer());
         generator.IndexNames([existing]);
         return ValueTask.FromResult(generator);
     }

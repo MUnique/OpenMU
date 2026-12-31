@@ -10,6 +10,7 @@ using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.MiniGames;
 using MUnique.OpenMU.Pathfinding;
+using MUnique.OpenMU.Tests.QuestScenarios;
 
 /// <summary>
 /// Tests how far the explosion of a died monster pushes the players in the Chaos Castle, by default and with a configuration.
@@ -151,6 +152,6 @@ public class ChaosCastleExplosionTest
         var mapInitializerMock = new Mock<IMapInitializer>();
         mapInitializerMock.Setup(m => m.CreateGameMap(It.IsAny<GameMapDefinition>()))
             .Returns<GameMapDefinition>(map => new GameMap(map, TimeSpan.FromMinutes(1), 16));
-        return new ChaosCastleContext(new MiniGameMapKey(0, 0, string.Empty), definition, gameContext, mapInitializerMock.Object);
+        return new ChaosCastleContext(new MiniGameMapKey(0, 0, string.Empty), definition, gameContext, mapInitializerMock.Object, new SeededRandomizer(42));
     }
 }

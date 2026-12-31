@@ -20,32 +20,29 @@ public class BotGeneratorTests
     [Test]
     public void GrowElfSlots_ReachesTargetWithoutPrefixBias()
     {
-        for (var run = 0; run < 3; run++)
-        {
-            var queue = BalancedQueue(50);
-            var elf = new CharacterClass { Number = 8 };
-            var before = queue.ToList();
-            var initialElves = before
-                .Select((_, n) => n)
-                .Where(n => before[n].Number == 8)
-                .ToHashSet();
+        var queue = BalancedQueue(50);
+        var elf = new CharacterClass { Number = 8 };
+        var before = queue.ToList();
+        var initialElves = before
+            .Select((_, n) => n)
+            .Where(n => before[n].Number == 8)
+            .ToHashSet();
+        var randomizer = new ScriptedRandomizer().EnqueueIntegers(42, 41, 40, 39, 38, 37, 36, 35);
 
-            BotGenerator.GrowElfSlots(queue, elf, 12);
+        BotGenerator.GrowElfSlots(queue, elf, 12, randomizer);
 
-            var slots = queue.ToList();
-            Assert.That(slots, Has.Count.EqualTo(50));
-            Assert.That(slots.Count(c => c.Number == 8), Is.EqualTo(15));
+        var slots = queue.ToList();
+        Assert.That(slots, Has.Count.EqualTo(50));
+        Assert.That(slots.Count(c => c.Number == 8), Is.EqualTo(15));
 
-            var converted = slots
-                .Select((_, n) => n)
-                .Where(n => slots[n].Number == 8 && !initialElves.Contains(n))
-                .OrderBy(n => n)
-                .ToList();
-            Assert.That(converted, Has.Count.EqualTo(8));
+        var converted = slots
+            .Select((_, n) => n)
+            .Where(n => slots[n].Number == 8 && !initialElves.Contains(n))
+            .OrderBy(n => n)
+            .ToList();
 
-            // The old code always converted the first 8 non-elf slots.
-            Assert.That(converted, Is.Not.EqualTo(new[] { 0, 1, 3, 4, 5, 6, 7, 8 }));
-        }
+        // The draws pick the end of the queue; the old code always converted the first 8 non-elf slots.
+        Assert.That(converted, Is.EqualTo(new[] { 41, 42, 43, 45, 46, 47, 48, 49 }));
     }
 
     /// <summary>
@@ -57,7 +54,7 @@ public class BotGeneratorTests
         var queue = BalancedQueue(50);
         var before = queue.ToList();
 
-        BotGenerator.GrowElfSlots(queue, new CharacterClass { Number = 8 }, 0);
+        BotGenerator.GrowElfSlots(queue, new CharacterClass { Number = 8 }, 0, new ScriptedRandomizer());
 
         Assert.That(queue.ToList(), Is.EqualTo(before));
     }

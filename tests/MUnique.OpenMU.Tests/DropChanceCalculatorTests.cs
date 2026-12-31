@@ -9,6 +9,7 @@ using MUnique.OpenMU.DataModel.Configuration.Items;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.Drops;
+using MUnique.OpenMU.Tests.QuestScenarios;
 using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 
 /// <summary>
@@ -87,7 +88,7 @@ public class DropChanceCalculatorTests
         map.DropItemGroups.Add(irrelevant);
 
         var chances = new DropChanceCalculator(this._configuration).CalculateKill(this._monster, map)!;
-        var generator = new DefaultDropGenerator(this._configuration, Rand.GetRandomizer());
+        var generator = new DefaultDropGenerator(this._configuration, new SeededRandomizer(42));
         var counts = this._configuration.Items.ToDictionary(item => item, _ => 0);
         for (var i = 0; i < Samples; i++)
         {
@@ -118,7 +119,7 @@ public class DropChanceCalculatorTests
             this.CreateBoxGroup(0.3 * scale, SpecialItemType.RandomItem, 4, 8),
         };
         var chances = new DropChanceCalculator(this._configuration).CalculateBox(groups)!;
-        var generator = new DefaultDropGenerator(this._configuration, Rand.GetRandomizer());
+        var generator = new DefaultDropGenerator(this._configuration, new SeededRandomizer(42));
         var counts = this._configuration.Items.ToDictionary(item => item, _ => 0);
         for (var i = 0; i < Samples; i++)
         {
@@ -148,7 +149,7 @@ public class DropChanceCalculatorTests
         group.ItemLevel = minimum;
         group.MaximumItemLevel = maximum;
         this._monster.DropItemGroups.Add(group);
-        var generator = new DefaultDropGenerator(this._configuration, Rand.GetRandomizer());
+        var generator = new DefaultDropGenerator(this._configuration, new SeededRandomizer(42));
         var levels = new HashSet<int>();
         for (var i = 0; i < 500; i++)
         {
@@ -175,7 +176,7 @@ public class DropChanceCalculatorTests
         var npc = new BasicModel.MonsterDefinition();
         npc.Quests.Add(quest);
         this._configuration.Monsters.Add(npc);
-        var generator = new DefaultDropGenerator(this._configuration, Rand.GetRandomizer());
+        var generator = new DefaultDropGenerator(this._configuration, new SeededRandomizer(42));
         for (var i = 0; i < 100; i++)
         {
             var (items, _) = await generator.GenerateItemDropsAsync(this._monster, 1, this._player).ConfigureAwait(false);
