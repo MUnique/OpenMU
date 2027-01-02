@@ -6,6 +6,7 @@ namespace MUnique.OpenMU.GameServer.Host;
 
 using Microsoft.Extensions.Logging;
 using MUnique.OpenMU.DataModel.Configuration;
+using MUnique.OpenMU.GameServer.RemoteView;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Network;
 using MUnique.OpenMU.Network.PlugIns;
@@ -58,6 +59,7 @@ public class GameServerInitializer
                 endpoint,
                 this._gameServer.CreateServerInfo(),
                 this._gameServer.Context,
+                new RemotePlayerFactory(),
                 this._statePublisher.ForEndpoint(endpoint),
                 this._ipResolver,
                 this._loggerFactory,

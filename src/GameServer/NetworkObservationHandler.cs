@@ -7,7 +7,6 @@ namespace MUnique.OpenMU.GameServer;
 using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using MUnique.OpenMU.GameLogic;
-using MUnique.OpenMU.GameServer.RemoteView;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Network;
 using MUnique.OpenMU.Network.Analyzer.Archive;
@@ -55,7 +54,7 @@ internal sealed class NetworkObservationHandler
     /// <param name="player">The player which just connected.</param>
     public void Watch(Player player)
     {
-        if (player is not RemotePlayer)
+        if (player is not IRemoteClient)
         {
             // Without a connection there is no traffic - an offline player has none.
             return;
@@ -90,7 +89,7 @@ internal sealed class NetworkObservationHandler
         try
         {
             if (player.Account is not { IsNetworkObservationActive: true } account
-                || player is not RemotePlayer { Connection: { } connection } remotePlayer
+                || player is not IRemoteClient { Connection: { } connection } remoteClient
                 || this._sessions.ContainsKey(player))
             {
                 return;
@@ -103,7 +102,7 @@ internal sealed class NetworkObservationHandler
                 ServerId = this._serverId,
                 ServerDescription = this._serverDescription,
                 RemoteEndPoint = connection.EndPoint?.ToString(),
-                ClientVersion = remotePlayer.ClientVersion,
+                ClientVersion = remoteClient.ClientVersion,
                 StartTimestamp = DateTime.UtcNow,
             };
 
