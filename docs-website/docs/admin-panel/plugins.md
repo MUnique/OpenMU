@@ -295,3 +295,63 @@ for these jewels, so a server owner can use any value between 0 and 1.
 
 Implementing a plugin is documented next to the code, in the
 [MUnique.OpenMU.PlugIns readme](https://github.com/MUnique/OpenMU/blob/master/src/PlugIns/Readme.md).
+
+## Auto Reset
+
+The optional **Auto Reset** feature lets regular players opt in to automatic
+character resets, without moving home or leaving the game. It is disabled by
+default. The standard **Reset** feature remains the source of the required level
+(including level tiers), Zen and item costs, point rewards, reset limit, and
+stat-reset policy. Existing bots use their own reset behavior.
+
+### Configure the feature
+
+1. Back up the database and try the change on a test server.
+2. In **Plugins**, enable and configure the existing **Reset** feature. Set the
+   required level or level tiers, costs, point rewards and reset limit as desired.
+   Set the post-reset level below the required level and turn off **Move home**
+   and **Log out**. Automatic resetting does not support these two options.
+3. Enable **Auto Reset** under Feature Plugins. Its retry interval defaults to
+   60 seconds (clamped to 10–3600 seconds). Enable offline reset only if you want
+   a player who explicitly opted in to continue resetting with offline leveling.
+4. Make sure the **Auto Reset command** and **Auto Reset checks** plugins are active.
+   A character does not reset automatically until the player opts in.
+
+### Player commands
+
+| Command | Effect |
+| --- | --- |
+| /autoreset on | Keep resetting whenever eligible, until the configured reset limit. |
+| /autoreset on 20 | Stop when the total reset count reaches 20, not 20 additional resets. |
+| /autoreset status | Show the current plan. |
+| /autoreset off or /autoreset master | Stop automation, e.g. to train master levels. |
+| /autoreset preset 400 300 100 200 | Allocate 1,000 earned points after each successful reset (STR, AGI, VIT, ENE). |
+| /autoreset preset 400 300 100 200 100 | Add an optional leadership allocation, for a class that supports it. |
+| /autoreset preset | Show the allocation. |
+| /autoreset preset clear | Remove the allocation. |
+
+Preset values are **increments above the class's initial base attributes**, not
+absolute attribute totals. A preset requires **Reset stats** and **Replace
+points per reset** to be enabled, and must fit within the reward pool and attribute
+limits for the next reset; remaining points are left unallocated. A preset is also
+applied on a manual reset while the feature is enabled. New level-up points and
+master progress are unchanged. Turning off automation does not clear the preset.
+
+Insufficient costs are retried only after the configured delay. Automation does
+not run during NPC dialogs, trading, mini-games, duels, while the character is
+dead, or in other non-world states. It resumes when eligible again. If persistence
+fails after a reset may have changed fees or stats, automation stops and marks
+the plan as pending rather than automatically trying to pay again. The client
+is still updated with level and base stats to reflect the completed in-memory
+reset. The extended client's reset count is refreshed when re-entering the
+game, not by resending the world-entry packet mid-game. A subsequent
+successful progress save (including a periodic save) clears the pending flag;
+automation stays off until explicitly enabled again. Check the server log and
+actual character state before retrying. A validation failure before any change
+does not require save reconciliation.
+
+Plans and presets are process-local, not database fields. They may be lost after
+a server restart or switching server processes. Recheck the status after
+reconnecting. No database migration is required. Disabling the Auto Reset feature
+restores standard manual reset behavior without altering the native Reset
+configuration. The feature has no dependency on a custom resource bank.

@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.Resets;
 
+using System.Runtime.ExceptionServices;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.PlayerActions;
@@ -19,6 +20,7 @@ public class ResetCharacterAction
     private readonly Player _player;
     private readonly NonPlayerCharacter? _npc;
     private readonly LogoutAction _logoutAction = new();
+    private bool _automatic;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="ResetCharacterAction"/> class.
@@ -34,8 +36,34 @@ public class ResetCharacterAction
     /// <summary>
     /// Reset specific character.
     /// </summary>
-    public async ValueTask ResetCharacterAsync()
+    public ValueTask ResetCharacterAsync()
+        => this._player.RunPersistenceExclusiveAsync(() => this.ExecuteAsync(false));
+
+    /// <summary>
+    /// Gets the total experience a character has when it reaches the given level.
+    /// A reset which starts above level 1 has to start with this amount; otherwise the
+    /// character has to collect the experience of all lower levels again before the next
+    /// level up, and the client's experience bar stays empty until then.
+    /// </summary>
+    /// <param name="gameContext">The game context with the experience table.</param>
+    /// <param name="level">The level.</param>
+    /// <returns>The total experience at the start of the level.</returns>
+    internal static long GetExperienceForLevel(IGameContext gameContext, int level)
     {
+        var experienceTable = gameContext.ExperienceTable;
+        if (level <= 0 || experienceTable.Length == 0)
+        {
+            return 0;
+        }
+
+        return experienceTable[Math.Min(level, experienceTable.Length - 1)];
+    }
+
+    /// <summary>Executes a reset within the player's persistence lock.</summary>
+    /// <param name="automatic">Whether this is an automatic attempt.</param>
+    internal async ValueTask ExecuteAsync(bool automatic)
+    {
+        this._automatic = automatic;
         var resetFeature = this._player.GameContext.FeaturePlugIns.GetPlugIn<ResetFeaturePlugIn>();
         if (resetFeature is null)
         {
@@ -76,15 +104,109 @@ public class ResetCharacterAction
             return;
         }
 
-        if (!await this.TryConsumeResetCostsAsync(configuration, resetProgression).ConfigureAwait(false))
+        var entry = AutoResetFeaturePlugIn.Get(this._player)?.Find(this._player);
+        if (automatic && (entry is not { Target: > 0 } || !AutoResetFeaturePlugIn.CanAutoReset(configuration, this.GetResetCount())))
         {
             return;
         }
 
-        this._player.Attributes[Stats.Resets] = resetProgression.NextResetCount;
-        this._player.Attributes[Stats.Level] = configuration.LevelAfterReset;
-        this._player.SelectedCharacter.Experience = GetExperienceForLevel(this._player.GameContext, configuration.LevelAfterReset);
-        this.UpdateStats(configuration, resetProgression);
+        if (entry is { PendingSave: true })
+        {
+            await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AutoResetPending)).ConfigureAwait(false);
+            return;
+        }
+
+        if (entry?.Preset is { } preset && !preset.CanApply(this._player, configuration, resetProgression.TotalPointsAfterReset))
+        {
+            entry.Target = 0;
+            await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AutoResetPresetInvalid)).ConfigureAwait(false);
+            return;
+        }
+
+        if (entry is not null && !configuration.ReplacePointsPerReset
+            && this._player.SelectedCharacter.LevelUpPoints > int.MaxValue - resetProgression.PointsForReset)
+        {
+            entry.Target = 0;
+            await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AutoResetUnavailable)).ConfigureAwait(false);
+            return;
+        }
+
+        var mutationStarted = false;
+        ExceptionDispatchInfo? saveFailure = null;
+        try
+        {
+            var requiredItems = await this.GetRequiredItemsToConsumeAsync(configuration, resetProgression.RequiredItemAmount).ConfigureAwait(false);
+            if (requiredItems is null)
+            {
+                return;
+            }
+
+            if (this._player.Money < resetProgression.RequiredZen)
+            {
+                await this.ShowMessageAsync(nameof(PlayerMessage.NotEnoughMoneyForReset), resetProgression.RequiredZen).ConfigureAwait(false);
+                return;
+            }
+
+            // Validation is complete. From here on an exception may leave fees or stats
+            // changed, so require a confirmed save before another enrolled reset.
+            mutationStarted = true;
+            if (resetProgression.RequiredZen > 0 && !this._player.TryRemoveMoney(resetProgression.RequiredZen))
+            {
+                mutationStarted = false;
+                await this.ShowMessageAsync(nameof(PlayerMessage.NotEnoughMoneyForReset), resetProgression.RequiredZen).ConfigureAwait(false);
+                return;
+            }
+
+            foreach (var item in requiredItems)
+            {
+                await this._player.DestroyInventoryItemAsync(item).ConfigureAwait(false);
+            }
+
+            this._player.Attributes[Stats.Resets] = resetProgression.NextResetCount;
+            this._player.Attributes[Stats.Level] = configuration.LevelAfterReset;
+            this._player.SelectedCharacter.Experience = GetExperienceForLevel(this._player.GameContext, configuration.LevelAfterReset);
+            this.UpdateStats(configuration, resetProgression);
+            if (entry is not null)
+            {
+                entry.Preset?.Apply(this._player);
+                if (resetProgression.NextResetCount >= entry.Target || resetProgression.NextResetCount == configuration.ResetLimit)
+                {
+                    entry.Target = 0;
+                }
+
+                var saved = false;
+                try
+                {
+                    saved = await this._player.SaveProgressAsync().ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    saveFailure = ExceptionDispatchInfo.Capture(ex);
+                }
+
+                if (!saved)
+                {
+                    entry.Target = 0;
+                    entry.PendingSave = true;
+                    this._player.Logger.LogError(saveFailure?.SourceException, "Reset of {Player} is pending persistence", this._player);
+                    await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AutoResetPending)).ConfigureAwait(false);
+
+                    // The in-memory reset has already happened. Still refresh the client or
+                    // perform the configured manual reset transition, without charging again.
+                }
+            }
+        }
+        catch (Exception)
+        {
+            if (entry is not null)
+            {
+                entry.Target = 0;
+                entry.PendingSave = mutationStarted;
+            }
+
+            throw;
+        }
+
         var homeGate = configuration.MoveHome ? await this.GetHomeGateAsync().ConfigureAwait(false) : null;
         if (configuration.LogOut)
         {
@@ -99,36 +221,25 @@ public class ResetCharacterAction
         else
         {
             await this.UpdateClientStatsAsync(configuration).ConfigureAwait(false);
+            // CharacterInformation enters the world on the client. Do not send it during an in-place reset.
+
             if (homeGate is not null)
             {
                 // Setting the position alone would leave the player on its current map at the coordinates of the home map.
                 await this._player.WarpToAsync(homeGate).ConfigureAwait(false);
             }
         }
-    }
 
-    /// <summary>
-    /// Gets the total experience a character has when it reaches the given level.
-    /// A reset which starts above level 1 has to start with this amount; otherwise the
-    /// character has to collect the experience of all lower levels again before the next
-    /// level up, and the client's experience bar stays empty until then.
-    /// </summary>
-    /// <param name="gameContext">The game context with the experience table.</param>
-    /// <param name="level">The level.</param>
-    /// <returns>The total experience at the start of the level.</returns>
-    internal static long GetExperienceForLevel(IGameContext gameContext, int level)
-    {
-        var experienceTable = gameContext.ExperienceTable;
-        if (level <= 0 || experienceTable.Length == 0)
-        {
-            return 0;
-        }
-
-        return experienceTable[Math.Min(level, experienceTable.Length - 1)];
+        saveFailure?.Throw();
     }
 
     private async ValueTask ShowMessageAsync(string messageKey, params object?[] args)
     {
+        if (this._automatic)
+        {
+            return;
+        }
+
         var message = this._player.GetLocalizedMessage(messageKey, args);
 
         if (this._npc is null)
@@ -143,34 +254,6 @@ public class ResetCharacterAction
     private int GetResetCount()
     {
         return (int)this._player.Attributes![Stats.Resets];
-    }
-
-    private async ValueTask<bool> TryConsumeResetCostsAsync(ResetConfiguration configuration, ResetProgression resetProgression)
-    {
-        var requiredItems = await this.GetRequiredItemsToConsumeAsync(configuration, resetProgression.RequiredItemAmount).ConfigureAwait(false);
-        if (requiredItems is null)
-        {
-            return false;
-        }
-
-        if (this._player.Money < resetProgression.RequiredZen)
-        {
-            await this.ShowMessageAsync(nameof(PlayerMessage.NotEnoughMoneyForReset), resetProgression.RequiredZen).ConfigureAwait(false);
-            return false;
-        }
-
-        if (resetProgression.RequiredZen > 0 && !this._player.TryRemoveMoney(resetProgression.RequiredZen))
-        {
-            await this.ShowMessageAsync(nameof(PlayerMessage.NotEnoughMoneyForReset), resetProgression.RequiredZen).ConfigureAwait(false);
-            return false;
-        }
-
-        foreach (var item in requiredItems)
-        {
-            await this._player.DestroyInventoryItemAsync(item).ConfigureAwait(false);
-        }
-
-        return true;
     }
 
     private async ValueTask<IList<Item>?> GetRequiredItemsToConsumeAsync(ResetConfiguration configuration, int requiredItemAmount)

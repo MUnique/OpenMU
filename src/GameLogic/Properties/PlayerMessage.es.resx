@@ -1384,4 +1384,34 @@ Extensiones de inventario: {18}</value>
   <data name="CastleSiegeInProgress" xml:space="preserve">
     <value>Castle Siege está en curso.</value>
   </data>
+  <data name="AutoResetPending" xml:space="preserve">
+    <value>Reset pausado: guardado no confirmado. Contacta con el equipo antes de volver a intentarlo.</value>
+  </data>
+  <data name="AutoResetUnavailable" xml:space="preserve">
+    <value>Reset automático no disponible. Comprueba la función de reset, el objetivo, el nivel y la configuración del servidor.</value>
+  </data>
+  <data name="AutoResetUsage" xml:space="preserve">
+    <value>/autoreset on [objetivo] | off | master | status | preset [STR AGI VIT ENE [CMD] | clear]</value>
+  </data>
+  <data name="AutoResetOff" xml:space="preserve">
+    <value>Reset automático DESACTIVADO.</value>
+  </data>
+  <data name="AutoResetOn" xml:space="preserve">
+    <value>Reset automático ACTIVADO. Offline: {1}.</value>
+  </data>
+  <data name="AutoResetTarget" xml:space="preserve">
+    <value>Reset automático hasta alcanzar {0} resets. Offline: {1}.</value>
+  </data>
+  <data name="AutoResetPresetCleared" xml:space="preserve">
+    <value>Preajuste de reset borrado.</value>
+  </data>
+  <data name="AutoResetPresetStatus" xml:space="preserve">
+    <value>Preajuste de reset: STR {0}, AGI {1}, VIT {2}, ENE {3}, CMD {4}; total {5}.</value>
+  </data>
+  <data name="AutoResetPresetNone" xml:space="preserve">
+    <value>No hay ningún preajuste de reset definido.</value>
+  </data>
+  <data name="AutoResetPresetInvalid" xml:space="preserve">
+    <value>Preajuste de reset no válido. Comprueba la clase, los límites de atributos y los puntos de recompensa del reset; requiere ResetStats y ReplacePointsPerReset.</value>
+  </data>
 </root>

@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -1383,5 +1383,35 @@ Inventory Extensions: {18}</value>
   </data>
   <data name="CastleSiegeInProgress" xml:space="preserve">
     <value>Castle Siege is in progress.</value>
+  </data>
+  <data name="AutoResetPending" xml:space="preserve">
+    <value>Reset paused: save not confirmed. Contact staff before retrying.</value>
+  </data>
+  <data name="AutoResetUnavailable" xml:space="preserve">
+    <value>Auto reset unavailable. Check the reset feature, target, level and server settings.</value>
+  </data>
+  <data name="AutoResetUsage" xml:space="preserve">
+    <value>/autoreset on [target] | off | master | status | preset [STR AGI VIT ENE [CMD] | clear]</value>
+  </data>
+  <data name="AutoResetOff" xml:space="preserve">
+    <value>Auto reset OFF.</value>
+  </data>
+  <data name="AutoResetOn" xml:space="preserve">
+    <value>Auto reset ON. Offline: {1}.</value>
+  </data>
+  <data name="AutoResetTarget" xml:space="preserve">
+    <value>Auto reset until reset count {0}. Offline: {1}.</value>
+  </data>
+  <data name="AutoResetPresetCleared" xml:space="preserve">
+    <value>Reset preset cleared.</value>
+  </data>
+  <data name="AutoResetPresetStatus" xml:space="preserve">
+    <value>Reset preset: STR {0}, AGI {1}, VIT {2}, ENE {3}, CMD {4}; total {5}.</value>
+  </data>
+  <data name="AutoResetPresetNone" xml:space="preserve">
+    <value>No reset preset set.</value>
+  </data>
+  <data name="AutoResetPresetInvalid" xml:space="preserve">
+    <value>Invalid reset preset. Check class, attribute limits and reset reward pool; requires ResetStats and ReplacePointsPerReset.</value>
   </data>
 </root>

@@ -2996,4 +2996,28 @@
   <data name="FruitConsumeHandlerConfiguration_SuccessRate_SuccessPercent_Name" xml:space="preserve">
     <value>Success rate (percent)</value>
   </data>
+  <data name="AutoResetFeaturePlugIn_Name" xml:space="preserve">
+    <value>Auto Reset</value>
+  </data>
+  <data name="AutoResetFeaturePlugIn_Description" xml:space="preserve">
+    <value>Opt-in automatic character resets using the standard reset feature.</value>
+  </data>
+  <data name="AutoResetTaskPlugIn_Name" xml:space="preserve">
+    <value>Auto Reset checks</value>
+  </data>
+  <data name="AutoResetTaskPlugIn_Description" xml:space="preserve">
+    <value>Check enrolled characters for automatic reset.</value>
+  </data>
+  <data name="AutoResetChatCommandPlugIn_Name" xml:space="preserve">
+    <value>Auto Reset command</value>
+  </data>
+  <data name="AutoResetChatCommandPlugIn_Description" xml:space="preserve">
+    <value>Manage /autoreset and the optional fixed stat preset.</value>
+  </data>
+  <data name="AutoResetConfiguration_AllowOffline_Name" xml:space="preserve">
+    <value>Allow automatic reset in offline mode</value>
+  </data>
+  <data name="AutoResetConfiguration_RetrySeconds_Name" xml:space="preserve">
+    <value>Seconds between automatic reset attempts</value>
+  </data>
 </root>
