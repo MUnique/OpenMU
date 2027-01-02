@@ -27,6 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\ChatServer\MUnique.OpenMU.ChatServer.csproj" />
     <ProjectReference Include="..\..\src\ConnectServer\MUnique.OpenMU.ConnectServer.csproj" />
+    <ProjectReference Include="..\..\src\GameServer\MUnique.OpenMU.GameServer.csproj" />
     <ProjectReference Include="..\..\src\Persistence\EntityFramework\MUnique.OpenMU.Persistence.EntityFramework.csproj" />
     <ProjectReference Include="..\..\src\Persistence\Initialization\MUnique.OpenMU.Persistence.Initialization.csproj" />
     <ProjectReference Include="..\..\src\PlugIns\MUnique.OpenMU.PlugIns.csproj" />

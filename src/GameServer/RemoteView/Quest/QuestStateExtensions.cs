@@ -7,7 +7,6 @@ namespace MUnique.OpenMU.GameServer.RemoteView.Quest;
 using MUnique.OpenMU.DataModel.Configuration.Quests;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.PlayerActions.Quests;
-using MUnique.OpenMU.GameServer.MessageHandler.Quests;
 using MUnique.OpenMU.Network.Packets;
 
 /// <summary>

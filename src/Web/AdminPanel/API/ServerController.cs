@@ -8,7 +8,6 @@ namespace MUnique.OpenMU.Web.AdminPanel.API
     using Microsoft.AspNetCore.Authorization;
     using Microsoft.AspNetCore.Mvc;
     using MUnique.OpenMU.GameLogic;
-    using MUnique.OpenMU.GameServer;
     using MUnique.OpenMU.Interfaces;
     using MUnique.OpenMU.Persistence;
     using MUnique.OpenMU.Web.AdminPanel.Auth;
@@ -70,7 +69,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.API
         {
             var isOnline = false;
 
-            foreach (var server in this._gameServers.Values.OfType<GameServer>())
+            foreach (var server in this._gameServers.Values.OfType<IGameServerContextProvider>())
             {
                 var players = await server.Context.GetPlayersAsync().ConfigureAwait(false);
                 if (players.Any(p => p.Account?.LoginName == accountName))
@@ -92,7 +91,7 @@ namespace MUnique.OpenMU.Web.AdminPanel.API
         {
             var list = new List<string>();
             var sum = 0;
-            foreach (var server in this._gameServers.Values.OfType<GameServer>())
+            foreach (var server in this._gameServers.Values.OfType<IGameServerContextProvider>())
             {
                 var players = await server.Context.GetPlayersAsync().ConfigureAwait(false);
                 list.AddRange(players.Select(player => player.GetName()));
