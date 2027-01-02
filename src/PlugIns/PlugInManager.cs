@@ -114,32 +114,6 @@ public class PlugInManager
     }
 
     /// <summary>
-    /// Discovers the plugins of a loaded assembly. Types which can't be loaded are skipped.
-    /// </summary>
-    /// <param name="assembly">The assembly.</param>
-    /// <returns>The plugins of the assembly.</returns>
-    internal static IEnumerable<PlugInRegistration> DiscoverLoadablePlugIns(Assembly assembly)
-    {
-        if (PlugInRegistries.Get(assembly) is { } registry)
-        {
-            return registry.PlugIns;
-        }
-
-        try
-        {
-            return assembly.DefinedTypes.Where(type => type.GetCustomAttribute<PlugInAttribute>() != null).Select(CreateRegistration);
-        }
-        catch (ReflectionTypeLoadException ex)
-        {
-            return ex.Types.WhereNotNull().Select(CreateRegistration);
-        }
-        catch (Exception)
-        {
-            return Enumerable.Empty<PlugInRegistration>();
-        }
-    }
-
-    /// <summary>
     /// Loads an external plugin assembly from the <see cref="ExternalPlugInsDirectoryName"/> directory of the
     /// application.
     /// </summary>
@@ -444,6 +418,32 @@ public class PlugInManager
         if (this._knownPlugIns.TryGetValue(plugInId, out var plugInType))
         {
             this.ConfigurePlugIn(plugInType, configuration);
+        }
+    }
+
+    /// <summary>
+    /// Discovers the plugins of a loaded assembly. Types which can't be loaded are skipped.
+    /// </summary>
+    /// <param name="assembly">The assembly.</param>
+    /// <returns>The plugins of the assembly.</returns>
+    internal static IEnumerable<PlugInRegistration> DiscoverLoadablePlugIns(Assembly assembly)
+    {
+        if (PlugInRegistries.Get(assembly) is { } registry)
+        {
+            return registry.PlugIns;
+        }
+
+        try
+        {
+            return assembly.DefinedTypes.Where(type => type.GetCustomAttribute<PlugInAttribute>() != null).Select(CreateRegistration);
+        }
+        catch (ReflectionTypeLoadException ex)
+        {
+            return ex.Types.WhereNotNull().Select(CreateRegistration);
+        }
+        catch (Exception)
+        {
+            return Enumerable.Empty<PlugInRegistration>();
         }
     }
 
