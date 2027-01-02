@@ -45,5 +45,12 @@ public class StatIncreaseResultExtendedPlugIn : IStatIncreaseResultPlugIn
             (uint)this._player.Attributes![Stats.MaximumMana],
             (uint)this._player.Attributes![Stats.MaximumShield],
             (uint)this._player.Attributes![Stats.MaximumAbility]).ConfigureAwait(false);
+
+        if (this._player.SelectedCharacter is { } character)
+        {
+            await connection.SendFreePointsExtendedAsync(
+                (uint)Math.Max(0, character.LevelUpPoints))
+                .ConfigureAwait(false);
+        }
     }
 }
