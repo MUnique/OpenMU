@@ -4,20 +4,22 @@
 
 namespace MUnique.OpenMU.GameServer;
 
-using MUnique.OpenMU.GameServer.RemoteView;
+using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Network;
 using MUnique.OpenMU.Network.Analyzer;
 using MUnique.OpenMU.Network.PlugIns;
 
 /// <summary>
-/// The <see cref="ICapturedConnectionInfo"/> of a <see cref="RemotePlayer"/>.
+/// The <see cref="ICapturedConnectionInfo"/> of a player with a <see cref="IRemoteClient"/>.
 /// </summary>
 internal sealed class RemotePlayerConnectionInfo : ICapturedConnectionInfo
 {
-    private readonly RemotePlayer _player;
+    private readonly Player _player;
 
     private readonly IConnection _connection;
+
+    private readonly IRemoteClient _client;
 
     private readonly NetworkObservationHandler? _observationHandler;
 
@@ -26,19 +28,22 @@ internal sealed class RemotePlayerConnectionInfo : ICapturedConnectionInfo
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="connection">The connection of the player.</param>
+    /// <param name="client">The player as client, which provides the current client version.</param>
     /// <param name="serverId">The identifier of the game server.</param>
     /// <param name="serverDescription">The description of the game server.</param>
     /// <param name="observationHandler">The handler which archives the traffic of the observed
     /// accounts, if the observation is configured.</param>
     public RemotePlayerConnectionInfo(
-        RemotePlayer player,
+        Player player,
         IConnection connection,
+        IRemoteClient client,
         int serverId,
         string serverDescription,
         NetworkObservationHandler? observationHandler = null)
     {
         this._player = player;
         this._connection = connection;
+        this._client = client;
         this.ServerId = serverId;
         this.ServerDescription = serverDescription;
         this._observationHandler = observationHandler;
@@ -66,7 +71,7 @@ internal sealed class RemotePlayerConnectionInfo : ICapturedConnectionInfo
     public string? RemoteEndPoint => this._connection.EndPoint?.ToString();
 
     /// <inheritdoc />
-    public ClientVersion ClientVersion => this._player.ClientVersion;
+    public ClientVersion ClientVersion => this._client.ClientVersion;
 
     /// <inheritdoc />
     public PacketDefinitionSet DefinitionSet => PacketDefinitionSet.GameServer;

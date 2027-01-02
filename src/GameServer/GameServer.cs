@@ -20,7 +20,6 @@ using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameLogic.Views.Guild;
 using MUnique.OpenMU.GameLogic.Views.Login;
 using MUnique.OpenMU.GameLogic.Views.Messenger;
-using MUnique.OpenMU.GameServer.RemoteView;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Network.Analyzer;
 using MUnique.OpenMU.Network.Analyzer.Archive;
@@ -451,9 +450,8 @@ public sealed partial class GameServer : IGameServer, IDisposable, IAsyncDisposa
     {
         var players = await this._gameContext.GetPlayersAsync().ConfigureAwait(false);
         return players
-            .OfType<RemotePlayer>()
-            .Select(player => player.Connection is { } connection
-                ? new RemotePlayerConnectionInfo(player, connection, this.Id, this.Description, this._observationHandler)
+            .Select(player => player is IRemoteClient { Connection: { } connection } client
+                ? new RemotePlayerConnectionInfo(player, connection, client, this.Id, this.Description, this._observationHandler)
                 : null)
             .Where(info => info is not null)
             .Select(info => (ICapturedConnectionInfo)info!)

@@ -16,7 +16,7 @@ using MUnique.OpenMU.PlugIns;
 /// <summary>
 /// A player that is playing through a remote connection.
 /// </summary>
-public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
+public class RemotePlayer : Player, IClientVersionProvider, IRemoteClient, IHasIpAddress
 {
     private readonly byte[] _packetBuffer = new byte[0xFF];
 
@@ -75,10 +75,8 @@ public class RemotePlayer : Player, IClientVersionProvider, IHasIpAddress
         }
     }
 
-    /// <summary>
-    /// Gets the connection.
-    /// </summary>
-    internal IConnection? Connection { get; private set; }
+    /// <inheritdoc />
+    public IConnection? Connection { get; private set; }
 
     /// <summary>
     /// Gets the currently effective appearance serializer.

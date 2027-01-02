@@ -10,7 +10,6 @@ using System.Threading;
 using Microsoft.Extensions.Logging;
 using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
-using MUnique.OpenMU.GameServer.RemoteView;
 using MUnique.OpenMU.Interfaces;
 using MUnique.OpenMU.Network;
 using MUnique.OpenMU.Network.PlugIns;
@@ -36,6 +35,8 @@ public class DefaultTcpGameServerListener : IGameServerListener
 
     private readonly IGameServerContext _gameContext;
 
+    private readonly IRemotePlayerFactory _playerFactory;
+
     private readonly IGameServerStateObserver _stateObserver;
     private readonly IIpAddressResolver _addressResolver;
     private readonly ILoggerFactory _loggerFactory;
@@ -53,11 +54,12 @@ public class DefaultTcpGameServerListener : IGameServerListener
     /// <param name="endPoint">The endpoint to which this listener is listening.</param>
     /// <param name="gameServerInfo">The game server information.</param>
     /// <param name="gameContext">The game context.</param>
+    /// <param name="playerFactory">The factory for the players of the accepted connections.</param>
     /// <param name="stateObserver">The connect server.</param>
     /// <param name="addressResolver">The address resolver which returns the address on which the listener will be bound to.</param>
     /// <param name="loggerFactory">The logger factory.</param>
-    public DefaultTcpGameServerListener(GameServerEndpoint endPoint, ServerInfo gameServerInfo, IGameServerContext gameContext, IGameServerStateObserver stateObserver, IIpAddressResolver addressResolver, ILoggerFactory loggerFactory)
-        : this(endPoint, gameServerInfo, gameContext, stateObserver, addressResolver, loggerFactory, null)
+    public DefaultTcpGameServerListener(GameServerEndpoint endPoint, ServerInfo gameServerInfo, IGameServerContext gameContext, IRemotePlayerFactory playerFactory, IGameServerStateObserver stateObserver, IIpAddressResolver addressResolver, ILoggerFactory loggerFactory)
+        : this(endPoint, gameServerInfo, gameContext, playerFactory, stateObserver, addressResolver, loggerFactory, null)
     {
     }
 
@@ -67,18 +69,20 @@ public class DefaultTcpGameServerListener : IGameServerListener
     /// <param name="endPoint">The endpoint to which this listener is listening.</param>
     /// <param name="gameServerInfo">The game server information.</param>
     /// <param name="gameContext">The game context.</param>
+    /// <param name="playerFactory">The factory for the players of the accepted connections.</param>
     /// <param name="stateObserver">The connect server.</param>
     /// <param name="addressResolver">The address resolver which returns the address on which the listener will be bound to.</param>
     /// <param name="loggerFactory">The logger factory.</param>
     /// <param name="listenerPort">The port to listen on instead of the <see cref="ServerEndpoint.NetworkPort"/> of the endpoint, e.g.
     /// the same port in every container of the distributed deployment. When it's set, it's also the published port, unless
     /// the endpoint defines an <see cref="GameServerEndpoint.AlternativePublishedPort"/>.</param>
-    public DefaultTcpGameServerListener(GameServerEndpoint endPoint, ServerInfo gameServerInfo, IGameServerContext gameContext, IGameServerStateObserver stateObserver, IIpAddressResolver addressResolver, ILoggerFactory loggerFactory, int? listenerPort)
+    public DefaultTcpGameServerListener(GameServerEndpoint endPoint, ServerInfo gameServerInfo, IGameServerContext gameContext, IRemotePlayerFactory playerFactory, IGameServerStateObserver stateObserver, IIpAddressResolver addressResolver, ILoggerFactory loggerFactory, int? listenerPort)
     {
         this._listenerPort = listenerPort;
         this._endPoint = endPoint;
         this._gameServerInfo = gameServerInfo;
         this._gameContext = gameContext;
+        this._playerFactory = playerFactory;
         this._stateObserver = stateObserver;
         this._addressResolver = addressResolver;
         this._loggerFactory = loggerFactory;
@@ -269,10 +273,7 @@ public class DefaultTcpGameServerListener : IGameServerListener
         this.Log(l => l.LogDebug($"Game Client connected, Address {remoteEndPoint}"));
 
         // The remote player disconnects itself when the connection gets disconnected.
-        var remotePlayer = new RemotePlayer(this._gameContext, connection, this.ClientVersion)
-        {
-            ExpectedClientSerial = this._endPoint.Client?.Serial ?? [],
-        };
+        var remotePlayer = this._playerFactory.CreatePlayer(this._gameContext, connection, this.ClientVersion, this._endPoint.Client?.Serial ?? []);
         await this.OnPlayerConnectedAsync(remotePlayer).ConfigureAwait(false);
 
         // we don't want to await the call.
