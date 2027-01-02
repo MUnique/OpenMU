@@ -11,4 +11,3 @@ using System.Runtime.CompilerServices;
 [assembly: AssemblyTitle("MUnique.OpenMU.GameServer")]
 
 [assembly: InternalsVisibleTo("MUnique.OpenMU.Tests")]
-[assembly: InternalsVisibleTo("MUnique.OpenMU.Persistence.Initialization")]

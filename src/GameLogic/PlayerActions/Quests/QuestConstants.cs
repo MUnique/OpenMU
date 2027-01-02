@@ -2,7 +2,7 @@
 // Licensed under the MIT License. See LICENSE file in the project root for full license information.
 // </copyright>
 
-namespace MUnique.OpenMU.GameServer.MessageHandler.Quests;
+namespace MUnique.OpenMU.GameLogic.PlayerActions.Quests;
 
 /// <summary>
 /// Static class which holds some constant values about quests.

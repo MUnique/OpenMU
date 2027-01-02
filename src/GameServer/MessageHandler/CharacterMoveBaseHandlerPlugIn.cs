@@ -11,7 +11,11 @@ using MUnique.OpenMU.Pathfinding;
 /// <summary>
 /// Abstract packet handler for move packets.
 /// </summary>
-internal abstract class CharacterMoveBaseHandlerPlugIn : IPacketHandlerPlugIn
+/// <remarks>
+/// We don't move the player anymore by his request. This was usually requested after a player performed a skill.
+/// However, it adds a way for cheaters to move through the map. Therefore, it's disabled by default.
+/// </remarks>
+internal abstract class CharacterMoveBaseHandlerPlugIn : IPacketHandlerPlugIn, IDisabledByDefault
 {
     /// <inheritdoc/>
     public bool IsEncryptionExpected => false;
