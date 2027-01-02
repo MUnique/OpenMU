@@ -338,9 +338,13 @@ applied on a manual reset while the feature is enabled. New level-up points and
 master progress are unchanged. Turning off automation does not clear the preset.
 
 Insufficient costs are retried only after the configured delay. Automation does
-not run during NPC dialogs, trading, or other non-world states. If persistence
+not run during NPC dialogs, trading, mini-games, duels, while the character is
+dead, or in other non-world states. It resumes when eligible again. If persistence
 fails after a reset may have changed fees or stats, automation stops and marks
-the plan as pending rather than automatically trying to pay again. A subsequent
+the plan as pending rather than automatically trying to pay again. The client
+is still updated with level and base stats to reflect the completed in-memory
+reset. The extended client's reset count is refreshed when re-entering the
+game, not by resending the world-entry packet mid-game. A subsequent
 successful progress save (including a periodic save) clears the pending flag;
 automation stays off until explicitly enabled again. Check the server log and
 actual character state before retrying. A validation failure before any change

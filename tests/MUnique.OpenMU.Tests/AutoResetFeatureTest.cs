@@ -7,11 +7,16 @@ namespace MUnique.OpenMU.Tests;
 using System.Threading;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using MUnique.OpenMU.DataModel.Configuration;
 using MUnique.OpenMU.GameLogic;
 using MUnique.OpenMU.GameLogic.Attributes;
+using MUnique.OpenMU.GameLogic.MiniGames;
 using MUnique.OpenMU.GameLogic.Resets;
+using MUnique.OpenMU.GameLogic.Views.Character;
+using MUnique.OpenMU.GameLogic.Views.Login;
 using MUnique.OpenMU.Persistence;
 using MUnique.OpenMU.PlugIns;
+using BasicModel = MUnique.OpenMU.Persistence.BasicModel;
 
 /// <summary>
 /// Tests the opt-in reset workflow with the standard reset feature.
@@ -27,7 +32,10 @@ public class AutoResetFeatureTest
         await feature.CheckAsync(player).ConfigureAwait(false);
         Assert.That(player.Attributes![Stats.Resets], Is.Zero);
         await new AutoResetChatCommandPlugIn().HandleCommandAsync(player, "/autoreset on 1").ConfigureAwait(false);
+        var statsView = Mock.Get(player.ViewPlugIns.GetPlugIn<IUpdateCharacterStatsPlugIn>()!);
+        statsView.Invocations.Clear();
         await feature.CheckAsync(player).ConfigureAwait(false);
+        statsView.Verify(view => view.UpdateCharacterStatsAsync(), Times.Never);
         Assert.That(player.Attributes[Stats.Resets], Is.EqualTo(1));
         Assert.That(player.Money, Is.EqualTo(500));
         player.Attributes[Stats.Level] = 400;
@@ -129,6 +137,12 @@ public class AutoResetFeatureTest
         var command = new AutoResetChatCommandPlugIn();
         await command.HandleCommandAsync(player, "/autoreset preset 100 50 25 25").ConfigureAwait(false);
         await command.HandleCommandAsync(player, "/autoreset on 3").ConfigureAwait(false);
+        var levelView = Mock.Get(player.ViewPlugIns.GetPlugIn<IUpdateLevelPlugIn>()!);
+        var baseStatsView = Mock.Get(player.ViewPlugIns.GetPlugIn<IUpdateCharacterBaseStatsPlugIn>()!);
+        var statsView = Mock.Get(player.ViewPlugIns.GetPlugIn<IUpdateCharacterStatsPlugIn>()!);
+        levelView.Invocations.Clear();
+        baseStatsView.Invocations.Clear();
+        statsView.Invocations.Clear();
         if (throws)
         {
             Assert.ThrowsAsync<InvalidOperationException>(async () => await feature.CheckAsync(player).ConfigureAwait(false));
@@ -144,6 +158,10 @@ public class AutoResetFeatureTest
         Assert.That(player.Attributes![Stats.Resets], Is.EqualTo(1));
         Assert.That(player.Money, Is.EqualTo(500));
         Assert.That(player.SelectedCharacter!.LevelUpPoints, Is.EqualTo(600));
+        Assert.That(player.Level, Is.EqualTo(1));
+        levelView.Verify(view => view.UpdateLevelAsync(), Times.Once);
+        baseStatsView.Verify(view => view.UpdateCharacterBaseStatsAsync(), Times.Once);
+        statsView.Verify(view => view.UpdateCharacterStatsAsync(), Times.Never);
 
         // Neither the timer, a new opt-in, nor a manual reset may repeat the payment.
         player.Attributes[Stats.Level] = 400;
@@ -200,6 +218,110 @@ public class AutoResetFeatureTest
         Assert.That(player.Money, Is.EqualTo(500));
     }
 
+    /// <summary>Checks that preset-only manual resets still update the client or honor configured logout when saving fails.</summary>
+    /// <param name="logOut">Whether to return to character selection.</param>
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task ManualResetWithPresetCompletesTransitionWhenSaveFailsAsync(bool logOut)
+    {
+        var player = await CreatePlayerWithMockedContextAsync().ConfigureAwait(false);
+        var (_, feature, configuration) = await CreateAsync(player).ConfigureAwait(false);
+        configuration.LogOut = logOut;
+        var character = player.SelectedCharacter!;
+        var context = Mock.Get(player.PersistenceContext);
+        context.Setup(c => c.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(new ValueTask<bool>(false));
+        await new AutoResetChatCommandPlugIn().HandleCommandAsync(player, "/autoreset preset 100 50 25 25").ConfigureAwait(false);
+        var enrollment = feature.Find(player)!;
+        var levelView = Mock.Get(player.ViewPlugIns.GetPlugIn<IUpdateLevelPlugIn>()!);
+        var logoutView = Mock.Get(player.ViewPlugIns.GetPlugIn<ILogoutPlugIn>()!);
+        levelView.Invocations.Clear();
+        logoutView.Invocations.Clear();
+
+        await new ResetCharacterAction(player).ResetCharacterAsync().ConfigureAwait(false);
+
+        Assert.That(character.LevelUpPoints, Is.EqualTo(600));
+        Assert.That(character.Inventory!.Money, Is.EqualTo(500));
+        Assert.That(enrollment.PendingSave, Is.True);
+        Assert.That(enrollment.Target, Is.Zero);
+        if (logOut)
+        {
+            Assert.That(player.SelectedCharacter, Is.Null);
+            logoutView.Verify(view => view.LogoutAsync(LogoutType.BackToCharacterSelection), Times.Once);
+        }
+        else
+        {
+            Assert.That(player.Level, Is.EqualTo(1));
+            levelView.Verify(view => view.UpdateLevelAsync(), Times.Once);
+        }
+    }
+
+    /// <summary>Verifies that an automatic reset waits until the player leaves the mini-game.</summary>
+    [Test]
+    public async Task AutoResetWaitsForMiniGameAsync()
+    {
+        var (player, feature, _) = await CreateAsync().ConfigureAwait(false);
+        var mapDefinition = new BasicModel.GameMapDefinition { Number = 0 };
+        var definition = new BasicModel.MiniGameDefinition
+        {
+            Entrance = new BasicModel.ExitGate { Map = mapDefinition },
+            EnterDuration = TimeSpan.FromHours(1),
+        };
+        var initializer = new Mock<IMapInitializer>();
+        initializer.Setup(value => value.CreateGameMap(It.IsAny<GameMapDefinition>()))
+            .Returns<GameMapDefinition>(map => new GameMap(map, TimeSpan.FromMinutes(1), 16));
+        await using var miniGame = new MiniGameContext(new MiniGameMapKey(0, 0, string.Empty), definition, player.GameContext, initializer.Object);
+        await new AutoResetChatCommandPlugIn().HandleCommandAsync(player, "/autoreset on 2").ConfigureAwait(false);
+        player.CurrentMiniGame = miniGame;
+        await AssertTemporarilyBlockedAsync(player, feature).ConfigureAwait(false);
+        player.CurrentMiniGame = null;
+        await AssertResumedAsync(player, feature).ConfigureAwait(false);
+    }
+
+    /// <summary>Verifies that an automatic reset waits until the player leaves the duel.</summary>
+    [Test]
+    public async Task AutoResetWaitsForDuelAsync()
+    {
+        var (player, feature, _) = await CreateAsync().ConfigureAwait(false);
+        var opponent = await PlayerTestHelper.CreatePlayerAsync(player.GameContext).ConfigureAwait(false);
+        await using var duel = new DuelRoom(null, player, opponent) { State = DuelState.DuelStarted };
+        await new AutoResetChatCommandPlugIn().HandleCommandAsync(player, "/autoreset on 2").ConfigureAwait(false);
+        player.DuelRoom = duel;
+        await AssertTemporarilyBlockedAsync(player, feature).ConfigureAwait(false);
+        player.DuelRoom = null;
+        await AssertResumedAsync(player, feature).ConfigureAwait(false);
+    }
+
+    /// <summary>Verifies that a dead character can reset only after respawning.</summary>
+    [Test]
+    public async Task AutoResetWaitsForRespawnAsync()
+    {
+        var (player, feature, _) = await CreateAsync().ConfigureAwait(false);
+        await new AutoResetChatCommandPlugIn().HandleCommandAsync(player, "/autoreset on 2").ConfigureAwait(false);
+        player.IsAlive = false;
+        await AssertTemporarilyBlockedAsync(player, feature).ConfigureAwait(false);
+        player.IsAlive = true;
+        await AssertResumedAsync(player, feature).ConfigureAwait(false);
+    }
+
+    private static async ValueTask AssertTemporarilyBlockedAsync(Player player, AutoResetFeaturePlugIn feature)
+    {
+        await feature.CheckAsync(player).ConfigureAwait(false);
+        Assert.That(player.Attributes![Stats.Resets], Is.Zero);
+        Assert.That(player.Money, Is.EqualTo(1000));
+        Assert.That(player.Level, Is.EqualTo(400));
+        Assert.That(feature.Find(player)?.Target, Is.EqualTo(2));
+        Assert.That(feature.Find(player)?.PendingSave, Is.False);
+    }
+
+    private static async ValueTask AssertResumedAsync(Player player, AutoResetFeaturePlugIn feature)
+    {
+        await feature.CheckAsync(player).ConfigureAwait(false);
+        Assert.That(player.Attributes![Stats.Resets], Is.EqualTo(1));
+        Assert.That(player.Money, Is.EqualTo(500));
+        Assert.That(player.Level, Is.EqualTo(1));
+        Assert.That(feature.Find(player)?.Target, Is.EqualTo(2));
+    }
+
     private static async ValueTask<Player> CreatePlayerWithMockedContextAsync()
     {
         var gameConfiguration = PlayerTestHelper.CreateGameConfiguration();
@@ -217,6 +339,7 @@ public class AutoResetFeatureTest
         player.SelectedCharacter!.Id = Guid.NewGuid();
         await player.PlayerState.TryAdvanceToAsync(PlayerState.EnteredWorld).ConfigureAwait(false);
         player.Attributes![Stats.Level] = 400;
+        player.IsAlive = true;
         player.Money = 1000;
         var configuration = new ResetConfiguration
         {

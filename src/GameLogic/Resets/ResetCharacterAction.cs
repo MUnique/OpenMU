@@ -4,6 +4,7 @@
 
 namespace MUnique.OpenMU.GameLogic.Resets;
 
+using System.Runtime.ExceptionServices;
 using MUnique.OpenMU.GameLogic.Attributes;
 using MUnique.OpenMU.GameLogic.NPC;
 using MUnique.OpenMU.GameLogic.PlayerActions;
@@ -131,6 +132,7 @@ public class ResetCharacterAction
         }
 
         var mutationStarted = false;
+        ExceptionDispatchInfo? saveFailure = null;
         try
         {
             var requiredItems = await this.GetRequiredItemsToConsumeAsync(configuration, resetProgression.RequiredItemAmount).ConfigureAwait(false);
@@ -172,13 +174,25 @@ public class ResetCharacterAction
                     entry.Target = 0;
                 }
 
-                if (!await this._player.SaveProgressAsync().ConfigureAwait(false))
+                var saved = false;
+                try
+                {
+                    saved = await this._player.SaveProgressAsync().ConfigureAwait(false);
+                }
+                catch (Exception ex)
+                {
+                    saveFailure = ExceptionDispatchInfo.Capture(ex);
+                }
+
+                if (!saved)
                 {
                     entry.Target = 0;
                     entry.PendingSave = true;
-                    this._player.Logger.LogError("Reset of {Player} is pending persistence", this._player);
+                    this._player.Logger.LogError(saveFailure?.SourceException, "Reset of {Player} is pending persistence", this._player);
                     await this._player.ShowLocalizedBlueMessageAsync(nameof(PlayerMessage.AutoResetPending)).ConfigureAwait(false);
-                    return;
+
+                    // The in-memory reset has already happened. Still refresh the client or
+                    // perform the configured manual reset transition, without charging again.
                 }
             }
         }
@@ -207,11 +221,7 @@ public class ResetCharacterAction
         else
         {
             await this.UpdateClientStatsAsync(configuration).ConfigureAwait(false);
-            if (entry is not null)
-            {
-                // Extended clients receive the actual reset count as well as the stat totals.
-                await this._player.InvokeViewPlugInAsync<IUpdateCharacterStatsPlugIn>(p => p.UpdateCharacterStatsAsync()).ConfigureAwait(false);
-            }
+            // CharacterInformation enters the world on the client. Do not send it during an in-place reset.
 
             if (homeGate is not null)
             {
@@ -219,6 +229,8 @@ public class ResetCharacterAction
                 await this._player.WarpToAsync(homeGate).ConfigureAwait(false);
             }
         }
+
+        saveFailure?.Throw();
     }
 
     private async ValueTask ShowMessageAsync(string messageKey, params object?[] args)

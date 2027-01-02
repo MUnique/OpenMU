@@ -76,7 +76,8 @@ public sealed class AutoResetFeaturePlugIn : IFeaturePlugIn, ISupportCustomConfi
                 || player.GameContext.FeaturePlugIns.GetPlugIn<ResetFeaturePlugIn>()?.Configuration is not { } reset
                 || (player is OfflinePlayer && !configuration.AllowOffline)
                 || player.PlayerState.CurrentState != PlayerState.EnteredWorld || player.OpenedNpc is not null
-                || player.TradingPartner is not null || player.Attributes is not { } stats)
+                || player.TradingPartner is not null || player.CurrentMiniGame is not null || player.DuelRoom is not null
+                || !player.IsAlive || player.Attributes is not { } stats)
             {
                 return;
             }
