@@ -18,9 +18,10 @@ using MUnique.OpenMU.Telemetry;
 using MUnique.OpenMU.Web.Map;
 using GameServer = MUnique.OpenMU.GameServer.GameServer;
 
-// Ensure GameLogic and GameServer Assemblies are loaded
-_ = MUnique.OpenMU.GameLogic.Rand.NextInt(1, 2);
-_ = MUnique.OpenMU.GameServer.ClientVersionResolver.DefaultVersion;
+PlugInAssemblies.EnsureLoaded(
+    typeof(MUnique.OpenMU.GameLogic.GameContext),
+    typeof(GameServer),
+    typeof(MUnique.OpenMU.Network.Connection));
 
 var gameServerId = GameServerIdResolver.Determine();
 var serviceName = $"GameServer{gameServerId}";

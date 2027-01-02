@@ -17,6 +17,13 @@ using MUnique.OpenMU.Web.AdminPanel;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Mcp;
 
+// The admin panel installs new databases, which contain the configurations of all plugins.
+PlugInAssemblies.EnsureLoaded(
+    typeof(MUnique.OpenMU.GameLogic.GameContext),
+    typeof(MUnique.OpenMU.Persistence.Initialization.DataInitializationBase),
+    typeof(MUnique.OpenMU.GameServer.GameServer),
+    typeof(MUnique.OpenMU.Network.Connection));
+
 var builder = DaprService.CreateBuilder("AdminPanel", args);
 
 var plugInConfigurations = new List<PlugInConfiguration>();

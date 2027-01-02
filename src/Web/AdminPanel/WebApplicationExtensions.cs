@@ -21,6 +21,7 @@ using MUnique.OpenMU.Persistence.Initialization;
 using MUnique.OpenMU.Persistence.Initialization.Captions;
 using MUnique.OpenMU.Persistence.Initialization.Updates;
 using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix;
+using MUnique.OpenMU.PlugIns;
 using MUnique.OpenMU.Telemetry;
 using MUnique.OpenMU.Web.AdminPanel.Auth;
 using MUnique.OpenMU.Web.AdminPanel.Components;
@@ -47,8 +48,8 @@ public static class WebApplicationExtensions
     /// </returns>
     public static WebApplicationBuilder AddAdminPanel(this WebApplicationBuilder builder, bool includeMapApp = false)
     {
-        // Ensure that DataInitialization plugins will get collected - for the setup functionality.
-        _ = DataInitialization.Id;
+        // For the setup functionality.
+        PlugInAssemblies.EnsureLoaded(typeof(DataInitialization));
 
         var services = builder.Services;
 

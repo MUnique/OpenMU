@@ -27,6 +27,14 @@ were built without the generator, it searches all types for the `PlugInAttribute
 The registries can be disabled with the `AppContext` switch
 `MUnique.OpenMU.PlugIns.DisableGeneratedRegistries`.
 
+The plugin manager only searches assemblies which are already loaded, and the
+runtime loads a referenced assembly when one of its types is used for the first
+time. So each program names the assemblies with its plugins at its start:
+
+```csharp
+PlugInAssemblies.EnsureLoaded(typeof(GameContext), typeof(GameServer));
+```
+
 ## Plugin Types
 
 The system supports the following kind of plugins. They are used in different

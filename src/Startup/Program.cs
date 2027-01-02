@@ -372,10 +372,11 @@ internal sealed class Program : IDisposable
 
     private async Task<IHost> CreateHostAsync(string[] args)
     {
-        // Ensure GameLogic and GameServer Assemblies are loaded
-        _ = GameLogic.Rand.NextInt(1, 2);
-        _ = DataInitialization.Id;
-        _ = OpenMU.GameServer.ClientVersionResolver.DefaultVersion;
+        PlugInAssemblies.EnsureLoaded(
+            typeof(GameLogic.GameContext),
+            typeof(DataInitialization),
+            typeof(OpenMU.GameServer.GameServer),
+            typeof(Network.Connection));
 
         var addAdminPanel = this.IsAdminPanelEnabled(args);
         if (!ConnectionConfigurator.IsInitialized)

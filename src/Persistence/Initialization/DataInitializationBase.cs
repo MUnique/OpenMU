@@ -16,6 +16,7 @@ using MUnique.OpenMU.GameLogic.PlayerShopCurrencies;
 using MUnique.OpenMU.GameLogic.PlugIns;
 using MUnique.OpenMU.GameLogic.PlugIns.PeriodicTasks;
 using MUnique.OpenMU.GameLogic.Resets;
+using MUnique.OpenMU.GameLogic.Views;
 using MUnique.OpenMU.GameServer.MessageHandler;
 using MUnique.OpenMU.Network;
 using MUnique.OpenMU.Network.PlugIns;
@@ -91,8 +92,15 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
     /// </summary>
     /// <param name="numberOfGameServers">The number of game servers.</param>
     /// <param name="createTestAccounts">If set to <c>true</c>, test accounts should be created.</param>
+    /// <exception cref="InvalidOperationException">The assembly with the plugins of the client protocol isn't loaded.</exception>
     public async Task CreateInitialDataAsync(byte numberOfGameServers, bool createTestAccounts)
     {
+        if (!PlugInAssemblies.ContainPlugInOf<IViewPlugIn>())
+        {
+            // The new database would miss the configurations of these plugins.
+            throw new InvalidOperationException($"The data can't be initialized, because no plugins of the client protocol are loaded. The program has to name their assembly with {nameof(PlugInAssemblies)}.{nameof(PlugInAssemblies.EnsureLoaded)} at its start.");
+        }
+
         BaseMapInitializer.ClearDefaultDropItemGroups();
         using (var temporaryContext = this._persistenceContextProvider.CreateNewContext())
         {
@@ -124,11 +132,6 @@ public abstract class DataInitializationBase : IDataInitializationPlugIn
         if (createTestAccounts)
         {
             this.TestAccountsInitializer?.Initialize();
-        }
-
-        if (!AppDomain.CurrentDomain.GetAssemblies().Contains(typeof(GameServer.GameServer).Assembly))
-        {
-            // should never happen, but the access to the GameServer type is a trick to load the assembly into the current domain.
         }
 
         var dataSource = new GameConfigurationDataSource(this._loggerFactory.CreateLogger<GameConfigurationDataSource>(), this._persistenceContextProvider);
