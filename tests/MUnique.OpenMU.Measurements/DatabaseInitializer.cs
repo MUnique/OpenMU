@@ -7,6 +7,7 @@ namespace MUnique.OpenMU.Measurements;
 using Microsoft.Extensions.Logging.Abstractions;
 using MUnique.OpenMU.Persistence.EntityFramework;
 using MUnique.OpenMU.Persistence.Initialization.VersionSeasonSix;
+using MUnique.OpenMU.PlugIns;
 
 /// <summary>
 /// Re-creates the database with the season 6 data and the test accounts,
@@ -19,6 +20,12 @@ internal static class DatabaseInitializer
     /// </summary>
     public static async ValueTask RunAsync()
     {
+        PlugInAssemblies.EnsureLoaded(
+            typeof(GameLogic.GameContext),
+            typeof(DataInitialization),
+            typeof(GameServer.GameServer),
+            typeof(Network.Connection));
+
         var loggerFactory = NullLoggerFactory.Instance;
         var contextProvider = new PersistenceContextProvider(loggerFactory, null);
         var (result, _) = await Measure.RunAsync(async () =>

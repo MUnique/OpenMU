@@ -422,6 +422,32 @@ public class PlugInManager
     }
 
     /// <summary>
+    /// Discovers the plugins of a loaded assembly. Types which can't be loaded are skipped.
+    /// </summary>
+    /// <param name="assembly">The assembly.</param>
+    /// <returns>The plugins of the assembly.</returns>
+    internal static IEnumerable<PlugInRegistration> DiscoverLoadablePlugIns(Assembly assembly)
+    {
+        if (PlugInRegistries.Get(assembly) is { } registry)
+        {
+            return registry.PlugIns;
+        }
+
+        try
+        {
+            return assembly.DefinedTypes.Where(type => type.GetCustomAttribute<PlugInAttribute>() != null).Select(CreateRegistration);
+        }
+        catch (ReflectionTypeLoadException ex)
+        {
+            return ex.Types.WhereNotNull().Select(CreateRegistration);
+        }
+        catch (Exception)
+        {
+            return Enumerable.Empty<PlugInRegistration>();
+        }
+    }
+
+    /// <summary>
     /// Creates the registration of a plugin type of an assembly without a generated <see cref="IPlugInRegistry"/>.
     /// It registers the plugin at each of its plugin interfaces by reflection.
     /// </summary>
@@ -638,32 +664,7 @@ public class PlugInManager
 
     private IEnumerable<PlugInRegistration> DiscoverAllPlugIns()
     {
-        return AppDomain.CurrentDomain.GetAssemblies()
-            .Where(assembly => assembly.FullName is not null)
-            .Where(assembly => !assembly.FullName!.StartsWith("System"))
-            .Where(assembly => !assembly.FullName!.StartsWith("Microsoft"))
-            .Where(assembly => !assembly.FullName!.StartsWith("Nito"))
-            .Where(assembly => !assembly.FullName!.StartsWith("Blazor"))
-            .SelectMany(assembly =>
-                {
-                    if (PlugInRegistries.Get(assembly) is { } registry)
-                    {
-                        return registry.PlugIns;
-                    }
-
-                    try
-                    {
-                        return assembly.DefinedTypes.Where(type => type.GetCustomAttribute<PlugInAttribute>() != null).Select(CreateRegistration);
-                    }
-                    catch (ReflectionTypeLoadException ex)
-                    {
-                        return ex.Types.WhereNotNull().Select(CreateRegistration);
-                    }
-                    catch (Exception)
-                    {
-                        return Enumerable.Empty<PlugInRegistration>();
-                    }
-                });
+        return PlugInAssemblies.GetLoaded().SelectMany(DiscoverLoadablePlugIns);
     }
 
     private IEnumerable<PlugInRegistration> DiscoverPlugIns(Assembly assembly)
